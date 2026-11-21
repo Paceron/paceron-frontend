@@ -89,7 +89,7 @@ Cinco cosas que la spec implica y que ningún test saldría a buscar solo. Cada 
 
 ---
 
-## Tarea 1: Change de OpenSpec y Gap 45 abierto
+### Task 1: Change de OpenSpec y Gap 45 abierto
 
 **Repos:** los dos. **Sin código.**
 
@@ -137,7 +137,7 @@ git commit -m "docs(gaps): open gap 45 for multi-assignment model"
 
 ---
 
-## Tarea 2: Backend — migración SQL y modelos
+### Task 2: Backend — migración SQL y modelos
 
 **Repo:** backend.
 
@@ -208,7 +208,7 @@ El nombre GroupCalendarDay afirmaba la invariante que este cambio elimina."
 
 ---
 
-## Tarea 3: Backend — servicio de asignaciones por id
+### Task 3: Backend — servicio de asignaciones por id
 
 **Repo:** backend.
 
@@ -262,7 +262,7 @@ git commit -m "feat(calendar): address assignments by id instead of by date"
 
 ---
 
-## Tarea 4: Backend — rutas, DTOs y controller
+### Task 4: Backend — rutas, DTOs y controller
 
 **Repo:** backend.
 
@@ -319,7 +319,7 @@ git commit -m "feat(calendar): add id-addressed assignment routes"
 
 ---
 
-## Tarea 5: Frontend — servicio, normalizers y hook
+### Task 5: Frontend — servicio, normalizers y hook
 
 **Repo:** frontend.
 
@@ -365,7 +365,7 @@ git commit -m "feat(calendar): consume id-addressed assignment endpoints"
 
 ---
 
-## Tarea 6: Frontend — celda del mes con N asignaciones
+### Task 6: Frontend — celda del mes con N asignaciones
 
 **Repo:** frontend.
 
@@ -407,7 +407,7 @@ git commit -m "feat(calendar): render month cells with multiple assignments"
 
 ---
 
-## Tarea 7: Frontend — geometría de la grilla del día
+### Task 7: Frontend — geometría de la grilla del día
 
 **Repo:** frontend. Todo puro, sin React.
 
@@ -461,7 +461,7 @@ git commit -m "feat(calendar): add day grid geometry and overlap helpers"
 
 ---
 
-## Tarea 8: Frontend — la grilla del día y la pantalla del día
+### Task 8: Frontend — la grilla del día y la pantalla del día
 
 **Repo:** frontend.
 
@@ -512,7 +512,7 @@ git commit -m "feat(calendar): replace day detail modal with hour grid"
 
 ---
 
-## Tarea 9: Backend — sin `rest`, `plan_activities` y `day_count`
+### Task 9: Backend — sin `rest`, `plan_activities` y `day_count`
 
 **Repo:** backend.
 
@@ -555,7 +555,7 @@ git commit -m "feat(catalog): remove rest kind and allow several activities per 
 
 ---
 
-## Tarea 10: Backend — `days` anidado en el contrato de planes
+### Task 10: Backend — `days` anidado en el contrato de planes
 
 **Repo:** backend.
 
@@ -591,7 +591,7 @@ git commit -m "feat(catalog): nest plan activities under day slots"
 
 ---
 
-## Tarea 11: Frontend — sacar `rest` de utils y campos
+### Task 11: Frontend — sacar `rest` de utils y campos
 
 **Repo:** frontend.
 
@@ -624,7 +624,7 @@ git commit -m "refactor(calendar): drop rest kind from the frontend"
 
 ---
 
-## Tarea 12: Frontend — form de plan con slots de N actividades
+### Task 12: Frontend — form de plan con slots de N actividades
 
 **Repo:** frontend.
 
@@ -669,7 +669,7 @@ git commit -m "feat(plans): allow several activities per plan day"
 
 ---
 
-## Tarea 13: Backend — horario y presencialidad desacoplados
+### Task 13: Backend — horario y presencialidad desacoplados
 
 **Repo:** backend.
 
@@ -711,7 +711,7 @@ git commit -m "feat(calendar): decouple time window from presencial flag"
 
 ---
 
-## Tarea 14: Backend — colisión presencial intra-grupo
+### Task 14: Backend — colisión presencial intra-grupo
 
 **Repo:** backend.
 
@@ -754,7 +754,7 @@ git commit -m "feat(calendar): reject overlapping presencial assignments in a gr
 
 ---
 
-## Tarea 15: Frontend — campos desacoplados y error de colisión
+### Task 15: Frontend — campos desacoplados y error de colisión
 
 **Repo:** frontend.
 
@@ -786,7 +786,7 @@ git commit -m "feat(calendar): allow optional time window on any assignment kind
 
 ---
 
-## Tarea 16: Backend — `presencial_collision` para el corredor y orden de los banners
+### Task 16: Backend — `presencial_collision` para el corredor y orden de los banners
 
 **Repo:** backend.
 
@@ -823,7 +823,7 @@ git commit -m "feat(calendar): flag member collisions and order banners by time"
 
 ---
 
-## Tarea 17: Backend — `bulk` aditivo y `force` del stamp
+### Task 17: Backend — `bulk` aditivo y `force` del stamp
 
 **Repo:** backend.
 
@@ -865,7 +865,7 @@ git commit -m "feat(calendar): make bulk additive and clarify stamp force"
 
 ---
 
-## Tarea 18: Frontend — orden del banner, copy de bulk/stamp y colisión
+### Task 18: Frontend — orden del banner, copy de bulk/stamp y colisión
 
 **Repo:** frontend.
 
@@ -913,7 +913,7 @@ git commit -m "fix(calendar): order banners and correct bulk and stamp copy"
 
 ---
 
-## Tarea 19: Documentación y cierre de Gap 45
+### Task 19: Documentación y cierre de Gap 45
 
 **Repos:** los dos. **Sin código.**
 
