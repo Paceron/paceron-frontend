@@ -653,7 +653,108 @@ mergear. Este trabajo **no depende de ningún commit de esa rama**, así que la 
 momento, se rebasea igual: lo único que se pierde es la base compartida, no código de este
 cambio.
 
-## 12. Lo que queda a criterio de quien implemente
+## 12. Alcance de repos, reglas de cada uno y trazabilidad
+
+**Los dos repos se trabajan acá**, decisión explícita del usuario y acotada a este cambio: es
+una actualización grande de un módulo ya construido donde la coherencia entre las dos puntas es
+el requisito, y partirla en dos conversaciones la pone en riesgo. No cambia la propiedad del
+repo ni el default para el próximo cambio de backend.
+
+Esto incluye una excepción que hay que dejar escrita, no asumida: el `CLAUDE.md` de
+`paceron-backend` dice que ese repo se mudó a OpenCode y que **"Claude Code queda reservado para
+`paceron-frontend`"**. Se trabaja igual por indicación del usuario, y la excepción se registra en
+`AGENTS.md`/`CLAUDE.md` de ese repo como parte del cambio — si no, el próximo que lea esa línea
+no entiende por qué hay un change de OpenSpec escrito desde Claude Code.
+
+### 12.1 Reglas del backend que aplican
+
+De `openspec/config.yaml`, `AGENTS.md` y `docs/CATALOGO_Y_CALENDARIO.md` de ese repo:
+
+- **Flujo OpenSpec completo, sin saltos**: `propose → specs → design → tasks → implement →
+  archive`. Change nuevo en `openspec/changes/asignaciones-multiples-por-dia/`, con
+  `proposal.md`, `design.md`, `tasks.md`, `.openspec.yaml` y `specs/<capability>/spec.md`. Mismo
+  layout que `calendario-zona-referencia-y-bypass-edicion`, que es el change más cercano.
+- **El `proposal.md` lleva las cuatro secciones obligatorias**: "Objetivo", "Alcance", "No
+  alcance", "Métrica de éxito".
+- **Todo en español**, incluido código de documentación y descripciones de tareas.
+- **`tasks.md` en chunks de 4 horas máximo**, checklist `- [ ]`, y **prohibido el live coding**:
+  cada tarea se completa y se verifica antes de pasar a la siguiente.
+- **Arquitectura en capas**: Controllers → Delegates → Services → DAOs/RestClients →
+  Infrastructure. Sin imports service-to-service, sin DAO directo desde un controller.
+- **La convención de error de este dominio es `{"message": "..."}` vía
+  `respondCatalogError`**, deliberadamente distinta del `apierror.APIError` SCREAMING_SNAKE del
+  resto del backend. Los `409` nuevos de superposición intra-grupo **tienen que seguir esa
+  convención**, no la general — es un pedido explícito del frontend que ya está en la spec
+  original del dominio.
+- Rama `feature/asignaciones-multiples-por-dia` desde `develop` actualizado. `auto-pr.yml` abre
+  la PR en draft al pushear; CI (`ci.yml`) en verde antes de mergear; `go test ./...` verde.
+- Renombres de enum, además de los de tabla: `GroupCalendarDayKind` → `GroupAssignmentKind` y
+  `PlanDayKind` → `PlanActivityKind`, los dos sin `rest`. Hoy están documentados en §3.6 de
+  `docs/CATALOGO_Y_CALENDARIO.md` con `PlanDayKind` descripto como subconjunto de
+  `GroupCalendarDayKind`; esa relación se mantiene (`cancelled` sigue existiendo solo en la
+  asignación).
+
+### 12.2 Documentos a enmendar
+
+Backend:
+- `docs/CATALOGO_Y_CALENDARIO.md` — §3.3 (`plan_days`), §3.4 (`group_calendar_days`, donde está
+  escrito el `UNIQUE(group_id, date)` y el índice `idx_group_calendar_day_group_date`), §3.6
+  (tabla de enums), §6.4 (combinación de campos por `kind`, que hoy tiene una fila `rest`), y
+  §7/§8 (stamp e instanciación).
+- `AGENTS.md` y `CLAUDE.md` — la excepción de herramienta de §12, y cualquier quirk que salga de
+  la migración.
+- `docs/DEUDA_TECNICA_Y_PENDIENTES.md` — solo si algo queda diferido.
+
+Frontend:
+- `docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md` — es el contrato vigente y queda obsoleto en §3.1,
+  §4 (tabla de endpoints), el guard de día cerrado, Gap 9 y §7 (donde multi-sesión-por-día está
+  listado como diferido y pasa a estar resuelto).
+- `docs/BACKEND_TRAINING_PLANS_SPEC.md` — §3.5 (`PlanDay`) y §4.
+- `docs/BACKEND_API_GAPS.md` — Gap 45 (§12.3).
+- `CLAUDE.md` — la sección de calendario, más una línea en "Quirks conocidos" sobre el
+  `ALTER ... RENAME COLUMN` que `AutoMigrate` no hace.
+
+### 12.3 Gap 45 — un solo gap, con ítems verificables
+
+Va **un gap, no varios**: todo el cambio es un modelo coherente, y partirlo en seis gaps
+sueltos haría imposible leer "esto responde a aquello". Mismo criterio con el que se documentó
+Gap 33 (competencias), que también fue un módulo entero en una entrada.
+
+Adentro va subdividido en ítems independientes, cada uno con su forma de verificarse, para que
+el compañero pueda chequear de a uno sin leer la spec completa:
+
+- **45.A** — `UNIQUE(group_id, date)` eliminado; `GET /groups/{id}/calendar` devuelve N entradas
+  por fecha.
+- **45.B** — `POST /groups/{id}/calendar` y `PUT`/`DELETE .../calendar/assignments/{id}`;
+  `DELETE .../calendar/{date}` sigue vaciando el día.
+- **45.C** — `rest` fuera de los dos enums y de la base; `plan_activities` con `sequence_no` no
+  único y `training_plans.day_count`.
+- **45.D** — horario (`time_from`/`time_to`) válido para cualquier `kind` y cualquier valor de
+  `is_presencial`; `is_presencial` ya no gateado por `kind`.
+- **45.E** — `409` de superposición presencial intra-grupo, medio abierto, con la convención de
+  error de este dominio.
+- **45.F** — `presencial_collision` en `GET /users/{id}/member-calendar` (réplica del que
+  `administered-calendar` ya devuelve).
+- **45.G** — `bulk` aditivo; `force` del `stamp` = vaciar y reemplazar; `sequence_no` vacío no
+  cuenta como conflicto ni limpia el día.
+
+El gap se escribe **antes** de implementar, con los ítems en abierto, y se va marcando. Así
+funciona tanto si el compañero lo continúa como si solo tiene que verificar lo que quedó hecho.
+
+### 12.4 Orden de trabajo
+
+Intercalado, por rebanada vertical, no las dos puntas en paralelo a ciegas: para cada rebanada
+(45.A+B, después C, después D+E, después F+G) va primero el backend —con su ciclo de OpenSpec y
+sus tests— y recién después el frontend que lo consume. Así cada pieza del frontend se verifica
+contra un backend real corriendo en local (`EXPO_PUBLIC_USE_MOCKS=false`,
+`EXPO_PUBLIC_API_URL=http://localhost:8080/api/v1`) en vez de contra un mock que puede estar
+mintiendo, que es exactamente el modo en que se escaparon el `concept` del split de pagos y el
+`items` vs `series` del detalle de series.
+
+Los mocks del frontend se actualizan igual (§10.3), pero como segunda red, no como la
+verificación principal.
+
+## 13. Lo que queda a criterio de quien implemente
 
 - Si el editor de una asignación en `group-calendar-day-screen.jsx` va en modal sobre la grilla
   o apilado debajo. Las dos cumplen; la decisión la gana la que menos pelee con el teclado en
