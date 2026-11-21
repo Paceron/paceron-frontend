@@ -2320,3 +2320,88 @@ eliminados (dead code). Hint del eje actualizado. Mock actualizado
 (`services/__mocks__/dashboard-mock.js#targetDistancePairOf`) con tests
 cruzados en `__tests__/dashboard-mock.test.js`, incluido el caso de serie
 saltada con objetivo.
+
+## Gap 45 — múltiples asignaciones por día: modelo, rutas por id, sin `rest`, horario desacoplado y colisión intra-grupo
+
+**Contexto (2026-11-21).** Hoy un grupo tiene una sola actividad por día
+(`GroupCalendarDay` con `UNIQUE(group_id, date)`) y un día de un plan del
+catálogo (`PlanDay`) es uno solo por `sequence_no`. Un entrenador que reparte
+contenido por momento del día (fuerza a la mañana, cardio a la tarde) no puede
+representarlo. El diseño completo, con las decisiones de modelo, contrato de
+API y validación, vive en
+`docs/superpowers/specs/2026-11-21-multi-assignment-per-day-design.md`; el
+change de OpenSpec espejo del lado backend es
+`openspec/changes/asignaciones-multiples-por-dia/` en `paceron-backend`
+(rama `feature/asignaciones-multiples-por-dia`).
+
+Va como un solo gap, no varios — todo el cambio es un modelo coherente, y
+partirlo en entradas sueltas haría imposible leer "esto responde a aquello"
+(mismo criterio que Gap 33). Se abre **antes** de implementar, con los siete
+ítems en abierto, para que se pueda verificar de a uno sin releer la spec
+completa.
+
+- **45.A — `UNIQUE(group_id, date)` eliminado.** `GroupCalendarDay` se
+  renombra a `GroupAssignment` (`group_calendar_days` → `group_assignments`)
+  y pierde la restricción de unicidad por `(group_id, date)`.
+  **Verificación:** `GET /groups/{id}/calendar?from&to` devuelve N entradas
+  con la misma `date` después de crear más de una asignación en esa fecha.
+- **45.B — rutas por id de asignación, no por fecha.** `POST
+  /groups/{id}/calendar` crea; `PUT`/`DELETE
+  /groups/{id}/calendar/assignments/{assignmentId}` edita/borra una
+  asignación puntual; `DELETE /groups/{id}/calendar/{date}` sigue vaciando
+  el día completo. El `PUT /groups/{id}/calendar/{date}` viejo deja de
+  existir. **Verificación:** tres `POST` seguidos sobre la misma fecha
+  conviven con tres `id` distintos; un `PUT`/`DELETE` por `assignmentId` solo
+  afecta a esa fila; el `PUT` viejo por fecha responde `404`.
+- **45.C — `rest` eliminado; `plan_activities` con `sequence_no` no único y
+  `training_plans.day_count`.** El valor `rest` sale de los dos enums
+  (`GroupAssignmentKind`, `PlanActivityKind`) y de la base. `PlanDay` se
+  renombra a `PlanActivity` (`plan_days` → `plan_activities`), con
+  `sequence_no` ya no único por plan y un `id` propio. `training_plans` suma
+  `day_count`, mandado por el cliente y autoritativo (no derivado de las
+  filas). **Verificación:** crear con `kind: "rest"` se rechaza por
+  validación; un plan con `day_count: 7` y actividades solo hasta
+  `sequence_no: 5` se lee con `day_count: 7`, no 5; dos actividades en el
+  mismo `sequence_no` conviven.
+- **45.D — horario desacoplado de la presencialidad.** `time_from`/`time_to`
+  válidos para cualquier `kind` y cualquier valor de `is_presencial` (deben
+  venir los dos juntos o ninguno, `time_to > time_from` estricto).
+  `is_presencial` deja de estar gateado por `kind='training'` — una
+  actividad `other` también puede ser presencial, con horario y ubicación
+  obligatorios en ese caso. **Verificación:** una asignación `kind:
+  'training'`, `is_presencial: false` con `time_from`/`time_to` se guarda;
+  una `kind: 'other'`, `is_presencial: true` con horario y ubicación se
+  guarda igual que una presencial de entrenamiento; mandar solo uno de los
+  dos horarios responde `422`.
+- **45.E — `409` de superposición presencial intra-grupo.** Dos asignaciones
+  presenciales del mismo grupo y la misma fecha no pueden superponerse en
+  horario (intervalos medio abiertos `[from, to)`), sin `force` que lo salve.
+  El chequeo mira `is_presencial`, no `kind`; `cancelled` nunca participa;
+  una asignación no colisiona consigo misma al editarla. El error sigue la
+  convención de este dominio (`{"message": "...", "conflicts": [...]}` vía
+  `respondCatalogError`), no el `apierror.APIError` general del backend.
+  **Verificación:** dos presenciales `18:00–19:30` y `18:30–19:30` del mismo
+  grupo y fecha, la segunda responde `409`; `18:00–19:00` y `19:00–20:00`
+  conviven (bordes que se tocan); editar la ubicación de una presencial sin
+  tocar su horario no dispara `409` contra sí misma.
+- **45.F — `presencial_collision` en `GET /users/{id}/member-calendar`.**
+  Mismo campo y shape que `administered-calendar` ya devuelve, replicado
+  para el corredor: cuando dos grupos de dueños distintos de un mismo
+  corredor tienen presenciales que se superponen, cada asignación afectada
+  suma `presencial_collision: {type, conflicts: [...]}`. Es aviso de
+  lectura, no bloqueo de escritura. **Verificación:** un corredor miembro de
+  dos grupos con presenciales superpuestas ve el campo en las dos
+  asignaciones al consultar su calendario; el `GET` nunca responde `409` por
+  esto.
+- **45.G — `bulk` aditivo; `force` del `stamp` = vaciar y reemplazar;
+  `sequence_no` vacío no cuenta como conflicto ni limpia el día.** `bulk`
+  agrega una asignación a cada fecha listada sin tocar lo que ya hay
+  (reemplazar es `bulk-clear` + `bulk`, dos acciones explícitas). `force:
+  true` del `stamp` vacía el día y escribe el del plan, nunca fusiona. Un
+  `sequence_no` vacío en el plan produce cero filas para esa fecha, no
+  cuenta como conflicto sin `force`, y no vacía esa fecha del grupo con
+  `force`. **Verificación:** un `bulk` sobre una fecha con dos asignaciones
+  ya existentes la deja con tres, no con una; un `stamp` con `force: true`
+  sobre un día con contenido propio lo deja solo con las actividades del
+  plan; un plan con el día 3 vacío, estampado con `force`, no toca lo que el
+  grupo ya tenía ese día.
