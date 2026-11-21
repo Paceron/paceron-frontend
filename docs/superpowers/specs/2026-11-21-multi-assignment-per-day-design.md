@@ -139,12 +139,28 @@ dejan de alcanzar. Se asume: no hay forma de direccionar una de varias asignacio
 | `session_instance_id` | bigint FK | sí | obligatorio al crear con `kind='training'`; se conserva al pasar a `cancelled` |
 | `cancelled_reason` | text | sí | obligatorio si `kind='cancelled'` |
 | `is_presencial` | boolean | no | default `false` |
-| `time_from` | time | sí | **renombre de `presencial_time_from`**; ya no depende de `is_presencial` (ver 7.2) |
-| `time_to` | time | sí | **renombre de `presencial_time_to`**; ídem |
+| `time_from` | timestamptz (ver nota) | sí | **renombre de `presencial_time_from`**; ya no depende de `is_presencial` (ver 7.2) |
+| `time_to` | timestamptz (ver nota) | sí | **renombre de `presencial_time_to`**; ídem |
 | `location` | jsonb | sí | **renombre de `presencial_location`**; `{lat, lng, label?}`; obligatorio si `is_presencial` |
 | `presencial_opened_at` / `presencial_closed_at` | timestamp | sí | **conservan el nombre y el prefijo**: apertura/cierre de una sesión presencial en vivo (Gap 26) sí son exclusivos de la presencialidad. Sin cambios de semántica |
 | `position` | smallint | no | orden dentro del día entre las asignaciones **sin horario** (ver 7.4) |
 | `source_plan_id` | bigint FK → training_plan | sí | informativo, `ON DELETE SET NULL`. Sin cambios |
+
+> **Nota sobre el tipo de `time_from`/`time_to` — el renombre es SOLO de nombre, nunca de tipo.**
+> No son columnas `time` de Postgres: son `timestamptz`. Verificado leyendo
+> `cmd/api/domains/dbs/group_calendar_day.go` del backend, donde `PresencialTimeFrom` y
+> `PresencialTimeTo` están declarados `*time.Time` **sin ningún tag `type:`** (GORM los mapea a
+> `timestamptz` por default en Postgres), y el comentario del modelo lo dice textual: *"horarios
+> sueltos (sin fecha real) persistidos como timestamptz con fecha 0000-01-01 — Postgres siempre
+> devuelve timestamptz convertido al TimeZone de la sesión, y el driver lo escanea en time.Local,
+> así que estos valores SIEMPRE se escriben y leen en UTC por convención (nunca confiar en
+> .Location() del valor leído, llamar .UTC() antes de leer Hour()/Minute())"*.
+>
+> Consecuencia para la migración de §11: va `ALTER TABLE ... RENAME COLUMN` y **nada más**. Un
+> `ALTER COLUMN ... TYPE time` truncaría el componente de fecha y destruiría el centinela
+> `0000-01-01` del que depende el modelo actual — pérdida de datos silenciosa, en el único paso
+> de este plan que puede perder datos. No hay ningún cambio de tipo en todo el cambio. El
+> comentario del caveat de UTC se preserva palabra por palabra al renombrar los campos.
 
 Índice adicional para la detección de superposición: `(group_id, date, is_presencial)`.
 
@@ -246,8 +262,17 @@ admitía otra interpretación.**
 | `other_name` | varchar | sí | obligatorio si `kind='other'` |
 | `session_id` | bigint FK → session | sí | obligatorio si `kind='training'`. Referencia **viva** al catálogo: la plantilla no instancia, instancia el stamp |
 | `default_presencial` | boolean | no | |
-| `default_time_from` / `default_time_to` | time | sí | **mismas reglas que 7.2** — ya no gateadas por `default_presencial` |
+| `default_time_from` / `default_time_to` | timestamptz (ver nota) | sí | **mismas reglas que 7.2** — ya no gateadas por `default_presencial` |
 | `default_location` | jsonb | sí | obligatorio si `default_presencial` |
+
+> **Misma nota de tipo que §7.1.** `DefaultTimeFrom`/`DefaultTimeTo` son `*time.Time` **sin tag
+> `type:`** en `cmd/api/domains/dbs/plan_day.go` del backend (o sea `timestamptz`, no `time`), y su
+> comentario remite explícitamente al mismo caveat: *"mismo caveat de UTC que
+> `GroupCalendarDay.PresencialTimeFrom/To` — siempre leer con `.UTC()` antes de extraer
+> `Hour()`/`Minute()`, nunca confiar en el `time.Local` del valor leído"*. Estas tres columnas
+> `default_*` **no se renombran** en esta migración (el prefijo `default_` no miente: siguen siendo
+> los valores que el stamp copia), así que no hay ni un `RENAME COLUMN` ni un cambio de tipo que
+> las toque.
 
 `UNIQUE(plan_id, sequence_no, position)`.
 
