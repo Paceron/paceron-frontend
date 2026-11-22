@@ -18,11 +18,12 @@ import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { canAddToSelection } from '../../utils/calendar-selection.js';
 import { KIND_DOT_COLORS } from '../../utils/calendar-kind-colors.js';
-import { buildCalendarDayTooltipLabel } from '../../utils/calendar-day-tooltip.js';
-import { hasCalendarDayContent } from '../../utils/calendar-day-content.js';
-import { summarizeMonthDays } from '../../utils/calendar-month-summary.js';
+import { buildDayTooltipLabel } from '../../utils/calendar-day-tooltip.js';
+import { hasAssignments } from '../../utils/calendar-day-content.js';
+import { summarizeMonthAssignments } from '../../utils/calendar-month-summary.js';
 import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
 import { useCalendarActivityStore, useCalendarDateActivity } from '../../store/calendar-activity-store.js';
+import { CalendarAssignmentDots } from '../calendar/calendar-assignment-dots.jsx';
 import { CalendarKindLegend } from '../calendar/calendar-kind-legend.jsx';
 import { StampPlanModal } from './stamp-plan-modal.jsx';
 import { ShiftDayModal } from './shift-day-modal.jsx';
@@ -46,11 +47,14 @@ const CATALOG_QUICK_LINKS = [
   { id: 'ejercicios', label: 'Ejercicios', icon: 'dumbbell' },
 ];
 
-// Celda rellena (hay `marking`, día ni hoy ni seleccionado ni con el menú
-// abierto -- esos tres ya tienen su propio tratamiento, sin tocar) --
-// color sólido alusivo al kind, borde más claro que el relleno para
-// marcar que está ocupada (pedido real 2026-11-09). Vacía sigue igual que
-// siempre (border-slate-200/bg-slate-100, en el branch default de abajo).
+const EMPTY_ASSIGNMENTS = [];
+
+// Celda rellena (hay asignaciones, día ni hoy ni seleccionado ni con el
+// menú abierto -- esos tres ya tienen su propio tratamiento, sin tocar) --
+// color sólido alusivo al kind de la asignación representativa, borde más
+// claro que el relleno para marcar que está ocupada (pedido real
+// 2026-11-09). Vacía sigue igual que siempre (border-slate-200/bg-slate-100,
+// en el branch default de abajo).
 const KIND_FILLED_CLASS = {
   training: 'border-green-300 bg-green-200 dark:border-green-700 dark:bg-green-800',
   rest: 'border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800',
@@ -58,32 +62,40 @@ const KIND_FILLED_CLASS = {
   cancelled: 'border-rose-300 bg-rose-200 dark:border-rose-700 dark:bg-rose-800',
 };
 
-function CalendarDayCell({ date, state, isToday, isPast, marking, containerRef, groupId, onOpenMenu, onOpenContent, isMenuOpen, selectionActive, selectionClosedClass, selected, onToggleSelect, canManage }) {
+function CalendarDayCell({ date, state, isToday, isPast, assignments, containerRef, groupId, onOpenMenu, onOpenContent, isMenuOpen, selectionActive, selectionClosedClass, selected, onToggleSelect, canManage }) {
   const colors = useThemeColors();
   const { themeMode } = useThemeMode();
   const isDark = themeMode === 'dark';
   const cellRef = useRef(null);
   const isOtherMonth = state === 'disabled';
   const pending = useCalendarDateActivity(groupId, date.dateString);
+  const hasContent = hasAssignments(assignments);
+  // La asignación "representativa" del día decide el color de fondo
+  // relleno (KIND_FILLED_CLASS más abajo, un solo color por celda) cuando
+  // hay varias con distinto kind -- misma prioridad que ya usaba la vista
+  // agregada antes de este cambio: la primera presencial, si hay alguna,
+  // si no la primera del array.
+  const representative = assignments.find((a) => a.isPresencial) ?? assignments[0] ?? null;
   // Único cómputo de "cerrado" de la celda (el otro, local y redundante,
   // se sacó 2026-11-12: comparaba marking contra isCalendarDayClosed con
   // el mismo bug de abajo, y su único consumo -- la opacidad del punto de
-  // marca -- ya había quedado sin uso). `marking ?? {}`, nunca `marking ?
-  // ... : false`: isCalendarDayClosed ya resuelve bien un día sin
-  // contenido (sus defaults cubren {}, y compara la fecha antes que
-  // nada) -- un día vacío del mes pasado igual cuenta como "cerrado" a
-  // los fines de no mezclarlo con una selección de días futuros.
-  const closedForSelection = isCalendarDayClosed(date.dateString, marking ?? {});
+  // marca -- ya había quedado sin uso). isCalendarDayClosed ya resuelve
+  // bien un día sin contenido (solo compara la fecha contra "hoy" en
+  // Argentina, Ruling C de la Tarea 6: el segundo argumento era
+  // vestigial) -- un día vacío del mes pasado igual cuenta como "cerrado"
+  // a los fines de no mezclarlo con una selección de días futuros.
+  const closedForSelection = isCalendarDayClosed(date.dateString);
   const canSelect = !selectionActive || selected || canAddToSelection(selectionClosedClass, closedForSelection);
   // Mismo tratamiento que el resto de los estados especiales (today/
   // selected/menú abierto): ninguno de esos se toca, solo el día "plano"
-  // (sin ningún estado especial) se parte en vacío/relleno. `kind !==
-  // 'rest'` tratado acá (no solo sacando la entrada de KIND_FILLED_CLASS)
-  // porque ese dict tiene un fallback `?? KIND_FILLED_CLASS.other` -- sin
-  // excluir 'rest' en esta condición, un día de descanso caería en el
-  // amber de "otra actividad" en vez de en el estilo vacío (2026-11-10).
-  const isPlainFilledDay = Boolean(marking) && marking.kind !== 'rest' && !isOtherMonth && !selected && !isMenuOpen && !isToday;
-  const tooltipLabel = buildCalendarDayTooltipLabel(marking);
+  // (sin ningún estado especial) se parte en vacío/relleno. Antes
+  // excluía 'rest' a propósito (un día de descanso no contaba como
+  // "contenido" y caía en el estilo vacío) -- con el change
+  // multi-assignment-per-day un `rest` ya es contenido como cualquier
+  // otro kind (Ruling A del brief de la Tarea 6), así que el único
+  // criterio que queda es "hay alguna asignación".
+  const isPlainFilledDay = hasContent && !isOtherMonth && !selected && !isMenuOpen && !isToday;
+  const tooltipLabel = buildDayTooltipLabel(assignments);
   // Difuminado de días pasados (2026-11-11) -- para que los días futuros
   // "brillen" más por contraste. Solo en el día "plano" (mismo criterio
   // que isPlainFilledDay más arriba): today/selected/menú abierto ya
@@ -101,7 +113,7 @@ function CalendarDayCell({ date, state, isToday, isPast, marking, containerRef, 
       onToggleSelect(date.dateString);
       return;
     }
-    if (marking && marking.kind !== 'rest') {
+    if (hasContent) {
       onOpenContent(date.dateString);
       return;
     }
@@ -135,7 +147,7 @@ function CalendarDayCell({ date, state, isToday, isPast, marking, containerRef, 
         : isToday
           ? `${hoverFx} border-2 border-dashed border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
           : isPlainFilledDay
-            ? `${hoverFx} border-2 ${KIND_FILLED_CLASS[marking.kind] ?? KIND_FILLED_CLASS.other} dark:hover:bg-opacity-60`
+            ? `${hoverFx} border-2 ${KIND_FILLED_CLASS[representative.kind] ?? KIND_FILLED_CLASS.other} dark:hover:bg-opacity-60`
             : `${hoverFx} border-2 border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
 
   const cell = (
@@ -158,27 +170,20 @@ function CalendarDayCell({ date, state, isToday, isPast, marking, containerRef, 
       {pending && (
         <ActivityIndicator color={colors.primary} nativeID={`group-calendar-day-${date.dateString}-pending`} size="small" testID={`group-calendar-day-${date.dateString}-pending`} />
       )}
-      {!pending && marking && marking.kind !== 'rest' && (
-        <View
-          className="items-center"
-          nativeID={`group-calendar-day-${date.dateString}-marks`}
-          testID={`group-calendar-day-${date.dateString}-marks`}
-        >
-          {marking.isPresencial ? (
-            // Blanco en el día relleno: el fondo ya quedó sólido del
-            // color del kind (KIND_FILLED_CLASS más arriba) -- colors.primary
-            // encima de eso (ej. un cancelled en rojo) perdía contraste o
-            // desentonaba. En los demás estados (hoy/seleccionado/menú) el
-            // fondo sigue siendo claro, así que el verde de marca sigue andando.
-            <MaterialCommunityIcons color={isDark ? '#f0fff0' : '#006400'} name="map-marker" size={16} />
-          ) : (
-            <View
-              nativeID={`group-calendar-day-${date.dateString}-dot`}
-              style={{ marginHorizontal: 3, width: 12, height: 12, borderRadius: 6, backgroundColor: isPlainFilledDay ? (isDark ? '#f0fff0' : '#006400') : KIND_DOT_COLORS[marking.kind] }}
-              testID={`group-calendar-day-${date.dateString}-dot`}
-            />
-          )}
-        </View>
+      {!pending && hasContent && (
+        <CalendarAssignmentDots
+          assignments={assignments}
+          // Blanco/verde oscuro solo para el punto/ícono del MISMO kind que
+          // el fondo relleno (representative.kind, KIND_FILLED_CLASS más
+          // arriba) -- un punto saturado de ese kind sobre su propio pastel
+          // perdía contraste; uno de otro kind ya se distingue bien por el
+          // cambio de color, no hace falta forzarlo también a blanco.
+          dotColorFor={(a) => (isPlainFilledDay && a.kind === representative?.kind ? (isDark ? '#f0fff0' : '#006400') : (KIND_DOT_COLORS[a.kind] ?? KIND_DOT_COLORS.other))}
+          dotSize={12}
+          idPrefix={`group-calendar-day-${date.dateString}`}
+          iconSize={16}
+          presencialIconColor={isPlainFilledDay ? (isDark ? '#f0fff0' : '#006400') : colors.primary}
+        />
       )}
       {!pending && closedForSelection && !isOtherMonth && (
         <View
@@ -232,9 +237,9 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const [stampTargetDate, setStampTargetDate] = useState(null);
   const [shiftTargetDate, setShiftTargetDate] = useState(null);
   const { from, to } = useMemo(() => monthRange(visibleYear, visibleMonth), [visibleYear, visibleMonth]);
-  const { days, loading: loadingDays } = useGroupCalendar(groupId, from, to);
+  const { assignments, loading: loadingDays } = useGroupCalendar(groupId, from, to);
   usePrefetchAdjacentGroupCalendar(groupId, visibleYear, visibleMonth);
-  const { deleteDay, bulkClear, isBulkClearing } = useGroupCalendarMutations(groupId);
+  const { clearDay, bulkClear, isBulkClearing } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
   const currentMonthISO = `${visibleYear}-${pad2(visibleMonth)}-01`;
@@ -246,16 +251,23 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const [bulkEditModalVisible, setBulkEditModalVisible] = useState(false);
   const selectionActive = selectedDates.size > 0;
 
-  const markingsByDate = useMemo(
-    () => Object.fromEntries(days.map((d) => [d.date, { kind: d.kind, isPresencial: d.isPresencial, presencialTimeFrom: d.presencialTimeFrom, presencialTimeTo: d.presencialTimeTo }])),
-    [days],
+  // assignmentsByDate reemplaza a markingsByDate (change
+  // multi-assignment-per-day) -- cada fecha agrupa un array de N
+  // asignaciones en vez de a lo sumo un `marking`. `reduce` en vez de
+  // `Object.groupBy` (ES2024): no hay garantía de soporte en la versión de
+  // Hermes que corre en nativo, y esta pantalla también renderiza ahí.
+  const assignmentsByDate = useMemo(
+    () => assignments.reduce((acc, a) => {
+      (acc[a.date] ??= []).push(a);
+      return acc;
+    }, {}),
+    [assignments],
   );
-  const daysByDate = useMemo(() => Object.fromEntries(days.map((d) => [d.date, d])), [days]);
-  const monthCounts = useMemo(() => summarizeMonthDays(days), [days]);
+  const monthCounts = useMemo(() => summarizeMonthAssignments(assignments), [assignments]);
   const shiftActivityDates = useMemo(() => {
     if (!shiftTargetDate) return [];
-    return days.filter((day) => day.date >= shiftTargetDate).map((day) => day.date);
-  }, [days, shiftTargetDate]);
+    return [...new Set(assignments.filter((a) => a.date >= shiftTargetDate).map((a) => a.date))];
+  }, [assignments, shiftTargetDate]);
 
   const handleOpenDayMenu = (dateString, anchor) => {
     setOpenDayMenu({ date: dateString, anchor });
@@ -278,7 +290,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const handleClearDay = async (date) => {
     startActivity(groupId, [date]);
     try {
-      const result = await deleteDay({ date });
+      const result = await clearDay({ date });
       if (!result.success) {
         notifyError();
         Toast.show({ type: 'error', text1: 'No pudimos vaciar el día', text2: result.error });
@@ -296,9 +308,8 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   };
 
   const handleSelectDay = (date) => {
-    const marking = markingsByDate[date];
     setSelectedDates(new Set([date]));
-    setSelectionClosedClass(isCalendarDayClosed(date, marking ?? {}));
+    setSelectionClosedClass(isCalendarDayClosed(date));
   };
 
   const handleStampFromDay = (date) => {
@@ -352,16 +363,24 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
     }
   };
 
-  const openMarking = openDayMenu ? markingsByDate[openDayMenu.date] : null;
-  // `?? {}`, nunca `X ? ... : false` -- mismo bug que el `closed` ya sacado
-  // de CalendarDayCell más arriba: para un día VACÍO ya pasado, el
-  // ternario daba `false` sin mirar la fecha, así que "Estampar plan" en
-  // CalendarDayMenu quedaba habilitado para un día que el backend iba a
+  const openDayAssignments = openDayMenu ? assignmentsByDate[openDayMenu.date] ?? [] : [];
+  // Sin segundo argumento: isCalendarDayClosed ya resuelve bien un día sin
+  // asignaciones (solo compara la fecha contra "hoy" en Argentina, Ruling
+  // C de la Tarea 6: el segundo argumento era vestigial) -- el ternario
+  // viejo hardcodeaba `false` sin mirar la fecha, así que "Estampar plan"
+  // en CalendarDayMenu quedaba habilitado para un día que el backend iba a
   // rechazar con 422 (2026-11-12).
-  const openClosed = openDayMenu ? isCalendarDayClosed(openDayMenu.date, openMarking ?? {}) : false;
+  const openClosed = openDayMenu ? isCalendarDayClosed(openDayMenu.date) : false;
 
-  const openContentDay = openDayContent ? daysByDate[openDayContent] : null;
-  const openContentClosed = openDayContent ? isCalendarDayClosed(openDayContent, openContentDay ?? {}) : false;
+  const openContentAssignments = openDayContent ? assignmentsByDate[openDayContent] ?? [] : [];
+  // GroupDayContentModal (`day` prop) todavía asume UNA asignación por
+  // fecha -- rediseñarlo para N es la Tarea 8 (la grilla del día
+  // reemplaza a este modal, §10.3 de la spec). Mientras tanto se le sigue
+  // pasando una sola asignación "representativa" de la fecha, mismo
+  // criterio que ya usa CalendarDayCell (primera presencial, si hay, si
+  // no la primera del array).
+  const openContentDay = openContentAssignments.find((a) => a.isPresencial) ?? openContentAssignments[0] ?? null;
+  const openContentClosed = openDayContent ? isCalendarDayClosed(openDayContent) : false;
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
     queryClient.invalidateQueries({ queryKey: ['group-calendar', groupId] })
@@ -505,6 +524,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
               }
               dayComponent={({ date, state }) => (
                 <CalendarDayCell
+                  assignments={assignmentsByDate[date.dateString] ?? EMPTY_ASSIGNMENTS}
                   canManage={canManage}
                   containerRef={screenRootRef}
                   date={date}
@@ -512,7 +532,6 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
                   isMenuOpen={openDayMenu?.date === date.dateString}
                   isToday={date.dateString === todayIso}
                   isPast={date.dateString < todayIso}
-                  marking={markingsByDate[date.dateString]}
                   onOpenContent={handleOpenDayContent}
                   onOpenMenu={handleOpenDayMenu}
                   onToggleSelect={handleToggleDaySelection}
@@ -549,8 +568,8 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         {openDayMenu && (
           <CalendarDayMenu
             closed={openClosed}
-            hasContent={hasCalendarDayContent(openMarking)}
-            isTraining={openMarking?.kind === 'training'}
+            hasContent={hasAssignments(openDayAssignments)}
+            isTraining={openDayAssignments.some((a) => a.kind === 'training')}
             onAssignOrEdit={() => { handleCloseDayMenu(); handleAssignOrEdit(openDayMenu.date); }}
             onCancel={() => { handleCloseDayMenu(); handleCancelSession(openDayMenu.date); }}
             onClear={() => { handleCloseDayMenu(); handleClearDay(openDayMenu.date); }}
