@@ -3,7 +3,7 @@ import {
   toGroupModel, toCreateGroupPayload, toUpdateGroupPayload, toInvitationModel, toInvitePayload, toTierModel,
   toCreatePreferencePayload, toPreferenceResponseModel, toProcessPaymentPayload, toPaymentModel, toSubscriptionModel,
   toTeamSearchResultModel, toJoinRequestModel, mergeSessionExercises,
-  toGroupCalendarDayModel, toAggregatedCalendarDayModel, toCalendarDayPayload, KEEP_CURRENT_SESSION,
+  toGroupAssignmentModel, toAggregatedAssignmentModel, toAssignmentPayload, KEEP_CURRENT_SESSION,
   toSessionInstanceModel,
   toTrainingPlanModel, toCreateTrainingPlanPayload, toStampPayload, toBulkAssignPayload,
   toRunnerSessionModel, toSessionFeedbackModel, toSessionFeedbackListModel, buildSessionReviewModel,
@@ -742,37 +742,45 @@ describe('mergeSessionExercises', () => {
   });
 });
 
-describe('toGroupCalendarDayModel', () => {
-  test('mapea un día de descanso', () => {
-    const dto = { id: 1, group_id: 5, date: '2026-10-05', kind: 'rest', is_presencial: false };
-    expect(toGroupCalendarDayModel(dto)).toEqual({
-      id: '1', groupId: '5', date: '2026-10-05', kind: 'rest',
-      otherName: null, sessionInstance: null, cancelledReason: null,
-      isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null,
-      presencialLocation: null, sourcePlanId: null,
+describe('toGroupAssignmentModel', () => {
+  test('mapea una asignación sin horario (asíncrona sin ventana)', () => {
+    const dto = { id: 1, group_id: 5, date: '2026-10-05', kind: 'other', other_name: 'Elongación', is_presencial: false, position: 1 };
+    expect(toGroupAssignmentModel(dto)).toEqual({
+      id: '1', groupId: '5', date: '2026-10-05', kind: 'other',
+      otherName: 'Elongación', sessionInstance: null, cancelledReason: null,
+      isPresencial: false, timeFrom: null, timeTo: null,
+      location: null, position: 1, sourcePlanId: null,
     });
   });
 
-  test('mapea un día presencial con sesión instanciada y ubicación', () => {
+  test('mapea una asignación presencial con sesión instanciada, horario y ubicación — campos SIN prefijo presencial_', () => {
     const dto = {
       id: 2, group_id: 5, date: '2026-10-06', kind: 'training',
       session_instance: {
         id: 123, name: 'Fartlek 5K', description: null,
         exercises: [{ id: 456, name: 'Trote', role: 'warmup', repeat_count: 1, rest_minutes: 0 }],
       },
-      is_presencial: true, presencial_time_from: '08:00', presencial_time_to: '09:30',
-      presencial_location: { lat: -34.6, lng: -58.4, label: 'Plaza' }, source_plan_id: 3,
+      is_presencial: true, time_from: '08:00', time_to: '09:30',
+      location: { lat: -34.6, lng: -58.4, label: 'Plaza' }, source_plan_id: 3, position: 1,
     };
-    const model = toGroupCalendarDayModel(dto);
+    const model = toGroupAssignmentModel(dto);
     expect(model.sessionInstance).toEqual({
       id: '123', name: 'Fartlek 5K', description: null, sourceSessionId: null,
       presencialOpen: null, openedAt: null, closedAt: null,
       exercises: [{ id: '456', name: 'Trote', role: 'warmup', repeatCount: 1, restMinutes: 0, sourceExerciseId: null }],
     });
-    expect(model.presencialTimeFrom).toBe('08:00');
-    expect(model.presencialTimeTo).toBe('09:30');
-    expect(model.presencialLocation).toEqual({ lat: -34.6, lng: -58.4, label: 'Plaza' });
+    expect(model.timeFrom).toBe('08:00');
+    expect(model.timeTo).toBe('09:30');
+    expect(model.location).toEqual({ lat: -34.6, lng: -58.4, label: 'Plaza' });
     expect(model.sourcePlanId).toBe('3');
+  });
+
+  test('deja timeFrom/timeTo en null cuando el DTO no los trae', () => {
+    const dto = { id: 2, group_id: 5, date: '2026-10-06', kind: 'training', is_presencial: false, position: 1 };
+    const model = toGroupAssignmentModel(dto);
+    expect(model.timeFrom).toBeNull();
+    expect(model.timeTo).toBeNull();
+    expect(model.location).toBeNull();
   });
 
   test('mapea session_id/exercise_id de origen cuando el backend los trae (Gap 7)', () => {
@@ -782,20 +790,20 @@ describe('toGroupCalendarDayModel', () => {
         id: 123, name: 'Fartlek 5K', description: null, session_id: 9,
         exercises: [{ id: 456, name: 'Trote', role: 'warmup', repeat_count: 1, rest_minutes: 0, exercise_id: 4 }],
       },
-      is_presencial: false,
+      is_presencial: false, position: 1,
     };
-    const model = toGroupCalendarDayModel(dto);
+    const model = toGroupAssignmentModel(dto);
     expect(model.sessionInstance.sourceSessionId).toBe('9');
     expect(model.sessionInstance.exercises[0].sourceExerciseId).toBe('4');
   });
 
-  test('session_instance null (día sin sesión, ej. rest/other)', () => {
-    const dto = { id: 3, group_id: 5, date: '2026-10-07', kind: 'other', other_name: 'Elongación', session_instance: null, is_presencial: false };
-    expect(toGroupCalendarDayModel(dto).sessionInstance).toBeNull();
+  test('session_instance null (asignación sin sesión, ej. other/cancelled)', () => {
+    const dto = { id: 3, group_id: 5, date: '2026-10-07', kind: 'other', other_name: 'Elongación', session_instance: null, is_presencial: false, position: 1 };
+    expect(toGroupAssignmentModel(dto).sessionInstance).toBeNull();
   });
 
   test('returns null for falsy dto', () => {
-    expect(toGroupCalendarDayModel(null)).toBeNull();
+    expect(toGroupAssignmentModel(null)).toBeNull();
   });
 });
 
@@ -829,80 +837,92 @@ describe('toSessionInstanceModel -- presencialOpen/openedAt/closedAt (Gap 26)', 
   });
 });
 
-describe('toAggregatedCalendarDayModel', () => {
+describe('toAggregatedAssignmentModel', () => {
   test('suma group_name/team_id/team_name y mapea presencial_collision', () => {
     const dto = {
       id: 5, group_id: 7, date: '2026-10-05', kind: 'training', other_name: null,
       session_instance: null, cancelled_reason: null, is_presencial: true,
-      presencial_time_from: '08:00', presencial_time_to: '09:30',
-      presencial_location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
-      source_plan_id: null,
+      time_from: '08:00', time_to: '09:30',
+      location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
+      source_plan_id: null, position: 1,
       group_name: 'Elite AM', team_id: 3, team_name: 'Runners Norte',
       presencial_collision: {
         type: 'same_team',
-        conflicts: [{ group_id: 9, group_name: 'Elite PM', team_id: 3, team_name: 'Runners Norte', date: '2026-10-05', presencial_time_from: '08:30', presencial_time_to: '10:00' }],
+        conflicts: [{ group_id: 9, group_name: 'Elite PM', team_id: 3, team_name: 'Runners Norte', date: '2026-10-05', time_from: '08:30', time_to: '10:00' }],
       },
     };
-    const model = toAggregatedCalendarDayModel(dto);
+    const model = toAggregatedAssignmentModel(dto);
     expect(model.groupId).toBe('7');
     expect(model.groupName).toBe('Elite AM');
     expect(model.teamId).toBe('3');
     expect(model.teamName).toBe('Runners Norte');
+    expect(model.timeFrom).toBe('08:00');
+    expect(model.timeTo).toBe('09:30');
     expect(model.presencialCollision).toEqual({
       type: 'same_team',
-      conflicts: [{ group_id: 9, group_name: 'Elite PM', team_id: 3, team_name: 'Runners Norte', date: '2026-10-05', presencial_time_from: '08:30', presencial_time_to: '10:00' }],
+      conflicts: [{ group_id: 9, group_name: 'Elite PM', team_id: 3, team_name: 'Runners Norte', date: '2026-10-05', time_from: '08:30', time_to: '10:00' }],
     });
   });
 
-  test('presencialCollision es null si el día no colisiona', () => {
+  test('presencialCollision es null si la asignación no colisiona', () => {
     const dto = {
-      id: 5, group_id: 7, date: '2026-10-05', kind: 'rest', other_name: null,
+      id: 5, group_id: 7, date: '2026-10-05', kind: 'other', other_name: 'Charla', position: 1,
       session_instance: null, cancelled_reason: null, is_presencial: false,
-      presencial_time_from: null, presencial_time_to: null, presencial_location: null,
+      time_from: null, time_to: null, location: null,
       source_plan_id: null, group_name: 'Elite AM', team_id: 3, team_name: 'Runners Norte',
     };
-    const model = toAggregatedCalendarDayModel(dto);
+    const model = toAggregatedAssignmentModel(dto);
     expect(model.presencialCollision).toBeNull();
   });
 });
 
-describe('toCalendarDayPayload', () => {
-  test('día de descanso solo manda kind', () => {
-    expect(toCalendarDayPayload({ kind: 'rest' })).toEqual({ kind: 'rest' });
-  });
-
-  test('otra actividad manda other_name', () => {
-    expect(toCalendarDayPayload({ kind: 'other', otherName: 'Elongación' })).toEqual({
-      kind: 'other', other_name: 'Elongación',
-    });
-  });
-
+describe('toAssignmentPayload', () => {
   test('entrenamiento no presencial manda session_id e is_presencial false, sin horarios/ubicación', () => {
-    const payload = toCalendarDayPayload({ kind: 'training', sessionId: '9', isPresencial: false });
+    const payload = toAssignmentPayload({ kind: 'training', sessionId: '9', isPresencial: false });
     expect(payload).toEqual({ kind: 'training', session_id: 9, is_presencial: false });
   });
 
-  test('entrenamiento presencial manda horarios y ubicación', () => {
-    const payload = toCalendarDayPayload({
+  test('entrenamiento presencial manda horarios y ubicación, sin prefijo presencial_', () => {
+    const payload = toAssignmentPayload({
       kind: 'training', sessionId: '9', isPresencial: true,
-      presencialTimeFrom: '08:00', presencialTimeTo: '09:30',
-      presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' },
+      timeFrom: '08:00', timeTo: '09:30',
+      location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
     });
     expect(payload).toEqual({
       kind: 'training', session_id: 9, is_presencial: true,
-      presencial_time_from: '08:00', presencial_time_to: '09:30',
-      presencial_location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
+      time_from: '08:00', time_to: '09:30',
+      location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
     });
   });
 
   test('entrenamiento con KEEP_CURRENT_SESSION no manda session_id (Gap 7 — conserva la instancia actual)', () => {
-    const payload = toCalendarDayPayload({ kind: 'training', sessionId: KEEP_CURRENT_SESSION, isPresencial: false });
+    const payload = toAssignmentPayload({ kind: 'training', sessionId: KEEP_CURRENT_SESSION, isPresencial: false });
     expect(payload).toEqual({ kind: 'training', is_presencial: false });
+    expect(payload).not.toHaveProperty('session_id');
   });
 
   test('cancelado manda solo cancelled_reason, sin session_id (el backend lo preserva)', () => {
-    expect(toCalendarDayPayload({ kind: 'cancelled', cancelledReason: 'Lluvia' })).toEqual({
+    expect(toAssignmentPayload({ kind: 'cancelled', cancelledReason: 'Lluvia' })).toEqual({
       kind: 'cancelled', cancelled_reason: 'Lluvia',
+    });
+  });
+
+  test('incluye date solo cuando el assignment lo trae (§8.2 — el PUT lo ignora, el POST lo requiere)', () => {
+    const withDate = toAssignmentPayload({ kind: 'cancelled', cancelledReason: 'Lluvia', date: '2026-03-24' });
+    expect(withDate).toHaveProperty('date', '2026-03-24');
+
+    const withoutDate = toAssignmentPayload({ kind: 'cancelled', cancelledReason: 'Lluvia' });
+    expect(withoutDate).not.toHaveProperty('date');
+  });
+
+  test('other con horario e is_presencial false manda time_from/time_to igual (§7.2 — horario desacoplado de presencialidad)', () => {
+    const payload = toAssignmentPayload({
+      kind: 'other', otherName: 'Charla de nutrición', isPresencial: false,
+      timeFrom: '19:00', timeTo: '20:00',
+    });
+    expect(payload).toEqual({
+      kind: 'other', other_name: 'Charla de nutrición', is_presencial: false,
+      time_from: '19:00', time_to: '20:00',
     });
   });
 });
@@ -974,27 +994,27 @@ describe('toStampPayload', () => {
 });
 
 describe('toBulkAssignPayload', () => {
-  test('arma el body de bulk-assign: dates + el mismo shape que toCalendarDayPayload', () => {
+  test('arma el body de bulk-assign: dates + el mismo shape que toAssignmentPayload', () => {
     const payload = toBulkAssignPayload({
       dates: ['2026-10-05', '2026-10-06'],
-      day: { kind: 'rest' },
+      day: { kind: 'other', otherName: 'Elongación', isPresencial: false },
     });
-    expect(payload).toEqual({ dates: ['2026-10-05', '2026-10-06'], kind: 'rest' });
+    expect(payload).toEqual({ dates: ['2026-10-05', '2026-10-06'], kind: 'other', other_name: 'Elongación', is_presencial: false });
   });
 
-  test('con un día de entrenamiento presencial, incluye horario y ubicación', () => {
+  test('con una asignación de entrenamiento presencial, incluye horario y ubicación sin prefijo presencial_', () => {
     const payload = toBulkAssignPayload({
       dates: ['2026-10-05'],
       day: {
         kind: 'training', sessionId: '9', isPresencial: true,
-        presencialTimeFrom: '08:00', presencialTimeTo: '09:30',
-        presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' },
+        timeFrom: '08:00', timeTo: '09:30',
+        location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
       },
     });
     expect(payload).toEqual({
       dates: ['2026-10-05'], kind: 'training', session_id: 9, is_presencial: true,
-      presencial_time_from: '08:00', presencial_time_to: '09:30',
-      presencial_location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
+      time_from: '08:00', time_to: '09:30',
+      location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
     });
   });
 });

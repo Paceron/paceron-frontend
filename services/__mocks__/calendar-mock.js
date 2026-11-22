@@ -66,9 +66,10 @@ function __seedCalendarDay(groupId, date) {
     },
     cancelled_reason: null,
     is_presencial: false,
-    presencial_time_from: null,
-    presencial_time_to: null,
-    presencial_location: null,
+    time_from: null,
+    time_to: null,
+    location: null,
+    position: 1,
     source_plan_id: null,
     created_at: now,
     updated_at: now,
@@ -103,6 +104,47 @@ export async function mockGetGroupCalendar(groupId, from, to) {
   return Object.values(mockCalendarDays).filter(
     (d) => String(d.group_id) === String(groupId) && d.date >= from && d.date <= to,
   );
+}
+
+// --- Puente mínimo hacia el contrato id-addressed del change
+// multi-assignment-per-day (2026-11-21) ---
+// NOTA: el storage de este mock sigue siendo uno-por-fecha
+// (`mockCalendarDays` indexado por `groupId::date`, ver `keyFor` arriba)
+// -- el rediseño a N-por-fecha (y sacar `kind='rest'`) es alcance
+// explícito de la Tarea 11 de este change
+// (docs/superpowers/plans/2026-11-21-multi-assignment-per-day.md). Esto
+// solo adapta las firmas (`assignmentId` en vez de `date`,
+// `time_from`/`time_to`/`location` sin prefijo) para que
+// services/calendar.js no importe nombres inexistentes mientras tanto.
+function findByAssignmentId(assignmentId) {
+  const id = Number(assignmentId);
+  return Object.values(mockCalendarDays).find((d) => d.id === id) ?? null;
+}
+
+export async function mockCreateAssignment(groupId, payload) {
+  return await mockUpsertCalendarDay(groupId, payload.date, payload);
+}
+
+export async function mockUpdateAssignment(groupId, assignmentId, payload) {
+  const existing = findByAssignmentId(assignmentId);
+  if (!existing) {
+    const error = new Error('asignación no encontrada');
+    error.status = 404;
+    throw error;
+  }
+  // El PUT real ignora `date` del body (no mueve de fecha) -- se reusa la
+  // fecha ya guardada.
+  return await mockUpsertCalendarDay(groupId, existing.date, payload);
+}
+
+export async function mockDeleteAssignment(groupId, assignmentId) {
+  const existing = findByAssignmentId(assignmentId);
+  if (!existing) return null;
+  return await mockDeleteCalendarDay(groupId, existing.date);
+}
+
+export async function mockClearCalendarDay(groupId, date) {
+  return await mockDeleteCalendarDay(groupId, date);
 }
 
 // GET /session-instances/:id standalone (Gap 14) -- bug real 2026-10-29,
@@ -151,9 +193,10 @@ export async function mockUpsertCalendarDay(groupId, date, payload) {
     session_instance: sessionInstance,
     cancelled_reason: payload.cancelled_reason ?? null,
     is_presencial: payload.is_presencial ?? false,
-    presencial_time_from: payload.presencial_time_from ?? null,
-    presencial_time_to: payload.presencial_time_to ?? null,
-    presencial_location: payload.presencial_location ?? null,
+    time_from: payload.time_from ?? null,
+    time_to: payload.time_to ?? null,
+    location: payload.location ?? null,
+    position: existing?.position ?? 1,
     source_plan_id: existing?.source_plan_id ?? null,
     created_at: existing?.created_at ?? now,
     updated_at: now,
@@ -182,9 +225,9 @@ export async function mockStampPlan(groupId, { plan_id, start_date, force, exclu
       other_name: planDay.other_name,
       session_id: planDay.kind === 'training' ? planDay.session_id : undefined,
       is_presencial: presencial,
-      presencial_time_from: presencial ? planDay.default_time_from : null,
-      presencial_time_to: presencial ? planDay.default_time_to : null,
-      presencial_location: presencial ? planDay.default_location : null,
+      time_from: presencial ? planDay.default_time_from : null,
+      time_to: presencial ? planDay.default_time_to : null,
+      location: presencial ? planDay.default_location : null,
     };
     const savedDay = await mockUpsertCalendarDay(groupId, dates[i], payload);
     savedDay.source_plan_id = Number(plan_id);

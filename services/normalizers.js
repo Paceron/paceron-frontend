@@ -904,11 +904,12 @@ export function toTeamConfigurationModel(dto) {
 }
 
 // ---------------------------------------------------------------------
-// Calendario de grupo (GroupCalendarDay) — ver
-// docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md. IDs como string (mismo
-// criterio que toSessionModel/toGroupModel) para evitar el bug de tipo
-// ya documentado en CLAUDE.md ("IDs numéricos en bodies de request") —
-// toCalendarDayPayload los vuelve a Number() donde el backend lo espera.
+// Calendario de grupo (GroupAssignment, antes GroupCalendarDay) — ver
+// docs/superpowers/specs/2026-11-21-multi-assignment-per-day-design.md.
+// IDs como string (mismo criterio que toSessionModel/toGroupModel) para
+// evitar el bug de tipo ya documentado en CLAUDE.md ("IDs numéricos en
+// bodies de request") — toAssignmentPayload los vuelve a Number() donde
+// el backend lo espera.
 // ---------------------------------------------------------------------
 
 // SessionInstance embebida (copia congelada — ver
@@ -944,7 +945,14 @@ export function toSessionInstanceModel(dto) {
   };
 }
 
-export function toGroupCalendarDayModel(dto) {
+// toGroupAssignmentModel reemplaza a toGroupCalendarDayModel (change
+// multi-assignment-per-day, 2026-11-21) — el backend pasó de un día con a
+// lo sumo una asignación a N asignaciones por fecha, direccionadas por
+// `id` propio. `time_from`/`time_to`/`location` llegan SIN el prefijo
+// `presencial_` (renombre de columna end-to-end, §7.1/§7.2 de la spec):
+// el horario ahora es válido para cualquier `kind`/`is_presencial`, no
+// solo para training presencial, así que el nombre viejo mentía.
+export function toGroupAssignmentModel(dto) {
   if (!dto) return null;
   return {
     id: String(dto.id),
@@ -955,20 +963,21 @@ export function toGroupCalendarDayModel(dto) {
     sessionInstance: toSessionInstanceModel(dto.session_instance),
     cancelledReason: dto.cancelled_reason ?? null,
     isPresencial: Boolean(dto.is_presencial),
-    presencialTimeFrom: dto.presencial_time_from ?? null,
-    presencialTimeTo: dto.presencial_time_to ?? null,
-    presencialLocation: dto.presencial_location
-      ? { lat: dto.presencial_location.lat, lng: dto.presencial_location.lng, label: dto.presencial_location.label ?? null }
+    timeFrom: dto.time_from ?? null,
+    timeTo: dto.time_to ?? null,
+    location: dto.location
+      ? { lat: dto.location.lat, lng: dto.location.lng, label: dto.location.label ?? null }
       : null,
+    position: dto.position,
     sourcePlanId: dto.source_plan_id != null ? String(dto.source_plan_id) : null,
   };
 }
 
-// Día de la vista agregada (member-calendar/administered-calendar, Gap
-// 11) — todo lo de toGroupCalendarDayModel más group/team resueltos
+// Asignación de la vista agregada (member-calendar/administered-calendar,
+// Gap 11) — todo lo de toGroupAssignmentModel más group/team resueltos
 // server-side y, solo en administered-calendar, presencial_collision.
-export function toAggregatedCalendarDayModel(dto) {
-  const base = toGroupCalendarDayModel(dto);
+export function toAggregatedAssignmentModel(dto) {
+  const base = toGroupAssignmentModel(dto);
   if (!base) return null;
   return {
     ...base,
@@ -984,37 +993,55 @@ export function toAggregatedCalendarDayModel(dto) {
 // Sentinel de "mantener la instancia actual, no reasignar" — Gap 7
 // resuelto 2026-09-21: el backend ahora permite omitir `session_id` en un
 // día `training` que ya tiene instancia, y la conserva sin reinstanciar.
+// Sobrevive sin cambios al change multi-assignment-per-day (§8.2).
 export const KEEP_CURRENT_SESSION = '__keep__';
 
-// Manda solo los campos que corresponden según `kind` — mismo criterio
-// que toPlanDayPayload, el servidor valida igual pero no hay que mandarle
-// basura. `session_id` de un día cancelado NO se manda — el backend lo
-// preserva del lado suyo (ver §3.1 de la spec: "si kind pasa a cancelled,
-// se mantiene"). Tampoco se manda si `day.sessionId === KEEP_CURRENT_SESSION`
-// — mismo criterio, ahora también disponible para `training` (Gap 7).
-export function toCalendarDayPayload(day) {
-  const payload = { kind: day.kind };
+// toAssignmentPayload reemplaza a toCalendarDayPayload — body de
+// POST/PUT /groups/{id}/calendar(/assignments/{id}) (§8.2). Cambios de
+// fondo contra el payload viejo:
+// - `time_from`/`time_to`/`location` ya no dependen de `kind==='training'`
+//   ni de `isPresencial` (§7.2, horario desacoplado de la presencialidad):
+//   se mandan para cualquier kind que los traiga, incluido `other`.
+// - `is_presencial` se manda para cualquier kind salvo `cancelled` (que
+//   hereda lo que tenía antes y no se edita).
+// - `date` se incluye SOLO si el assignment lo trae (Ruling C): el POST
+//   la requiere, el PUT la ignora — no hay payload builder separado por
+//   verbo, el caller decide pasando o no `date` en el objeto.
+// - `session_id` sigue sin mandarse si `sessionId === KEEP_CURRENT_SESSION`
+//   (Gap 7, regresión preservada) ni para `cancelled` (el backend lo
+//   preserva del lado suyo).
+export function toAssignmentPayload(assignment) {
+  const payload = { kind: assignment.kind };
 
-  if (day.kind === 'other') {
-    payload.other_name = day.otherName;
+  if (assignment.date != null) {
+    payload.date = assignment.date;
   }
 
-  if (day.kind === 'training') {
-    if (day.sessionId !== KEEP_CURRENT_SESSION) {
-      payload.session_id = Number(day.sessionId);
+  if (assignment.kind === 'other') {
+    payload.other_name = assignment.otherName;
+  }
+
+  if (assignment.kind === 'training') {
+    if (assignment.sessionId !== KEEP_CURRENT_SESSION) {
+      payload.session_id = Number(assignment.sessionId);
     }
-    payload.is_presencial = Boolean(day.isPresencial);
-    if (day.isPresencial) {
-      payload.presencial_time_from = day.presencialTimeFrom;
-      payload.presencial_time_to = day.presencialTimeTo;
-      payload.presencial_location = day.presencialLocation
-        ? { lat: day.presencialLocation.lat, lng: day.presencialLocation.lng, label: day.presencialLocation.label || null }
+  }
+
+  if (assignment.kind === 'cancelled') {
+    payload.cancelled_reason = assignment.cancelledReason;
+  }
+
+  if (assignment.kind !== 'cancelled') {
+    payload.is_presencial = Boolean(assignment.isPresencial);
+    if (assignment.timeFrom != null && assignment.timeTo != null) {
+      payload.time_from = assignment.timeFrom;
+      payload.time_to = assignment.timeTo;
+    }
+    if (assignment.isPresencial) {
+      payload.location = assignment.location
+        ? { lat: assignment.location.lat, lng: assignment.location.lng, label: assignment.location.label || null }
         : null;
     }
-  }
-
-  if (day.kind === 'cancelled') {
-    payload.cancelled_reason = day.cancelledReason;
   }
 
   return payload;
@@ -1028,11 +1055,11 @@ export function toStampPayload({ planId, startDate, force, excludeDates }) {
   return { plan_id: Number(planId), start_date: startDate, force: Boolean(force), exclude_dates: excludeDates ?? [] };
 }
 
-// Body de POST /groups/{id}/calendar/bulk — mismo shape por-día que
-// toCalendarDayPayload, con `dates` agregado (el backend aplica el mismo
-// contenido a todas las fechas listadas).
+// Body de POST /groups/{id}/calendar/bulk — mismo shape por-asignación
+// que toAssignmentPayload, con `dates` agregado (el backend AGREGA ese
+// contenido a cada fecha listada, ya no pisa — §8.3).
 export function toBulkAssignPayload({ dates, day }) {
-  return { dates, ...toCalendarDayPayload(day) };
+  return { dates, ...toAssignmentPayload(day) };
 }
 
 // --- Registro de Sesión / revisión (spec 2026-09-24-session-registration-review) ---
