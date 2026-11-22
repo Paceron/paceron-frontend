@@ -220,6 +220,7 @@ El nombre GroupCalendarDay afirmaba la invariante que este cambio elimina."
 **Interfaces:**
 - Consumes: `dbs.GroupAssignment`, `dbs.PlanActivity` de la Tarea 2.
 - Produces, en el DAO: `GetByID(ctx, id int64) (*dbs.GroupAssignment, error)`, `MaxPosition(ctx, groupID int64, date time.Time) (int, error)`, `DeleteByID(ctx, id int64) error`. `GetRange` conserva su firma y pasa a devolver N filas por fecha, ordenadas por `date, time_from NULLS FIRST, position`.
+- Produces, en el DAO: `InsertMany(ctx, rows []*dbs.GroupAssignment) ([]*dbs.GroupAssignment, error)` **reemplaza a `UpsertMany`**, y `Upsert` se elimina. Ver el Step 3bis — esto entró a esta tarea por una ruling, no estaba en el plan original.
 - Produces, en el servicio: `CreateAssignment(ctx *gin.Context, groupID, callerID int64, req calendar.CalendarDayRequest) (*calendar.CalendarDayResponse, error)`, `UpdateAssignment(ctx *gin.Context, assignmentID, callerID int64, req calendar.CalendarDayRequest) (*calendar.CalendarDayResponse, error)`, `DeleteAssignment(ctx *gin.Context, assignmentID, callerID int64) error`, `ClearDay(ctx *gin.Context, groupID, callerID int64, date time.Time) error`. `UpsertDay` y `DeleteDay` se eliminan; `ClearDay` hereda el cuerpo de `DeleteDay`.
 
 - [ ] **Step 1: Escribir los tests**
@@ -235,6 +236,14 @@ En `calendar_service_multi_test.go`, con testify y el patrón de mocks de `calen
 - `TestClearDay_BorraTodas` — `ClearDay` sobre un día de 3 deja 0.
 - `TestGetRange_OrdenaSinHorarioPrimero` — un día con una sin horario y una a las 18:00 devuelve primero la sin horario.
 
+Y tres que entraron por la ruling del Step 3bis:
+
+- `TestStamp_NoTira42P10` — estampar un plan sobre un grupo vacío escribe las filas sin error de Postgres.
+- `TestBulk_NoTira42P10` — un `bulk` sobre tres fechas escribe sin error de Postgres.
+- `TestShift_NoTira42P10` — un corrimiento escribe sin error de Postgres.
+
+Los tres van contra la base de test real (`TEST_DB_HOST`), no contra mocks: el defecto que cubren es un error de Postgres, y un mock de DAO no lo puede producir.
+
 - [ ] **Step 2: Correr y verificar que fallan**
 
 Run: `go test ./cmd/api/services/ -run "TestCreateAssignment|TestUpdateAssignment|TestDeleteAssignment|TestClearDay|TestGetRange_Ordena" -v`
@@ -243,6 +252,14 @@ Expected: FAIL — `CreateAssignment` undefined.
 - [ ] **Step 3: Implementar el DAO**
 
 `GetByID`, `MaxPosition`, `DeleteByID`. `GetRange` suma el `ORDER BY date, time_from NULLS FIRST, position`.
+
+- [ ] **Step 3bis: Sacar el `ON CONFLICT (group_id, date)` del write path**
+
+**No estaba en el plan original — entró por una ruling del controller tras la review de la Tarea 2.** `UpsertMany` y `Upsert` hacen `INSERT ... ON CONFLICT (group_id, date) DO UPDATE`. La Tarea 2 dropeó ese índice único, así que **el conflict target ya no existe**: en cualquier base migrada, todo `stamp` y todo `bulk` devuelve `SQLSTATE 42P10` y un 500. No es solo suite roja. Y en el modelo nuevo "upsert por `(group_id, date)`" no significa nada: hay N filas por fecha.
+
+`UpsertMany` pasa a `InsertMany` — inserción batch plana, sin cláusula `ON CONFLICT`. `Upsert` se elimina. Los cinco call sites de `calendar_service.go` (`:1041`, `:1099`, `:1488`, `:1593`, `:1702` en la numeración previa a esta tarea) se adaptan a borrar-y-insertar donde hoy dependen de que el upsert pise la fila existente — `Stamp` ya tiene su detección de conflicto y su `force`, así que ahí el cambio es chico.
+
+Alcance acotado a propósito: **acá se arregla solo que no explote.** La semántica definitiva (`bulk` aditivo, `force` del stamp como vaciar-y-reemplazar, un `sequence_no` vacío que no limpia nada) es de la Tarea 17, con sus tests. No adelantarla.
 
 - [ ] **Step 4: Implementar el servicio**
 
