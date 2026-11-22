@@ -20,6 +20,7 @@ import { canAddToSelection } from '../../utils/calendar-selection.js';
 import { KIND_DOT_COLORS } from '../../utils/calendar-kind-colors.js';
 import { buildDayTooltipLabel } from '../../utils/calendar-day-tooltip.js';
 import { hasAssignments } from '../../utils/calendar-day-content.js';
+import { pickRepresentativeAssignment } from '../../utils/calendar-representative-assignment.js';
 import { summarizeMonthAssignments } from '../../utils/calendar-month-summary.js';
 import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
 import { useCalendarActivityStore, useCalendarDateActivity } from '../../store/calendar-activity-store.js';
@@ -72,10 +73,9 @@ function CalendarDayCell({ date, state, isToday, isPast, assignments, containerR
   const hasContent = hasAssignments(assignments);
   // La asignación "representativa" del día decide el color de fondo
   // relleno (KIND_FILLED_CLASS más abajo, un solo color por celda) cuando
-  // hay varias con distinto kind -- misma prioridad que ya usaba la vista
-  // agregada antes de este cambio: la primera presencial, si hay alguna,
-  // si no la primera del array.
-  const representative = assignments.find((a) => a.isPresencial) ?? assignments[0] ?? null;
+  // hay varias con distinto kind -- ver pickRepresentativeAssignment para
+  // la prioridad y por qué es una sola función compartida.
+  const representative = pickRepresentativeAssignment(assignments);
   // Único cómputo de "cerrado" de la celda (el otro, local y redundante,
   // se sacó 2026-11-12: comparaba marking contra isCalendarDayClosed con
   // el mismo bug de abajo, y su único consumo -- la opacidad del punto de
@@ -376,10 +376,9 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   // GroupDayContentModal (`day` prop) todavía asume UNA asignación por
   // fecha -- rediseñarlo para N es la Tarea 8 (la grilla del día
   // reemplaza a este modal, §10.3 de la spec). Mientras tanto se le sigue
-  // pasando una sola asignación "representativa" de la fecha, mismo
-  // criterio que ya usa CalendarDayCell (primera presencial, si hay, si
-  // no la primera del array).
-  const openContentDay = openContentAssignments.find((a) => a.isPresencial) ?? openContentAssignments[0] ?? null;
+  // pasando la misma asignación "representativa" que CalendarDayCell
+  // (ver pickRepresentativeAssignment).
+  const openContentDay = pickRepresentativeAssignment(openContentAssignments);
   const openContentClosed = openDayContent ? isCalendarDayClosed(openDayContent) : false;
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
@@ -569,6 +568,12 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
           <CalendarDayMenu
             closed={openClosed}
             hasContent={hasAssignments(openDayAssignments)}
+            // A propósito NO usa la asignación representativa: "Cancelar
+            // sesión" (CalendarDayOverflowActions) navega por `date`, no
+            // por un id de asignación (ver handleCancelSession), así que
+            // la pregunta correcta es "¿hay algún training este día?",
+            // sobre todo el array -- no sobre la que se elige para
+            // mostrar contenido en el modal.
             isTraining={openDayAssignments.some((a) => a.kind === 'training')}
             onAssignOrEdit={() => { handleCloseDayMenu(); handleAssignOrEdit(openDayMenu.date); }}
             onCancel={() => { handleCloseDayMenu(); handleCancelSession(openDayMenu.date); }}

@@ -78,8 +78,8 @@ export function GroupDayContentModal({ visible, day, teamId, groupId, closed, on
               <View className="mt-2 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
                 <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-                  {day.presencialTimeFrom}–{day.presencialTimeTo}
-                  {day.presencialLocation?.label ? ` · ${day.presencialLocation.label}` : ''}
+                  {day.timeFrom}–{day.timeTo}
+                  {day.location?.label ? ` · ${day.location.label}` : ''}
                 </Text>
               </View>
             )}
