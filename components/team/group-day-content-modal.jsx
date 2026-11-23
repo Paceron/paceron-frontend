@@ -6,7 +6,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { isWeb } from '../../utils/platform.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
-import { KIND_CARD_CLASS } from '../../utils/calendar-kind-colors.js';
+import { KIND_CARD_CLASS, KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { hasAssignments } from '../../utils/calendar-day-content.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { DayGrid } from '../calendar/day-grid.jsx';
@@ -15,10 +15,12 @@ import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx'
 const idPrefix = 'group-day-content-modal';
 const PILL_TEXT_CLASS = 'text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200';
 
+// Mismo lookup que day-grid.jsx/day-detail-modal.jsx -- `rest` sigue
+// siendo un kind vivo (ver CLAUDE.md §7.3) y esta función había perdido
+// esa rama en la reescritura, cayendo siempre a 'Entrenamiento'.
 function kindLabelFor(assignment) {
-  if (assignment.kind === 'other') return assignment.otherName || 'Otra actividad';
-  if (assignment.kind === 'cancelled') return 'Sesión cancelada';
-  return 'Entrenamiento';
+  if (assignment.kind === 'other') return assignment.otherName || KIND_LABELS.other;
+  return KIND_LABELS[assignment.kind] ?? KIND_LABELS.other;
 }
 
 // Detalle de la asignación tocada en la grilla -- fijo debajo del carril
@@ -166,7 +168,7 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
               {formatWeekdayLabel(date, { short: true })}, {formatDisplayDate(date)}
             </Text>
 
-            <DayGrid assignments={list} onSelectAssignment={setSelected} variant="group" />
+            <DayGrid assignments={list} onSelectAssignment={setSelected} />
 
             {selected && (
               <SelectedAssignmentPanel
