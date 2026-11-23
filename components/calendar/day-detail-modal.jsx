@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { KIND_CARD_CLASS } from '../../utils/calendar-kind-colors.js';
+import { KIND_CARD_CLASS, KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
@@ -16,10 +16,14 @@ import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 
+// Mismo lookup que day-grid.jsx -- `rest` sigue siendo un kind vivo
+// (eliminarlo es tarea de otra etapa, ver CLAUDE.md §7.3) y esta función
+// había perdido esa rama en la reescritura: caía siempre a
+// 'Entrenamiento', así que un entrenador que tocaba un día de descanso
+// veía el título de una sesión de entrenamiento inventada.
 function kindLabel(assignment) {
-  if (assignment.kind === 'other') return assignment.otherName || 'Otra actividad';
-  if (assignment.kind === 'cancelled') return 'Sesión cancelada';
-  return 'Entrenamiento';
+  if (assignment.kind === 'other') return assignment.otherName || KIND_LABELS.other;
+  return KIND_LABELS[assignment.kind] ?? KIND_LABELS.other;
 }
 
 // Panel de detalle de UNA asignación -- se abre al tocar una caja de la
@@ -29,7 +33,15 @@ function kindLabel(assignment) {
 // es la única mutación inline, con confirmación porque vacía TODO el día,
 // no solo esta asignación (mismo endpoint de siempre, ver ClearDayConfirm
 // más abajo).
-function AssignmentDetailPanel({ assignment, variant, onClose, onRequestClear }) {
+//
+// `aggregated` y `role` son dos ejes independientes, no un solo
+// `variant` (ver nota de day-grid.jsx para el bug que causó). `aggregated`
+// decide si se muestra el meta de equipo/grupo y la colisión -- vale
+// true para LAS DOS vistas agregadas (administered del entrenador Y
+// member del corredor), porque un usuario puede pertenecer a varios
+// grupos sea cual sea su rol. `role` decide el set de acciones: 'runner'
+// (Iniciar entrenamiento) o 'trainer' (Iniciar/Editar/Vaciar/Cancelar).
+function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onRequestClear }) {
   const router = useRouter();
   const colors = useThemeColors();
   const idPrefix = 'day-detail-modal-detail-panel';
@@ -64,7 +76,7 @@ function AssignmentDetailPanel({ assignment, variant, onClose, onRequestClear })
             {exerciseCount} ejercicio{exerciseCount === 1 ? '' : 's'}
           </Text>
         )}
-        {variant === 'aggregated' && (
+        {aggregated && (
           <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
             <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
               {assignment.teamName}
@@ -83,7 +95,7 @@ function AssignmentDetailPanel({ assignment, variant, onClose, onRequestClear })
             </Text>
           </View>
         )}
-        {variant === 'aggregated' && assignment.presencialCollision && (
+        {aggregated && assignment.presencialCollision && (
           <View className="mt-2 rounded-lg bg-red-50 px-2 py-1.5 dark:bg-red-900/20" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
             <Text className="text-[11px] font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-collision-label`} testID={`${idPrefix}-collision-label`}>
               Colisiona con {assignment.presencialCollision.conflicts.map((c) => `${c.group_name} (${c.team_name})`).join(', ')}
@@ -93,12 +105,12 @@ function AssignmentDetailPanel({ assignment, variant, onClose, onRequestClear })
       </View>
 
       <View className="p-1" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
-        {variant === 'member' && (
+        {role === 'runner' && (
           <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
             <StartSessionButton assignment={assignment} role="runner" />
           </View>
         )}
-        {variant === 'aggregated' && (
+        {role === 'trainer' && (
           <>
             <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
               <StartSessionButton assignment={assignment} role="trainer" teamId={assignment.teamId} />
@@ -175,7 +187,7 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
   );
 }
 
-export function DayDetailModal({ visible, onClose, date, assignments, variant, loading }) {
+export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading }) {
   const colors = useThemeColors();
   const [detailPanel, setDetailPanel] = useState(null); // { top, assignment } | null
   const [clearTarget, setClearTarget] = useState(null);
@@ -206,11 +218,21 @@ export function DayDetailModal({ visible, onClose, date, assignments, variant, l
 
   return (
     <Modal animationType="fade" nativeID="day-detail-modal" onRequestClose={handleClose} testID="day-detail-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop">
-        <Pressable
-          className="max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+      {/* Backdrop y card como HERMANOS, no backdrop envolviendo card --
+          mismo patrón (y mismo motivo) que group-day-content-modal.jsx:
+          DayGrid trae un ScrollView horizontal activo en nativo, y con
+          el card como HIJO del backdrop (como estaba acá antes) el card
+          reclama el responder en touch-down de todos los toques y corta
+          el pipeline nativo antes de que ese ScrollView pueda interceptar
+          el pan -- un swipe lento nunca scrollea. Con backdrop y card en
+          posición absoluta como hermanos, un touch sobre el card nunca
+          llega al backdrop por z-order nativo, sin ningún reclamo de
+          responder de por medio. Ver CLAUDE.md, sección "Modales". */}
+      <View className="flex-1 items-center justify-center px-4" nativeID="day-detail-modal-overlay" testID="day-detail-modal-overlay">
+        <Pressable className="absolute inset-0 bg-black/50" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop" />
+        <View
+          className="relative max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
           nativeID="day-detail-modal-card"
-          onPress={handleCloseDetailPanel}
           testID="day-detail-modal-card"
         >
           <View className="relative" nativeID="day-detail-modal-card-inner" testID="day-detail-modal-card-inner">
@@ -222,15 +244,15 @@ export function DayDetailModal({ visible, onClose, date, assignments, variant, l
                 <ActivityIndicator color={colors.primary} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />
               </View>
             ) : (
-              <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} variant={variant} />
+              <DayGrid aggregated={aggregated} assignments={assignments} onSelectAssignment={handleSelectAssignment} />
             )}
 
             <AnimatedDropdown anchorStyle={detailPanel ? { right: 12, top: detailPanel.top } : {}} onClose={handleCloseDetailPanel} open={Boolean(detailPanel)}>
-              {detailPanel && <AssignmentDetailPanel assignment={detailPanel.assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} variant={variant} />}
+              {detailPanel && <AssignmentDetailPanel aggregated={aggregated} assignment={detailPanel.assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />}
             </AnimatedDropdown>
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
 
       <ClearDayConfirm clearTarget={clearTarget} onCancel={() => setClearTarget(null)} onCleared={() => setClearTarget(null)} />
     </Modal>
