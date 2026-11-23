@@ -13,6 +13,16 @@ const hasWindow = (a) => typeof a?.timeFrom === 'string' && typeof a?.timeTo ===
 
 const isCancelled = (a) => a?.kind === 'cancelled';
 
+// La regla de medio abierto en sí, en un solo lugar: un borde de inicio
+// "entra" en un rango [_, end) si arranca estrictamente antes de que ese
+// rango termine. Bordes que se tocan (start === end) NO entran — es lo que
+// distingue esto de un simple cruce de bordes. `overlaps()` y
+// `groupOverlapping()` comparten este helper en vez de llevar cada uno su
+// propio `<`, para que una futura corrección/extensión de la regla no
+// tenga que propagarse a mano entre los dos (ver nota del code review que
+// encontró la duplicación).
+const startsBefore = (start, end) => start < end;
+
 // Intervalo medio abierto [from, to): dos ventanas solapan si cada una
 // arranca antes de que la otra termine. Bordes que se tocan (una termina
 // justo cuando la otra arranca) no solapan — es lo que distingue este
@@ -21,7 +31,7 @@ const isCancelled = (a) => a?.kind === 'cancelled';
 export function overlaps(a, b) {
   if (isCancelled(a) || isCancelled(b)) return false;
   if (!hasWindow(a) || !hasWindow(b)) return false;
-  return a.timeFrom < b.timeTo && b.timeFrom < a.timeTo;
+  return startsBefore(a.timeFrom, b.timeTo) && startsBefore(b.timeFrom, a.timeTo);
 }
 
 // Agrupa en cadenas de solapamiento: recorre ordenado por timeFrom
@@ -49,7 +59,7 @@ export function groupOverlapping(assignments) {
   let chainEnd = null; // timeTo máximo de la cadena abierta
 
   for (const a of chainable) {
-    if (currentGroup && a.timeFrom < chainEnd) {
+    if (currentGroup && startsBefore(a.timeFrom, chainEnd)) {
       currentGroup.push(a);
       if (a.timeTo > chainEnd) chainEnd = a.timeTo;
     } else {

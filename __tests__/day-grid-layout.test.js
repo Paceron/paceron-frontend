@@ -161,6 +161,57 @@ describe('buildDayGridLayout', () => {
     expect(layoutLate.hourTo).toBe(24);
   });
 
+  // El clamp de arriba ahora SÍ es necesario (antes era inalcanzable desde
+  // cualquier 'HH:MM' válido): con el borde de cola real de una caja corta
+  // (start + max(duración, MIN_BOX_MINUTES)), 23:50-23:55 da
+  // 1430 + max(5, 44.21) ≈ 1474.21 → ceil(1474.21/60) = ceil(24.57) = 25,
+  // que sin el Math.min(24, …) se devolvería tal cual.
+  test('una caja corta pegada a medianoche empuja hourTo más allá de 24 sin el clamp', () => {
+    const lateShort = assignment({ id: 1, timeFrom: '23:50', timeTo: '23:55' });
+    const layout = buildDayGridLayout([lateShort]);
+    expect(layout.hourTo).toBe(24);
+  });
+
+  // Finding 1 (CRITICAL): una caja corta cerca del FIN de la ventana no debe
+  // renderizar por fuera de su propia grilla. Caso del brief, verificado a
+  // mano: earliestStart=1135, latestEnd=1140 (18:55-19:00). hourFrom=17.
+  // Con el borde de cola real: 1135 + max(5, 44.21) ≈ 1179.21 →
+  // ceil(1179.21/60) = ceil(19.65) = 20 → hourTo: 20 (no 19).
+  // topPx = (1135/60)*38 - 17*38 ≈ 72.83. heightPx = MIN_BOX_PX = 28.
+  // bottom ≈ 100.83. Grid height = (20-17)*38 = 114. 100.83 <= 114: adentro.
+  test('una caja corta cerca del fin de la ventana no se pasa del fondo de su propia grilla', () => {
+    const a = assignment({ id: 1, timeFrom: '18:55', timeTo: '19:00' });
+    const layout = buildDayGridLayout([a]);
+    expect(layout.hourTo).toBe(20);
+    const box = layout.timed[0];
+    const gridHeightPx = (layout.hourTo - layout.hourFrom) * HOUR_PX;
+    expect(box.topPx + box.heightPx).toBeLessThanOrEqual(gridHeightPx);
+  });
+
+  // La regla general detrás del caso puntual de arriba: ninguna caja, sea
+  // corta al inicio, corta al final, larga, o parte de una cadena de
+  // solapadas, puede dibujarse por fuera del alto de su propia grilla.
+  test('invariante: ninguna caja se pasa del fondo de la grilla, en ninguna de estas formas', () => {
+    const shapes = [
+      [assignment({ id: 1, timeFrom: '08:00', timeTo: '08:05' })], // corta al inicio
+      [assignment({ id: 1, timeFrom: '18:55', timeTo: '19:00' })], // corta al final
+      [assignment({ id: 1, timeFrom: '08:00', timeTo: '10:00' })], // larga
+      [
+        assignment({ id: 1, timeFrom: '08:00', timeTo: '10:00' }),
+        assignment({ id: 2, timeFrom: '09:55', timeTo: '10:00' }),
+        assignment({ id: 3, timeFrom: '09:00', timeTo: '11:00' }),
+      ], // cadena con una caja corta pegada al fin de la cadena
+    ];
+
+    for (const list of shapes) {
+      const layout = buildDayGridLayout(list);
+      const gridHeightPx = (layout.hourTo - layout.hourFrom) * HOUR_PX;
+      for (const box of layout.timed) {
+        expect(box.topPx + box.heightPx).toBeLessThanOrEqual(gridHeightPx);
+      }
+    }
+  });
+
   test('timed y untimed conviven en el mismo día sin pisarse', () => {
     const timed = assignment({ id: 1, timeFrom: '18:00', timeTo: '19:00' });
     const untimed = assignment({ id: 2, timeFrom: null, timeTo: null, position: 0 });
@@ -168,5 +219,22 @@ describe('buildDayGridLayout', () => {
     expect(layout.timed).toHaveLength(1);
     expect(layout.untimed).toHaveLength(1);
     expect(layout.untimed[0]).toBe(untimed);
+  });
+
+  // Minor: `rest` es un kind vivo hoy (una tarea posterior lo elimina) y no
+  // debe tener geometría especial — el código no tiene ninguna rama para él,
+  // pero eso hoy se infiere de la ausencia de una rama, no se afirma. Este
+  // test lo afirma: una `rest` con ventana fluye por `timed` igual que una
+  // `training` con la misma ventana.
+  test('una asignación kind: rest con ventana fluye por timed igual que training', () => {
+    const rest = assignment({ id: 1, kind: 'rest', timeFrom: '08:00', timeTo: '09:00' });
+    const training = assignment({ id: 2, kind: 'training', timeFrom: '08:00', timeTo: '09:00' });
+    const layoutRest = buildDayGridLayout([rest]);
+    const layoutTraining = buildDayGridLayout([training]);
+    expect(layoutRest.timed).toHaveLength(1);
+    expect(layoutRest.timed[0].topPx).toBe(layoutTraining.timed[0].topPx);
+    expect(layoutRest.timed[0].heightPx).toBe(layoutTraining.timed[0].heightPx);
+    expect(layoutRest.hourFrom).toBe(layoutTraining.hourFrom);
+    expect(layoutRest.hourTo).toBe(layoutTraining.hourTo);
   });
 });

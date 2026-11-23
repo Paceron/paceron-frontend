@@ -21,6 +21,11 @@ export const HOUR_PX = 38;
 // título. Equivale a ~45 minutos de grilla (45/60 * HOUR_PX ≈ 28.5, redondeado
 // a 28) — la caja se puede pasar de su fin real, toda la aritmética vive acá.
 export const MIN_BOX_PX = 28;
+// MIN_BOX_PX expresado en minutos de grilla — derivado, no hardcodeado, para
+// que la relación sobreviva si alguien retunea MIN_BOX_PX. Hace falta para
+// que hourTo tenga en cuenta el piso de alto al calcular dónde termina la
+// grilla (ver más abajo, "la grilla siempre cubre lo que dibuja").
+const MIN_BOX_MINUTES = (MIN_BOX_PX / HOUR_PX) * 60;
 
 const hasFullWindow = (a) => typeof a?.timeFrom === 'string' && typeof a?.timeTo === 'string';
 
@@ -52,23 +57,36 @@ export function buildDayGridLayout(assignments) {
 
   // Ventana de horas: una antes de la primera, una después de la última,
   // clampeada a un día real — un 00:30 no puede dar hourFrom: -1, ni un
-  // 23:30-23:59 un hourTo: 25.
+  // 23:50-23:55 un hourTo más allá de 24.
+  //
+  // INVARIANTE: la grilla siempre cubre lo que dibuja. No alcanza con mirar
+  // `timeTo` nominal de cada caja para fijar el borde de abajo (`hourTo`):
+  // una caja corta se renderiza con `heightPx = max(MIN_BOX_PX, realHeightPx)`
+  // (ver más abajo), así que su borde inferior REAL puede caer después de su
+  // `timeTo` nominal. Por eso el borde de cola que se considera por cada
+  // asignación con horario es `start + max(duración real, MIN_BOX_MINUTES)`
+  // — el fin donde la caja realmente termina de dibujarse, no su fin
+  // declarado — y `hourTo` se deriva del máximo de esos bordes reales, igual
+  // que `latestEnd` ya se calculaba.
   let earliestStart = Infinity;
-  let latestEnd = -Infinity;
+  let latestRenderEnd = -Infinity;
   for (const a of timedSource) {
     const start = toMinutes(a.timeFrom);
     const end = toMinutes(a.timeTo);
+    const renderEnd = start + Math.max(end - start, MIN_BOX_MINUTES);
     if (start < earliestStart) earliestStart = start;
-    if (end > latestEnd) latestEnd = end;
+    if (renderEnd > latestRenderEnd) latestRenderEnd = renderEnd;
   }
   // "Una hora antes de la primera": un hueco completo antes del bloque más
   // temprano, por eso resta 1 al PISO de su hora (18:00 → 17; 18:30 → 17
   // igual, porque la hora de las 17 a las 18 es el hueco completo).
-  // "Una después de la última": el TECHO de su hora de fin ya es el próximo
-  // borde horario (19:30 → techo 20) — restarle o sumarle más se pasaría de
-  // una hora completa de margen. Así 17:00–18:00 queda simétrico.
+  // "Una después de la última": el TECHO de la hora del borde de cola REAL
+  // ya es el próximo borde horario (19:30 → techo 20) — restarle o sumarle
+  // más se pasaría de una hora completa de margen. Así 17:00–18:00 queda
+  // simétrico, y 18:55–19:00 (caja corta, borde real ≈19:44) da hourTo: 20,
+  // no 19 (ver test "una caja corta cerca del fin de la ventana...").
   const hourFrom = clampHour(Math.floor(earliestStart / 60) - 1);
-  const hourTo = clampHour(Math.ceil(latestEnd / 60));
+  const hourTo = clampHour(Math.ceil(latestRenderEnd / 60));
   const gridStartPx = hourFrom * HOUR_PX;
 
   // Columnas: se agrupa por cadena de solapamiento (misma regla que
