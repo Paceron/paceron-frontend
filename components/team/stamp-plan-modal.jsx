@@ -98,7 +98,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
   const colors = useThemeColors();
   const { plans } = useTrainingPlans(ownerId);
   const { sessions } = useSessions(ownerId);
-  const { upsertDay, stampPlan, isStamping } = useGroupCalendarMutations(groupId);
+  const { clearDay, createAssignment, stampPlan, isStamping } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
 
@@ -190,7 +190,24 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
       if (touchedDays.length > 0) setTouchedProgress({ done: 0, total: touchedDays.length });
       for (let i = 0; i < touchedDays.length; i += 1) {
         const day = touchedDays[i];
-        const result = await upsertDay({ date: day.date, day });
+        // stampPlan ya escribió el contenido del plan en esta fecha -- este
+        // loop aplica la edición del trainer en el preview POR ENCIMA de eso.
+        // Bajo multi-assignment-per-day una fecha puede tener N asignaciones,
+        // así que no hay un "upsert" de una sola fila: hace falta vaciar la
+        // fecha (clearDay) y recién ahí crear la asignación editada
+        // (createAssignment), igual que ya hace stampPlan con `force`. Si
+        // clearDay falla, no seguir a createAssignment -- quedaría la
+        // asignación de stamp MÁS la nueva en vez de reemplazarla. Mostrar N
+        // asignaciones por sequence_no en el preview (en vez de tratar cada
+        // día tocado como una sola) es un rediseño de otra tarea, no de este fix.
+        const clearResult = await clearDay({ date: day.date });
+        if (!clearResult.success) {
+          notifyError();
+          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: clearResult.error });
+          setTouchedProgress({ done: i + 1, total: touchedDays.length });
+          continue;
+        }
+        const result = await createAssignment({ assignment: day });
         if (!result.success) {
           notifyError();
           Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
