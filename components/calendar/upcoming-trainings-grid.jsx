@@ -9,7 +9,7 @@ import { useUpcomingTrainingsVisibility } from '../../hooks/use-upcoming-trainin
 
 const PREVIEW_COUNT = 5;
 
-function UpcomingTrainingCard({ training, variant, onPress }) {
+function UpcomingTrainingCard({ training, role, onPress }) {
   const colors = useThemeColors();
   const idPrefix = `upcoming-training-card-${training.id}`;
 
@@ -49,17 +49,17 @@ function UpcomingTrainingCard({ training, variant, onPress }) {
           </Text>
         </View>
       )}
-      <StartSessionButton assignment={training} role={variant === 'member' ? 'runner' : 'trainer'} />
+      <StartSessionButton assignment={training} role={role} />
     </Pressable>
   );
 }
 
-export function UpcomingTrainingsGrid({ trainings, variant, loading, isFetching, userId }) {
+export function UpcomingTrainingsGrid({ trainings, aggregated, role, loading, isFetching, userId }) {
   const colors = useThemeColors();
   const [seeAllVisible, setSeeAllVisible] = useState(false);
   const [openTraining, setOpenTraining] = useState(null);
   const [detailVisible, setDetailVisible] = useState(false);
-  const { trainings: visibleTrainings, loading: statusLoading } = useUpcomingTrainingsVisibility(trainings, variant === 'member' ? userId : null);
+  const { trainings: visibleTrainings, loading: statusLoading } = useUpcomingTrainingsVisibility(trainings, role === 'runner' ? userId : null);
 
   const openTrainingDetail = (training) => {
     setOpenTraining(training);
@@ -88,7 +88,7 @@ export function UpcomingTrainingsGrid({ trainings, variant, loading, isFetching,
 
       <View className="gap-2" nativeID="upcoming-trainings-grid-list" testID="upcoming-trainings-grid-list">
         {previewTrainings.map((training) => (
-          <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} training={training} variant={variant} />
+          <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} role={role} training={training} />
         ))}
       </View>
 
@@ -132,7 +132,7 @@ export function UpcomingTrainingsGrid({ trainings, variant, loading, isFetching,
             <ScrollView nativeID="upcoming-trainings-grid-see-all-modal-scroll" testID="upcoming-trainings-grid-see-all-modal-scroll">
               <View className="gap-2" nativeID="upcoming-trainings-grid-see-all-modal-list" testID="upcoming-trainings-grid-see-all-modal-list">
                 {visibleTrainings.map((training) => (
-                  <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} training={training} variant={variant} />
+                  <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} role={role} training={training} />
                 ))}
               </View>
             </ScrollView>
@@ -141,10 +141,11 @@ export function UpcomingTrainingsGrid({ trainings, variant, loading, isFetching,
       </Modal>
 
       <DayDetailModal
+        aggregated={aggregated}
         assignments={openTraining ? [openTraining] : []}
         date={openTraining?.date ?? ''}
         onClose={() => setDetailVisible(false)}
-        variant={variant}
+        role={role}
         visible={detailVisible}
       />
     </View>

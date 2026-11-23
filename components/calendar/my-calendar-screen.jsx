@@ -195,7 +195,7 @@ function MyCalendarScreenContent() {
               year={visibleYear}
             />
 
-            <UpcomingTrainingsGrid isFetching={upcomingIsFetching} loading={upcomingLoading} trainings={filteredUpcomingTrainings} userId={userId} variant="member" />
+            <UpcomingTrainingsGrid aggregated isFetching={upcomingIsFetching} loading={upcomingLoading} role="runner" trainings={filteredUpcomingTrainings} userId={userId} />
           </>
         )}
 
@@ -203,7 +203,7 @@ function MyCalendarScreenContent() {
       </ScreenCard>
       </ScrollView>
 
-      <DayDetailModal assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} variant="member" visible={dayModalVisible} />
+      <DayDetailModal aggregated assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} role="runner" visible={dayModalVisible} />
     </View>
   );
 }

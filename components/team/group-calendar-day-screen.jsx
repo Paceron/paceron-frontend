@@ -324,7 +324,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
           </View>
 
           <SectionCard icon="calendar-blank-outline" title={`Asignaciones de ${group.name}`} variant="nested">
-            <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} variant="group" />
+            <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} />
 
             <View className="mt-4 flex-row gap-3" nativeID="group-calendar-day-screen-toolbar" testID="group-calendar-day-screen-toolbar">
               <Pressable
