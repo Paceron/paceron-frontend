@@ -111,12 +111,24 @@ export function buildDayGridLayout(assignments) {
     });
   }
 
+  const gridBottomPx = (hourTo - hourFrom) * HOUR_PX;
+
   const timed = timedSource.map((assignment) => {
     const startMin = toMinutes(assignment.timeFrom);
     const endMin = toMinutes(assignment.timeTo);
     const topPx = (startMin / 60) * HOUR_PX - gridStartPx;
     const realHeightPx = ((endMin - startMin) / 60) * HOUR_PX;
-    const heightPx = Math.max(MIN_BOX_PX, realHeightPx);
+    // Piso de MIN_BOX_PX, y techo en el fondo de la grilla. El techo es un
+    // último recurso que SOLO entra en juego cuando la ventana de horas se
+    // tuvo que clampear en el fin del día: ahí `hourTo` ya no puede estirarse
+    // para cubrir el borde real de la caja (no hay más día), así que la única
+    // salida es achicarla por debajo de MIN_BOX_PX. En cualquier otra hora el
+    // `hourTo` derivado de `latestRenderEnd` (ver arriba) ya garantiza que
+    // MIN_BOX_PX entre completo, y este Math.min no toca nada —
+    // MIN_BOX_PX NO se pisa de rutina. Ej. del único caso donde muerde:
+    // 23:50-23:55 → hourFrom 22, hourTo clampeado a 24, topPx ≈ 69.67,
+    // fondo 76 → la caja queda de ~6.33px en vez de 28.
+    const heightPx = Math.min(Math.max(MIN_BOX_PX, realHeightPx), gridBottomPx - topPx);
     const { column, columnCount } = columnByAssignment.get(assignment);
     return { assignment, topPx, heightPx, column, columnCount };
   });

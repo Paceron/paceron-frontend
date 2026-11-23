@@ -166,10 +166,24 @@ describe('buildDayGridLayout', () => {
   // (start + max(duración, MIN_BOX_MINUTES)), 23:50-23:55 da
   // 1430 + max(5, 44.21) ≈ 1474.21 → ceil(1474.21/60) = ceil(24.57) = 25,
   // que sin el Math.min(24, …) se devolvería tal cual.
+  //
+  // Y es justo donde el clamp muerde que hourTo NO puede estirarse para
+  // cubrir el borde real de la caja — no hay más día. hourFrom = 22, fondo
+  // de grilla = (24-22)*38 = 76, topPx = (1430/60)*38 - 836 ≈ 69.67: un
+  // MIN_BOX_PX completo (28) daría bottom ≈ 97.67, 21.67px afuera. Ahí entra
+  // el techo de alto, que achica la caja a ~6.33px (único caso donde
+  // MIN_BOX_PX se pisa, a propósito).
   test('una caja corta pegada a medianoche empuja hourTo más allá de 24 sin el clamp', () => {
     const lateShort = assignment({ id: 1, timeFrom: '23:50', timeTo: '23:55' });
     const layout = buildDayGridLayout([lateShort]);
     expect(layout.hourTo).toBe(24);
+    const box = layout.timed[0];
+    const gridHeightPx = (layout.hourTo - layout.hourFrom) * HOUR_PX;
+    expect(box.topPx + box.heightPx).toBeLessThanOrEqual(gridHeightPx);
+    // Acá, y solo acá, la caja queda por DEBAJO de MIN_BOX_PX: el fin del
+    // día no deja alternativa. Si esto dejara de ser cierto es porque el
+    // techo dejó de aplicarse, no porque algo mejoró.
+    expect(box.heightPx).toBeLessThan(MIN_BOX_PX);
   });
 
   // Finding 1 (CRITICAL): una caja corta cerca del FIN de la ventana no debe
@@ -189,8 +203,9 @@ describe('buildDayGridLayout', () => {
   });
 
   // La regla general detrás del caso puntual de arriba: ninguna caja, sea
-  // corta al inicio, corta al final, larga, o parte de una cadena de
-  // solapadas, puede dibujarse por fuera del alto de su propia grilla.
+  // corta al inicio, corta al final, larga, parte de una cadena de solapadas,
+  // o pegada a medianoche (donde hourTo ya no puede estirarse), puede
+  // dibujarse por fuera del alto de su propia grilla.
   test('invariante: ninguna caja se pasa del fondo de la grilla, en ninguna de estas formas', () => {
     const shapes = [
       [assignment({ id: 1, timeFrom: '08:00', timeTo: '08:05' })], // corta al inicio
@@ -201,6 +216,7 @@ describe('buildDayGridLayout', () => {
         assignment({ id: 2, timeFrom: '09:55', timeTo: '10:00' }),
         assignment({ id: 3, timeFrom: '09:00', timeTo: '11:00' }),
       ], // cadena con una caja corta pegada al fin de la cadena
+      [assignment({ id: 1, timeFrom: '23:50', timeTo: '23:55' })], // borde de medianoche
     ];
 
     for (const list of shapes) {
