@@ -115,7 +115,11 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
 
   const plan = plans.find((p) => p.id === planId) ?? null;
   const rangeEnd = plan && startDate ? addDaysISO(startDate, plan.days.length - 1) : null;
-  const { days: existingDays } = useGroupCalendar(groupId, startDate || null, rangeEnd);
+  const { assignments: existingDays } = useGroupCalendar(groupId, startDate || null, rangeEnd);
+  // Map is presence-only: collapses several assignments per date into one, keeping the last.
+  // Safe here because existingByDate is only ever used as a Boolean presence test
+  // (line ~175: `Boolean(existingByDate[d.date])` to decide hasConflicts), never for content.
+  // Showing N activities per plan day in the preview is a later task's scope.
   const existingByDate = useMemo(() => Object.fromEntries(existingDays.map((d) => [d.date, d])), [existingDays]);
   // `existingByDate` es una query en vivo -- el stampPlan de handleSave
   // invalida ['group-calendar', groupId] en su onSuccess, y ESE refetch
