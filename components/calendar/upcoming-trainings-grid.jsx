@@ -44,8 +44,8 @@ function UpcomingTrainingCard({ training, variant, onPress }) {
         <View className="mt-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
           <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-            {training.presencialTimeFrom}–{training.presencialTimeTo}
-            {training.presencialLocation?.label ? ` · ${training.presencialLocation.label}` : ''}
+            {training.timeFrom}–{training.timeTo}
+            {training.location?.label ? ` · ${training.location.label}` : ''}
           </Text>
         </View>
       )}

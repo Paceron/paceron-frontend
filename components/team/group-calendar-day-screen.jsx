@@ -10,21 +10,32 @@ import { useSessions } from '../../hooks/use-sessions.js';
 import { useGroupCalendar, useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
+import { isSameId } from '../../utils/id-match.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { InputField } from '../forms/fields.jsx';
 import { CalendarDayFields } from './calendar-day-fields.jsx';
+import { DayGrid } from '../calendar/day-grid.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { RequireRole } from '../guards/require-role.jsx';
 import { notifySuccess, notifyError, notifyWarning } from '../../utils/haptics.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
-import { hasCalendarDayContent } from '../../utils/calendar-day-content.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
 
-function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
+const EMPTY_FORM = {
+  kind: 'training',
+  otherName: '',
+  sessionId: '',
+  isPresencial: false,
+  timeFrom: '',
+  timeTo: '',
+  location: null,
+};
+
+function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignmentId }) {
   const router = useRouter();
   const colors = useThemeColors();
   // userId sale directo del auth store (sincrónico), sin esperar
@@ -34,50 +45,116 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
   const { groups, loading: loadingGroups } = useGroups(teamId, userId);
   const group = groups.find((g) => g.id === groupId);
   const { sessions } = useSessions(userId);
-  const { days, loading: loadingDay } = useGroupCalendar(groupId, date, date);
-  const { upsertDay, isUpserting, deleteDay, isDeleting } = useGroupCalendarMutations(groupId);
-  const existingDay = days[0] ?? null;
+  const { assignments, loading: loadingDay } = useGroupCalendar(groupId, date, date);
+  const { createAssignment, isCreating, updateAssignment, isUpdating, deleteAssignment, isDeleting, clearDay, isClearingDay } = useGroupCalendarMutations(groupId);
+  const isUpserting = isCreating || isUpdating;
 
-  const [kind, setKind] = useState('rest');
-  const [otherName, setOtherName] = useState('');
-  const [sessionId, setSessionId] = useState('');
-  const [isPresencial, setIsPresencial] = useState(false);
-  const [presencialTimeFrom, setPresencialTimeFrom] = useState('');
-  const [presencialTimeTo, setPresencialTimeTo] = useState('');
-  const [presencialLocation, setPresencialLocation] = useState(null);
+  // `assignmentId` de la URL identifica UNA asignación puntual de las N
+  // del día (deep link desde el menú de fila de la vista agregada, el
+  // banner del Home, o el detalle de la grilla) -- se resuelve con
+  // isSameId, nunca con ===: lo que llega de la URL es siempre string, lo
+  // que llega de la API es number (Review Focus 5). Sin assignmentId, la
+  // pantalla arranca sin ninguna selección: el entrenador elige una caja
+  // de la grilla o crea una nueva.
+  const [selectedId, setSelectedId] = useState(null);
+  // Solo resuelve el deep link UNA vez -- sin este guard, cualquier
+  // refetch posterior de `assignments` (ej. después de guardar otra
+  // asignación del mismo día) reejecutaría el efecto: pisaría la
+  // selección manual que el entrenador ya hizo después de abrir la
+  // pantalla (volviendo siempre a la asignación del link original), y en
+  // la rama de "no existe" repetiría el Toast en cada refetch.
+  const deepLinkResolvedRef = useRef(false);
+
+  useEffect(() => {
+    if (loadingDay || !assignmentId || deepLinkResolvedRef.current) return;
+    deepLinkResolvedRef.current = true;
+    const match = assignments.find((a) => isSameId(a.id, assignmentId));
+    if (match) {
+      setSelectedId(match.id);
+      return;
+    }
+    // El deep link puede haberse pintado cuando la asignación todavía
+    // existía (ej. un entrenador tenía abierta la vista agregada con un
+    // link viejo, y mientras tanto alguien la borró) -- mostrar la
+    // grilla igual, con un aviso, nunca una pantalla en blanco ni
+    // navegar por su cuenta (Ruling B del brief de la Tarea 8). El ref
+    // de arriba ya asegura que esto corra una sola vez, así que el Toast
+    // también dispara UNA sola vez.
+    Toast.show({ type: 'error', text1: 'Esa asignación ya no existe' });
+  }, [loadingDay, assignmentId, assignments]);
+
+  const selectedAssignment = selectedId ? assignments.find((a) => a.id === selectedId) ?? null : null;
+  const isCreatingNew = selectedId === null;
+
+  const [kind, setKind] = useState(EMPTY_FORM.kind);
+  const [otherName, setOtherName] = useState(EMPTY_FORM.otherName);
+  const [sessionId, setSessionId] = useState(EMPTY_FORM.sessionId);
+  const [isPresencial, setIsPresencial] = useState(EMPTY_FORM.isPresencial);
+  const [timeFrom, setTimeFrom] = useState(EMPTY_FORM.timeFrom);
+  const [timeTo, setTimeTo] = useState(EMPTY_FORM.timeTo);
+  const [location, setLocation] = useState(EMPTY_FORM.location);
   const [error, setError] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelPromptVisible, setCancelPromptVisible] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
-  // Solo semilla una vez, cuando el rango [date, date] terminó de cargar
-  // — no un useEffect que resincroniza en cada render del objeto fuente
-  // (ver CLAUDE.md, bug real ya documentado en edit-group-screen.jsx). Si
-  // el día ya tiene una instancia, arranca en KEEP_CURRENT_SESSION (Gap 7
-  // resuelto — "no reasignar", el backend la conserva sin reinstanciar) en
-  // vez de intentar adivinar cuál sesión de catálogo la originó.
-  const seededRef = useRef(false);
+  // Sembrado único por asignación elegida -- resetKey = selectedId (o
+  // 'new' para alta) hace que useFormDirty recapture el snapshot base
+  // cada vez que se elige otra caja de la grilla o se pasa a "nueva",
+  // sin que el componente se desmonte (mismo patrón que
+  // create-session-modal.jsx con su resetKey, ver CLAUDE.md). ANTES
+  // sembraba desde `existingDay` (el único día, `days[0] ?? null`); con
+  // N asignaciones por fecha siembra desde la asignación ELEGIDA.
+  const seededRef = useRef(null);
   useEffect(() => {
-    if (loadingDay || seededRef.current) return;
-    seededRef.current = true;
-    if (existingDay) {
-      setKind(existingDay.kind === 'cancelled' ? 'training' : existingDay.kind);
-      setOtherName(existingDay.otherName ?? '');
-      setSessionId(existingDay.sessionInstance ? KEEP_CURRENT_SESSION : '');
-      setIsPresencial(existingDay.isPresencial);
-      setPresencialTimeFrom(existingDay.presencialTimeFrom ?? '');
-      setPresencialTimeTo(existingDay.presencialTimeTo ?? '');
-      setPresencialLocation(existingDay.presencialLocation ?? null);
-      if (action === 'cancel' && existingDay.kind === 'training') {
+    if (loadingDay) return;
+    if (seededRef.current === selectedId) return;
+    seededRef.current = selectedId;
+    if (selectedAssignment) {
+      setKind(selectedAssignment.kind === 'cancelled' ? 'training' : selectedAssignment.kind);
+      setOtherName(selectedAssignment.otherName ?? '');
+      setSessionId(selectedAssignment.sessionInstance ? KEEP_CURRENT_SESSION : '');
+      setIsPresencial(selectedAssignment.isPresencial);
+      setTimeFrom(selectedAssignment.timeFrom ?? '');
+      setTimeTo(selectedAssignment.timeTo ?? '');
+      setLocation(selectedAssignment.location ?? null);
+      if (action === 'cancel' && selectedAssignment.kind === 'training') {
         setCancelPromptVisible(true);
       }
+    } else {
+      setKind(EMPTY_FORM.kind);
+      setOtherName(EMPTY_FORM.otherName);
+      setSessionId(EMPTY_FORM.sessionId);
+      setIsPresencial(EMPTY_FORM.isPresencial);
+      setTimeFrom(EMPTY_FORM.timeFrom);
+      setTimeTo(EMPTY_FORM.timeTo);
+      setLocation(EMPTY_FORM.location);
     }
-  }, [loadingDay, existingDay, action]);
+  }, [loadingDay, selectedId, selectedAssignment, action]);
 
-  const isDirty = useFormDirty({ kind, otherName, sessionId, isPresencial, presencialTimeFrom, presencialTimeTo, presencialLocation });
+  // `saveVersion` se suma al resetKey (no solo `selectedId`) para que un
+  // guardado exitoso SOBRE LA MISMA asignación (updateAssignment, sin
+  // cambio de selectedId) también recapture el snapshot base. Sin esto,
+  // bypassGuard() dejaría `isDirty` en true para siempre después de un
+  // guardado que no navega (acá nos quedamos en la pantalla a propósito,
+  // ver handleSubmit) -- useUnsavedChangesGuard solo destraba `bypassing`
+  // cuando `isDirty` pasa a false (ver su propio comentario), y sin
+  // recapturar el baseline eso nunca ocurriría.
+  const [saveVersion, setSaveVersion] = useState(0);
+  const isDirty = useFormDirty({ kind, otherName, sessionId, isPresencial, timeFrom, timeTo, location }, `${selectedId ?? 'new'}:${saveVersion}`);
   const { confirmVisible, guardedClose, confirmDiscard, cancelDiscard, bypassGuard } = useUnsavedChangesGuard(isDirty);
 
   const clearError = () => { if (error) setError(null); };
+
+  const handleSelectAssignment = (assignment) => {
+    setSelectedId(assignment.id);
+    setError(null);
+  };
+
+  const handleStartNew = () => {
+    setSelectedId(null);
+    setError(null);
+  };
 
   const handleSubmit = async () => {
     if (isUpserting) return;
@@ -89,39 +166,71 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
       setError('Elegí una sesión del catálogo.');
       return;
     }
-    if (kind === 'training' && isPresencial) {
-      if (!presencialTimeFrom || !presencialTimeTo) {
+    if (isPresencial) {
+      if (!timeFrom || !timeTo) {
         setError('Cargá el horario de inicio y fin.');
         return;
       }
-      if (presencialTimeTo <= presencialTimeFrom) {
+      if (timeTo <= timeFrom) {
         setError('El horario de fin debe ser posterior al de inicio.');
         return;
       }
-      if (!presencialLocation) {
+      if (!location) {
         setError('Elegí la ubicación del encuentro.');
         return;
       }
     }
     setError(null);
 
-    const day = { kind, otherName, sessionId, isPresencial: kind === 'training' && isPresencial, presencialTimeFrom, presencialTimeTo, presencialLocation };
-    const result = await upsertDay({ date, day });
+    const payload = { kind, otherName, sessionId, isPresencial, timeFrom: timeFrom || null, timeTo: timeTo || null, location };
+    const result = isCreatingNew
+      ? await createAssignment({ assignment: { ...payload, date } })
+      : await updateAssignment({ assignmentId: selectedId, assignment: payload });
+
     if (!result.success) {
       notifyError();
-      Toast.show({ type: 'error', text1: 'No pudimos guardar el día', text2: result.error });
+      Toast.show({ type: 'error', text1: 'No pudimos guardar la asignación', text2: result.error });
       return;
     }
     notifySuccess();
-    Toast.show({ type: 'success', text1: 'Día guardado' });
+    Toast.show({ type: 'success', text1: 'Asignación guardada' });
     if (result.sameTeamWarnings?.length > 0) {
       Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
     }
-    bypassGuard(() => router.back());
+    // Deja la asignación recién creada/editada seleccionada en vez de
+    // volver atrás -- con N asignaciones por día, "guardar y volver"
+    // tiraría al entrenador fuera de la pantalla aunque quisiera seguir
+    // agregando asignaciones al mismo día (comportamiento viejo, de
+    // cuando un día tenía a lo sumo una asignación). `seededRef` se
+    // resetea para que el efecto de arriba reaplique los valores que
+    // vuelvan del servidor (ej. `sessionId` pasa a KEEP_CURRENT_SESSION
+    // si antes era un id nuevo) la próxima vez que `assignments` termine
+    // de refetchear.
+    if (result.assignment) {
+      seededRef.current = null;
+      setSelectedId(result.assignment.id);
+    }
+    // No navega -- bypassGuard solo destraba el guard (ver comentario de
+    // saveVersion arriba), no hay ninguna acción pendiente real.
+    setSaveVersion((v) => v + 1);
+    bypassGuard(() => {});
   };
 
-  const handleClear = async () => {
-    const result = await deleteDay({ date });
+  const handleDeleteSelected = async () => {
+    if (!selectedId || isDeleting) return;
+    const result = await deleteAssignment({ assignmentId: selectedId });
+    if (!result.success) {
+      notifyError();
+      Toast.show({ type: 'error', text1: 'No pudimos borrar la asignación', text2: result.error });
+      return;
+    }
+    notifySuccess();
+    Toast.show({ type: 'success', text1: 'Asignación borrada' });
+    bypassGuard(() => setSelectedId(null));
+  };
+
+  const handleClearDay = async () => {
+    const result = await clearDay({ date });
     if (!result.success) {
       notifyError();
       Toast.show({ type: 'error', text1: 'No pudimos vaciar el día', text2: result.error });
@@ -138,9 +247,9 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
   };
 
   const handleConfirmCancel = async () => {
-    if (!cancelReason.trim()) return;
+    if (!cancelReason.trim() || !selectedId) return;
     setCancelling(true);
-    const result = await upsertDay({ date, day: { kind: 'cancelled', cancelledReason: cancelReason.trim() } });
+    const result = await updateAssignment({ assignmentId: selectedId, assignment: { kind: 'cancelled', cancelledReason: cancelReason.trim() } });
     setCancelling(false);
     setCancelPromptVisible(false);
     if (!result.success) {
@@ -153,19 +262,14 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
     bypassGuard(() => router.back());
   };
 
-  const sessionOptions = existingDay?.sessionInstance
+  const sessionOptions = selectedAssignment?.sessionInstance
     ? [{ id: KEEP_CURRENT_SESSION, name: 'Mantener sesión actual (sin cambios)' }, ...sessions.map((s) => ({ id: s.id, name: s.name }))]
     : sessions.map((s) => ({ id: s.id, name: s.name }));
-  const canCancelSession = existingDay?.kind === 'training';
+  const canCancelSession = selectedAssignment?.kind === 'training';
   // Mismo criterio que el backend (calendar_service.go#isCalendarDayClosed,
-  // ver utils/calendar-day-closed.js) — usa el estado ACTUAL del form, no
-  // el existingDay guardado: hoy con presencial activado y horario futuro
-  // puede seguir abierto aunque el día ya tenga contenido guardado antes.
-  // Solo advisory (el backend sigue siendo la fuente real, esto evita
-  // mostrar una acción que va a terminar en 422).
-  const closed = kind === 'training' && isPresencial
-    ? isCalendarDayClosed(date, { isPresencial: true, presencialTimeFrom })
-    : isCalendarDayClosed(date, { isPresencial: false });
+  // ver utils/calendar-day-closed.js) -- solo mira la fecha, el segundo
+  // argumento es vestigial (Ruling C de la Tarea 6).
+  const closed = isCalendarDayClosed(date);
 
   if (loadingGroups || loadingDay) {
     return (
@@ -219,110 +323,150 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
             </Text>
           </View>
 
-          {existingDay && (
-            <View className="mb-4" nativeID="group-calendar-day-screen-start-session-button" testID="group-calendar-day-screen-start-session-button">
-              <StartSessionButton assignment={existingDay} role="trainer" teamId={teamId} />
-            </View>
-          )}
+          <SectionCard icon="calendar-blank-outline" title={`Asignaciones de ${group.name}`} variant="nested">
+            <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} variant="group" />
 
-          <SectionCard icon="calendar-blank-outline" title={`Día de ${group.name}`} variant="nested">
-            {closed && (
-              <View
-                className="mb-4 flex-row items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900"
-                nativeID="group-calendar-day-closed-banner"
-                testID="group-calendar-day-closed-banner"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={16} />
-                <Text
-                  className="flex-1 text-xs text-slate-500 dark:text-slate-400"
-                  nativeID="group-calendar-day-closed-banner-label"
-                  testID="group-calendar-day-closed-banner-label"
-                >
-                  Este día ya pasó (o ya arrancó) — queda como historial, no se puede editar ni vaciar.
-                  {canCancelSession ? ' Podés cancelar la sesión asignada si hace falta.' : ''}
-                </Text>
-              </View>
-            )}
-
-            {error && (
-              <Text className="mb-4 text-xs text-red-500 dark:text-red-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
-            )}
-
-            <CalendarDayFields
-              currentSessionInstance={existingDay?.sessionInstance ?? null}
-              disabled={isUpserting}
-              idPrefix="group-calendar-day"
-              isPresencial={isPresencial}
-              kind={kind}
-              onIsPresencialChange={setIsPresencial}
-              onKindChange={(v) => { setKind(v); clearError(); }}
-              onOtherNameChange={(text) => { setOtherName(text); clearError(); }}
-              onPresencialLocationChange={(v) => { setPresencialLocation(v); clearError(); }}
-              onPresencialTimeFromChange={(v) => { setPresencialTimeFrom(v); clearError(); }}
-              onPresencialTimeToChange={(v) => { setPresencialTimeTo(v); clearError(); }}
-              onSessionIdChange={(v) => { setSessionId(v); clearError(); }}
-              otherName={otherName}
-              presencialLocation={presencialLocation}
-              presencialTimeFrom={presencialTimeFrom}
-              presencialTimeTo={presencialTimeTo}
-              sessionId={sessionId}
-              sessionOptions={sessionOptions}
-            />
-
-            <Pressable
-              className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isUpserting || closed ? 'opacity-60' : ''}`}
-              disabled={isUpserting || closed}
-              nativeID="group-calendar-day-save-button"
-              onPress={handleSubmit}
-              testID="group-calendar-day-save-button"
-            >
-              {isUpserting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
-                    Guardar
-                  </Text>
-                </>
-              )}
-            </Pressable>
-
-            {canCancelSession && (
+            <View className="mt-4 flex-row gap-3" nativeID="group-calendar-day-screen-toolbar" testID="group-calendar-day-screen-toolbar">
               <Pressable
-                className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
-                nativeID="group-calendar-day-cancel-session-button"
-                onPress={handleOpenCancelPrompt}
-                testID="group-calendar-day-cancel-session-button"
+                className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-primary px-3 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15 ${!isCreatingNew ? '' : 'bg-primary-tint dark:bg-primary/15'}`}
+                nativeID="group-calendar-day-screen-add-button"
+                onPress={handleStartNew}
+                testID="group-calendar-day-screen-add-button"
               >
-                <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={18} />
-                <Text className="text-sm font-semibold text-amber-700 dark:text-amber-400" nativeID="group-calendar-day-cancel-session-button-label" testID="group-calendar-day-cancel-session-button-label">
-                  Cancelar esta sesión
+                <MaterialCommunityIcons color={colors.primary} name="plus" size={16} />
+                <Text className="text-xs font-semibold uppercase tracking-wide text-primary" nativeID="group-calendar-day-screen-add-button-label" testID="group-calendar-day-screen-add-button-label">
+                  Nueva asignación
                 </Text>
               </Pressable>
-            )}
+              {assignments.length > 0 && !closed && (
+                <Pressable
+                  className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-red-300 hover:bg-red-50 active:opacity-70 dark:border-red-800 dark:hover:bg-red-900/20 ${isClearingDay ? 'opacity-60' : ''}`}
+                  disabled={isClearingDay}
+                  nativeID="group-calendar-day-clear-button"
+                  onPress={handleClearDay}
+                  testID="group-calendar-day-clear-button"
+                >
+                  {isClearingDay ? (
+                    <ActivityIndicator color="#ef4444" size="small" />
+                  ) : (
+                    <>
+                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
+                      <Text className="text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
+                        Vaciar día
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+              )}
+            </View>
+          </SectionCard>
 
-            {hasCalendarDayContent(existingDay) && (
+          <View className="mt-4" nativeID="group-calendar-day-screen-editor-spacer" testID="group-calendar-day-screen-editor-spacer">
+            <SectionCard icon={isCreatingNew ? 'plus-circle-outline' : 'pencil-outline'} title={isCreatingNew ? 'Nueva asignación' : 'Editar asignación'} variant="nested">
+              {!isCreatingNew && (
+                <View className="mb-4" nativeID="group-calendar-day-screen-start-session-button" testID="group-calendar-day-screen-start-session-button">
+                  <StartSessionButton assignment={selectedAssignment} role="trainer" teamId={teamId} />
+                </View>
+              )}
+
+              {closed && (
+                <View
+                  className="mb-4 flex-row items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900"
+                  nativeID="group-calendar-day-closed-banner"
+                  testID="group-calendar-day-closed-banner"
+                >
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={16} />
+                  <Text
+                    className="flex-1 text-xs text-slate-500 dark:text-slate-400"
+                    nativeID="group-calendar-day-closed-banner-label"
+                    testID="group-calendar-day-closed-banner-label"
+                  >
+                    Este día ya pasó (o ya arrancó) — queda como historial, no se puede editar ni vaciar.
+                    {canCancelSession ? ' Podés cancelar la sesión asignada si hace falta.' : ''}
+                  </Text>
+                </View>
+              )}
+
+              {error && (
+                <Text className="mb-4 text-xs text-red-500 dark:text-red-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
+              )}
+
+              <CalendarDayFields
+                currentSessionInstance={selectedAssignment?.sessionInstance ?? null}
+                disabled={isUpserting || closed}
+                idPrefix="group-calendar-day"
+                isPresencial={isPresencial}
+                kind={kind}
+                onIsPresencialChange={setIsPresencial}
+                onKindChange={(v) => { setKind(v); clearError(); }}
+                onOtherNameChange={(text) => { setOtherName(text); clearError(); }}
+                onPresencialLocationChange={(v) => { setLocation(v); clearError(); }}
+                onPresencialTimeFromChange={(v) => { setTimeFrom(v); clearError(); }}
+                onPresencialTimeToChange={(v) => { setTimeTo(v); clearError(); }}
+                onSessionIdChange={(v) => { setSessionId(v); clearError(); }}
+                otherName={otherName}
+                presencialLocation={location}
+                presencialTimeFrom={timeFrom}
+                presencialTimeTo={timeTo}
+                sessionId={sessionId}
+                sessionOptions={sessionOptions}
+              />
+
               <Pressable
-                className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-red-300 hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
-                disabled={isDeleting || closed}
-                nativeID="group-calendar-day-clear-button"
-                onPress={handleClear}
-                testID="group-calendar-day-clear-button"
+                className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isUpserting || closed ? 'opacity-60' : ''}`}
+                disabled={isUpserting || closed}
+                nativeID="group-calendar-day-save-button"
+                onPress={handleSubmit}
+                testID="group-calendar-day-save-button"
               >
-                {isDeleting ? (
-                  <ActivityIndicator color="#ef4444" />
+                {isUpserting ? (
+                  <ActivityIndicator color={colors.onPrimary} />
                 ) : (
                   <>
-                    <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                    <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
-                      Vaciar día
+                    <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
+                    <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
+                      Guardar
                     </Text>
                   </>
                 )}
               </Pressable>
-            )}
-          </SectionCard>
+
+              {canCancelSession && (
+                <Pressable
+                  className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
+                  nativeID="group-calendar-day-cancel-session-button"
+                  onPress={handleOpenCancelPrompt}
+                  testID="group-calendar-day-cancel-session-button"
+                >
+                  <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={18} />
+                  <Text className="text-sm font-semibold text-amber-700 dark:text-amber-400" nativeID="group-calendar-day-cancel-session-button-label" testID="group-calendar-day-cancel-session-button-label">
+                    Cancelar esta sesión
+                  </Text>
+                </Pressable>
+              )}
+
+              {!isCreatingNew && (
+                <Pressable
+                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-red-300 hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
+                  disabled={isDeleting || closed}
+                  nativeID="group-calendar-day-delete-button"
+                  onPress={handleDeleteSelected}
+                  testID="group-calendar-day-delete-button"
+                >
+                  {isDeleting ? (
+                    <ActivityIndicator color="#ef4444" />
+                  ) : (
+                    <>
+                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
+                      <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="group-calendar-day-delete-button-label" testID="group-calendar-day-delete-button-label">
+                        Borrar esta asignación
+                      </Text>
+                    </>
+                  )}
+                </Pressable>
+              )}
+            </SectionCard>
+          </View>
         </ScreenCard>
       </ScrollView>
 
@@ -386,11 +530,11 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action }) {
   );
 }
 
-export function GroupCalendarDayScreen({ teamId, groupId, date, action }) {
+export function GroupCalendarDayScreen({ teamId, groupId, date, action, assignmentId }) {
   return (
     <RequireAuth>
       <RequireRole redirectHref="/calendar" role="trainer">
-        <GroupCalendarDayScreenContent action={action} date={date} groupId={groupId} teamId={teamId} />
+        <GroupCalendarDayScreenContent action={action} assignmentId={assignmentId} date={date} groupId={groupId} teamId={teamId} />
       </RequireRole>
     </RequireAuth>
   );

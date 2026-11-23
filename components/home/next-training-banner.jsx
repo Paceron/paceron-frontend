@@ -101,9 +101,14 @@ export function NextTrainingBannerView({ state }) {
   // es además la UX correcta: el corredor va a su propio calendario
   // general con el día como deep-link (abre el mismo DayDetailModal de
   // solo lectura que ya usa su calendario, ver my-calendar-screen.jsx).
+  // `assignmentId` identifica cuál de las N asignaciones del día es esta
+  // -- sin él, la pantalla del día abriría sin nada seleccionado (Tarea 8,
+  // Step 5 del brief). El calendario agregado del corredor (`/calendar`)
+  // no tiene todavía un deep link por asignación -- abre el día entero
+  // vía DayDetailModal, que ya muestra las N asignaciones en la grilla.
   const goToCalendarDay = (session) => {
     if (role === 'trainer') {
-      router.push(`/teams/${session.teamId}/groups/${session.groupId}/calendar/${session.date}`);
+      router.push(`/teams/${session.teamId}/groups/${session.groupId}/calendar/${session.date}?assignmentId=${session.id}`);
       return;
     }
     router.push(`/calendar?date=${session.date}`);
@@ -480,8 +485,8 @@ function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFe
                   <View className="mt-2 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
                     <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name="map-marker-outline" size={14} />
                     <Text className="text-xs text-green-950 dark:text-green-50" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-                      {session.presencialTimeFrom}–{session.presencialTimeTo}
-                      {session.presencialLocation?.label ? ` · ${session.presencialLocation.label}` : ''}
+                      {session.timeFrom}–{session.timeTo}
+                      {session.location?.label ? ` · ${session.location.label}` : ''}
                     </Text>
                   </View>
                 )}

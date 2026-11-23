@@ -78,7 +78,15 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
     }
     setError(null);
 
-    const day = { kind, otherName, sessionId, isPresencial: kind === 'training' && isPresencial, presencialTimeFrom, presencialTimeTo, presencialLocation };
+    // toAssignmentPayload (vía toBulkAssignPayload) lee `timeFrom`/`timeTo`/
+    // `location` -- nombres de campo del modelo de asignación (§7.2 de la
+    // spec, horario desacoplado de la presencialidad), distintos de los
+    // nombres locales `presencialTimeFrom`/`presencialTimeTo`/`presencialLocation`
+    // que usa este archivo (mismos que la API de CalendarDayFields, que no
+    // cambió). Sin este mapeo, el horario/ubicación se perdían en silencio
+    // del payload de bulk-assign -- bug real encontrado al revisar
+    // consumidores de toAssignmentPayload (Tarea 8, Ruling D).
+    const day = { kind, otherName, sessionId, isPresencial: kind === 'training' && isPresencial, timeFrom: presencialTimeFrom, timeTo: presencialTimeTo, location: presencialLocation };
     startActivity(groupId, dates);
     try {
       const result = await bulkAssign({ dates, day });

@@ -303,8 +303,15 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
     }
   };
 
-  const handleCancelSession = (date) => {
-    router.push(`/teams/${teamId}/groups/${groupId}/calendar/${date}?action=cancel`);
+  // `assignmentId` opcional: CalendarDayMenu (día vacío, sin contenido
+  // elegido todavía) sigue llamando con el date solo -- ahí no hay
+  // ninguna asignación puntual que cancelar. GroupDayContentModal (día
+  // CON contenido, ahora mostrado como grilla, Tarea 8) pasa el id de la
+  // asignación que se tocó, porque con N por día "cancelar sesión" ya no
+  // identifica nada por sí solo (Ruling 2 del brief de la Tarea 8).
+  const handleCancelSession = (date, assignmentId) => {
+    const suffix = assignmentId ? `&assignmentId=${assignmentId}` : '';
+    router.push(`/teams/${teamId}/groups/${groupId}/calendar/${date}?action=cancel${suffix}`);
   };
 
   const handleSelectDay = (date) => {
@@ -372,13 +379,12 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   // rechazar con 422 (2026-11-12).
   const openClosed = openDayMenu ? isCalendarDayClosed(openDayMenu.date) : false;
 
+  // GroupDayContentModal muestra la grilla del día entero (Tarea 8,
+  // §10.3) -- ya no necesita una asignación "representativa" (ver
+  // pickRepresentativeAssignment, que sigue vigente para
+  // CalendarDayCell más arriba, un caso distinto: el color de fondo de
+  // una celda de mes sí necesita elegir UN kind).
   const openContentAssignments = openDayContent ? assignmentsByDate[openDayContent] ?? [] : [];
-  // GroupDayContentModal (`day` prop) todavía asume UNA asignación por
-  // fecha -- rediseñarlo para N es la Tarea 8 (la grilla del día
-  // reemplaza a este modal, §10.3 de la spec). Mientras tanto se le sigue
-  // pasando la misma asignación "representativa" que CalendarDayCell
-  // (ver pickRepresentativeAssignment).
-  const openContentDay = pickRepresentativeAssignment(openContentAssignments);
   const openContentClosed = openDayContent ? isCalendarDayClosed(openDayContent) : false;
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
@@ -586,8 +592,9 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
       </AnimatedDropdown>
 
       <GroupDayContentModal
+        assignments={openContentAssignments}
         closed={openContentClosed}
-        day={openContentDay}
+        date={openDayContent}
         groupId={groupId}
         onCancel={handleCancelSession}
         onClear={handleClearDay}
