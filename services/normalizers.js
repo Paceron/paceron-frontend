@@ -392,9 +392,15 @@ export function mergeSessionExercises(session, newExerciseIds) {
   return [...existing, ...added];
 }
 
-function toPlanDayModel(dto) {
+// Una actividad dentro de un slot de día — lo que antes era un día
+// entero (`kind` propio, una sesión como mucho) ahora es UNA de las N
+// filas de `activities` que puede tener un `sequence_no` (§8.6 de la
+// spec). `rest` no existe en este nivel: un slot con `activities: []`
+// (`toPlanDayModel`/`toPlanDayPayload`, abajo) es el equivalente — la
+// etiqueta "Descanso" se calcula al leer, nunca se guarda acá.
+function toPlanActivityModel(dto) {
   return {
-    sequenceNo: dto.sequence_no,
+    position: dto.position,
     kind: dto.kind,
     otherName: dto.other_name ?? null,
     sessionId: dto.session_id != null ? String(dto.session_id) : null,
@@ -407,19 +413,33 @@ function toPlanDayModel(dto) {
   };
 }
 
+function toPlanActivityPayload(activity) {
+  const presencial = Boolean(activity.isPresencial);
+  return {
+    position: activity.position,
+    kind: activity.kind,
+    other_name: activity.kind === 'other' ? activity.otherName : null,
+    session_id: activity.kind === 'training' && activity.sessionId ? Number(activity.sessionId) : null,
+    default_presencial: presencial,
+    default_time_from: presencial ? activity.presencialTimeFrom : null,
+    default_time_to: presencial ? activity.presencialTimeTo : null,
+    default_location: presencial && activity.presencialLocation
+      ? { lat: activity.presencialLocation.lat, lng: activity.presencialLocation.lng, label: activity.presencialLocation.label || null }
+      : null,
+  };
+}
+
+function toPlanDayModel(dto) {
+  return {
+    sequenceNo: dto.sequence_no,
+    activities: (dto.activities ?? []).map(toPlanActivityModel),
+  };
+}
+
 function toPlanDayPayload(day) {
-  const presencial = day.kind === 'training' && Boolean(day.isPresencial);
   return {
     sequence_no: day.sequenceNo,
-    kind: day.kind,
-    other_name: day.kind === 'other' ? day.otherName : null,
-    session_id: day.kind === 'training' && day.sessionId ? Number(day.sessionId) : null,
-    default_presencial: presencial,
-    default_time_from: presencial ? day.presencialTimeFrom : null,
-    default_time_to: presencial ? day.presencialTimeTo : null,
-    default_location: presencial && day.presencialLocation
-      ? { lat: day.presencialLocation.lat, lng: day.presencialLocation.lng, label: day.presencialLocation.label || null }
-      : null,
+    activities: day.activities.map(toPlanActivityPayload),
   };
 }
 
@@ -430,6 +450,7 @@ export function toTrainingPlanModel(dto) {
     ownerId: dto.owner_id,
     name: dto.name,
     description: dto.description,
+    dayCount: dto.day_count,
     days: (dto.days ?? []).map(toPlanDayModel),
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
@@ -441,6 +462,7 @@ export function toCreateTrainingPlanPayload(form) {
     owner_id: form.ownerId,
     name: form.name,
     description: form.description || null,
+    day_count: form.dayCount,
     days: form.days.map(toPlanDayPayload),
   };
 }
@@ -449,7 +471,10 @@ export function toUpdateTrainingPlanPayload(form) {
   const payload = {};
   if (form.name !== undefined) payload.name = form.name;
   if (form.description !== undefined) payload.description = form.description || null;
-  if (form.days !== undefined) payload.days = form.days.map(toPlanDayPayload);
+  if (form.days !== undefined) {
+    payload.day_count = form.dayCount;
+    payload.days = form.days.map(toPlanDayPayload);
+  }
   return payload;
 }
 

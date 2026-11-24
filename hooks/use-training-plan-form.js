@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildEmptyPlanDays, buildEmptyActivity } from '../utils/training-plan-days.js';
+import { buildEmptyPlanDays, buildEmptyActivity, densifyPlanDays } from '../utils/training-plan-days.js';
 
 // Estado + validación del formulario de crear/editar un plan de
 // entrenamiento — mismo patrón que hooks/use-team-general-info-form.js
@@ -16,7 +16,9 @@ import { buildEmptyPlanDays, buildEmptyActivity } from '../utils/training-plan-d
 export function useTrainingPlanForm({ initial, ownerId } = {}) {
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [days, setDays] = useState(initial?.days ?? buildEmptyPlanDays(7));
+  const [days, setDays] = useState(
+    initial ? densifyPlanDays(initial.dayCount ?? initial.days?.length ?? 7, initial.days) : buildEmptyPlanDays(7)
+  );
   const [errors, setErrors] = useState({});
 
   // Agrega una actividad al final del slot — la nueva fila entra en

@@ -18,6 +18,22 @@ export function buildEmptyPlanDays(dayCount) {
 // u "Otra actividad" (CalendarDayFields/KindSelector no tiene una
 // opción marcada todavía, y validate() sabe no exigirle nada mientras
 // kind sea null).
+// Reconstruye la grilla completa de `dayCount` slots a partir de los
+// slots que el backend efectivamente devolvió — que pueden traer
+// huecos, porque un `sequence_no` sin actividades es equivalente a uno
+// omitido (§8.6: "mandar el slot con activities: [] y omitirlo son
+// equivalentes"). El form SIEMPRE trabaja con la grilla densa (un slot
+// por cada 1..dayCount, nunca un hueco) — así `removeActivity`/
+// `addActivity` no tienen que decidir si "crear" un slot que no vino.
+export function densifyPlanDays(dayCount, sparseDays) {
+  const bySequence = new Map((sparseDays ?? []).map((d) => [d.sequenceNo, d]));
+  return Array.from({ length: dayCount }, (_, i) => {
+    const sequenceNo = i + 1;
+    const existing = bySequence.get(sequenceNo);
+    return { sequenceNo, activities: existing?.activities ?? [] };
+  });
+}
+
 export function buildEmptyActivity(position) {
   return {
     position,

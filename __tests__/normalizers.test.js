@@ -927,47 +927,61 @@ describe('toAssignmentPayload', () => {
   });
 });
 
-describe('toTrainingPlanModel — PlanDay presencial', () => {
-  test('mapea default_presencial/default_time_from/default_time_to/default_location a isPresencial/presencialTimeFrom/presencialTimeTo/presencialLocation', () => {
+describe('toTrainingPlanModel — days anidado con activities', () => {
+  test('mapea day_count y cada activity (default_presencial/default_time_from/default_time_to/default_location a isPresencial/presencialTimeFrom/presencialTimeTo/presencialLocation)', () => {
     const dto = {
       id: 1, owner_id: 7, name: 'Plan', description: '', created_at: 'x', updated_at: 'x',
+      day_count: 3,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 9, default_presencial: true, default_time_from: '08:00', default_time_to: '09:30', default_location: { lat: -34.6, lng: -58.4, label: 'Plaza' } },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null },
+        { sequence_no: 1, activities: [
+          { position: 1, kind: 'training', other_name: null, session_id: 9, default_presencial: true, default_time_from: '08:00', default_time_to: '09:30', default_location: { lat: -34.6, lng: -58.4, label: 'Plaza' } },
+          { position: 2, kind: 'other', other_name: 'Natación', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null },
+        ] },
+        { sequence_no: 3, activities: [] },
       ],
     };
     const model = toTrainingPlanModel(dto);
-    expect(model.days[0]).toMatchObject({ isPresencial: true, presencialTimeFrom: '08:00', presencialTimeTo: '09:30', presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' } });
-    expect(model.days[1]).toMatchObject({ isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null });
+    expect(model.dayCount).toBe(3);
+    expect(model.days).toHaveLength(2); // el shape del modelo preserva lo que vino, denso lo hace el form
+    expect(model.days[0].activities[0]).toMatchObject({ position: 1, isPresencial: true, presencialTimeFrom: '08:00', presencialTimeTo: '09:30', presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' } });
+    expect(model.days[0].activities[1]).toMatchObject({ position: 2, kind: 'other', otherName: 'Natación', isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null });
+    expect(model.days[1]).toMatchObject({ sequenceNo: 3, activities: [] });
   });
 
-  test('un PlanDay sin default_presencial (planes viejos, campo nunca seteado) mapea isPresencial false', () => {
+  test('una activity sin default_presencial (planes viejos, campo nunca seteado) mapea isPresencial false', () => {
     const dto = {
-      id: 1, owner_id: 7, name: 'Plan', description: '', created_at: 'x', updated_at: 'x',
-      days: [{ sequence_no: 1, kind: 'rest', other_name: null, session_id: null }],
+      id: 1, owner_id: 7, name: 'Plan', description: '', created_at: 'x', updated_at: 'x', day_count: 1,
+      days: [{ sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Elongación', session_id: null }] }],
     };
-    expect(toTrainingPlanModel(dto).days[0]).toMatchObject({ isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null });
+    expect(toTrainingPlanModel(dto).days[0].activities[0]).toMatchObject({ isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null });
   });
 });
 
-describe('toCreateTrainingPlanPayload — PlanDay presencial', () => {
-  test('un día training presencial manda default_presencial true + horarios + ubicación', () => {
+describe('toCreateTrainingPlanPayload — days anidado con activities', () => {
+  test('manda day_count y cada activity con su position; una presencial manda default_presencial true + horarios + ubicación', () => {
     const form = {
-      ownerId: 7, name: 'Plan', description: '',
-      days: [{ sequenceNo: 1, kind: 'training', otherName: null, sessionId: '9', isPresencial: true, presencialTimeFrom: '08:00', presencialTimeTo: '09:30', presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' } }],
+      ownerId: 7, name: 'Plan', description: '', dayCount: 3,
+      days: [
+        { sequenceNo: 1, activities: [{ position: 1, kind: 'training', otherName: null, sessionId: '9', isPresencial: true, presencialTimeFrom: '08:00', presencialTimeTo: '09:30', presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' } }] },
+        { sequenceNo: 3, activities: [] },
+      ],
     };
-    expect(toCreateTrainingPlanPayload(form).days[0]).toMatchObject({
-      default_presencial: true, default_time_from: '08:00', default_time_to: '09:30',
+    const payload = toCreateTrainingPlanPayload(form);
+    expect(payload.day_count).toBe(3);
+    expect(payload.days[0]).toMatchObject({ sequence_no: 1 });
+    expect(payload.days[0].activities[0]).toMatchObject({
+      position: 1, default_presencial: true, default_time_from: '08:00', default_time_to: '09:30',
       default_location: { lat: -34.6, lng: -58.4, label: 'Plaza' },
     });
+    expect(payload.days[1]).toMatchObject({ sequence_no: 3, activities: [] });
   });
 
-  test('un día no presencial manda default_presencial false, horarios y ubicación null', () => {
+  test('una activity no presencial manda default_presencial false, horarios y ubicación null', () => {
     const form = {
-      ownerId: 7, name: 'Plan', description: '',
-      days: [{ sequenceNo: 1, kind: 'rest', otherName: null, sessionId: null, isPresencial: false, presencialTimeFrom: '', presencialTimeTo: '', presencialLocation: null }],
+      ownerId: 7, name: 'Plan', description: '', dayCount: 1,
+      days: [{ sequenceNo: 1, activities: [{ position: 1, kind: 'other', otherName: 'Elongación', sessionId: null, isPresencial: false, presencialTimeFrom: '', presencialTimeTo: '', presencialLocation: null }] }],
     };
-    expect(toCreateTrainingPlanPayload(form).days[0]).toMatchObject({
+    expect(toCreateTrainingPlanPayload(form).days[0].activities[0]).toMatchObject({
       default_presencial: false, default_time_from: null, default_time_to: null, default_location: null,
     });
   });

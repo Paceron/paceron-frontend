@@ -120,29 +120,46 @@ describe('calendar-mock', () => {
 });
 
 describe('mockStampPlan', () => {
-  test('crea una asignación por sequence_no con contenido, con fechas correlativas', async () => {
+  test('crea una asignación por actividad de cada slot con contenido, con fechas correlativas desde day_count', async () => {
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: false, default_time_from: null, default_time_to: null },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null, default_presencial: false, default_time_from: null, default_time_to: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: false, default_time_from: null, default_time_to: null }] },
+        // sequence_no 2 omitido -- slot vacío (§7.3), no genera fila.
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
     expect(result.conflict).toBe(false);
-    // El sequence_no 2 está vacío (rest) -- no genera fila (§7.3).
     expect(result.days).toHaveLength(1);
     expect(result.days[0].date).toBe('2026-10-05');
     expect(result.days[0].session_instance.name).toBe('Fondo suave');
     expect(result.days[0].source_plan_id).toBe(plan.id);
   });
 
-  test('un sequence_no vacío (rest) no genera fila en el día correspondiente', async () => {
+  test('un slot con dos actividades crea dos asignaciones en la misma fecha, cada una con su position', async () => {
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 1 },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null },
+        { sequence_no: 1, activities: [
+          { position: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: false, default_time_from: null, default_time_to: null },
+          { position: 2, kind: 'other', other_name: 'Elongación', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null },
+        ] },
+      ],
+    });
+    const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
+    expect(result.conflict).toBe(false);
+    expect(result.days).toHaveLength(2);
+    expect(result.days.every((d) => d.date === '2026-10-05')).toBe(true);
+    const day = await mockGetGroupCalendar(1, '2026-10-05', '2026-10-05');
+    expect(day).toHaveLength(2);
+  });
+
+  test('un slot vacío u omitido no genera fila en el día correspondiente', async () => {
+    const plan = await mockCreateTrainingPlan({
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
+      days: [
+        { sequence_no: 1, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 1 }] },
+        { sequence_no: 2, activities: [] },
       ],
     });
     await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
@@ -152,10 +169,9 @@ describe('mockStampPlan', () => {
 
   test('copia default_presencial/default_time_from/default_time_to/default_location a is_presencial/time_from/time_to/location', async () => {
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan presencial', description: '',
+      owner_id: 1, name: 'Plan presencial', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: true, default_time_from: '08:00', default_time_to: '09:30', default_location: { lat: -34.6, lng: -58.4, label: 'Plaza' } },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: true, default_time_from: '08:00', default_time_to: '09:30', default_location: { lat: -34.6, lng: -58.4, label: 'Plaza' } }] },
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
@@ -168,10 +184,10 @@ describe('mockStampPlan', () => {
   test('si algún día del rango ya tiene contenido y force no es true, devuelve conflicto sin escribir nada', async () => {
     await mockCreateAssignment(1, { date: '2026-10-06', kind: 'other', other_name: 'Ya existía' });
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'other', other_name: 'Nuevo 1', session_id: null },
-        { sequence_no: 2, kind: 'other', other_name: 'Nuevo 2', session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Nuevo 1', session_id: null }] },
+        { sequence_no: 2, activities: [{ position: 1, kind: 'other', other_name: 'Nuevo 2', session_id: null }] },
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
@@ -182,13 +198,13 @@ describe('mockStampPlan', () => {
     expect(day6[0].other_name).toBe('Ya existía');
   });
 
-  test('un sequence_no vacío (rest) nunca cuenta como conflicto, aunque el grupo tenga contenido esa fecha', async () => {
+  test('un slot vacío nunca cuenta como conflicto, aunque el grupo tenga contenido esa fecha', async () => {
     await mockCreateAssignment(1, { date: '2026-10-06', kind: 'other', other_name: 'Ya existía' });
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'other', other_name: 'Nuevo 1', session_id: null },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Nuevo 1', session_id: null }] },
+        { sequence_no: 2, activities: [] },
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false });
@@ -198,10 +214,10 @@ describe('mockStampPlan', () => {
   test('con force=true, vacía el día en conflicto y escribe el del plan', async () => {
     const original = await mockCreateAssignment(1, { date: '2026-10-06', kind: 'other', other_name: 'Original' });
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'other', other_name: 'Día 1', session_id: null },
-        { sequence_no: 2, kind: 'other', other_name: 'Pisado', session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Día 1', session_id: null }] },
+        { sequence_no: 2, activities: [{ position: 1, kind: 'other', other_name: 'Pisado', session_id: null }] },
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: true });
@@ -212,13 +228,13 @@ describe('mockStampPlan', () => {
     expect(day6[0].id).not.toBe(original.id);
   });
 
-  test('con force=true, un sequence_no vacío (rest) deja intacto lo que el grupo tenía esa fecha', async () => {
+  test('con force=true, un slot vacío deja intacto lo que el grupo tenía esa fecha', async () => {
     await mockCreateAssignment(1, { date: '2026-10-06', kind: 'other', other_name: 'No se toca' });
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'other', other_name: 'Día 1', session_id: null },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Día 1', session_id: null }] },
+        { sequence_no: 2, activities: [] },
       ],
     });
     await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: true });
@@ -230,10 +246,10 @@ describe('mockStampPlan', () => {
   test('exclude_dates (Gap 8) salta esas fechas por completo, sin contarlas para el conflicto', async () => {
     await mockCreateAssignment(1, { date: '2026-10-06', kind: 'other', other_name: 'Original' });
     const plan = await mockCreateTrainingPlan({
-      owner_id: 1, name: 'Plan test', description: '',
+      owner_id: 1, name: 'Plan test', description: '', day_count: 2,
       days: [
-        { sequence_no: 1, kind: 'other', other_name: 'Día 1', session_id: null },
-        { sequence_no: 2, kind: 'other', other_name: 'Nuevo', session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'other', other_name: 'Día 1', session_id: null }] },
+        { sequence_no: 2, activities: [{ position: 1, kind: 'other', other_name: 'Nuevo', session_id: null }] },
       ],
     });
     const result = await mockStampPlan(1, { plan_id: plan.id, start_date: '2026-10-05', force: false, exclude_dates: ['2026-10-06'] });

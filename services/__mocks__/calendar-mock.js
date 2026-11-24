@@ -342,52 +342,52 @@ export async function mockGetSessionInstance(sessionInstanceId) {
 }
 
 // POST /groups/{id}/calendar/stamp -- estampa un plan a partir de una
-// fecha de inicio. Un `sequence_no` con contenido real (`training`/
-// `other`) crea UNA asignación en esa fecha; un `sequence_no` vacío
-// (`rest`, todavía vivo del lado del form del plan hasta la Tarea 12) NO
-// crea ninguna fila -- un día sin filas es un día de descanso (§7.3). El
-// conflicto por `force` mira si la fecha YA TIENE alguna asignación, sin
-// importar cuántas.
+// fecha de inicio. El rango de fechas sale de `day_count` (autoritativo,
+// §8.6 -- NUNCA de `days.length`: un plan de N días con el último slot
+// vacío sigue siendo N fechas). Cada `sequence_no` es ahora un slot de N
+// actividades (Tarea 12) -- un slot vacío u omitido (`activities: []` o
+// sin fila, equivalentes) NO crea ninguna asignación; un slot con varias
+// actividades crea UNA asignación por actividad en esa fecha, cada una
+// con su propio `position`. El conflicto por `force` mira si la fecha YA
+// TIENE alguna asignación, sin importar cuántas.
 export async function mockStampPlan(groupId, { plan_id, start_date, force, exclude_dates }) {
   const plan = await mockGetTrainingPlan(plan_id);
-  const dates = plan.days.map((_, i) => addDaysISO(start_date, i));
+  const dayCount = plan.day_count ?? plan.days.length;
+  const slotsBySequence = new Map(plan.days.map((d) => [d.sequence_no, d]));
+  const dates = Array.from({ length: dayCount }, (_, i) => addDaysISO(start_date, i));
   const excluded = new Set(exclude_dates ?? []);
 
-  const conflicts = dates.filter((date, i) => !excluded.has(date) && !isPlanDayEmpty(plan.days[i]) && assignmentsFor(groupId, date).length > 0);
+  const activitiesFor = (sequenceNo) => slotsBySequence.get(sequenceNo)?.activities ?? [];
+
+  const conflicts = dates.filter((date, i) => !excluded.has(date) && activitiesFor(i + 1).length > 0 && assignmentsFor(groupId, date).length > 0);
   if (conflicts.length > 0 && !force) {
     return { conflict: true, dates: conflicts };
   }
 
   const created = [];
-  for (let i = 0; i < plan.days.length; i++) {
-    if (excluded.has(dates[i])) continue;
-    const planDay = plan.days[i];
-    if (isPlanDayEmpty(planDay)) continue; // día de descanso del plan -- no crea fila (§7.3)
-    if (force) await mockClearCalendarDay(groupId, dates[i]);
-    const presencial = planDay.kind === 'training' && Boolean(planDay.default_presencial);
-    const payload = {
-      kind: planDay.kind,
-      other_name: planDay.other_name,
-      session_id: planDay.kind === 'training' ? planDay.session_id : undefined,
-      is_presencial: presencial,
-      time_from: presencial ? planDay.default_time_from : null,
-      time_to: presencial ? planDay.default_time_to : null,
-      location: presencial ? planDay.default_location : null,
-      source_plan_id: Number(plan_id),
-    };
-    const savedAssignment = await mockCreateAssignment(groupId, { ...payload, date: dates[i] });
-    created.push(savedAssignment);
+  for (let i = 0; i < dayCount; i++) {
+    const date = dates[i];
+    if (excluded.has(date)) continue;
+    const activities = activitiesFor(i + 1);
+    if (activities.length === 0) continue; // slot vacío/omitido -- día de descanso, no crea fila (§7.3)
+    if (force) await mockClearCalendarDay(groupId, date);
+    for (const activity of activities) {
+      const presencial = Boolean(activity.default_presencial);
+      const payload = {
+        kind: activity.kind,
+        other_name: activity.other_name,
+        session_id: activity.kind === 'training' ? activity.session_id : undefined,
+        is_presencial: presencial,
+        time_from: presencial ? activity.default_time_from : null,
+        time_to: presencial ? activity.default_time_to : null,
+        location: presencial ? activity.default_location : null,
+        source_plan_id: Number(plan_id),
+      };
+      const savedAssignment = await mockCreateAssignment(groupId, { ...payload, date });
+      created.push(savedAssignment);
+    }
   }
   return { conflict: false, days: created, sameTeamWarnings: [] };
-}
-
-// Un slot de plan sin contenido -- hoy todavía representado como
-// `kind: 'rest'` (el form del plan se migra a slots de N actividades en
-// la Tarea 12, §7.3 de la spec). Hasta esa migración, `rest` sigue siendo
-// un valor válido DENTRO DE training-plans-mock.js/plan_days, nunca en
-// este archivo como una asignación real.
-function isPlanDayEmpty(planDay) {
-  return planDay.kind === 'rest';
 }
 
 // Mock no simula colisión presencial cross-grupo (Gap 9) — requeriría
