@@ -24,7 +24,7 @@
 import { mockGetSession } from './sessions-mock.js';
 import { mockGetTrainingPlan } from './training-plans-mock.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
-import { __getAllMockTeams, __getTeam5DefaultGroupId } from './teams-mock.js';
+import { __getAllMockTeams, __getTeam5DefaultGroupId, __getTeam4DefaultGroupId } from './teams-mock.js';
 import { mockListGroups, mockGetGroupUsers } from './groups-mock.js';
 
 let mockCalendarAssignments = [];
@@ -232,6 +232,45 @@ function seedTeam5CalendarDays() {
   __seedTrainingAssignment(groupId, addDaysISO(todayIso, 15), { position: 1 });
 }
 seedTeam5CalendarDays();
+
+// Equivalente al seed de arriba, pero en un equipo con owner_id 1 (Tarea
+// 11, corrección tras code review 2026-11-24): el seed de team 5 solo era
+// visible desde el calendario agregado del CORREDOR -- team 5 tiene
+// owner_id 99, y demo (user_id 1) es ahí un simple role_in_team:
+// 'corredor'. group-calendar-day-screen.jsx (la pantalla gateada a
+// entrenador, dueña del editor -- la razón de ser de todo este cambio) no
+// tenía NINGÚN día con más de una asignación para abrir. Team 4 ("Runners
+// Mendoza") ya es owner_id 1 y ya tiene roster/grupos sembrados -- no hace
+// falta un equipo nuevo, alcanza con su grupo general.
+//
+// Mismas fechas relativas que team 5 (hoy / hoy+7) -- son grupos distintos,
+// así que no hay colisión posible entre los dos seeds; se eligió el mismo
+// desfasaje para que el caso sea reconocible de un vistazo al compararlos.
+// - hoy: 3 asignaciones, mismo patrón que team 5 -- una sin horario (va en
+//   la tira de arriba de la grilla del día) y dos presenciales en bloques
+//   horarios que NO se superponen (07:00-08:00 y 18:00-19:00): el backend
+//   rechaza dos presenciales que se pisan dentro de un mismo grupo (Tarea
+//   14), así que sembrar un par superpuesto sería sembrar un estado
+//   imposible.
+// - hoy+7: una asignación cancelada, con motivo.
+function seedTeam4CalendarDays() {
+  const groupId = __getTeam4DefaultGroupId();
+  if (!groupId) return;
+  const todayIso = new Date().toISOString().slice(0, 10);
+
+  __seedTrainingAssignment(groupId, todayIso, { position: 1, name: 'Elongación y movilidad' });
+  __seedTrainingAssignment(groupId, todayIso, {
+    position: 2, name: 'Fondo suave matutino', isPresencial: true, timeFrom: '07:00', timeTo: '08:00',
+    location: { lat: -32.8908, lng: -68.8272, label: 'Parque General San Martín' },
+  });
+  __seedTrainingAssignment(groupId, todayIso, {
+    position: 3, name: 'Series de velocidad', isPresencial: true, timeFrom: '18:00', timeTo: '19:00',
+    location: { lat: -32.8833, lng: -68.8167, label: 'Pista municipal' },
+  });
+
+  __seedCancelledAssignment(groupId, addDaysISO(todayIso, 7), { position: 1, reason: 'Lluvia' });
+}
+seedTeam4CalendarDays();
 
 export async function mockGetGroupCalendar(groupId, from, to) {
   return mockCalendarAssignments.filter(
@@ -443,4 +482,5 @@ export function __resetMockCalendar() {
   nextId = 1;
   nextInstanceId = 1000;
   seedTeam5CalendarDays();
+  seedTeam4CalendarDays();
 }
