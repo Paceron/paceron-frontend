@@ -30,7 +30,11 @@ const TABS = [
 ];
 
 function PlanRow({ plan, onPress }) {
-  const trainingDaysCount = plan.days.filter((d) => d.kind === 'training').length;
+  // dayCount es autoritativo (§8.6) -- plan.days puede traer menos
+  // entradas que eso (sequence_no sin fila = slot vacío/"Descanso").
+  // La cuenta de entrenamientos mira las ACTIVIDADES de cada slot, no
+  // los slots en sí -- un día puede tener más de una.
+  const trainingActivitiesCount = plan.days.flatMap((d) => d.activities).filter((a) => a.kind === 'training').length;
 
   return (
     <Pressable
@@ -47,7 +51,7 @@ function PlanRow({ plan, onPress }) {
           {plan.name}
         </Text>
         <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`training-plan-row-${plan.id}-meta`} testID={`training-plan-row-${plan.id}-meta`}>
-          {plan.days.length} días · {trainingDaysCount} {trainingDaysCount === 1 ? 'sesión' : 'sesiones'} de entrenamiento
+          {plan.dayCount} días · {trainingActivitiesCount} {trainingActivitiesCount === 1 ? 'sesión' : 'sesiones'} de entrenamiento
         </Text>
       </View>
       <MaterialCommunityIcons color="#94a3b8" name="chevron-right" size={20} />
