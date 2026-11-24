@@ -10,18 +10,44 @@
 // resolver contra exercises-mock.js — simplificación aceptable para un
 // mock. session_id/exercise_id (origen de catálogo, Gap 7) sí se guardan
 // reales, para poder probar sourceSessionId/sourceExerciseId localmente.
+//
+// Storage N-por-fecha (change multi-assignment-per-day, Tarea 11,
+// 2026-11-21): un grupo puede tener varias asignaciones con la misma
+// `date`, direccionadas por `id` propio -- ya no hay a lo sumo una fila
+// por `(group_id, date)`. `mockCalendarAssignments` es un array plano de
+// filas (mismo espíritu que una tabla SQL sin índice compuesto único);
+// `assignmentsFor`/`nextPositionFor` resuelven las dos preguntas que antes
+// resolvía `keyFor` solo. `rest` SALIÓ del enum (§7.3 de la spec): un día
+// sin contenido ya no se escribe como fila, así que ningún valor `kind`
+// puede ser `'rest'` acá -- el concepto sobrevive solo en el form del
+// plan (slot sin actividades), fuera de este mock.
 import { mockGetSession } from './sessions-mock.js';
 import { mockGetTrainingPlan } from './training-plans-mock.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
 import { __getAllMockTeams, __getTeam5DefaultGroupId } from './teams-mock.js';
 import { mockListGroups, mockGetGroupUsers } from './groups-mock.js';
 
-let mockCalendarDays = {};
+let mockCalendarAssignments = [];
 let nextId = 1;
 let nextInstanceId = 1000;
 
-function keyFor(groupId, date) {
-  return `${groupId}::${date}`;
+function assignmentsFor(groupId, date) {
+  return mockCalendarAssignments.filter((a) => String(a.group_id) === String(groupId) && a.date === date);
+}
+
+// position = max(position) + 1 dentro de (group_id, date) -- §7.4 de la
+// spec. Reemplaza el `position: existing?.position ?? 1` hardcodeado que
+// dejó la Tarea 5 (inofensivo mientras el storage era uno-por-fecha,
+// colisionaba siempre en 1 apenas hubiera una segunda asignación real).
+function nextPositionFor(groupId, date) {
+  const existing = assignmentsFor(groupId, date);
+  if (existing.length === 0) return 1;
+  return Math.max(...existing.map((a) => a.position)) + 1;
+}
+
+function findById(assignmentId) {
+  const id = Number(assignmentId);
+  return mockCalendarAssignments.find((a) => a.id === id) ?? null;
 }
 
 async function instantiateSession(sessionId) {
@@ -42,16 +68,74 @@ async function instantiateSession(sessionId) {
   };
 }
 
+// Arma una fila nueva a partir de un payload de creación -- sin `existing`
+// (eso es exclusivo de mockUpdateAssignment, que parte de una fila real y
+// solo reemplaza lo que el PUT manda). `position` siempre `nextPositionFor`
+// -- un create siempre agrega, nunca pisa un lugar existente.
+async function buildNewAssignment(groupId, date, payload) {
+  const now = new Date().toISOString();
+  let sessionInstance = null;
+  if (payload.kind === 'training' && payload.session_id != null) {
+    sessionInstance = await instantiateSession(payload.session_id);
+  }
+  return {
+    id: nextId++,
+    group_id: Number(groupId),
+    date,
+    kind: payload.kind,
+    other_name: payload.other_name ?? null,
+    session_instance: sessionInstance,
+    cancelled_reason: payload.cancelled_reason ?? null,
+    is_presencial: payload.is_presencial ?? false,
+    time_from: payload.time_from ?? null,
+    time_to: payload.time_to ?? null,
+    location: payload.location ?? null,
+    position: nextPositionFor(groupId, date),
+    source_plan_id: payload.source_plan_id ?? null,
+    created_at: now,
+    updated_at: now,
+  };
+}
+
+// Aplica un PUT sobre una fila EXISTENTE -- a diferencia de un create, un
+// `kind: 'training'` sin `session_id` conserva la instancia actual en vez
+// de no tener ninguna (Gap 7); `cancelled` sin `session_id` también la
+// conserva (nunca se reinstancia una cancelación).
+async function applyUpdate(existing, payload) {
+  const now = new Date().toISOString();
+  let sessionInstance = existing.session_instance;
+  if (payload.kind === 'training') {
+    sessionInstance = payload.session_id != null
+      ? await instantiateSession(payload.session_id)
+      : (existing.session_instance ?? null);
+  } else if (payload.kind !== 'cancelled') {
+    sessionInstance = null;
+  }
+
+  Object.assign(existing, {
+    kind: payload.kind,
+    other_name: payload.other_name ?? null,
+    session_instance: sessionInstance,
+    cancelled_reason: payload.cancelled_reason ?? null,
+    is_presencial: payload.is_presencial ?? false,
+    time_from: payload.time_from ?? null,
+    time_to: payload.time_to ?? null,
+    location: payload.location ?? null,
+    updated_at: now,
+  });
+  return existing;
+}
+
 // Seed síncrono (mismo motivo que __seedGroup/__seedDefaultGroup en
 // groups-mock.js: self-seed de módulo sin await de nivel superior) --
 // arma el `session_instance` a mano en vez de pasar por
 // instantiateSession/mockGetSession (async) -- sin vínculo a un
 // session_id real del catálogo a propósito, no hace falta para este
 // fixture.
-function __seedCalendarDay(groupId, date) {
+function __seedTrainingAssignment(groupId, date, { position = 1, name = 'Corrida', isPresencial = false, timeFrom = null, timeTo = null, location = null } = {}) {
   const now = new Date().toISOString();
   const instanceId = nextInstanceId++;
-  const day = {
+  const assignment = {
     id: nextId++,
     group_id: Number(groupId),
     date,
@@ -59,23 +143,46 @@ function __seedCalendarDay(groupId, date) {
     other_name: null,
     session_instance: {
       id: instanceId,
-      name: 'Corrida',
+      name,
       description: null,
       session_id: null,
-      exercises: [{ id: instanceId * 10, name: 'Corrida', role: 'main', repeat_count: 1, rest_minutes: 0, exercise_id: null }],
+      exercises: [{ id: instanceId * 10, name, role: 'main', repeat_count: 1, rest_minutes: 0, exercise_id: null }],
     },
     cancelled_reason: null,
-    is_presencial: false,
-    time_from: null,
-    time_to: null,
-    location: null,
-    position: 1,
+    is_presencial: isPresencial,
+    time_from: timeFrom,
+    time_to: timeTo,
+    location,
+    position,
     source_plan_id: null,
     created_at: now,
     updated_at: now,
   };
-  mockCalendarDays[keyFor(groupId, date)] = day;
-  return day;
+  mockCalendarAssignments.push(assignment);
+  return assignment;
+}
+
+function __seedCancelledAssignment(groupId, date, { position = 1, reason = 'Lluvia' } = {}) {
+  const now = new Date().toISOString();
+  const assignment = {
+    id: nextId++,
+    group_id: Number(groupId),
+    date,
+    kind: 'cancelled',
+    other_name: null,
+    session_instance: null,
+    cancelled_reason: reason,
+    is_presencial: false,
+    time_from: null,
+    time_to: null,
+    location: null,
+    position,
+    source_plan_id: null,
+    created_at: now,
+    updated_at: now,
+  };
+  mockCalendarAssignments.push(assignment);
+  return assignment;
 }
 
 // Días de calendario reales para el grupo general de team 5 ("Atletas del
@@ -87,64 +194,89 @@ function __seedCalendarDay(groupId, date) {
 // competencias 4/5/6 en competitions-mock.js, pensadas para calzar con
 // estos mismos días:
 // - hoy: cae dentro de las ventanas de las competencias 4 Y 5 (desempate,
-//   gana la 5 por terminar antes).
+//   gana la 5 por terminar antes). Ahora con TRES asignaciones (Tarea 11,
+//   caso nuevo de multi-assignment-per-day, §10.3 de la spec): una sin
+//   horario (untimed, va en la tira de arriba de la grilla del día) y dos
+//   presenciales QUE NO SE SUPERPONEN (una colisión presencial intra-grupo
+//   es un estado que el backend rechaza -- Tarea 14 -- así que sembrar dos
+//   que se pisan sería sembrar algo imposible, Ruling A del brief de esta
+//   tarea).
 // - hoy+7: fuera de las 3 ventanas (4 termina hoy+5, 6 arranca hoy+10) --
 //   para probar que una fecha fuera de rango NO asocia competition_id.
+//   Ahora con una asignación CANCELADA, para ver ese caso en el preview.
 // - hoy+15: dentro de la ventana de la competencia 6 (futura, no cubre
 //   "hoy").
 function seedTeam5CalendarDays() {
   const groupId = __getTeam5DefaultGroupId();
   if (!groupId) return;
   const todayIso = new Date().toISOString().slice(0, 10);
-  [0, 7, 15].forEach((offset) => __seedCalendarDay(groupId, addDaysISO(todayIso, offset)));
+
+  // Hoy: 3 asignaciones -- sin horario, y dos presenciales en bloques
+  // horarios distintos (07:00-08:00 y 18:00-19:00) que no se tocan.
+  __seedTrainingAssignment(groupId, todayIso, { position: 1, name: 'Elongación y movilidad' });
+  __seedTrainingAssignment(groupId, todayIso, {
+    position: 2, name: 'Fondo suave matutino', isPresencial: true, timeFrom: '07:00', timeTo: '08:00',
+    location: { lat: -34.6037, lng: -58.3816, label: 'Plaza principal' },
+  });
+  __seedTrainingAssignment(groupId, todayIso, {
+    position: 3, name: 'Series de velocidad', isPresencial: true, timeFrom: '18:00', timeTo: '19:00',
+    location: { lat: -34.6083, lng: -58.3712, label: 'Pista del club' },
+  });
+
+  // Hoy+7: una asignación cancelada.
+  __seedCancelledAssignment(groupId, addDaysISO(todayIso, 7), { position: 1, reason: 'Lluvia' });
+
+  // Hoy+15: entrenamiento simple, sin horario -- caso de siempre, sigue
+  // sirviendo para probar que una fecha futura fuera de las ventanas 4/5
+  // SÍ asocia competition_id (la 6).
+  __seedTrainingAssignment(groupId, addDaysISO(todayIso, 15), { position: 1 });
 }
 seedTeam5CalendarDays();
 
 export async function mockGetGroupCalendar(groupId, from, to) {
-  return Object.values(mockCalendarDays).filter(
-    (d) => String(d.group_id) === String(groupId) && d.date >= from && d.date <= to,
+  return mockCalendarAssignments.filter(
+    (a) => String(a.group_id) === String(groupId) && a.date >= from && a.date <= to,
   );
 }
 
-// --- Puente mínimo hacia el contrato id-addressed del change
-// multi-assignment-per-day (2026-11-21) ---
-// NOTA: el storage de este mock sigue siendo uno-por-fecha
-// (`mockCalendarDays` indexado por `groupId::date`, ver `keyFor` arriba)
-// -- el rediseño a N-por-fecha (y sacar `kind='rest'`) es alcance
-// explícito de la Tarea 11 de este change
-// (docs/superpowers/plans/2026-11-21-multi-assignment-per-day.md). Esto
-// solo adapta las firmas (`assignmentId` en vez de `date`,
-// `time_from`/`time_to`/`location` sin prefijo) para que
-// services/calendar.js no importe nombres inexistentes mientras tanto.
-function findByAssignmentId(assignmentId) {
-  const id = Number(assignmentId);
-  return Object.values(mockCalendarDays).find((d) => d.id === id) ?? null;
-}
-
+// POST /groups/{id}/calendar -- siempre AGREGA (nunca pisa): position es
+// `nextPositionFor`, nunca reusa el id/position de una fila existente en
+// esa fecha.
 export async function mockCreateAssignment(groupId, payload) {
-  return await mockUpsertCalendarDay(groupId, payload.date, payload);
+  const assignment = await buildNewAssignment(groupId, payload.date, payload);
+  mockCalendarAssignments.push(assignment);
+  return assignment;
 }
 
+// PUT /groups/{id}/calendar/assignments/{assignmentId} -- edita UNA fila
+// por id. El backend real ignora `date` del body (mover de fecha no está
+// soportado, §8.2) -- el mock ni siquiera lo mira.
 export async function mockUpdateAssignment(groupId, assignmentId, payload) {
-  const existing = findByAssignmentId(assignmentId);
-  if (!existing) {
+  const existing = findById(assignmentId);
+  if (!existing || String(existing.group_id) !== String(groupId)) {
     const error = new Error('asignación no encontrada');
     error.status = 404;
     throw error;
   }
-  // El PUT real ignora `date` del body (no mueve de fecha) -- se reusa la
-  // fecha ya guardada.
-  return await mockUpsertCalendarDay(groupId, existing.date, payload);
+  return await applyUpdate(existing, payload);
 }
 
+// DELETE /groups/{id}/calendar/assignments/{assignmentId} -- borra UNA
+// fila por id, deja las demás de esa fecha intactas.
 export async function mockDeleteAssignment(groupId, assignmentId) {
-  const existing = findByAssignmentId(assignmentId);
-  if (!existing) return null;
-  return await mockDeleteCalendarDay(groupId, existing.date);
+  const existing = findById(assignmentId);
+  if (!existing || String(existing.group_id) !== String(groupId)) return null;
+  mockCalendarAssignments = mockCalendarAssignments.filter((a) => a.id !== existing.id);
+  return null;
 }
 
+// DELETE /groups/{id}/calendar/{date} -- vacía TODAS las asignaciones de
+// esa fecha, haya una o varias.
 export async function mockClearCalendarDay(groupId, date) {
-  return await mockDeleteCalendarDay(groupId, date);
+  mockCalendarAssignments = mockCalendarAssignments.filter(
+    (a) => !(String(a.group_id) === String(groupId) && a.date === date),
+  );
+  return null;
 }
 
 // GET /session-instances/:id standalone (Gap 14) -- bug real 2026-10-29,
@@ -157,60 +289,32 @@ export async function mockClearCalendarDay(groupId, date) {
 // entrada directa por URL, único caso real donde el slot no trae
 // sessionInstance embebido y la pantalla necesita este fetch). No hay una
 // tabla separada de "instancias" en este mock -- cada session_instance
-// vive embebida dentro de un día de calendario, así que se busca por id
-// entre todos los días conocidos.
+// vive embebida dentro de una asignación de calendario, así que se busca
+// por id entre todas las asignaciones conocidas.
 export async function mockGetSessionInstance(sessionInstanceId) {
   const id = Number(sessionInstanceId);
-  const day = Object.values(mockCalendarDays).find((d) => d.session_instance?.id === id);
-  if (!day) {
+  const assignment = mockCalendarAssignments.find((a) => a.session_instance?.id === id);
+  if (!assignment) {
     const error = new Error('instancia de sesión no encontrada');
     error.status = 404;
     throw error;
   }
-  return day.session_instance;
+  return assignment.session_instance;
 }
 
-export async function mockUpsertCalendarDay(groupId, date, payload) {
-  const key = keyFor(groupId, date);
-  const now = new Date().toISOString();
-  const existing = mockCalendarDays[key];
-
-  let sessionInstance = null;
-  if (payload.kind === 'training') {
-    sessionInstance = payload.session_id != null
-      ? await instantiateSession(payload.session_id)
-      : (existing?.session_instance ?? null);
-  } else if (payload.kind === 'cancelled') {
-    sessionInstance = existing?.session_instance ?? null;
-  }
-
-  const day = {
-    id: existing?.id ?? nextId++,
-    group_id: Number(groupId),
-    date,
-    kind: payload.kind,
-    other_name: payload.other_name ?? null,
-    session_instance: sessionInstance,
-    cancelled_reason: payload.cancelled_reason ?? null,
-    is_presencial: payload.is_presencial ?? false,
-    time_from: payload.time_from ?? null,
-    time_to: payload.time_to ?? null,
-    location: payload.location ?? null,
-    position: existing?.position ?? 1,
-    source_plan_id: existing?.source_plan_id ?? null,
-    created_at: existing?.created_at ?? now,
-    updated_at: now,
-  };
-  mockCalendarDays[key] = day;
-  return day;
-}
-
+// POST /groups/{id}/calendar/stamp -- estampa un plan a partir de una
+// fecha de inicio. Un `sequence_no` con contenido real (`training`/
+// `other`) crea UNA asignación en esa fecha; un `sequence_no` vacío
+// (`rest`, todavía vivo del lado del form del plan hasta la Tarea 12) NO
+// crea ninguna fila -- un día sin filas es un día de descanso (§7.3). El
+// conflicto por `force` mira si la fecha YA TIENE alguna asignación, sin
+// importar cuántas.
 export async function mockStampPlan(groupId, { plan_id, start_date, force, exclude_dates }) {
   const plan = await mockGetTrainingPlan(plan_id);
   const dates = plan.days.map((_, i) => addDaysISO(start_date, i));
   const excluded = new Set(exclude_dates ?? []);
 
-  const conflicts = dates.filter((date) => !excluded.has(date) && Boolean(mockCalendarDays[keyFor(groupId, date)]));
+  const conflicts = dates.filter((date, i) => !excluded.has(date) && !isPlanDayEmpty(plan.days[i]) && assignmentsFor(groupId, date).length > 0);
   if (conflicts.length > 0 && !force) {
     return { conflict: true, dates: conflicts };
   }
@@ -219,6 +323,8 @@ export async function mockStampPlan(groupId, { plan_id, start_date, force, exclu
   for (let i = 0; i < plan.days.length; i++) {
     if (excluded.has(dates[i])) continue;
     const planDay = plan.days[i];
+    if (isPlanDayEmpty(planDay)) continue; // día de descanso del plan -- no crea fila (§7.3)
+    if (force) await mockClearCalendarDay(groupId, dates[i]);
     const presencial = planDay.kind === 'training' && Boolean(planDay.default_presencial);
     const payload = {
       kind: planDay.kind,
@@ -228,28 +334,39 @@ export async function mockStampPlan(groupId, { plan_id, start_date, force, exclu
       time_from: presencial ? planDay.default_time_from : null,
       time_to: presencial ? planDay.default_time_to : null,
       location: presencial ? planDay.default_location : null,
+      source_plan_id: Number(plan_id),
     };
-    const savedDay = await mockUpsertCalendarDay(groupId, dates[i], payload);
-    savedDay.source_plan_id = Number(plan_id);
-    created.push(savedDay);
+    const savedAssignment = await mockCreateAssignment(groupId, { ...payload, date: dates[i] });
+    created.push(savedAssignment);
   }
   return { conflict: false, days: created, sameTeamWarnings: [] };
+}
+
+// Un slot de plan sin contenido -- hoy todavía representado como
+// `kind: 'rest'` (el form del plan se migra a slots de N actividades en
+// la Tarea 12, §7.3 de la spec). Hasta esa migración, `rest` sigue siendo
+// un valor válido DENTRO DE training-plans-mock.js/plan_days, nunca en
+// este archivo como una asignación real.
+function isPlanDayEmpty(planDay) {
+  return planDay.kind === 'rest';
 }
 
 // Mock no simula colisión presencial cross-grupo (Gap 9) — requeriría
 // modelar equipos/owner_id acá, sin valor real para un mock local.
 // sameTeamWarnings queda siempre vacío, mismo shape que el service real.
+// Bulk SIEMPRE agrega (§8.3) -- nunca vacía lo que ya había en esa fecha
+// antes de agregar.
 export async function mockBulkAssignDays(groupId, { dates, ...payload }) {
   const results = [];
   for (const date of dates) {
-    results.push(await mockUpsertCalendarDay(groupId, date, payload));
+    results.push(await mockCreateAssignment(groupId, { ...payload, date }));
   }
   return { days: results, sameTeamWarnings: [] };
 }
 
 export async function mockBulkClearDays(groupId, dates) {
   for (const date of dates) {
-    await mockDeleteCalendarDay(groupId, date);
+    await mockClearCalendarDay(groupId, date);
   }
   return null;
 }
@@ -260,26 +377,19 @@ export async function mockShiftCalendar(groupId, { from_date, days }) {
   // se mueve junto, en el mismo orden relativo), mismo motivo por el que
   // el backend documenta el 409 como defensivo ("no debería pasar corriendo
   // hacia adelante, pero se valida igual"). El mock no simula ese caso
-  // imposible — siempre resuelve el corrimiento.
-  const affected = Object.values(mockCalendarDays)
-    .filter((d) => String(d.group_id) === String(groupId) && d.date >= from_date)
+  // imposible — siempre resuelve el corrimiento. Mueve TODAS las filas de
+  // cada fecha afectada (N por fecha), no solo una.
+  const affected = mockCalendarAssignments
+    .filter((a) => String(a.group_id) === String(groupId) && a.date >= from_date)
     .sort((a, b) => (a.date < b.date ? 1 : -1)); // desc — mover de atrás hacia adelante evita pisarse a sí mismo
 
   const shifted = [];
-  for (const day of affected) {
-    const oldKey = keyFor(groupId, day.date);
-    const newDate = addDaysISO(day.date, days);
-    delete mockCalendarDays[oldKey];
-    const moved = { ...day, date: newDate, updated_at: new Date().toISOString() };
-    mockCalendarDays[keyFor(groupId, newDate)] = moved;
-    shifted.push(moved);
+  for (const assignment of affected) {
+    assignment.date = addDaysISO(assignment.date, days);
+    assignment.updated_at = new Date().toISOString();
+    shifted.push(assignment);
   }
   return { conflict: false, days: shifted, sameTeamWarnings: [] };
-}
-
-export async function mockDeleteCalendarDay(groupId, date) {
-  delete mockCalendarDays[keyFor(groupId, date)];
-  return null;
 }
 
 async function groupsAdministeredBy(userId) {
@@ -329,7 +439,7 @@ export async function mockGetMemberCalendar(userId, from, to) {
 }
 
 export function __resetMockCalendar() {
-  mockCalendarDays = {};
+  mockCalendarAssignments = [];
   nextId = 1;
   nextInstanceId = 1000;
   seedTeam5CalendarDays();
