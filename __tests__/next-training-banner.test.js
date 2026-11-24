@@ -17,9 +17,8 @@ describe('selectNextTraining', () => {
     expect(selectNextTraining(days, {}, now)?.id).toBe('2');
   });
 
-  it('excludes rest, other and cancelled kinds', () => {
+  it('excludes other and cancelled kinds', () => {
     const days = [
-      { id: '1', date: '2026-09-26', kind: 'rest' },
       { id: '2', date: '2026-09-27', kind: 'other' },
       { id: '3', date: '2026-09-28', kind: 'cancelled' },
     ];

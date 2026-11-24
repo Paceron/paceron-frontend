@@ -237,20 +237,20 @@ describe('buildDayGridLayout', () => {
     expect(layout.untimed[0]).toBe(untimed);
   });
 
-  // Minor: `rest` es un kind vivo hoy (una tarea posterior lo elimina) y no
-  // debe tener geometría especial — el código no tiene ninguna rama para él,
-  // pero eso hoy se infiere de la ausencia de una rama, no se afirma. Este
-  // test lo afirma: una `rest` con ventana fluye por `timed` igual que una
-  // `training` con la misma ventana.
-  test('una asignación kind: rest con ventana fluye por timed igual que training', () => {
-    const rest = assignment({ id: 1, kind: 'rest', timeFrom: '08:00', timeTo: '09:00' });
+  // Ningún kind tiene geometría especial — el código no rama por `kind` en
+  // ningún punto. Este test lo afirma: una `other` con ventana fluye por
+  // `timed` igual que una `training` con la misma ventana (antes esto se
+  // probaba con `rest`, que salió del enum en la Tarea 11 del change
+  // multi-assignment-per-day).
+  test('una asignación kind: other con ventana fluye por timed igual que training', () => {
+    const other = assignment({ id: 1, kind: 'other', timeFrom: '08:00', timeTo: '09:00' });
     const training = assignment({ id: 2, kind: 'training', timeFrom: '08:00', timeTo: '09:00' });
-    const layoutRest = buildDayGridLayout([rest]);
+    const layoutOther = buildDayGridLayout([other]);
     const layoutTraining = buildDayGridLayout([training]);
-    expect(layoutRest.timed).toHaveLength(1);
-    expect(layoutRest.timed[0].topPx).toBe(layoutTraining.timed[0].topPx);
-    expect(layoutRest.timed[0].heightPx).toBe(layoutTraining.timed[0].heightPx);
-    expect(layoutRest.hourFrom).toBe(layoutTraining.hourFrom);
-    expect(layoutRest.hourTo).toBe(layoutTraining.hourTo);
+    expect(layoutOther.timed).toHaveLength(1);
+    expect(layoutOther.timed[0].topPx).toBe(layoutTraining.timed[0].topPx);
+    expect(layoutOther.timed[0].heightPx).toBe(layoutTraining.timed[0].heightPx);
+    expect(layoutOther.hourFrom).toBe(layoutTraining.hourFrom);
+    expect(layoutOther.hourTo).toBe(layoutTraining.hourTo);
   });
 });

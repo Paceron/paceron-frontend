@@ -6,7 +6,6 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { LocationPicker } from '../shared/location-picker';
 
 const KIND_OPTIONS = [
-  { id: 'rest', label: 'Descanso' },
   { id: 'other', label: 'Otra actividad' },
   { id: 'training', label: 'Entrenamiento' },
 ];

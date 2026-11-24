@@ -7,7 +7,6 @@ describe('hasAssignments', () => {
 
   test('una asignación ya es contenido, sin importar el kind', () => {
     expect(hasAssignments([{ kind: 'training' }])).toBe(true);
-    expect(hasAssignments([{ kind: 'rest' }])).toBe(true);
     expect(hasAssignments([{ kind: 'other' }])).toBe(true);
     expect(hasAssignments([{ kind: 'cancelled' }])).toBe(true);
   });

@@ -17,9 +17,9 @@ describe('canStartAsyncSession', () => {
     expect(canStartAsyncSession({ kind: 'training', isPresencial: true, date: '2026-10-15' }, NOW)).toBe(false);
   });
 
-  test('descanso u otra actividad, deshabilitado', () => {
-    expect(canStartAsyncSession({ kind: 'rest', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
+  test('otra actividad o cancelada, deshabilitado', () => {
     expect(canStartAsyncSession({ kind: 'other', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
+    expect(canStartAsyncSession({ kind: 'cancelled', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
   });
 });
 
@@ -69,7 +69,7 @@ describe('isPastSessionDate', () => {
   });
 
   test('independiente del kind: cualquier día vencido entra al registro', () => {
-    expect(isPastSessionDate({ kind: 'rest', date: '2026-10-01' }, NOW)).toBe(true);
+    expect(isPastSessionDate({ kind: 'other', date: '2026-10-01' }, NOW)).toBe(true);
     expect(isPastSessionDate({ kind: 'cancelled', date: '2026-10-01' }, NOW)).toBe(true);
   });
 });
@@ -122,8 +122,8 @@ describe('canStartSession', () => {
     expect(canStartSession({ ...presencial, presencialTimeFrom: null }, NOW)).toBe(true);
   });
 
-  test('descanso u otra actividad, deshabilitado', () => {
-    expect(canStartSession({ kind: 'rest', isPresencial: false, date: HOY }, NOW)).toBe(false);
+  test('otra actividad o cancelada, deshabilitado', () => {
+    expect(canStartSession({ kind: 'cancelled', isPresencial: false, date: HOY }, NOW)).toBe(false);
     expect(canStartSession({ kind: 'other', isPresencial: true, date: HOY, presencialTimeFrom: '10:00' }, NOW)).toBe(false);
   });
 

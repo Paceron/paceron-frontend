@@ -24,7 +24,10 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
 
-  const [kind, setKind] = useState('rest');
+  // 'training' en vez de 'rest' (Tarea 11, change multi-assignment-per-day):
+  // 'rest' salió de KIND_OPTIONS (calendar-day-fields.jsx), así que ya no
+  // hay ningún valor de ese nombre para preseleccionar acá.
+  const [kind, setKind] = useState('training');
   const [otherName, setOtherName] = useState('');
   const [sessionId, setSessionId] = useState('');
   const [isPresencial, setIsPresencial] = useState(false);
@@ -37,7 +40,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
   const prevResetKeyRef = useRef(resetKey);
   if (resetKey !== prevResetKeyRef.current) {
     prevResetKeyRef.current = resetKey;
-    setKind('rest');
+    setKind('training');
     setOtherName('');
     setSessionId('');
     setIsPresencial(false);

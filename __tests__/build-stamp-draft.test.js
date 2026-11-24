@@ -3,7 +3,7 @@ import { addDaysISO, buildStampDraft, findClosedDraftDates } from '../utils/buil
 const PLAN = {
   days: [
     { sequenceNo: 1, kind: 'training', otherName: null, sessionId: '9', isPresencial: true, presencialTimeFrom: '08:00', presencialTimeTo: '09:30', presencialLocation: { lat: -34.6, lng: -58.4, label: 'Plaza' } },
-    { sequenceNo: 2, kind: 'rest', otherName: null, sessionId: null, isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null },
+    { sequenceNo: 2, kind: 'other', otherName: 'Pausa', sessionId: null, isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null },
     { sequenceNo: 3, kind: 'other', otherName: 'Elongación', sessionId: null, isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null },
   ],
 };
@@ -85,7 +85,7 @@ describe('findClosedDraftDates', () => {
   });
 
   test('un día de HOY no presencial ya NO está cerrado (Gap 39)', () => {
-    const draft = [{ date: '2026-03-15', sequenceNo: 1, kind: 'rest', otherName: null, sessionId: null, isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null, touched: false }];
+    const draft = [{ date: '2026-03-15', sequenceNo: 1, kind: 'other', otherName: 'Pausa', sessionId: null, isPresencial: false, presencialTimeFrom: null, presencialTimeTo: null, presencialLocation: null, touched: false }];
     expect(findClosedDraftDates(draft, NOW)).toEqual([]);
   });
 });

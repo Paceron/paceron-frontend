@@ -7,8 +7,8 @@ describe('buildDayTooltipLabel', () => {
     expect(buildDayTooltipLabel(undefined)).toBeNull();
   });
 
-  test('una asignación de descanso ya no cuenta como vacía, muestra su label', () => {
-    expect(buildDayTooltipLabel([{ kind: 'rest' }])).toBe('Descanso');
+  test('una asignación cancelada sin horario muestra solo el label', () => {
+    expect(buildDayTooltipLabel([{ kind: 'cancelled' }])).toBe('Cancelado');
   });
 
   test('una asignación de entrenamiento sin horario muestra solo el label', () => {
@@ -37,7 +37,7 @@ describe('buildDayTooltipLabel', () => {
   });
 
   test('dos asignaciones de un solo kind usan singular si cuenta 1, plural si cuenta más de 1', () => {
-    expect(buildDayTooltipLabel([{ kind: 'training' }, { kind: 'rest' }])).toBe('1 entrenamiento · 1 descanso');
+    expect(buildDayTooltipLabel([{ kind: 'training' }, { kind: 'other' }])).toBe('1 entrenamiento · 1 otra actividad');
   });
 
   test('cancelado pluraliza a cancelados', () => {
@@ -47,9 +47,9 @@ describe('buildDayTooltipLabel', () => {
   test('el resumen respeta KIND_ORDER aunque la lista venga en otro orden', () => {
     const assignments = [
       { kind: 'cancelled' },
-      { kind: 'rest' },
+      { kind: 'other' },
       { kind: 'training' },
     ];
-    expect(buildDayTooltipLabel(assignments)).toBe('1 entrenamiento · 1 descanso · 1 cancelado');
+    expect(buildDayTooltipLabel(assignments)).toBe('1 entrenamiento · 1 otra actividad · 1 cancelado');
   });
 });

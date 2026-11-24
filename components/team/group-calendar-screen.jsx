@@ -58,7 +58,6 @@ const EMPTY_ASSIGNMENTS = [];
 // en el branch default de abajo).
 const KIND_FILLED_CLASS = {
   training: 'border-green-300 bg-green-200 dark:border-green-700 dark:bg-green-800',
-  rest: 'border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800',
   other: 'border-amber-300 bg-amber-200 dark:border-amber-700 dark:bg-amber-800',
   cancelled: 'border-rose-300 bg-rose-200 dark:border-rose-700 dark:bg-rose-800',
 };

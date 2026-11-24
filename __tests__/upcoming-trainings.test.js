@@ -15,10 +15,9 @@ describe('upcomingTrainingsRange', () => {
 describe('selectUpcomingTrainings', () => {
   const now = new Date(2026, 8, 25); // 2026-09-25
 
-  it('excludes rest, other and cancelled kinds', () => {
+  it('excludes other and cancelled kinds', () => {
     const days = [
       { id: '1', date: '2026-09-26', kind: 'training' },
-      { id: '2', date: '2026-09-27', kind: 'rest' },
       { id: '3', date: '2026-09-28', kind: 'other' },
       { id: '4', date: '2026-09-29', kind: 'cancelled' },
     ];

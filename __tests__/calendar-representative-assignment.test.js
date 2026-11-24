@@ -24,7 +24,7 @@ describe('pickRepresentativeAssignment', () => {
   test('con una presencial en el medio, la presencial gana aunque no sea la primera', () => {
     const first = { id: '1', kind: 'training', isPresencial: false };
     const presencial = { id: '2', kind: 'other', isPresencial: true };
-    const third = { id: '3', kind: 'rest', isPresencial: false };
+    const third = { id: '3', kind: 'cancelled', isPresencial: false };
     expect(pickRepresentativeAssignment([first, presencial, third])).toBe(presencial);
   });
 

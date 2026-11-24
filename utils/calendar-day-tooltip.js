@@ -7,7 +7,6 @@ import { KIND_LABELS, KIND_ORDER } from './calendar-kind-colors.js';
 // "Otra actividad" -> "Otras actividades" con una regla genérica.
 const KIND_COUNT_LABELS = {
   training: { singular: 'entrenamiento', plural: 'entrenamientos' },
-  rest: { singular: 'descanso', plural: 'descansos' },
   other: { singular: 'otra actividad', plural: 'otras actividades' },
   cancelled: { singular: 'cancelado', plural: 'cancelados' },
 };
