@@ -1000,7 +1000,10 @@ export function toGroupAssignmentModel(dto) {
 
 // Asignación de la vista agregada (member-calendar/administered-calendar,
 // Gap 11) — todo lo de toGroupAssignmentModel más group/team resueltos
-// server-side y, solo en administered-calendar, presencial_collision.
+// server-side y presencial_collision. Ese último campo lo mandan LOS DOS
+// endpoints desde Gap 45.F (antes solo administered-calendar), así que el
+// calendario propio del corredor pinta la colisión con el mismo árbol
+// agregado, sin componente aparte.
 export function toAggregatedAssignmentModel(dto) {
   const base = toGroupAssignmentModel(dto);
   if (!base) return null;

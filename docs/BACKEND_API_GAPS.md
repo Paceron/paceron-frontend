@@ -2430,11 +2430,20 @@ frontend en verde al cerrar (detalle en el report de Tarea 19,
   asignaciones al consultar su calendario; el `GET` nunca responde `409` por
   esto. **Backend:** `0230b6d` (`feat(calendar): flag member collisions and
   order banners by time` — `TestMemberCalendar_ColisionCrossTeam`,
-  `TestMemberCalendar_NoBloquea`). **Frontend:** sin consumidor dedicado
-  todavía — el campo llega en el payload agregado (`toAggregatedAssignmentModel`,
-  commit `f75c08c`) pero ningún componente lo pinta aparte del
-  `administered-calendar` existente; queda como trabajo de UI a futuro, no
-  bloqueante para cerrar el gap (el modelo y el dato ya están disponibles).
+  `TestMemberCalendar_NoBloquea`). **Frontend:** ya se pinta para el
+  corredor, y sin ningún componente nuevo — no hace falta un consumidor
+  "dedicado" porque el árbol agregado es uno solo para los dos roles, y lo
+  único que cambia es de qué endpoint sale el payload. El calendario propio
+  (`components/calendar/my-calendar-screen.jsx`) consume `useMemberCalendar`,
+  que normaliza con el mismo `toAggregatedAssignmentModel` que el
+  administrado (`hooks/use-aggregated-calendar.js:22`, commit `f75c08c`), y
+  monta las dos vistas agregadas con `aggregated`: `AggregatedMonthView`
+  (`:187`), que tiñe la celda del mes leyendo `presencialCollision`
+  (`aggregated-month-view.jsx:17-18`), y `DayDetailModal aggregated`
+  (`:206`), que muestra la línea "Colisiona con …" en el panel de detalle
+  (`day-detail-modal.jsx:98-101`) y pasa `aggregated` a `DayGrid` (`:247`),
+  donde la caja de la asignación toma el estilo de colisión
+  (`day-grid.jsx:64/120/163`).
 - **45.G — `bulk` aditivo; `force` del `stamp` = vaciar y reemplazar;
   `sequence_no` vacío no cuenta como conflicto ni limpia el día. [RESUELTO]** `bulk`
   agrega una asignación a cada fecha listada sin tocar lo que ya hay
