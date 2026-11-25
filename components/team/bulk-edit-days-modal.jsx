@@ -135,6 +135,9 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
             <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
               Editar {dates.length} día{dates.length === 1 ? '' : 's'}
             </Text>
+            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
+              Se agrega esta asignación a cada fecha elegida — lo que ya tengan cargado no se toca.
+            </Text>
 
             {error && (
               <Text className="mb-2 text-xs text-red-500 dark:text-red-400" nativeID="bulk-edit-days-modal-error" testID="bulk-edit-days-modal-error">{error}</Text>

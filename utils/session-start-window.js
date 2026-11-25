@@ -35,10 +35,13 @@ export function canStartSession(day, now = new Date()) {
 
 // Presencial con ventana de ±30 min alrededor del horario planificado. PARKED:
 // el calendario ya no la usa (ver `canStartSession`), queda como el predicado
-// completo por si se retoma, con su constante y sus tests.
+// completo por si se retoma, con su constante y sus tests. `timeFrom`, sin el
+// prefijo `presencial_` (§7.1/§7.2 de la spec de multi-assignment-per-day) —
+// renombrado por consistencia con el modelo de asignación real al tocar este
+// archivo, sin revivir ni recablear este helper ni los dos de abajo.
 function isInPresencialWindow(day, now) {
-  if (!day.presencialTimeFrom) return false;
-  const [hours, minutes] = day.presencialTimeFrom.split(':').map(Number);
+  if (!day.timeFrom) return false;
+  const [hours, minutes] = day.timeFrom.split(':').map(Number);
   const scheduledStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
   const diffMinutes = (now.getTime() - scheduledStart.getTime()) / 60000;
   return diffMinutes >= -PRESENCIAL_WINDOW_MINUTES && diffMinutes <= PRESENCIAL_WINDOW_MINUTES;

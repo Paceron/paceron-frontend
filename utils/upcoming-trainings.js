@@ -14,11 +14,25 @@ export function upcomingTrainingsRange(now = new Date()) {
   return { from: toISODate(now), to: toISODate(to) };
 }
 
+// Orden (date, timeFrom NULLS FIRST) — misma semántica que
+// next-training-banner.js#selectNextTrainingCandidates y que
+// next-session/next-presencial-session del backend (Tarea 16, §8.5 de la
+// spec de multi-assignment-per-day): dentro de la misma fecha, una
+// asignación sin horario va antes que una con horario fijo.
+function compareByDateThenTime(a, b) {
+  const byDate = a.date.localeCompare(b.date);
+  if (byDate !== 0) return byDate;
+  if (!a.timeFrom && !b.timeFrom) return 0;
+  if (!a.timeFrom) return -1;
+  if (!b.timeFrom) return 1;
+  return a.timeFrom.localeCompare(b.timeFrom);
+}
+
 export function selectUpcomingTrainings(days, now = new Date()) {
   const todayISO = toISODate(now);
   return days
     .filter((day) => day.kind === 'training' && day.date >= todayISO)
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort(compareByDateThenTime);
 }
 
 const CLOSED_RUNNER_STATUSES = new Set(['finished', 'interrupted']);

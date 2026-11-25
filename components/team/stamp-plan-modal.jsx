@@ -15,12 +15,34 @@ import { buildStampDraft, addDaysISO } from '../../utils/build-stamp-draft.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
+import { validateCalendarDayFieldsTimeWindow } from '../../utils/calendar-day-fields-validation.js';
 
-function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChangeDay, existingDay, onToggleExclude }) {
+// Resumen de la fila colapsada: con N actividades (E18.4 — antes mostraba
+// una sola, leída de un shape plano que ya no existe) se listan sus
+// labels separadas por coma; sin ninguna, es un día de descanso del plan
+// (§7.3/§8.4 de la spec — un sequence_no sin activities, no un kind
+// 'rest' que ya no existe en ningún nivel).
+function activitySummaryLabel(activity) {
+  if (activity.kind === 'other') return activity.otherName || KIND_LABELS.other;
+  return KIND_LABELS[activity.kind] ?? KIND_LABELS.other;
+}
+
+function daySummaryLabel(activities) {
+  if (activities.length === 0) return 'Descanso';
+  return activities.map(activitySummaryLabel).join(', ');
+}
+
+// Una fila expandida por `sequence_no` del plan, con una instancia de
+// CalendarDayFields por ACTIVIDAD (no una sola) — cada actividad del
+// mismo día se edita por separado, con su propio idPrefix único
+// (`${idPrefix}-activity-${position}`) para que nativeID/testID no
+// colisionen entre actividades de la misma fila.
+function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChangeActivity, existingDay, onToggleExclude }) {
   const colors = useThemeColors();
   const idPrefix = `stamp-plan-day-${day.sequenceNo}`;
-  const kindLabel = day.kind === 'rest' ? 'Descanso' : day.kind === 'other' ? (day.otherName || 'Otra actividad') : 'Entrenamiento';
   const excluded = Boolean(day.excluded);
+  const hasActivities = day.activities.length > 0;
 
   return (
     <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
@@ -28,7 +50,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
         <Pressable
           accessibilityRole="button"
           className="flex-1 flex-row items-center gap-2 active:opacity-80"
-          disabled={excluded}
+          disabled={excluded || !hasActivities}
           nativeID={`${idPrefix}-toggle`}
           onPress={onToggleExpand}
           testID={`${idPrefix}-toggle`}
@@ -37,9 +59,9 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
             {formatWeekdayLabel(day.date, { short: true })} {formatDisplayDate(day.date)}
           </Text>
           <Text className="flex-1 text-sm text-slate-900 dark:text-white" nativeID={`${idPrefix}-summary`} testID={`${idPrefix}-summary`}>
-            {kindLabel}
+            {daySummaryLabel(day.activities)}
           </Text>
-          {!excluded && <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />}
+          {!excluded && hasActivities && <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />}
         </Pressable>
         {existingDay && (
           <Pressable
@@ -60,28 +82,40 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
         )}
       </View>
 
-      {expanded && !excluded && (
-        <View className="mt-2" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
-          <CalendarDayFields
-            currentSessionInstance={null}
-            disabled={false}
-            idPrefix={idPrefix}
-            isPresencial={day.isPresencial}
-            kind={day.kind}
-            onIsPresencialChange={(v) => onChangeDay({ isPresencial: v, touched: true })}
-            onKindChange={(v) => onChangeDay({ kind: v, touched: true })}
-            onOtherNameChange={(text) => onChangeDay({ otherName: text, touched: true })}
-            onPresencialLocationChange={(v) => onChangeDay({ presencialLocation: v, touched: true })}
-            onPresencialTimeFromChange={(v) => onChangeDay({ presencialTimeFrom: v, touched: true })}
-            onPresencialTimeToChange={(v) => onChangeDay({ presencialTimeTo: v, touched: true })}
-            onSessionIdChange={(v) => onChangeDay({ sessionId: v, touched: true })}
-            otherName={day.otherName ?? ''}
-            presencialLocation={day.presencialLocation}
-            presencialTimeFrom={day.presencialTimeFrom ?? ''}
-            presencialTimeTo={day.presencialTimeTo ?? ''}
-            sessionId={day.sessionId ?? ''}
-            sessionOptions={sessionOptions}
-          />
+      {expanded && !excluded && hasActivities && (
+        <View className="mt-2 gap-3" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
+          {day.activities.map((activity, activityIndex) => {
+            const activityIdPrefix = `${idPrefix}-activity-${activity.position}`;
+            return (
+              <View key={activity.position} nativeID={activityIdPrefix} testID={activityIdPrefix}>
+                {day.activities.length > 1 && (
+                  <Text className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500" nativeID={`${activityIdPrefix}-label`} testID={`${activityIdPrefix}-label`}>
+                    Actividad {activityIndex + 1} de {day.activities.length}
+                  </Text>
+                )}
+                <CalendarDayFields
+                  currentSessionInstance={null}
+                  disabled={false}
+                  idPrefix={activityIdPrefix}
+                  isPresencial={activity.isPresencial}
+                  kind={activity.kind}
+                  onIsPresencialChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { isPresencial: v, touched: true })}
+                  onKindChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { kind: v, touched: true })}
+                  onOtherNameChange={(text) => onChangeActivity(day.sequenceNo, activity.position, { otherName: text, touched: true })}
+                  onPresencialLocationChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { presencialLocation: v, touched: true })}
+                  onPresencialTimeFromChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { presencialTimeFrom: v, touched: true })}
+                  onPresencialTimeToChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { presencialTimeTo: v, touched: true })}
+                  onSessionIdChange={(v) => onChangeActivity(day.sequenceNo, activity.position, { sessionId: v, touched: true })}
+                  otherName={activity.otherName ?? ''}
+                  presencialLocation={activity.presencialLocation}
+                  presencialTimeFrom={activity.presencialTimeFrom ?? ''}
+                  presencialTimeTo={activity.presencialTimeTo ?? ''}
+                  sessionId={activity.sessionId ?? ''}
+                  sessionOptions={sessionOptions}
+                />
+              </View>
+            );
+          })}
         </View>
       )}
     </View>
@@ -119,7 +153,11 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
   // Map is presence-only: collapses several assignments per date into one, keeping the last.
   // Safe here because existingByDate is only ever used as a Boolean presence test
   // (line ~175: `Boolean(existingByDate[d.date])` to decide hasConflicts), never for content.
-  // Showing N activities per plan day in the preview is a later task's scope.
+  // Mostrar N activities por plan day en el preview (la foto propuesta por
+  // el plan, antes de guardar) ya está hecho -- ver StampPreviewRow arriba.
+  // Esto sigue siendo presence-only porque es sobre el OTRO lado: cuántas
+  // asignaciones YA existen en esa fecha en el grupo, solo para decidir
+  // "Se pisa"/"Se conserva" por fecha -- no hace falta su contenido.
   const existingByDate = useMemo(() => Object.fromEntries(existingDays.map((d) => [d.date, d])), [existingDays]);
   // `existingByDate` es una query en vivo -- el stampPlan de handleSave
   // invalida ['group-calendar', groupId] en su onSuccess, y ESE refetch
@@ -160,8 +198,15 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
 
   const handleClose = () => guardedClose(onClose);
 
-  const handleChangeDraftDay = (sequenceNo, updates) => {
-    setDraftDays((prev) => prev.map((d) => (d.sequenceNo === sequenceNo ? { ...d, ...updates } : d)));
+  // Actualiza UNA actividad (identificada por `position` dentro de su
+  // `sequenceNo`), no el día entero -- con N actividades por sequence_no
+  // (E18.4) editar una no puede pisar las demás.
+  const handleChangeActivity = (sequenceNo, position, updates) => {
+    setDraftDays((prev) => prev.map((d) => (
+      d.sequenceNo === sequenceNo
+        ? { ...d, activities: d.activities.map((a) => (a.position === position ? { ...a, ...updates } : a)) }
+        : d
+    )));
   };
 
   const handleToggleExclude = (sequenceNo) => {
@@ -170,6 +215,32 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
   };
 
   const handleSave = async () => {
+    // Paridad con bulk-edit-days-modal.jsx#handleSubmit (E18.4 — stamp no
+    // tenía ninguna validación de horario, el cuarto consumidor de
+    // CalendarDayFields que la Tarea 15 dejó pendiente). Se valida cada
+    // actividad de cada día NO excluido, sin importar si se tocó o no: una
+    // actividad sin editar viene del plan (ya debería estar bien formada),
+    // pero si el entrenador la tocó y la dejó en un estado inválido
+    // (un solo extremo del horario, fin antes que inicio, presencial sin
+    // ubicación) hay que avisarle antes de mandar nada, no después de que
+    // el stamp ya escribió el plan en el backend.
+    for (const day of draftDays) {
+      if (day.excluded) continue;
+      for (const activity of day.activities) {
+        const message = validateCalendarDayFieldsTimeWindow({
+          isPresencial: activity.isPresencial,
+          timeFrom: activity.presencialTimeFrom,
+          timeTo: activity.presencialTimeTo,
+          location: activity.presencialLocation,
+        });
+        if (message) {
+          setError(`${formatDisplayDate(day.date)}: ${message}`);
+          return;
+        }
+      }
+    }
+    setError(null);
+
     frozenExistingByDateRef.current = existingByDate;
     const affectedDates = draftDays.filter((d) => !d.excluded).map((d) => d.date);
     startActivity(groupId, affectedDates);
@@ -190,7 +261,10 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         return;
       }
 
-      const touchedDays = draftDays.filter((d) => d.touched && !d.excluded);
+      // "Tocado" ahora es por ACTIVIDAD (día.activities[i].touched), no por
+      // día -- un día cuenta como tocado si alguna de sus N actividades se
+      // editó a mano en el preview.
+      const touchedDays = draftDays.filter((d) => !d.excluded && d.activities.some((a) => a.touched));
       if (touchedDays.length > 0) setTouchedProgress({ done: 0, total: touchedDays.length });
       for (let i = 0; i < touchedDays.length; i += 1) {
         const day = touchedDays[i];
@@ -198,12 +272,13 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         // loop aplica la edición del trainer en el preview POR ENCIMA de eso.
         // Bajo multi-assignment-per-day una fecha puede tener N asignaciones,
         // así que no hay un "upsert" de una sola fila: hace falta vaciar la
-        // fecha (clearDay) y recién ahí crear la asignación editada
-        // (createAssignment), igual que ya hace stampPlan con `force`. Si
+        // fecha (clearDay) y recién ahí crear UNA asignación POR CADA
+        // actividad del sequence_no, en orden de `position` -- igual que ya
+        // hace stampPlan con `force`, pero acá con N filas en vez de una
+        // (E18.3: el loop anterior creaba exactamente una asignación por
+        // día tocado, perdiendo todas las actividades salvo la primera). Si
         // clearDay falla, no seguir a createAssignment -- quedaría la
-        // asignación de stamp MÁS la nueva en vez de reemplazarla. Mostrar N
-        // asignaciones por sequence_no en el preview (en vez de tratar cada
-        // día tocado como una sola) es un rediseño de otra tarea, no de este fix.
+        // asignación de stamp MÁS la nueva en vez de reemplazarla.
         const clearResult = await clearDay({ date: day.date });
         if (!clearResult.success) {
           notifyError();
@@ -211,10 +286,28 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
           setTouchedProgress({ done: i + 1, total: touchedDays.length });
           continue;
         }
-        const result = await createAssignment({ assignment: day });
-        if (!result.success) {
-          notifyError();
-          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
+        for (const activity of day.activities) {
+          // toAssignmentPayload (vía createAssignment) lee `timeFrom`/
+          // `timeTo`/`location` -- nombres de campo del modelo de
+          // asignación (§7.2 de la spec), distintos de los nombres de
+          // dominio de plan (`presencialTimeFrom`/`presencialTimeTo`/
+          // `presencialLocation`) que usa cada activity del draft. Mismo
+          // mapeo que bulk-edit-days-modal.jsx#handleSubmit.
+          const assignment = {
+            date: day.date,
+            kind: activity.kind,
+            otherName: activity.otherName,
+            sessionId: activity.sessionId,
+            isPresencial: activity.isPresencial,
+            timeFrom: activity.presencialTimeFrom,
+            timeTo: activity.presencialTimeTo,
+            location: activity.presencialLocation,
+          };
+          const result = await createAssignment({ assignment });
+          if (!result.success) {
+            notifyError();
+            Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
+          }
         }
         setTouchedProgress({ done: i + 1, total: touchedDays.length });
       }
@@ -245,6 +338,9 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
             <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="stamp-plan-modal-title" testID="stamp-plan-modal-title">
               Estampar plan desde {formatDisplayDate(startDate)}
             </Text>
+            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
+              Una fecha marcada &ldquo;Se pisa&rdquo; se vacía por completo antes de escribir el contenido del plan — no se fusiona con lo que ya tenía. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
+            </Text>
 
             {error && (
               <Text className="mb-2 text-xs text-red-500 dark:text-red-400" nativeID="stamp-plan-modal-error" testID="stamp-plan-modal-error">{error}</Text>
@@ -269,7 +365,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                         existingDay={effectiveExistingByDate[day.date] ?? null}
                         expanded={expandedSeq === day.sequenceNo}
                         key={day.sequenceNo}
-                        onChangeDay={(updates) => handleChangeDraftDay(day.sequenceNo, updates)}
+                        onChangeActivity={handleChangeActivity}
                         onToggleExclude={handleToggleExclude}
                         onToggleExpand={() => setExpandedSeq((prev) => (prev === day.sequenceNo ? null : day.sequenceNo))}
                         sessionOptions={sessionOptions}
