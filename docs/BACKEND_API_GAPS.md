@@ -2321,7 +2321,7 @@ eliminados (dead code). Hint del eje actualizado. Mock actualizado
 cruzados en `__tests__/dashboard-mock.test.js`, incluido el caso de serie
 saltada con objetivo.
 
-## Gap 45 — múltiples asignaciones por día: modelo, rutas por id, sin `rest`, horario desacoplado y colisión intra-grupo
+## Gap 45 — múltiples asignaciones por día: modelo, rutas por id, sin `rest`, horario desacoplado y colisión intra-grupo [RESUELTO 2026-11-25]
 
 **Contexto (2026-11-21).** Hoy un grupo tiene una sola actividad por día
 (`GroupCalendarDay` con `UNIQUE(group_id, date)`) y un día de un plan del
@@ -2336,25 +2336,43 @@ change de OpenSpec espejo del lado backend es
 
 Va como un solo gap, no varios — todo el cambio es un modelo coherente, y
 partirlo en entradas sueltas haría imposible leer "esto responde a aquello"
-(mismo criterio que Gap 33). Se abre **antes** de implementar, con los siete
-ítems en abierto, para que se pueda verificar de a uno sin releer la spec
-completa.
+(mismo criterio que Gap 33). Se abrió **antes** de implementar, con los siete
+ítems en abierto, para poder verificar de a uno sin releer la spec completa.
+**Cerrado 2026-11-25** — cada ítem abajo nombra el/los commits de
+`paceron-backend` que lo cierran (verificados con `git show --stat <sha>`,
+no inferidos del subject) y el commit equivalente de `paceron-frontend` que
+lo consume. `go build`/`go vet` del backend y `npm test`/`npm run lint` del
+frontend en verde al cerrar (detalle en el report de Tarea 19,
+`.superpowers/sdd/2026-11-21-multi-assignment-per-day/task-19-report.md`).
 
-- **45.A — `UNIQUE(group_id, date)` eliminado.** `GroupCalendarDay` se
+- **45.A — `UNIQUE(group_id, date)` eliminado. [RESUELTO]** `GroupCalendarDay` se
   renombra a `GroupAssignment` (`group_calendar_days` → `group_assignments`)
   y pierde la restricción de unicidad por `(group_id, date)`.
   **Verificación:** `GET /groups/{id}/calendar?from&to` devuelve N entradas
   con la misma `date` después de crear más de una asignación en esa fecha.
-- **45.B — rutas por id de asignación, no por fecha.** `POST
+  **Backend:** `8942638` (`refactor(calendar): drop one-per-day uniqueness
+  and rename models` — quita el `uniqueIndex` compuesto, agrega
+  `idx_group_assignments_group_date` no único). **Frontend:** `24a96fc`
+  (`fix(calendar): rename stale presencial_ fields and dedupe
+  representative-assignment pick`) y `1a42d2d` (`feat(calendar): render
+  month cells with multiple assignments`) consumen el array con N por fecha.
+- **45.B — rutas por id de asignación, no por fecha. [RESUELTO]** `POST
   /groups/{id}/calendar` crea; `PUT`/`DELETE
   /groups/{id}/calendar/assignments/{assignmentId}` edita/borra una
   asignación puntual; `DELETE /groups/{id}/calendar/{date}` sigue vaciando
   el día completo. El `PUT /groups/{id}/calendar/{date}` viejo deja de
   existir. **Verificación:** tres `POST` seguidos sobre la misma fecha
   conviven con tres `id` distintos; un `PUT`/`DELETE` por `assignmentId` solo
-  afecta a esa fila; el `PUT` viejo por fecha responde `404`.
+  afecta a esa fila; el `PUT` viejo por fecha responde `404`. **Backend:**
+  `c57cced` (`feat(calendar): address assignments by id instead of by date`
+  — service `CreateAssignment`/`UpdateAssignment`/`DeleteAssignment`/
+  `ClearDay`) + `b09bb8e` (`feat(calendar): add id-addressed assignment
+  routes` — controller/rutas, `TestRutaViejaPutPorFecha_404`). **Frontend:**
+  `f75c08c` (`feat(calendar): consume id-addressed assignment endpoints` —
+  `createAssignment`/`updateAssignment`/`deleteAssignment` en
+  `services/calendar.js`).
 - **45.C — `rest` eliminado; `plan_activities` con `sequence_no` no único y
-  `training_plans.day_count`.** El valor `rest` sale de los dos enums
+  `training_plans.day_count`. [RESUELTO]** El valor `rest` sale de los dos enums
   (`GroupAssignmentKind`, `PlanActivityKind`) y de la base. `PlanDay` se
   renombra a `PlanActivity` (`plan_days` → `plan_activities`), con
   `sequence_no` ya no único por plan y un `id` propio. `training_plans` suma
@@ -2362,8 +2380,15 @@ completa.
   filas). **Verificación:** crear con `kind: "rest"` se rechaza por
   validación; un plan con `day_count: 7` y actividades solo hasta
   `sequence_no: 5` se lee con `day_count: 7`, no 5; dos actividades en el
-  mismo `sequence_no` conviven.
-- **45.D — horario desacoplado de la presencialidad.** `time_from`/`time_to`
+  mismo `sequence_no` conviven. **Backend:** `2a9f0e7` (`feat(catalog):
+  remove rest kind and allow several activities per plan day` —
+  `TestDayCount_NoSeDerivaDeLasFilas`, `TestCalendarService_Stamp_
+  EmptySlotProducesNoPhantomRow`) + `474ee09` (`feat(catalog): nest plan
+  activities under day slots` — shape anidado `days[].activities[]`).
+  **Frontend:** `a4426d7` (`refactor(calendar): drop rest kind from colors,
+  labels and selectors`) + `0a01e12`/`d9e7d2c`/`5e8c92e` (modelo de slots
+  con N actividades en `use-training-plan-form.js`/formulario del plan).
+- **45.D — horario desacoplado de la presencialidad. [RESUELTO]** `time_from`/`time_to`
   válidos para cualquier `kind` y cualquier valor de `is_presencial` (deben
   venir los dos juntos o ninguno, `time_to > time_from` estricto).
   `is_presencial` deja de estar gateado por `kind='training'` — una
@@ -2372,8 +2397,14 @@ completa.
   'training'`, `is_presencial: false` con `time_from`/`time_to` se guarda;
   una `kind: 'other'`, `is_presencial: true` con horario y ubicación se
   guarda igual que una presencial de entrenamiento; mandar solo uno de los
-  dos horarios responde `422`.
-- **45.E — `409` de superposición presencial intra-grupo.** Dos asignaciones
+  dos horarios responde `422`. **Backend:** `b9c78b6` (`feat(calendar):
+  decouple time window from presencial flag` — `validateDayFields` valida
+  el par completo/ninguno antes de mirar `is_presencial`). **Frontend:**
+  `2f91815` (`feat(calendar): allow optional time window on any assignment
+  kind` — `PresencialToggle`/`TimeField` salen del bloque
+  `kind === 'training'`) + `857755d` (test de ambas direcciones del
+  intervalo medio abierto).
+- **45.E — `409` de superposición presencial intra-grupo. [RESUELTO]** Dos asignaciones
   presenciales del mismo grupo y la misma fecha no pueden superponerse en
   horario (intervalos medio abiertos `[from, to)`), sin `force` que lo salve.
   El chequeo mira `is_presencial`, no `kind`; `cancelled` nunca participa;
@@ -2383,8 +2414,13 @@ completa.
   **Verificación:** dos presenciales `18:00–19:30` y `18:30–19:30` del mismo
   grupo y fecha, la segunda responde `409`; `18:00–19:00` y `19:00–20:00`
   conviven (bordes que se tocan); editar la ubicación de una presencial sin
-  tocar su horario no dispara `409` contra sí misma.
-- **45.F — `presencial_collision` en `GET /users/{id}/member-calendar`.**
+  tocar su horario no dispara `409` contra sí misma. **Backend:** `705e54a`
+  (`feat(calendar): reject overlapping presencial assignments in a group` —
+  `calendar_service_intragroup_test.go`, incluye
+  `TestIntraGrupo_PutDeSiMisma_OK` y `TestIntraGrupo_Contenida_409`).
+  **Frontend:** `2f91815` (mismo commit que 45.D, agrega el manejo del `409`
+  de colisión intra-grupo en el mock + `services/calendar.js` + hooks).
+- **45.F — `presencial_collision` en `GET /users/{id}/member-calendar`. [RESUELTO]**
   Mismo campo y shape que `administered-calendar` ya devuelve, replicado
   para el corredor: cuando dos grupos de dueños distintos de un mismo
   corredor tienen presenciales que se superponen, cada asignación afectada
@@ -2392,9 +2428,15 @@ completa.
   lectura, no bloqueo de escritura. **Verificación:** un corredor miembro de
   dos grupos con presenciales superpuestas ve el campo en las dos
   asignaciones al consultar su calendario; el `GET` nunca responde `409` por
-  esto.
+  esto. **Backend:** `0230b6d` (`feat(calendar): flag member collisions and
+  order banners by time` — `TestMemberCalendar_ColisionCrossTeam`,
+  `TestMemberCalendar_NoBloquea`). **Frontend:** sin consumidor dedicado
+  todavía — el campo llega en el payload agregado (`toAggregatedAssignmentModel`,
+  commit `f75c08c`) pero ningún componente lo pinta aparte del
+  `administered-calendar` existente; queda como trabajo de UI a futuro, no
+  bloqueante para cerrar el gap (el modelo y el dato ya están disponibles).
 - **45.G — `bulk` aditivo; `force` del `stamp` = vaciar y reemplazar;
-  `sequence_no` vacío no cuenta como conflicto ni limpia el día.** `bulk`
+  `sequence_no` vacío no cuenta como conflicto ni limpia el día. [RESUELTO]** `bulk`
   agrega una asignación a cada fecha listada sin tocar lo que ya hay
   (reemplazar es `bulk-clear` + `bulk`, dos acciones explícitas). `force:
   true` del `stamp` vacía el día y escribe el del plan, nunca fusiona. Un
@@ -2404,4 +2446,9 @@ completa.
   ya existentes la deja con tres, no con una; un `stamp` con `force: true`
   sobre un día con contenido propio lo deja solo con las actividades del
   plan; un plan con el día 3 vacío, estampado con `force`, no toca lo que el
-  grupo ya tenía ese día.
+  grupo ya tenía ese día. **Backend:** `f228bc5` (`feat(calendar): make bulk
+  additive and clarify stamp force` — `TestBulk_Agrega_NoPisa`,
+  `TestStampForce_VaciaYReemplaza`, `TestStamp_SequenceNoVacio_NoLimpia`).
+  **Frontend:** `70a7928` (`fix(calendar): order banners and correct bulk
+  and stamp copy` — textos de `bulk-edit-days-modal.jsx`/`stamp-plan-
+  modal.jsx` actualizados a "agrega" en vez de "reemplaza").
