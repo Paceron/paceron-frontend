@@ -98,8 +98,8 @@ no en el plan en sí.
 |---|---|---|---|
 | `id` | bigint PK | no | **nuevo** — antes la fila se direccionaba por `(plan_id, sequence_no)`, ahora por `id` propio |
 | `plan_id` | bigint FK → training_plan | no | `ON DELETE CASCADE` |
-| `sequence_no` | int | no | `1`..`day_count`. **Ya no único por plan** — puede repetirse (N actividades el mismo día) y tener huecos (día sin actividad) |
-| `position` | int | no | **nuevo** — orden entre las actividades de un mismo `sequence_no`. `UNIQUE(plan_id, sequence_no, position)` |
+| `sequence_no` | bigint | no | `1`..`day_count`. **Ya no único por plan** — puede repetirse (N actividades el mismo día) y tener huecos (día sin actividad) |
+| `position` | bigint | no | **nuevo** — orden entre las actividades de un mismo `sequence_no`. `UNIQUE(plan_id, sequence_no, position)` |
 | `kind` | enum | no | `other` \| `training` — **sin `rest`** (eliminado; un `sequence_no` sin filas es descanso, ver abajo) |
 | `other_name` | varchar | sí | obligatorio *solo* si `kind = 'other'` |
 | `session_id` | bigint FK → session | sí | obligatorio *solo* si `kind = 'training'` |
