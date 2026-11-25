@@ -148,7 +148,16 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
   const [touchedProgress, setTouchedProgress] = useState(null);
 
   const plan = plans.find((p) => p.id === planId) ?? null;
-  const rangeEnd = plan && startDate ? addDaysISO(startDate, plan.days.length - 1) : null;
+  // `plan.dayCount`, NO `plan.days.length`: §8.6 hace equivalentes mandar un
+  // slot con `activities: []` y omitirlo del array, así que `plan.days` puede
+  // venir con huecos. Con el length del array sparse, un plan de 7 días cuyos
+  // sequence_no 6 y 7 están vacíos pedía el calendario solo hasta startDate+4
+  // — esas dos fechas quedaban sin consultar, el badge "Se pisa" no aparecía y
+  // `hasConflicts`/`force` salían false aunque el backend tuviera contenido
+  // ahí, terminando en un 409 que la UI no podía explicar. Mismo dayCount que
+  // usa buildStampDraft para densificar el preview.
+  const planDayCount = plan ? (plan.dayCount ?? plan.days.length) : 0;
+  const rangeEnd = plan && startDate ? addDaysISO(startDate, planDayCount - 1) : null;
   const { assignments: existingDays } = useGroupCalendar(groupId, startDate || null, rangeEnd);
   // Map is presence-only: collapses several assignments per date into one, keeping the last.
   // Safe here because existingByDate is only ever used as a Boolean presence test
@@ -266,6 +275,13 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
       // editó a mano en el preview.
       const touchedDays = draftDays.filter((d) => !d.excluded && d.activities.some((a) => a.touched));
       if (touchedDays.length > 0) setTouchedProgress({ done: 0, total: touchedDays.length });
+      // El stamp en sí ya salió bien (es atómico del lado del backend); este
+      // loop es "además aplicá mis ediciones del preview", y cada paso puede
+      // fallar por separado. Con N asignaciones por fecha un fallo a mitad de
+      // camino deja el día parcial, así que no se puede avisar "Plan estampado"
+      // a secas: sin este flag, el Toast de éxito se mostraba igual encima de
+      // los de error y el entrenador se iba creyendo que quedó todo aplicado.
+      let touchedFailed = false;
       for (let i = 0; i < touchedDays.length; i += 1) {
         const day = touchedDays[i];
         // stampPlan ya escribió el contenido del plan en esta fecha -- este
@@ -281,6 +297,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         // asignación de stamp MÁS la nueva en vez de reemplazarla.
         const clearResult = await clearDay({ date: day.date });
         if (!clearResult.success) {
+          touchedFailed = true;
           notifyError();
           Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: clearResult.error });
           setTouchedProgress({ done: i + 1, total: touchedDays.length });
@@ -305,6 +322,10 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
           };
           const result = await createAssignment({ assignment });
           if (!result.success) {
+            // No se corta el loop: la fecha ya quedó vacía por el clearDay de
+            // arriba, así que seguir intentando las actividades restantes deja
+            // el día lo más completo posible. Cortar acá lo dejaría más roto.
+            touchedFailed = true;
             notifyError();
             Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
           }
@@ -312,8 +333,12 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         setTouchedProgress({ done: i + 1, total: touchedDays.length });
       }
 
-      notifySuccess();
-      Toast.show({ type: 'success', text1: 'Plan estampado' });
+      if (touchedFailed) {
+        Toast.show({ type: 'info', text1: 'Plan estampado con ajustes pendientes', text2: 'Revisá los días que no pudimos ajustar.' });
+      } else {
+        notifySuccess();
+        Toast.show({ type: 'success', text1: 'Plan estampado' });
+      }
       if (stampResult.sameTeamWarnings?.length > 0) {
         Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
       }
