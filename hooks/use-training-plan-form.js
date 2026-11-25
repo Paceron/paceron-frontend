@@ -90,8 +90,13 @@ export function useTrainingPlanForm({ initial, ownerId } = {}) {
     const otherWithoutName = activities.some((a) => a.kind === 'other' && !a.otherName?.trim());
     if (otherWithoutName) next.days = 'Ingresá el nombre de la actividad en los días marcados como "Otra actividad".';
 
-    const badPresencialTimes = activities.some((a) => a.isPresencial && (!a.presencialTimeFrom || !a.presencialTimeTo || a.presencialTimeTo <= a.presencialTimeFrom));
-    if (badPresencialTimes) next.days = 'Revisá el horario de los días presenciales: hace falta desde y hasta, y hasta debe ser posterior a desde.';
+    // Horario desacoplado de `isPresencial` (Tarea 13/15): el campo quedó
+    // visible para cualquier actividad, así que esta validación ya no
+    // puede quedar atada solo a `isPresencial` — un horario a medio
+    // cargar o invertido en una actividad async también es un 422 del
+    // lado del backend.
+    const badPresencialTimes = activities.some((a) => (a.presencialTimeFrom || a.presencialTimeTo) && (!a.presencialTimeFrom || !a.presencialTimeTo || a.presencialTimeTo <= a.presencialTimeFrom));
+    if (badPresencialTimes) next.days = 'Revisá el horario de las actividades: hace falta desde y hasta, y hasta debe ser posterior a desde.';
 
     const presencialWithoutLocation = activities.some((a) => a.isPresencial && !a.presencialLocation);
     if (presencialWithoutLocation) next.days = 'Elegí la ubicación de los días marcados como presenciales.';

@@ -66,7 +66,7 @@ function findById(assignmentId) {
 // A propósito solo intra-grupo (mismo group_id, misma date) -- el Gap 9
 // cross-grupo/cross-equipo sigue sin simularse (ver nota más abajo en
 // mockBulkAssignDays), no hace falta modelar owner_id para este caso.
-function findPresencialConflicts(groupId, date, { timeFrom, timeTo, excludeId = null } = {}) {
+export function findPresencialConflicts(groupId, date, { timeFrom, timeTo, excludeId = null } = {}) {
   if (!timeFrom || !timeTo) return [];
   const others = assignmentsFor(groupId, date).filter((a) => {
     if (excludeId != null && a.id === Number(excludeId)) return false;

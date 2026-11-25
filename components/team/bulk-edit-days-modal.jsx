@@ -65,13 +65,23 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
       setError('Elegí una sesión del catálogo.');
       return;
     }
-    if (kind === 'training' && isPresencial) {
+    // Horario desacoplado de `kind`/presencialidad (Tarea 13/15, mismo
+    // criterio que group-calendar-day-screen.jsx): el campo quedó visible
+    // para cualquier `kind`, así que esta validación ya no puede vivir
+    // solo adentro del `if (isPresencial)` — cargar un solo extremo de un
+    // horario puramente informativo (async) también es un 422 del lado
+    // del backend.
+    if ((presencialTimeFrom && !presencialTimeTo) || (!presencialTimeFrom && presencialTimeTo)) {
+      setError('Cargá el horario de inicio y fin, o dejá los dos vacíos.');
+      return;
+    }
+    if (presencialTimeFrom && presencialTimeTo && presencialTimeTo <= presencialTimeFrom) {
+      setError('El horario de fin debe ser posterior al de inicio.');
+      return;
+    }
+    if (isPresencial) {
       if (!presencialTimeFrom || !presencialTimeTo) {
         setError('Cargá el horario de inicio y fin.');
-        return;
-      }
-      if (presencialTimeTo <= presencialTimeFrom) {
-        setError('El horario de fin debe ser posterior al de inicio.');
         return;
       }
       if (!presencialLocation) {
@@ -89,7 +99,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
     // cambió). Sin este mapeo, el horario/ubicación se perdían en silencio
     // del payload de bulk-assign -- bug real encontrado al revisar
     // consumidores de toAssignmentPayload (Tarea 8, Ruling D).
-    const day = { kind, otherName, sessionId, isPresencial: kind === 'training' && isPresencial, timeFrom: presencialTimeFrom, timeTo: presencialTimeTo, location: presencialLocation };
+    const day = { kind, otherName, sessionId, isPresencial, timeFrom: presencialTimeFrom, timeTo: presencialTimeTo, location: presencialLocation };
     startActivity(groupId, dates);
     try {
       const result = await bulkAssign({ dates, day });
