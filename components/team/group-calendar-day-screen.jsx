@@ -94,6 +94,13 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   const [timeTo, setTimeTo] = useState(EMPTY_FORM.timeTo);
   const [location, setLocation] = useState(EMPTY_FORM.location);
   const [error, setError] = useState(null);
+  // Conflictos estructurados del 409 de colisión presencial intra-grupo
+  // (Tarea 14/15) -- `error` sigue siendo el mensaje genérico para
+  // cualquier otra falla; `collisionConflicts` es el array con el horario
+  // de cada asignación con la que choca, solo distinto de null cuando la
+  // mutación devolvió `presencialCollision`. Se limpia junto con `error`
+  // (clearError) en cualquier edición del form.
+  const [collisionConflicts, setCollisionConflicts] = useState(null);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelPromptVisible, setCancelPromptVisible] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -144,16 +151,21 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   const isDirty = useFormDirty({ kind, otherName, sessionId, isPresencial, timeFrom, timeTo, location }, `${selectedId ?? 'new'}:${saveVersion}`);
   const { confirmVisible, guardedClose, confirmDiscard, cancelDiscard, bypassGuard } = useUnsavedChangesGuard(isDirty);
 
-  const clearError = () => { if (error) setError(null); };
+  const clearError = () => {
+    if (error) setError(null);
+    if (collisionConflicts) setCollisionConflicts(null);
+  };
 
   const handleSelectAssignment = (assignment) => {
     setSelectedId(assignment.id);
     setError(null);
+    setCollisionConflicts(null);
   };
 
   const handleStartNew = () => {
     setSelectedId(null);
     setError(null);
+    setCollisionConflicts(null);
   };
 
   const handleSubmit = async () => {
@@ -166,13 +178,23 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
       setError('Elegí una sesión del catálogo.');
       return;
     }
+    // Horario desacoplado de `kind`/presencialidad (Tarea 13, ya vigente
+    // en el backend) — el campo quedó visible para cualquier `kind` (Tarea
+    // 15, Step 1), así que esta validación ya NO puede vivir solo adentro
+    // del `if (isPresencial)`: cargar un solo extremo de un horario
+    // puramente informativo (async) también es un 422 del lado del
+    // backend, mismo criterio que antes solo se chequeaba para presencial.
+    if ((timeFrom && !timeTo) || (!timeFrom && timeTo)) {
+      setError('Cargá el horario de inicio y fin, o dejá los dos vacíos.');
+      return;
+    }
+    if (timeFrom && timeTo && timeTo <= timeFrom) {
+      setError('El horario de fin debe ser posterior al de inicio.');
+      return;
+    }
     if (isPresencial) {
       if (!timeFrom || !timeTo) {
         setError('Cargá el horario de inicio y fin.');
-        return;
-      }
-      if (timeTo <= timeFrom) {
-        setError('El horario de fin debe ser posterior al de inicio.');
         return;
       }
       if (!location) {
@@ -181,6 +203,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
       }
     }
     setError(null);
+    setCollisionConflicts(null);
 
     const payload = { kind, otherName, sessionId, isPresencial, timeFrom: timeFrom || null, timeTo: timeTo || null, location };
     const result = isCreatingNew
@@ -189,6 +212,16 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
     if (!result.success) {
       notifyError();
+      // Colisión presencial intra-grupo (Tarea 14/15): el entrenador
+      // necesita leer CON QUÉ horario choca, no el `message` pelado — un
+      // Toast desaparece y no alcanza para eso (Ruling E15.3). Se muestra
+      // la tarjeta estructurada más abajo (cerca de donde ya renderizaba
+      // `error`) en vez de un segundo Toast con el detalle.
+      if (result.conflict && result.presencialCollision) {
+        setCollisionConflicts(result.conflicts ?? []);
+        Toast.show({ type: 'error', text1: 'La asignación se superpone con otra presencial' });
+        return;
+      }
       Toast.show({ type: 'error', text1: 'No pudimos guardar la asignación', text2: result.error });
       return;
     }
@@ -389,6 +422,36 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {error && (
                 <Text className="mb-4 text-xs text-red-500 dark:text-red-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
+              )}
+
+              {collisionConflicts && (
+                // Tarjeta de colisión presencial intra-grupo (Tarea 15,
+                // Ruling E15.3) -- mismo formato visual que la tarjeta de
+                // colisión de day-detail-modal.jsx (fondo rojo suave,
+                // mismo texto "Colisiona con") pero NO es el mismo
+                // componente: ahí el shape sale del GET
+                // (presencialCollision.conflicts, camelCase, SIN horario)
+                // y acá sale del 409 de la Tarea 14 (snake_case,
+                // group_name/team_name/presencial_time_from/_to) -- el
+                // entrenador necesita el horario de cada choque, por eso
+                // no se reusa un componente compartido.
+                <View
+                  className="mb-4 rounded-lg bg-red-50 px-3 py-2 dark:bg-red-900/20"
+                  nativeID="group-calendar-day-collision"
+                  testID="group-calendar-day-collision"
+                >
+                  <Text
+                    className="text-xs font-semibold text-red-700 dark:text-red-400"
+                    nativeID="group-calendar-day-collision-label"
+                    testID="group-calendar-day-collision-label"
+                  >
+                    {collisionConflicts.length > 0
+                      ? `Colisiona con ${collisionConflicts
+                          .map((c) => `${c.group_name} (${c.team_name}), ${c.presencial_time_from}–${c.presencial_time_to}`)
+                          .join('; ')}`
+                      : 'La asignación se superpone con otra presencial del mismo grupo.'}
+                  </Text>
+                </View>
               )}
 
               <CalendarDayFields

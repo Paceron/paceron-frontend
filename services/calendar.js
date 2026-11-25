@@ -30,18 +30,39 @@ export async function getGroupCalendar(groupId, from, to) {
 }
 
 // POST /api/v1/groups/{id}/calendar → 201. `payload` trae `date` (la
-// fecha es un campo de la asignación, no un segmento de ruta).
+// fecha es un campo de la asignación, no un segmento de ruta). El único
+// 409 posible acá es la colisión presencial intra-grupo de la Tarea 14
+// ({message, conflicts}, mismo shape que stampPlan/Gap 9) — se deja
+// escapar a `{ conflict: true, presencialCollision: true, message,
+// conflicts }` en vez de lanzar, para que el caller (Tarea 15) pueda
+// mostrar CON QUÉ horario choca en vez de un message pelado. Cualquier
+// otro status sigue lanzando normal.
 export async function createAssignment(groupId, payload) {
-  if (USE_MOCKS) return await mockCreateAssignment(groupId, payload);
-  return await api.post(`/groups/${groupId}/calendar`, payload);
+  try {
+    if (USE_MOCKS) return await mockCreateAssignment(groupId, payload);
+    return await api.post(`/groups/${groupId}/calendar`, payload);
+  } catch (error) {
+    if (error.status === 409 && error.data?.conflicts) {
+      return { conflict: true, presencialCollision: true, message: error.data.message, conflicts: error.data.conflicts };
+    }
+    throw error;
+  }
 }
 
 // PUT /api/v1/groups/{id}/calendar/assignments/{assignmentId} → 200. El
 // backend ignora `date` si viene en el body (nilea el campo) — mover de
-// fecha no está soportado, se borra y se crea (§8.2).
+// fecha no está soportado, se borra y se crea (§8.2). Mismo manejo de 409
+// que createAssignment arriba.
 export async function updateAssignment(groupId, assignmentId, payload) {
-  if (USE_MOCKS) return await mockUpdateAssignment(groupId, assignmentId, payload);
-  return await api.put(`/groups/${groupId}/calendar/assignments/${assignmentId}`, payload);
+  try {
+    if (USE_MOCKS) return await mockUpdateAssignment(groupId, assignmentId, payload);
+    return await api.put(`/groups/${groupId}/calendar/assignments/${assignmentId}`, payload);
+  } catch (error) {
+    if (error.status === 409 && error.data?.conflicts) {
+      return { conflict: true, presencialCollision: true, message: error.data.message, conflicts: error.data.conflicts };
+    }
+    throw error;
+  }
 }
 
 // DELETE /api/v1/groups/{id}/calendar/assignments/{assignmentId} → 204.

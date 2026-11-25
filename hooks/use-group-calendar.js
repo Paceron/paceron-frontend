@@ -57,11 +57,20 @@ export function useGroupCalendarMutations(groupId) {
   // Ruling A del brief de esta tarea: los call sites de componentes que
   // todavía llamen a los exports viejos rompen a propósito, los arreglan
   // las Tareas 6/8).
+  // Igual que stampPlanMutation más abajo: el 409 de colisión presencial
+  // intra-grupo (Tarea 14, dejado escapar desde services/calendar.js como
+  // { conflict: true, ... } en vez de lanzar, Tarea 15) se reenvía
+  // estructurado en vez de colapsarlo en `{ success: false, error }` — el
+  // caller (group-calendar-day-screen.jsx) necesita `conflicts` con el
+  // horario de cada uno, no un string pelado.
   const createAssignmentMutation = useMutation({
     mutationFn: async ({ assignment }) => {
       try {
-        const created = await createAssignmentService(groupId, toAssignmentPayload(assignment));
-        return { success: true, assignment: toGroupAssignmentModel(created), sameTeamWarnings: created.same_team_warnings ?? [] };
+        const result = await createAssignmentService(groupId, toAssignmentPayload(assignment));
+        if (result.conflict) {
+          return { success: false, conflict: true, presencialCollision: result.presencialCollision, message: result.message, conflicts: result.conflicts };
+        }
+        return { success: true, assignment: toGroupAssignmentModel(result), sameTeamWarnings: result.same_team_warnings ?? [] };
       } catch (error) {
         return { success: false, error: error.message };
       }
@@ -72,8 +81,11 @@ export function useGroupCalendarMutations(groupId) {
   const updateAssignmentMutation = useMutation({
     mutationFn: async ({ assignmentId, assignment }) => {
       try {
-        const updated = await updateAssignmentService(groupId, assignmentId, toAssignmentPayload(assignment));
-        return { success: true, assignment: toGroupAssignmentModel(updated), sameTeamWarnings: updated.same_team_warnings ?? [] };
+        const result = await updateAssignmentService(groupId, assignmentId, toAssignmentPayload(assignment));
+        if (result.conflict) {
+          return { success: false, conflict: true, presencialCollision: result.presencialCollision, message: result.message, conflicts: result.conflicts };
+        }
+        return { success: true, assignment: toGroupAssignmentModel(result), sameTeamWarnings: result.same_team_warnings ?? [] };
       } catch (error) {
         return { success: false, error: error.message };
       }

@@ -25,7 +25,7 @@ import { mockGetSession } from './sessions-mock.js';
 import { mockGetTrainingPlan } from './training-plans-mock.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
 import { __getAllMockTeams, __getTeam5DefaultGroupId, __getTeam4DefaultGroupId } from './teams-mock.js';
-import { mockListGroups, mockGetGroupUsers } from './groups-mock.js';
+import { mockListGroups, mockGetGroupUsers, mockGetGroup } from './groups-mock.js';
 
 let mockCalendarAssignments = [];
 let nextId = 1;
@@ -48,6 +48,60 @@ function nextPositionFor(groupId, date) {
 function findById(assignmentId) {
   const id = Number(assignmentId);
   return mockCalendarAssignments.find((a) => a.id === id) ?? null;
+}
+
+// Colisión presencial INTRA-grupo (Tarea 15, mismas 5 reglas que el
+// backend real de la Tarea 14 — cmd/api/domains/calendar/presencial_conflict.go):
+// 1) intervalo medio abierto [from, to) -- bordes que se tocan NO colisionan,
+//    contención SÍ (misma regla que utils/assignment-overlap.js, pero acá se
+//    compara contra el shape snake_case crudo del mock, no el modelo camelCase).
+// 2) una fila `cancelled` nunca participa, de ningún lado.
+// 3) una asignación async (sin is_presencial) nunca colisiona, aunque tenga
+//    horario cargado (el horario desacoplado de la Tarea 13 es solo
+//    informativo para una no-presencial).
+// 4) la clave es `is_presencial`, NUNCA `kind` -- una `other` presencial
+//    colisiona con una `training` presencial.
+// 5) un update se excluye a sí mismo por `id` (parámetro `excludeId`).
+//
+// A propósito solo intra-grupo (mismo group_id, misma date) -- el Gap 9
+// cross-grupo/cross-equipo sigue sin simularse (ver nota más abajo en
+// mockBulkAssignDays), no hace falta modelar owner_id para este caso.
+function findPresencialConflicts(groupId, date, { timeFrom, timeTo, excludeId = null } = {}) {
+  if (!timeFrom || !timeTo) return [];
+  const others = assignmentsFor(groupId, date).filter((a) => {
+    if (excludeId != null && a.id === Number(excludeId)) return false;
+    if (a.kind === 'cancelled') return false;
+    if (!a.is_presencial) return false;
+    if (!a.time_from || !a.time_to) return false;
+    return timeFrom < a.time_to && a.time_from < timeTo;
+  });
+  return others;
+}
+
+// Arma el shape { group_id, group_name, team_id, team_name, date,
+// presencial_time_from, presencial_time_to } por cada fila en conflicto --
+// idéntico al DTO real (PresencialConflict de la Tarea 14), para que
+// services/calendar.js#createAssignment/updateAssignment (Tarea 15) lo
+// consuma igual sea mock o backend real.
+async function buildConflictPayload(groupId, date, conflicts) {
+  const group = await mockGetGroup(groupId);
+  const team = __getAllMockTeams().find((t) => String(t.id) === String(group.team_id));
+  return conflicts.map((c) => ({
+    group_id: Number(groupId),
+    group_name: group.name,
+    team_id: team?.id ?? null,
+    team_name: team?.name ?? '',
+    date,
+    presencial_time_from: c.time_from,
+    presencial_time_to: c.time_to,
+  }));
+}
+
+async function throwPresencialConflict(groupId, date, conflicts) {
+  const error = new Error('La asignación se superpone con otra presencial del mismo grupo.');
+  error.status = 409;
+  error.data = { message: error.message, conflicts: await buildConflictPayload(groupId, date, conflicts) };
+  throw error;
 }
 
 async function instantiateSession(sessionId) {
@@ -282,6 +336,10 @@ export async function mockGetGroupCalendar(groupId, from, to) {
 // `nextPositionFor`, nunca reusa el id/position de una fila existente en
 // esa fecha.
 export async function mockCreateAssignment(groupId, payload) {
+  if (payload.is_presencial) {
+    const conflicts = findPresencialConflicts(groupId, payload.date, { timeFrom: payload.time_from, timeTo: payload.time_to });
+    if (conflicts.length > 0) await throwPresencialConflict(groupId, payload.date, conflicts);
+  }
   const assignment = await buildNewAssignment(groupId, payload.date, payload);
   mockCalendarAssignments.push(assignment);
   return assignment;
@@ -296,6 +354,10 @@ export async function mockUpdateAssignment(groupId, assignmentId, payload) {
     const error = new Error('asignación no encontrada');
     error.status = 404;
     throw error;
+  }
+  if (payload.is_presencial) {
+    const conflicts = findPresencialConflicts(groupId, existing.date, { timeFrom: payload.time_from, timeTo: payload.time_to, excludeId: existing.id });
+    if (conflicts.length > 0) await throwPresencialConflict(groupId, existing.date, conflicts);
   }
   return await applyUpdate(existing, payload);
 }
