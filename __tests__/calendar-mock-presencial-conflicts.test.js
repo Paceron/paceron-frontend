@@ -19,11 +19,25 @@ const GROUP_ID = 1;
 const DATE = '2026-10-05';
 
 describe('findPresencialConflicts', () => {
-  test('intervalo medio abierto: bordes que se tocan NO colisionan', async () => {
+  // Las dos direcciones del `<` estricto se testean por separado a
+  // propósito: cada caso mata una mutación distinta de
+  // `timeFrom < a.time_to && a.time_from < timeTo`. Con solo uno de los
+  // dos, cambiar el OTRO `<` por `<=` no rompería ningún test.
+  test('intervalo medio abierto: la nueva ARRANCA cuando la existente termina -- NO colisiona', async () => {
     await mockCreateAssignment(GROUP_ID, {
       date: DATE, kind: 'training', session_id: 1, is_presencial: true, time_from: '18:00', time_to: '19:00',
     });
+    // Mata la mutación `timeFrom < a.time_to` -> `timeFrom <= a.time_to`.
     const conflicts = findPresencialConflicts(GROUP_ID, DATE, { timeFrom: '19:00', timeTo: '20:00' });
+    expect(conflicts).toEqual([]);
+  });
+
+  test('intervalo medio abierto: la nueva TERMINA cuando la existente arranca -- NO colisiona', async () => {
+    await mockCreateAssignment(GROUP_ID, {
+      date: DATE, kind: 'training', session_id: 1, is_presencial: true, time_from: '18:00', time_to: '19:00',
+    });
+    // Mata la mutación simétrica `a.time_from < timeTo` -> `a.time_from <= timeTo`.
+    const conflicts = findPresencialConflicts(GROUP_ID, DATE, { timeFrom: '17:00', timeTo: '18:00' });
     expect(conflicts).toEqual([]);
   });
 
