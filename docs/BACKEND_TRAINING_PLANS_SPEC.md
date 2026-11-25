@@ -81,7 +81,7 @@ Ya establecidas por los dominios reales existentes (equipos, usuarios, tiers) �
 | `owner_id` | bigint FK → user | no | el entrenador dueño — el plan es reusable/asignable a cualquiera de sus equipos/grupos/corredores, no pertenece a un equipo |
 | `name` | varchar | no | |
 | `description` | text | sí | |
-| `day_count` | smallint | no | **nuevo (2026-11-25, change `asignaciones-multiples-por-dia`)** — cantidad de días del plan, entre 2 y 31. **Mandado por el cliente, autoritativo, nunca derivado de las filas de `PlanActivity`** (§3.5) |
+| `day_count` | bigint | no | **nuevo (2026-11-25, change `asignaciones-multiples-por-dia`)** — cantidad de días del plan, entre 2 y 31. **Mandado por el cliente, autoritativo, nunca derivado de las filas de `PlanActivity`** (§3.5) |
 | `created_at` / `updated_at` | timestamptz | no | |
 
 **Sin caducidad propia** (decisión 2026-09-10, reemplaza el modelo

@@ -2437,13 +2437,19 @@ frontend en verde al cerrar (detalle en el report de Tarea 19,
   (`components/calendar/my-calendar-screen.jsx`) consume `useMemberCalendar`,
   que normaliza con el mismo `toAggregatedAssignmentModel` que el
   administrado (`hooks/use-aggregated-calendar.js:22`, commit `f75c08c`), y
-  monta las dos vistas agregadas con `aggregated`: `AggregatedMonthView`
-  (`:187`), que tiñe la celda del mes leyendo `presencialCollision`
-  (`aggregated-month-view.jsx:17-18`), y `DayDetailModal aggregated`
-  (`:206`), que muestra la línea "Colisiona con …" en el panel de detalle
-  (`day-detail-modal.jsx:98-101`) y pasa `aggregated` a `DayGrid` (`:247`),
-  donde la caja de la asignación toma el estilo de colisión
-  (`day-grid.jsx:64/120/163`).
+  monta `DayDetailModal aggregated` (`:206`), que muestra la línea
+  "Colisiona con …" en el panel de detalle (`day-detail-modal.jsx:98-101`) y
+  pasa `aggregated` a `DayGrid` (`:247`), donde la caja de la asignación toma
+  el estilo de colisión (`day-grid.jsx:64/120/163`). **Dónde NO se ve, a
+  propósito: en la celda del mes.** El corredor monta `AggregatedMonthView`
+  con `showCollisions={false}` (`my-calendar-screen.jsx:194`), y ese flag
+  apaga el tinte de la celda de raíz (`aggregated-month-view.jsx:39`); el
+  entrenador lo pasa en `true` (`administered-calendar-screen.jsx:224`). La
+  asimetría es anterior a esta rama y es la que pide la spec: §9.3 manda que
+  **"la grilla"** pinte la colisión, y esa grilla es la del día (§10.2), no la
+  del mes — para el corredor es un aviso de lectura sobre una asignación
+  puntual, no un estado del día entero. Si alguna vez se quiere paridad con
+  el entrenador, es un solo flag, pero es decisión de producto, no un hueco.
 - **45.G — `bulk` aditivo; `force` del `stamp` = vaciar y reemplazar;
   `sequence_no` vacío no cuenta como conflicto ni limpia el día. [RESUELTO]** `bulk`
   agrega una asignación a cada fecha listada sin tocar lo que ya hay

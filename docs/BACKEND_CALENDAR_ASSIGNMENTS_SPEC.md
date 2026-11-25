@@ -43,7 +43,7 @@ No existe ningún endpoint de calendario/asignación en el backend real — es d
 | `time_from` | timestamptz | sí | **renombre de `presencial_time_from`** (solo nombre — nunca fue columna `time` de Postgres, siempre `timestamptz` con fecha centinela). Ya **no gateado por `is_presencial`**: válido para cualquier asignación, presencial o no |
 | `time_to` | timestamptz | sí | **renombre de `presencial_time_to`**, misma regla — `time_to > time_from` estricto si vienen los dos |
 | `location` | jsonb `{lat, lng, label?}` | sí | **renombre de `presencial_location`** — mismo shape que `PlanActivity.default_location` (ver `BACKEND_TRAINING_PLANS_SPEC.md` §3.5), obligatorio *solo* si `is_presencial = true` |
-| `position` | smallint | no | **nuevo** — orden entre las asignaciones **sin horario** de un mismo día (las con horario se ordenan por `time_from`). Lo asigna el backend (`max(position)+1`), no hay endpoint de reordenamiento |
+| `position` | bigint | no | **nuevo** — orden entre las asignaciones **sin horario** de un mismo día (las con horario se ordenan por `time_from`). Lo asigna el backend (`max(position)+1`), no hay endpoint de reordenamiento |
 | `source_plan_id` | bigint FK → training_plan | sí | **informativo, no vinculante** — de qué plan vino el stamp que originó (o pisó) esta fila. `ON DELETE SET NULL` si se borra el plan. Nunca se usa para bloquear ediciones ni para "romper" el vínculo con el plan — ver §2 |
 | `created_at` / `updated_at` | timestamptz | no | |
 
@@ -192,7 +192,7 @@ erDiagram
         timestamptz time_from
         timestamptz time_to
         jsonb location
-        smallint position
+        bigint position
         bigint source_plan_id FK
     }
 

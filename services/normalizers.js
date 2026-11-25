@@ -1002,8 +1002,10 @@ export function toGroupAssignmentModel(dto) {
 // Gap 11) — todo lo de toGroupAssignmentModel más group/team resueltos
 // server-side y presencial_collision. Ese último campo lo mandan LOS DOS
 // endpoints desde Gap 45.F (antes solo administered-calendar), así que el
-// calendario propio del corredor pinta la colisión con el mismo árbol
-// agregado, sin componente aparte.
+// calendario propio del corredor lee la colisión con el mismo árbol
+// agregado, sin componente aparte. Ojo: la pinta en el DETALLE del día
+// (DayGrid/DayDetailModal), no en la celda del mes — ahí el corredor va con
+// showCollisions={false} a propósito, ver Gap 45.F.
 export function toAggregatedAssignmentModel(dto) {
   const base = toGroupAssignmentModel(dto);
   if (!base) return null;
