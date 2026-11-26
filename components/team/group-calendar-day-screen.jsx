@@ -234,14 +234,29 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     // volver atrás -- con N asignaciones por día, "guardar y volver"
     // tiraría al entrenador fuera de la pantalla aunque quisiera seguir
     // agregando asignaciones al mismo día (comportamiento viejo, de
-    // cuando un día tenía a lo sumo una asignación). `seededRef` se
-    // resetea para que el efecto de arriba reaplique los valores que
-    // vuelvan del servidor (ej. `sessionId` pasa a KEEP_CURRENT_SESSION
-    // si antes era un id nuevo) la próxima vez que `assignments` termine
-    // de refetchear.
+    // cuando un día tenía a lo sumo una asignación). Se siembra el form
+    // DIRECTO desde `result.assignment` (mismo mapeo de campos que el
+    // efecto de arriba usa para `selectedAssignment`) en vez de depender
+    // de que el efecto reaplique tras un refetch: `useGroupCalendar` no
+    // usa `keepPreviousData`, así que en el render síncrono inmediato
+    // después de `setSelectedId` el caché de `assignments` todavía no
+    // tiene la fila nueva/actualizada -- el efecto correría con esa
+    // condición de carrera y pisaría el form con `EMPTY_FORM` o con los
+    // valores viejos, y para cuando el refetch real llega ya no vuelve a
+    // correr (`seededRef.current === selectedId` ya es cierto). Sembrando
+    // acá y fijando `seededRef.current` al mismo id que `selectedId`, el
+    // efecto hace early-return en el próximo render y no pisa nada.
     if (result.assignment) {
-      seededRef.current = null;
-      setSelectedId(result.assignment.id);
+      const saved = result.assignment;
+      setKind(saved.kind === 'cancelled' ? 'training' : saved.kind);
+      setOtherName(saved.otherName ?? '');
+      setSessionId(saved.sessionInstance ? KEEP_CURRENT_SESSION : '');
+      setIsPresencial(saved.isPresencial);
+      setTimeFrom(saved.timeFrom ?? '');
+      setTimeTo(saved.timeTo ?? '');
+      setLocation(saved.location ?? null);
+      seededRef.current = saved.id;
+      setSelectedId(saved.id);
     }
     // No navega -- bypassGuard solo destraba el guard (ver comentario de
     // saveVersion arriba), no hay ninguna acción pendiente real.
