@@ -126,10 +126,11 @@ export async function syncRun(runId) {
 // Llamado desde providers/app-providers.jsx en cada foreground de la app --
 // evento-driven (recupera señal = vuelve a foreground, de 99% de los casos
 // reales), no un polling con intervalo fijo.
-export async function syncPendingRuns() {
+export async function syncPendingRuns(userId = null) {
+  if (userId == null) return;
   try {
     await initSessionDb();
-    const pending = await getRunsPendingSync();
+    const pending = await getRunsPendingSync(userId);
     for (const run of pending) {
       await syncRun(run.id);
     }

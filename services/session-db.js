@@ -316,14 +316,19 @@ export async function getSetsForSync(runId) {
 // Un run `in_progress` sin ningún set pendiente no entra -- todavía no hay
 // nada que sincronizar, syncRun no tiene ningún paso más que dar ahí hasta
 // que termine o se salteen series.
-export async function getRunsPendingSync() {
+export async function getRunsPendingSync(userId = null) {
   const db = await getDb();
+  const params = [RUN_STATUS.COMPLETED, RUN_STATUS.CANCELLED, SET_STATUS.FINISHED, SET_STATUS.SKIPPED];
+  const userFilter = userId == null ? '' : ' AND athlete_user_id = ?';
+  if (userId != null) params.push(userId);
   return await db.getAllAsync(
     `SELECT * FROM session_runs
-     WHERE runner_session_created = 0
-        OR (status IN (?, ?) AND runner_session_finished = 0)
-        OR id IN (SELECT run_id FROM exercise_sets WHERE synced = 0 AND status IN (?, ?))`,
-    [RUN_STATUS.COMPLETED, RUN_STATUS.CANCELLED, SET_STATUS.FINISHED, SET_STATUS.SKIPPED]
+     WHERE (
+       runner_session_created = 0
+       OR (status IN (?, ?) AND runner_session_finished = 0)
+       OR id IN (SELECT run_id FROM exercise_sets WHERE synced = 0 AND status IN (?, ?))
+     )${userFilter}`,
+    params
   );
 }
 

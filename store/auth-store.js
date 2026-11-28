@@ -5,6 +5,7 @@ import { toUserModel } from '../services/normalizers.js';
 import { getItem, setItem, removeItem } from '../services/storage.js';
 import { seedDefaultTheme } from '../providers/theme-provider.jsx';
 import { queryClient } from '../lib/query-client.js';
+import { resetSessionStores } from './reset-session-stores.js';
 
 const STORAGE_KEY = 'paceron.auth';
 const ACTIVE_ROLE_KEY = 'paceron.activeRole';
@@ -153,8 +154,10 @@ export const useAuthStore = create((set, get) => ({
       refreshToken: null,
       expiresAt: null,
       userId: null,
+      roleSwitchAnimating: null,
     });
     await removeItem(STORAGE_KEY);
+    resetSessionStores();
     // Limpia perfil/permisos (y cualquier otro dominio en cache) — evita
     // que el próximo login muestre por un instante datos del usuario
     // anterior. Consolida acá el caso manual (botón "Cerrar sesión", 3
