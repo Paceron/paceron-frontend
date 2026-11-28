@@ -12,6 +12,7 @@ import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { DayGrid } from '../calendar/day-grid.jsx';
 import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { AssignmentDetailOverlay } from '../calendar/assignment-detail-overlay.jsx';
 
 const idPrefix = 'group-day-content-modal';
 const PILL_TEXT_CLASS = 'text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200';
@@ -37,7 +38,8 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
   const exerciseCount = assignment.sessionInstance?.exercises?.length ?? 0;
 
   return (
-    <View className={`rounded-xl border p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={panelId} testID={panelId}>
+    <View className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-surface" nativeID={panelId} testID={panelId}>
+      <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${panelId}-content`} testID={`${panelId}-content`}>
       <View className="flex-row items-start gap-2" nativeID={`${panelId}-header`} testID={`${panelId}-header`}>
         <Text className={`flex-1 text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${panelId}-title`} testID={`${panelId}-title`}>
           {isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabelFor(assignment))}
@@ -63,12 +65,14 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
           </Text>
         </View>
       )}
+      </View>
 
-      <View className="mt-3 w-full" nativeID={`${panelId}-start-session-slot`} testID={`${panelId}-start-session-slot`}>
+      <View className="gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID={`${panelId}-action-section`} testID={`${panelId}-action-section`}>
+      <View className="w-full" nativeID={`${panelId}-start-session-slot`} testID={`${panelId}-start-session-slot`}>
         <StartSessionButton assignment={assignment} role="trainer" teamId={teamId} />
       </View>
 
-      <View className="mt-2 flex-row gap-2" nativeID={`${panelId}-actions`} testID={`${panelId}-actions`}>
+      <View className="flex-row gap-2" nativeID={`${panelId}-actions`} testID={`${panelId}-actions`}>
         <Pressable
           accessibilityRole="button"
           className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
@@ -95,6 +99,7 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
             </Text>
           </Pressable>
         )}
+      </View>
       </View>
     </View>
   );
@@ -204,26 +209,21 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
           </ScrollView>
         </View>
 
-        {selected && (
-          <View className="absolute inset-0 items-center justify-center px-4" nativeID={`${idPrefix}-detail-overlay`} testID={`${idPrefix}-detail-overlay`}>
-            <Pressable
-              className="absolute inset-0 bg-black/40"
-              nativeID={`${idPrefix}-detail-backdrop`}
-              onPress={() => setSelected(null)}
-              testID={`${idPrefix}-detail-backdrop`}
+        <AssignmentDetailOverlay
+          assignment={selected}
+          idPrefix={`${idPrefix}-detail`}
+          onClose={() => setSelected(null)}
+          renderPanel={(assignment) => (
+            <SelectedAssignmentPanel
+              assignment={assignment}
+              closed={closed}
+              onCancel={handleCancelAssignment}
+              onClose={() => setSelected(null)}
+              onEdit={handleEditAssignment}
+              teamId={teamId}
             />
-            <View className="relative w-full max-w-md" nativeID={`${idPrefix}-detail-card`} testID={`${idPrefix}-detail-card`}>
-              <SelectedAssignmentPanel
-                assignment={selected}
-                closed={closed}
-                onCancel={handleCancelAssignment}
-                onClose={() => setSelected(null)}
-                onEdit={handleEditAssignment}
-                teamId={teamId}
-              />
-            </View>
-          </View>
-        )}
+          )}
+        />
       </View>
     </Modal>
   );

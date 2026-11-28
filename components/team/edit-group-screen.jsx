@@ -26,10 +26,8 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 // GroupListEditor para agregar un grupo nuevo. Asignar un plan a este
 // grupo se maneja por el calendario (docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md),
 // no acá. No permite editar membresía (mover corredores de grupo es otro
-// flujo, no implementado todavía) ni el grupo default "Sin grupo" (no
-// tiene sentido renombrar el bucket al que cae todo corredor sin grupo
-// elegido) — la pantalla de detalle no ofrece el lápiz de edición para
-// ese grupo en particular.
+// flujo, no implementado todavía). El grupo principal también puede
+// renombrarse; lo que no se ofrece es eliminarlo.
 function EditGroupScreenContent({ teamId, groupId }) {
   const router = useRouter();
   const colors = useThemeColors();

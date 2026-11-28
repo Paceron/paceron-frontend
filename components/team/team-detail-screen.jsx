@@ -440,7 +440,7 @@ function GroupMemberRow({ member, colors }) {
 // la lista de miembros va siempre visible. En mobile es una card
 // expandible, mismo patrón que RunnerRow — colapsada por default, tocarla
 // muestra los corredores del grupo.
-function GroupRow({ group, members, colors, onEdit, canEdit, onDelete, deleting, onViewCalendar, canManageTeam }) {
+function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete, deleting, onViewCalendar, canManageTeam }) {
   const [expanded, setExpanded] = useState(false);
   const memberCount = members.length;
 
@@ -492,7 +492,7 @@ function GroupRow({ group, members, colors, onEdit, canEdit, onDelete, deleting,
           />
         </IconTooltip>
       )}
-      {canEdit && (
+      {canDelete && (
         <IconTooltip idPrefix={`team-detail-group-${group.id}-delete-button-tooltip`} label={`Eliminar grupo ${group.name}`}>
           <IconButton
             icon="trash-can-outline"
@@ -1074,7 +1074,8 @@ function TeamDetailScreenContent({ teamId }) {
         {loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : null}
         {[...groups].sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)).map((group) => (
           <GroupRow
-            canEdit={canManageTeam && !group.isDefault}
+            canDelete={canManageTeam && !group.isDefault}
+            canEdit={canManageTeam}
             canManageTeam={canManageTeam}
             colors={colors}
             deleting={deletingGroupId === group.id}

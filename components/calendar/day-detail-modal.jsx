@@ -14,6 +14,7 @@ import { DayGrid } from './day-grid.jsx';
 import { StartSessionButton } from './start-session-button.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { AssignmentDetailOverlay } from './assignment-detail-overlay.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 
 // Mismo lookup que day-grid.jsx -- `rest` sigue siendo un kind vivo
@@ -238,19 +239,14 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
           </View>
         </View>
 
-        {detailPanel && (
-          <View className="absolute inset-0 items-center justify-center px-4" nativeID="day-detail-modal-detail-overlay" testID="day-detail-modal-detail-overlay">
-            <Pressable
-              className="absolute inset-0 bg-black/40"
-              nativeID="day-detail-modal-detail-backdrop"
-              onPress={handleCloseDetailPanel}
-              testID="day-detail-modal-detail-backdrop"
-            />
-            <View className="relative w-full max-w-md" nativeID="day-detail-modal-detail-card" testID="day-detail-modal-detail-card">
-              <AssignmentDetailPanel aggregated={aggregated} assignment={detailPanel} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />
-            </View>
-          </View>
-        )}
+        <AssignmentDetailOverlay
+          assignment={detailPanel}
+          idPrefix="day-detail-modal-detail"
+          onClose={handleCloseDetailPanel}
+          renderPanel={(assignment) => (
+            <AssignmentDetailPanel aggregated={aggregated} assignment={assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />
+          )}
+        />
       </View>
 
       <ClearDayConfirm clearTarget={clearTarget} onCancel={() => setClearTarget(null)} onCleared={() => setClearTarget(null)} />

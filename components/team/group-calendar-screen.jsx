@@ -563,6 +563,31 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
           </CalendarFadeIn>
           {loadingDays && <CalendarLoadingSkeleton idPrefix="group-calendar-month" surfaceClassName="bg-slate-50 dark:bg-surface" />}
         </View>
+
+        {groups.length > 1 && (
+          <View className="mt-4" nativeID="group-calendar-switch-group-section" testID="group-calendar-switch-group-section">
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="group-calendar-switch-group-label" testID="group-calendar-switch-group-label">
+              Cambiar de grupo
+            </Text>
+            <View className="flex-row flex-wrap gap-2" nativeID="group-calendar-switch-group-list" testID="group-calendar-switch-group-list">
+              {groups.filter((item) => item.id !== groupId).map((item) => (
+                <Pressable
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 active:opacity-70 dark:border-slate-700 dark:bg-surface"
+                  key={item.id}
+                  nativeID={`group-calendar-switch-group-${item.id}`}
+                  onPress={() => router.push(`/teams/${teamId}/groups/${item.id}/calendar`)}
+                  testID={`group-calendar-switch-group-${item.id}`}
+                >
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={14} />
+                  <Text className="text-xs font-medium text-slate-700 dark:text-slate-200" nativeID={`group-calendar-switch-group-${item.id}-label`} testID={`group-calendar-switch-group-${item.id}-label`}>
+                    {item.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
       </ScreenCard>
       </ScrollView>
       </PageReveal>
