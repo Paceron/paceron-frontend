@@ -158,7 +158,7 @@ describe('toTeamModel', () => {
       id: 1, name: 'Corredores del Sur', description: 'desc', level: 'amateur',
       max_members: 20, owner_id: 7, requirements: 'req', status: 'activo',
       country: 'ARG', province: 'BA', city: 'La Plata', street: null, number: null,
-      show_groups_to_runners: true, membership_fee: 25000,
+      show_groups_to_runners: true, membership_fee: 25000, can_receive_payments: true,
       created_at: '2026-01-01T00:00:00.000Z', updated_at: '2026-01-02T00:00:00.000Z',
     };
     expect(toTeamModel(dto)).toEqual({
@@ -168,7 +168,7 @@ describe('toTeamModel', () => {
       lat: null, lng: null,
       showGroupsToRunners: true, visible: true, isPublic: true,
       createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z',
-      iconUrl: null, membershipFee: 25000,
+      iconUrl: null, membershipFee: 25000, canReceivePayments: true,
     });
   });
 
@@ -311,7 +311,8 @@ describe('toTeamSearchResultModel', () => {
     expect(toTeamSearchResultModel(dto)).toEqual({
       id: '1', name: 'Corredores del Sur', level: 'amateur',
       maxMembers: 20, memberCount: 12, ownerName: 'Ana Trainer',
-      isPublic: true, country: 'ARG', province: 'BA', city: 'La Plata',
+      isPublic: true, membershipFee: null, canReceivePayments: null,
+      country: 'ARG', province: 'BA', city: 'La Plata',
       iconUrl: 'https://x.com/i.jpg',
     });
   });

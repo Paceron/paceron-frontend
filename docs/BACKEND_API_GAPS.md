@@ -2467,3 +2467,18 @@ frontend en verde al cerrar (detalle en el report de Tarea 19,
   **Frontend:** `70a7928` (`fix(calendar): order banners and correct bulk
   and stamp copy` — textos de `bulk-edit-days-modal.jsx`/`stamp-plan-
   modal.jsx` actualizados a "agrega" en vez de "reemplaza").
+
+## Gap 46 — la vista previa pública de un equipo no garantiza grupos ni roster
+
+`TeamSearchPreviewModal` (búsqueda de equipos) intenta mostrar el detalle
+completo antes de unirse: usa `GET /teams/{id}` para descripción, requisitos,
+cuota y datos generales, y además `GET /groups?team_id&user_id` +
+`GET /teams/{id}/users` para grupos y corredores. La UI degrada bien si esos
+dos últimos no están disponibles (muestra "El equipo no expone sus grupos /
+corredores antes de unirte"), pero no hay contrato confirmado de que un
+usuario autenticado que todavía no es miembro pueda leerlos. Si el producto
+quiere que la vista previa sea realmente completa, hace falta un endpoint
+público de preview (o permitir esos dos GET para no-miembros devolviendo solo
+datos públicos). Mientras tanto, la cuota y `can_receive_payments` sí salen
+del DTO de búsqueda (Gaps 15/17), y el modal no bloquea la solicitud por la
+falta de grupos/roster.

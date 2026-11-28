@@ -117,6 +117,7 @@ export function toTeamModel(dto) {
     updatedAt: dto.updated_at,
     iconUrl: dto.icon_url ?? null,
     membershipFee: dto.membership_fee ?? 0,
+    canReceivePayments: dto.can_receive_payments ?? null,
   };
 }
 
@@ -216,6 +217,8 @@ export function toTeamSearchResultModel(dto) {
     memberCount: dto.member_count ?? 0,
     ownerName: dto.owner_name ?? null,
     isPublic: Boolean(dto.is_public),
+    membershipFee: dto.membership_fee ?? null,
+    canReceivePayments: dto.can_receive_payments ?? null,
     country: dto.country ?? null,
     province: dto.province ?? null,
     city: dto.city ?? null,
