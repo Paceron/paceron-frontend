@@ -3,14 +3,20 @@
 // mismo patrón que teams-mock.js) — hoy no hay ningún endpoint de planes
 // de entrenamiento (ver docs/BACKEND_API_GAPS.md, gap 4).
 //
-// Un plan tiene una cantidad variable de días (2-31), embebidos directo
-// en el objeto del plan (no hace falta normalizar en tablas separadas
-// como el schema SQL de referencia — eso tenía sentido en Postgres, acá
-// es solo un mock en memoria). Un día de tipo "training" referencia una sesión del catálogo
-// (session_id, ver sessions-mock.js) en vez de construirla inline —
-// enmienda 2026-08-26 de docs/superpowers/specs/2026-08-26-training-plans-design.md.
-// session_id 1/2/3 acá abajo son los mismos que siembra sessions-mock.js
-// (Fondo suave / Series de velocidad / Rodaje largo).
+// Un plan tiene una cantidad variable de días (`day_count`, 2-31) y
+// `days` es una lista de slots `{sequence_no, activities}` — un slot
+// puede tener 0, 1 o N actividades (§8.6/§7.3 de
+// docs/superpowers/specs/2026-11-21-multi-assignment-per-day-design.md).
+// `day_count` es autoritativo y NO se deriva de `days.length`: puede
+// haber más días que slots (un sequence_no sin fila es un slot vacío,
+// "Descanso" en el form) — por eso el plan sembrado abajo tiene 7 días
+// pero solo 6 slots con fila (falta el 7). `rest` ya no es un `kind`
+// válido en ningún nivel. Un día de tipo "training" referencia una
+// sesión del catálogo (session_id, ver sessions-mock.js) en vez de
+// construirla inline — enmienda 2026-08-26 de
+// docs/superpowers/specs/2026-08-26-training-plans-design.md. session_id
+// 1/2/3 acá abajo son los mismos que siembra sessions-mock.js (Fondo
+// suave / Series de velocidad / Rodaje largo).
 function buildSeedPlans() {
   const now = new Date().toISOString();
   return [
@@ -21,14 +27,20 @@ function buildSeedPlans() {
       description: 'Progresión de 7 días para arrancar a correr 5K sin lesionarse — 3 sesiones de entrenamiento, resto descanso activo.',
       created_at: now,
       updated_at: now,
+      day_count: 7,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 1 },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null },
-        { sequence_no: 3, kind: 'training', other_name: null, session_id: 2 },
-        { sequence_no: 4, kind: 'other', other_name: 'Elongación y movilidad', session_id: null },
-        { sequence_no: 5, kind: 'training', other_name: null, session_id: 3 },
-        { sequence_no: 6, kind: 'rest', other_name: null, session_id: null },
-        { sequence_no: 7, kind: 'rest', other_name: null, session_id: null },
+        // sequence_no 1: dos actividades el mismo día (el caso que
+        // motiva toda esta migración) — una asíncrona a la mañana y una
+        // presencial a la tarde, sin superponerse.
+        { sequence_no: 1, activities: [
+          { position: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null },
+          { position: 2, kind: 'training', other_name: null, session_id: 2, default_presencial: true, default_time_from: '18:00', default_time_to: '19:00', default_location: { lat: -31.4, lng: -64.2, label: 'Pista municipal' } },
+        ] },
+        // sequence_no 2: omitido a propósito — slot vacío, "Descanso".
+        { sequence_no: 3, activities: [{ position: 1, kind: 'other', other_name: 'Elongación y movilidad', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 4, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 3, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 5, activities: [] }, // slot vacío explícito — equivalente a omitido, ver §8.6
+        // sequence_no 6 y 7: omitidos — dos slots vacíos más.
       ],
     },
     {
@@ -38,14 +50,12 @@ function buildSeedPlans() {
       description: 'Ciclo de 7 días con foco en velocidad — series y tempo run, con descanso completo entre estímulos fuertes.',
       created_at: now,
       updated_at: now,
+      day_count: 7,
       days: [
-        { sequence_no: 1, kind: 'training', other_name: null, session_id: 2 },
-        { sequence_no: 2, kind: 'rest', other_name: null, session_id: null },
-        { sequence_no: 3, kind: 'training', other_name: null, session_id: 4 },
-        { sequence_no: 4, kind: 'rest', other_name: null, session_id: null },
-        { sequence_no: 5, kind: 'training', other_name: null, session_id: 5 },
-        { sequence_no: 6, kind: 'other', other_name: 'Trote regenerativo suave', session_id: null },
-        { sequence_no: 7, kind: 'rest', other_name: null, session_id: null },
+        { sequence_no: 1, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 2, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 3, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 4, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 5, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 5, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 6, activities: [{ position: 1, kind: 'other', other_name: 'Trote regenerativo suave', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
       ],
     },
   ];
@@ -64,25 +74,41 @@ function findPlanOrThrow(planId) {
   return plan;
 }
 
-// Valida que los días (entre 2 y 31) vengan completos y en orden — nada
-// se manda al "backend" sin esto, ni siquiera el mock (mismo espíritu
-// que el UNIQUE(plan_id, sequence_no) del SQL de referencia, hecho a
-// mano porque acá no hay motor de base de datos que lo valide solo).
-export function validatePlanDays(days) {
-  if (!Array.isArray(days) || days.length < 2 || days.length > 31) {
+// Valida el contrato anidado de §8.6/§7.5 de
+// docs/superpowers/specs/2026-11-21-multi-assignment-per-day-design.md
+// — nada se manda al "backend" sin esto, ni siquiera el mock (mismo
+// espíritu que las constraints del SQL de referencia, hecho a mano
+// porque acá no hay motor de base de datos que lo valide solo).
+//
+// `day_count` es AUTORITATIVO y nunca se deriva de `days.length` —
+// derivarlo es exactamente el bug que el campo existe para prevenir
+// (un plan de 7 días con el día 7 vacío no se puede acortar a 6 solo
+// porque la última fila no vino). Los `sequence_no` pueden tener
+// huecos: un slot con `activities: []` y uno omitido son equivalentes,
+// así que esta validación nunca exige secuencia sin huecos — solo que
+// cada `sequence_no` presente caiga en `[1, day_count]` y no se repita.
+export function validatePlanDays(dayCount, days) {
+  if (!Number.isInteger(dayCount) || dayCount < 2 || dayCount > 31) {
     throw new Error('Un plan tiene que tener entre 2 y 31 días.');
   }
-  const sequences = days.map((d) => d.sequence_no).sort((a, b) => a - b);
-  if (sequences.some((s, i) => s !== i + 1)) {
-    throw new Error(`Los días tienen que numerarse del 1 al ${days.length} sin repetir.`);
+  if (!Array.isArray(days)) {
+    throw new Error('Un plan tiene que tener entre 2 y 31 días.');
   }
-  if (days.some((d) => d.kind === 'training' && !d.session_id)) {
+  const sequences = days.map((d) => d.sequence_no);
+  if (new Set(sequences).size !== sequences.length) {
+    throw new Error('Los días no pueden repetir sequence_no.');
+  }
+  if (sequences.some((s) => s < 1 || s > dayCount)) {
+    throw new Error(`Los días tienen que numerarse del 1 al ${dayCount}.`);
+  }
+  const activities = days.flatMap((d) => d.activities ?? []);
+  if (activities.some((a) => a.kind === 'training' && !a.session_id)) {
     throw new Error('Elegí una sesión para cada día de entrenamiento.');
   }
-  if (days.some((d) => d.kind === 'other' && !d.other_name)) {
+  if (activities.some((a) => a.kind === 'other' && !a.other_name)) {
     throw new Error('Ingresá el nombre de la actividad en los días de "otra actividad".');
   }
-  if (days.some((d) => d.default_presencial && (!d.default_time_from || !d.default_time_to || !d.default_location))) {
+  if (activities.some((a) => a.default_presencial && (!a.default_time_from || !a.default_time_to || !a.default_location))) {
     throw new Error('combinación de campos inválida para el kind del día');
   }
 }
@@ -98,13 +124,14 @@ export async function mockGetTrainingPlan(planId) {
 }
 
 export async function mockCreateTrainingPlan(payload) {
-  validatePlanDays(payload.days);
+  validatePlanDays(payload.day_count, payload.days);
   const now = new Date().toISOString();
   const plan = {
     id: nextId++,
     owner_id: payload.owner_id,
     name: payload.name,
     description: payload.description ?? null,
+    day_count: payload.day_count,
     days: payload.days,
     created_at: now,
     updated_at: now,
@@ -115,7 +142,7 @@ export async function mockCreateTrainingPlan(payload) {
 
 export async function mockUpdateTrainingPlan(planId, updates) {
   const plan = findPlanOrThrow(planId);
-  if (updates.days) validatePlanDays(updates.days);
+  if (updates.days) validatePlanDays(updates.day_count, updates.days);
   Object.assign(plan, updates, { updated_at: new Date().toISOString() });
   return plan;
 }

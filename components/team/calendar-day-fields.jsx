@@ -6,7 +6,6 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { LocationPicker } from '../shared/location-picker';
 
 const KIND_OPTIONS = [
-  { id: 'rest', label: 'Descanso' },
   { id: 'other', label: 'Otra actividad' },
   { id: 'training', label: 'Entrenamiento' },
 ];
@@ -134,23 +133,41 @@ export function CalendarDayFields({
             </Text>
           )}
           <ResponsiveSelectField dense label="Sesión del catálogo" onChange={onSessionIdChange} options={sessionOptions} placeholder="Elegí una sesión" value={sessionId} />
-          <PresencialToggle colors={colors} idPrefix={idPrefix} onChange={onIsPresencialChange} value={isPresencial} />
-          {isPresencial && (
-            <>
-              <View className="flex-row gap-3" nativeID={`${idPrefix}-time-row`} testID={`${idPrefix}-time-row`}>
-                <View className="flex-1" nativeID={`${idPrefix}-time-from-wrapper`} testID={`${idPrefix}-time-from-wrapper`}>
-                  <TimeField className="mb-2" hideErrorRow label="Hora desde" onChange={onPresencialTimeFromChange} value={presencialTimeFrom} />
-                </View>
-                <View className="flex-1" nativeID={`${idPrefix}-time-to-wrapper`} testID={`${idPrefix}-time-to-wrapper`}>
-                  <TimeField className="mb-2" hideErrorRow label="Hora hasta" onChange={onPresencialTimeToChange} value={presencialTimeTo} />
-                </View>
-              </View>
-              <View className="mb-5" nativeID={`${idPrefix}-location-wrapper`} testID={`${idPrefix}-location-wrapper`}>
-                <LocationPicker onChange={onPresencialLocationChange} value={presencialLocation} />
-              </View>
-            </>
-          )}
         </>
+      )}
+
+      {/* Horario desacoplado de `kind`/presencialidad (§7.2 de la spec,
+          Tarea 15) -- el toggle y los dos TimeField ya NO dependen de
+          `kind === 'training'`: cualquier actividad (incluida `other`) puede
+          tener un encuentro presencial, y cualquiera puede tener un horario
+          puramente informativo sin ser presencial. `LocationPicker` sigue
+          gateado por `isPresencial` -- una ubicación sin presencialidad no
+          tiene sentido (el backend la exige junto con ambos horarios). */}
+      <PresencialToggle colors={colors} idPrefix={idPrefix} onChange={onIsPresencialChange} value={isPresencial} />
+      <View className="flex-row gap-3" nativeID={`${idPrefix}-time-row`} testID={`${idPrefix}-time-row`}>
+        <View className="flex-1" nativeID={`${idPrefix}-time-from-wrapper`} testID={`${idPrefix}-time-from-wrapper`}>
+          <TimeField
+            className="mb-2"
+            hideErrorRow
+            label={isPresencial ? 'Hora desde' : 'Hora desde (opcional)'}
+            onChange={onPresencialTimeFromChange}
+            value={presencialTimeFrom}
+          />
+        </View>
+        <View className="flex-1" nativeID={`${idPrefix}-time-to-wrapper`} testID={`${idPrefix}-time-to-wrapper`}>
+          <TimeField
+            className="mb-2"
+            hideErrorRow
+            label={isPresencial ? 'Hora hasta' : 'Hora hasta (opcional)'}
+            onChange={onPresencialTimeToChange}
+            value={presencialTimeTo}
+          />
+        </View>
+      </View>
+      {isPresencial && (
+        <View className="mb-5" nativeID={`${idPrefix}-location-wrapper`} testID={`${idPrefix}-location-wrapper`}>
+          <LocationPicker onChange={onPresencialLocationChange} value={presencialLocation} />
+        </View>
       )}
     </>
   );

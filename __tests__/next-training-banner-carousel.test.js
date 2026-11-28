@@ -46,6 +46,7 @@ import { NextTrainingBanner } from '../components/home/next-training-banner.jsx'
 
 const TRAININGS = [
   {
+    id: '201',
     date: '2026-11-20',
     groupId: '11',
     groupName: 'Tigres',
@@ -55,6 +56,7 @@ const TRAININGS = [
     sessionInstance: { id: '101', name: 'Fondo' },
   },
   {
+    id: '202',
     date: '2026-11-20',
     groupId: '12',
     groupName: 'Leones',
@@ -200,7 +202,7 @@ describe('NextTrainingBanner carousel', () => {
     fireEvent.press(getByTestId('next-training-banner-hero-2'));
 
     expect(mockSetPendingSession).not.toHaveBeenCalled();
-    expect(mockPush).toHaveBeenCalledWith('/teams/4/groups/12/calendar/2026-11-20');
+    expect(mockPush).toHaveBeenCalledWith('/teams/4/groups/12/calendar/2026-11-20?assignmentId=202');
   });
 });
 

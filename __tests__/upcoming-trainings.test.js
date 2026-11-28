@@ -15,10 +15,9 @@ describe('upcomingTrainingsRange', () => {
 describe('selectUpcomingTrainings', () => {
   const now = new Date(2026, 8, 25); // 2026-09-25
 
-  it('excludes rest, other and cancelled kinds', () => {
+  it('excludes other and cancelled kinds', () => {
     const days = [
       { id: '1', date: '2026-09-26', kind: 'training' },
-      { id: '2', date: '2026-09-27', kind: 'rest' },
       { id: '3', date: '2026-09-28', kind: 'other' },
       { id: '4', date: '2026-09-29', kind: 'cancelled' },
     ];
@@ -41,6 +40,24 @@ describe('selectUpcomingTrainings', () => {
       { id: '3', date: '2026-09-30', kind: 'training' },
     ];
     expect(selectUpcomingTrainings(days, now).map((d) => d.id)).toEqual(['2', '3', '1']);
+  });
+
+  // Mismo criterio que next-training-banner.js#selectNextTrainingCandidates
+  // y que next-session/next-presencial-session del backend (Tarea 16, §8.5
+  // de la spec): ORDER BY date, time_from NULLS FIRST.
+  it('orders by (date, timeFrom), untimed first within the same date', () => {
+    const days = [
+      { id: 'timed-late', date: '2026-09-26', kind: 'training', timeFrom: '18:00' },
+      { id: 'untimed', date: '2026-09-26', kind: 'training', timeFrom: null },
+      { id: 'timed-early', date: '2026-09-26', kind: 'training', timeFrom: '08:00' },
+      { id: 'earlier-date', date: '2026-09-25', kind: 'training', timeFrom: '23:00' },
+    ];
+    expect(selectUpcomingTrainings(days, now).map((d) => d.id)).toEqual([
+      'earlier-date',
+      'untimed',
+      'timed-early',
+      'timed-late',
+    ]);
   });
 });
 

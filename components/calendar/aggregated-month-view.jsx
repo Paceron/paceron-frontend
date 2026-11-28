@@ -6,14 +6,12 @@ import '../../config/calendarLocale.js';
 import { computeTodayIso } from '../../utils/calendar-today.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
-import { KIND_DOT_COLORS } from '../../utils/calendar-kind-colors.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { isCalendarDatePending, useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { CalendarAssignmentDots } from './calendar-assignment-dots.jsx';
 import { CalendarMonthYearHeader } from './calendar-month-year-header.jsx';
 import { CalendarFadeIn } from './calendar-fade-in.jsx';
 import { CalendarLoadingSkeleton } from './calendar-loading-skeleton.jsx';
-
-const MAX_DOTS = 4;
 
 function collisionSeverity(assignments) {
   if (assignments.some((a) => a.presencialCollision?.type === 'cross_team')) return 'cross_team';
@@ -32,21 +30,13 @@ const AggregatedDayCell = memo(function AggregatedDayCell({ date, state, isToday
   const isOtherMonth = state === 'disabled';
   const hasAssignments = assignments.length > 0;
   const pending = assignments.some((assignment) => isCalendarDatePending(activityByScope, assignment.groupId, date.dateString));
-  // Misma noción de "día cerrado" que group-calendar-screen.jsx, evaluada
-  // contra la asignación más relevante del día (la primera presencial, si
-  // hay alguna, si no la primera del array) — un día con varias
-  // asignaciones puede tener una presencial y otra no.
-  const relevant = assignments.find((a) => a.isPresencial) ?? assignments[0] ?? null;
-  // `relevant ?? {}` -- NO "relevant ? ... : false": isCalendarDayClosed ya
-  // resuelve bien un día sin asignación (sus defaults de parámetro cubren
-  // {}, y compara la FECHA antes que nada) -- el ternario viejo hardcodeaba
-  // `false` para cualquier día vacío sin mirar la fecha, así que un día
-  // vacío de hace una semana se mostraba "abierto" igual que uno futuro
-  // (bug real, encontrado con un console.log de depuración, 2026-11-12).
-  const closed = isCalendarDayClosed(date.dateString, relevant ?? {});
+  // Misma noción de "día cerrado" que group-calendar-screen.jsx --
+  // isCalendarDayClosed ya solo mira la fecha contra "hoy" en Argentina
+  // (Ruling C de la Tarea 6: el segundo argumento era vestigial), así que
+  // ya no hace falta resolver cuál es "la asignación más relevante" del
+  // día para evaluarlo.
+  const closed = isCalendarDayClosed(date.dateString);
   const severity = showCollisions ? collisionSeverity(assignments) : null;
-  const visibleDots = assignments.slice(0, MAX_DOTS);
-  const overflowCount = assignments.length - MAX_DOTS;
   // Mismo tratamiento que group-calendar-screen.jsx: hover/transition
   // fijos en las tres ramas, bg-* siempre declarado (nunca omitido).
   // `hover:animate-pulse` sacado (2026-11-10, mismo motivo que ahí): queda
@@ -78,33 +68,13 @@ const AggregatedDayCell = memo(function AggregatedDayCell({ date, state, isToday
         <ActivityIndicator color={colors.primary} nativeID={`aggregated-calendar-day-${date.dateString}-pending`} size="small" testID={`aggregated-calendar-day-${date.dateString}-pending`} />
       )}
       {!pending && hasAssignments && (
-        <View
-          className="flex-row items-center"
-          nativeID={`aggregated-calendar-day-${date.dateString}-dots`}
-          testID={`aggregated-calendar-day-${date.dateString}-dots`}
-        >
-          {visibleDots.map((assignment, i) => (
-            assignment.isPresencial ? (
-              <MaterialCommunityIcons color={colors.primary} key={assignment.id} name="map-marker" size={12} />
-            ) : (
-              <View
-                key={assignment.id}
-                nativeID={`aggregated-calendar-day-${date.dateString}-dot-${i}`}
-                style={{ marginHorizontal: 3, width: 9, height: 9, borderRadius: 6, backgroundColor: KIND_DOT_COLORS[assignment.kind] }}
-                testID={`aggregated-calendar-day-${date.dateString}-dot-${i}`}
-              />
-            )
-          ))}
-          {overflowCount > 0 && (
-            <Text
-              className="text-[9px] font-semibold text-slate-500 dark:text-slate-400"
-              nativeID={`aggregated-calendar-day-${date.dateString}-overflow`}
-              testID={`aggregated-calendar-day-${date.dateString}-overflow`}
-            >
-              +{overflowCount}
-            </Text>
-          )}
-        </View>
+        <CalendarAssignmentDots
+          assignments={assignments}
+          dotSize={9}
+          idPrefix={`aggregated-calendar-day-${date.dateString}`}
+          iconSize={12}
+          presencialIconColor={colors.primary}
+        />
       )}
       {!pending && severity && (
         <View

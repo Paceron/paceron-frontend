@@ -18,6 +18,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { DeleteTrainingPlanModal } from './delete-training-plan-modal.jsx';
 import { EXERCISE_KIND_META, DAY_KIND_META, SESSION_ROLE_ORDER, SESSION_ROLE_META, buildExerciseStatLine } from './exercise-kind-meta.js';
+import { densifyPlanDays } from '../../utils/training-plan-days.js';
 
 // Fila de ejercicio individual, "al estilo gimnasio" — ícono + color por
 // tipo (EXERCISE_KIND_META), nombre, y el dato que importa (minutos,
@@ -50,20 +51,19 @@ function ExerciseRow({ idPrefix, roleLabel, exercise, repeatCount = 1, restMinut
   );
 }
 
-// Un día se despliega al tocarlo — pedido explícito del usuario: "cuando
-// hagas click en el div del plan se desplieguen cada uno de los
+// Una actividad se despliega al tocarla — pedido explícito del usuario:
+// "cuando hagas click en el div del plan se desplieguen cada uno de los
 // ejercicios individualmente, al estilo de cuando ves los ejercicios de
-// una sesión en un gimnasio". Colapsado muestra el tipo de día (con su
-// color/ícono, DAY_KIND_META) y, si es un día de entrenamiento, el
-// nombre de la sesión; expandido muestra warmup/principal/vuelta a la
-// calma como filas propias (ExerciseRow). Solo un día de entrenamiento
-// con sesión resuelta tiene algo para desplegar — los demás no muestran
+// una sesión en un gimnasio". Colapsada muestra el tipo (con su
+// color/ícono, DAY_KIND_META) y, si es de entrenamiento, el nombre de la
+// sesión; expandida muestra warmup/principal/vuelta a la calma como
+// filas propias (ExerciseRow). Solo una actividad de entrenamiento con
+// sesión resuelta tiene algo para desplegar — las demás no muestran
 // chevron ni responden al toque.
-function DayRow({ day, session, exercisesById }) {
+function ActivityRow({ idPrefix, activity, session, exercisesById }) {
   const [expanded, setExpanded] = useState(false);
-  const idPrefix = `plan-detail-day-${day.sequenceNo}`;
-  const kindMeta = DAY_KIND_META[day.kind] ?? DAY_KIND_META.rest;
-  const canExpand = day.kind === 'training' && Boolean(session);
+  const kindMeta = DAY_KIND_META[activity.kind] ?? DAY_KIND_META.other;
+  const canExpand = activity.kind === 'training' && Boolean(session);
 
   const header = (
     <View className="flex-1 flex-row items-center gap-3" nativeID={`${idPrefix}-header-content`} testID={`${idPrefix}-header-content`}>
@@ -71,11 +71,8 @@ function DayRow({ day, session, exercisesById }) {
         <MaterialCommunityIcons color={kindMeta.iconColor} name={kindMeta.icon} size={16} />
       </View>
       <View className="flex-1" nativeID={`${idPrefix}-label-group`} testID={`${idPrefix}-label-group`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-          {`Día ${day.sequenceNo}`}
-        </Text>
         <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-subtitle`} testID={`${idPrefix}-subtitle`}>
-          {day.kind === 'other' ? day.otherName : day.kind === 'training' ? (session?.name ?? 'Sesión no encontrada') : kindMeta.label}
+          {activity.kind === 'other' ? activity.otherName : activity.kind === 'training' ? (session?.name ?? 'Sesión no encontrada') : kindMeta.label}
         </Text>
       </View>
     </View>
@@ -83,7 +80,7 @@ function DayRow({ day, session, exercisesById }) {
 
   if (!canExpand) {
     return (
-      <View className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+      <View className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
         {header}
       </View>
     );
@@ -92,7 +89,7 @@ function DayRow({ day, session, exercisesById }) {
   const orderedEntries = SESSION_ROLE_ORDER.flatMap((role) => session.exercises.filter((e) => e.role === role));
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
       <Pressable
         accessibilityLabel={expanded ? 'Ocultar ejercicios de la sesión' : 'Ver ejercicios de la sesión'}
         className="flex-row items-center gap-2 px-4 py-3 active:opacity-80"
@@ -106,12 +103,12 @@ function DayRow({ day, session, exercisesById }) {
 
       {expanded && (
         <View className="gap-2 border-t border-slate-200 px-4 py-3 dark:border-slate-700" nativeID={`${idPrefix}-exercises`} testID={`${idPrefix}-exercises`}>
-          {day.isPresencial && (
+          {activity.isPresencial && (
             <View className="mb-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial-summary`} testID={`${idPrefix}-presencial-summary`}>
               <MaterialCommunityIcons color="#94a3b8" name="map-marker-outline" size={14} />
               <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-summary-label`} testID={`${idPrefix}-presencial-summary-label`}>
-                Presencial · {day.presencialTimeFrom}–{day.presencialTimeTo}
-                {day.presencialLocation?.label ? ` · ${day.presencialLocation.label}` : ''}
+                Presencial · {activity.presencialTimeFrom}–{activity.presencialTimeTo}
+                {activity.presencialLocation?.label ? ` · ${activity.presencialLocation.label}` : ''}
               </Text>
             </View>
           )}
@@ -123,6 +120,45 @@ function DayRow({ day, session, exercisesById }) {
               repeatCount={entry.repeatCount}
               restMinutes={entry.restMinutes}
               roleLabel={SESSION_ROLE_META[entry.role].label}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+// Un slot de día agrupa 0..N actividades (Tarea 12, §7.3 de la spec) —
+// sin actividades es un día de descanso: la etiqueta "Descanso" se
+// calcula acá, al leer, nunca se guarda. Con actividades, cada una se
+// despliega por separado (ActivityRow) dentro de la misma tarjeta de día.
+function DayRow({ day, sessions, exercisesById }) {
+  const idPrefix = `plan-detail-day-${day.sequenceNo}`;
+  const restMeta = DAY_KIND_META.rest;
+
+  return (
+    <View nativeID={idPrefix} testID={idPrefix}>
+      <Text className="mb-1.5 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+        {`Día ${day.sequenceNo}`}
+      </Text>
+      {day.activities.length === 0 ? (
+        <View className={`flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900`} nativeID={`${idPrefix}-rest`} testID={`${idPrefix}-rest`}>
+          <View className={`h-9 w-9 items-center justify-center rounded-full ${restMeta.bg}`} nativeID={`${idPrefix}-rest-icon`} testID={`${idPrefix}-rest-icon`}>
+            <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={16} />
+          </View>
+          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-rest-label`} testID={`${idPrefix}-rest-label`}>
+            {restMeta.label}
+          </Text>
+        </View>
+      ) : (
+        <View className="gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-activities`} testID={`${idPrefix}-activities`}>
+          {day.activities.map((activity) => (
+            <ActivityRow
+              activity={activity}
+              exercisesById={exercisesById}
+              idPrefix={`${idPrefix}-activity-${activity.position}`}
+              key={activity.position}
+              session={sessions.find((s) => s.id === activity.sessionId)}
             />
           ))}
         </View>
@@ -240,7 +276,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
               </Text>
             </View>
             <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-plan-detail-duration" testID="training-plan-detail-duration">
-              {plan.days.length} días
+              {plan.dayCount} días
             </Text>
           </View>
         </View>
@@ -286,12 +322,12 @@ function TrainingPlanDetailScreenContent({ planId }) {
 
         <SectionCard icon="calendar-week" title="Días del plan" variant="nested">
           <View className="gap-2" nativeID="training-plan-detail-days-list" testID="training-plan-detail-days-list">
-            {plan.days.map((day) => (
+            {densifyPlanDays(plan.dayCount, plan.days).map((day) => (
               <DayRow
                 day={day}
                 exercisesById={exercisesById}
                 key={day.sequenceNo}
-                session={sessions.find((s) => s.id === day.sessionId)}
+                sessions={sessions}
               />
             ))}
           </View>

@@ -227,7 +227,7 @@ function AdministeredCalendarScreenContent() {
               year={visibleYear}
             />
 
-            <UpcomingTrainingsGrid isFetching={upcomingIsFetching} loading={upcomingLoading} trainings={filteredUpcomingTrainings} variant="administered" />
+            <UpcomingTrainingsGrid aggregated isFetching={upcomingIsFetching} loading={upcomingLoading} role="trainer" trainings={filteredUpcomingTrainings} />
           </>
         )}
 
@@ -236,7 +236,7 @@ function AdministeredCalendarScreenContent() {
       </ScrollView>
       </PageReveal>
 
-      <DayDetailModal assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} variant="administered" visible={dayModalVisible} />
+      <DayDetailModal aggregated assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} role="trainer" visible={dayModalVisible} />
 
       <TeamGroupPickerModal
         onClose={() => setGroupPickerVisible(false)}

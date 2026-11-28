@@ -1,223 +1,167 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { KIND_CARD_CLASS } from '../../utils/calendar-kind-colors.js';
+import { KIND_CARD_CLASS, KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
+import { DayGrid } from './day-grid.jsx';
 import { StartSessionButton } from './start-session-button.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 
+// Mismo lookup que day-grid.jsx -- `rest` sigue siendo un kind vivo
+// (eliminarlo es tarea de otra etapa, ver CLAUDE.md §7.3) y esta función
+// había perdido esa rama en la reescritura: caía siempre a
+// 'Entrenamiento', así que un entrenador que tocaba un día de descanso
+// veía el título de una sesión de entrenamiento inventada.
 function kindLabel(assignment) {
-  if (assignment.kind === 'rest') return 'Descanso';
-  if (assignment.kind === 'other') return assignment.otherName || 'Otra actividad';
-  if (assignment.kind === 'cancelled') return 'Sesión cancelada';
-  return 'Entrenamiento';
+  if (assignment.kind === 'other') return assignment.otherName || KIND_LABELS.other;
+  return KIND_LABELS[assignment.kind] ?? KIND_LABELS.other;
 }
 
-function MenuToggle({ assignment, cardRef, onOpenMenu, idPrefix }) {
-  const colors = useThemeColors();
-  const ref = useRef(null);
-
-  // Mismo patrón que trainings-history-row.jsx -- NO un View absolute
-  // anidado dentro de la fila: la fila vive dentro del ScrollView del
-  // modal, que clippea cualquier hijo absoluto a su propio viewport sin
-  // importar z-index (bug real, 2026-10-05, se veía cortado en web Y
-  // mobile). measureInWindow contra `cardRef` (fuera del ScrollView) da
-  // coordenadas que un ÚNICO AnimatedDropdown, montado afuera del scroll,
-  // puede usar sin que nada lo recorte.
-  //
-  // El offset horizontal NO sale de medir el botón -- dos intentos
-  // (left y right calculados con measureInWindow) seguían corridos en
-  // mobile mientras web quedaba bien, señal de que la medida de ancho
-  // del botón/tarjeta diverge entre plataformas. Como toda fila ocupa el
-  // mismo ancho (AssignmentRow con `px-3`, sin padding propio entre
-  // cardRef/ScrollView/el wrapper `gap-2`), el botón SIEMPRE queda a
-  // exactamente 12px (ese `px-3`) del borde derecho de cardRef -- un
-  // valor fijo, no medido, elimina la divergencia de plataforma de raíz.
-  const handlePress = () => {
-    if (!cardRef.current || !ref.current) return;
-    cardRef.current.measureInWindow((cardX, cardY) => {
-      ref.current?.measureInWindow((x, y, width, height) => {
-        onOpenMenu({ top: y - cardY + height + 4 }, assignment);
-      });
-    });
-  };
-
-  return (
-    <IconTooltip idPrefix={`${idPrefix}-tooltip`} label="Más opciones">
-      <Pressable
-        ref={ref}
-        accessibilityLabel="Más opciones"
-        className="h-7 w-7 items-center justify-center rounded-full hover:bg-black/5 active:opacity-70 dark:hover:bg-white/10"
-        nativeID={idPrefix}
-        onPress={handlePress}
-        testID={idPrefix}
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="dots-vertical" size={18} />
-      </Pressable>
-    </IconTooltip>
-  );
-}
-
-// Editar/Cancelar NAVEGAN (mismo destino que ya usa group-calendar-screen.jsx
-// para esas dos acciones -- ninguna de las dos muta inline ahí tampoco, la
-// vista agregada es de solo lectura por diseño, ver
-// hooks/use-aggregated-calendar.js). "Vaciar" es la única excepción: un
-// delete simple e idempotente, mismo hook que ya usa la pantalla del grupo,
-// con confirmación porque es irreversible.
-function DayDetailRowMenu({ assignment, idPrefix, onClose, onRequestClear }) {
+// Panel de detalle de UNA asignación -- se abre al tocar una caja de la
+// grilla (DayGrid no tiene más un botón "..." por fila: sus cajas son de
+// 38px/hora y no entra un ícono de menú propio ahí). Editar/Cancelar
+// NAVEGAN (mismo destino que ya usaba day-detail-modal.jsx) -- "Vaciar"
+// es la única mutación inline, con confirmación porque vacía TODO el día,
+// no solo esta asignación (mismo endpoint de siempre, ver ClearDayConfirm
+// más abajo).
+//
+// `aggregated` y `role` son dos ejes independientes, no un solo
+// `variant` (ver nota de day-grid.jsx para el bug que causó). `aggregated`
+// decide si se muestra el meta de equipo/grupo y la colisión -- vale
+// true para LAS DOS vistas agregadas (administered del entrenador Y
+// member del corredor), porque un usuario puede pertenecer a varios
+// grupos sea cual sea su rol. `role` decide el set de acciones: 'runner'
+// (Iniciar entrenamiento) o 'trainer' (Iniciar/Editar/Vaciar/Cancelar).
+function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onRequestClear }) {
   const router = useRouter();
-  const closed = isCalendarDayClosed(assignment.date, { isPresencial: assignment.isPresencial, presencialTimeFrom: assignment.presencialTimeFrom });
-  const isTraining = assignment.kind === 'training';
-
-  const handleEdit = () => {
-    onClose();
-    router.push(`/teams/${assignment.teamId}/groups/${assignment.groupId}/calendar/${assignment.date}`);
-  };
-  const handleCancel = () => {
-    onClose();
-    router.push(`/teams/${assignment.teamId}/groups/${assignment.groupId}/calendar/${assignment.date}?action=cancel`);
-  };
-
-  return (
-    <View className="w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-panel`} testID={`${idPrefix}-panel`}>
-      <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
-        <MaterialCommunityIcons color="#64748b" name="pencil-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-edit-label`} testID={`${idPrefix}-edit-label`}>Editar</Text>
-      </Pressable>
-      {!closed && (
-        <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
-          <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-          <Text className="text-sm text-red-600 dark:text-red-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>Vaciar día</Text>
-        </Pressable>
-      )}
-      {isTraining && (
-        <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-cancel`} onPress={handleCancel} testID={`${idPrefix}-cancel`}>
-          <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={16} />
-          <Text className="text-sm text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>Cancelar sesión</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
-
-// Tarjeta inspirada en el hero de next-training-banner.jsx (Home): arranca
-// con el nombre de la sesión (título grande) en vez de equipo/grupo como
-// antes -- eso queda como línea secundaria debajo. Sin fecha propia por
-// fila (2026-11-11, sacada tras feedback): el modal ya la muestra una
-// sola vez en su título (`day-detail-modal-title` más abajo), repetirla
-// en cada card solo dejaba un hueco vacío entre fecha y título sin aportar
-// nada. "Ir a este día" se eliminó (2026-11-11): para variant
-// 'administered' hace exactamente lo mismo que "Editar" en
-// DayDetailRowMenu (mismo router.push), un botón duplicado que no
-// aportaba nada.
-function AssignmentRow({ assignment, variant, cardRef, onOpenMenu }) {
   const colors = useThemeColors();
-  const idPrefix = `day-detail-assignment-${assignment.id}`;
+  const idPrefix = 'day-detail-modal-detail-panel';
+  const closed = isCalendarDayClosed(assignment.date, {});
   const isCancelled = assignment.kind === 'cancelled';
+  const isTraining = assignment.kind === 'training';
   const exerciseCount = assignment.sessionInstance?.exercises?.length ?? 0;
   const title = isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabel(assignment));
 
+  const handleEdit = () => {
+    onClose();
+    router.push(`/teams/${assignment.teamId}/groups/${assignment.groupId}/calendar/${assignment.date}?assignmentId=${assignment.id}`);
+  };
+  const handleCancel = () => {
+    onClose();
+    router.push(`/teams/${assignment.teamId}/groups/${assignment.groupId}/calendar/${assignment.date}?action=cancel&assignmentId=${assignment.id}`);
+  };
+
   return (
-    <View
-      className={`rounded-xl border p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`}
-      nativeID={idPrefix}
-      testID={idPrefix}
-    >
-      <View className="mb-1 flex-row items-start justify-between" nativeID={`${idPrefix}-top`} testID={`${idPrefix}-top`}>
-        <Text className="flex-1 pr-2 text-base font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={1} testID={`${idPrefix}-title`}>
+    <View className="w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
+      <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
+        <Text className={`text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
           {title}
         </Text>
-        {variant === 'administered' && (
-          <MenuToggle assignment={assignment} cardRef={cardRef} idPrefix={`${idPrefix}-menu-toggle`} onOpenMenu={onOpenMenu} />
+        {isCancelled && assignment.cancelledReason && (
+          <Text className="mt-1 text-xs text-red-700 dark:text-red-300" nativeID={`${idPrefix}-reason`} testID={`${idPrefix}-reason`}>
+            {assignment.cancelledReason}
+          </Text>
+        )}
+        {!isCancelled && exerciseCount > 0 && (
+          <Text className="mt-0.5 text-xs text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-session-count`} testID={`${idPrefix}-session-count`}>
+            {exerciseCount} ejercicio{exerciseCount === 1 ? '' : 's'}
+          </Text>
+        )}
+        {aggregated && (
+          <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
+            <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
+              {assignment.teamName}
+            </Text>
+            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
+              {assignment.groupName}
+            </Text>
+          </View>
+        )}
+        {assignment.isPresencial && (
+          <View className="mt-1.5 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
+            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
+              {assignment.timeFrom}–{assignment.timeTo}
+              {assignment.location?.label ? ` · ${assignment.location.label}` : ''}
+            </Text>
+          </View>
+        )}
+        {aggregated && assignment.presencialCollision && (
+          <View className="mt-2 rounded-lg bg-red-50 px-2 py-1.5 dark:bg-red-900/20" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
+            <Text className="text-[11px] font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-collision-label`} testID={`${idPrefix}-collision-label`}>
+              Colisiona con {assignment.presencialCollision.conflicts.map((c) => `${c.group_name} (${c.team_name})`).join(', ')}
+            </Text>
+          </View>
         )}
       </View>
-      {!isCancelled && exerciseCount > 0 && (
-        <Text className="mt-0.5 text-xs text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-session-count`} testID={`${idPrefix}-session-count`}>
-          {exerciseCount} ejercicio{exerciseCount === 1 ? '' : 's'}
-        </Text>
-      )}
-      <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
-        <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-team`} testID={`${idPrefix}-team`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={12} />
-          <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
-            {assignment.teamName}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={12} />
-          <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
-            {assignment.groupName}
-          </Text>
-        </View>
+
+      <View className="p-1" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
+        {role === 'runner' && (
+          <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
+            <StartSessionButton assignment={assignment} role="runner" />
+          </View>
+        )}
+        {role === 'trainer' && (
+          <>
+            <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
+              <StartSessionButton assignment={assignment} role="trainer" teamId={assignment.teamId} />
+            </View>
+            <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
+              <MaterialCommunityIcons color="#64748b" name="pencil-outline" size={16} />
+              <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-edit-label`} testID={`${idPrefix}-edit-label`}>Editar</Text>
+            </Pressable>
+            {!closed && (
+              <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
+                <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
+                <Text className="text-sm text-red-600 dark:text-red-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>Vaciar día</Text>
+              </Pressable>
+            )}
+            {isTraining && (
+              <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-cancel`} onPress={handleCancel} testID={`${idPrefix}-cancel`}>
+                <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={16} />
+                <Text className="text-sm text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>Cancelar sesión</Text>
+              </Pressable>
+            )}
+          </>
+        )}
       </View>
-      {assignment.isPresencial && (
-        <View className="mt-1.5 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-            {assignment.presencialTimeFrom}–{assignment.presencialTimeTo}
-            {assignment.presencialLocation?.label ? ` · ${assignment.presencialLocation.label}` : ''}
-          </Text>
-        </View>
-      )}
-      {variant === 'member' && (
-        <View className="mt-2 w-full" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
-          <StartSessionButton assignment={assignment} role="runner" />
-        </View>
-      )}
-      {variant === 'administered' && assignment.presencialCollision && (
-        <View
-          className={`mt-2 rounded-lg px-2 py-1.5 ${assignment.presencialCollision.type === 'cross_team' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-amber-50 dark:bg-amber-900/20'}`}
-          nativeID={`${idPrefix}-collision`}
-          testID={`${idPrefix}-collision`}
-        >
-          <Text
-            className={`text-[11px] font-semibold ${assignment.presencialCollision.type === 'cross_team' ? 'text-red-700 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}`}
-            nativeID={`${idPrefix}-collision-label`}
-            testID={`${idPrefix}-collision-label`}
-          >
-            Colisiona con {assignment.presencialCollision.conflicts.map((c) => `${c.group_name} (${c.team_name})`).join(', ')}
-          </Text>
-        </View>
-      )}
-      {variant === 'administered' && (
-        <View className="mt-2 w-full" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
-          <StartSessionButton assignment={assignment} role="trainer" />
-        </View>
-      )}
     </View>
   );
 }
 
 // `clearTarget` queda a nivel del modal (no por fila) porque un solo
-// ConfirmDestructiveModal alcanza para cualquiera de las filas -- mismo
-// patrón que trainings-history-tab.jsx con su bulk-delete compartido.
+// ConfirmDestructiveModal alcanza para cualquiera de las cajas de la
+// grilla -- mismo patrón que trainings-history-tab.jsx con su
+// bulk-delete compartido. Vacía TODO el día (todas las asignaciones de
+// esa fecha), no solo la asignación que se tocó -- mismo endpoint de
+// siempre (clearDay), la decisión de "qué botón abre esta confirmación"
+// es lo único que cambió con la grilla.
 function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
   const queryClient = useQueryClient();
-  const { deleteDay, isDeleting } = useGroupCalendarMutations(clearTarget?.groupId ?? null);
+  const { clearDay, isClearingDay } = useGroupCalendarMutations(clearTarget?.groupId ?? null);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
 
   const handleConfirm = async () => {
     startActivity(clearTarget?.groupId, [clearTarget?.date]);
     try {
-      const result = await deleteDay({ date: clearTarget.date });
+      const result = await clearDay({ date: clearTarget.date });
       if (!result.success) {
         notifyError();
         Toast.show({ type: 'error', text1: 'No pudimos vaciar el día', text2: result.error });
         return;
       }
       // La query agregada (administered-calendar/member-calendar) es un
-      // cache aparte del de group-calendar -- deleteDay ya invalida este
+      // cache aparte del de group-calendar -- clearDay ya invalida este
       // último, acá se invalida el que de verdad alimenta este modal.
       queryClient.invalidateQueries({ queryKey: ['administered-calendar'] });
       queryClient.invalidateQueries({ queryKey: ['member-calendar'] });
@@ -234,7 +178,7 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
       confirmLabel="Vaciar"
       description={clearTarget ? `Vas a vaciar el día ${formatDisplayDate(clearTarget.date)} para ${clearTarget.groupName}. Esta acción no se puede deshacer.` : ''}
       idPrefix="day-detail-modal-clear-confirm"
-      loading={isDeleting}
+      loading={isClearingDay}
       onCancel={onCancel}
       onConfirm={handleConfirm}
       title="Vaciar día"
@@ -243,37 +187,55 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
   );
 }
 
-export function DayDetailModal({ visible, onClose, date, assignments, variant, loading }) {
+export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading }) {
   const colors = useThemeColors();
-  const cardRef = useRef(null);
-  const [rowMenu, setRowMenu] = useState(null); // { anchor, assignment } | null
+  const [detailPanel, setDetailPanel] = useState(null); // { top, assignment } | null
   const [clearTarget, setClearTarget] = useState(null);
 
-  const handleCloseRowMenu = () => setRowMenu(null);
-  const handleOpenRowMenu = (anchor, assignment) => setRowMenu({ anchor, assignment });
+  const handleCloseDetailPanel = () => setDetailPanel(null);
+
+  // La versión anterior de este archivo medía la fila tocada con
+  // measureInWindow contra un `cardRef` (el contenedor de la tarjeta, NO
+  // el ScrollView interno, que clippea cualquier hijo absoluto a su
+  // propio viewport sin importar z-index -- bug real, 2026-10-05) para
+  // posicionar el menú de esa fila, con un offset HORIZONTAL fijo de
+  // 12px porque medirlo divergía entre web y mobile (dos intentos
+  // fallidos, documentados en el historial de este archivo). DayGrid no
+  // tiene más un botón "..." por fila que medir (sus cajas van de
+  // 38px/hora) -- lo que sobrevive de ese aprendizaje es el PRINCIPIO,
+  // no el mecanismo: seguir evitando medir lo que puede divergir entre
+  // plataformas. Acá se aplica al panel entero, no solo al offset
+  // horizontal -- el `top` también queda fijo (debajo del título) en vez
+  // de medido contra la caja tocada. Sigue siendo UN SOLO
+  // AnimatedDropdown montado fuera del ScrollView horizontal de DayGrid,
+  // por el mismo motivo de clipping.
+  const handleSelectAssignment = (assignment) => setDetailPanel({ top: 44, assignment });
 
   const handleClose = () => {
-    handleCloseRowMenu();
+    handleCloseDetailPanel();
     onClose();
   };
 
   return (
     <Modal animationType="fade" nativeID="day-detail-modal" onRequestClose={handleClose} testID="day-detail-modal" transparent visible={visible}>
-      <View className="flex-1 bg-black/50" nativeID="day-detail-modal-backdrop-wrapper" testID="day-detail-modal-backdrop-wrapper">
-        <Pressable className="absolute inset-0" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop" />
-        <View className="flex-1 items-center justify-center px-4" nativeID="day-detail-modal-card-wrapper" pointerEvents="box-none" testID="day-detail-modal-card-wrapper">
+      {/* Backdrop y card como HERMANOS, no backdrop envolviendo card --
+          mismo patrón (y mismo motivo) que group-day-content-modal.jsx:
+          DayGrid trae un ScrollView horizontal activo en nativo, y con
+          el card como HIJO del backdrop (como estaba acá antes) el card
+          reclama el responder en touch-down de todos los toques y corta
+          el pipeline nativo antes de que ese ScrollView pueda interceptar
+          el pan -- un swipe lento nunca scrollea. Con backdrop y card en
+          posición absoluta como hermanos, un touch sobre el card nunca
+          llega al backdrop por z-order nativo, sin ningún reclamo de
+          responder de por medio. Ver CLAUDE.md, sección "Modales". */}
+      <View className="flex-1 items-center justify-center px-4" nativeID="day-detail-modal-overlay" testID="day-detail-modal-overlay">
+        <Pressable className="absolute inset-0 bg-black/50" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop" />
         <View
-          className="max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+          className="relative max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
           nativeID="day-detail-modal-card"
           testID="day-detail-modal-card"
         >
-          {/* `cardRef` va acá, NO en el Pressable de arriba -- ese tiene
-              `shadow-xl` (elevation en Android), que puede inflar el bounds
-              que measureInWindow reporta para ese nodo y corría el menú
-              unos px hacia la izquierda en mobile (confirmado por el
-              usuario: en web, sin ese problema de elevation, ya alineaba
-              bien). Este View interno no tiene sombra ni breakpoint propio. */}
-          <View className="relative" nativeID="day-detail-modal-card-inner" ref={cardRef} testID="day-detail-modal-card-inner">
+          <View className="relative" nativeID="day-detail-modal-card-inner" testID="day-detail-modal-card-inner">
             <Text className="mb-3 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
               {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
             </Text>
@@ -282,31 +244,13 @@ export function DayDetailModal({ visible, onClose, date, assignments, variant, l
                 <ActivityIndicator color={colors.primary} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />
               </View>
             ) : (
-              <ScrollView nativeID="day-detail-modal-scroll" testID="day-detail-modal-scroll">
-                <View className="gap-2" nativeID="day-detail-modal-list" testID="day-detail-modal-list">
-                  {assignments.map((assignment) => (
-                    <AssignmentRow
-                      assignment={assignment}
-                      cardRef={cardRef}
-                      key={assignment.id}
-                      onOpenMenu={handleOpenRowMenu}
-                      variant={variant}
-                    />
-                  ))}
-                  {assignments.length === 0 && (
-                    <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="day-detail-modal-empty" testID="day-detail-modal-empty">
-                      Sin asignaciones este día.
-                    </Text>
-                  )}
-                </View>
-              </ScrollView>
+              <DayGrid aggregated={aggregated} assignments={assignments} onSelectAssignment={handleSelectAssignment} />
             )}
 
-            <AnimatedDropdown anchorStyle={rowMenu ? { right: 12, top: rowMenu.anchor.top, width: 192 } : {}} onClose={handleCloseRowMenu} open={Boolean(rowMenu)}>
-              {rowMenu && <DayDetailRowMenu assignment={rowMenu.assignment} idPrefix="day-detail-modal-row-menu" onClose={handleCloseRowMenu} onRequestClear={setClearTarget} />}
+            <AnimatedDropdown anchorStyle={detailPanel ? { right: 12, top: detailPanel.top } : {}} onClose={handleCloseDetailPanel} open={Boolean(detailPanel)}>
+              {detailPanel && <AssignmentDetailPanel aggregated={aggregated} assignment={detailPanel.assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />}
             </AnimatedDropdown>
           </View>
-        </View>
         </View>
       </View>
 

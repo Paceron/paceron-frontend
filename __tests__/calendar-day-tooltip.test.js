@@ -1,35 +1,55 @@
-import { buildCalendarDayTooltipLabel } from '../utils/calendar-day-tooltip.js';
+import { buildDayTooltipLabel } from '../utils/calendar-day-tooltip.js';
 
-describe('buildCalendarDayTooltipLabel', () => {
-  test('sin marking no hay tooltip', () => {
-    expect(buildCalendarDayTooltipLabel(null)).toBeNull();
+describe('buildDayTooltipLabel', () => {
+  test('sin asignaciones no hay tooltip', () => {
+    expect(buildDayTooltipLabel([])).toBeNull();
+    expect(buildDayTooltipLabel(null)).toBeNull();
+    expect(buildDayTooltipLabel(undefined)).toBeNull();
   });
 
-  test('descanso no es contenido a estos fines', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'rest' })).toBeNull();
+  test('una asignación cancelada sin horario muestra solo el label', () => {
+    expect(buildDayTooltipLabel([{ kind: 'cancelled' }])).toBe('Cancelado');
   });
 
-  test('entrenamiento sin presencial muestra solo el label', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'training' })).toBe('Entrenamiento');
+  test('una asignación de entrenamiento sin horario muestra solo el label', () => {
+    expect(buildDayTooltipLabel([{ kind: 'training' }])).toBe('Entrenamiento');
   });
 
-  test('entrenamiento presencial agrega el horario', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'training', isPresencial: true, presencialTimeFrom: '18:00', presencialTimeTo: '19:30' })).toBe('Entrenamiento · 18:00–19:30');
+  test('una asignación con horario agrega el rango', () => {
+    expect(buildDayTooltipLabel([{ kind: 'training', timeFrom: '18:00', timeTo: '19:30' }])).toBe('Entrenamiento · 18:00–19:30');
   });
 
-  test('otra actividad muestra su label', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'other' })).toBe('Otra actividad');
+  test('una asignación con horario incompleto no agrega el separador', () => {
+    expect(buildDayTooltipLabel([{ kind: 'training', timeFrom: '18:00', timeTo: null }])).toBe('Entrenamiento');
   });
 
-  test('cancelado muestra su label', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'cancelled' })).toBe('Cancelado');
+  test('una asignación de kind desconocido cae a Otra actividad', () => {
+    expect(buildDayTooltipLabel([{ kind: 'bogus' }])).toBe('Otra actividad');
   });
 
-  test('kind desconocido no explota, cae a Otra actividad', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'bogus' })).toBe('Otra actividad');
+  test('tres asignaciones devuelven el resumen por tipo, orden de KIND_ORDER, solo kinds presentes', () => {
+    const assignments = [
+      { kind: 'training' },
+      { kind: 'training' },
+      { kind: 'other' },
+    ];
+    expect(buildDayTooltipLabel(assignments)).toBe('2 entrenamientos · 1 otra actividad');
   });
 
-  test('presencial sin horario completo no agrega el separador', () => {
-    expect(buildCalendarDayTooltipLabel({ kind: 'training', isPresencial: true, presencialTimeFrom: null, presencialTimeTo: null })).toBe('Entrenamiento');
+  test('dos asignaciones de un solo kind usan singular si cuenta 1, plural si cuenta más de 1', () => {
+    expect(buildDayTooltipLabel([{ kind: 'training' }, { kind: 'other' }])).toBe('1 entrenamiento · 1 otra actividad');
+  });
+
+  test('cancelado pluraliza a cancelados', () => {
+    expect(buildDayTooltipLabel([{ kind: 'cancelled' }, { kind: 'cancelled' }])).toBe('2 cancelados');
+  });
+
+  test('el resumen respeta KIND_ORDER aunque la lista venga en otro orden', () => {
+    const assignments = [
+      { kind: 'cancelled' },
+      { kind: 'other' },
+      { kind: 'training' },
+    ];
+    expect(buildDayTooltipLabel(assignments)).toBe('1 entrenamiento · 1 otra actividad · 1 cancelado');
   });
 });

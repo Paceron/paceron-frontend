@@ -24,7 +24,10 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
 
-  const [kind, setKind] = useState('rest');
+  // 'training' en vez de 'rest' (Tarea 11, change multi-assignment-per-day):
+  // 'rest' salió de KIND_OPTIONS (calendar-day-fields.jsx), así que ya no
+  // hay ningún valor de ese nombre para preseleccionar acá.
+  const [kind, setKind] = useState('training');
   const [otherName, setOtherName] = useState('');
   const [sessionId, setSessionId] = useState('');
   const [isPresencial, setIsPresencial] = useState(false);
@@ -37,7 +40,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
   const prevResetKeyRef = useRef(resetKey);
   if (resetKey !== prevResetKeyRef.current) {
     prevResetKeyRef.current = resetKey;
-    setKind('rest');
+    setKind('training');
     setOtherName('');
     setSessionId('');
     setIsPresencial(false);
@@ -62,13 +65,23 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
       setError('Elegí una sesión del catálogo.');
       return;
     }
-    if (kind === 'training' && isPresencial) {
+    // Horario desacoplado de `kind`/presencialidad (Tarea 13/15, mismo
+    // criterio que group-calendar-day-screen.jsx): el campo quedó visible
+    // para cualquier `kind`, así que esta validación ya no puede vivir
+    // solo adentro del `if (isPresencial)` — cargar un solo extremo de un
+    // horario puramente informativo (async) también es un 422 del lado
+    // del backend.
+    if ((presencialTimeFrom && !presencialTimeTo) || (!presencialTimeFrom && presencialTimeTo)) {
+      setError('Cargá el horario de inicio y fin, o dejá los dos vacíos.');
+      return;
+    }
+    if (presencialTimeFrom && presencialTimeTo && presencialTimeTo <= presencialTimeFrom) {
+      setError('El horario de fin debe ser posterior al de inicio.');
+      return;
+    }
+    if (isPresencial) {
       if (!presencialTimeFrom || !presencialTimeTo) {
         setError('Cargá el horario de inicio y fin.');
-        return;
-      }
-      if (presencialTimeTo <= presencialTimeFrom) {
-        setError('El horario de fin debe ser posterior al de inicio.');
         return;
       }
       if (!presencialLocation) {
@@ -78,7 +91,15 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
     }
     setError(null);
 
-    const day = { kind, otherName, sessionId, isPresencial: kind === 'training' && isPresencial, presencialTimeFrom, presencialTimeTo, presencialLocation };
+    // toAssignmentPayload (vía toBulkAssignPayload) lee `timeFrom`/`timeTo`/
+    // `location` -- nombres de campo del modelo de asignación (§7.2 de la
+    // spec, horario desacoplado de la presencialidad), distintos de los
+    // nombres locales `presencialTimeFrom`/`presencialTimeTo`/`presencialLocation`
+    // que usa este archivo (mismos que la API de CalendarDayFields, que no
+    // cambió). Sin este mapeo, el horario/ubicación se perdían en silencio
+    // del payload de bulk-assign -- bug real encontrado al revisar
+    // consumidores de toAssignmentPayload (Tarea 8, Ruling D).
+    const day = { kind, otherName, sessionId, isPresencial, timeFrom: presencialTimeFrom, timeTo: presencialTimeTo, location: presencialLocation };
     startActivity(groupId, dates);
     try {
       const result = await bulkAssign({ dates, day });
@@ -113,6 +134,9 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
           >
             <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
               Editar {dates.length} día{dates.length === 1 ? '' : 's'}
+            </Text>
+            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
+              Se agrega esta asignación a cada fecha elegida — lo que ya tengan cargado no se toca.
             </Text>
 
             {error && (

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getMemberCalendar, getAdministeredCalendar } from '../services/calendar.js';
-import { toAggregatedCalendarDayModel } from '../services/normalizers.js';
+import { toAggregatedAssignmentModel } from '../services/normalizers.js';
 import { adjacentMonths, monthRange } from '../utils/calendar-month-range.js';
 
 // Vista agregada de calendario (Gap 11, pieza 2) — solo lectura. Cualquier
@@ -19,7 +19,7 @@ function administeredCalendarQueryKey(userId, from, to) {
 export function memberCalendarQueryOptions(userId, from, to) {
   return {
     queryKey: memberCalendarQueryKey(userId, from, to),
-    queryFn: () => getMemberCalendar(userId, from, to).then((dtos) => dtos.map(toAggregatedCalendarDayModel)),
+    queryFn: () => getMemberCalendar(userId, from, to).then((dtos) => dtos.map(toAggregatedAssignmentModel)),
     enabled: Boolean(userId && from && to),
   };
 }
@@ -27,7 +27,7 @@ export function memberCalendarQueryOptions(userId, from, to) {
 export function administeredCalendarQueryOptions(userId, from, to) {
   return {
     queryKey: administeredCalendarQueryKey(userId, from, to),
-    queryFn: () => getAdministeredCalendar(userId, from, to).then((dtos) => dtos.map(toAggregatedCalendarDayModel)),
+    queryFn: () => getAdministeredCalendar(userId, from, to).then((dtos) => dtos.map(toAggregatedAssignmentModel)),
     enabled: Boolean(userId && from && to),
   };
 }

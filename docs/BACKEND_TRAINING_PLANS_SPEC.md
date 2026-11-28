@@ -81,6 +81,7 @@ Ya establecidas por los dominios reales existentes (equipos, usuarios, tiers) �
 | `owner_id` | bigint FK → user | no | el entrenador dueño — el plan es reusable/asignable a cualquiera de sus equipos/grupos/corredores, no pertenece a un equipo |
 | `name` | varchar | no | |
 | `description` | text | sí | |
+| `day_count` | bigint | no | **nuevo (2026-11-25, change `asignaciones-multiples-por-dia`)** — cantidad de días del plan, entre 2 y 31. **Mandado por el cliente, autoritativo, nunca derivado de las filas de `PlanActivity`** (§3.5) |
 | `created_at` / `updated_at` | timestamptz | no | |
 
 **Sin caducidad propia** (decisión 2026-09-10, reemplaza el modelo
@@ -89,35 +90,40 @@ template puro, reusable indefinidamente. La noción de "vigencia" se
 resuelve en el calendario de cada grupo (`docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md`),
 no en el plan en sí.
 
-### 3.5 `PlanDay` (entre 2 y 31 filas por plan, tabla propia)
+### 3.5 `PlanActivity` (hasta 2026-11-25, `PlanDay`) — N filas por `sequence_no`, entre 2 y `day_count` slots por plan
+
+**Actualización 2026-11-25 (change `asignaciones-multiples-por-dia`):** renombrada de `PlanDay`. Antes había **a lo sumo una** fila por `sequence_no` (direccionada por `(plan_id, sequence_no)`); ahora puede haber **N**, cada una con su propio `id` y un `position` que ordena dentro del slot. Un `sequence_no` puede repetirse (varias actividades el mismo día del plan) o no tener ninguna fila (día de descanso del plan — sin representación `rest`, ver abajo).
 
 | Campo | Tipo | Nullable | Notas |
 |---|---|---|---|
+| `id` | bigint PK | no | **nuevo** — antes la fila se direccionaba por `(plan_id, sequence_no)`, ahora por `id` propio |
 | `plan_id` | bigint FK → training_plan | no | `ON DELETE CASCADE` |
-| `sequence_no` | int | no | `1`..`N`, `N` = cantidad de días del plan (entre 2 y 31) |
-| `kind` | enum | no | `rest` \| `other` \| `training` |
+| `sequence_no` | bigint | no | `1`..`day_count`. **Ya no único por plan** — puede repetirse (N actividades el mismo día) y tener huecos (día sin actividad) |
+| `position` | bigint | no | **nuevo** — orden entre las actividades de un mismo `sequence_no`. `UNIQUE(plan_id, sequence_no, position)` |
+| `kind` | enum | no | `other` \| `training` — **sin `rest`** (eliminado; un `sequence_no` sin filas es descanso, ver abajo) |
 | `other_name` | varchar | sí | obligatorio *solo* si `kind = 'other'` |
 | `session_id` | bigint FK → session | sí | obligatorio *solo* si `kind = 'training'` |
-| `default_presencial` | bool | no, default `false` | ver `docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md` §3 — solo tiene sentido si `kind = 'training'` |
-| `default_time_from` | time | sí | horario default de inicio (24h) que hereda el día de calendario al estamparse este plan — solo si `default_presencial` |
-| `default_time_to` | time | sí | horario default de fin (24h), misma lógica que `default_time_from`, posterior a él |
-| `default_location` | jsonb `{lat, lng, label?}` | sí | ubicación default, misma lógica que `default_time_from`/`default_time_to` |
+| `default_presencial` | bool | no, default `false` | ver `docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md` §3 — válido para **cualquier** `kind` (ya no exclusivo de `training`, mismo desacople que `GroupAssignment.is_presencial`) |
+| `default_time_from` | timestamptz | sí | horario default de inicio (24h) que hereda la asignación de calendario al estamparse este plan — **ya no gateado por `default_presencial`**: válido con cualquier valor (si vienen los dos, `to > from`; uno solo es inválido) |
+| `default_time_to` | timestamptz | sí | horario default de fin (24h), misma lógica que `default_time_from`, posterior a él |
+| `default_location` | jsonb `{lat, lng, label?}` | sí | ubicación default — obligatoria *solo* si `default_presencial = true` |
 
-**Los 3 campos `default_*` son puramente informativos para el momento del stamp** (ver doc de asignaciones) — no afectan nada del catálogo en sí, y cambiarlos después no toca calendarios ya estampados con el valor anterior.
+Los nombres `default_*` **no se renombraron** (a diferencia de los de `GroupAssignment`, que perdieron el prefijo `presencial_`) — siguen siendo exactamente lo que dicen: valores que el stamp copia, no datos en vigencia. Son puramente informativos para el momento del stamp (ver doc de asignaciones) — no afectan nada del catálogo en sí, y cambiarlos después no toca calendarios ya estampados con el valor anterior.
 
 **Sin `day_of_week`** (decisión 2026-09-10) — un plan-template ya no se
 ata a un día real de la semana; los días son puramente secuenciales
 (`sequence_no`). Esto reemplaza el modelo anterior de exactamente 7
 filas, una por cada día de la semana.
 
+**`day_count` en `TrainingPlan` (nuevo, §3.4) es autoritativo — ya no se deriva de las filas.** Con `sequence_no` no único y con huecos, la cantidad de días del plan no se puede inferir de `max(sequence_no)` de las filas existentes: un plan de 7 días con el día 7 vacío no tiene fila `sequence_no=7`, y derivar lo acortaría a 6.
+
 **Validación al crear/editar un plan** (ya implementada del lado mock,
 el backend debe re-validarla, nunca confiar solo en el frontend):
-- Entre 2 y 31 filas.
-- `sequence_no` cubre `1..N` sin repetidos, donde `N` es la cantidad de
-  filas.
+- `day_count` entre 2 y 31 (mandado por el cliente, no derivado).
+- Todo `sequence_no` cae en `1..day_count`. **Ya no se exige "sin huecos ni repetidos"** — puede haber huecos (slot sin actividad) y repetidos (N actividades el mismo slot).
 - `kind = 'training'` ⇒ `session_id` no nulo (y `other_name` nulo).
 - `kind = 'other'` ⇒ `other_name` no nulo (y `session_id` nulo).
-- `kind = 'rest'` ⇒ ambos nulos.
+- **Sin `kind = 'rest'`** (eliminado) — enviar un slot con `activities: []` u omitirlo del array son equivalentes, los dos significan "sin actividad ese día" (ver §4, shape anidado del body).
 
 ### 3.6 Asignación — no vive en este documento
 
@@ -151,14 +157,36 @@ El modelo vigente — asignación siempre a un **grupo** (nunca a un corredor in
 
 ### TrainingPlan
 
+**Actualización 2026-11-25 (change `asignaciones-multiples-por-dia`) — `days` anidado, no plano.** Las rutas no cambian, pero el shape de `days` pasa de un array plano de `PlanDayRequest` (uno por `sequence_no`) a un array de **slots** `{sequence_no, activities: [...]}`, porque un `sequence_no` ahora puede tener N actividades. Ejemplo:
+
+```json
+{
+  "name": "Base 4 semanas",
+  "description": "…",
+  "day_count": 7,
+  "days": [
+    { "sequence_no": 1, "activities": [
+        { "position": 1, "kind": "training", "session_id": 12,
+          "default_presencial": false, "default_time_from": "08:00", "default_time_to": "09:00" },
+        { "position": 2, "kind": "training", "session_id": 31,
+          "default_presencial": true, "default_time_from": "18:00", "default_time_to": "19:30",
+          "default_location": { "lat": -31.4, "lng": -64.2, "label": "Pista municipal" } }
+      ] },
+    { "sequence_no": 3, "activities": [] }
+  ]
+}
+```
+
+Un `sequence_no` puede omitirse del array o traer `activities: []` — son equivalentes, los dos dicen "este día no tiene actividad" (ya no hay `kind: 'rest'`). `day_count` viaja siempre, en el `POST`/`PUT`/respuesta, y es autoritativo (§3.4) — no se deriva de `days`.
+
 | Método | Path | Body | Respuesta |
 |---|---|---|---|
-| `GET` | `/training-plans?owner_id={id}` | — | `200` array de `TrainingPlan` (con `days` embebido) |
+| `GET` | `/training-plans?owner_id={id}` | — | `200` array de `TrainingPlan` (con `day_count` y `days` anidado embebidos) |
 | `GET` | `/training-plans/{id}` | — | `200` `TrainingPlan` \| `404` |
-| `POST` | `/training-plans` | `{owner_id, name, description?, days: [...N]}` (`N` entre 2 y 31) | `201` — validar §3.5 |
-| `PUT` | `/training-plans/{id}` | parcial — solo las claves presentes se actualizan; si viene `days`, debe ser el set completo (entre 2 y 31 filas) y válido de nuevo, no un patch fila por fila | `200` \| `404` |
+| `POST` | `/training-plans` | `{owner_id, name, description?, day_count, days: [...slots]}` (`day_count` entre 2 y 31) | `201` — validar §3.5 |
+| `PUT` | `/training-plans/{id}` | parcial — solo las claves presentes se actualizan; si viene `days`, debe ser el set completo (reemplaza todas las actividades del plan, no un patch fila por fila) y válido de nuevo contra `day_count` | `200` \| `404` |
 | `DELETE` | `/training-plans/{id}` | — | `204` \| `404` — un plan borrado puede tener calendarios de grupo que lo estamparon en el pasado; esas filas de calendario NO se tocan (ya copiaron los datos físicamente), solo se les pone `source_plan_id = null` (ver `docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md` §3) |
-| `POST` | `/training-plans/{id}/clone` | — | `201` nuevo `TrainingPlan` (mismo `owner_id`, copia profunda de `days`) |
+| `POST` | `/training-plans/{id}/clone` | — | `201` nuevo `TrainingPlan` (mismo `owner_id`, copia profunda de `days`/`day_count`) |
 
 ## 5. Borrar algo que está referenciado en otro lado
 

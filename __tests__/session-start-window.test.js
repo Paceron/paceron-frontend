@@ -17,9 +17,9 @@ describe('canStartAsyncSession', () => {
     expect(canStartAsyncSession({ kind: 'training', isPresencial: true, date: '2026-10-15' }, NOW)).toBe(false);
   });
 
-  test('descanso u otra actividad, deshabilitado', () => {
-    expect(canStartAsyncSession({ kind: 'rest', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
+  test('otra actividad o cancelada, deshabilitado', () => {
     expect(canStartAsyncSession({ kind: 'other', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
+    expect(canStartAsyncSession({ kind: 'cancelled', isPresencial: false, date: '2026-10-15' }, NOW)).toBe(false);
   });
 });
 
@@ -27,31 +27,31 @@ describe('canStartPresencialSession', () => {
   const base = { kind: 'training', isPresencial: true, date: '2026-10-15' };
 
   test('dentro de la ventana de 30 min antes del horario, habilitado', () => {
-    expect(canStartPresencialSession({ ...base, presencialTimeFrom: '10:29' }, NOW)).toBe(true);
+    expect(canStartPresencialSession({ ...base, timeFrom: '10:29' }, NOW)).toBe(true);
   });
 
   test('dentro de la ventana de 30 min después del horario, habilitado', () => {
-    expect(canStartPresencialSession({ ...base, presencialTimeFrom: '09:31' }, NOW)).toBe(true);
+    expect(canStartPresencialSession({ ...base, timeFrom: '09:31' }, NOW)).toBe(true);
   });
 
   test('fuera de la ventana (más de 30 min antes), deshabilitado', () => {
-    expect(canStartPresencialSession({ ...base, presencialTimeFrom: '10:31' }, NOW)).toBe(false);
+    expect(canStartPresencialSession({ ...base, timeFrom: '10:31' }, NOW)).toBe(false);
   });
 
   test('fuera de la ventana (más de 30 min después), deshabilitado', () => {
-    expect(canStartPresencialSession({ ...base, presencialTimeFrom: '09:29' }, NOW)).toBe(false);
+    expect(canStartPresencialSession({ ...base, timeFrom: '09:29' }, NOW)).toBe(false);
   });
 
   test('otro día, deshabilitado aunque el horario coincida', () => {
-    expect(canStartPresencialSession({ ...base, date: '2026-10-16', presencialTimeFrom: '10:00' }, NOW)).toBe(false);
+    expect(canStartPresencialSession({ ...base, date: '2026-10-16', timeFrom: '10:00' }, NOW)).toBe(false);
   });
 
-  test('sin presencialTimeFrom cargado, deshabilitado', () => {
-    expect(canStartPresencialSession({ ...base, presencialTimeFrom: null }, NOW)).toBe(false);
+  test('sin timeFrom cargado, deshabilitado', () => {
+    expect(canStartPresencialSession({ ...base, timeFrom: null }, NOW)).toBe(false);
   });
 
   test('no presencial, deshabilitado', () => {
-    expect(canStartPresencialSession({ ...base, isPresencial: false, presencialTimeFrom: '10:00' }, NOW)).toBe(false);
+    expect(canStartPresencialSession({ ...base, isPresencial: false, timeFrom: '10:00' }, NOW)).toBe(false);
   });
 });
 
@@ -69,7 +69,7 @@ describe('isPastSessionDate', () => {
   });
 
   test('independiente del kind: cualquier día vencido entra al registro', () => {
-    expect(isPastSessionDate({ kind: 'rest', date: '2026-10-01' }, NOW)).toBe(true);
+    expect(isPastSessionDate({ kind: 'other', date: '2026-10-01' }, NOW)).toBe(true);
     expect(isPastSessionDate({ kind: 'cancelled', date: '2026-10-01' }, NOW)).toBe(true);
   });
 });
@@ -82,7 +82,7 @@ describe('isPastSessionDate', () => {
 describe('canStartSession', () => {
   const HOY = '2026-10-15'; // NOW es 2026-10-15 10:00
   const asincrona = { kind: 'training', isPresencial: false, date: HOY };
-  const presencial = { kind: 'training', isPresencial: true, date: HOY, presencialTimeFrom: '10:00' };
+  const presencial = { kind: 'training', isPresencial: true, date: HOY, timeFrom: '10:00' };
 
   test('la presencial de HOY se puede arrancar', () => {
     expect(canStartSession(presencial, NOW)).toBe(true);
@@ -92,7 +92,7 @@ describe('canStartSession', () => {
   // cuando llega. El horario del gimnasio no es el reloj de su teléfono.
   test('presencial a cualquier hora del día, no solo ±30 min del horario', () => {
     for (const hora of ['06:00', '10:00', '16:00', '23:00']) {
-      expect(canStartSession({ ...presencial, presencialTimeFrom: hora }, NOW)).toBe(true);
+      expect(canStartSession({ ...presencial, timeFrom: hora }, NOW)).toBe(true);
     }
   });
 
@@ -118,17 +118,44 @@ describe('canStartSession', () => {
 
   // La presencial sin horario cargado no puede ser la excepción que rompe la
   // regla: la regla ya no mira el horario.
-  test('presencial sin presencialTimeFrom, igual habilitada', () => {
-    expect(canStartSession({ ...presencial, presencialTimeFrom: null }, NOW)).toBe(true);
+  test('presencial sin timeFrom, igual habilitada', () => {
+    expect(canStartSession({ ...presencial, timeFrom: null }, NOW)).toBe(true);
   });
 
-  test('descanso u otra actividad, deshabilitado', () => {
-    expect(canStartSession({ kind: 'rest', isPresencial: false, date: HOY }, NOW)).toBe(false);
-    expect(canStartSession({ kind: 'other', isPresencial: true, date: HOY, presencialTimeFrom: '10:00' }, NOW)).toBe(false);
+  test('otra actividad o cancelada, deshabilitado', () => {
+    expect(canStartSession({ kind: 'cancelled', isPresencial: false, date: HOY }, NOW)).toBe(false);
+    expect(canStartSession({ kind: 'other', isPresencial: true, date: HOY, timeFrom: '10:00' }, NOW)).toBe(false);
   });
 
   test('sin asignación, false y sin romper', () => {
     expect(canStartSession(null, NOW)).toBe(false);
     expect(canStartSession(undefined, NOW)).toBe(false);
+  });
+
+  // canStartSession recibe una ASIGNACIÓN (toGroupAssignmentModel/
+  // toAggregatedAssignmentModel), no un "día" -- solo lee `kind`/`date`,
+  // ambos presentes en una asignación real, y los dos call sites
+  // (start-session-button.jsx, next-training-banner.jsx) ya le pasan la
+  // asignación completa tal cual. El resto de los campos de una
+  // asignación real (id, groupId, sessionInstance, timeFrom/timeTo,
+  // location, position, sourcePlanId) son ruido para esta función: no
+  // debe importarle que estén ahí.
+  test('acepta una asignación real completa (shape de toGroupAssignmentModel), ignorando los campos que no usa', () => {
+    const assignment = {
+      id: '42',
+      groupId: '7',
+      date: HOY,
+      kind: 'training',
+      otherName: null,
+      sessionInstance: { id: '101', name: 'Fondo 10k' },
+      cancelledReason: null,
+      isPresencial: true,
+      timeFrom: '18:00',
+      timeTo: '19:00',
+      location: { lat: -31.4, lng: -64.2, label: 'Pista' },
+      position: 1,
+      sourcePlanId: null,
+    };
+    expect(canStartSession(assignment, NOW)).toBe(true);
   });
 });

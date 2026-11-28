@@ -8,6 +8,7 @@ import { __seedDefaultGroup, __seedGroup, __seedGroupUser, __resetMockGroups } f
 const FICTITIOUS_RUNNER_IDS = [101, 102, 103, 104, 105, 106];
 
 let team5DefaultGroupId = null;
+let team4DefaultGroupId = null;
 
 function daysAgoIso(days) {
   return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -89,6 +90,14 @@ function buildSeedTeams() {
   // sin eso, otro módulo de seed no podría leer este id en su propio
   // self-seed de módulo sin await de nivel superior.
   team5DefaultGroupId = team5GroupId;
+  // Expuesto para calendar-mock.js -- equivalente al de team 5 pero para un
+  // equipo con owner_id 1 (Tarea 11, corrección de review 2026-11-24): el
+  // seed de 3 asignaciones + 1 cancelada solo era visible desde el
+  // calendario agregado del CORREDOR (team 5, owner_id 99) y nunca desde
+  // group-calendar-day-screen.jsx, que exige ser entrenador dueño del
+  // equipo. Team 4 ("Runners Mendoza") ya es owner_id 1 y ya tiene roster
+  // sembrado -- no hace falta un equipo nuevo.
+  team4DefaultGroupId = generalGroupId;
   const teamUsers = {
     4: FICTITIOUS_RUNNER_IDS.map((userId, i) => ({
       id: 1000 + userId,
@@ -244,6 +253,14 @@ export function __getAllMockTeams() {
 // grupo general de team 5 -- ver nota en buildSeedTeams() de más arriba.
 export function __getTeam5DefaultGroupId() {
   return team5DefaultGroupId;
+}
+
+// Mismo criterio que __getTeam5DefaultGroupId -- usado por calendar-mock.js
+// para sembrar días de calendario reales en el grupo general de team 4
+// (owner_id 1), el único camino por el que el demo ENTRENADOR puede abrir
+// group-calendar-day-screen.jsx y ver el seed multi-asignación.
+export function __getTeam4DefaultGroupId() {
+  return team4DefaultGroupId;
 }
 
 // Mismo criterio que mockUploadUserPhoto (user-mock.js) — el mock "hace
