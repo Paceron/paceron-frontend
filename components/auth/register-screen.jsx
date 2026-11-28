@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { validateEmailFormat, isDisposableEmail } from '../../utils/email-validators.js';
+import { normalizeAuthReturnTo } from '../../utils/auth-return-to.js';
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
 import { validateBirthDate } from '../../utils/date-validators.js';
 import { validateDNI } from '../../utils/dni-validators.js';
@@ -23,6 +24,8 @@ import { TermsModal } from '../legal/terms-modal.jsx';
 
 export function RegisterScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const returnTo = normalizeAuthReturnTo(params.returnTo);
   const queryClient = useQueryClient();
 
   const [firstName, setFirstName] = useState('');
@@ -119,7 +122,7 @@ export function RegisterScreen() {
       if (result.success) {
         const { activeRole: nextRole, userId: nextUserId } = useAuthStore.getState();
         setLoading(false);
-        router.replace('/');
+        router.replace(returnTo);
         void prefetchHomeCriticalQueries(queryClient, { role: nextRole, userId: nextUserId });
         setTimeout(() => {
           Toast.show({ type: 'success', text1: '¡Cuenta creada!', text2: 'Bienvenido a Paceron.' });
@@ -350,7 +353,7 @@ export function RegisterScreen() {
 
       <AuthSubmitButton className="mt-8" idPrefix="register-screen" label="Crear cuenta" loading={loading} onPress={handleSubmit} />
 
-      <Pressable className="mt-6 items-center py-1 hover:opacity-70" onPress={() => router.push('/login')} nativeID="register-screen-login-link-button" testID="register-screen-login-link-button">
+      <Pressable className="mt-6 items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/login' : { pathname: '/login', params: { returnTo } })} nativeID="register-screen-login-link-button" testID="register-screen-login-link-button">
         <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="register-screen-login-link-label" testID="register-screen-login-link-label">
           ¿Ya tenés cuenta?{' '}
           <Text className="font-semibold text-[#3c6b12] dark:text-primary" nativeID="register-screen-login-link-emphasis" testID="register-screen-login-link-emphasis">Iniciá sesión</Text>

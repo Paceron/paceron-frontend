@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
@@ -6,6 +6,7 @@ import Toast from 'react-native-toast-message';
 import { useAuthStore } from '../store/auth-store.js';
 import { registerPushToken } from '../services/notifications.js';
 import { isAndroid } from '../utils/platform.js';
+import { normalizeNotificationRoute } from '../utils/notification-route.js';
 
 // Con la app abierta (foreground) no se muestra el banner nativo del
 // sistema — se maneja con Toast en el segundo useEffect de abajo, mismo
@@ -40,10 +41,32 @@ const isExpoGo = Constants.executionEnvironment === 'storeClient';
 export function usePushNotifications() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
+  const hydrated = useAuthStore((s) => s.hydrated);
   const registeredForUserId = useRef(null);
+  const pendingRouteRef = useRef(null);
+
+  const navigateToNotificationRoute = useCallback((rawRoute) => {
+    const route = normalizeNotificationRoute(rawRoute);
+    if (!route) {
+      if (__DEV__ && rawRoute) console.warn('[push] ruta de notificación inválida', { route: rawRoute });
+      return;
+    }
+    if (!hydrated || !userId) {
+      pendingRouteRef.current = route;
+      return;
+    }
+    router.push(route);
+  }, [hydrated, router, userId]);
 
   useEffect(() => {
-    if (!isAndroid || isExpoGo || !userId) return;
+    if (!hydrated || !userId || !pendingRouteRef.current) return;
+    const route = pendingRouteRef.current;
+    pendingRouteRef.current = null;
+    router.push(route);
+  }, [hydrated, router, userId]);
+
+  useEffect(() => {
+    if (!isAndroid || isExpoGo || !hydrated || !userId) return;
     if (registeredForUserId.current === userId) return;
     registeredForUserId.current = userId;
 
@@ -74,7 +97,7 @@ export function usePushNotifications() {
         if (__DEV__) console.warn('[push] error registrando token', err?.message ?? err);
       }
     })();
-  }, [userId]);
+  }, [hydrated, userId]);
 
   useEffect(() => {
     if (!isAndroid || isExpoGo) return undefined;
@@ -99,7 +122,7 @@ export function usePushNotifications() {
         if (!response) return;
         const route = response.notification.request.content.data?.route;
         if (__DEV__) console.log('[push] respuesta de cold-start recuperada', { route });
-        if (route) router.push(route);
+        if (route) navigateToNotificationRoute(route);
         await Notifications.clearLastNotificationResponseAsync();
       } catch (err) {
         // best-effort, mismo criterio que el resto del archivo
@@ -118,19 +141,19 @@ export function usePushNotifications() {
         // antes tocar este toast solo lo cerraba, sin navegar a nada (bug
         // reportado 2026-11-12: "adentro de la app no te lleva a la pantalla
         // correcta").
-        onPress: data?.route ? () => router.push(data.route) : undefined,
+        onPress: data?.route ? () => navigateToNotificationRoute(data.route) : undefined,
       });
     });
 
     const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
       const route = response.notification.request.content.data?.route;
       if (__DEV__) console.log('[push] tap sobre notificación (app abierta/background)', { route });
-      if (route) router.push(route);
+      if (route) navigateToNotificationRoute(route);
     });
 
     return () => {
       foregroundSub.remove();
       responseSub.remove();
     };
-  }, [router]);
+  }, [navigateToNotificationRoute]);
 }

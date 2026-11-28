@@ -14,7 +14,9 @@ import { useAuthStore } from '../../store/auth-store.js';
 // en el call site (ej. a qué ruta navega el banner) no alcanza -- la URL
 // sigue siendo alcanzable igual, este guard es la defensa real.
 export function RequireRole({ role, children, redirectHref = '/' }) {
+  const hydrated = useAuthStore((s) => s.hydrated);
   const activeRole = useAuthStore((s) => s.activeRole);
+  if (!hydrated) return null;
   if (activeRole !== role) {
     return <Redirect href={redirectHref} />;
   }

@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { validateEmailFormat, isDisposableEmail } from '../../utils/email-validators.js';
+import { normalizeAuthReturnTo } from '../../utils/auth-return-to.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { prefetchHomeCriticalQueries } from '../../utils/home-prefetch.js';
 import { AuthCardShell } from './auth-card-shell.jsx';
@@ -17,6 +18,8 @@ import { AuthSubmitButton } from './auth-submit-button.jsx';
 
 function LoginForm() {
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const returnTo = normalizeAuthReturnTo(params.returnTo);
   const queryClient = useQueryClient();
   const colors = useThemeColors();
   const { login } = useAuthStore();
@@ -79,7 +82,7 @@ function LoginForm() {
       if (result.success) {
         const { activeRole: nextRole, userId: nextUserId } = useAuthStore.getState();
         setLoading(false);
-        router.replace('/');
+        router.replace(returnTo);
         void prefetchHomeCriticalQueries(queryClient, { role: nextRole, userId: nextUserId });
         setTimeout(() => {
           Toast.show({ type: 'success', text1: '¡Bienvenido de nuevo!', text2: 'Iniciaste sesión correctamente.' });
@@ -174,7 +177,7 @@ function LoginForm() {
         </Pressable>
 
         {/* Register link */}
-        <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push('/register')} nativeID="login-screen-register-link-button" testID="login-screen-register-link-button">
+        <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/register' : { pathname: '/register', params: { returnTo } })} nativeID="login-screen-register-link-button" testID="login-screen-register-link-button">
           <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="login-screen-register-link-label" testID="login-screen-register-link-label">
             ¿No tenés cuenta?{' '}
             <Text className="font-semibold text-[#3c6b12] dark:text-primary" nativeID="login-screen-register-link-emphasis" testID="login-screen-register-link-emphasis">Registrate</Text>

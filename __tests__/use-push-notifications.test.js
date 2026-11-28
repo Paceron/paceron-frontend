@@ -8,7 +8,15 @@ jest.mock('../utils/platform.js', () => ({ isAndroid: true }));
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
-jest.mock('../store/auth-store.js', () => ({ useAuthStore: (selector) => selector({ userId: 1 }) }));
+jest.mock('../store/auth-store.js', () => {
+  let state = { userId: 1, hydrated: true };
+  return {
+    useAuthStore: (selector) => selector(state),
+    __setAuthState: (next) => {
+      state = { ...state, ...next };
+    },
+  };
+});
 jest.mock('../services/notifications.js', () => ({ registerPushToken: jest.fn() }));
 // ESM puro, Jest no lo transforma por default — no hace falta para este test
 // (el Toast de foreground es comportamiento existente, no lo que se cubre acá).
@@ -39,6 +47,7 @@ jest.mock('expo-constants', () => ({
 // antes de que el módulo del hook corra su `if (isAndroid) { setNotificationHandler(...) }`
 // de nivel de módulo.
 const { usePushNotifications } = require('../hooks/use-push-notifications.js');
+const { __setAuthState } = require('../store/auth-store.js');
 
 function lastResponseWithRoute(route) {
   return { notification: { request: { identifier: 'n1', content: { data: route ? { route } : {} } } } };
@@ -49,6 +58,7 @@ describe('usePushNotifications — tap con la app cerrada (cold start)', () => {
     mockPush.mockClear();
     mockGetLastNotificationResponseAsync.mockReset();
     mockClearLastNotificationResponseAsync.mockClear();
+    __setAuthState({ userId: 1, hydrated: true });
   });
 
   // Regresión: antes de este fix, un tap con la app cerrada se perdía
@@ -96,5 +106,35 @@ describe('usePushNotifications — tap con la app cerrada (cold start)', () => {
 
     expect(() => renderHook(() => usePushNotifications())).not.toThrow();
     await waitFor(() => expect(mockGetLastNotificationResponseAsync).toHaveBeenCalled());
+  });
+
+  test('espera a que la sesión esté hidratada antes de navegar', async () => {
+    __setAuthState({ userId: null, hydrated: false });
+    mockGetLastNotificationResponseAsync.mockResolvedValue(lastResponseWithRoute('/notifications'));
+
+    const { rerender } = renderHook(() => usePushNotifications());
+
+    await waitFor(() => expect(mockGetLastNotificationResponseAsync).toHaveBeenCalled());
+    expect(mockPush).not.toHaveBeenCalled();
+
+    __setAuthState({ userId: 1, hydrated: true });
+    rerender({});
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/notifications'));
+  });
+
+  test('mapea /invitations y descarta rutas fuera de la allowlist', async () => {
+    mockGetLastNotificationResponseAsync.mockResolvedValue(lastResponseWithRoute('/invitations'));
+
+    const { unmount } = renderHook(() => usePushNotifications());
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/notifications'));
+
+    unmount();
+    mockPush.mockClear();
+    mockGetLastNotificationResponseAsync.mockResolvedValue(lastResponseWithRoute('/settings'));
+
+    renderHook(() => usePushNotifications());
+    await waitFor(() => expect(mockGetLastNotificationResponseAsync).toHaveBeenCalled());
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });
