@@ -104,16 +104,18 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
         </View>
       )}
 
-      <PhotoViewerModal
-        accessibilityLabel={accessibilityLabel}
-        editable={editable}
-        idPrefix={`${idPrefix}-viewer`}
-        onChange={onPick}
-        onClose={() => setViewerVisible(false)}
-        onRemove={onRemove}
-        uri={uri}
-        visible={viewerVisible}
-      />
+      {(editable || viewable) && (
+        <PhotoViewerModal
+          accessibilityLabel={accessibilityLabel}
+          editable={editable}
+          idPrefix={`${idPrefix}-viewer`}
+          onChange={onPick}
+          onClose={() => setViewerVisible(false)}
+          onRemove={onRemove}
+          uri={uri}
+          visible={viewerVisible}
+        />
+      )}
     </View>
   );
 }
