@@ -5,21 +5,28 @@ import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { TeamPlaceholderArt } from './team-placeholder-art.jsx';
+import { resolveAvatarTap } from '../../utils/avatar-tap.js';
+import { PhotoViewerModal } from './photo-viewer-modal.jsx';
 
 // Avatar circular con foto real (si hay `uri`), iniciales (si hay `initials`
 // y no hay foto) o ícono default — compartido entre foto de perfil
 // (fallbackIcon="account", con iniciales) e ícono de equipo
 // (fallbackIcon="account-group", sin iniciales — un equipo no tiene
 // "nombre y apellido"). Sin `onPick`, queda de solo lectura: sin lápiz,
-// sin basurero, no tocable — mismo componente sirve para "mi perfil"
-// (siempre editable) y "detalle de equipo" (editable solo para el
-// dueño). `onError` de la imagen cubre el 404/400 conocido del bucket de
-// Supabase mientras no estuvo configurado como público (ver
+// no tocable salvo que `viewable` habilite el visor — mismo componente
+// sirve para "mi perfil" (siempre editable) y "detalle de equipo"
+// (editable solo para el dueño, viewable para el resto). `onError` de la
+// imagen cubre el 404/400 conocido del bucket de Supabase mientras no
+// estuvo configurado como público (ver
 // docs/superpowers/specs/2026-09-03-profile-team-photo-upload-design.md)
-// cayendo a iniciales/ícono en vez de mostrar una imagen rota.
-export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel }) {
+// cayendo a iniciales/ícono en vez de mostrar una imagen rota. El tap
+// abre el visor (`PhotoViewerModal`) en vez de ir directo al picker
+// cuando ya hay foto — `resolveAvatarTap` (utils/avatar-tap.js) decide
+// la acción exacta.
+export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel, viewable = false }) {
   const colors = useThemeColors();
   const [imageFailed, setImageFailed] = useState(false);
+  const [viewerVisible, setViewerVisible] = useState(false);
 
   useEffect(() => {
     setImageFailed(false);
@@ -28,15 +35,30 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
   const editable = Boolean(onPick);
   const showImage = Boolean(uri) && !imageFailed;
   const showInitials = !showImage && Boolean(initials);
+  const hasPhoto = showImage;
+
+  const handlePress = () => {
+    switch (resolveAvatarTap({ editable, viewable, hasPhoto })) {
+      case 'pick':
+        onPick();
+        break;
+      case 'view-editable':
+      case 'view-readonly':
+        setViewerVisible(true);
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
     <View className="relative border border-slate-200 dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
         className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-slate-100 dark:bg-slate-800'}`}
-        disabled={loading || !editable}
+        disabled={loading || (!editable && !viewable)}
         nativeID={`${idPrefix}-button`}
-        onPress={onPick}
+        onPress={handlePress}
         style={{ height: size, width: size }}
         testID={`${idPrefix}-button`}
       >
@@ -82,17 +104,16 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
         </View>
       )}
 
-      {showImage && !loading && onRemove && (
-        <Pressable
-          accessibilityLabel="Quitar foto"
-          className="absolute -top-0.5 -right-0.5 h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 dark:border-surface"
-          nativeID={`${idPrefix}-remove-button`}
-          onPress={onRemove}
-          testID={`${idPrefix}-remove-button`}
-        >
-          <MaterialCommunityIcons color="#fff" name="trash-can-outline" size={11} />
-        </Pressable>
-      )}
+      <PhotoViewerModal
+        accessibilityLabel={accessibilityLabel}
+        editable={editable}
+        idPrefix={`${idPrefix}-viewer`}
+        onChange={onPick}
+        onClose={() => setViewerVisible(false)}
+        onRemove={onRemove}
+        uri={uri}
+        visible={viewerVisible}
+      />
     </View>
   );
 }
