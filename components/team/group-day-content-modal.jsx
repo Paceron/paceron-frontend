@@ -11,6 +11,7 @@ import { hasAssignments } from '../../utils/calendar-day-content.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { DayGrid } from '../calendar/day-grid.jsx';
 import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 
 const idPrefix = 'group-day-content-modal';
 const PILL_TEXT_CLASS = 'text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200';
@@ -23,14 +24,12 @@ function kindLabelFor(assignment) {
   return KIND_LABELS[assignment.kind] ?? KIND_LABELS.other;
 }
 
-// Detalle de la asignación tocada en la grilla -- fijo debajo del carril
-// (no un dropdown flotante como en day-detail-modal.jsx: acá no hace
-// falta medir nada porque el panel siempre ocupa el mismo lugar, bajo la
-// grilla, dentro del mismo scroll del modal). "Editar" y "Cancelar" son
-// las dos acciones que pasan a ser por asignación (§10.3) -- "Vaciar",
+// Detalle de la asignación tocada en la grilla, centrado sobre el modal
+// en vez de quedar fijo debajo del carril. "Editar" y "Cancelar" son las
+// dos acciones que pasan a ser por asignación (§10.3) -- "Vaciar",
 // "Estampar" y "Desplazar" siguen siendo del día entero y viven en el
 // pie del modal, no acá.
-function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel }) {
+function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel, onClose }) {
   const colors = useThemeColors();
   const panelId = `${idPrefix}-selected`;
   const isCancelled = assignment.kind === 'cancelled';
@@ -38,10 +37,13 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel 
   const exerciseCount = assignment.sessionInstance?.exercises?.length ?? 0;
 
   return (
-    <View className={`mt-3 rounded-xl border p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={panelId} testID={panelId}>
-      <Text className={`text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${panelId}-title`} testID={`${panelId}-title`}>
-        {isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabelFor(assignment))}
-      </Text>
+    <View className={`rounded-xl border p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={panelId} testID={panelId}>
+      <View className="flex-row items-start gap-2" nativeID={`${panelId}-header`} testID={`${panelId}-header`}>
+        <Text className={`flex-1 text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${panelId}-title`} testID={`${panelId}-title`}>
+          {isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabelFor(assignment))}
+        </Text>
+        <IconButton icon="close" idPrefix={`${panelId}-close`} label="Cerrar detalle" onPress={onClose} size={28} variant="neutral" />
+      </View>
       {isCancelled && assignment.cancelledReason && (
         <Text className="mt-1 text-xs text-red-700 dark:text-red-300" nativeID={`${panelId}-reason`} testID={`${panelId}-reason`}>
           {assignment.cancelledReason}
@@ -68,7 +70,8 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel 
 
       <View className="mt-2 flex-row gap-2" nativeID={`${panelId}-actions`} testID={`${panelId}-actions`}>
         <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 px-2 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+          accessibilityRole="button"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
           nativeID={`${panelId}-edit`}
           onPress={() => onEdit(assignment)}
           testID={`${panelId}-edit`}
@@ -80,7 +83,8 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel 
         </Pressable>
         {isTraining && !closed && (
           <Pressable
-            className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 px-2 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+            accessibilityRole="button"
+            className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-amber-100 px-2 active:opacity-70 dark:border-amber-800 dark:bg-amber-900/30"
             nativeID={`${panelId}-cancel`}
             onPress={() => onCancel(assignment)}
             testID={`${panelId}-cancel`}
@@ -156,7 +160,7 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
           CLAUDE.md). Con backdrop y card en posición absoluta como
           hermanos, un touch sobre el card nunca llega al backdrop por
           z-order nativo, sin ningún reclamo de responder de por medio. */}
-      <View className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-overlay`} testID={`${idPrefix}-overlay`}>
+      <View className="relative flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-overlay`} testID={`${idPrefix}-overlay`}>
         <Pressable className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={handleClose} testID={`${idPrefix}-backdrop`} />
         <View
           className={`relative max-h-[85%] w-full rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-surface ${isWideLayout ? 'max-w-xl' : 'max-w-md'}`}
@@ -169,16 +173,6 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
             </Text>
 
             <DayGrid assignments={list} onSelectAssignment={setSelected} />
-
-            {selected && (
-              <SelectedAssignmentPanel
-                assignment={selected}
-                closed={closed}
-                onCancel={handleCancelAssignment}
-                onEdit={handleEditAssignment}
-                teamId={teamId}
-              />
-            )}
 
             <View className={`mt-2 gap-2 ${isWideLayout ? 'flex-row flex-wrap' : ''}`} nativeID={`${idPrefix}-actions-grid`} testID={`${idPrefix}-actions-grid`}>
               {!closed && (
@@ -209,6 +203,27 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
             </View>
           </ScrollView>
         </View>
+
+        {selected && (
+          <View className="absolute inset-0 items-center justify-center px-4" nativeID={`${idPrefix}-detail-overlay`} testID={`${idPrefix}-detail-overlay`}>
+            <Pressable
+              className="absolute inset-0 bg-black/40"
+              nativeID={`${idPrefix}-detail-backdrop`}
+              onPress={() => setSelected(null)}
+              testID={`${idPrefix}-detail-backdrop`}
+            />
+            <View className="relative w-full max-w-md" nativeID={`${idPrefix}-detail-card`} testID={`${idPrefix}-detail-card`}>
+              <SelectedAssignmentPanel
+                assignment={selected}
+                closed={closed}
+                onCancel={handleCancelAssignment}
+                onClose={() => setSelected(null)}
+                onEdit={handleEditAssignment}
+                teamId={teamId}
+              />
+            </View>
+          </View>
+        )}
       </View>
     </Modal>
   );
