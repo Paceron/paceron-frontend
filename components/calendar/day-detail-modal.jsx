@@ -61,7 +61,7 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
   };
 
   return (
-    <View className="w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
+    <View className="w-72 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
       <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
         <Text className={`text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
           {title}

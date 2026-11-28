@@ -60,10 +60,12 @@ function ExerciseRow({ idPrefix, roleLabel, exercise, repeatCount = 1, restMinut
 // filas propias (ExerciseRow). Solo una actividad de entrenamiento con
 // sesión resuelta tiene algo para desplegar — las demás no muestran
 // chevron ni responden al toque.
-function ActivityRow({ idPrefix, activity, session, exercisesById }) {
+function ActivityRow({ idPrefix, activity, session, exercisesById, showPosition = false }) {
+  const colors = useThemeColors();
   const [expanded, setExpanded] = useState(false);
   const kindMeta = DAY_KIND_META[activity.kind] ?? DAY_KIND_META.other;
   const canExpand = activity.kind === 'training' && Boolean(session);
+  const subtitle = activity.kind === 'other' ? activity.otherName : activity.kind === 'training' ? (session?.name ?? 'Sesión no encontrada') : kindMeta.label;
 
   const header = (
     <View className="flex-1 flex-row items-center gap-3" nativeID={`${idPrefix}-header-content`} testID={`${idPrefix}-header-content`}>
@@ -71,8 +73,13 @@ function ActivityRow({ idPrefix, activity, session, exercisesById }) {
         <MaterialCommunityIcons color={kindMeta.iconColor} name={kindMeta.icon} size={16} />
       </View>
       <View className="flex-1" nativeID={`${idPrefix}-label-group`} testID={`${idPrefix}-label-group`}>
+        {showPosition ? (
+          <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
+            {`Actividad ${activity.position}`}
+          </Text>
+        ) : null}
         <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-subtitle`} testID={`${idPrefix}-subtitle`}>
-          {activity.kind === 'other' ? activity.otherName : activity.kind === 'training' ? (session?.name ?? 'Sesión no encontrada') : kindMeta.label}
+          {subtitle}
         </Text>
       </View>
     </View>
@@ -91,21 +98,22 @@ function ActivityRow({ idPrefix, activity, session, exercisesById }) {
   return (
     <View className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
       <Pressable
-        accessibilityLabel={expanded ? 'Ocultar ejercicios de la sesión' : 'Ver ejercicios de la sesión'}
+        accessibilityLabel={`${expanded ? 'Ocultar' : 'Ver'} ejercicios de la sesión${showPosition ? ` · Actividad ${activity.position}` : ''}`}
+        accessibilityRole="button"
         className="flex-row items-center gap-2 px-4 py-3 active:opacity-80"
         nativeID={`${idPrefix}-toggle`}
         onPress={() => setExpanded((v) => !v)}
         testID={`${idPrefix}-toggle`}
       >
         {header}
-        <MaterialCommunityIcons color="#94a3b8" name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />
       </Pressable>
 
       {expanded && (
         <View className="gap-2 border-t border-slate-200 px-4 py-3 dark:border-slate-700" nativeID={`${idPrefix}-exercises`} testID={`${idPrefix}-exercises`}>
           {activity.isPresencial && (
             <View className="mb-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial-summary`} testID={`${idPrefix}-presencial-summary`}>
-              <MaterialCommunityIcons color="#94a3b8" name="map-marker-outline" size={14} />
+              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
               <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-summary-label`} testID={`${idPrefix}-presencial-summary-label`}>
                 Presencial · {activity.presencialTimeFrom}–{activity.presencialTimeTo}
                 {activity.presencialLocation?.label ? ` · ${activity.presencialLocation.label}` : ''}
@@ -159,6 +167,7 @@ function DayRow({ day, sessions, exercisesById }) {
               idPrefix={`${idPrefix}-activity-${activity.position}`}
               key={activity.position}
               session={sessions.find((s) => s.id === activity.sessionId)}
+              showPosition={day.activities.length > 1}
             />
           ))}
         </View>
