@@ -44,7 +44,7 @@ export function useTrainingPlan(planId) {
       return undefined;
     },
   });
-  return { plan: query.data ?? null, loading: query.isLoading, error: query.error };
+  return { plan: query.data ?? null, loading: query.isLoading, error: query.error, refetch: query.refetch };
 }
 
 export function useTrainingPlanMutations() {

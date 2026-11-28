@@ -13,6 +13,7 @@ import {
   sortParticipantsByName,
 } from '../../utils/competition-participants.js';
 import { ParticipantAvatar } from '../session-runtime/participant-avatar.jsx';
+import { CompetitionModalHeader } from './competition-modal-header.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 
@@ -81,20 +82,13 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
           nativeID={`${ID_PREFIX}-card`}
           testID={`${ID_PREFIX}-card`}
         >
-          <View className="mb-2 flex-row items-center gap-2" nativeID={`${ID_PREFIX}-header`} testID={`${ID_PREFIX}-header`}>
-            <MaterialCommunityIcons color={colors.primary} name="account-group" size={20} />
-            <Text className="flex-1 text-base font-bold text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-title`} testID={`${ID_PREFIX}-title`} numberOfLines={1}>
-              Participantes
-            </Text>
-            <IconButton
-              icon="close"
-              iconSize={18}
-              idPrefix={`${ID_PREFIX}-close-button`}
-              label="Cerrar"
-              onPress={onClose}
-              size={32}
-            />
-          </View>
+          <CompetitionModalHeader
+            competition={competition}
+            icon="account-group"
+            idPrefix={ID_PREFIX}
+            onClose={onClose}
+            title="Participantes"
+          />
 
           <View
             className="mb-2 h-11 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900"
