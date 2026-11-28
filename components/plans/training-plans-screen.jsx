@@ -89,9 +89,23 @@ function PlansTab() {
           {[0, 1, 2].map((i) => <SkeletonBlock height={48} key={i} nativeID={`training-plans-loading-row-${i}`} testID={`training-plans-loading-row-${i}`} width="100%" />)}
         </View>
       ) : plans.length === 0 ? (
-        <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="training-plans-empty" testID="training-plans-empty">
-          Todavía no creaste ningún plan de entrenamiento.
-        </Text>
+        <View className="items-center gap-3 py-4" nativeID="training-plans-empty-state" testID="training-plans-empty-state">
+          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-plans-empty" testID="training-plans-empty">
+            Todavía no creaste ningún plan de entrenamiento.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+            nativeID="training-plans-empty-create-button"
+            onPress={() => router.push('/training-plans/create')}
+            testID="training-plans-empty-create-button"
+          >
+            <MaterialCommunityIcons color="#111518" name="plus" size={16} />
+            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="training-plans-empty-create-label" testID="training-plans-empty-create-label">
+              Crear plan
+            </Text>
+          </Pressable>
+        </View>
       ) : (
         <View className="gap-2" nativeID="training-plans-list" testID="training-plans-list">
           {plans.map((plan) => (

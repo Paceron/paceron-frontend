@@ -190,9 +190,23 @@ export function SessionsCatalogTab() {
         ) : error ? (
           <ErrorState idPrefix="sessions-catalog-error" message="No pudimos cargar tus sesiones." onRetry={retry} />
         ) : sessions.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
-            Todavía no creaste ninguna sesión.
-          </Text>
+          <View className="items-center gap-3 py-4" nativeID="sessions-catalog-empty-state" testID="sessions-catalog-empty-state">
+            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
+              Todavía no creaste ninguna sesión.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+              nativeID="sessions-catalog-empty-create-button"
+              onPress={() => (isWeb ? setModalSession(null) : router.push('/training-plans/sessions/create'))}
+              testID="sessions-catalog-empty-create-button"
+            >
+              <MaterialCommunityIcons color="#111518" name="plus" size={16} />
+              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="sessions-catalog-empty-create-label" testID="sessions-catalog-empty-create-label">
+                Crear sesión
+              </Text>
+            </Pressable>
+          </View>
         ) : (
           <View className="gap-2" nativeID="sessions-catalog-list" testID="sessions-catalog-list">
             {sessions.map((session) => {

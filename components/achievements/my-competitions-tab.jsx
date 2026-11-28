@@ -121,9 +121,23 @@ export function MyCompetitionsTab() {
       ) : error ? (
         <ErrorState idPrefix="my-competitions-tab-error" message="No pudimos cargar tus competencias." onRetry={refetch} />
       ) : visibleList.length === 0 ? (
-        <Text className="py-6 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
-          {EMPTY_MESSAGE[subTab]}
-        </Text>
+        <View className="items-center gap-3 py-6" nativeID="my-competitions-tab-empty-state" testID="my-competitions-tab-empty-state">
+          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
+            {EMPTY_MESSAGE[subTab]}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+            nativeID="my-competitions-tab-empty-teams-button"
+            onPress={() => router.push('/teams')}
+            testID="my-competitions-tab-empty-teams-button"
+          >
+            <MaterialCommunityIcons color="#111518" name="account-group-outline" size={16} />
+            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="my-competitions-tab-empty-teams-label" testID="my-competitions-tab-empty-teams-label">
+              Ver mis equipos
+            </Text>
+          </Pressable>
+        </View>
       ) : (
         visibleList.map((competition) => (
           <CompetitionRow

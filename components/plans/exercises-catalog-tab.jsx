@@ -351,9 +351,23 @@ export function ExercisesCatalogTab() {
         ) : visibleError ? (
           <ErrorState idPrefix="exercises-catalog-error" message="No pudimos cargar tus ejercicios." onRetry={() => Promise.all([refetchExercises(), refetchSessions()])} />
         ) : exercises.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
-            Todavía no creaste ningún ejercicio.
-          </Text>
+          <View className="items-center gap-3 py-4" nativeID="exercises-catalog-empty-state" testID="exercises-catalog-empty-state">
+            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
+              Todavía no creaste ningún ejercicio.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+              nativeID="exercises-catalog-empty-create-button"
+              onPress={() => setModalExercise(null)}
+              testID="exercises-catalog-empty-create-button"
+            >
+              <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={16} />
+              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="exercises-catalog-empty-create-label" testID="exercises-catalog-empty-create-label">
+                Crear ejercicio
+              </Text>
+            </Pressable>
+          </View>
         ) : (
           <>
             {/* Buscador minimalista: sin label propio ni fila de error —

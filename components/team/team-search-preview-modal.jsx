@@ -51,7 +51,7 @@ function DetailSection({ children, icon, idPrefix, title }) {
   );
 }
 
-export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requesting, pendingTeamIds }) {
+export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requesting, pendingTeamIds, primaryAction = null, secondaryAction = null }) {
   const colors = useThemeColors();
   const userId = useAuthStore((state) => state.userId);
   const { team: fullTeam } = useTeam(team?.id);
@@ -63,7 +63,7 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
   const location = [data?.city, data?.province ? getProvinceName(data.country, data.province) : null, data?.country ? getCountryName(data.country) : null].filter(Boolean).join(', ');
   const memberCount = team?.memberCount || members.length;
   const maxMembers = data?.maxMembers ?? team?.maxMembers;
-  const joinState = team ? getTeamJoinState(team, pendingTeamIds) : { disabled: true, label: 'Cargando…' };
+  const joinState = team ? getTeamJoinState(team, pendingTeamIds ?? new Set()) : { disabled: true, label: 'Cargando…' };
   const levelName = LEVEL_OPTIONS.find((level) => level.id === data?.level)?.name ?? data?.level ?? 'Sin nivel';
 
   return (
@@ -203,22 +203,63 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
           </ScrollView>
 
           <View className="border-t border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID={`${ID_PREFIX}-footer`} testID={`${ID_PREFIX}-footer`}>
-            <Pressable
-              accessibilityRole="button"
-              className={`h-11 w-full flex-row items-center justify-center rounded-full px-4 active:opacity-80 ${joinState.disabled ? 'bg-slate-200 dark:bg-slate-700' : 'bg-primary'}`}
-              disabled={joinState.disabled || requesting}
-              nativeID={`${ID_PREFIX}-join-button`}
-              onPress={() => onRequest(team)}
-              testID={`${ID_PREFIX}-join-button`}
-            >
-              {requesting ? (
-                <ActivityIndicator color={joinState.disabled ? colors.onSurfaceVariant : colors.onPrimary} size="small" />
-              ) : (
-                <Text className={`text-sm font-bold uppercase tracking-wide ${joinState.disabled ? 'text-slate-500 dark:text-slate-400' : 'text-[#111518]'}`} nativeID={`${ID_PREFIX}-join-label`} testID={`${ID_PREFIX}-join-label`}>
-                  {joinState.label}
-                </Text>
-              )}
-            </Pressable>
+            {primaryAction || secondaryAction ? (
+              <View className="flex-row gap-2" nativeID={`${ID_PREFIX}-actions`} testID={`${ID_PREFIX}-actions`}>
+                {secondaryAction ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    className="h-11 flex-1 flex-row items-center justify-center rounded-full border border-slate-200 px-4 active:opacity-80 disabled:opacity-60 dark:border-slate-700"
+                    disabled={secondaryAction.disabled || secondaryAction.loading}
+                    nativeID={`${ID_PREFIX}-secondary-button`}
+                    onPress={secondaryAction.onPress}
+                    testID={`${ID_PREFIX}-secondary-button`}
+                  >
+                    {secondaryAction.loading ? (
+                      <ActivityIndicator color={colors.onSurfaceVariant} size="small" />
+                    ) : (
+                      <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${ID_PREFIX}-secondary-label`} testID={`${ID_PREFIX}-secondary-label`}>
+                        {secondaryAction.label}
+                      </Text>
+                    )}
+                  </Pressable>
+                ) : null}
+                {primaryAction ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    className={`h-11 flex-1 flex-row items-center justify-center rounded-full px-4 active:opacity-80 ${primaryAction.disabled ? 'bg-slate-200 dark:bg-slate-700' : 'bg-primary'}`}
+                    disabled={primaryAction.disabled || primaryAction.loading}
+                    nativeID={`${ID_PREFIX}-primary-button`}
+                    onPress={primaryAction.onPress}
+                    testID={`${ID_PREFIX}-primary-button`}
+                  >
+                    {primaryAction.loading ? (
+                      <ActivityIndicator color={primaryAction.disabled ? colors.onSurfaceVariant : colors.onPrimary} size="small" />
+                    ) : (
+                      <Text className={`text-sm font-bold uppercase tracking-wide ${primaryAction.disabled ? 'text-slate-500 dark:text-slate-400' : 'text-[#111518]'}`} nativeID={`${ID_PREFIX}-primary-label`} testID={`${ID_PREFIX}-primary-label`}>
+                        {primaryAction.label}
+                      </Text>
+                    )}
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                className={`h-11 w-full flex-row items-center justify-center rounded-full px-4 active:opacity-80 ${joinState.disabled ? 'bg-slate-200 dark:bg-slate-700' : 'bg-primary'}`}
+                disabled={joinState.disabled || requesting}
+                nativeID={`${ID_PREFIX}-join-button`}
+                onPress={() => onRequest(team)}
+                testID={`${ID_PREFIX}-join-button`}
+              >
+                {requesting ? (
+                  <ActivityIndicator color={joinState.disabled ? colors.onSurfaceVariant : colors.onPrimary} size="small" />
+                ) : (
+                  <Text className={`text-sm font-bold uppercase tracking-wide ${joinState.disabled ? 'text-slate-500 dark:text-slate-400' : 'text-[#111518]'}`} nativeID={`${ID_PREFIX}-join-label`} testID={`${ID_PREFIX}-join-label`}>
+                    {joinState.label}
+                  </Text>
+                )}
+              </Pressable>
+            )}
           </View>
         </View>
       </View>

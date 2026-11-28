@@ -22,6 +22,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { useTeamFees } from '../../hooks/use-team-fees.js';
+import { TeamSearchPreviewModal } from '../team/team-search-preview-modal.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
 
 function SectionErrorState({ idPrefix, message, onRetry }) {
@@ -53,7 +54,7 @@ function SectionErrorState({ idPrefix, message, onRetry }) {
 // no trae la cuota) y puede estar undefined mientras carga: en ese caso no se
 // muestra precio, porque mostrar "Gratis" sin saberlo sería mostrar un precio
 // equivocado justo donde el corredor decide aceptar.
-function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, responding, respondingAction }) {
+function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPreview, responding, respondingAction }) {
   const colors = useThemeColors();
   const slug = invite.id;
   const isPaid = membershipFee > 0;
@@ -66,9 +67,19 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, resp
       nativeID={`received-invitation-${slug}`}
       testID={`received-invitation-${slug}`}
     >
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`received-invitation-${slug}-team`} testID={`received-invitation-${slug}-team`}>
-        {invite.teamName ?? 'Equipo'}
-      </Text>
+      <Pressable
+        accessibilityLabel={`Ver detalle de ${invite.teamName ?? 'Equipo'}`}
+        accessibilityRole="button"
+        className="flex-row items-center gap-1 self-start active:opacity-70"
+        nativeID={`received-invitation-${slug}-team`}
+        onPress={onPreview}
+        testID={`received-invitation-${slug}-team`}
+      >
+        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`received-invitation-${slug}-team-label`} testID={`received-invitation-${slug}-team-label`}>
+          {invite.teamName ?? 'Equipo'}
+        </Text>
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={16} />
+      </Pressable>
       <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`received-invitation-${slug}-meta`} testID={`received-invitation-${slug}-meta`}>
         {invite.inviterName ? `Invitado por ${invite.inviterName} · ` : 'Invitado '}
         {formatRelativeTime(invite.createdAt).toLowerCase()}
@@ -283,6 +294,7 @@ function NotificationsScreenContent() {
   // invitación pareciera no responder (bug real, 2026-11-08). Mismo patrón que
   // `cancelling` en SentJoinRequestRow más arriba en este archivo.
   const [respondingAction, setRespondingAction] = useState(null);
+  const [previewInvite, setPreviewInvite] = useState(null);
   const [invitationsCollapsed, setInvitationsCollapsed] = useState(false);
 
   // La cuota del equipo no viene en InvitationResponse — se resuelve por equipo,
@@ -381,6 +393,7 @@ function NotificationsScreenContent() {
                   key={invite.id}
                   membershipFee={getFee(invite.teamId)}
                   onAccept={() => handleAccept(invite.id)}
+                  onPreview={() => setPreviewInvite(invite)}
                   onReject={() => handleReject(invite.id)}
                   responding={respondingId === invite.id}
                   respondingAction={respondingId === invite.id ? respondingAction : null}
@@ -389,6 +402,37 @@ function NotificationsScreenContent() {
             </View>
           )}
         </SectionCard>
+
+        <TeamSearchPreviewModal
+          onClose={() => setPreviewInvite(null)}
+          onRequest={() => {}}
+          primaryAction={{
+            disabled: respondingId === previewInvite?.id,
+            label: 'Aceptar invitación',
+            loading: respondingId === previewInvite?.id && respondingAction === 'accept',
+            onPress: () => {
+              const invitationId = previewInvite?.id;
+              setPreviewInvite(null);
+              if (invitationId) handleAccept(invitationId);
+            },
+          }}
+          secondaryAction={{
+            disabled: respondingId === previewInvite?.id,
+            label: 'Rechazar',
+            loading: respondingId === previewInvite?.id && respondingAction === 'reject',
+            onPress: () => {
+              const invitationId = previewInvite?.id;
+              setPreviewInvite(null);
+              if (invitationId) handleReject(invitationId);
+            },
+          }}
+          team={previewInvite ? {
+            id: previewInvite.teamId,
+            name: previewInvite.teamName,
+            membershipFee: getFee(previewInvite.teamId),
+          } : null}
+          visible={Boolean(previewInvite)}
+        />
 
         {activeRole === 'runner' && <MyJoinRequestsSection />}
         {activeRole === 'trainer' && <TrainerPendingRequestsSection />}
