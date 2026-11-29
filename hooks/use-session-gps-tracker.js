@@ -11,6 +11,7 @@ import { logDebug } from '../utils/debug-log.js';
 export function useSessionGpsTracker(enabled) {
   const subscriptionRef = useRef(null);
   const startedRef = useRef(false);
+  const generationRef = useRef(0);
   // Diagnóstico: antes este hook no logueaba nada -- ni que arrancó, ni que
   // falló en silencio (el catch original tragaba el error sin dejar rastro),
   // ni que efectivamente llegó al menos un punto real del GPS. Sin esto, un
@@ -20,6 +21,7 @@ export function useSessionGpsTracker(enabled) {
   const loggedFirstPointRef = useRef(false);
 
   const stop = useCallback(async () => {
+    generationRef.current += 1;
     const subscription = subscriptionRef.current;
     subscriptionRef.current = null;
     startedRef.current = false;
@@ -33,6 +35,8 @@ export function useSessionGpsTracker(enabled) {
         return;
       }
       startedRef.current = true;
+      generationRef.current += 1;
+      const generation = generationRef.current;
       loggedFirstPointRef.current = false;
       logDebug('[gps] start() pidiendo watchPositionAsync');
       try {
@@ -59,10 +63,14 @@ export function useSessionGpsTracker(enabled) {
             });
           },
         );
+        if (generation !== generationRef.current) {
+          await subscription.remove();
+          return;
+        }
         subscriptionRef.current = subscription;
         logDebug('[gps] watchPositionAsync OK, suscripción activa');
       } catch (error) {
-        startedRef.current = false;
+        if (generation === generationRef.current) startedRef.current = false;
         logDebug(`[gps] watchPositionAsync ERROR ${error?.message ?? error}`);
       }
     },

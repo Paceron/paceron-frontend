@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { usePreventRemove, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -346,6 +347,7 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
 }
 
 function RouteAttemptLiveScreenContent() {
+  useKeepAwake('route-attempt-live');
   const router = useRouter();
   const navigation = useNavigation();
   const colors = useThemeColors();

@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
@@ -1079,6 +1080,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
 }
 
 function TrainingSessionActiveScreenContent() {
+  useKeepAwake('training-session-active');
   const router = useRouter();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
   const storeRunId = useLiveSessionStore((s) => s.runId);
