@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const TICK_MS = 50;
+const TICK_MS = 250;
 
 // Cronómetro por timestamps (base = Date.now), no por conteo de intervalos —
 // así un frame perdido no acumula error. `wallMs` es el tiempo de pared

@@ -26,6 +26,7 @@ import { syncRun } from '../services/session-sync.js';
 import { send as sendRaw } from '../services/realtime-client.js';
 import { acceptGpsLeg, smoothGpsPoint } from '../utils/distance.js';
 import { buildSetGpsResumeState } from '../utils/live-session-resume.js';
+import { appendTracePoint } from '../utils/trace-points.js';
 import { applyPeerPresence } from '../utils/connected-peers.js';
 import { toIsoUtc } from '../utils/time.js';
 import { useSessionGpsTracker } from './use-session-gps-tracker.js';
@@ -222,7 +223,7 @@ export function useLiveSessionRuntime() {
   const handleGpsPoint = async (point) => {
     const smoothed = smoothGpsPoint(lastSmoothedPointRef.current, point);
     lastSmoothedPointRef.current = smoothed;
-    setTracePoints((prev) => [...prev, smoothed]);
+    setTracePoints((prev) => appendTracePoint(prev, smoothed));
 
     // Movimiento en vivo: SIEMPRE, haya o no serie activa -- efímero, nunca
     // se persiste. Ver spec 2026-09-28, sección "GPS continuo".

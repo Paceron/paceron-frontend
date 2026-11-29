@@ -18,6 +18,7 @@ import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../
 import { isWeb } from '../../utils/platform.js';
 import { formatStopwatch, toIsoUtc } from '../../utils/time.js';
 import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
+import { appendTracePoint } from '../../utils/trace-points.js';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import {
   cancelRun,
@@ -1181,7 +1182,7 @@ function TrainingSessionActiveScreenContent() {
   const handleGpsPoint = async (point) => {
     const smoothed = smoothGpsPoint(lastSmoothedPointRef.current, point);
     lastSmoothedPointRef.current = smoothed;
-    setTracePoints((prev) => [...prev, smoothed]);
+    setTracePoints((prev) => appendTracePoint(prev, smoothed));
 
     const setId = activeSetIdRef.current;
     if (!setId || activePhaseRef.current !== 'running') return;
