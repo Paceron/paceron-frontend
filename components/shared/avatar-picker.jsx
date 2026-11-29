@@ -109,6 +109,7 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
           accessibilityLabel={accessibilityLabel}
           editable={editable}
           idPrefix={`${idPrefix}-viewer`}
+          loading={loading}
           onChange={onPick}
           onClose={() => setViewerVisible(false)}
           onRemove={onRemove}

@@ -1,6 +1,6 @@
 // components/shared/photo-viewer-modal.jsx
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useReducedMotion } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -12,21 +12,36 @@ import { useThemeColors } from '../../theme/colors.js';
 // "quitar" la foto. Mismo patrón de backdrop-close que discard-changes-modal.jsx
 // (backdrop Pressable con onPress=onClose, card Pressable no-op) y mismo
 // guard de reduced-motion que skeleton.jsx (useReducedMotion de reanimated).
-export function PhotoViewerModal({ visible, onClose, uri, editable = false, onChange, onRemove, title, idPrefix, accessibilityLabel }) {
+export function PhotoViewerModal({ visible, onClose, uri, editable = false, onChange, onRemove, loading = false, title, idPrefix, accessibilityLabel }) {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const [imageFailed, setImageFailed] = useState(false);
+  // Qué acción disparó la query en curso, para poner el spinner en SU botón
+  // (el call-site expone un único `loading` para subir y para quitar). Se
+  // limpia cuando `loading` vuelve a false.
+  const [pendingAction, setPendingAction] = useState(null);
 
   useEffect(() => {
     setImageFailed(false);
   }, [uri]);
 
+  useEffect(() => {
+    if (!loading) setPendingAction(null);
+  }, [loading]);
+
   const showImage = Boolean(uri) && !imageFailed;
   const showRemove = editable && Boolean(onRemove) && Boolean(uri);
 
+  // No cierra el visor: queda abierto para mostrar el loading en el botón y,
+  // al subir la nueva foto, mostrarla en grande (el `uri` llega por prop).
   const handleChange = () => {
-    onClose?.();
+    setPendingAction('change');
     onChange?.();
+  };
+
+  const handleRemove = () => {
+    setPendingAction('remove');
+    onRemove?.();
   };
 
   return (
@@ -79,42 +94,59 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
             )}
           </View>
 
-          <View className="flex-row items-center justify-end gap-3 px-4 py-3" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
+          <View className="flex-row flex-wrap items-center justify-end gap-2 px-4 py-3" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
             {editable && (
               <Pressable
                 accessibilityLabel="Cambiar foto"
-                className="h-10 items-center justify-center rounded-full px-4 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15"
+                className={`h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary px-4 hover:opacity-90 active:opacity-80 ${loading ? 'opacity-60' : ''}`}
+                disabled={loading}
                 nativeID={`${idPrefix}-change-button`}
                 onPress={handleChange}
                 testID={`${idPrefix}-change-button`}
               >
-                <Text className="text-sm font-semibold text-primary" nativeID={`${idPrefix}-change-label`} testID={`${idPrefix}-change-label`}>
-                  Cambiar foto
-                </Text>
+                {loading && pendingAction === 'change' ? (
+                  <ActivityIndicator color={colors.onPrimary} size="small" />
+                ) : (
+                  <>
+                    <MaterialCommunityIcons color={colors.onPrimary} name="camera" size={18} />
+                    <Text className="text-sm font-semibold text-[#111518]" nativeID={`${idPrefix}-change-label`} testID={`${idPrefix}-change-label`}>
+                      Cambiar foto
+                    </Text>
+                  </>
+                )}
               </Pressable>
             )}
 
             {showRemove && (
               <Pressable
                 accessibilityLabel="Quitar foto"
-                className="h-10 items-center justify-center rounded-full px-4 hover:bg-red-50 active:opacity-70 dark:hover:bg-red-950/30"
+                className={`h-11 flex-row items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 hover:bg-red-100 active:opacity-80 dark:border-red-900 dark:bg-red-900/20 dark:hover:bg-red-900/30 ${loading ? 'opacity-60' : ''}`}
+                disabled={loading}
                 nativeID={`${idPrefix}-remove-button`}
-                onPress={onRemove}
+                onPress={handleRemove}
                 testID={`${idPrefix}-remove-button`}
               >
-                <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID={`${idPrefix}-remove-label`} testID={`${idPrefix}-remove-label`}>
-                  Quitar
-                </Text>
+                {loading && pendingAction === 'remove' ? (
+                  <ActivityIndicator color="#ef4444" size="small" />
+                ) : (
+                  <>
+                    <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
+                    <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID={`${idPrefix}-remove-label`} testID={`${idPrefix}-remove-label`}>
+                      Quitar
+                    </Text>
+                  </>
+                )}
               </Pressable>
             )}
 
             <Pressable
               accessibilityLabel="Cerrar"
-              className="h-10 items-center justify-center rounded-full border border-slate-200 px-4 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-11 flex-row items-center justify-center gap-2 rounded-full bg-slate-100 px-4 hover:bg-slate-200 active:opacity-80 dark:bg-slate-800 dark:hover:bg-slate-700"
               nativeID={`${idPrefix}-close-button`}
               onPress={onClose}
               testID={`${idPrefix}-close-button`}
             >
+              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
               <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>
                 Cerrar
               </Text>
