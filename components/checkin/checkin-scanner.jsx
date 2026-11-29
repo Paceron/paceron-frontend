@@ -11,6 +11,7 @@ import { parseCheckinQrPayload } from '../../utils/checkin-qr-url.js';
 import { destinationForOutcome, toOutcome } from '../../utils/checkin-outcome.js';
 import { MIN_WAITING_MS, waitMinimum } from '../../utils/checkin-waiting.js';
 import { notifyError, notifySuccess } from '../../utils/haptics.js';
+import { goBackOr } from '../../utils/go-back.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { CheckinWaitingOverlay } from './checkin-waiting-overlay.jsx';
 import { CheckinResult } from './checkin-result.jsx';
@@ -187,7 +188,7 @@ export function CheckinScanner() {
           className="absolute right-5 top-14 h-11 w-11 items-center justify-center rounded-full bg-black/50 active:opacity-70"
           hitSlop={8}
           nativeID="checkin-scanner-close-button"
-          onPress={() => router.back()}
+          onPress={() => goBackOr(router)}
           testID="checkin-scanner-close-button"
         >
           <MaterialCommunityIcons color="#ffffff" name="close" size={26} />

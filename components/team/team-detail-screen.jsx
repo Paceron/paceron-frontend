@@ -7,6 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb, isMobile } from '../../utils/platform.js';
+import { goBackOr } from '../../utils/go-back.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
@@ -911,7 +912,7 @@ function TeamDetailScreenContent({ teamId }) {
   }, [team, members, search, groupFilter, isTrainerView]);
 
   if (loadingTeam) {
-    return <TeamDetailSkeleton onBack={() => router.back()} />;
+    return <TeamDetailSkeleton onBack={() => goBackOr(router)} />;
   }
 
   if (!team) {
@@ -923,7 +924,7 @@ function TeamDetailScreenContent({ teamId }) {
         <Pressable
           className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
           nativeID="team-detail-not-found-back-button"
-          onPress={() => router.back()}
+          onPress={() => goBackOr(router)}
           testID="team-detail-not-found-back-button"
         >
           <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-detail-not-found-back-button-label" testID="team-detail-not-found-back-button-label">
@@ -1114,7 +1115,7 @@ function TeamDetailScreenContent({ teamId }) {
         <Pressable
           className="mb-6 flex-row items-center gap-1.5 self-start py-1 pr-1 hover:opacity-70 active:opacity-70"
           nativeID="team-detail-back-button"
-          onPress={() => router.back()}
+          onPress={() => goBackOr(router)}
           testID="team-detail-back-button"
         >
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />

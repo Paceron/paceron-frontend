@@ -10,6 +10,7 @@ import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useMemberCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
+import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
 import { FIELD_LABEL } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -44,6 +45,7 @@ function MyCalendarScreenContent() {
   const activeTab = useCalendarTabStore((s) => s.activeTab);
   const setActiveTab = useCalendarTabStore((s) => s.setActiveTab);
   const appliedDeepLinkRef = useRef(false);
+  const normalizedDeepLinkDate = normalizeCalendarDateParam(deepLinkDate);
 
   // useCallback -- AggregatedMonthView está memoizado (React.memo) para no
   // re-renderizar el grid de ~35-40 celdas al abrir/cerrar el modal de día,
@@ -61,14 +63,14 @@ function MyCalendarScreenContent() {
   }, []);
 
   useEffect(() => {
-    if (!deepLinkDate || appliedDeepLinkRef.current) return;
+    if (!normalizedDeepLinkDate || appliedDeepLinkRef.current) return;
     appliedDeepLinkRef.current = true;
-    const [year, month] = deepLinkDate.split('-').map(Number);
+    const [year, month] = normalizedDeepLinkDate.split('-').map(Number);
     setVisibleYear(year);
     setVisibleMonth(month);
     setActiveTab('calendario');
-    openDayModal(deepLinkDate);
-  }, [deepLinkDate, setActiveTab, openDayModal]);
+    openDayModal(normalizedDeepLinkDate);
+  }, [normalizedDeepLinkDate, setActiveTab, openDayModal]);
 
   const { from, to } = useMemo(() => monthRange(visibleYear, visibleMonth), [visibleYear, visibleMonth]);
   const { days, loading } = useMemberCalendar(userId, from, to);
