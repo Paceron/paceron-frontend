@@ -2482,3 +2482,20 @@ público de preview (o permitir esos dos GET para no-miembros devolviendo solo
 datos públicos). Mientras tanto, la cuota y `can_receive_payments` sí salen
 del DTO de búsqueda (Gaps 15/17), y el modal no bloquea la solicitud por la
 falta de grupos/roster.
+
+## Gap 47 — feed de sesión en vivo: estado de participantes por corredor sin endpoint batch
+
+La pantalla en vivo del entrenador (`hooks/use-trainer-session-runtime.js`) arma el estado de cada
+participante con una query independiente por miembro: feedback por corredor y `GET
+/session-instances/{id}/runner?athlete_user_id=...` con `refetchInterval: 6000`. Con un roster
+grande eso son N requests cada 6 s desde un solo teléfono (50 corredores = 50 req/6 s; 300 = 50
+req/s), además de un GET por miembro al abrir la pantalla. El WebSocket ya avisa cambios de estado
+en vivo, pero el bootstrap y el refresco de respaldo siguen siendo N+1.
+
+**Pedido concreto:** un endpoint batch, owner/entrenador-only, por sesión — por ejemplo `GET
+/session-instances/{id}/participants-status` — que devuelva para cada atleta del roster el
+`runner_session.status`, timestamps de inicio/fin, progreso de series y, si se quiere evitar el
+segundo fan-out, un resumen mínimo del feedback. Con eso el frontend reemplaza las N queries por
+una sola y puede bajar la frecuencia del polling de respaldo. Mientras no exista, el frontend
+mantiene las queries por miembro (correctas, pero no escalan) y el WS como fuente de actualización
+en vivo.

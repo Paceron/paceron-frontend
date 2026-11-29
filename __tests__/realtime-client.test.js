@@ -305,4 +305,79 @@ describe('realtime-client', () => {
     FakeWebSocket.instances[1].simulateMessage(ackMsg); // y de nuevo tras la reconexión
     expect(acks).toEqual(['ack', 'ack']);
   });
+
+  test('control frames sent while connecting are queued and flushed on open', () => {
+    realtimeClient.connect();
+    realtimeClient.send('session:42', 'control', undefined, { event: 'session_finished' });
+    const socket = FakeWebSocket.instances[0];
+    expect(socket.sent).toHaveLength(0);
+    socket.simulateOpen();
+    const sentControl = socket.sent
+      .map((s) => JSON.parse(s))
+      .find((m) => m.type === 'control');
+    expect(sentControl).toMatchObject({
+      channel: 'session:42',
+      type: 'control',
+      payload: { event: 'session_finished' },
+    });
+  });
+
+  test('non-control frames sent while connecting stay ephemeral (not queued)', () => {
+    realtimeClient.connect();
+    realtimeClient.send('session:42', 'presence', undefined, { event: 'joined' });
+    FakeWebSocket.instances[0].simulateOpen();
+    const sentPresence = FakeWebSocket.instances[0].sent
+      .map((s) => JSON.parse(s))
+      .find((m) => m.type === 'presence');
+    expect(sentPresence).toBeUndefined();
+  });
+
+  test('disconnect() drops queued control frames from the previous connection', () => {
+    realtimeClient.connect();
+    realtimeClient.send('session:42', 'control', undefined, { event: 'session_finished' });
+    realtimeClient.disconnect();
+
+    realtimeClient.connect();
+    const secondSocket = FakeWebSocket.instances[1];
+    secondSocket.simulateOpen();
+    const sentControl = secondSocket.sent
+      .map((s) => JSON.parse(s))
+      .find((m) => m.type === 'control');
+    expect(sentControl).toBeUndefined();
+  });
+
+  test('unsubscribe() drops only queued control frames for that channel', () => {
+    realtimeClient.connect();
+    realtimeClient.send('session:42', 'control', undefined, { event: 'session_finished' });
+    realtimeClient.send('session:99', 'control', undefined, { event: 'session_finished' });
+    realtimeClient.unsubscribe('session:42');
+
+    const socket = FakeWebSocket.instances[0];
+    socket.simulateOpen();
+    const sentControls = socket.sent
+      .map((s) => JSON.parse(s))
+      .filter((m) => m.type === 'control');
+    expect(sentControls).toHaveLength(1);
+    expect(sentControls[0].channel).toBe('session:99');
+  });
+
+  test('closes a dead socket when heartbeat gets no pong', () => {
+    realtimeClient.connect();
+    const socket = FakeWebSocket.instances[0];
+    socket.simulateOpen();
+    jest.advanceTimersByTime(50001);
+    expect(socket.readyState).toBe(3);
+    expect(realtimeClient.getStatus()).toBe('reconnecting');
+  });
+
+  test('keeps the socket alive when pong responds to heartbeat pings', () => {
+    realtimeClient.connect();
+    const socket = FakeWebSocket.instances[0];
+    socket.simulateOpen();
+    jest.advanceTimersByTime(25000);
+    socket.simulateMessage(JSON.stringify({ type: 'pong' }));
+    jest.advanceTimersByTime(25000);
+    expect(socket.readyState).toBe(1);
+    expect(realtimeClient.getStatus()).toBe('open');
+  });
 });
