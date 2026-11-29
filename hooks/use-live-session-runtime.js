@@ -10,6 +10,7 @@ import {
   finalizeRun,
   finishSet as finishSetDb,
   getActiveRun,
+  getGpsPoints,
   getRun,
   getSetsForRun,
   initSessionDb,
@@ -24,6 +25,7 @@ import {
 import { syncRun } from '../services/session-sync.js';
 import { send as sendRaw } from '../services/realtime-client.js';
 import { acceptGpsLeg, smoothGpsPoint } from '../utils/distance.js';
+import { buildSetGpsResumeState } from '../utils/live-session-resume.js';
 import { applyPeerPresence } from '../utils/connected-peers.js';
 import { toIsoUtc } from '../utils/time.js';
 import { useSessionGpsTracker } from './use-session-gps-tracker.js';
@@ -161,6 +163,17 @@ export function useLiveSessionRuntime() {
     return all;
   };
 
+  const hydrateSetGpsState = async (setId, setRow) => {
+    const points = await getGpsPoints(setId);
+    const resume = buildSetGpsResumeState(setRow, points);
+    distanceRef.current.set(setId, resume.distanceMeters);
+    setDistanceBySetId(new Map(distanceRef.current));
+    pointOrderRef.current = resume.nextPointOrder;
+    lastPointRef.current = resume.lastPoint;
+    lastSmoothedPointRef.current = resume.lastPoint;
+    return resume;
+  };
+
   const bootstrap = async () => {
     const startedAt = Date.now();
     logDebug('[live] bootstrap start');
@@ -185,7 +198,14 @@ export function useLiveSessionRuntime() {
       }
       setSessionStarted(runRow.id, Boolean(runRow.gps_enabled));
       setRun(runRow);
-      await reloadSets(runRow.id);
+      const allSets = await reloadSets(runRow.id);
+      const hydratedDistances = new Map();
+      for (const set of allSets) {
+        const distance = Number(set.distance_meters);
+        if (Number.isFinite(distance)) hydratedDistances.set(set.id, distance);
+      }
+      distanceRef.current = hydratedDistances;
+      setDistanceBySetId(new Map(hydratedDistances));
       setBooted(true);
       logDebug(`[live] bootstrap OK total=${Date.now() - startedAt}ms`);
     } catch (error) {
@@ -218,11 +238,12 @@ export function useLiveSessionRuntime() {
 
     if (!lastPointRef.current) {
       lastPointRef.current = point;
-      pointOrderRef.current = 0;
-      await insertGpsPoint(setId, 0, point.latitude, point.longitude, point.timestamp ?? Date.now());
-      distanceRef.current.set(setId, 0);
-      setDistanceBySetId(new Map(distanceRef.current));
-      await updateSetDistance(setId, 0);
+      await insertGpsPoint(setId, pointOrderRef.current, point.latitude, point.longitude, point.timestamp ?? Date.now());
+      if (!distanceRef.current.has(setId)) {
+        distanceRef.current.set(setId, 0);
+        setDistanceBySetId(new Map(distanceRef.current));
+        await updateSetDistance(setId, 0);
+      }
       return;
     }
     const leg = acceptGpsLeg({ from: lastPointRef.current, to: point });
@@ -287,6 +308,7 @@ export function useLiveSessionRuntime() {
     setActiveSet(setId);
     lastPointRef.current = null;
     pointOrderRef.current = 0;
+    await hydrateSetGpsState(setId, sets.find((s) => s.id === setId));
     pausedSnapshotRef.current = { wallMs: 0, activeMs: 0 };
     stopwatch.start();
     setPhase('running');
@@ -316,6 +338,7 @@ export function useLiveSessionRuntime() {
     const setId = activeSetIdRef.current;
     if (!setId || activePhaseRef.current !== 'paused') return;
     logDebug(`[live] resumeSet(${setId})`);
+    await hydrateSetGpsState(setId, sets.find((s) => s.id === setId));
     stopwatch.resumeFrom(pausedSnapshotRef.current);
     setPhase('running');
     broadcastSetStatus({ setId, status: 'started', ...setMeta(setId) });

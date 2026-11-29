@@ -1169,9 +1169,10 @@ export function buildSessionReviewModel(sessionInstance, feedbackGroups = []) {
 
   return exercises.map((exercise) => {
     const setsForExercise = feedbackByExercise.get(String(exercise.id)) ?? [];
+    const usesLegacySetNumbers = setsForExercise.some((f) => f.setNumber === 0);
     const rows = Array.from({ length: Math.max(1, exercise.repeatCount ?? 1) }, (_, i) => {
       const setNumber = i + 1;
-      const feedback = setsForExercise.find((f) => f.setNumber === setNumber) ?? null;
+      const feedback = setsForExercise.find((f) => f.setNumber === (usesLegacySetNumbers ? setNumber - 1 : setNumber)) ?? null;
       const status = feedback ? feedback.completionStatus : 'unregistered';
       return { setNumber, status, feedback };
     });

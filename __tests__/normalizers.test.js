@@ -1130,6 +1130,20 @@ describe('buildSessionReviewModel', () => {
     expect(model[1].rows[0].status).toBe('unregistered'); // ejercicio sin feedback
   });
 
+  test('mergea feedback legacy con set_number base 0 en la serie 1', () => {
+    const groups = [
+      {
+        exerciseId: '501',
+        sets: [
+          { setNumber: 0, completionStatus: 'completed', id: 'legacy-10' },
+        ],
+      },
+    ];
+    const model = buildSessionReviewModel(sessionInstance, groups);
+    expect(model[0].rows[0]).toMatchObject({ setNumber: 1, status: 'completed', feedback: { id: 'legacy-10' } });
+    expect(model[0].rows[1].status).toBe('unregistered');
+  });
+
   test('repeatCount ausente → al menos una fila', () => {
     const model = buildSessionReviewModel({ exercises: [{ id: 1, name: 'X' }] }, []);
     expect(model[0].rows).toHaveLength(1);
