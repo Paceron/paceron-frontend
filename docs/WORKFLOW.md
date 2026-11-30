@@ -47,6 +47,21 @@ git merge --ff-only origin/develop   # dejar develop local == remoto
 git checkout -b feature/mi-cambio
 ```
 
+### 2b. Trabajar en un worktree (`<proyecto>/.worktrees/<nombre>`)
+
+Un `git worktree` no comparte `node_modules`. Antes de levantar Expo, linkearlo
+al del repo principal (ya está en `.git/info/exclude`, nunca commitearlo):
+
+```bash
+ln -s ../../node_modules node_modules
+```
+
+Sin ese link Metro resuelve `expo-router` desde el repo principal pero sirve el
+bundle del cliente como `/node_modules/expo-router/entry.bundle`, que no existe
+dentro del worktree: la request da `UnableToResolveError`/404 y el preview
+aborta con `Error: Premature close` sin llegar a renderizar. Cada worktree tiene
+su propio `.expo/`; si un arranque previo falló, `rm -rf .expo/web/cache`.
+
 ### 3. Trabajar y commitear
 
 Commits atómicos, mensajes en formato Conventional Commits
