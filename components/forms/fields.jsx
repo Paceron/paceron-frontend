@@ -141,6 +141,10 @@ export function SelectField({ label, options, value, onChange, placeholder, disa
       >
         <View className={outline || plain ? 'relative' : 'flex-1 relative'} nativeID={`select-field-${slug}-input-wrapper`} testID={`select-field-${slug}-input-wrapper`}>
           <select
+            aria-describedby={!hideErrorRow && error ? `select-field-${slug}-error` : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-label={label}
+            aria-required={required || undefined}
             className={`${outline ? SELECT_CLASS_OUTLINE : (plain ? SELECT_CLASS_PLAIN : (dense ? SELECT_CLASS_DENSE : SELECT_CLASS))} ${showChevron && !plain && !outline ? 'pr-9' : ''} ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
             style={outline && fixedWidth ? { width: fixedWidth } : undefined}
             value={value}
@@ -179,7 +183,7 @@ export function SelectField({ label, options, value, onChange, placeholder, disa
       </View>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`select-field-${slug}-error-row`} testID={`select-field-${slug}-error-row`}>
-          {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`select-field-${slug}-error`} testID={`select-field-${slug}-error`}>{error}</Text>}
+          {error && <Text accessibilityLiveRegion="polite" className="text-xs text-red-600 dark:text-red-400" nativeID={`select-field-${slug}-error`} testID={`select-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
     </View>
@@ -257,6 +261,9 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
     <View className={className ?? 'mb-5'} nativeID={`date-field-${slug}`} testID={`date-field-${slug}`}>
       {!hideLabel && <Text className={labelClassName} nativeID={`date-field-${slug}-label`} testID={`date-field-${slug}-label`}>{label}</Text>}
       <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
         className={`${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-800 ${borderClass}`}
         disabled={disabled}
         onPress={() => setPickerVisible(true)}
@@ -417,6 +424,9 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
     <View className={className ?? 'mb-5'} nativeID={`time-field-${slug}`} testID={`time-field-${slug}`}>
       <Text className={FIELD_LABEL} nativeID={`time-field-${slug}-label`} testID={`time-field-${slug}-label`}>{label}</Text>
       <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
         className={`h-12 flex-row items-center rounded-xl border px-4 hover:bg-slate-100 dark:hover:bg-slate-800 ${borderClass}`}
         disabled={disabled}
         onPress={() => setPickerVisible(true)}
@@ -529,6 +539,9 @@ export function DurationField({ label, value, onChange, error, touched, disabled
       {!hideLabel && <Text className={FIELD_LABEL} nativeID={`duration-field-${slug}-label`} testID={`duration-field-${slug}-label`}>{label}</Text>}
       <View className={`min-h-12 flex-row items-center rounded-xl border px-4 ${borderColor}`} nativeID={`duration-field-${slug}-box`} testID={`duration-field-${slug}-box`}>
         <TextInput
+          accessibilityLabel={label}
+          aria-describedby={!hideErrorRow && error ? `duration-field-${slug}-error` : undefined}
+          aria-invalid={error ? true : undefined}
           className={INPUT_CLASS}
           editable={!disabled}
           keyboardType="number-pad"
@@ -613,6 +626,9 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
         testID={`input-field-${slug}-row`}
       >
         <TextInput
+          accessibilityLabel={label}
+          aria-describedby={!hideErrorRow && error ? `input-field-${slug}-error` : undefined}
+          aria-invalid={error ? true : undefined}
           autoCapitalize={autoCapitalize}
           autoComplete={autoComplete}
           autoFocus={autoFocus}
@@ -716,7 +732,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
       {!hideErrorRow && (
         <View className="h-5 pt-1" nativeID={`input-field-${slug}-error-row`} testID={`input-field-${slug}-error-row`}>
           {error ? (
-            <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`input-field-${slug}-error`} testID={`input-field-${slug}-error`}>{error}</Text>
+            <Text accessibilityLiveRegion="polite" className="text-xs text-red-600 dark:text-red-400" nativeID={`input-field-${slug}-error`} testID={`input-field-${slug}-error`}>{error}</Text>
           ) : hint ? (
             <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`input-field-${slug}-hint`} testID={`input-field-${slug}-hint`}>{hint}</Text>
           ) : null}
@@ -769,6 +785,9 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
         </Text>
       )}
       <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
         className={triggerClass}
         onPress={disabled ? undefined : () => setVisible(true)}
         nativeID={`picker-field-${slug}-trigger`}

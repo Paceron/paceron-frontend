@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
@@ -712,6 +712,8 @@ function TeamDetailScreenContent({ teamId }) {
   // (email, suscripción, y el grupo de cada uno) es información que hoy
   // solo ve quien gestiona el equipo.
   const isTrainerView = activeRole === 'trainer';
+  const { width: windowWidth } = useWindowDimensions();
+  const compactHeader = windowWidth < 560;
   // El toggle "Mostrar los grupos a los corredores" (Editar equipo) solo
   // afecta a la vista de corredor común — quien gestiona el equipo siempre
   // ve los grupos, con o sin el toggle prendido.
@@ -1126,7 +1128,7 @@ function TeamDetailScreenContent({ teamId }) {
         </Reveal>
 
         <Reveal delay={40} idPrefix="team-detail-header-reveal">
-        <View className="mb-5 flex-row items-start gap-4" nativeID="team-detail-header" testID="team-detail-header">
+        <View className="mb-5 flex-row flex-wrap items-start gap-4" nativeID="team-detail-header" testID="team-detail-header">
           <AvatarPicker
             accessibilityLabel={`Ícono de ${team.name}`}
             idPrefix="team-detail-photo"
@@ -1137,7 +1139,7 @@ function TeamDetailScreenContent({ teamId }) {
             size={64}
             uri={team.iconUrl}
           />
-          <View className="flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
+          <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
             <View className="mb-1 flex-row flex-wrap items-center gap-2" nativeID="team-detail-title-row" testID="team-detail-title-row">
               <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white" nativeID="team-detail-name" testID="team-detail-name">
                 {team.name}
@@ -1153,6 +1155,12 @@ function TeamDetailScreenContent({ teamId }) {
               </View>
             ) : null}
           </View>
+          <View
+            className="flex-row items-center gap-2"
+            nativeID="team-detail-header-actions"
+            style={compactHeader ? { justifyContent: 'flex-end', width: '100%' } : undefined}
+            testID="team-detail-header-actions"
+          >
           {/* "Sobre el equipo" -- antes la pestaña General, ahora un modal.
               Visible para cualquiera (no gateado por canManageTeam): la
               info del equipo no es solo para quien lo gestiona. */}
@@ -1201,6 +1209,7 @@ function TeamDetailScreenContent({ teamId }) {
               />
             </IconTooltip>
           )}
+          </View>
         </View>
         </Reveal>
 
