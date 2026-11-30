@@ -730,10 +730,20 @@ function TeamDetailScreenContent({ teamId }) {
   const setActiveTab = useTeamDetailTabStore((s) => s.setActiveTab);
   const teamIdForTab = team?.id ?? null;
   const activeTab = teamIdForTab != null && String(storedTeamId) === String(teamIdForTab) ? storedTab : 'corredores';
+  const appliedTabParamRef = useRef(false);
   useEffect(() => {
     if (teamIdForTab == null) return;
     ensureTeamTab(teamIdForTab);
-  }, [ensureTeamTab, teamIdForTab]);
+    if (appliedTabParamRef.current) return;
+    const tab = TAB_ALIASES[params.tab] ?? params.tab;
+    const visibleTabIds = TABS
+      .filter((item) => item.id !== 'grupos' || isTrainerView)
+      .map((item) => item.id);
+    if (visibleTabIds.includes(tab)) {
+      appliedTabParamRef.current = true;
+      setActiveTab(tab);
+    }
+  }, [ensureTeamTab, isTrainerView, params.tab, setActiveTab, teamIdForTab]);
   // Cada pestaña se monta la primera vez que se abre y queda montada: al
   // volver, filtros, scroll y queries conservan su estado en vez de
   // reiniciarse. Las que nunca se visitaron no se montan.
@@ -741,16 +751,6 @@ function TeamDetailScreenContent({ teamId }) {
   useEffect(() => {
     setVisitedTabs((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
   }, [activeTab]);
-  const appliedTabParamRef = useRef(false);
-  useEffect(() => {
-    if (appliedTabParamRef.current) return;
-    appliedTabParamRef.current = true;
-    const tab = TAB_ALIASES[params.tab] ?? params.tab;
-    const visibleTabIds = TABS
-      .filter((item) => item.id !== 'grupos' || isTrainerView)
-      .map((item) => item.id);
-    if (visibleTabIds.includes(tab)) setActiveTab(tab);
-  }, [isTrainerView, params.tab, setActiveTab]);
   const scrollViewRef = useRef(null);
   const focusCompetitionId = params.focus ?? null;
   const [search, setSearch] = useState('');
