@@ -1,5 +1,10 @@
 import { densifyPlanDays } from './training-plan-days.js';
 
+export function formatSessionDaysLabel(days = []) {
+  const label = days.length === 1 ? 'Día' : 'Días';
+  return days.length > 0 ? `${label} ${days.join(', ')}` : label;
+}
+
 export function buildTrainingPlanSummary(plan, sessions = []) {
   const dayCount = Number.isInteger(plan?.dayCount) ? plan.dayCount : 0;
   const days = densifyPlanDays(dayCount, plan?.days ?? []);

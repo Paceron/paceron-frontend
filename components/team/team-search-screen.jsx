@@ -49,7 +49,7 @@ function TeamSearchResultCard({ team, membershipFee, onOpen }) {
       testID={idPrefix}
     >
       <View className="flex-row items-start gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <AvatarPicker idPrefix={`${idPrefix}-avatar`} placeholder="team" size={44} uri={team.iconUrl} viewable />
+        <AvatarPicker accessibilityLabel={`Ícono de ${team.name}`} idPrefix={`${idPrefix}-avatar`} placeholder="team" size={44} uri={team.iconUrl} viewable />
         <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
           <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
             {team.name}
@@ -223,8 +223,10 @@ function TeamSearchScreenContent() {
                 className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
                 nativeID="team-search-name-input"
                 onChangeText={setName}
+                onSubmitEditing={handleSearch}
                 placeholder="Buscar por nombre"
                 placeholderTextColor={colors.onSurfaceVariant}
+                returnKeyType="search"
                 testID="team-search-name-input"
                 value={name}
               />
@@ -274,6 +276,18 @@ function TeamSearchScreenContent() {
             </View>
           )}
         </SectionCard>
+
+        {!searched && (
+          <View className="items-center rounded-xl border border-dashed border-slate-300 px-6 py-10 dark:border-slate-600" nativeID="team-search-initial-state" testID="team-search-initial-state">
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-search-outline" size={36} />
+            <Text className="mt-3 text-base font-semibold text-slate-900 dark:text-white" nativeID="team-search-initial-title" testID="team-search-initial-title">
+              Encontrá tu próximo equipo
+            </Text>
+            <Text className="mt-1 max-w-sm text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-search-initial-description" testID="team-search-initial-description">
+              Buscá por nombre o abrí los filtros para encontrar equipos por nivel y ubicación.
+            </Text>
+          </View>
+        )}
 
         {searched && (
           loading && visibleResults.length === 0 ? (

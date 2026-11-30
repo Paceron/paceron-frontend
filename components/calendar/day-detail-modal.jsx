@@ -225,9 +225,12 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
           testID="day-detail-modal-card"
         >
           <View className="relative" nativeID="day-detail-modal-card-inner" testID="day-detail-modal-card-inner">
-            <Text className="mb-3 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
-              {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
-            </Text>
+            <View className="mb-3 flex-row items-center justify-between gap-2" nativeID="day-detail-modal-header" testID="day-detail-modal-header">
+              <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
+                {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
+              </Text>
+              <IconButton icon="close" idPrefix="day-detail-modal-close" label="Cerrar" onPress={handleClose} size={36} variant="ghost" />
+            </View>
             {loading ? (
               <View className="items-center justify-center py-6" nativeID="day-detail-modal-loading" testID="day-detail-modal-loading">
                 <ActivityIndicator color={colors.primary} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />

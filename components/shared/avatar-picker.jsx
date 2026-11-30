@@ -55,10 +55,15 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
     <View className="relative border border-slate-200 dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: loading || (!editable && !viewable) }}
         className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-slate-100 dark:bg-slate-800'}`}
         disabled={loading || (!editable && !viewable)}
         nativeID={`${idPrefix}-button`}
-        onPress={handlePress}
+        onPress={(event) => {
+          event?.stopPropagation?.();
+          handlePress();
+        }}
         style={{ height: size, width: size }}
         testID={`${idPrefix}-button`}
       >

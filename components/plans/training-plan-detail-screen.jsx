@@ -24,7 +24,7 @@ import { ErrorState } from '../shared/error-state.jsx';
 import { DeleteTrainingPlanModal } from './delete-training-plan-modal.jsx';
 import { EXERCISE_KIND_META, DAY_KIND_META, SESSION_ROLE_ORDER, SESSION_ROLE_META, buildExerciseStatLine } from './exercise-kind-meta.js';
 import { densifyPlanDays } from '../../utils/training-plan-days.js';
-import { buildTrainingPlanSummary } from '../../utils/training-plan-summary.js';
+import { buildTrainingPlanSummary, formatSessionDaysLabel } from '../../utils/training-plan-summary.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
 
@@ -613,7 +613,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
                       </Text>
                     </View>
                     <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`training-plan-detail-session-${session.sessionId}-meta`} testID={`training-plan-detail-session-${session.sessionId}-meta`}>
-                      Días {session.days.join(', ')} · {session.activityCount} {session.activityCount === 1 ? 'actividad' : 'actividades'}
+                      {formatSessionDaysLabel(session.days)} · {session.activityCount} {session.activityCount === 1 ? 'actividad' : 'actividades'}
                       {session.presencialCount > 0 ? ` · ${session.presencialCount} presencial` : ''}
                     </Text>
                   </View>

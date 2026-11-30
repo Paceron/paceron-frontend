@@ -1,4 +1,4 @@
-import { buildTrainingPlanSummary } from '../utils/training-plan-summary.js';
+import { buildTrainingPlanSummary, formatSessionDaysLabel } from '../utils/training-plan-summary.js';
 
 const PLAN = {
   dayCount: 5,
@@ -56,5 +56,11 @@ describe('buildTrainingPlanSummary', () => {
     const summary = buildTrainingPlanSummary(PLAN, []);
 
     expect(summary.sessions.map((session) => session.name)).toEqual(['Sesión no encontrada', 'Sesión no encontrada']);
+  });
+
+  test('usa singular para una sola fecha y plural para varias', () => {
+    expect(formatSessionDaysLabel([1])).toBe('Día 1');
+    expect(formatSessionDaysLabel([1, 4])).toBe('Días 1, 4');
+    expect(formatSessionDaysLabel([])).toBe('Días');
   });
 });
