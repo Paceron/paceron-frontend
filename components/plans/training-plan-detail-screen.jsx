@@ -245,38 +245,41 @@ function ActivityRow({ idPrefix, activity, session, exercisesById, sessionsLoadi
 // despliega por separado (ActivityRow) dentro de la misma tarjeta de día.
 function DayRow({ day, sessions, exercisesById, sessionsLoading, exercisesLoading }) {
   const idPrefix = `plan-detail-day-${day.sequenceNo}`;
-  const restMeta = DAY_KIND_META.rest;
+
+  if (day.activities.length === 0) {
+    return (
+      <RestRangeRow
+        row={{ start: day.sequenceNo, end: day.sequenceNo, count: 1, days: [day] }}
+      />
+    );
+  }
+
+  const activityLabel = day.activities.length === 1 ? '1 actividad' : `${day.activities.length} actividades`;
 
   return (
-    <View nativeID={idPrefix} testID={idPrefix}>
-      <Text className="mb-1.5 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        {`Día ${day.sequenceNo}`}
-      </Text>
-      {day.activities.length === 0 ? (
-        <View className={`flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900`} nativeID={`${idPrefix}-rest`} testID={`${idPrefix}-rest`}>
-          <View className={`h-9 w-9 items-center justify-center rounded-full ${restMeta.bg}`} nativeID={`${idPrefix}-rest-icon`} testID={`${idPrefix}-rest-icon`}>
-            <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={16} />
-          </View>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-rest-label`} testID={`${idPrefix}-rest-label`}>
-            {restMeta.label}
-          </Text>
-        </View>
-      ) : (
-        <View className="gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-activities`} testID={`${idPrefix}-activities`}>
-          {day.activities.map((activity) => (
-            <ActivityRow
-              activity={activity}
-              exercisesById={exercisesById}
-              exercisesLoading={exercisesLoading}
-              idPrefix={`${idPrefix}-activity-${activity.position}`}
-              key={activity.position}
-              session={sessions.find((s) => s.id === activity.sessionId)}
-              sessionsLoading={sessionsLoading}
-              showPosition={day.activities.length > 1}
-            />
-          ))}
-        </View>
-      )}
+    <View className="rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+      <View className="mb-2 flex-row items-center justify-between gap-2 px-1" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+          {`Día ${day.sequenceNo}`}
+        </Text>
+        <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-count`} testID={`${idPrefix}-count`}>
+          {activityLabel}
+        </Text>
+      </View>
+      <View className="gap-2" nativeID={`${idPrefix}-activities`} testID={`${idPrefix}-activities`}>
+        {day.activities.map((activity) => (
+          <ActivityRow
+            activity={activity}
+            exercisesById={exercisesById}
+            exercisesLoading={exercisesLoading}
+            idPrefix={`${idPrefix}-activity-${activity.position}`}
+            key={activity.position}
+            session={sessions.find((s) => s.id === activity.sessionId)}
+            sessionsLoading={sessionsLoading}
+            showPosition={day.activities.length > 1}
+          />
+        ))}
+      </View>
     </View>
   );
 }
