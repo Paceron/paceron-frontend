@@ -1,0 +1,54 @@
+/* Perfil — identidad, datos de entrenador y ajustes */
+
+.pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 18px; }
+.pr-avatar {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--primary-tint); color: var(--accent-deep);
+  font-size: 20px; font-weight: 850; letter-spacing: .02em;
+}
+.pr-avatar.lg { width: 84px; height: 84px; font-size: 26px; }
+.pr-head b { display: block; font-size: 20px; letter-spacing: -.03em; }
+.pr-head small { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+
+.pr-rows { border-top: 1px solid var(--line); }
+.pr-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pr-row:last-child { border-bottom: 0; }
+.pr-row.plain { grid-template-columns: minmax(0, 1fr) auto; }
+.pr-row .pill, .pr-row .end, .pr-row a { justify-self: end; }
+.pr-row .lead { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--surface-2); color: var(--muted); }
+.pr-row .k { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.pr-row .v { margin-top: 2px; font-size: 13.5px; font-weight: 650; }
+.pr-row .end { color: var(--muted); font-size: 12px; }
+
+.pr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pr-card-title { display: flex; align-items: center; gap: 9px; }
+.pr-card-title .icon { color: var(--accent-deep); }
+
+.pr-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.pr-fact { padding: 14px 16px; border-left: 1px solid var(--line); }
+.pr-fact:first-child { border-left: 0; padding-left: 0; }
+.pr-fact .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pr-fact .v { margin-top: 6px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+
+.pr-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.pr-metric { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.pr-metric .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pr-metric .v { margin-top: 6px; font-size: 20px; font-weight: 820; letter-spacing: -.03em; line-height: 1.1; }
+.pr-metric .s { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+@media (max-width: 900px) {
+  .pr-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .pr-facts { grid-template-columns: 1fr; }
+  .pr-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pr-metric { padding: 12px 11px; }
+  .pr-metric .k { font-size: 10.5px; letter-spacing: .07em; }
+  .pr-metric .v { font-size: 17px; }
+  .pr-metric .s { font-size: 11px; line-height: 1.35; }
+  .pr-fact { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0; }
+  .pr-fact:first-child { border-top: 0; padding-top: 0; }
+  .pr-head b { font-size: 18px; }
+  .pr-avatar { width: 56px; height: 56px; font-size: 18px; }
+}
