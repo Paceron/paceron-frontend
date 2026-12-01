@@ -42,7 +42,7 @@ Diez pantallas, cada una en las tres direcciones:
 3. **Equipo** — identidad, roster con búsqueda, leaderboard, grupos (solo entrenador) y competencias.
 4. **Rendimiento** — KPIs, radar, cumplimiento, ranking.
 5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
-6. **Historial** — sesiones y comparación con lo planificado (corredor).
+6. **Historial** — pestaña de Entrenamientos para los dos roles: filtros por equipo, grupo, fecha, ejercicio y corredor, filas por sesión + corredor con series, menú, selección múltiple y estados; comparación con promedio (la sesión de hoy no suma), gráfico y detalle por serie.
 7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
 8. **Finanzas** — cobros y pagos: pestañas, ventana de 6 meses, deuda y vencimientos, comprobantes.
 9. **Perfil** — identidad, datos de entrenador y ajustes.
@@ -58,6 +58,7 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
 - **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
 - **Finanzas**: pestañas Cobros/Pagos según rol, ventana de 6 meses con sus flechas, deuda por período, vencimientos con pago, neto por cobro y comprobante solo de los pagos aprobados; estados de carga, vacío y error.
+- **Historial**: los filtros y el orden reales, filas por sesión + corredor (no por serie), menú con comparar/seleccionar/eliminar, modo selección y borrado en lote, carga paginada y estados. La comparación suma sus propios filtros de rango/tipo/equipo, promedio que excluye la sesión de hoy sin terminar, exportación CSV/PDF y el detalle por ejercicio y serie (objetivo, desviación, series extra, "Sin objetivo").
 
 ## Qué decidir
 

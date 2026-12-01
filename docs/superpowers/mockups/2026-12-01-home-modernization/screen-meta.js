@@ -16,7 +16,11 @@ window.SCREENS_META = [
   },
   {
     id: 'history', label: 'Historial', group: 'Entrenamientos', icon: 'activity',
-    views: [{ id: 'list', label: 'Historial' }, { id: 'comparison', label: 'Comparación', roles: ['runner'] }],
+    views: [
+      { id: 'list', label: 'Historial' },
+      { id: 'comparison', label: 'Comparación', roles: ['runner'] },
+      { id: 'detail', label: 'Detalle', roles: ['runner'] },
+    ],
   },
   {
     id: 'catalog', label: 'Catálogo', group: 'Entrenamientos', icon: 'book', roles: ['trainer'],

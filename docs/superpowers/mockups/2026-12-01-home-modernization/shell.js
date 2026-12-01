@@ -56,6 +56,16 @@
     flame: '<path d="M12 3s5 4 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 1-5.5 1-7.5Z"/>',
     medal: '<circle cx="12" cy="15" r="5"/><path d="m8 4 2 5M16 4l-2 5"/>',
     send: '<path d="M4 12 20 4l-4 16-4-7-8-1Z"/>',
+    sort: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+    'check-circle': '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    skip: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8M16 9v6"/>',
+    circle: '<circle cx="12" cy="12" r="8.5"/>',
+    'circle-half': '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/>',
+    scale: '<path d="M12 4v16M6 20h12"/><path d="m12 6-5 6h10l-5-6Z"/>',
+    history: '<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 5v5h5"/><path d="M12 8v4l3 2"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 5v6h-6"/>',
+    file: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+    run: '<circle cx="14" cy="5" r="2"/><path d="m9 20 2.5-5-2-2 1-4 3 2 3 1"/><path d="m13.5 15 3 5"/>',
   };
 
   const sprite = `<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">${Object.entries(ICONS)
