@@ -4,7 +4,7 @@
 
 **Goal:** Tocar un avatar abre un visor con la foto en grande y acciones según de quién es la foto (editable → Cambiar/Quitar; ajena → solo ver), en un solo componente.
 
-**Architecture:** Un helper puro decide qué hace el tap (`pick`/`view-editable`/`view-readonly`/`none`) según `editable`/`viewable`/`hasPhoto`. `AvatarPicker` usa ese helper y, cuando corresponde, monta un `PhotoViewerModal` nuevo (lightbox presentacional). Los call-sites editables lo heredan sin cambios; los solo-lectura hacen opt-in con `viewable` solo donde el tap está libre.
+**Architecture:** Un helper puro decide qué hace el tap (`view-editable`/`view-readonly`/`none`) según `editable`/`viewable`/`hasPhoto`. `AvatarPicker` usa ese helper y, cuando corresponde, monta un `PhotoViewerModal` nuevo (lightbox presentacional). Los call-sites editables lo heredan sin cambios; los solo-lectura hacen opt-in con `viewable` solo donde el tap está libre.
 
 **Tech Stack:** React Native + RN Web, NativeWind, `expo-image`, `Modal` de RN, `react-native-reanimated` (`useReducedMotion`). Sin dependencias nuevas.
 
@@ -23,7 +23,7 @@
 ## Review Focus
 
 - **Imagen que falla al cargar dentro del visor** (404 del bucket, conocido): debe caer a un placeholder/estado vacío, no mostrar imagen rota ni romper — Task 2 lo maneja con `onError`, verificación manual.
-- **Editable sin foto**: tocar va al picker (agregar), no abre un visor vacío — cubierto por el test de Task 1.
+- **Editable sin foto**: tocar abre el visor con placeholder y la acción “Cambiar foto”; no dispara el picker directo — cubierto por el test de Task 1.
 - **Solo-lectura `viewable` sin foto**: no-op, no abre visor vacío — cubierto por el test de Task 1.
 - **`onRemove` ausente en un call-site editable** (ej. register): el visor no muestra "Quitar" — Task 2 lo gatea por prop, verificación manual.
 - **Avatar `viewable` dentro de otro `Modal`** (stacking, ej. participante en sesión en vivo): comportamiento nativo distinto — Task 4, verificación en device.
@@ -37,7 +37,7 @@
 - Test: `__tests__/avatar-tap.test.js`
 
 **Interfaces:**
-- Produces: `resolveAvatarTap({ editable, viewable, hasPhoto }) -> 'pick' | 'view-editable' | 'view-readonly' | 'none'`
+- Produces: `resolveAvatarTap({ editable, viewable, hasPhoto }) -> 'view-editable' | 'view-readonly' | 'none'`
 
 - [ ] **Step 1: Escribir el test que falla** — `__tests__/avatar-tap.test.js`, un caso por fila de la tabla del spec:
 
@@ -47,8 +47,8 @@ import { resolveAvatarTap } from '../utils/avatar-tap.js';
 test('editable con foto -> visor editable', () => {
   expect(resolveAvatarTap({ editable: true, viewable: false, hasPhoto: true })).toBe('view-editable');
 });
-test('editable sin foto -> picker directo', () => {
-  expect(resolveAvatarTap({ editable: true, viewable: false, hasPhoto: false })).toBe('pick');
+test('editable sin foto -> visor editable (cambiar desde el visor)', () => {
+  expect(resolveAvatarTap({ editable: true, viewable: false, hasPhoto: false })).toBe('view-editable');
 });
 test('solo lectura viewable con foto -> visor solo lectura', () => {
   expect(resolveAvatarTap({ editable: false, viewable: true, hasPhoto: true })).toBe('view-readonly');
@@ -62,7 +62,7 @@ test('solo lectura sin viewable -> nada (el padre maneja el tap)', () => {
 ```
 
 - [ ] **Step 2: Correr y verificar que falla** — `npx jest avatar-tap` → FAIL ("resolveAvatarTap is not a function").
-- [ ] **Step 3: Implementar `resolveAvatarTap({ editable, viewable, hasPhoto })` en `utils/avatar-tap.js`** — editable manda sobre viewable; devuelve `'pick'` si editable sin foto, `'view-editable'` si editable con foto, `'view-readonly'` si viewable con foto, `'none'` en el resto.
+- [ ] **Step 3: Implementar `resolveAvatarTap({ editable, viewable, hasPhoto })` en `utils/avatar-tap.js`** — `editable` siempre devuelve `'view-editable'` (con o sin foto; el picker se elige desde “Cambiar foto” dentro del visor), `viewable` con foto devuelve `'view-readonly'`, el resto `'none'`.
 - [ ] **Step 4: Correr y verificar que pasa** — `npx jest avatar-tap` → PASS (5/5).
 - [ ] **Step 5: Commit** — `git add utils/avatar-tap.js __tests__/avatar-tap.test.js && git commit -m "feat(avatar): resolve tap action by ownership and photo presence"`
 
@@ -102,7 +102,7 @@ test('solo lectura sin viewable -> nada (el padre maneja el tap)', () => {
   - Sumar `viewable = false` a los props.
   - `const hasPhoto = Boolean(uri) && !imageFailed;` (ya existe como `showImage`).
   - Estado `const [viewerVisible, setViewerVisible] = useState(false);`.
-  - `onPress` del avatar: `switch (resolveAvatarTap({ editable, viewable, hasPhoto }))` → `'pick'`: `onPick()`; `'view-editable'`/`'view-readonly'`: `setViewerVisible(true)`; `'none'`: nada.
+  - `onPress` del avatar: `switch (resolveAvatarTap({ editable, viewable, hasPhoto }))` → `'view-editable'`/`'view-readonly'`: `setViewerVisible(true)`; `'none'`: nada.
   - `disabled = loading || (!editable && !viewable)` (así el solo-lectura sin `viewable` sigue cediendo el tap al padre, como hoy).
   - Montar `<PhotoViewerModal visible={viewerVisible} onClose={() => setViewerVisible(false)} uri={uri} editable={editable} onChange={onPick} onRemove={onRemove} idPrefix={`${idPrefix}-viewer`} accessibilityLabel={accessibilityLabel} />`.
   - **Sacar el badge inline de basurero** (`${idPrefix}-remove-button`); **conservar** el badge de lápiz (`${idPrefix}-edit-badge`).
@@ -131,4 +131,4 @@ test('solo lectura sin viewable -> nada (el padre maneja el tap)', () => {
 **Files:** ninguno (verificación).
 
 - [ ] **Step 1: Suite + lint** — `npm test` (incluye `avatar-tap`) y `npm run lint`, los dos en verde.
-- [ ] **Step 2: Entregar al usuario un guion de prueba manual** (el preview no corre desde el worktree — `.claude/launch.json` vive en el checkout principal): (a) Mi perfil → tocar mi foto → visor con `[Cambiar][Quitar][Cerrar]`; sin foto → abre el picker directo. (b) Ícono de equipo que administro → ídem. (c) Avatar ajeno en roster/leaderboard con `viewable` → visor solo lectura. (d) Header (web) y drawer (mobile) → siguen abriendo su menú, NO el visor. (e) Foto que falla a cargar → placeholder en el visor, no imagen rota. (f) Dark mode y un viewport angosto.
+- [ ] **Step 2: Entregar al usuario un guion de prueba manual** (el preview no corre desde el worktree — `.claude/launch.json` vive en el checkout principal): (a) Mi perfil → tocar mi foto → visor con `[Cambiar][Quitar][Cerrar]`; sin foto → visor con placeholder y “Cambiar foto”. (b) Ícono de equipo que administro → ídem. (c) Avatar ajeno en roster/leaderboard con `viewable` → visor solo lectura. (d) Header (web) y drawer (mobile) → siguen abriendo su menú, NO el visor. (e) Foto que falla a cargar → placeholder en el visor, no imagen rota. (f) Dark mode y un viewport angosto.

@@ -108,7 +108,7 @@ proyecto (verificado: 6 archivos, cero solapamiento).
    | caso | condición | acción al tocar |
    |---|---|---|
    | editable, con foto | `onPick` y `uri` | abre el visor (editable) |
-   | editable, sin foto | `onPick` y `!uri` | dispara `onPick` directo (agregar) |
+   | editable, sin foto | `onPick` y `!uri` | abre el visor (editable) con placeholder; “Cambiar foto” dispara el picker |
    | solo lectura, viewable, con foto | `!onPick` y `viewable` y `uri` | abre el visor (solo lectura) |
    | solo lectura, sin viewable | `!onPick` y `!viewable` | comportamiento actual: deshabilitado, el padre maneja el tap |
    | solo lectura, viewable, sin foto | `!onPick` y `viewable` y `!uri` | no-op (no hay foto que ver) |
