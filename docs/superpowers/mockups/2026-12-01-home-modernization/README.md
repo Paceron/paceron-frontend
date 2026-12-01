@@ -43,7 +43,7 @@ Diez pantallas, cada una en las tres direcciones:
 4. **Rendimiento** — KPIs, radar, cumplimiento, ranking.
 5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
 6. **Historial** — sesiones y comparación con lo planificado (corredor).
-7. **Asistencia** — registro, QR, PDF y compartir.
+7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
 8. **Finanzas** — cobros con gráfico mensual; pagos para ambos roles.
 9. **Perfil** — identidad, datos de entrenador y ajustes.
 10. **Sesión** — previo, en vivo y revisión.

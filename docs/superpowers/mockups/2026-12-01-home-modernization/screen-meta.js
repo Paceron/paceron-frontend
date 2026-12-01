@@ -21,7 +21,10 @@ window.SCREENS_META = [
     id: 'catalog', label: 'Catálogo', group: 'Entrenamientos', icon: 'book', roles: ['trainer'],
     views: [{ id: 'plans', label: 'Planes' }, { id: 'sessions', label: 'Sesiones' }, { id: 'exercises', label: 'Ejercicios' }],
   },
-  { id: 'attendance', label: 'Asistencia', group: 'Operación', icon: 'qr' },
+  {
+    id: 'attendance', label: 'Asistencia', group: 'Operación', icon: 'qr',
+    views: [{ id: 'registro', label: 'Registro' }, { id: 'seleccion', label: 'Selección' }],
+  },
   {
     id: 'finances', label: 'Finanzas', group: 'Cuenta', icon: 'card',
     views: [
