@@ -38,7 +38,7 @@ Cada pantalla muestra al costado qué mirar en esa vista.
 Diez pantallas, cada una en las tres direcciones:
 
 1. **Inicio** — entrenador y corredor.
-2. **Calendario** — mes, semana, día.
+2. **Calendario** — mes, semana, día y detalle del día; filtros equipo/grupo, cruces y cancelaciones.
 3. **Equipo** — corredores, grupos (solo entrenador), competencias.
 4. **Rendimiento** — KPIs, radar, cumplimiento, ranking.
 5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
@@ -49,6 +49,13 @@ Diez pantallas, cada una en las tres direcciones:
 10. **Sesión** — previo, en vivo y revisión.
 
 Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corredor), diciembre 2026.
+
+## Iteración de flujos
+
+La primera entrega comparó direcciones visuales. La segunda está alineando cada pantalla con su flujo real, sin perder información:
+
+- **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
+- **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
 
 ## Qué decidir
 

@@ -11,7 +11,7 @@ window.SCREENS_META = [
   { id: 'performance', label: 'Rendimiento', group: 'Equipos', icon: 'chart' },
   {
     id: 'calendar', label: 'Calendario', group: 'Entrenamientos', icon: 'calendar',
-    views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }],
+    views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }, { id: 'detail', label: 'Detalle' }],
   },
   {
     id: 'history', label: 'Historial', group: 'Entrenamientos', icon: 'activity',
