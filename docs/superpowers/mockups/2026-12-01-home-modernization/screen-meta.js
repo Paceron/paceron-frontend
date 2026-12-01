@@ -9,7 +9,10 @@ window.SCREENS_META = [
       { id: 'competitions', label: 'Competencias' },
     ],
   },
-  { id: 'performance', label: 'Rendimiento', group: 'Equipos', icon: 'chart' },
+  {
+    id: 'performance', label: 'Rendimiento', group: 'Equipos', icon: 'chart',
+    views: [{ id: 'metrics', label: 'Métricas' }, { id: 'charts', label: 'Gráficos' }, { id: 'comparison', label: 'Comparación' }],
+  },
   {
     id: 'calendar', label: 'Calendario', group: 'Entrenamientos', icon: 'calendar',
     views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }, { id: 'detail', label: 'Detalle' }],
