@@ -44,7 +44,7 @@ Diez pantallas, cada una en las tres direcciones:
 5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
 6. **Historial** — sesiones y comparación con lo planificado (corredor).
 7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
-8. **Finanzas** — cobros con gráfico mensual; pagos para ambos roles.
+8. **Finanzas** — cobros y pagos: pestañas, ventana de 6 meses, deuda y vencimientos, comprobantes.
 9. **Perfil** — identidad, datos de entrenador y ajustes.
 10. **Sesión** — previo, en vivo y revisión.
 
@@ -57,6 +57,7 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
 - **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
+- **Finanzas**: pestañas Cobros/Pagos según rol, ventana de 6 meses con sus flechas, deuda por período, vencimientos con pago, neto por cobro y comprobante solo de los pagos aprobados; estados de carga, vacío y error.
 
 ## Qué decidir
 
