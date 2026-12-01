@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useTeam } from '../../hooks/use-teams.js';
+import { useTeamPreview } from '../../hooks/use-team-preview.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
 import { formatMonthlyFee } from '../../utils/currency.js';
@@ -51,12 +52,20 @@ function DetailSection({ children, icon, idPrefix, title }) {
   );
 }
 
-export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requesting, pendingTeamIds, primaryAction = null, secondaryAction = null }) {
+export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requesting, pendingTeamIds, primaryAction = null, secondaryAction = null, usePublicPreview = false }) {
   const colors = useThemeColors();
   const userId = useAuthStore((state) => state.userId);
-  const { team: fullTeam } = useTeam(team?.id);
-  const { groups, loading: groupsLoading, error: groupsError } = useGroups(team?.id, userId);
-  const { members, loading: membersLoading, error: membersError } = useTeamRoster(team?.id);
+  const { preview, loading: previewLoading, error: previewError } = useTeamPreview(team?.id, { enabled: usePublicPreview });
+  const { team: teamDetail } = useTeam(team?.id, { enabled: !usePublicPreview });
+  const { groups: detailGroups, loading: detailGroupsLoading, error: detailGroupsError } = useGroups(team?.id, userId, { enabled: !usePublicPreview });
+  const { members: detailMembers, loading: detailMembersLoading, error: detailMembersError } = useTeamRoster(team?.id, [], { enabled: !usePublicPreview });
+  const fullTeam = usePublicPreview ? preview?.team : teamDetail;
+  const groups = usePublicPreview ? (preview?.groups ?? []) : detailGroups;
+  const members = usePublicPreview ? (preview?.members ?? []) : detailMembers;
+  const groupsLoading = usePublicPreview ? previewLoading : detailGroupsLoading;
+  const groupsError = usePublicPreview ? previewError : detailGroupsError;
+  const membersLoading = usePublicPreview ? previewLoading : detailMembersLoading;
+  const membersError = usePublicPreview ? previewError : detailMembersError;
   const data = { ...(team ?? {}), ...(fullTeam ?? {}) };
   const membershipFee = fullTeam?.membershipFee ?? team?.membershipFee ?? null;
   const canReceivePayments = fullTeam?.canReceivePayments ?? team?.canReceivePayments;

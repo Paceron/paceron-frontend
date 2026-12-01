@@ -121,6 +121,26 @@ export function toTeamModel(dto) {
   };
 }
 
+export function toTeamPreviewModel(dto) {
+  if (!dto || !dto.team) return null;
+  return {
+    team: toTeamModel(dto.team),
+    groups: (dto.groups ?? []).map((group) => ({ id: String(group.id), name: group.name })),
+    members: (dto.members ?? []).map((member) => {
+      const groupIds = (member.group_ids ?? []).map(String);
+      return {
+        id: String(member.user_id),
+        userId: String(member.user_id),
+        name: `${member.name ?? ''} ${member.surname ?? ''}`.trim() || 'Corredor',
+        photoUrl: member.photo_url ?? null,
+        groupId: groupIds[0] ?? null,
+        groupIds,
+        joinedAt: member.joined_at ?? null,
+      };
+    }),
+  };
+}
+
 export function toCreateTeamPayload(form) {
   const payload = {
     name: form.name,
@@ -1134,6 +1154,26 @@ export function toSessionFeedbackModel(dto) {
     annotations: dto.annotations ?? null,
     createdAt: dto.created_at ?? null,
     updatedAt: dto.updated_at ?? null,
+  };
+}
+
+// Estado batch de participantes de una sesión (Gap 47): roster activo con su
+// runner_session (o null) y el feedback resumido para derivar progreso.
+export function toSessionParticipantsStatusModel(dto) {
+  if (!dto) return null;
+  return {
+    sessionInstanceId: dto.session_instance_id != null ? String(dto.session_instance_id) : null,
+    teamId: dto.team_id != null ? String(dto.team_id) : null,
+    groupId: dto.group_id != null ? String(dto.group_id) : null,
+    participants: (dto.participants ?? []).map((participant) => {
+      const runnerSession = toRunnerSessionModel(participant.runner_session);
+      return {
+        userId: String(participant.athlete_user_id),
+        runnerSession,
+        runnerStatus: runnerSession?.status ?? null,
+      };
+    }),
+    feedback: (dto.feedback ?? []).map(toSessionFeedbackModel).filter(Boolean),
   };
 }
 

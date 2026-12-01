@@ -6,6 +6,7 @@ import {
   mockFinishRunnerSession,
   mockGetRunnerSession,
   mockGetSessionFeedback,
+  mockGetSessionParticipantsStatus,
   mockInterruptRunnerSession,
   mockUpdateWorkoutFeedback,
 } from './__mocks__/runner-session-mock.js';
@@ -61,6 +62,11 @@ export async function getSessionFeedback(sessionInstanceId, athleteUserId) {
   return await api.get(
     `/session-instances/${Number(sessionInstanceId)}/feedback${withAthleteQuery(athleteUserId)}`,
   );
+}
+
+export async function getSessionParticipantsStatus(sessionInstanceId) {
+  if (USE_MOCKS) return await mockGetSessionParticipantsStatus(sessionInstanceId);
+  return await api.get(`/session-instances/${Number(sessionInstanceId)}/participants-status`);
 }
 
 // GET /api/v1/workout-feedback/:id/points — puntos GPS de una serie (solo

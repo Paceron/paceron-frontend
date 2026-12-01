@@ -8,6 +8,8 @@
 // - GET feedback de una sesión lee la lista compartida de workout-feedback
 //   (ver __getMockFeedbacks) para que lo creado por el sync/aparezca acá.
 import { __getMockFeedbacks, __getMockPoints } from './workoutFeedback-mock.js';
+import { __getSessionAssignmentMeta } from './calendar-mock.js';
+import { mockGetGroupUsers } from './groups-mock.js';
 
 let nextRunnerSessionId = 1;
 const runnerSessions = [];
@@ -76,6 +78,10 @@ export function __countFinishedRunnerSessionsByCompetition(competitionId, athlet
   return runnerSessions.filter(
     (r) => r.competition_id === Number(competitionId) && r.athlete_user_id === Number(athleteUserId) && r.status === 'finished',
   ).length;
+}
+
+export function __listRunnerSessionsBySession(sessionInstanceId) {
+  return runnerSessions.filter((r) => String(r.session_instance_id) === String(sessionInstanceId));
 }
 
 // Lista CRUDA (sin joins) de las filas de runner_session de UN atleta contra
@@ -197,6 +203,42 @@ function toFeedbackResponse(f) {
 export async function mockGetSessionFeedback(sessionInstanceId, athleteUserId) {
   const rows = findBySession(sessionInstanceId, athleteUserId);
   return { data: rows.map(toFeedbackResponse) };
+}
+
+export async function mockGetSessionParticipantsStatus(sessionInstanceId) {
+  const meta = await __getSessionAssignmentMeta(sessionInstanceId);
+  if (!meta) {
+    const error = new Error('instancia de sesión no encontrada');
+    error.status = 404;
+    throw error;
+  }
+  const groupUsers = await mockGetGroupUsers(meta.groupId);
+  const rosterIds = [...new Set((groupUsers ?? []).map((u) => Number(u.user_id)))].sort((a, b) => a - b);
+  const runnerByAthlete = new Map(
+    __listRunnerSessionsBySession(sessionInstanceId).map((row) => [String(row.athlete_user_id), row]),
+  );
+  const feedback = __getMockFeedbacks()
+    .filter((f) => String(f.assigned_session_id) === String(sessionInstanceId) && rosterIds.includes(Number(f.athlete_user_id)))
+    .sort((a, b) => (
+      Number(a.athlete_user_id) - Number(b.athlete_user_id)
+      || Number(a.assigned_exercise_id) - Number(b.assigned_exercise_id)
+      || Number(a.set_number) - Number(b.set_number)
+      || Number(a.id) - Number(b.id)
+    ))
+    .map(toFeedbackResponse);
+
+  return {
+    data: {
+      session_instance_id: Number(sessionInstanceId),
+      team_id: meta.teamId != null ? Number(meta.teamId) : null,
+      group_id: meta.groupId != null ? Number(meta.groupId) : null,
+      participants: rosterIds.map((athleteUserId) => ({
+        athlete_user_id: athleteUserId,
+        runner_session: runnerByAthlete.get(String(athleteUserId)) ?? null,
+      })),
+      feedback,
+    },
+  };
 }
 
 export async function mockUpdateWorkoutFeedback(feedbackId, payload) {

@@ -6,11 +6,11 @@ import { toGroupModel, toCreateGroupPayload, toUpdateGroupPayload } from '../ser
 // (ver CLAUDE.md). Asignar un plan a un grupo se maneja por el calendario
 // (docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md) — este hook no tiene nada
 // que ver con eso.
-export function useGroups(teamId, userId) {
+export function useGroups(teamId, userId, { enabled = true } = {}) {
   const query = useQuery({
     queryKey: ['groups', teamId],
     queryFn: () => listGroupsService(teamId, userId).then((dtos) => dtos.map((dto) => toGroupModel(dto))),
-    enabled: Boolean(teamId && userId),
+    enabled: Boolean(teamId && userId) && enabled,
   });
   return { groups: query.data ?? [], loading: query.isLoading, error: query.error };
 }

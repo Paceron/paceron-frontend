@@ -14,18 +14,18 @@ import { batchLookupUsers } from '../services/user.js';
 // deduplicando este fetch si el mismo roster se vuelve a montar en la
 // sesión, aunque ya no dedupea por-usuario-individual entre equipos
 // distintos (no hace falta: ahora es 1 sola request por roster, no N).
-export function useTeamRoster(teamId, groupIds = []) {
+export function useTeamRoster(teamId, groupIds = [], { enabled = true } = {}) {
   const teamUsersQuery = useQuery({
     queryKey: ['team-users', teamId],
     queryFn: () => getTeamUsers(teamId),
-    enabled: Boolean(teamId),
+    enabled: Boolean(teamId) && enabled,
   });
 
   const groupUsersQueries = useQueries({
     queries: groupIds.map((groupId) => ({
       queryKey: ['group-users', groupId],
       queryFn: () => getGroupUsers(groupId),
-      enabled: Boolean(groupId),
+      enabled: Boolean(groupId) && enabled,
     })),
   });
 
@@ -42,7 +42,7 @@ export function useTeamRoster(teamId, groupIds = []) {
   const usersQuery = useQuery({
     queryKey: ['users-batch', teamId, uniqueUserIds.join(',')],
     queryFn: () => batchLookupUsers(uniqueUserIds),
-    enabled: uniqueUserIds.length > 0,
+    enabled: enabled && uniqueUserIds.length > 0,
   });
 
   const userById = new Map((usersQuery.data ?? []).map((user) => [user.user_id, user]));

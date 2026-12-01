@@ -102,13 +102,13 @@ function TrainerSessionReviewScreenContent() {
   const feedOptions = runnerMembers.map((m) => ({ id: m.userId, name: m.name }));
   const attendedCount = sortedParticipants.filter((p) => p.runnerStatus === 'finished' || p.runnerStatus === 'interrupted' || p.runnerStatus === 'wip').length;
 
-  // useTrainerSessionSummary no expone refetch propio (son varios useQueries
-  // por roster, uno por corredor) -- invalidar por prefijo alcanza, sin
-  // necesidad de armar la key exacta de cada corredor.
+  // La query batch no expone un refetch propio acá; invalidar por prefijo
+  // alcanza y además refresca las pantallas de revisión por atleta.
   const queryClient = useQueryClient();
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['session-feedback'] }),
     queryClient.invalidateQueries({ queryKey: ['runner-session'] }),
+    queryClient.invalidateQueries({ queryKey: ['session-participants-status'] }),
     queryClient.invalidateQueries({ queryKey: ['team-users', teamId] }),
   ]));
 

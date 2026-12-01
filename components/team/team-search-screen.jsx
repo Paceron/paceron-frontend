@@ -343,6 +343,7 @@ function TeamSearchScreenContent() {
           pendingTeamIds={myPendingTeamIds}
           requesting={isCreating && requestingTeamId === previewTeam?.id}
           team={previewTeam}
+          usePublicPreview
           visible={Boolean(previewTeam)}
         />
 

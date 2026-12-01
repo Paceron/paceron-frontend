@@ -2470,6 +2470,14 @@ frontend en verde al cerrar (detalle en el report de Tarea 19,
 
 ## Gap 46 — la vista previa pública de un equipo no garantiza grupos ni roster
 
+> **Resuelto (2026-11-30).** El backend agregó `GET /teams/{id}/preview`
+> (PR #135): equipo + grupos + roster público para usuarios autenticados,
+> sin membresía y solo si el equipo es visible. El frontend lo consume con
+> `getTeamPreview` / `useTeamPreview` y el modal de búsqueda (`usePublicPreview`);
+> las invitaciones privadas siguen usando el camino legacy. Si
+> `show_groups_to_runners=false`, el backend devuelve grupos y `group_ids`
+> vacíos y la UI muestra su estado vacío habitual.
+
 `TeamSearchPreviewModal` (búsqueda de equipos) intenta mostrar el detalle
 completo antes de unirse: usa `GET /teams/{id}` para descripción, requisitos,
 cuota y datos generales, y además `GET /groups?team_id&user_id` +
@@ -2484,6 +2492,15 @@ del DTO de búsqueda (Gaps 15/17), y el modal no bloquea la solicitud por la
 falta de grupos/roster.
 
 ## Gap 47 — feed de sesión en vivo: estado de participantes por corredor sin endpoint batch
+
+> **Resuelto (2026-11-30).** El backend agregó
+> `GET /session-instances/{id}/participants-status` (PR #138), owner/entrenador-only,
+> con roster activo + `runner_session` por atleta y feedback resumido. El frontend
+> reemplazó los fan-outs de `useTrainerSessionSummary` y `useTrainerSessionRuntime`
+> por una sola query con polling de 6 s (`useSessionParticipantsStatus`), deriva el
+> progreso de las filas de feedback y mantiene el WebSocket como actualización
+> inmediata. La revisión detallada por atleta sigue usando
+> `GET /session-instances/{id}/feedback?athlete_user_id=...`.
 
 La pantalla en vivo del entrenador (`hooks/use-trainer-session-runtime.js`) arma el estado de cada
 participante con una query independiente por miembro: feedback por corredor y `GET

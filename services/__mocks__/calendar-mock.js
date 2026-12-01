@@ -403,6 +403,18 @@ export async function mockGetSessionInstance(sessionInstanceId) {
   return assignment.session_instance;
 }
 
+export async function __getSessionAssignmentMeta(sessionInstanceId) {
+  const id = Number(sessionInstanceId);
+  const assignment = mockCalendarAssignments.find((a) => a.session_instance?.id === id);
+  if (!assignment) return null;
+  const group = await mockGetGroup(assignment.group_id);
+  return {
+    sessionInstanceId: String(id),
+    groupId: String(assignment.group_id),
+    teamId: group?.team_id != null ? String(group.team_id) : null,
+  };
+}
+
 // POST /groups/{id}/calendar/stamp -- estampa un plan a partir de una
 // fecha de inicio. El rango de fechas sale de `day_count` (autoritativo,
 // §8.6 -- NUNCA de `days.length`: un plan de N días con el último slot
