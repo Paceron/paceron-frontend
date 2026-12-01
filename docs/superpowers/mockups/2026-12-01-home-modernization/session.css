@@ -1,0 +1,66 @@
+/* Sesión — previo, en vivo y revisión */
+
+.ss-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 16px; }
+.ss-hero b { display: block; font-size: 20px; letter-spacing: -.03em; }
+.ss-hero small { display: block; margin-top: 5px; color: var(--muted); font-size: 12.5px; }
+.ss-hero .clock { font-size: 34px; font-weight: 850; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ss-hero .clock small { display: block; margin-top: 6px; font-size: 11px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+.ss-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.ss-fact { padding: 13px 16px; border-left: 1px solid var(--line); }
+.ss-fact:first-child { border-left: 0; padding-left: 0; }
+.ss-fact .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ss-fact .v { margin-top: 5px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+
+.ss-ex { padding: 14px 0; border-top: 1px solid var(--line); }
+.ss-ex:first-child { border-top: 0; padding-top: 0; }
+.ss-ex-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ss-ex-head b { font-size: 14px; }
+.ss-ex-head small { color: var(--muted); font-size: 12px; }
+
+.ss-set { display: grid; grid-template-columns: 28px minmax(0, 1fr) 84px 96px; align-items: center; gap: 12px; padding: 7px 0; font-size: 13px; }
+.ss-set + .ss-set { border-top: 1px solid var(--line); }
+.ss-set .n { color: var(--muted); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ss-set .plan { color: var(--muted); font-variant-numeric: tabular-nums; }
+.ss-set .done { font-weight: 750; font-variant-numeric: tabular-nums; }
+.ss-set .done[data-empty='true'] { color: var(--muted); font-weight: 600; }
+.ss-set .state { text-align: right; }
+
+.ss-live { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.ss-timer { text-align: center; padding: 18px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ss-timer .big { font-size: 46px; font-weight: 850; letter-spacing: -.055em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ss-timer .lab { margin-top: 8px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ss-timer .btn { margin-top: 14px; }
+
+.ss-slide { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ss-slide button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 750; }
+.ss-slide button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+
+.ss-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ss-metric { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ss-metric .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.ss-metric .v { margin-top: 6px; font-size: 24px; font-weight: 820; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ss-metric .s { margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+.ss-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
+
+@media (max-width: 1100px) {
+  .ss-live { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .ss-hero { grid-template-columns: 1fr; }
+  .ss-hero .clock { font-size: 30px; }
+  .ss-hero .clock small { text-align: left; }
+  .ss-facts { grid-template-columns: 1fr; }
+  .ss-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ss-metric { padding: 12px 11px; }
+  .ss-metric .k { font-size: 10.5px; letter-spacing: .07em; }
+  .ss-metric .v { font-size: 19px; }
+  .ss-metric .s { font-size: 11px; line-height: 1.35; }
+  .ss-fact { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0; }
+  .ss-fact:first-child { border-top: 0; padding-top: 0; }
+  .ss-set { grid-template-columns: 24px minmax(0, 1fr) 76px; }
+  .ss-set .state { display: none; }
+  .ss-timer .big { font-size: 38px; }
+}
