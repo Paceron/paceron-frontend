@@ -1,0 +1,107 @@
+/* Historial y comparación — compartido entre las tres direcciones */
+
+.hs-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.hs-filters {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+}
+.hs-field .k { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hs-field .box {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+  font-size: 13px; font-weight: 650;
+}
+.hs-field .box .icon { color: var(--muted); }
+
+.hs-compare-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.hs-compare-cta .note { color: var(--muted); font-size: 12px; }
+
+.hs-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.hs-fact { padding: 14px 16px; border-left: 1px solid var(--line); }
+.hs-fact:first-child { border-left: 0; padding-left: 0; }
+.hs-fact .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hs-fact .v { margin-top: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.hs-fact .v small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: 0; }
+
+.hs-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.hs-metric { padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.hs-metric .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.hs-metric .v { margin-top: 6px; font-size: 26px; font-weight: 820; letter-spacing: -.035em; line-height: 1; }
+.hs-metric .s { margin-top: 5px; color: var(--muted); font-size: 12px; }
+
+/* Carriles con fecha — Pista / Pulso */
+.hs-lane { display: grid; grid-template-columns: 72px minmax(0, 1fr) 92px auto; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+.hs-lane:first-child { border-top: 0; }
+.hs-date { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.hs-who b { display: block; font-size: 13.5px; letter-spacing: -.01em; }
+.hs-who small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.hs-pct { text-align: right; }
+.hs-pct b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hs-pct small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.hs-pct[data-low='true'] b { color: var(--muted); }
+.hs-meter { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.hs-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.hs-meter[data-low='true'] > span { background: var(--muted); }
+
+.hs-side .stack { gap: 14px; }
+.hs-side-stat { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.hs-side-stat:first-child { border-top: 0; padding-top: 0; }
+.hs-side-stat .k { color: var(--muted); font-size: 12px; }
+.hs-side-stat .v { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Comparación */
+.hs-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; margin-bottom: 16px; }
+.hs-hero .big { font-size: 40px; font-weight: 850; letter-spacing: -.05em; line-height: 1; }
+.hs-hero .big small { margin-left: 6px; color: var(--muted); font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.hs-hero p { margin: 8px 0 0; max-width: 560px; color: var(--muted); font-size: 13px; }
+
+.hs-cmp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 120px; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.hs-cmp-row:first-child { border-top: 0; }
+.hs-cmp-row .meta b { display: block; font-size: 13.5px; }
+.hs-cmp-row .meta small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+.hs-cmp-row .bar-line { display: flex; align-items: center; gap: 10px; }
+.hs-cmp-row .bar-line .hs-meter { flex: 1; }
+.hs-cmp-row .bar-line b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.hs-ex { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px 64px; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.hs-ex:first-child { border-top: 0; }
+.hs-ex .plan, .hs-ex .done { color: var(--muted); font-size: 12px; }
+.hs-ex .done b { color: var(--text); font-weight: 700; }
+.hs-ex .pct { text-align: right; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* Direcciones */
+.hs-base .hs-lane { grid-template-columns: 72px minmax(0, 1fr) 84px 120px auto; }
+
+.hs-pista .hs-lane { grid-template-columns: 64px minmax(0, 1fr) 78px auto; }
+.hs-pista .hs-lane .hs-meter { display: none; }
+.hs-pista .hs-fact .v { font-size: 26px; }
+
+.hs-pulso .hs-lane { grid-template-columns: 62px minmax(0, 1fr) 96px 86px; }
+.hs-pulso .hs-hero .big { font-size: 46px; }
+
+@media (max-width: 1100px) {
+  .hs-ex { grid-template-columns: minmax(0, 1fr) 130px 60px; }
+  .hs-ex .plan { display: none; }
+}
+
+@media (max-width: 900px) {
+  .hs-base .hs-table-trainer th:nth-child(3), .hs-base .hs-table-trainer td:nth-child(3),
+  .hs-base .hs-table-trainer th:nth-child(4), .hs-base .hs-table-trainer td:nth-child(4) { display: none; }
+  .hs-base .hs-table-runner th:nth-child(4), .hs-base .hs-table-runner td:nth-child(4) { display: none; }
+  .hs-filters { grid-template-columns: 1fr 1fr; }
+  .hs-base .hs-lane, .hs-pista .hs-lane, .hs-pulso .hs-lane { grid-template-columns: 58px minmax(0, 1fr) auto; }
+  .hs-lane .hs-meter, .hs-lane .hs-pct small { display: none; }
+}
+
+@media (max-width: 760px) {
+  .hs-facts, .hs-metrics { grid-template-columns: 1fr; }
+  .hs-fact { border-left: 0; border-top: 1px solid var(--line); padding: 12px 0; }
+  .hs-fact:first-child { border-top: 0; padding-top: 0; }
+  .hs-metric { padding: 13px 14px; }
+  .hs-ex { grid-template-columns: minmax(0, 1fr) 56px; }
+  .hs-ex .done { display: none; }
+  .hs-cmp-row { grid-template-columns: 54px minmax(0, 1fr) 64px; }
+  .hs-hero { grid-template-columns: 1fr; }
+  .hs-hero .big { font-size: 34px; }
+}
