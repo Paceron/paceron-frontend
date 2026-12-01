@@ -8,10 +8,16 @@ import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useAdministeredCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
+import { useCalendarPeriod } from '../../hooks/use-calendar-period.js';
+import { useGroups } from '../../hooks/use-groups.js';
 import { useTeams } from '../../hooks/use-teams.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
+import { addDays, startOfWeek } from '../../utils/calendar-view-range.js';
+import { computeTodayIso } from '../../utils/calendar-today.js';
+import { buildTrainerCalendarSummary } from '../../utils/calendar-trainer-summary.js';
+import { resolveGroupShortcutTarget } from '../../utils/calendar-group-shortcut.js';
+import { formatDisplayDate, formatShortDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -20,8 +26,13 @@ import { FilterPanel } from '../shared/filter-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { AggregatedMonthView } from './aggregated-month-view.jsx';
+import { AggregatedWeekView } from './aggregated-week-view.jsx';
+import { AggregatedDayView } from './aggregated-day-view.jsx';
+import { CalendarPeriodNav } from './calendar-period-nav.jsx';
+import { CalendarViewToggle } from './calendar-view-toggle.jsx';
 import { DayDetailModal } from './day-detail-modal.jsx';
 import { TeamGroupPickerModal } from './team-group-picker-modal.jsx';
+import { TrainerCalendarSummary } from './trainer-calendar-summary.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -39,17 +50,29 @@ function AdministeredCalendarScreenContent() {
   const queryClient = useQueryClient();
   const userId = useAuthStore((s) => s.userId);
 
-  const today = new Date();
-  const [visibleYear, setVisibleYear] = useState(today.getFullYear());
-  const [visibleMonth, setVisibleMonth] = useState(today.getMonth() + 1);
+  const todayIso = useMemo(() => computeTodayIso(), []);
+  const {
+    view,
+    changeView,
+    anchorDate,
+    setAnchorDate,
+    visibleYear,
+    visibleMonth,
+    currentMonthISO,
+    from,
+    to,
+    goToMonth,
+    shiftPeriod,
+    goToToday,
+  } = useCalendarPeriod(todayIso);
   const [filterTeamId, setFilterTeamId] = useState('');
   const [filterGroupId, setFilterGroupId] = useState('');
   const [openDate, setOpenDate] = useState(null);
+  const [focusAssignmentId, setFocusAssignmentId] = useState(null);
   const [groupPickerVisible, setGroupPickerVisible] = useState(false);
-  // Lista completa de equipos administrados (no derivada de `days`, a
-  // diferencia de `teamOptions` más abajo) -- el atajo tiene que poder
-  // apuntar a un grupo sin nada asignado este mes, que nunca aparecería en
-  // la lista day-derived.
+  // Lista completa de equipos administrados, no derivada del rango visible
+  // -- el atajo y el filtro tienen que poder apuntar a un equipo/grupo sin
+  // nada asignado en la vista actual.
   const { teams: allTeams } = useTeams();
   const administeredTeamOptions = useMemo(() => selectAdministeredTeams(allTeams, userId).map((t) => ({ id: t.id, name: t.name })), [allTeams, userId]);
   const [dayModalVisible, setDayModalVisible] = useState(false);
@@ -65,53 +88,43 @@ function AdministeredCalendarScreenContent() {
   // igual.
   const openDayModal = useCallback((date) => {
     setOpenDate(date);
+    setFocusAssignmentId(null);
     setDayModalVisible(true);
   }, []);
 
   const handleMonthChange = useCallback((year, month) => {
-    setVisibleYear(year);
-    setVisibleMonth(month);
-  }, []);
+    goToMonth(year, month);
+  }, [goToMonth]);
 
   useEffect(() => {
     if (!normalizedDeepLinkDate || appliedDeepLinkRef.current) return;
     appliedDeepLinkRef.current = true;
-    const [year, month] = normalizedDeepLinkDate.split('-').map(Number);
-    setVisibleYear(year);
-    setVisibleMonth(month);
+    changeView('month');
+    setAnchorDate(normalizedDeepLinkDate);
     setActiveTab('calendario');
     openDayModal(normalizedDeepLinkDate);
-  }, [normalizedDeepLinkDate, setActiveTab, openDayModal]);
+  }, [changeView, normalizedDeepLinkDate, openDayModal, setActiveTab, setAnchorDate]);
 
-  const { from, to } = useMemo(() => monthRange(visibleYear, visibleMonth), [visibleYear, visibleMonth]);
   const { days, loading } = useAdministeredCalendar(userId, from, to);
-  usePrefetchAdjacentCalendars('administered', userId, visibleYear, visibleMonth);
-  const currentMonthISO = `${visibleYear}-${pad2(visibleMonth)}-01`;
+  usePrefetchAdjacentCalendars('administered', userId, visibleYear, visibleMonth, { enabled: view === 'month' });
 
   const { from: upcomingFrom, to: upcomingTo } = useMemo(() => upcomingTrainingsRange(), []);
   const { days: upcomingDaysRaw, loading: upcomingLoading, isFetching: upcomingIsFetching } = useAdministeredCalendar(userId, upcomingFrom, upcomingTo);
   const upcomingTrainings = useMemo(() => selectUpcomingTrainings(upcomingDaysRaw), [upcomingDaysRaw]);
 
   // A diferencia del corredor, un entrenador puede administrar más de un
-  // grupo por equipo — el select de grupo queda anidado al de equipo,
-  // derivados los dos del mes visible (misma limitación que el filtro del
-  // corredor: un equipo/grupo sin días este mes no aparece hasta que
-  // tenga contenido en algún mes).
-  const teamOptions = useMemo(() => {
-    const map = new Map();
-    for (const day of days) {
-      if (!map.has(day.teamId)) map.set(day.teamId, { teamId: day.teamId, teamName: day.teamName });
-    }
-    return Array.from(map.values());
-  }, [days]);
-  const groupOptions = useMemo(() => {
-    if (!filterTeamId) return [];
-    const map = new Map();
-    for (const day of days) {
-      if (day.teamId === filterTeamId && !map.has(day.groupId)) map.set(day.groupId, { groupId: day.groupId, groupName: day.groupName });
-    }
-    return Array.from(map.values());
-  }, [days, filterTeamId]);
+  // grupo por equipo. Los equipos salen de la lista completa (no del rango
+  // visible) para que el filtro siga usable al cambiar Mes/Semana/Día;
+  // los grupos se resuelven por equipo al elegirlo.
+  const { groups: filterGroups, loading: filterGroupsLoading, error: filterGroupsError } = useGroups(filterTeamId || null, userId);
+  const teamOptions = useMemo(
+    () => administeredTeamOptions.map((team) => ({ teamId: team.id, teamName: team.name })),
+    [administeredTeamOptions],
+  );
+  const groupOptions = useMemo(
+    () => (filterTeamId ? filterGroups.map((group) => ({ groupId: String(group.id), groupName: group.name })) : []),
+    [filterGroups, filterTeamId],
+  );
 
   const handleTeamChange = (teamId) => {
     setFilterTeamId(teamId);
@@ -140,6 +153,34 @@ function AdministeredCalendarScreenContent() {
     return map;
   }, [filteredDays]);
 
+  const trainerSummary = useMemo(
+    () => buildTrainerCalendarSummary({ days: filteredDays, upcomingTrainings: filteredUpcomingTrainings, todayIso }),
+    [filteredDays, filteredUpcomingTrainings, todayIso],
+  );
+  const weekStart = startOfWeek(anchorDate);
+  const weekLabel = `${formatShortDate(weekStart)} – ${formatShortDate(addDays(weekStart, 6))}`;
+  const dayLabel = `${formatWeekdayLabel(anchorDate)}, ${formatDisplayDate(anchorDate)}`;
+
+  const handleGroupShortcut = () => {
+    const target = resolveGroupShortcutTarget({ teamId: filterTeamId, groupId: filterGroupId, groups: groupOptions });
+    if (target.mode === 'direct') {
+      router.push(`/teams/${target.teamId}/groups/${target.groupId}/calendar`);
+      return;
+    }
+    setGroupPickerVisible(true);
+  };
+
+  const handleWeekDayPress = (date) => {
+    setAnchorDate(date);
+    changeView('day');
+  };
+
+  const handleDayViewSelect = (assignment) => {
+    setOpenDate(anchorDate);
+    setFocusAssignmentId(assignment.id);
+    setDayModalVisible(true);
+  };
+
   const openAssignments = openDate ? daysByDate[openDate] ?? [] : [];
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
@@ -164,17 +205,6 @@ function AdministeredCalendarScreenContent() {
             Entrenamientos
           </Text>
           <View className="flex-1" nativeID="administered-calendar-screen-header-spacer" testID="administered-calendar-screen-header-spacer" />
-          <Pressable
-            className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="administered-calendar-screen-group-shortcut-button"
-            onPress={() => setGroupPickerVisible(true)}
-            testID="administered-calendar-screen-group-shortcut-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-edit" size={16} />
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="administered-calendar-screen-group-shortcut-button-label" testID="administered-calendar-screen-group-shortcut-button-label">
-              Ir al calendario de un grupo
-            </Text>
-          </Pressable>
         </View>
 
         <SectionTabBar active={activeTab} idPrefix="administered-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
@@ -197,30 +227,94 @@ function AdministeredCalendarScreenContent() {
               <View className="flex-1" nativeID="administered-calendar-screen-filter-group-wrapper" testID="administered-calendar-screen-filter-group-wrapper">
                 <ResponsiveSelectField
                   dense
-                  disabled={!filterTeamId || groupOptions.length === 0}
+                  disabled={!filterTeamId || filterGroupsLoading || groupOptions.length === 0}
                   hideErrorRow
                   label="Grupo"
+                  loading={filterGroupsLoading}
                   onChange={setFilterGroupId}
                   options={groupOptions.map((g) => ({ id: g.groupId, name: g.groupName }))}
-                  placeholder="Todos los grupos"
+                  placeholder={!filterTeamId ? 'Todos los grupos' : filterGroupsLoading ? 'Cargando grupos…' : 'Todos los grupos'}
                   value={filterGroupId}
                 />
+                {filterGroupsError ? (
+                  <Text className="mt-1 text-xs text-red-600 dark:text-red-400" nativeID="administered-calendar-screen-filter-groups-error" testID="administered-calendar-screen-filter-groups-error">
+                    No pudimos cargar los grupos.
+                  </Text>
+                ) : null}
               </View>
             </FilterPanel>
 
-            <Text className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="administered-calendar-screen-calendar-section-title" testID="administered-calendar-screen-calendar-section-title">
-              Calendario
-            </Text>
+            <View className="mb-2 flex-row flex-wrap items-center gap-2" nativeID="administered-calendar-screen-calendar-header" testID="administered-calendar-screen-calendar-header">
+              <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="administered-calendar-screen-calendar-section-title" testID="administered-calendar-screen-calendar-section-title">
+                Calendario
+              </Text>
+              <View className="flex-1" nativeID="administered-calendar-screen-calendar-header-spacer" testID="administered-calendar-screen-calendar-header-spacer" />
+              <View className="flex-row flex-wrap items-center justify-end gap-2" nativeID="administered-calendar-screen-calendar-header-actions" testID="administered-calendar-screen-calendar-header-actions">
+                <CalendarViewToggle idPrefix="administered-calendar-view-toggle" onChange={changeView} value={view} />
+                <Pressable
+                  accessibilityLabel="Abrir calendario de un grupo"
+                  accessibilityRole="button"
+                  className="h-8 flex-row items-center gap-1 rounded-full bg-primary-tint-subtle px-3 active:opacity-70 dark:bg-primary/15"
+                  nativeID="administered-calendar-screen-group-shortcut-button"
+                  onPress={handleGroupShortcut}
+                  testID="administered-calendar-screen-group-shortcut-button"
+                >
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-edit" size={14} />
+                  <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID="administered-calendar-screen-group-shortcut-button-label" testID="administered-calendar-screen-group-shortcut-button-label">
+                    Abrir grupo
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
 
-            <AggregatedMonthView
-              currentMonthISO={currentMonthISO}
-              daysByDate={daysByDate}
-              loading={loading}
-              month={visibleMonth}
-              onDayPress={openDayModal}
-              onMonthChange={handleMonthChange}
-              showCollisions
-              year={visibleYear}
+            {view === 'month' ? (
+              <AggregatedMonthView
+                currentMonthISO={currentMonthISO}
+                daysByDate={daysByDate}
+                loading={loading}
+                month={visibleMonth}
+                onDayPress={openDayModal}
+                onMonthChange={handleMonthChange}
+                showCollisions
+                year={visibleYear}
+              />
+            ) : null}
+
+            {view === 'week' ? (
+              <>
+                <CalendarPeriodNav
+                  idPrefix="administered-calendar-week"
+                  label={weekLabel}
+                  onNext={() => shiftPeriod(1)}
+                  onPrev={() => shiftPeriod(-1)}
+                  onToday={goToToday}
+                />
+                <AggregatedWeekView daysByDate={daysByDate} loading={loading} onDayPress={handleWeekDayPress} weekStart={weekStart} />
+              </>
+            ) : null}
+
+            {view === 'day' ? (
+              <>
+                <CalendarPeriodNav
+                  idPrefix="administered-calendar-day"
+                  label={dayLabel}
+                  onNext={() => shiftPeriod(1)}
+                  onPrev={() => shiftPeriod(-1)}
+                  onToday={goToToday}
+                />
+                <AggregatedDayView
+                  assignments={daysByDate[anchorDate] ?? []}
+                  loading={loading}
+                  onSelectAssignment={handleDayViewSelect}
+                />
+              </>
+            ) : null}
+
+            <TrainerCalendarSummary
+              onOpenAttendance={() => router.push('/attendance')}
+              onOpenHistory={() => setActiveTab('historial')}
+              onOpenSessions={() => router.push('/training-plans?tab=sesiones')}
+              summary={trainerSummary}
             />
 
             <UpcomingTrainingsGrid aggregated isFetching={upcomingIsFetching} loading={upcomingLoading} role="trainer" trainings={filteredUpcomingTrainings} />
@@ -232,9 +326,23 @@ function AdministeredCalendarScreenContent() {
       </ScrollView>
       </PageReveal>
 
-      <DayDetailModal aggregated assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} role="trainer" visible={dayModalVisible} />
+      <DayDetailModal
+        aggregated
+        assignments={openAssignments}
+        date={openDate ?? ''}
+        initialAssignmentId={focusAssignmentId}
+        loading={loading}
+        onClose={() => {
+          setDayModalVisible(false);
+          setFocusAssignmentId(null);
+        }}
+        role="trainer"
+        visible={dayModalVisible}
+      />
 
       <TeamGroupPickerModal
+        initialGroupId={filterGroupId}
+        initialTeamId={filterTeamId}
         onClose={() => setGroupPickerVisible(false)}
         onConfirm={(teamId, groupId) => {
           setGroupPickerVisible(false);

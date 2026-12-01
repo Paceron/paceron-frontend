@@ -7,8 +7,11 @@ import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useMemberCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
+import { useCalendarPeriod } from '../../hooks/use-calendar-period.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
+import { addDays, startOfWeek } from '../../utils/calendar-view-range.js';
+import { computeTodayIso } from '../../utils/calendar-today.js';
+import { formatDisplayDate, formatShortDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
 import { FIELD_LABEL } from '../forms/fields.jsx';
@@ -18,6 +21,10 @@ import { FilterPanel } from '../shared/filter-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { AggregatedMonthView } from './aggregated-month-view.jsx';
+import { AggregatedWeekView } from './aggregated-week-view.jsx';
+import { AggregatedDayView } from './aggregated-day-view.jsx';
+import { CalendarPeriodNav } from './calendar-period-nav.jsx';
+import { CalendarViewToggle } from './calendar-view-toggle.jsx';
 import { DayDetailModal } from './day-detail-modal.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
@@ -36,11 +43,24 @@ function MyCalendarScreenContent() {
   const queryClient = useQueryClient();
   const userId = useAuthStore((s) => s.userId);
 
-  const today = new Date();
-  const [visibleYear, setVisibleYear] = useState(today.getFullYear());
-  const [visibleMonth, setVisibleMonth] = useState(today.getMonth() + 1);
+  const todayIso = useMemo(() => computeTodayIso(), []);
+  const {
+    view,
+    changeView,
+    anchorDate,
+    setAnchorDate,
+    visibleYear,
+    visibleMonth,
+    currentMonthISO,
+    from,
+    to,
+    goToMonth,
+    shiftPeriod,
+    goToToday,
+  } = useCalendarPeriod(todayIso);
   const [filterTeamId, setFilterTeamId] = useState('');
   const [openDate, setOpenDate] = useState(null);
+  const [focusAssignmentId, setFocusAssignmentId] = useState(null);
   const [dayModalVisible, setDayModalVisible] = useState(false);
   const activeTab = useCalendarTabStore((s) => s.activeTab);
   const setActiveTab = useCalendarTabStore((s) => s.setActiveTab);
@@ -54,28 +74,25 @@ function MyCalendarScreenContent() {
   // memo igual. Mismo motivo para handleMonthChange más abajo.
   const openDayModal = useCallback((date) => {
     setOpenDate(date);
+    setFocusAssignmentId(null);
     setDayModalVisible(true);
   }, []);
 
   const handleMonthChange = useCallback((year, month) => {
-    setVisibleYear(year);
-    setVisibleMonth(month);
-  }, []);
+    goToMonth(year, month);
+  }, [goToMonth]);
 
   useEffect(() => {
     if (!normalizedDeepLinkDate || appliedDeepLinkRef.current) return;
     appliedDeepLinkRef.current = true;
-    const [year, month] = normalizedDeepLinkDate.split('-').map(Number);
-    setVisibleYear(year);
-    setVisibleMonth(month);
+    changeView('month');
+    setAnchorDate(normalizedDeepLinkDate);
     setActiveTab('calendario');
     openDayModal(normalizedDeepLinkDate);
-  }, [normalizedDeepLinkDate, setActiveTab, openDayModal]);
+  }, [changeView, normalizedDeepLinkDate, openDayModal, setActiveTab, setAnchorDate]);
 
-  const { from, to } = useMemo(() => monthRange(visibleYear, visibleMonth), [visibleYear, visibleMonth]);
   const { days, loading } = useMemberCalendar(userId, from, to);
-  usePrefetchAdjacentCalendars('member', userId, visibleYear, visibleMonth);
-  const currentMonthISO = `${visibleYear}-${pad2(visibleMonth)}-01`;
+  usePrefetchAdjacentCalendars('member', userId, visibleYear, visibleMonth, { enabled: view === 'month' });
 
   const { from: upcomingFrom, to: upcomingTo } = useMemo(() => upcomingTrainingsRange(), []);
   const { days: upcomingDaysRaw, loading: upcomingLoading, isFetching: upcomingIsFetching } = useMemberCalendar(userId, upcomingFrom, upcomingTo);
@@ -112,6 +129,21 @@ function MyCalendarScreenContent() {
     }
     return map;
   }, [filteredDays]);
+
+  const weekStart = startOfWeek(anchorDate);
+  const weekLabel = `${formatShortDate(weekStart)} – ${formatShortDate(addDays(weekStart, 6))}`;
+  const dayLabel = `${formatWeekdayLabel(anchorDate)}, ${formatDisplayDate(anchorDate)}`;
+
+  const handleWeekDayPress = (date) => {
+    setAnchorDate(date);
+    changeView('day');
+  };
+
+  const handleDayViewSelect = (assignment) => {
+    setOpenDate(anchorDate);
+    setFocusAssignmentId(assignment.id);
+    setDayModalVisible(true);
+  };
 
   const openAssignments = openDate ? daysByDate[openDate] ?? [] : [];
 
@@ -177,20 +209,56 @@ function MyCalendarScreenContent() {
               </View>
             </FilterPanel>
 
-            <Text className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="my-calendar-screen-calendar-section-title" testID="my-calendar-screen-calendar-section-title">
-              Calendario
-            </Text>
+            <View className="mb-2 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-calendar-header" testID="my-calendar-screen-calendar-header">
+              <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="my-calendar-screen-calendar-section-title" testID="my-calendar-screen-calendar-section-title">
+                Calendario
+              </Text>
+              <View className="flex-1" nativeID="my-calendar-screen-calendar-header-spacer" testID="my-calendar-screen-calendar-header-spacer" />
+              <CalendarViewToggle idPrefix="my-calendar-view-toggle" onChange={changeView} value={view} />
+            </View>
 
-            <AggregatedMonthView
-              currentMonthISO={currentMonthISO}
-              daysByDate={daysByDate}
-              loading={loading}
-              month={visibleMonth}
-              onDayPress={openDayModal}
-              onMonthChange={handleMonthChange}
-              showCollisions={false}
-              year={visibleYear}
-            />
+            {view === 'month' ? (
+              <AggregatedMonthView
+                currentMonthISO={currentMonthISO}
+                daysByDate={daysByDate}
+                loading={loading}
+                month={visibleMonth}
+                onDayPress={openDayModal}
+                onMonthChange={handleMonthChange}
+                showCollisions={false}
+                year={visibleYear}
+              />
+            ) : null}
+
+            {view === 'week' ? (
+              <>
+                <CalendarPeriodNav
+                  idPrefix="my-calendar-week"
+                  label={weekLabel}
+                  onNext={() => shiftPeriod(1)}
+                  onPrev={() => shiftPeriod(-1)}
+                  onToday={goToToday}
+                />
+                <AggregatedWeekView daysByDate={daysByDate} loading={loading} onDayPress={handleWeekDayPress} weekStart={weekStart} />
+              </>
+            ) : null}
+
+            {view === 'day' ? (
+              <>
+                <CalendarPeriodNav
+                  idPrefix="my-calendar-day"
+                  label={dayLabel}
+                  onNext={() => shiftPeriod(1)}
+                  onPrev={() => shiftPeriod(-1)}
+                  onToday={goToToday}
+                />
+                <AggregatedDayView
+                  assignments={daysByDate[anchorDate] ?? []}
+                  loading={loading}
+                  onSelectAssignment={handleDayViewSelect}
+                />
+              </>
+            ) : null}
 
             <UpcomingTrainingsGrid aggregated isFetching={upcomingIsFetching} loading={upcomingLoading} role="runner" trainings={filteredUpcomingTrainings} userId={userId} />
           </>
@@ -201,7 +269,19 @@ function MyCalendarScreenContent() {
       </ScrollView>
       </PageReveal>
 
-      <DayDetailModal aggregated assignments={openAssignments} date={openDate ?? ''} loading={loading} onClose={() => setDayModalVisible(false)} role="runner" visible={dayModalVisible} />
+      <DayDetailModal
+        aggregated
+        assignments={openAssignments}
+        date={openDate ?? ''}
+        initialAssignmentId={focusAssignmentId}
+        loading={loading}
+        onClose={() => {
+          setDayModalVisible(false);
+          setFocusAssignmentId(null);
+        }}
+        role="runner"
+        visible={dayModalVisible}
+      />
     </View>
   );
 }

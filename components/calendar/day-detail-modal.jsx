@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -191,10 +191,20 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
   );
 }
 
-export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading }) {
+export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading, initialAssignmentId = null }) {
   const colors = useThemeColors();
   const [detailPanel, setDetailPanel] = useState(null);
   const [clearTarget, setClearTarget] = useState(null);
+
+  useEffect(() => {
+    if (!visible) {
+      setDetailPanel(null);
+      return;
+    }
+    if (!initialAssignmentId) return;
+    const match = assignments.find((assignment) => String(assignment.id) === String(initialAssignmentId));
+    if (match) setDetailPanel(match);
+  }, [assignments, initialAssignmentId, visible]);
 
   const handleCloseDetailPanel = () => setDetailPanel(null);
 

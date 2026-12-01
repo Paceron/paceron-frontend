@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -11,11 +11,22 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 // construida, con su propia grilla y modo selección. No reimplementa nada
 // de eso, solo ahorra el paso manual de ir a Equipos → el equipo → el
 // grupo → Calendario.
-export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, onConfirm }) {
+export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, onConfirm, initialTeamId = '', initialGroupId = '' }) {
   const colors = useThemeColors();
-  const [teamId, setTeamId] = useState('');
-  const [groupId, setGroupId] = useState('');
-  const { groups: groupOptions } = useGroups(teamId || null, userId);
+  const [teamId, setTeamId] = useState(initialTeamId);
+  const [groupId, setGroupId] = useState(initialGroupId);
+  const { groups: groupOptions, loading: groupsLoading, error: groupsError } = useGroups(teamId || null, userId);
+
+  useEffect(() => {
+    if (!visible) return;
+    setTeamId(initialTeamId ?? '');
+    setGroupId(initialGroupId ?? '');
+  }, [initialGroupId, initialTeamId, visible]);
+
+  useEffect(() => {
+    if (!visible || teamId === '' || groupId !== '') return;
+    if (groupOptions.length === 1) setGroupId(String(groupOptions[0].id));
+  }, [groupId, groupOptions, teamId, visible]);
 
   const handleTeamChange = (id) => {
     setTeamId(id);
@@ -58,17 +69,25 @@ export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, on
               value={teamId}
             />
             <ResponsiveSelectField
-              disabled={!teamId}
+              disabled={!teamId || groupsLoading}
               label="Grupo"
+              loading={groupsLoading}
               onChange={setGroupId}
               options={groupOptions.map((g) => ({ id: g.id, name: g.name }))}
-              placeholder={teamId ? 'Elegí un grupo' : 'Elegí un equipo primero'}
+              placeholder={!teamId ? 'Elegí un equipo primero' : groupsLoading ? 'Cargando grupos…' : 'Elegí un grupo'}
               value={groupId}
             />
+            {groupsError ? (
+              <Text className="text-xs text-red-600 dark:text-red-400" nativeID="team-group-picker-modal-groups-error" testID="team-group-picker-modal-groups-error">
+                No pudimos cargar los grupos de este equipo.
+              </Text>
+            ) : null}
           </View>
 
           <View className="mt-5 flex-row gap-3" nativeID="team-group-picker-modal-actions" testID="team-group-picker-modal-actions">
             <Pressable
+              accessibilityLabel="Cancelar"
+              accessibilityRole="button"
               className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
               nativeID="team-group-picker-modal-cancel-button"
               onPress={handleClose}
@@ -77,6 +96,9 @@ export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, on
               <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="team-group-picker-modal-cancel-label" testID="team-group-picker-modal-cancel-label">Cancelar</Text>
             </Pressable>
             <Pressable
+              accessibilityLabel="Ir al calendario del grupo"
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !teamId || !groupId }}
               className={`h-11 flex-1 items-center justify-center rounded-full hover:opacity-90 active:opacity-80 ${teamId && groupId ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'}`}
               disabled={!teamId || !groupId}
               nativeID="team-group-picker-modal-confirm-button"
