@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-role="trainer">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitácora — Home</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body class="bitacora-page">
+  <header class="topbar">
+    <div class="topbar-wide">
+      <a class="brand" href="#" aria-label="Paceron">
+        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
+        <span class="brand-word">paceron</span>
+      </a>
+      <nav class="topnav" aria-label="Navegación principal">
+        <a class="active" href="#"><svg class="icon"><use href="#i-menu"></use></svg>Inicio</a>
+        <a href="#"><svg class="icon"><use href="#i-users"></use></svg>Equipos</a>
+        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-calendar"></use></svg>Catálogo</a>
+        <a href="#"><svg class="icon"><use href="#i-activity"></use></svg>Entrenamientos</a>
+        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-check"></use></svg>Asistencia</a>
+        <a href="#"><svg class="icon"><use href="#i-trophy"></use></svg>Finanzas</a>
+      </nav>
+      <div class="user-chip">
+        <span class="avatar">DU</span>
+        <span>Demo</span>
+        <span class="role-pill trainer-only">Entrenador</span>
+        <span class="role-pill runner-only">Corredor</span>
+        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
+      </div>
+    </div>
+    <div class="topbar-compact">
+      <button class="icon-btn" aria-label="Abrir menú"><svg class="icon"><use href="#i-menu"></use></svg></button>
+      <a class="brand" href="#" aria-label="Paceron">
+        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
+        <span class="brand-word">paceron</span>
+      </a>
+      <button class="icon-btn" aria-label="Notificaciones"><svg class="icon"><use href="#i-bell"></use></svg></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="bitacora-head">
+      <div class="date-slab" aria-label="Martes 01 de diciembre">
+        <span class="day">01</span>
+        <span class="month">DIC<small>Martes</small></span>
+      </div>
+      <div>
+        <h1>Hola, Demo</h1>
+        <p class="trainer-only">Entrenador · Atletas del Río</p>
+        <p class="runner-only">Corredor · Atletas del Río</p>
+      </div>
+      <div class="pista-actions">
+        <button class="btn btn-ghost trainer-only">Historial</button>
+        <button class="btn btn-primary trainer-only">Abrir grupo <svg class="icon"><use href="#i-arrow"></use></svg></button>
+        <button class="btn btn-ghost runner-only">Mis logros</button>
+        <button class="btn btn-primary runner-only">Mi calendario <svg class="icon"><use href="#i-arrow"></use></svg></button>
+      </div>
+    </header>
+
+    <section class="bitacora-lead" aria-label="Próximo entrenamiento">
+      <div>
+        <h2>Fondo suave matutino</h2>
+        <p class="lead-time">07:00–08:00 · HOY</p>
+        <p>Atletas del Río · General · Parque General San Martín</p>
+      </div>
+      <a class="btn btn-primary" href="#"><span class="trainer-only">Abrir sesión</span><span class="runner-only">Ver entrenamiento</span><svg class="icon"><use href="#i-arrow"></use></svg></a>
+    </section>
+
+    <div class="bitacora-grid">
+      <section aria-labelledby="bitacora-agenda-title">
+        <h2 id="bitacora-agenda-title">Agenda</h2>
+        <div class="agenda-list">
+          <article class="ledger-row">
+            <div class="ledger-time">07:00</div>
+            <div><div class="ledger-title">Fondo suave matutino</div><div class="ledger-meta">Atletas del Río · General · 45 min</div></div>
+            <a class="ledger-link" href="#" aria-label="Abrir Fondo suave matutino"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
+          </article>
+          <article class="ledger-row">
+            <div class="ledger-time">18:00</div>
+            <div><div class="ledger-title">Series de velocidad</div><div class="ledger-meta">Atletas del Río · General · Pista municipal</div></div>
+            <a class="ledger-link" href="#" aria-label="Abrir Series de velocidad"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
+          </article>
+          <article class="ledger-row">
+            <div class="ledger-time">19:30</div>
+            <div><div class="ledger-title">Movilidad y estiramientos</div><div class="ledger-meta">Otra actividad · 20 min</div></div>
+            <a class="ledger-link" href="#" aria-label="Abrir Movilidad y estiramientos"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
+          </article>
+        </div>
+      </section>
+
+      <aside class="bitacora-aside">
+        <section class="trainer-only">
+          <h2>Pulso del equipo</h2>
+          <p class="week-caption">4 de 6 corredores registraron actividad esta semana.</p>
+          <div class="aside-note">
+            <h2>Solicitudes</h2>
+            <p>1 persona espera para unirse a Atletas del Río.</p>
+            <a class="ledger-link" href="#">Revisar solicitud <svg class="icon icon-sm"><use href="#i-chevron"></use></svg></a>
+          </div>
+          <div class="aside-note">
+            <h2>Asistencia de hoy</h2>
+            <p>La asistencia está abierta. Todavía no hay registros.</p>
+          </div>
+        </section>
+        <section class="runner-only">
+          <h2>Tu semana</h2>
+          <div class="week-row" aria-label="Siete días de actividad">
+            <div class="week-cell done"><span>L</span><strong>30</strong></div>
+            <div class="week-cell done"><span>M</span><strong>01</strong></div>
+            <div class="week-cell done"><span>X</span><strong>02</strong></div>
+            <div class="week-cell done"><span>J</span><strong>03</strong></div>
+            <div class="week-cell done"><span>V</span><strong>04</strong></div>
+            <div class="week-cell done"><span>S</span><strong>05</strong></div>
+            <div class="week-cell"><span>D</span><strong>06</strong></div>
+          </div>
+          <p class="week-caption">7 días consecutivos. Tu mejor racha fue de 12 días.</p>
+          <div class="aside-note">
+            <h2>Logro más cercano</h2>
+            <p>Primer 5K · 80% completado</p>
+            <div class="progress" aria-label="Ochenta por ciento"><span></span></div>
+          </div>
+          <div class="aside-note">
+            <h2>Competencia activa</h2>
+            <p>Desafío 10K · 2 de 3 intentos usados.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="icons.js"></script>
+</body>
+</html>

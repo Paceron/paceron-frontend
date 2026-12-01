@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-role="trainer">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pista — Home</title>
+  <link rel="stylesheet" href="mock.css">
+</head>
+<body class="pista-page">
+  <header class="topbar">
+    <div class="topbar-wide">
+      <a class="brand" href="#" aria-label="Paceron">
+        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
+        <span class="brand-word">paceron</span>
+      </a>
+      <nav class="topnav" aria-label="Navegación principal">
+        <a class="active" href="#"><svg class="icon"><use href="#i-menu"></use></svg>Inicio</a>
+        <a href="#"><svg class="icon"><use href="#i-users"></use></svg>Equipos</a>
+        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-calendar"></use></svg>Catálogo</a>
+        <a href="#"><svg class="icon"><use href="#i-activity"></use></svg>Entrenamientos</a>
+        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-check"></use></svg>Asistencia</a>
+        <a href="#"><svg class="icon"><use href="#i-trophy"></use></svg>Finanzas</a>
+      </nav>
+      <div class="user-chip">
+        <span class="avatar">DU</span>
+        <span>Demo</span>
+        <span class="role-pill trainer-only">Entrenador</span>
+        <span class="role-pill runner-only">Corredor</span>
+        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
+      </div>
+    </div>
+    <div class="topbar-compact">
+      <button class="icon-btn" aria-label="Abrir menú"><svg class="icon"><use href="#i-menu"></use></svg></button>
+      <a class="brand" href="#" aria-label="Paceron">
+        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
+        <span class="brand-word">paceron</span>
+      </a>
+      <button class="icon-btn" aria-label="Notificaciones"><svg class="icon"><use href="#i-bell"></use></svg></button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="pista-head">
+      <div>
+        <h1>Hola, Demo</h1>
+        <p class="pista-role trainer-only">Entrenador · Atletas del Río</p>
+        <p class="pista-role runner-only">Corredor · Atletas del Río</p>
+        <p class="pista-date">Martes 01 · Diciembre 2026</p>
+      </div>
+      <div class="pista-actions">
+        <button class="btn btn-soft trainer-only"><svg class="icon"><use href="#i-check"></use></svg>Asistencia</button>
+        <button class="btn btn-primary trainer-only"><svg class="icon"><use href="#i-calendar"></use></svg>Abrir grupo</button>
+        <button class="btn btn-soft runner-only"><svg class="icon"><use href="#i-trophy"></use></svg>Mis logros</button>
+        <button class="btn btn-primary runner-only"><svg class="icon"><use href="#i-calendar"></use></svg>Mi calendario</button>
+      </div>
+    </section>
+
+    <section class="pista-hero" aria-label="Próximo entrenamiento">
+      <div class="hero-time-panel">
+        <div class="hero-lane"><span>Próximo</span><span>01 / 03</span></div>
+        <div class="hero-time">07:00</div>
+        <p class="hero-time-meta">45 min · Presencial</p>
+      </div>
+      <div class="hero-copy">
+        <h2>Fondo suave matutino</h2>
+        <span class="hero-tag"><svg class="icon icon-sm"><use href="#i-clock"></use></svg>Hoy · 07:00–08:00</span>
+        <p>Atletas del Río · General<br>Parque General San Martín</p>
+      </div>
+      <div class="hero-action">
+        <button class="btn btn-primary"><span class="trainer-only">Abrir sesión</span><span class="runner-only">Ver entrenamiento</span><svg class="icon"><use href="#i-arrow"></use></svg></button>
+        <small class="trainer-only">6 corredores en el grupo</small>
+        <small class="runner-only">Asíncrona · 45 min</small>
+      </div>
+    </section>
+
+    <section class="pista-strip" aria-label="Resumen">
+      <div class="pista-stat trainer-only"><span class="value">3</span><span class="label">Próximos 7 días</span></div>
+      <div class="pista-stat trainer-only"><span class="value">1</span><span class="label">Equipo con agenda</span></div>
+      <div class="pista-stat trainer-only"><span class="value">6</span><span class="label">Corredores</span></div>
+      <div class="pista-stat trainer-only"><span class="value">0</span><span class="label">Conflictos</span></div>
+      <div class="pista-stat runner-only"><span class="value">18.4</span><span class="label">Kilómetros</span></div>
+      <div class="pista-stat runner-only"><span class="value">3</span><span class="label">Sesiones</span></div>
+      <div class="pista-stat runner-only"><span class="value">7</span><span class="label">Días de racha</span></div>
+      <div class="pista-stat runner-only"><span class="value">2</span><span class="label">Competencias</span></div>
+    </section>
+
+    <div class="pista-grid">
+      <section aria-labelledby="pista-agenda-title">
+        <div class="section-head">
+          <h2 id="pista-agenda-title">Agenda de hoy</h2>
+          <a href="#">Ver calendario <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="agenda-list">
+          <article class="agenda-row">
+            <div class="agenda-time">07:00</div>
+            <div><p class="agenda-title">Fondo suave matutino</p><p class="agenda-meta">Atletas del Río · General · 45 min</p></div>
+            <a class="agenda-action" href="#" aria-label="Abrir Fondo suave matutino"><svg class="icon"><use href="#i-arrow"></use></svg></a>
+          </article>
+          <article class="agenda-row">
+            <div class="agenda-time">18:00</div>
+            <div><p class="agenda-title">Series de velocidad</p><p class="agenda-meta">Atletas del Río · General · Pista municipal</p></div>
+            <a class="agenda-action" href="#" aria-label="Abrir Series de velocidad"><svg class="icon"><use href="#i-arrow"></use></svg></a>
+          </article>
+          <article class="agenda-row">
+            <div class="agenda-time">19:30</div>
+            <div><p class="agenda-title">Movilidad y estiramientos</p><p class="agenda-meta">Otra actividad · 20 min</p></div>
+            <a class="agenda-action" href="#" aria-label="Abrir Movilidad y estiramientos"><svg class="icon"><use href="#i-arrow"></use></svg></a>
+          </article>
+        </div>
+      </section>
+
+      <aside class="pista-side">
+        <div class="trainer-only">
+          <h2 class="side-title">Pulso del equipo</h2>
+          <div class="side-value">6</div>
+          <div class="side-progress" aria-label="Cuatro de seis corredores con actividad"><span></span></div>
+          <div class="side-row"><span>Con actividad esta semana</span><strong>4 / 6</strong></div>
+          <div class="side-row"><span>Solicitudes pendientes</span><strong>1</strong></div>
+          <div class="side-row"><span>Competencia activa</span><strong>Desafío 10K</strong></div>
+          <p class="side-note">La asistencia de hoy todavía está abierta. El grupo General tiene 6 corredores activos.</p>
+        </div>
+        <div class="runner-only">
+          <h2 class="side-title">Tu semana</h2>
+          <div class="side-value">7 días</div>
+          <div class="side-progress" aria-label="Siete días consecutivos de actividad"><span style="width:100%"></span></div>
+          <div class="side-row"><span>Racha actual</span><strong>7 días</strong></div>
+          <div class="side-row"><span>Mejor semana</span><strong>12 días</strong></div>
+          <div class="side-row"><span>Logro más cercano</span><strong>Primer 5K</strong></div>
+          <p class="side-note">Te falta una sesión para completar el logro Primer 5K. La racha se reinicia si pasás dos días sin actividad.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="icons.js"></script>
+</body>
+</html>
