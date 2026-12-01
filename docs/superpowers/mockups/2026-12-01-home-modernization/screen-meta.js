@@ -5,6 +5,7 @@ window.SCREENS_META = [
     views: [
       { id: 'roster', label: 'Corredores' },
       { id: 'groups', label: 'Grupos', roles: ['trainer'] },
+      { id: 'leaderboard', label: 'Leaderboard' },
       { id: 'competitions', label: 'Competencias' },
     ],
   },

@@ -39,7 +39,7 @@ Diez pantallas, cada una en las tres direcciones:
 
 1. **Inicio** — entrenador y corredor.
 2. **Calendario** — mes, semana, día y detalle del día; filtros equipo/grupo, cruces y cancelaciones.
-3. **Equipo** — corredores, grupos (solo entrenador), competencias.
+3. **Equipo** — identidad, roster con búsqueda, leaderboard, grupos (solo entrenador) y competencias.
 4. **Rendimiento** — KPIs, radar, cumplimiento, ranking.
 5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
 6. **Historial** — sesiones y comparación con lo planificado (corredor).
@@ -56,6 +56,7 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
+- **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
 
 ## Qué decidir
 

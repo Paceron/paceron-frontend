@@ -151,7 +151,7 @@ svg { display: block; }
 .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .section-head h2 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
-.section-head a, .section-head button { color: var(--accent-deep); font-size: 12px; font-weight: 750; }
+.section-head a:not(.btn), .section-head button:not(.btn) { color: var(--accent-deep); font-size: 12px; font-weight: 750; }
 
 /* ---------- primitives ---------- */
 .stack { display: grid; gap: 16px; }
