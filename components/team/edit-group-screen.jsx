@@ -17,6 +17,7 @@ import { SectionCard } from '../forms/section-card.jsx';
 import { InputField } from '../forms/fields.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
@@ -123,14 +124,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
     >
       <ScreenCard nativeID="edit-group-screen-container" testID="edit-group-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="edit-group-screen-header" testID="edit-group-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="edit-group-screen-back-button"
-            onPress={() => guardedClose(() => router.back())}
-            testID="edit-group-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="edit-group-screen-back" onPress={() => guardedClose(() => router.back())} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-group-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-group-screen-title">
             Editar grupo
           </Text>

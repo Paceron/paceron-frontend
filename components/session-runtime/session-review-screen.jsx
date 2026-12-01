@@ -35,6 +35,7 @@ import { VoiceAnnotationControls } from './voice-annotation-controls.jsx';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 const ROW_STATUS = {
@@ -181,12 +182,7 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
       <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
       <ScreenCard nativeID="session-review-screen-content" testID="session-review-screen-content">
         <View className="flex-row items-center justify-between" nativeID="session-review-screen-top-row" testID="session-review-screen-top-row">
-          <Pressable accessibilityLabel="Volver" className="h-9 flex-row items-center gap-1.5 self-start rounded-full py-1 pr-2 active:opacity-70" nativeID="session-review-screen-back-button" onPress={() => router.back()} testID="session-review-screen-back-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="session-review-screen-back-label" testID="session-review-screen-back-label">
-              Volver
-            </Text>
-          </Pressable>
+          <ScreenBackButton idPrefix="session-review-screen-back" onPress={() => router.back()} />
           {/* Siempre visible, sin importar el estado de la sesión (manual/
               review/completada) -- /training-comparison/session ya maneja
               cualquier status con gracia, no hay razón para esconderlo acá. */}
@@ -575,12 +571,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
           sacrificar el ancho que esta vista en particular necesita. */}
       <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
       <View className={`w-full self-center rounded-2xl bg-white dark:border dark:border-surface-2 dark:bg-surface p-4 ${!isWeb ? '' : isNarrowWeb ? 'max-w-3xl' : 'max-w-5xl'}`} nativeID="session-review-detail-content" testID="session-review-detail-content">
-        <Pressable accessibilityLabel="Volver" className="h-9 flex-row items-center gap-1.5 self-start rounded-full py-1 pr-2 active:opacity-70" nativeID="session-review-detail-back-button" onPress={handleBack} testID="session-review-detail-back-button">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="session-review-detail-back-label" testID="session-review-detail-back-label">
-            Volver
-          </Text>
-        </Pressable>
+        <ScreenBackButton idPrefix="session-review-detail-back" onPress={handleBack} />
 
         <View className="mb-5 mt-4" nativeID="session-review-detail-header" testID="session-review-detail-header">
           <View className="flex-row flex-wrap items-center gap-2" nativeID="session-review-detail-title-row" testID="session-review-detail-title-row">

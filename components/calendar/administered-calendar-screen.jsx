@@ -25,6 +25,7 @@ import { TeamGroupPickerModal } from './team-group-picker-modal.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 const TRAININGS_TABS = [
   { id: 'calendario', label: 'Calendario', icon: 'calendar-month-outline' },
@@ -158,14 +159,7 @@ function AdministeredCalendarScreenContent() {
       >
       <ScreenCard nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="administered-calendar-screen-header" testID="administered-calendar-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="administered-calendar-screen-back-button"
-            onPress={() => router.back()}
-            testID="administered-calendar-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="administered-calendar-screen-back" onPress={() => router.back()} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="administered-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="administered-calendar-screen-title">
             Entrenamientos
           </Text>

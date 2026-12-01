@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -23,6 +22,7 @@ import { DayDetailModal } from './day-detail-modal.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 const TRAININGS_TABS = [
   { id: 'calendario', label: 'Calendario', icon: 'calendar-month-outline' },
@@ -132,14 +132,7 @@ function MyCalendarScreenContent() {
       >
       <ScreenCard nativeID="my-calendar-screen-container" testID="my-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-header" testID="my-calendar-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="my-calendar-screen-back-button"
-            onPress={() => router.back()}
-            testID="my-calendar-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="my-calendar-screen-back" onPress={() => router.back()} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="my-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="my-calendar-screen-title">
             Entrenamientos
           </Text>

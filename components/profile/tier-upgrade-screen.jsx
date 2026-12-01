@@ -22,6 +22,7 @@ import { formatArs } from '../../utils/currency.js';
 import { formatTierName as formatTierDisplayName } from '../../utils/tier-name.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { CancelPendingPaymentModal } from '../shared/cancel-pending-payment-modal.jsx';
 // Sin extensión a propósito: Metro solo aplica resolución por
@@ -462,16 +463,7 @@ export function TierUpgradeScreen() {
     >
       <ScreenCard nativeID="tier-upgrade-screen-container" testID="tier-upgrade-screen-container">
         <View nativeID="tier-upgrade-screen-header" testID="tier-upgrade-screen-header" className="mb-6 flex-row items-center gap-2">
-          <Pressable
-            nativeID="tier-upgrade-screen-back-button"
-            testID="tier-upgrade-screen-back-button"
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            onPress={() => router.replace('/profile')}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            <Text nativeID="tier-upgrade-screen-back-label" testID="tier-upgrade-screen-back-label" className="text-sm font-medium text-slate-500 dark:text-slate-400">Mi perfil</Text>
-          </Pressable>
-          <Text nativeID="tier-upgrade-screen-breadcrumb-separator" testID="tier-upgrade-screen-breadcrumb-separator" className="text-sm text-slate-400 dark:text-slate-600">/</Text>
+          <ScreenBackButton idPrefix="tier-upgrade-screen-back" onPress={() => router.replace('/profile')} />
           <Text nativeID="tier-upgrade-screen-title" testID="tier-upgrade-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
             Seleccionar Tier
           </Text>

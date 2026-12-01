@@ -1,12 +1,9 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { ScrollView, View } from 'react-native';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { SkeletonBlock, SkeletonCircle, SkeletonPulse } from '../shared/skeleton.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 export function TeamDetailSkeleton({ idPrefix = 'team-detail-skeleton', onBack }) {
-  const colors = useThemeColors();
-
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -16,18 +13,7 @@ export function TeamDetailSkeleton({ idPrefix = 'team-detail-skeleton', onBack }
       testID={`${idPrefix}-scroll`}
     >
       <ScreenCard nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-        <Pressable
-          accessibilityRole="button"
-          className="mb-6 flex-row items-center gap-1.5 self-start py-1 pr-1 active:opacity-70"
-          nativeID={`${idPrefix}-back-button`}
-          onPress={onBack}
-          testID={`${idPrefix}-back-button`}
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-back-label`} testID={`${idPrefix}-back-label`}>
-            Equipos
-          </Text>
-        </Pressable>
+        <ScreenBackButton className="mb-6" idPrefix={`${idPrefix}-back`} onPress={onBack} />
 
         <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>
           <View className="mb-5 flex-row items-start gap-4" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>

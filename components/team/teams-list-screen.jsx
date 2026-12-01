@@ -17,6 +17,7 @@ import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
@@ -79,14 +80,7 @@ function TeamsListScreenContent() {
     >
       <ScreenCard nativeID="teams-list-screen-container" testID="teams-list-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="teams-list-screen-header" testID="teams-list-screen-header">
-          <IconButton
-            icon="arrow-left"
-            iconSize={18}
-            idPrefix="teams-list-screen-back-button"
-            label="Volver"
-            onPress={() => goBackOr(router)}
-            variant="ghost"
-          />
+          <ScreenBackButton idPrefix="teams-list-screen-back" onPress={() => goBackOr(router)} />
           <Text className="flex-1 text-xl text-slate-900 dark:text-white" nativeID="teams-list-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="teams-list-screen-title">
             Mis equipos
           </Text>

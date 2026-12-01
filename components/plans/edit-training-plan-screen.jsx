@@ -16,6 +16,7 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 // Separado en dos componentes (igual que EditTeamScreen): este resuelve
@@ -105,14 +106,7 @@ function EditTrainingPlanForm({ plan, planId }) {
       >
         <ScreenCard nativeID="edit-training-plan-screen-container" testID="edit-training-plan-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="edit-training-plan-screen-header" testID="edit-training-plan-screen-header">
-            <Pressable
-              className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-              nativeID="edit-training-plan-screen-back-button"
-              onPress={() => guardedClose(() => router.back())}
-              testID="edit-training-plan-screen-back-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            </Pressable>
+            <ScreenBackButton idPrefix="edit-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
             <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-training-plan-screen-title">
               Editar plan
             </Text>

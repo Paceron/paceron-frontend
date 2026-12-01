@@ -12,6 +12,7 @@ import { formatStopwatch } from '../../utils/time.js';
 import { LiveTrajectoryMap } from './live-trajectory-map';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -172,9 +173,7 @@ function RouteAttemptDetailScreenContent() {
         </View>
       ) : (
         <View className="mb-3 flex-row items-center gap-2" nativeID="route-attempt-detail-screen-header" testID="route-attempt-detail-screen-header">
-          <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID="route-attempt-detail-screen-back-button" onPress={goToCompetitions} testID="route-attempt-detail-screen-back-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          </Pressable>
+          <ScreenBackButton idPrefix="route-attempt-detail-screen-back" onPress={goToCompetitions} />
           {/* Sin Orbitron -- pedido real 2026-10-21, se veía mal en mobile.
               Ese font queda reservado para displays numéricos (cronómetro),
               no para títulos de texto -- mismo tratamiento que

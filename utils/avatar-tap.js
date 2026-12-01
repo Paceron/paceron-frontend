@@ -5,12 +5,14 @@
  * @param {boolean} config.editable - user can edit this avatar
  * @param {boolean} config.viewable - user can view this avatar (read-only)
  * @param {boolean} config.hasPhoto - avatar has a photo
- * @returns {'pick' | 'view-editable' | 'view-readonly' | 'none'}
+ * @returns {'view-editable' | 'view-readonly' | 'none'}
  */
 export function resolveAvatarTap({ editable, viewable, hasPhoto }) {
-  // editable takes precedence
+  // Editable siempre abre el visor: ahí vive "Cambiar foto". Elegir archivo
+  // directo desde el avatar sorprendía al tocar la foto y hacía imposible
+  // previsualizar el estado actual (o el placeholder sin foto).
   if (editable) {
-    return hasPhoto ? 'view-editable' : 'pick';
+    return 'view-editable';
   }
 
   // viewable, only if has photo

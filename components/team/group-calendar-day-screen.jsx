@@ -25,6 +25,7 @@ import { notifySuccess, notifyError, notifyWarning } from '../../utils/haptics.j
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
 
 const EMPTY_FORM = {
@@ -357,14 +358,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
       >
         <ScreenCard nativeID="group-calendar-day-screen-container" testID="group-calendar-day-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="group-calendar-day-screen-header" testID="group-calendar-day-screen-header">
-            <Pressable
-              className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-              nativeID="group-calendar-day-screen-back-button"
-              onPress={() => guardedClose(() => router.back())}
-              testID="group-calendar-day-screen-back-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            </Pressable>
+            <ScreenBackButton idPrefix="group-calendar-day-screen-back" onPress={() => guardedClose(() => router.back())} />
             <Text className="text-xl text-slate-900 dark:text-white" nativeID="group-calendar-day-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-day-screen-title">
               {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
             </Text>

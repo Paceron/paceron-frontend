@@ -1,12 +1,9 @@
 import { ScrollView, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', onBack = null }) {
-  const colors = useThemeColors();
-
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -18,7 +15,7 @@ export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', 
       <ScreenCard maxWidthClassName="max-w-5xl" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
         <View className="mb-6 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
           {onBack ? (
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
+            <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />
           ) : null}
           <Text
             className="text-xl text-slate-900 dark:text-white"

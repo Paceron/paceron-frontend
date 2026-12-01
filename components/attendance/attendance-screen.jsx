@@ -22,6 +22,7 @@ import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { AttendanceGrid } from './attendance-grid.jsx';
 import { AttendanceQrModal } from './attendance-qr-modal.jsx';
@@ -736,7 +737,6 @@ function AttendanceCascade() {
 
 function ScreenHeader() {
   const router = useRouter();
-  const colors = useThemeColors();
 
   // La pantalla es alcanzable por URL directa, así que `router.back()` a secas
   // puede no tener a dónde volver. Mismo criterio que
@@ -751,17 +751,7 @@ function ScreenHeader() {
 
   return (
     <View className="mb-6 flex-row items-center gap-2" nativeID={`${ID_PREFIX}-header`} testID={`${ID_PREFIX}-header`}>
-      <IconTooltip idPrefix={`${ID_PREFIX}-back-button-tooltip`} label="Volver">
-        <Pressable
-          accessibilityLabel="Volver"
-          className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-          nativeID={`${ID_PREFIX}-back-button`}
-          onPress={handleBack}
-          testID={`${ID_PREFIX}-back-button`}
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-        </Pressable>
-      </IconTooltip>
+      <ScreenBackButton idPrefix={`${ID_PREFIX}-back`} onPress={handleBack} />
       <Text className="text-xl text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
         Asistencia
       </Text>

@@ -19,6 +19,7 @@ import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { formatRelativeTime } from '../../utils/relative-time.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -362,14 +363,7 @@ function NotificationsScreenContent() {
     >
       <ScreenCard nativeID="notifications-screen-container" testID="notifications-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="notifications-screen-header" testID="notifications-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="notifications-screen-back-button"
-            onPress={() => goBackOr(router)}
-            testID="notifications-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="notifications-screen-back" onPress={() => goBackOr(router)} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="notifications-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="notifications-screen-title">
             Notificaciones
           </Text>

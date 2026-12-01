@@ -24,6 +24,7 @@ import { AttendanceSessionModal } from './attendance-session-modal.jsx';
 import { TrainerCard } from './trainer-card.jsx';
 import { ParticipantAvatar } from './participant-avatar.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 const PARTICIPANTS_COLLAPSED_COUNT = 5;
@@ -157,9 +158,7 @@ function TrainerSessionPreStartScreenContent() {
       <ScrollView contentContainerClassName="px-4 py-6" nativeID="trainer-session-pre-start-screen-scroll" testID="trainer-session-pre-start-screen-scroll">
       <ScreenCard nativeID="trainer-session-pre-start-screen-container" testID="trainer-session-pre-start-screen-container">
         <View className="flex-row items-center justify-between" nativeID="trainer-session-pre-start-screen-header-row" testID="trainer-session-pre-start-screen-header-row">
-          <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID="trainer-session-pre-start-screen-back-button" onPress={() => router.back()} testID="trainer-session-pre-start-screen-back-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          </Pressable>
+          <ScreenBackButton idPrefix="trainer-session-pre-start-screen-back" onPress={() => router.back()} />
           <Pressable
             className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
             nativeID="trainer-session-pre-start-screen-attendance-button"

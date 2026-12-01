@@ -11,6 +11,7 @@ import { useUser, useUserMutations } from '../../hooks/use-user.js';
 import { toUpdatePayload } from '../../services/normalizers.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -107,14 +108,7 @@ function SettingsScreenContent() {
     >
       <ScreenCard nativeID="settings-screen-container" testID="settings-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="settings-screen-header" testID="settings-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="settings-screen-back-button"
-            onPress={() => goBackOr(router)}
-            testID="settings-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="settings-screen-back" onPress={() => goBackOr(router)} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="settings-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="settings-screen-title">
             Ajustes
           </Text>

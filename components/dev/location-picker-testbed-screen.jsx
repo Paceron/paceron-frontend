@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 // Sin extensión a propósito: Metro resuelve .web.jsx vs .jsx por esto.
 import { LocationPicker } from '../shared/location-picker';
 
@@ -14,7 +13,6 @@ import { LocationPicker } from '../shared/location-picker';
 // de asignaciones). Ver docs/superpowers/specs/2026-09-16-location-picker-design.md.
 function LocationPickerTestbedScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const [value, setValue] = useState(null);
   const [cardValue, setCardValue] = useState(null);
 
@@ -28,14 +26,7 @@ function LocationPickerTestbedScreenContent() {
     >
       <View className={`w-full self-center ${isWeb ? 'max-w-3xl' : ''}`} nativeID="location-picker-testbed-screen-container" testID="location-picker-testbed-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="location-picker-testbed-screen-header" testID="location-picker-testbed-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="location-picker-testbed-screen-back-button"
-            onPress={() => router.back()}
-            testID="location-picker-testbed-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="location-picker-testbed-screen-back" onPress={() => router.back()} />
           <Text
             className="text-xl text-slate-900 dark:text-white"
             nativeID="location-picker-testbed-screen-title"

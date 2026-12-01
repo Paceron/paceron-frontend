@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile, isWeb } from '../../utils/platform.js';
@@ -24,6 +23,7 @@ import { shareReceiptPdf } from '../../services/receipt';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { CheckoutFlow } from '../payments/checkout-flow';
 import { PaymentsDashboard } from './payments-dashboard.jsx';
@@ -259,18 +259,7 @@ function PaymentsScreenContent() {
       <ScreenCard maxWidthClassName="max-w-5xl" nativeID="payments-screen-container" testID="payments-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="payments-screen-header" testID="payments-screen-header">
           {from === 'profile' ? (
-            <>
-              <Pressable
-                className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-                nativeID="payments-screen-back-button"
-                onPress={() => router.back()}
-                testID="payments-screen-back-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-                <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="payments-screen-back-label" testID="payments-screen-back-label">Mi perfil</Text>
-              </Pressable>
-              <Text className="text-sm text-slate-400 dark:text-slate-600" nativeID="payments-screen-breadcrumb-separator" testID="payments-screen-breadcrumb-separator">/</Text>
-            </>
+            <ScreenBackButton idPrefix="payments-screen-back" onPress={() => router.back()} />
           ) : null}
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="payments-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-screen-title">
             {isTrainer ? 'Finanzas' : 'Historial de pagos'}

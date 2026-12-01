@@ -18,6 +18,7 @@ import { formatMonthlyFee, formatArs } from '../../utils/currency.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { notifySuccess } from '../../utils/haptics.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -190,18 +191,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
       <View className={`w-full self-center ${isWeb ? 'max-w-2xl' : ''}`} nativeID="team-subscription-screen-container" testID="team-subscription-screen-container">
       <ScreenCard nativeID="team-subscription-screen-card" testID="team-subscription-screen-card">
         <View className="mb-6 flex-row items-center gap-2" nativeID="team-subscription-screen-header" testID="team-subscription-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="team-subscription-screen-back-button"
-            onPress={() => router.replace(`/teams/${teamId}`)}
-            testID="team-subscription-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="team-subscription-screen-back-label" testID="team-subscription-screen-back-label">
-              {teamName}
-            </Text>
-          </Pressable>
-          <Text className="text-sm text-slate-400 dark:text-slate-600" nativeID="team-subscription-screen-breadcrumb-separator" testID="team-subscription-screen-breadcrumb-separator">/</Text>
+          <ScreenBackButton idPrefix="team-subscription-screen-back" onPress={() => router.replace(`/teams/${teamId}`)} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="team-subscription-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-subscription-screen-title">
             Mi cuota
           </Text>

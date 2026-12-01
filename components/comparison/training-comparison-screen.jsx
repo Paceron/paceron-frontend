@@ -32,6 +32,7 @@ import { DateField } from '../forms/fields.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { StatTile } from '../shared/stat-tile.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
@@ -141,16 +142,7 @@ function TrainingComparisonContent() {
     >
       <ScreenCard maxWidthClassName="max-w-5xl" nativeID="training-comparison-container" testID="training-comparison-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="training-comparison-header" testID="training-comparison-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="training-comparison-back-button"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))}
-            testID="training-comparison-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="training-comparison-back-label" testID="training-comparison-back-label">Entrenamientos</Text>
-          </Pressable>
-          <Text className="text-sm text-slate-400 dark:text-slate-600" nativeID="training-comparison-breadcrumb-separator" testID="training-comparison-breadcrumb-separator">/</Text>
+          <ScreenBackButton idPrefix="training-comparison-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="training-comparison-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-comparison-title">
             Comparar
           </Text>

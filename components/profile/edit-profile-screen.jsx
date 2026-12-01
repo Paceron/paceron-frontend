@@ -21,6 +21,7 @@ import { LocationPicker } from '../shared/location-picker';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { PasswordRequirementsList, StrengthBar } from '../forms/password-strength.jsx';
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
@@ -237,16 +238,7 @@ function EditProfileForm({ user }) {
     >
       <ScreenCard nativeID="edit-profile-screen-container" testID="edit-profile-screen-container">
         <View nativeID="edit-profile-screen-header" testID="edit-profile-screen-header" className="mb-6 flex-row items-center gap-2">
-          <Pressable
-            nativeID="edit-profile-screen-back-button"
-            testID="edit-profile-screen-back-button"
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            onPress={() => guardedClose(() => router.replace('/profile'))}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            <Text nativeID="edit-profile-screen-back-label" testID="edit-profile-screen-back-label" className="text-sm font-medium text-slate-500 dark:text-slate-400">Mi perfil</Text>
-          </Pressable>
-          <Text nativeID="edit-profile-screen-breadcrumb-separator" testID="edit-profile-screen-breadcrumb-separator" className="text-sm text-slate-400 dark:text-slate-600">/</Text>
+          <ScreenBackButton idPrefix="edit-profile-screen-back" onPress={() => guardedClose(() => router.replace('/profile'))} />
           <Text nativeID="edit-profile-screen-title" testID="edit-profile-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
             Editar datos
           </Text>

@@ -23,7 +23,7 @@ import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { DeleteTrainingPlanModal } from './delete-training-plan-modal.jsx';
 import { EXERCISE_KIND_META, DAY_KIND_META, SESSION_ROLE_ORDER, SESSION_ROLE_META, buildExerciseStatLine } from './exercise-kind-meta.js';
-import { densifyPlanDays } from '../../utils/training-plan-days.js';
+import { densifyPlanDays, groupPlanDaysForList } from '../../utils/training-plan-days.js';
 import { buildTrainingPlanSummary, formatSessionDaysLabel } from '../../utils/training-plan-summary.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
@@ -43,14 +43,18 @@ function PlanChip({ icon, idPrefix, label }) {
 function PlanSummaryStat({ icon, idPrefix, label, value }) {
   const colors = useThemeColors();
   return (
-    <View className="min-w-[88px] flex-1 rounded-xl bg-slate-50 p-3 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
-      <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={16} />
-      <Text className="mt-1 text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
-        {value}
-      </Text>
-      <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        {label}
-      </Text>
+    <View className="min-w-[124px] flex-1 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
+      <View className="h-8 w-8 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
+        <MaterialCommunityIcons color={colors.primary} name={icon} size={16} />
+      </View>
+      <View className="min-w-0 flex-row items-baseline gap-1.5" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
+        <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
+          {value}
+        </Text>
+        <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+          {label}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -125,10 +129,22 @@ function ActivityRow({ idPrefix, activity, session, exercisesById, sessionsLoadi
         <MaterialCommunityIcons color={kindMeta.iconColor} name={modalityIcon} size={16} />
       </View>
       <View className="flex-1" nativeID={`${idPrefix}-label-group`} testID={`${idPrefix}-label-group`}>
-        {showPosition ? (
-          <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
-            {`Actividad ${activity.position}`}
-          </Text>
+        {(showPosition || showModality) ? (
+          <View className="flex-row flex-wrap items-center gap-1.5" nativeID={`${idPrefix}-position-row`} testID={`${idPrefix}-position-row`}>
+            {showPosition ? (
+              <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
+                {`Actividad ${activity.position}`}
+              </Text>
+            ) : null}
+            {showModality ? (
+              <View className="flex-row items-center gap-1 rounded-full bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800" nativeID={`${idPrefix}-modality-badge`} testID={`${idPrefix}-modality-badge`}>
+                <MaterialCommunityIcons color={colors.onSurfaceVariant} name={isPresencial ? 'map-marker-outline' : 'run-fast'} size={10} />
+                <Text className="text-[10px] font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-modality-badge-label`} testID={`${idPrefix}-modality-badge-label`}>
+                  {isPresencial ? 'Presencial' : 'Asíncrona'}
+                </Text>
+              </View>
+            ) : null}
+          </View>
         ) : null}
         <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-subtitle`} testID={`${idPrefix}-subtitle`}>
           {subtitle}
@@ -137,14 +153,11 @@ function ActivityRow({ idPrefix, activity, session, exercisesById, sessionsLoadi
     </View>
   );
 
-  const modalityMeta = showModality ? (
+  const modalityMeta = showModality && (
+    (isPresencial && activity.presencialTimeFrom && activity.presencialTimeTo)
+    || (isPresencial && activity.presencialLocation?.label)
+  ) ? (
     <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1" nativeID={`${idPrefix}-modality`} testID={`${idPrefix}-modality`}>
-      <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-modality-label-row`} testID={`${idPrefix}-modality-label-row`}>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name={isPresencial ? 'map-marker-outline' : 'run-fast'} size={12} />
-        <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-modality-label`} testID={`${idPrefix}-modality-label`}>
-          {isPresencial ? 'Presencial' : 'Asíncrona'}
-        </Text>
-      </View>
       {isPresencial && activity.presencialTimeFrom && activity.presencialTimeTo ? (
         <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-schedule`} testID={`${idPrefix}-schedule`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clock-outline" size={12} />
@@ -268,6 +281,34 @@ function DayRow({ day, sessions, exercisesById, sessionsLoading, exercisesLoadin
   );
 }
 
+function RestRangeRow({ row }) {
+  const restMeta = DAY_KIND_META.rest;
+  const { start, end, count } = row;
+  const label = count === 1 ? `Día ${start}` : `Días ${start}–${end}`;
+  const idPrefix = `plan-detail-rest-range-${start}-${end}`;
+  return (
+    <View
+      accessibilityLabel={`${label}: descanso${count > 1 ? `, ${count} días` : ''}`}
+      accessible
+      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-700 dark:bg-slate-900"
+      nativeID={idPrefix}
+      testID={idPrefix}
+    >
+      <View className={`h-8 w-8 items-center justify-center rounded-full ${restMeta.bg}`} nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
+        <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={15} />
+      </View>
+      <View className="min-w-0 flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
+        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+          {label}
+        </Text>
+        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-detail`} testID={`${idPrefix}-detail`}>
+          {count > 1 ? `Descanso · ${count} días` : restMeta.label}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 function PlanDaysViewToggle({ onChange, value }) {
   const colors = useThemeColors();
   const options = [
@@ -383,6 +424,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
   const planOwner = useUser(plan?.ownerId);
   const summary = useMemo(() => buildTrainingPlanSummary(plan, sessions), [plan, sessions]);
   const planDays = useMemo(() => densifyPlanDays(plan?.dayCount ?? 0, plan?.days ?? []), [plan?.dayCount, plan?.days]);
+  const planDayRows = useMemo(() => groupPlanDaysForList(planDays), [planDays]);
   const [daysView, setDaysView] = useState('list');
   const [selectedCalendarDay, setSelectedCalendarDay] = useState(1);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -627,16 +669,20 @@ function TrainingPlanDetailScreenContent({ planId }) {
           <PlanDaysViewToggle onChange={setDaysView} value={daysView} />
           {daysView === 'list' ? (
             <View className="gap-2" nativeID="training-plan-detail-days-list" testID="training-plan-detail-days-list">
-              {planDays.map((day) => (
-                <DayRow
-                  day={day}
-                  exercisesById={exercisesById}
-                  exercisesLoading={exercisesLoading}
-                  key={day.sequenceNo}
-                  sessions={sessions}
-                  sessionsLoading={sessionsLoading}
-                />
-              ))}
+              {planDayRows.map((row) =>
+                row.type === 'day' ? (
+                  <DayRow
+                    day={row.day}
+                    exercisesById={exercisesById}
+                    exercisesLoading={exercisesLoading}
+                    key={`day-${row.day.sequenceNo}`}
+                    sessions={sessions}
+                    sessionsLoading={sessionsLoading}
+                  />
+                ) : (
+                  <RestRangeRow key={`rest-${row.start}-${row.end}`} row={row} />
+                )
+              )}
             </View>
           ) : (
             <PlanDayCalendar

@@ -42,6 +42,7 @@ import { ExpelRunnerModal } from './expel-runner-modal.jsx';
 import { MoveRunnerModal } from './move-runner-modal.jsx';
 import { LeaveGroupModal } from './leave-group-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { TeamJoinRequestsSection } from './team-requests-tab.jsx';
 import { useTeamJoinRequests } from '../../hooks/use-join-requests.js';
 import { LeaderboardTab } from './leaderboard-tab.jsx';
@@ -1114,17 +1115,7 @@ function TeamDetailScreenContent({ teamId }) {
     >
       <ScreenCard nativeID="team-detail-screen-container" testID="team-detail-screen-container">
         <Reveal idPrefix="team-detail-back-reveal">
-        <Pressable
-          className="mb-6 flex-row items-center gap-1.5 self-start py-1 pr-1 hover:opacity-70 active:opacity-70"
-          nativeID="team-detail-back-button"
-          onPress={() => goBackOr(router)}
-          testID="team-detail-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="team-detail-back-button-label" testID="team-detail-back-button-label">
-            Equipos
-          </Text>
-        </Pressable>
+          <ScreenBackButton className="mb-6" idPrefix="team-detail-back" onPress={() => goBackOr(router)} />
         </Reveal>
 
         <Reveal delay={40} idPrefix="team-detail-header-reveal">

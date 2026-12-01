@@ -20,9 +20,9 @@ import { PhotoViewerModal } from './photo-viewer-modal.jsx';
 // estuvo configurado como público (ver
 // docs/superpowers/specs/2026-09-03-profile-team-photo-upload-design.md)
 // cayendo a iniciales/ícono en vez de mostrar una imagen rota. El tap
-// abre el visor (`PhotoViewerModal`) en vez de ir directo al picker
-// cuando ya hay foto — `resolveAvatarTap` (utils/avatar-tap.js) decide
-// la acción exacta.
+// abre el visor (`PhotoViewerModal`) siempre que sea editable o viewable;
+// el picker vive dentro del visor, no en el tap del avatar.
+// `resolveAvatarTap` (utils/avatar-tap.js) decide la acción exacta.
 export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel, viewable = false }) {
   const colors = useThemeColors();
   const [imageFailed, setImageFailed] = useState(false);
@@ -41,9 +41,6 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
 
   const handlePress = () => {
     switch (tapAction) {
-      case 'pick':
-        onPick();
-        break;
       case 'view-editable':
       case 'view-readonly':
         setViewerVisible(true);
