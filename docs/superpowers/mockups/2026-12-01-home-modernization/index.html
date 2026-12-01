@@ -3,187 +3,338 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paceron · Revisión Home</title>
+  <title>Paceron · Revisión de interfaz</title>
   <link rel="stylesheet" href="board.css">
 </head>
 <body>
   <header class="board-head">
     <div>
-      <h1>Modernización del Home</h1>
-      <p>Tres direcciones para el mismo contenido, adaptadas a 390, 768 y 1280. El objetivo es comparar jerarquía, densidad y carácter antes de decidir una migración.</p>
+      <h1>Modernización de Paceron</h1>
+      <p>Tres direcciones para las diez pantallas principales. Elegí dirección, pantalla, rol, tema y ancho; el modo foco muestra la interfaz como si estuviera implementada.</p>
     </div>
     <div class="board-meta">Datos de ejemplo<br>Prototipo estático<br>2026.12.01</div>
   </header>
 
   <main class="board-wrap">
-    <nav class="variant-tabs" aria-label="Variantes" role="tablist">
-      <button class="variant-tab active" data-variant="pista" role="tab" aria-selected="true">
+    <nav class="variant-tabs" aria-label="Direcciones" role="tablist">
+      <button class="variant-tab" data-variant="base" role="tab">
         <span class="index">01</span>
-        <strong>Pista</strong>
-        <span>Operación, tiempo y agenda. La sesión próxima manda.</span>
+        <strong>Base</strong>
+        <span>La evolución del producto actual. Mismos colores, cards e iconos.</span>
       </button>
-      <button class="variant-tab" data-variant="bitacora" role="tab" aria-selected="false">
+      <button class="variant-tab" data-variant="pista" role="tab">
         <span class="index">02</span>
-        <strong>Bitácora</strong>
-        <span>Registro editorial. Fecha, renglones y margen personal.</span>
+        <strong>Pista</strong>
+        <span>Operación y tiempo. La sesión próxima manda.</span>
       </button>
-      <button class="variant-tab" data-variant="pulso" role="tab" aria-selected="false">
+      <button class="variant-tab" data-variant="pulso" role="tab">
         <span class="index">03</span>
         <strong>Pulso</strong>
-        <span>Momentum deportivo. Actividad, ritmo y próximos pasos.</span>
+        <span>Momentum deportivo. Actividad, ritmo y progreso.</span>
       </button>
     </nav>
+
+    <section class="screens" aria-label="Pantallas">
+      <div class="screen-groups" id="screen-groups"></div>
+      <div class="screen-views" id="screen-views" hidden></div>
+    </section>
 
     <section class="toolbar" aria-label="Controles de revisión">
       <div class="control-set">
         <span class="control-label">Rol</span>
         <div class="segmented" data-control="role">
-          <button data-value="trainer" class="active">Entrenador</button>
+          <button data-value="trainer">Entrenador</button>
           <button data-value="runner">Corredor</button>
         </div>
       </div>
       <div class="control-set">
         <span class="control-label">Tema</span>
         <div class="segmented" data-control="theme">
-          <button data-value="dark" class="active">Noche</button>
           <button data-value="light">Día</button>
+          <button data-value="dark">Noche</button>
         </div>
       </div>
       <div class="control-set">
         <span class="control-label">Ancho</span>
         <div class="segmented" data-control="width">
-          <button data-value="390" class="active">390</button>
+          <button data-value="390">390</button>
           <button data-value="768">768</button>
           <button data-value="1280">1280</button>
         </div>
       </div>
-      <a class="open-link" id="open-variant" target="_blank" rel="noreferrer" href="variant-pista.html?role=trainer&amp;theme=dark">Abrir en pestaña <span aria-hidden="true">↗</span></a>
+      <div class="toolbar-end">
+        <button class="btn-focus" id="focus-btn">Modo foco</button>
+        <a class="open-link" id="open-variant" target="_blank" rel="noreferrer">Abrir en pestaña <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
 
     <div class="board-layout">
-      <section class="stage-card" aria-label="Vista de la variante">
-        <div class="stage-top"><span id="stage-variant">Pista</span><strong id="stage-size">390 × 844</strong></div>
+      <section class="stage-card" aria-label="Vista de la pantalla">
+        <div class="stage-top">
+          <span><strong id="stage-screen">Inicio</strong> · <span id="stage-view">—</span></span>
+          <strong id="stage-size">1280 × 900</strong>
+        </div>
         <div class="stage" id="stage">
           <div class="stage-inner" id="stage-inner">
-            <iframe id="frame" title="Mockup del Home" src="variant-pista.html?role=trainer&amp;theme=dark"></iframe>
+            <iframe id="frame" title="Mockup de Paceron"></iframe>
           </div>
         </div>
       </section>
 
       <aside class="notes" aria-live="polite">
-        <h2 id="notes-title">Pista</h2>
-        <p class="thesis" id="notes-thesis">La operación se lee como una pista: tiempo grande, sesión próxima y agenda en carriles. Menos tarjetas, más ritmo horizontal.</p>
+        <h2 id="notes-title">Base</h2>
+        <p class="thesis" id="notes-thesis"></p>
         <dl>
           <dt>Qué cambia</dt>
-          <dd id="notes-change">Reemplaza el card kit por bandas, líneas y un bloque de tiempo. El resumen del equipo queda al costado.</dd>
+          <dd id="notes-change"></dd>
           <dt>Riesgo</dt>
-          <dd id="notes-risk">Es la dirección más densa en mobile; el rol corredor necesita una jerarquía propia para no sentirse como una vista de entrenador recortada.</dd>
-          <dt>Cuándo elegirla</dt>
-          <dd id="notes-fit">Si el objetivo es que el entrenador abra la app y sepa qué pasa ahora, sin atravesar un dashboard.</dd>
+          <dd id="notes-risk"></dd>
+          <dt>Qué mirar en esta pantalla</dt>
+          <dd id="notes-screen"></dd>
         </dl>
-        <span class="chip" id="notes-chip">Entrenador primero · Operación</span>
+        <span class="chip" id="notes-chip"></span>
       </aside>
     </div>
 
-    <p class="board-foot">Los mockups usan datos de ejemplo. No representan datos reales ni una implementación de producción. Los controles de rol, tema y ancho modifican el iframe en vivo; “Abrir en pestaña” permite revisar el ancho real.</p>
+    <p class="board-foot">Los mockups usan datos de ejemplo tomados de los mocks del producto. No hay navegación real ni backend: los botones no hacen nada. El modo foco abre la pantalla 1:1 con marco de dispositivo; Esc para salir.</p>
   </main>
 
+  <div class="focus" id="focus" hidden>
+    <div class="focus-bar">
+      <span id="focus-title">Inicio · Entrenador · Noche · 1280</span>
+      <button class="focus-close" id="focus-close">Cerrar · Esc</button>
+    </div>
+    <div class="focus-stage" id="focus-stage">
+      <div class="device" id="device">
+        <iframe id="focus-frame" title="Vista enfocada"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="screen-meta.js"></script>
   <script>
-    const variants = {
-      pista: {
-        title: 'Pista',
-        thesis: 'La operación se lee como una pista: tiempo grande, sesión próxima y agenda en carriles. Menos tarjetas, más ritmo horizontal.',
-        change: 'Reemplaza el card kit por bandas, líneas y un bloque de tiempo. El resumen del equipo queda al costado.',
-        risk: 'Es la dirección más densa en mobile; el rol corredor necesita una jerarquía propia para no sentirse como una vista de entrenador recortada.',
-        fit: 'Si el objetivo es que el entrenador abra la app y sepa qué pasa ahora, sin atravesar un dashboard.',
-        chip: 'Entrenador primero · Operación',
+    const VARIANTS = {
+      base: {
+        thesis: 'El producto que ya existe, con la jerarquía y la densidad corregidas. Sirve para comparar mejoras sin cambiar de mundo visual.',
+        change: 'Mismos tokens, cards, iconos y tipografía. Cambia la composición: una columna principal, un margen de señales y acciones más cerca del dato.',
+        risk: 'Si se parece demasiado, las mejoras se leen como ajustes menores. La ganancia está en el orden, no en el impacto.',
+        chip: 'Familiar · Evolución',
+        defaultTheme: 'light',
       },
-      bitacora: {
-        title: 'Bitácora',
-        thesis: 'El Home como registro: una fecha que ocupa lugar, una agenda con renglones y un margen para la racha, el logro o las solicitudes.',
-        change: 'Saca la mayoría de las cards y reemplaza la densidad por lectura editorial. El margen derecho conserva la señal personal.',
-        risk: 'Puede sentirse demasiado sobrio para una operación de equipo; la fecha grande consume altura en mobile.',
-        fit: 'Si la prioridad es claridad cotidiana y una marca más humana, sin perder acceso a la agenda.',
-        chip: 'Corredor y entrenador · Lectura',
+      pista: {
+        thesis: 'La operación se lee como una pista: tiempo grande, sesión próxima y agenda en carriles. Menos tarjetas, más ritmo horizontal.',
+        change: 'Reemplaza el card kit por bandas, líneas y un bloque de tiempo. El resumen del equipo queda en un margen.',
+        risk: 'Es la dirección más densa en mobile; el corredor necesita jerarquía propia para no sentirse en una vista de entrenador recortada.',
+        chip: 'Entrenador primero · Operación',
+        defaultTheme: 'dark',
       },
       pulso: {
-        title: 'Pulso',
-        thesis: 'El Home como señal de actividad: una línea de siete días, un próximo entrenamiento dominante y métricas laterales sin glow ni adornos.',
-        change: 'Introduce una lectura de momentum semanal y lleva la agenda a una retícula más compacta. El hero deja de ser una card genérica.',
+        thesis: 'El Home como señal de actividad: una línea de siete días, un próximo entrenamiento dominante y métricas sin adornos.',
+        change: 'Introduce momentum semanal y lleva la agenda a una retícula compacta. El hero deja de ser una card genérica.',
         risk: 'El pulso no puede ser decorativo: si no representa datos reales, compite con el dashboard y agrega ruido.',
-        fit: 'Si se quiere una versión más energética para el corredor sin convertir el Home en una pantalla de métricas.',
         chip: 'Corredor primero · Momentum',
+        defaultTheme: 'dark',
       },
     };
 
-    const state = { variant: 'pista', role: 'trainer', theme: 'dark', width: 390 };
-    const frame = document.getElementById('frame');
-    const stage = document.getElementById('stage');
-    const stageInner = document.getElementById('stage-inner');
-    const openVariant = document.getElementById('open-variant');
-    const sizes = { 390: { width: 390, height: 844 }, 768: { width: 768, height: 1024 }, 1280: { width: 1280, height: 900 } };
+    const NOTES = {
+      home: 'Qué ve primero cada rol al abrir la app y cuánto tarda en saber qué hacer hoy.',
+      calendar: 'Mes, semana y día: densidad de la grilla, lectura de horarios y acciones por asignación.',
+      history: 'Filas, filtros y comparación: cómo se lee el cumplimiento sin abrir otra pantalla.',
+      team: 'Roster, grupos y competencias: el equipo como unidad de trabajo, no como lista suelta.',
+      performance: 'KPIs, gráficos y capacidad por rol: qué ve un corredor de lo que ve un entrenador.',
+      catalog: 'Planes, sesiones y ejercicios: listas densas que siguen siendo escaneables.',
+      attendance: 'Selección equipo/grupo/sesión, grilla de asistencia y QR; en corredor, el aviso de función nativa.',
+      finances: 'Tiles, gráfico mensual y tablas: el neto, la deuda y el reordenamiento en 390.',
+      profile: 'Datos, membresía y accesos: identidad y configuración sin ruido.',
+      session: 'Previo, en vivo y revisión: la secuencia real de un entrenamiento.',
+    };
 
-    function syncUrl() {
-      const url = `variant-${state.variant}.html?role=${state.role}&theme=${state.theme}`;
-      frame.src = url;
-      openVariant.href = url;
-      document.getElementById('stage-variant').textContent = variants[state.variant].title;
-      document.getElementById('stage-size').textContent = `${sizes[state.width].width} × ${sizes[state.width].height}`;
-      document.getElementById('notes-title').textContent = variants[state.variant].title;
-      document.getElementById('notes-thesis').textContent = variants[state.variant].thesis;
-      document.getElementById('notes-change').textContent = variants[state.variant].change;
-      document.getElementById('notes-risk').textContent = variants[state.variant].risk;
-      document.getElementById('notes-fit').textContent = variants[state.variant].fit;
-      document.getElementById('notes-chip').textContent = variants[state.variant].chip;
+    const sizes = { 390: { w: 390, h: 844 }, 768: { w: 768, h: 1024 }, 1280: { w: 1280, h: 900 } };
+    const meta = window.SCREENS_META;
+    const params = new URLSearchParams(location.hash.slice(1));
+    const state = {
+      variant: params.get('variant') || 'base',
+      screen: params.get('screen') || 'home',
+      view: params.get('view') || '',
+      role: params.get('role') === 'runner' ? 'runner' : 'trainer',
+      theme: params.get('theme') || VARIANTS[params.get('variant') || 'base'].defaultTheme,
+      width: Number(params.get('width')) || 1280,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const frame = $('frame');
+    const focusFrame = $('focus-frame');
+    const focus = $('focus');
+    const stage = $('stage');
+    const stageInner = $('stage-inner');
+
+    function availableScreens() {
+      return meta.filter((m) => !m.roles || m.roles.includes(state.role));
     }
 
-    function setActive(group, value) {
-      document.querySelectorAll(`[data-control="${group}"] button`).forEach((button) => {
-        const active = button.dataset.value === String(value);
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    function viewsOf(screenId) {
+      const m = meta.find((x) => x.id === screenId);
+      return (m && m.views ? m.views : []).filter((v) => !v.roles || v.roles.includes(state.role));
+    }
+
+    function urlFor(target = state.screen, view = state.view) {
+      const p = new URLSearchParams({ screen: target, role: state.role, theme: state.theme });
+      const v = (viewsOf(target).some((x) => x.id === view) ? view : (viewsOf(target)[0] || {}).id);
+      if (v) p.set('view', v);
+      return `variant-${state.variant}.html?${p.toString()}`;
+    }
+
+    function renderScreens() {
+      const list = availableScreens();
+      if (!list.some((s) => s.id === state.screen)) state.screen = 'home';
+      const groups = {};
+      list.forEach((s) => { (groups[s.group] = groups[s.group] || []).push(s); });
+      $('screen-groups').innerHTML = Object.entries(groups).map(([group, items]) => `
+        <div class="screen-group">
+          <span class="group-label">${group}</span>
+          <div class="chips">
+            ${items.map((s) => `<button class="chip-btn${s.id === state.screen ? ' active' : ''}" data-screen="${s.id}">${s.label}</button>`).join('')}
+          </div>
+        </div>`).join('');
+
+      const views = viewsOf(state.screen);
+      if (!views.some((v) => v.id === state.view)) state.view = views[0] ? views[0].id : '';
+      $('screen-views').hidden = views.length === 0;
+      $('screen-views').innerHTML = views.map((v) => `<button class="view-btn${v.id === state.view ? ' active' : ''}" data-view="${v.id}">${v.label}</button>`).join('');
+
+      const current = list.find((s) => s.id === state.screen);
+      $('stage-screen').textContent = current.label;
+      $('stage-view').textContent = (views.find((v) => v.id === state.view) || {}).label || 'Vista única';
+    }
+
+    function renderNotes() {
+      const v = VARIANTS[state.variant];
+      $('notes-title').textContent = state.variant.charAt(0).toUpperCase() + state.variant.slice(1);
+      $('notes-thesis').textContent = v.thesis;
+      $('notes-change').textContent = v.change;
+      $('notes-risk').textContent = v.risk;
+      $('notes-screen').textContent = NOTES[state.screen] || '';
+      $('notes-chip').textContent = v.chip;
+    }
+
+    function renderControls() {
+      document.querySelectorAll('[data-control]').forEach((group) => {
+        group.querySelectorAll('button').forEach((button) => {
+          const on = String(state[group.dataset.control]) === button.dataset.value;
+          button.classList.toggle('active', on);
+          button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
       });
+      document.querySelectorAll('.variant-tab').forEach((tab) => {
+        const on = tab.dataset.variant === state.variant;
+        tab.classList.toggle('active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const label = { trainer: 'Entrenador', runner: 'Corredor' }[state.role];
+      const theme = state.theme === 'dark' ? 'Noche' : 'Día';
+      $('focus-title').textContent = `${meta.find((m) => m.id === state.screen).label} · ${label} · ${theme} · ${state.width}`;
+    }
+
+    function syncHash() {
+      const p = new URLSearchParams({ variant: state.variant, screen: state.screen, role: state.role, theme: state.theme, width: state.width });
+      if (state.view) p.set('view', state.view);
+      history.replaceState(null, '', `#${p.toString()}`);
+    }
+
+    function render() {
+      renderScreens();
+      renderNotes();
+      renderControls();
+      const url = urlFor();
+      if (frame.getAttribute('src') !== url) frame.src = url;
+      $('open-variant').href = url;
+      $('stage-size').textContent = `${sizes[state.width].w} × ${sizes[state.width].h}`;
+      syncHash();
+      resizeStage();
     }
 
     function resizeStage() {
-      const { width, height } = sizes[state.width];
+      const { w, h } = sizes[state.width];
       const available = Math.max(stage.clientWidth - 44, 280);
-      const scale = Math.min(1, available / width);
-      frame.style.width = `${width}px`;
-      frame.style.height = `${height}px`;
+      const scale = Math.min(1, available / w);
+      frame.style.width = `${w}px`;
+      frame.style.height = `${h}px`;
       frame.style.transform = `scale(${scale})`;
-      stageInner.style.width = `${Math.round(width * scale)}px`;
-      stageInner.style.height = `${Math.round(height * scale)}px`;
+      stageInner.style.width = `${Math.round(w * scale)}px`;
+      stageInner.style.height = `${Math.round(h * scale)}px`;
     }
 
-    document.querySelectorAll('.variant-tab').forEach((button) => {
-      button.addEventListener('click', () => {
-        state.variant = button.dataset.variant;
-        document.querySelectorAll('.variant-tab').forEach((tab) => {
-          const active = tab === button;
-          tab.classList.toggle('active', active);
-          tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        syncUrl();
+    document.querySelectorAll('.variant-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.variant = tab.dataset.variant;
+        state.theme = VARIANTS[state.variant].defaultTheme;
+        state.view = '';
+        render();
       });
+    });
+
+    $('screen-groups').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-screen]');
+      if (!button) return;
+      state.screen = button.dataset.screen;
+      state.view = '';
+      render();
+    });
+
+    $('screen-views').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-view]');
+      if (!button) return;
+      state.view = button.dataset.view;
+      render();
     });
 
     document.querySelectorAll('[data-control]').forEach((group) => {
-      group.querySelectorAll('button').forEach((button) => {
-        button.addEventListener('click', () => {
-          const control = group.dataset.control;
-          state[control] = control === 'width' ? Number(button.dataset.value) : button.dataset.value;
-          setActive(control, button.dataset.value);
-          syncUrl();
-          resizeStage();
-        });
+      group.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const key = group.dataset.control;
+        state[key] = key === 'width' ? Number(button.dataset.value) : button.dataset.value;
+        if (key === 'role') state.view = '';
+        render();
       });
     });
 
-    window.addEventListener('resize', resizeStage);
-    frame.addEventListener('load', () => {});
-    syncUrl();
-    resizeStage();
+    let focusScale = 1;
+    function fitFocus() {
+      const { w, h } = sizes[state.width];
+      const stageBox = $('focus-stage');
+      focusScale = Math.min(1, (stageBox.clientWidth - 48) / w, (stageBox.clientHeight - 48) / h);
+      const device = $('device');
+      device.style.width = `${w}px`;
+      device.style.height = `${h}px`;
+      device.style.transform = `scale(${focusScale})`;
+      focusFrame.style.width = `${w}px`;
+      focusFrame.style.height = `${h}px`;
+      device.dataset.size = state.width;
+    }
+
+    function openFocus() {
+      focus.hidden = false;
+      document.body.classList.add('is-focus');
+      focusFrame.src = urlFor();
+      fitFocus();
+      if (focus.requestFullscreen) focus.requestFullscreen().catch(() => {});
+    }
+
+    function closeFocus() {
+      focus.hidden = true;
+      document.body.classList.remove('is-focus');
+      focusFrame.removeAttribute('src');
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+
+    $('focus-btn').addEventListener('click', openFocus);
+    $('focus-close').addEventListener('click', closeFocus);
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeFocus(); });
+    window.addEventListener('resize', () => { resizeStage(); if (!focus.hidden) fitFocus(); });
+
+    render();
   </script>
 </body>
 </html>

@@ -1,146 +1,17 @@
 <!doctype html>
-<html lang="es" data-theme="dark" data-role="trainer">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pulso — Home</title>
-  <link rel="stylesheet" href="mock.css">
+  <title>Paceron · Pulso</title>
+  <link rel="stylesheet" href="core.css">
+  <link rel="stylesheet" href="pulso.css">
 </head>
-<body class="pulso-page">
-  <header class="topbar">
-    <div class="topbar-wide">
-      <a class="brand" href="#" aria-label="Paceron">
-        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
-        <span class="brand-word">paceron</span>
-      </a>
-      <nav class="topnav" aria-label="Navegación principal">
-        <a class="active" href="#"><svg class="icon"><use href="#i-menu"></use></svg>Inicio</a>
-        <a href="#"><svg class="icon"><use href="#i-users"></use></svg>Equipos</a>
-        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-calendar"></use></svg>Catálogo</a>
-        <a href="#"><svg class="icon"><use href="#i-activity"></use></svg>Entrenamientos</a>
-        <a class="trainer-only" href="#"><svg class="icon"><use href="#i-check"></use></svg>Asistencia</a>
-        <a href="#"><svg class="icon"><use href="#i-trophy"></use></svg>Finanzas</a>
-      </nav>
-      <div class="user-chip">
-        <span class="avatar">DU</span>
-        <span>Demo</span>
-        <span class="role-pill trainer-only">Entrenador</span>
-        <span class="role-pill runner-only">Corredor</span>
-        <svg class="icon icon-sm"><use href="#i-chevron"></use></svg>
-      </div>
-    </div>
-    <div class="topbar-compact">
-      <button class="icon-btn" aria-label="Abrir menú"><svg class="icon"><use href="#i-menu"></use></svg></button>
-      <a class="brand" href="#" aria-label="Paceron">
-        <img class="brand-symbol" src="assets/paceron-symbol-transparent.png" alt="">
-        <span class="brand-word">paceron</span>
-      </a>
-      <button class="icon-btn" aria-label="Notificaciones"><svg class="icon"><use href="#i-bell"></use></svg></button>
-    </div>
-  </header>
-
-  <main class="shell">
-    <header class="pulso-head">
-      <div>
-        <h1>Hola, Demo</h1>
-        <p class="trainer-only">Entrenador · Atletas del Río</p>
-        <p class="runner-only">Corredor · Atletas del Río</p>
-      </div>
-      <div class="live-chip"><span class="live-dot"></span>Martes 01 · Diciembre</div>
-    </header>
-
-    <div class="pulso-pulse" aria-label="Pulso de los últimos siete días">
-      <svg class="pulse-svg" viewBox="0 0 1000 90" preserveAspectRatio="none" role="img" aria-label="Actividad de los últimos siete días">
-        <line class="grid" x1="0" y1="20" x2="1000" y2="20"></line>
-        <line class="grid" x1="0" y1="52" x2="1000" y2="52"></line>
-        <line class="grid" x1="0" y1="82" x2="1000" y2="82"></line>
-        <polyline class="line" points="10,62 165,54 320,66 475,40 630,48 785,26 990,34"></polyline>
-        <circle class="dot" cx="10" cy="62" r="3.5"></circle>
-        <circle class="dot" cx="165" cy="54" r="3.5"></circle>
-        <circle class="dot" cx="320" cy="66" r="3.5"></circle>
-        <circle class="dot" cx="475" cy="40" r="3.5"></circle>
-        <circle class="dot" cx="630" cy="48" r="3.5"></circle>
-        <circle class="dot" cx="785" cy="26" r="4"></circle>
-        <circle class="dot" cx="990" cy="34" r="3.5"></circle>
-      </svg>
-      <div class="pulse-legend"><span>Mié 25</span><span>Jue 26</span><span>Vie 27</span><span>Sáb 28</span><span>Dom 29</span><span>Lun 30</span><span>Mar 01</span></div>
-    </div>
-
-    <div class="pulso-grid">
-      <section class="pulso-hero" aria-label="Próximo entrenamiento">
-        <p class="hour">07:00</p>
-        <h2>Fondo suave matutino</h2>
-        <p>Hoy · 45 min<br>Atletas del Río · General<br>Parque General San Martín</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary"><span class="trainer-only">Abrir sesión</span><span class="runner-only">Ver entrenamiento</span><svg class="icon"><use href="#i-arrow"></use></svg></button>
-          <button class="btn btn-ghost">Ver grupo</button>
-        </div>
-      </section>
-
-      <aside class="pulso-aside">
-        <div class="trainer-only">
-          <div class="pulso-metric"><div class="label">Carga del equipo</div><div class="value">4 / 6</div><div class="detail">corredores con actividad esta semana</div><div class="bar"><span style="width:67%"></span></div></div>
-          <div class="pulso-metric"><div class="label">Solicitudes</div><div class="value">1</div><div class="detail">esperando revisión</div></div>
-          <div class="pulso-metric"><div class="label">Competencia activa</div><div class="value">10K</div><div class="detail">Desafío 10K · 6 participantes</div></div>
-        </div>
-        <div class="runner-only">
-          <div class="pulso-metric"><div class="label">Racha actual</div><div class="value">7 días</div><div class="detail">tu mejor racha: 12 días</div><div class="bar"><span style="width:58%"></span></div></div>
-          <div class="pulso-metric"><div class="label">Logro más cercano</div><div class="value">80%</div><div class="detail">Primer 5K</div></div>
-          <div class="pulso-metric"><div class="label">Competencia activa</div><div class="value">2/3</div><div class="detail">Desafío 10K · intentos usados</div></div>
-        </div>
-      </aside>
-    </div>
-
-    <section class="pulso-stats" aria-label="Resumen">
-      <div class="pulso-stat trainer-only"><div class="value">3</div><div class="label">Próximos 7 días</div></div>
-      <div class="pulso-stat trainer-only"><div class="value">1</div><div class="label">Equipo con agenda</div></div>
-      <div class="pulso-stat trainer-only"><div class="value">0</div><div class="label">Conflictos</div></div>
-      <div class="pulso-stat runner-only"><div class="value">18.4</div><div class="label">Kilómetros</div></div>
-      <div class="pulso-stat runner-only"><div class="value">3</div><div class="label">Sesiones</div></div>
-      <div class="pulso-stat runner-only"><div class="value">2</div><div class="label">Competencias</div></div>
-    </section>
-
-    <div class="pulso-body">
-      <section aria-labelledby="pulso-agenda-title">
-        <h2 id="pulso-agenda-title">Lo que viene</h2>
-        <div class="agenda-list">
-          <article class="pulso-row">
-            <div class="time">07:00</div>
-            <div><div class="name">Fondo suave matutino</div><div class="meta">Atletas del Río · General</div></div>
-            <a class="go" href="#" aria-label="Abrir Fondo suave matutino"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
-          </article>
-          <article class="pulso-row">
-            <div class="time">18:00</div>
-            <div><div class="name">Series de velocidad</div><div class="meta">Atletas del Río · General</div></div>
-            <a class="go" href="#" aria-label="Abrir Series de velocidad"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
-          </article>
-          <article class="pulso-row">
-            <div class="time">19:30</div>
-            <div><div class="name">Movilidad y estiramientos</div><div class="meta">Otra actividad · 20 min</div></div>
-            <a class="go" href="#" aria-label="Abrir Movilidad y estiramientos"><svg class="icon icon-sm"><use href="#i-arrow"></use></svg></a>
-          </article>
-        </div>
-      </section>
-
-      <section aria-labelledby="pulso-team-title">
-        <h2 id="pulso-team-title" class="trainer-only">Tu equipo</h2>
-        <h2 id="pulso-runner-title" class="runner-only">Tu semana</h2>
-        <div class="trainer-only">
-          <div class="pulso-team-row"><span>Lucía Fernández</span><strong>Activa</strong></div>
-          <div class="pulso-team-row"><span>Martín Gómez</span><strong>Activo</strong></div>
-          <div class="pulso-team-row"><span>Sofía Rodríguez</span><strong>Activa</strong></div>
-          <div class="pulso-team-row"><span>Nicolás López</span><strong>Sin registro</strong></div>
-        </div>
-        <div class="runner-only">
-          <div class="pulso-team-row"><span>Lun 30</span><strong>Fondo 6 km</strong></div>
-          <div class="pulso-team-row"><span>Dom 29</span><strong>Descanso</strong></div>
-          <div class="pulso-team-row"><span>Sáb 28</span><strong>Series 8 × 400</strong></div>
-          <div class="pulso-team-row"><span>Vie 27</span><strong>Movilidad</strong></div>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <script src="icons.js"></script>
+<body data-dir="pulso" data-default-theme="dark">
+  <div id="app"></div>
+  <script src="data.js"></script>
+  <script src="screen-meta.js"></script>
+  <script src="screens-pulso.js"></script>
+  <script src="shell.js"></script>
 </body>
 </html>

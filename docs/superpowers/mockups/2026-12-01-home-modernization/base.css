@@ -1,0 +1,150 @@
+/* Dirección Base — la evolución del producto actual.
+   Piel clara por defecto, cards blancas, borde tenue, lima en iconos y acciones. */
+
+html[data-dir='base'] .card { border-color: var(--line); }
+
+.b-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.b-section-head .badge-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--accent-deep);
+}
+.b-section-head h2 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.b-section-head .link { margin-left: auto; color: var(--accent-deep); font-size: 12px; font-weight: 750; }
+
+.b-greeting { display: grid; gap: 4px; }
+.b-greeting .date { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.b-greeting h1 { font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.05em; line-height: 1.1; }
+.b-greeting .role { color: var(--muted); font-size: 13px; }
+
+/* Próximo entrenamiento */
+.b-next {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+}
+.b-next .date-block {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: var(--primary-tint, #eef3dc);
+  color: var(--accent-deep);
+  text-align: center;
+}
+.b-next .date-block small { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.b-next .date-block b { font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.b-next .date-block span { font-size: 11px; font-weight: 750; }
+.b-next .copy { min-width: 0; }
+.b-next .copy .eyebrow { color: var(--accent-deep); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.b-next .copy h2 { margin-top: 4px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.b-next .copy p { margin-top: 5px; color: var(--muted); font-size: 12.5px; }
+.b-next .copy .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+/* Resumen de equipos */
+.b-team { display: grid; gap: 10px; }
+.b-team-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.b-team-row .avatar { border-radius: 10px; background: var(--surface-2); }
+.b-team-row .copy { min-width: 0; flex: 1; }
+.b-team-row b { display: block; font-size: 13px; font-weight: 750; }
+.b-team-row small { color: var(--muted); font-size: 11.5px; }
+.b-team-row .next { color: var(--accent-deep); font-size: 11px; font-weight: 750; white-space: nowrap; }
+
+/* Cuotas por vencer */
+.b-due {
+  padding: 16px;
+  border: 1px solid rgba(217, 119, 6, .28);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #f59e0b 9%, var(--surface));
+}
+.b-due .head { display: flex; align-items: center; gap: 8px; color: #9a5b06; font-size: 12px; font-weight: 800; }
+html[data-theme='dark'] .b-due .head { color: #fbbf24; }
+.b-due .amount { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.b-due p { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+
+/* KPIs del corredor */
+.b-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.b-kpi {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.b-kpi .label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.b-kpi .value { margin-top: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.b-kpi .value small { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; }
+
+/* Racha y logro */
+.b-streak { display: flex; align-items: center; gap: 12px; }
+.b-streak .flame {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--accent-deep);
+}
+.b-streak b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.b-streak small { display: block; color: var(--muted); font-size: 11.5px; }
+
+.b-achievement { display: grid; gap: 10px; }
+.b-achievement .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.b-achievement .ring { width: 74px; height: 74px; }
+
+/* competencias */
+.b-comp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.b-comp + .b-comp { margin-top: 8px; }
+.b-comp .medal { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); color: var(--accent-deep); }
+.b-comp b { display: block; font-size: 13px; }
+.b-comp small { color: var(--muted); font-size: 11.5px; }
+
+@media (max-width: 1023px) and (min-width: 761px) {
+  .split > aside.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .split > aside.stack > .b-due { grid-column: 1 / -1; }
+}
+
+@media (max-width: 900px) {
+  .b-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .page-head { flex-direction: column; align-items: flex-start; }
+  .page-actions { width: 100%; }
+  .page-actions .btn { flex: 1; }
+}
+
+@media (max-width: 760px) {
+  .b-next { grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 15px; }
+  .b-next .action { grid-column: 1 / -1; }
+  .b-next .action .btn { width: 100%; }
+  .b-next .date-block b { font-size: 22px; }
+}

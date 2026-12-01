@@ -1,0 +1,37 @@
+window.SCREENS_META = [
+  { id: 'home', label: 'Inicio', group: 'Principal', icon: 'home' },
+  {
+    id: 'team', label: 'Equipo', group: 'Equipos', icon: 'users',
+    views: [
+      { id: 'roster', label: 'Corredores' },
+      { id: 'groups', label: 'Grupos', roles: ['trainer'] },
+      { id: 'competitions', label: 'Competencias' },
+    ],
+  },
+  { id: 'performance', label: 'Rendimiento', group: 'Equipos', icon: 'chart' },
+  {
+    id: 'calendar', label: 'Calendario', group: 'Entrenamientos', icon: 'calendar',
+    views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }],
+  },
+  {
+    id: 'history', label: 'Historial', group: 'Entrenamientos', icon: 'activity',
+    views: [{ id: 'list', label: 'Historial' }, { id: 'comparison', label: 'Comparación', roles: ['runner'] }],
+  },
+  {
+    id: 'catalog', label: 'Catálogo', group: 'Entrenamientos', icon: 'book', roles: ['trainer'],
+    views: [{ id: 'plans', label: 'Planes' }, { id: 'sessions', label: 'Sesiones' }, { id: 'exercises', label: 'Ejercicios' }],
+  },
+  { id: 'attendance', label: 'Asistencia', group: 'Operación', icon: 'qr' },
+  {
+    id: 'finances', label: 'Finanzas', group: 'Cuenta', icon: 'card',
+    views: [
+      { id: 'received', label: 'Cobros', roles: ['trainer'] },
+      { id: 'history', label: 'Pagos' },
+    ],
+  },
+  { id: 'profile', label: 'Perfil', group: 'Cuenta', icon: 'user' },
+  {
+    id: 'session', label: 'Sesión', group: 'Operación', icon: 'play',
+    views: [{ id: 'prestart', label: 'Previo' }, { id: 'live', label: 'En vivo' }, { id: 'review', label: 'Revisión' }],
+  },
+];
