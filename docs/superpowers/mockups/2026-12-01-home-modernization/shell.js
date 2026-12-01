@@ -73,6 +73,11 @@
     run: '<circle cx="14" cy="5" r="2"/><path d="m9 20 2.5-5-2-2 1-4 3 2 3 1"/><path d="m13.5 15 3 5"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
     stop: '<circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    walk: '<circle cx="13" cy="4.2" r="1.7"/><path d="m11 21 1.6-5.4-2.2-2.2.9-4.2 2.8 1.6 1.8 2.6"/><path d="m14.6 15.6 2.4 5.4"/><path d="M8.6 21h2.6"/>',
+    yoga: '<circle cx="12" cy="4.4" r="1.7"/><path d="M12 8v4.5"/><path d="M6.5 20 12 12.5 17.5 20"/><path d="M4 11.5h16"/>',
+    speedometer: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M12 4v1.6M4.7 8.6l1.4.8M19.3 8.6l-1.4.8"/>',
+    'speedometer-slow': '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l2.4-5.8"/><path d="M12 4v1.6M4.7 8.6l1.4.8M19.3 8.6l-1.4.8"/>',
+    'speedometer-medium': '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.6-4.8"/><path d="M12 4v1.6M4.7 8.6l1.4.8M19.3 8.6l-1.4.8"/>',
   };
 
   const sprite = `<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">${Object.entries(ICONS)
