@@ -1,0 +1,40 @@
+// Catálogo del entrenador: planes, sesiones y ejercicios reutilizables.
+window.CATALOG = {
+  trainer: {
+    summary: { plans: 6, sessions: 9, exercises: 12, uses: 38 },
+    plans: [
+      { name: 'Base 5K', level: 'Inicial', weeks: 8, sessions: 24, groups: 2, uses: 2, state: 'Activo', updated: 'hace 3 días' },
+      { name: 'Series y velocidad', level: 'Intermedio', weeks: 6, sessions: 18, groups: 1, uses: 1, state: 'Activo', updated: 'hace 1 semana' },
+      { name: 'Bloque 17 días', level: 'Mixto', weeks: 3, sessions: 9, groups: 0, uses: 0, state: 'Borrador', updated: 'hace 2 días' },
+      { name: 'Media maratón', level: 'Avanzado', weeks: 12, sessions: 42, groups: 1, uses: 1, state: 'Activo', updated: 'hace 1 mes' },
+      { name: 'Vuelta a la calle', level: 'Inicial', weeks: 4, sessions: 12, groups: 0, uses: 0, state: 'Borrador', updated: 'hace 5 días' },
+      { name: 'Temporada trail', level: 'Avanzado', weeks: 10, sessions: 30, groups: 0, uses: 1, state: 'Activo', updated: 'hace 3 semanas' },
+    ],
+    sessions: [
+      { name: 'Fondo suave', level: 'Inicial', duration: '45 min', exercises: 1, type: 'Presencial', uses: 3, last: 'Hoy 07:00' },
+      { name: 'Series de velocidad', level: 'Intermedio', duration: '50 min', exercises: 2, type: 'Presencial', uses: 2, last: 'Hoy 18:00' },
+      { name: 'Rodaje largo', level: 'Inicial', duration: '80 min', exercises: 1, type: 'Asíncrona', uses: 5, last: 'Dom 29' },
+      { name: 'Tempo run', level: 'Intermedio', duration: '40 min', exercises: 2, type: 'Asíncrona', uses: 4, last: 'Vie 27' },
+      { name: 'Movilidad y estiramientos', level: 'Inicial', duration: '30 min', exercises: 3, type: 'Presencial', uses: 2, last: 'Lun 19:30' },
+      { name: 'Cuestas cortas', level: 'Avanzado', duration: '35 min', exercises: 2, type: 'Presencial', uses: 1, last: 'Mié 25' },
+      { name: 'Regenerativo', level: 'Inicial', duration: '25 min', exercises: 1, type: 'Asíncrona', uses: 6, last: 'Mar 24' },
+      { name: 'Test 3K', level: 'Avanzado', duration: '30 min', exercises: 1, type: 'Presencial', uses: 0, last: 'Sin usar' },
+      { name: 'Progresión final', level: 'Intermedio', duration: '55 min', exercises: 2, type: 'Asíncrona', uses: 1, last: 'Jue 19' },
+    ],
+    exercises: [
+      { name: 'Series 400m fuertes', kind: 'Velocidad', detail: '8 series · 1:45 rec', level: 'Intermedio', uses: 4, unit: '8 series' },
+      { name: 'Trote suave', kind: 'Resistencia', detail: '20 min · Z2', level: 'Inicial', uses: 9, unit: '20 min' },
+      { name: 'Caminata regenerativa', kind: 'Recuperación', detail: '15 min · Z1', level: 'Inicial', uses: 2, unit: '15 min' },
+      { name: 'Rodaje suave 8K', kind: 'Resistencia', detail: '8 km · Z2', level: 'Inicial', uses: 6, unit: '8 km' },
+      { name: 'Cuestas de 200m', kind: 'Velocidad', detail: '6 series · cuesta 4%', level: 'Avanzado', uses: 2, unit: '6 series' },
+      { name: 'Tempo 20 min', kind: 'Resistencia', detail: '20 min · Z3', level: 'Intermedio', uses: 5, unit: '20 min' },
+      { name: 'Movilidad de cadera', kind: 'Movilidad', detail: '8 ejercicios · 10 min', level: 'Inicial', uses: 3, unit: '10 min' },
+      { name: 'Fartlek 10x1', kind: 'Velocidad', detail: '10 × 1 min fuerte', level: 'Intermedio', uses: 1, unit: '10 series' },
+      { name: 'Estiramientos post', kind: 'Movilidad', detail: '6 ejercicios · 8 min', level: 'Inicial', uses: 7, unit: '8 min' },
+      { name: 'Cuestas largas', kind: 'Velocidad', detail: '4 series · 600m', level: 'Avanzado', uses: 0, unit: '4 series' },
+      { name: 'Progresión 4K', kind: 'Resistencia', detail: '4 km · Z2 a Z4', level: 'Intermedio', uses: 2, unit: '4 km' },
+      { name: 'Activación previa', kind: 'Movilidad', detail: '5 ejercicios · 6 min', level: 'Inicial', uses: 8, unit: '6 min' },
+    ],
+    latest: ['Fondo suave', 'Tempo run', 'Activación previa'],
+  },
+};
