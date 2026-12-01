@@ -46,15 +46,15 @@ export function useAdministeredCalendar(userId, from, to) {
 // que el hook real de arriba (para que TanStack Query las trate como el
 // mismo cache) — navegar con flechas o con los selects de mes/año llega
 // con el mes vecino ya tibio la mayoría de las veces.
-export function usePrefetchAdjacentCalendars(kind, userId, year, month) {
+export function usePrefetchAdjacentCalendars(kind, userId, year, month, { enabled = true } = {}) {
   const queryClient = useQueryClient();
   useEffect(() => {
-    if (!userId || !year || !month) return;
+    if (!enabled || !userId || !year || !month) return;
     const { prev, next } = adjacentMonths(year, month);
     const queryOptions = kind === 'member' ? memberCalendarQueryOptions : administeredCalendarQueryOptions;
     for (const target of [prev, next]) {
       const { from, to } = monthRange(target.year, target.month);
       queryClient.prefetchQuery(queryOptions(userId, from, to));
     }
-  }, [kind, userId, year, month, queryClient]);
+  }, [enabled, kind, userId, year, month, queryClient]);
 }

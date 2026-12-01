@@ -65,14 +65,15 @@ function ForegroundRefetch() {
 // start -- AppState ya arranca en 'active' y nunca emite ese valor como
 // evento de cambio.
 function SessionSyncSweep() {
+  const userId = useAuthStore((state) => state.userId);
   useEffect(() => {
-    if (isWeb) return undefined;
-    syncPendingRuns();
+    if (isWeb || !userId) return undefined;
+    syncPendingRuns(userId);
     const subscription = AppState.addEventListener('change', (status) => {
-      if (status === 'active') syncPendingRuns();
+      if (status === 'active') syncPendingRuns(userId);
     });
     return () => subscription.remove();
-  }, []);
+  }, [userId]);
 
   return null;
 }

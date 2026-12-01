@@ -13,6 +13,7 @@ import { resolveMpConnectErrorText } from '../../utils/mp-connect-messages.js';
 import { MpConnectButton } from '../payments/mp-connect-button';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { ActivateTrainerPasswordModal } from './activate-trainer-password-modal.jsx';
 
@@ -80,16 +81,7 @@ export function ActivateTrainerScreen() {
     >
       <ScreenCard nativeID="activate-trainer-screen-container" testID="activate-trainer-screen-container">
         <View nativeID="activate-trainer-screen-header" testID="activate-trainer-screen-header" className="mb-6 flex-row items-center gap-2">
-          <Pressable
-            nativeID="activate-trainer-screen-back-button"
-            testID="activate-trainer-screen-back-button"
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            onPress={() => router.replace('/profile')}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            <Text nativeID="activate-trainer-screen-back-label" testID="activate-trainer-screen-back-label" className="text-sm font-medium text-slate-500 dark:text-slate-400">Mi perfil</Text>
-          </Pressable>
-          <Text nativeID="activate-trainer-screen-breadcrumb-separator" testID="activate-trainer-screen-breadcrumb-separator" className="text-sm text-slate-400 dark:text-slate-600">/</Text>
+          <ScreenBackButton idPrefix="activate-trainer-screen-back" onPress={() => router.replace('/profile')} />
           <Text nativeID="activate-trainer-screen-title" testID="activate-trainer-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
             Activar perfil de entrenador
           </Text>

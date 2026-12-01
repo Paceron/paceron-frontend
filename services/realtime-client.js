@@ -8,6 +8,8 @@ import { logDebug } from '../utils/debug-log.js';
 // socket físico multiplexado por canales. Pensado para reusarse más allá de
 // esta feature (notificaciones en vivo, etc.), no hardcodeado a sesiones.
 const HEARTBEAT_MS = 25000;
+const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_MS * 2;
+const CONTROL_QUEUE_LIMIT = 20;
 
 let socket = null;
 // userId con el que se abrió el socket actual -- ver el guard de connect()
@@ -29,6 +31,8 @@ const loggedFirstPosition = new Set();
 let reconnectAttempt = 0;
 let reconnectTimer = null;
 let heartbeatTimer = null;
+let lastPongAt = 0;
+let controlQueue = [];
 let explicitlyClosed = false;
 
 function setStatus(next) {
@@ -54,9 +58,36 @@ function stopHeartbeat() {
 
 function startHeartbeat() {
   stopHeartbeat();
+  lastPongAt = Date.now();
   heartbeatTimer = setInterval(() => {
-    if (socket && socket.readyState === 1) socket.send(JSON.stringify(buildMessage({ channel: undefined, type: 'ping' })));
+    if (!socket || socket.readyState !== 1) return;
+    if (Date.now() - lastPongAt >= HEARTBEAT_TIMEOUT_MS) {
+      logDebug('[realtime] heartbeat sin pong -- cerrando socket muerto');
+      socket.close();
+      return;
+    }
+    socket.send(JSON.stringify(buildMessage({ channel: undefined, type: 'ping' })));
   }, HEARTBEAT_MS);
+}
+
+function enqueueControlFrame(channel, frame) {
+  controlQueue = controlQueue.filter((item) => item.frame !== frame);
+  controlQueue.push({ channel, frame });
+  if (controlQueue.length > CONTROL_QUEUE_LIMIT) controlQueue.shift();
+}
+
+function flushControlQueue() {
+  if (!socket || socket.readyState !== 1 || controlQueue.length === 0) return;
+  const pending = controlQueue;
+  controlQueue = [];
+  for (const item of pending) {
+    try {
+      socket.send(item.frame);
+    } catch (error) {
+      logDebug(`[realtime] flushControlQueue() falló canal=${item.channel}: ${error?.message ?? error}`);
+      enqueueControlFrame(item.channel, item.frame);
+    }
+  }
 }
 
 function clearReconnectTimer() {
@@ -96,7 +127,11 @@ function soleSubscribedChannel() {
 function dispatchMessage(raw) {
   const msg = parseMessage(raw);
   if (!msg) return;
-  if (msg.type === 'pong' || msg.type === 'unsubscribed') return;
+  if (msg.type === 'pong') {
+    lastPongAt = Date.now();
+    return;
+  }
+  if (msg.type === 'unsubscribed') return;
   if (msg.type === 'subscribed') {
     // Confirmación real de que el canal quedó suscripto DEL LADO DEL SERVIDOR
     // -- la señal que onSubscribed()/use-realtime-channel.js esperan antes de
@@ -179,6 +214,7 @@ export function connect() {
     for (const channel of subscribedChannels) {
       socket.send(JSON.stringify(buildMessage({ channel, type: 'subscribe' })));
     }
+    flushControlQueue();
   };
 
   socket.onmessage = (event) => dispatchMessage(event.data);
@@ -205,6 +241,7 @@ export function disconnect() {
   explicitlyClosed = true;
   clearReconnectTimer();
   stopHeartbeat();
+  controlQueue = [];
   if (socket) socket.close();
   socket = null;
   connectedUserId = null;
@@ -220,22 +257,13 @@ export function subscribe(channel) {
 
 export function unsubscribe(channel) {
   subscribedChannels.delete(channel);
+  controlQueue = controlQueue.filter((item) => item.channel !== channel);
   if (socket && socket.readyState === 1) {
     socket.send(JSON.stringify(buildMessage({ channel, type: 'unsubscribe' })));
   }
 }
 
 export function send(channel, type, payload, extra = {}) {
-  if (!socket || socket.readyState !== 1) {
-    // Antes se descartaba en total silencio -- diagnóstico del bug de
-    // 2026-10-01 (presence:joined perdido en conexión fría) recién fue posible
-    // después de agregar esta línea. event !== 'position' para no inundar si
-    // esto empieza a pasar seguido con el GPS continuo.
-    if (extra?.event !== 'position') {
-      logDebug(`[realtime] send() DESCARTADO (socket no abierto) canal=${channel} type=${type} event=${extra?.event}`);
-    }
-    return; // efímero -- sin cola, se descarta si no hay conexión
-  }
   // `event` (y `ts`) viajaban a nivel raíz del frame -- confirmado leyendo
   // cmd/api/realtime/protocol.go#clientMessage (backend) que SOLO decodifica
   // `type`/`channel`/`payload`; cualquier otro campo de nivel raíz lo
@@ -249,10 +277,37 @@ export function send(channel, type, payload, extra = {}) {
   // de información del otro lado en absoluto.
   const realPayload = payload ?? extra.payload;
   const wirePayload = extra.event !== undefined ? { event: extra.event, ...(realPayload ?? {}) } : realPayload;
+  const frame = JSON.stringify(buildMessage({ channel, type, payload: wirePayload, to: extra.to }));
+
+  if (!socket || socket.readyState !== 1) {
+    if (type === 'control') {
+      enqueueControlFrame(channel, frame);
+      logDebug(`[realtime] send() ENCOLADO (socket no abierto) canal=${channel} event=${extra?.event}`);
+      return;
+    }
+    // Antes se descartaba en total silencio -- diagnóstico del bug de
+    // 2026-10-01 (presence:joined perdido en conexión fría) recién fue posible
+    // después de agregar esta línea. event !== 'position' para no inundar si
+    // esto empieza a pasar seguido con el GPS continuo.
+    if (extra?.event !== 'position') {
+      logDebug(`[realtime] send() DESCARTADO (socket no abierto) canal=${channel} type=${type} event=${extra?.event}`);
+    }
+    return;
+  }
+
   if (extra?.event !== 'position') {
     logDebug(`[realtime] send() canal=${channel} type=${type} event=${extra?.event}`);
   }
-  socket.send(JSON.stringify(buildMessage({ channel, type, payload: wirePayload, to: extra.to })));
+  try {
+    socket.send(frame);
+  } catch (error) {
+    if (type === 'control') {
+      enqueueControlFrame(channel, frame);
+      logDebug(`[realtime] send() ENCOLADO tras error canal=${channel}: ${error?.message ?? error}`);
+      return;
+    }
+    logDebug(`[realtime] send() falló canal=${channel}: ${error?.message ?? error}`);
+  }
 }
 
 export function on(channel, callback) {

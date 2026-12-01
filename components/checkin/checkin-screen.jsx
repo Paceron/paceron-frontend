@@ -18,11 +18,8 @@ import { ScreenCard } from '../shared/screen-card.jsx';
 // disparar nada. Un `if` dentro del mismo componente dejaría correr los hooks
 // de la sesión que viene; un componente que no se monta no pide nada.
 export function CheckinScreen() {
+  if (isWeb) return <PlatformNotice />;
   return (
-    // `redirectHref` a `/login` y no al `/` que trae el guard por default: el
-    // escenario real es que la sesión se caiga con el escaneo ya leído (token
-    // expirado en pleno POST). El pendiente ya quedó guardado antes de la
-    // request, así que al volver al escáner el registro continúa solo.
     <RequireAuth redirectHref="/login">
       <CheckinGate />
     </RequireAuth>

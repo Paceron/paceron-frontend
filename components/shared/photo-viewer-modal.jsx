@@ -61,7 +61,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
         testID={`${idPrefix}-backdrop`}
       />
 
-      <View className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-container`} pointerEvents="box-none" testID={`${idPrefix}-container`}>
+      <View accessibilityViewIsModal className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-container`} pointerEvents="box-none" testID={`${idPrefix}-container`}>
         <Pressable
           className="w-full max-w-md overflow-hidden rounded-2xl bg-white dark:bg-surface"
           nativeID={`${idPrefix}-card`}

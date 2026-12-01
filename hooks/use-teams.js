@@ -59,18 +59,18 @@ export function useMyMemberTeams(userId) {
 // misma key Y el mismo queryFn: si uno de los dos escribiera el cache de
 // ['team', id] con un shape distinto (sin pasar por decorateTeam, por ejemplo),
 // el otro leería un objeto incompleto según quién resolvió primero.
-export function teamQueryOptions(teamId) {
+export function teamQueryOptions(teamId, { enabled = true } = {}) {
   return {
     queryKey: ['team', teamId],
     queryFn: () => getTeamService(teamId).then((dto) => decorateTeam(toTeamModel(dto))),
-    enabled: Boolean(teamId),
+    enabled: Boolean(teamId) && enabled,
   };
 }
 
 // Trae un equipo puntual (GET /teams/{id}) — para deep-link directo a
 // detalle/edición de un equipo.
-export function useTeam(teamId) {
-  const query = useQuery(teamQueryOptions(teamId));
+export function useTeam(teamId, options = {}) {
+  const query = useQuery(teamQueryOptions(teamId, options));
   return { team: query.data ?? null, loading: query.isLoading, error: query.error };
 }
 

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { useQueries, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLiveSessionStore } from '../store/live-session-store.js';
 import { useRealtimeChannel } from './use-realtime-channel.js';
 import { useSessionGpsTracker } from './use-session-gps-tracker.js';
 import { send as sendRaw } from '../services/realtime-client.js';
-import { finishRunnerSession, getRunnerSession, getSessionFeedback } from '../services/runnerSession.js';
-import { toRunnerSessionModel, toSessionFeedbackModel } from '../services/normalizers.js';
-import { runnerSessionQueryKey } from './use-runner-session.js';
-import { applyParticipantMessage, applyRunnerStatus, initParticipants } from '../utils/trainer-participant-state.js';
+import { finishRunnerSession } from '../services/runnerSession.js';
+import { toSessionFeedbackModel } from '../services/normalizers.js';
+import { applyParticipantMessage, applyResolvedSetCount, applyRunnerStatus, initParticipants } from '../utils/trainer-participant-state.js';
 import { exerciseNameById } from '../utils/trainer-participant-progress.js';
 import { appendFeedEvent } from '../utils/trainer-records-feed.js';
+import { useSessionParticipantsStatus } from './use-session-participants-status.js';
 import { logDebug } from '../utils/debug-log.js';
 
 // Motor no-visual de la pantalla en vivo del entrenador. A diferencia de
@@ -23,7 +23,6 @@ export function useTrainerSessionRuntime({ sessionInstanceId, exercises, rosterM
 
   const [participants, setParticipants] = useState(() => initParticipants(rosterMembers));
   const [feed, setFeed] = useState([]);
-  const [bootstrapped, setBootstrapped] = useState(false);
   const [selfPosition, setSelfPosition] = useState(null);
 
   const channel = sessionInstanceId ? `session:${sessionInstanceId}` : null;
@@ -90,84 +89,54 @@ export function useTrainerSessionRuntime({ sessionInstanceId, exercises, rosterM
     onBeforeUnsubscribe: () => sendRaw(channel, 'presence', undefined, { event: 'left', payload: {} }),
   });
 
-  // Bootstrap del feed: un fan-out de GET .../feedback?athlete_user_id= por
-  // cada miembro del roster (Gap 20, punto 1 -- fallback ya implementado acá
-  // desde el principio, no una rama condicional). Cubre lo que ya pasó ANTES
-  // de que el entrenador se sumara; de ahí en más, update:set_event lo sigue.
-  const feedbackQueries = useQueries({
-    queries: (rosterMembers ?? []).map((member) => ({
-      queryKey: ['session-feedback', sessionInstanceId, member.userId],
-      queryFn: () => getSessionFeedback(sessionInstanceId, member.userId),
-      enabled: Boolean(sessionInstanceId && member.userId),
-    })),
+  // Gap 47: una sola query batch reemplaza el fan-out de feedback + runner
+  // session por atleta. El WS sigue siendo la actualización inmediata; el
+  // polling de 6s es la red de seguridad y el bootstrap.
+  const { status: participantsStatus } = useSessionParticipantsStatus(sessionInstanceId, {
+    enabled: Boolean(sessionInstanceId),
+    refetchInterval: 6000,
   });
 
-  const feedbackQueriesResolved = feedbackQueries.length > 0 && feedbackQueries.every((q) => q.isFetched);
-
   useEffect(() => {
-    if (bootstrapped || !feedbackQueriesResolved) return;
-    let bootstrapFeed = [];
-    let resolvedByAthlete = new Map();
-    feedbackQueries.forEach((query, index) => {
-      const member = rosterMembers[index];
-      const rows = (query.data?.data ?? []).map(toSessionFeedbackModel).filter(Boolean);
-      resolvedByAthlete.set(String(member.userId), rows.length);
-      for (const row of rows) {
-        bootstrapFeed = appendFeedEvent(bootstrapFeed, {
-          id: row.id,
-          athleteUserId: String(member.userId),
-          athleteName: member.name,
-          athletePhotoUrl: member.photoUrl ?? null,
-          exerciseName: exerciseNameById(exercises, row.assignedExerciseId),
-          setNumber: row.setNumber,
-          status: row.completionStatus,
-          timestamp: new Date(row.updatedAt ?? row.endedAt ?? 0).getTime(),
-        });
-      }
+    if (!participantsStatus) return;
+    const athletes = participantsStatus.participants ?? [];
+    const feedback = participantsStatus.feedback ?? [];
+    const resolvedByAthlete = new Map();
+    let batchFeed = [];
+    for (const row of feedback) {
+      const athleteUserId = String(row.athleteUserId);
+      resolvedByAthlete.set(athleteUserId, (resolvedByAthlete.get(athleteUserId) ?? 0) + 1);
+      const member = rosterMembers.find((m) => String(m.userId) === athleteUserId);
+      batchFeed = appendFeedEvent(batchFeed, {
+        id: row.id,
+        athleteUserId,
+        athleteName: member?.name ?? `Atleta ${athleteUserId}`,
+        athletePhotoUrl: member?.photoUrl ?? null,
+        exerciseName: exerciseNameById(exercises, row.assignedExerciseId),
+        setNumber: row.setNumber,
+        status: row.completionStatus,
+        timestamp: new Date(row.updatedAt ?? row.endedAt ?? 0).getTime(),
+      });
+    }
+
+    setFeed((current) => {
+      let merged = batchFeed;
+      for (const event of current) merged = appendFeedEvent(merged, event);
+      const currentIds = current.map((event) => event.id).join('|');
+      const mergedIds = merged.map((event) => event.id).join('|');
+      if (currentIds === mergedIds) return current;
+      return merged;
     });
-    setFeed(bootstrapFeed);
     setParticipants((current) => {
-      const next = new Map(current);
-      for (const [userId, count] of resolvedByAthlete.entries()) {
-        const existing = next.get(userId);
-        if (existing) next.set(userId, { ...existing, resolvedSetCount: count });
+      let next = current;
+      for (const participant of athletes) {
+        const athleteUserId = String(participant.userId);
+        next = applyRunnerStatus(next, athleteUserId, participant.runnerStatus);
+        next = applyResolvedSetCount(next, athleteUserId, resolvedByAthlete.get(athleteUserId) ?? 0);
       }
       return next;
     });
-    setBootstrapped(true);
-    logDebug(`[trainer-live] bootstrap feed OK, ${bootstrapFeed.length} eventos previos`);
-  }, [bootstrapped, feedbackQueriesResolved, feedbackQueries, rosterMembers]);
-
-  // Gap 19: estado real de runner_session por atleta ('wip'/'finished'/
-  // 'interrupted'), resuelto por REST -- no hay evento WS para esto, así que
-  // es polling (mismo criterio que AttendanceSessionModal, 6s). Es la fuente
-  // autoritativa de "completó todo"/"interrumpió" en displayStatus -- antes
-  // de esto, el entrenador solo tenía la inferencia por resolvedSetCount, que
-  // podía mostrar "Completó todo" para alguien que canceló antes de terminar.
-  const runnerStatusQueries = useQueries({
-    queries: (rosterMembers ?? []).map((member) => ({
-      queryKey: runnerSessionQueryKey(sessionInstanceId, member.userId),
-      queryFn: async () => {
-        try {
-          const res = await getRunnerSession(sessionInstanceId, member.userId);
-          return toRunnerSessionModel(res?.data ?? null);
-        } catch (error) {
-          if (error.status === 404) return null;
-          throw error;
-        }
-      },
-      enabled: Boolean(sessionInstanceId && member.userId),
-      refetchInterval: 6000,
-    })),
-  });
-
-  useEffect(() => {
-    (rosterMembers ?? []).forEach((member, index) => {
-      const runnerSession = runnerStatusQueries[index]?.data;
-      if (!runnerSession) return;
-      setParticipants((current) => applyRunnerStatus(current, member.userId, runnerSession.status));
-    });
-  }, [rosterMembers, runnerStatusQueries]);
+  }, [exercises, participantsStatus, rosterMembers]);
 
   const gps = useSessionGpsTracker(gpsEnabled);
 

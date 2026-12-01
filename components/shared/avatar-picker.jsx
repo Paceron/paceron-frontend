@@ -20,9 +20,9 @@ import { PhotoViewerModal } from './photo-viewer-modal.jsx';
 // estuvo configurado como público (ver
 // docs/superpowers/specs/2026-09-03-profile-team-photo-upload-design.md)
 // cayendo a iniciales/ícono en vez de mostrar una imagen rota. El tap
-// abre el visor (`PhotoViewerModal`) en vez de ir directo al picker
-// cuando ya hay foto — `resolveAvatarTap` (utils/avatar-tap.js) decide
-// la acción exacta.
+// abre el visor (`PhotoViewerModal`) siempre que sea editable o viewable;
+// el picker vive dentro del visor, no en el tap del avatar.
+// `resolveAvatarTap` (utils/avatar-tap.js) decide la acción exacta.
 export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel, viewable = false }) {
   const colors = useThemeColors();
   const [imageFailed, setImageFailed] = useState(false);
@@ -36,12 +36,11 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
   const showImage = Boolean(uri) && !imageFailed;
   const showInitials = !showImage && Boolean(initials);
   const hasPhoto = showImage;
+  const tapAction = resolveAvatarTap({ editable, viewable, hasPhoto });
+  const canTap = tapAction !== 'none';
 
   const handlePress = () => {
-    switch (resolveAvatarTap({ editable, viewable, hasPhoto })) {
-      case 'pick':
-        onPick();
-        break;
+    switch (tapAction) {
       case 'view-editable':
       case 'view-readonly':
         setViewerVisible(true);
@@ -55,10 +54,15 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
     <View className="relative border border-slate-200 dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
+        accessibilityRole={canTap ? 'button' : 'image'}
+        accessibilityState={canTap ? { disabled: loading } : undefined}
         className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-slate-100 dark:bg-slate-800'}`}
-        disabled={loading || (!editable && !viewable)}
+        disabled={loading || !canTap}
         nativeID={`${idPrefix}-button`}
-        onPress={handlePress}
+        onPress={(event) => {
+          event?.stopPropagation?.();
+          handlePress();
+        }}
         style={{ height: size, width: size }}
         testID={`${idPrefix}-button`}
       >

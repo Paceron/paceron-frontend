@@ -1,20 +1,13 @@
 import { ScrollView, Text, View } from 'react-native';
 import { ScreenCard } from './screen-card.jsx';
 import { SkeletonBlock, SkeletonPulse } from './skeleton.jsx';
-import { IconButton } from './icon-button.jsx';
 import { ErrorState } from './error-state.jsx';
+import { ScreenBackButton } from './screen-back-button.jsx';
 
 function FormScreenHeader({ idPrefix, onBack, title }) {
   return (
     <View className="mb-6 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-      <IconButton
-        icon="arrow-left"
-        idPrefix={`${idPrefix}-back-button`}
-        label="Volver"
-        onPress={onBack}
-        size={32}
-        variant="ghost"
-      />
+      <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />
       {title ? (
         <Text className="text-xl text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${idPrefix}-title`}>
           {title}

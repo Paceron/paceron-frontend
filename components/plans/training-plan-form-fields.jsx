@@ -21,24 +21,26 @@ import { CalendarDayFields } from '../team/calendar-day-fields.jsx';
 // `position`, y el quitar-fila vive a este nivel (no hay "quitar día",
 // un día vacío ES el descanso).
 function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove, canRemove }) {
+  const colors = useThemeColors();
   const selectedSession = sessions.find((s) => s.id === activity.sessionId);
 
   return (
     <View className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
       <View className="mb-2 flex-row items-center justify-between" nativeID={`${idPrefix}-row-header`} testID={`${idPrefix}-row-header`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
+        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
           {`Actividad ${activity.position}`}
         </Text>
         {canRemove && (
           <IconTooltip idPrefix={`${idPrefix}-remove-button-tooltip`} label="Quitar actividad">
             <Pressable
               accessibilityLabel="Quitar actividad"
+              accessibilityRole="button"
               className="h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
               nativeID={`${idPrefix}-remove-button`}
               onPress={onRemove}
               testID={`${idPrefix}-remove-button`}
             >
-              <MaterialCommunityIcons color="#94a3b8" name="close" size={16} />
+              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
             </Pressable>
           </IconTooltip>
         )}
@@ -144,12 +146,13 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
 
           <Pressable
             accessibilityLabel="Agregar actividad"
+            accessibilityRole="button"
             className="flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 py-2.5 hover:bg-slate-100 active:opacity-70 dark:border-slate-600 dark:hover:bg-slate-800"
             nativeID={`${idPrefix}-add-activity-button`}
             onPress={onAddActivity}
             testID={`${idPrefix}-add-activity-button`}
           >
-            <MaterialCommunityIcons color="#94a3b8" name="plus" size={16} />
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={16} />
             <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-add-activity-button-label`} testID={`${idPrefix}-add-activity-button-label`}>
               Agregar actividad
             </Text>

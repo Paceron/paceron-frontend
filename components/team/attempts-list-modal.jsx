@@ -3,7 +3,6 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'rea
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { IconButton } from '../shared/icon-button.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { useCompetitionAttempts } from '../../hooks/use-competitions.js';
 import { visibleQueryError } from '../../utils/query-state.js';
@@ -11,7 +10,7 @@ import { pickBestAttempt } from '../../utils/route-geometry.js';
 import { formatMeters } from '../../utils/distance.js';
 import { formatStopwatch } from '../../utils/time.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
-import { buildCompetitionTitle } from '../../utils/competition-title.js';
+import { CompetitionModalHeader } from './competition-modal-header.jsx';
 import { useCompetitionsUiStore } from '../../store/competitions-ui-store.js';
 
 function memberName(members, userId) {
@@ -70,13 +69,13 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
         <Pressable className="absolute inset-0" nativeID="attempts-list-modal-backdrop" onPress={onClose} testID="attempts-list-modal-backdrop" />
         <View className="flex-1 items-center justify-center px-4" nativeID="attempts-list-modal-centering" pointerEvents="box-none" testID="attempts-list-modal-centering">
           <View className="max-h-[80vh] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="attempts-list-modal-card" testID="attempts-list-modal-card">
-            <View className="mb-4 flex-row items-center gap-2" nativeID="attempts-list-modal-header" testID="attempts-list-modal-header">
-              <MaterialCommunityIcons color={colors.primary} name="format-list-bulleted" size={20} />
-              <Text className="flex-1 text-base font-bold text-slate-900 dark:text-white" nativeID="attempts-list-modal-title" numberOfLines={2} testID="attempts-list-modal-title">
-                {competition ? (competition.name ?? buildCompetitionTitle(competition)) : 'Intentos'}
-              </Text>
-              <IconButton icon="close" iconSize={18} idPrefix="attempts-list-modal-close-button" label="Cerrar" onPress={onClose} size={32} />
-            </View>
+            <CompetitionModalHeader
+              competition={competition}
+              icon="format-list-bulleted"
+              idPrefix="attempts-list-modal"
+              onClose={onClose}
+              title="Intentos"
+            />
 
             <View className="mb-3" nativeID="attempts-list-modal-athlete-picker-wrap" testID="attempts-list-modal-athlete-picker-wrap">
               <ResponsiveSelectField dense hideErrorRow label="Corredor" onChange={setAthleteId} options={athleteOptions} value={resolvedAthleteId} />
@@ -100,6 +99,8 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
                     const isBest = best?.sessionInstanceId === attempt.sessionInstanceId;
                     return (
                       <Pressable
+                        accessibilityLabel={`Intento del ${formatAttemptDate(attempt.startedAt)}, ${formatMeters(attempt.distanceMeters ?? 0)} y ${formatStopwatch(attempt.durationMs ?? 0)}`}
+                        accessibilityRole="button"
                         className="flex-row items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 active:opacity-70 dark:bg-slate-900"
                         key={attempt.sessionInstanceId}
                         nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}`}

@@ -185,6 +185,15 @@ export function applyRunnerStatus(participants, userId, runnerStatus) {
   return next;
 }
 
+export function applyResolvedSetCount(participants, userId, resolvedSetCount) {
+  const key = String(userId);
+  const current = participants.get(key);
+  if (!current || current.resolvedSetCount === resolvedSetCount) return participants;
+  const next = new Map(participants);
+  next.set(key, { ...current, resolvedSetCount });
+  return next;
+}
+
 // Gap 26 -- participantes que "se presentaron" (se unieron en algún momento,
 // nunca estuvieron en NOT_JOINED) y no quedaron en un estado terminal
 // (COMPLETED/INTERRUPTED) -- incluye a quien sigue en vivo (conectado, en

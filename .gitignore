@@ -5,6 +5,9 @@
 # dependencies
 node_modules/
 
+# local worktrees
+.worktrees/
+
 # Expo
 .expo/
 dist/
@@ -56,3 +59,6 @@ coverage/
 notes
 
 .superpowers/
+
+# impeccable local tool state
+.impeccable/

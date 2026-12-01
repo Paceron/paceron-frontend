@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -13,7 +13,8 @@ import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { DayGrid } from './day-grid.jsx';
 import { StartSessionButton } from './start-session-button.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
-import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
+import { AssignmentDetailOverlay } from './assignment-detail-overlay.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 
 // Mismo lookup que day-grid.jsx -- `rest` sigue siendo un kind vivo
@@ -61,11 +62,14 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
   };
 
   return (
-    <View className="w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
+    <View className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
       <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
-        <Text className={`text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
-          {title}
-        </Text>
+        <View className="flex-row items-start gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+          <Text className={`flex-1 text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
+            {title}
+          </Text>
+          <IconButton icon="close" idPrefix={`${idPrefix}-close`} label="Cerrar detalle" onPress={onClose} size={28} variant="neutral" />
+        </View>
         {isCancelled && assignment.cancelledReason && (
           <Text className="mt-1 text-xs text-red-700 dark:text-red-300" nativeID={`${idPrefix}-reason`} testID={`${idPrefix}-reason`}>
             {assignment.cancelledReason}
@@ -104,7 +108,7 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
         )}
       </View>
 
-      <View className="p-1" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
+      <View className="gap-1.5 p-2" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
         {role === 'runner' && (
           <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
             <StartSessionButton assignment={assignment} role="runner" />
@@ -115,18 +119,18 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
             <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
               <StartSessionButton assignment={assignment} role="trainer" teamId={assignment.teamId} />
             </View>
-            <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
+            <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
               <MaterialCommunityIcons color="#64748b" name="pencil-outline" size={16} />
               <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-edit-label`} testID={`${idPrefix}-edit-label`}>Editar</Text>
             </Pressable>
             {!closed && (
-              <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
+              <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-red-50 px-3 py-2 active:opacity-70 dark:bg-red-900/20" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
                 <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
                 <Text className="text-sm text-red-600 dark:text-red-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>Vaciar día</Text>
               </Pressable>
             )}
             {isTraining && (
-              <Pressable className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800" nativeID={`${idPrefix}-cancel`} onPress={handleCancel} testID={`${idPrefix}-cancel`}>
+              <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 active:opacity-70 dark:bg-amber-900/20" nativeID={`${idPrefix}-cancel`} onPress={handleCancel} testID={`${idPrefix}-cancel`}>
                 <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={16} />
                 <Text className="text-sm text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>Cancelar sesión</Text>
               </Pressable>
@@ -187,29 +191,24 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
   );
 }
 
-export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading }) {
+export function DayDetailModal({ visible, onClose, date, assignments, aggregated, role, loading, initialAssignmentId = null }) {
   const colors = useThemeColors();
-  const [detailPanel, setDetailPanel] = useState(null); // { top, assignment } | null
+  const [detailPanel, setDetailPanel] = useState(null);
   const [clearTarget, setClearTarget] = useState(null);
+
+  useEffect(() => {
+    if (!visible) {
+      setDetailPanel(null);
+      return;
+    }
+    if (!initialAssignmentId) return;
+    const match = assignments.find((assignment) => String(assignment.id) === String(initialAssignmentId));
+    if (match) setDetailPanel(match);
+  }, [assignments, initialAssignmentId, visible]);
 
   const handleCloseDetailPanel = () => setDetailPanel(null);
 
-  // La versión anterior de este archivo medía la fila tocada con
-  // measureInWindow contra un `cardRef` (el contenedor de la tarjeta, NO
-  // el ScrollView interno, que clippea cualquier hijo absoluto a su
-  // propio viewport sin importar z-index -- bug real, 2026-10-05) para
-  // posicionar el menú de esa fila, con un offset HORIZONTAL fijo de
-  // 12px porque medirlo divergía entre web y mobile (dos intentos
-  // fallidos, documentados en el historial de este archivo). DayGrid no
-  // tiene más un botón "..." por fila que medir (sus cajas van de
-  // 38px/hora) -- lo que sobrevive de ese aprendizaje es el PRINCIPIO,
-  // no el mecanismo: seguir evitando medir lo que puede divergir entre
-  // plataformas. Acá se aplica al panel entero, no solo al offset
-  // horizontal -- el `top` también queda fijo (debajo del título) en vez
-  // de medido contra la caja tocada. Sigue siendo UN SOLO
-  // AnimatedDropdown montado fuera del ScrollView horizontal de DayGrid,
-  // por el mismo motivo de clipping.
-  const handleSelectAssignment = (assignment) => setDetailPanel({ top: 44, assignment });
+  const handleSelectAssignment = (assignment) => setDetailPanel(assignment);
 
   const handleClose = () => {
     handleCloseDetailPanel();
@@ -228,7 +227,7 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
           posición absoluta como hermanos, un touch sobre el card nunca
           llega al backdrop por z-order nativo, sin ningún reclamo de
           responder de por medio. Ver CLAUDE.md, sección "Modales". */}
-      <View className="flex-1 items-center justify-center px-4" nativeID="day-detail-modal-overlay" testID="day-detail-modal-overlay">
+      <View className="relative flex-1 items-center justify-center px-4" nativeID="day-detail-modal-overlay" testID="day-detail-modal-overlay">
         <Pressable className="absolute inset-0 bg-black/50" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop" />
         <View
           className="relative max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
@@ -236,9 +235,12 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
           testID="day-detail-modal-card"
         >
           <View className="relative" nativeID="day-detail-modal-card-inner" testID="day-detail-modal-card-inner">
-            <Text className="mb-3 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
-              {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
-            </Text>
+            <View className="mb-3 flex-row items-center justify-between gap-2" nativeID="day-detail-modal-header" testID="day-detail-modal-header">
+              <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
+                {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
+              </Text>
+              <IconButton icon="close" idPrefix="day-detail-modal-close" label="Cerrar" onPress={handleClose} size={36} variant="ghost" />
+            </View>
             {loading ? (
               <View className="items-center justify-center py-6" nativeID="day-detail-modal-loading" testID="day-detail-modal-loading">
                 <ActivityIndicator color={colors.primary} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />
@@ -247,11 +249,17 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
               <DayGrid aggregated={aggregated} assignments={assignments} onSelectAssignment={handleSelectAssignment} />
             )}
 
-            <AnimatedDropdown anchorStyle={detailPanel ? { right: 12, top: detailPanel.top } : {}} onClose={handleCloseDetailPanel} open={Boolean(detailPanel)}>
-              {detailPanel && <AssignmentDetailPanel aggregated={aggregated} assignment={detailPanel.assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />}
-            </AnimatedDropdown>
           </View>
         </View>
+
+        <AssignmentDetailOverlay
+          assignment={detailPanel}
+          idPrefix="day-detail-modal-detail"
+          onClose={handleCloseDetailPanel}
+          renderPanel={(assignment) => (
+            <AssignmentDetailPanel aggregated={aggregated} assignment={assignment} onClose={handleCloseDetailPanel} onRequestClear={setClearTarget} role={role} />
+          )}
+        />
       </View>
 
       <ClearDayConfirm clearTarget={clearTarget} onCancel={() => setClearTarget(null)} onCleared={() => setClearTarget(null)} />

@@ -39,6 +39,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 // Mismos ids/iconos que TABS en training-plans-screen.jsx -- ahí es donde
@@ -429,14 +430,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
       >
       <ScreenCard nativeID="group-calendar-screen-container" testID="group-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="group-calendar-screen-header" testID="group-calendar-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="group-calendar-screen-back-button"
-            onPress={() => router.back()}
-            testID="group-calendar-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="group-calendar-screen-back" onPress={() => router.back()} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="group-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-screen-title">
             Calendario de {group?.name ?? '...'}
           </Text>
@@ -563,6 +557,31 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
           </CalendarFadeIn>
           {loadingDays && <CalendarLoadingSkeleton idPrefix="group-calendar-month" surfaceClassName="bg-slate-50 dark:bg-surface" />}
         </View>
+
+        {groups.length > 1 && (
+          <View className="mt-4" nativeID="group-calendar-switch-group-section" testID="group-calendar-switch-group-section">
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="group-calendar-switch-group-label" testID="group-calendar-switch-group-label">
+              Cambiar de grupo
+            </Text>
+            <View className="flex-row flex-wrap gap-2" nativeID="group-calendar-switch-group-list" testID="group-calendar-switch-group-list">
+              {groups.filter((item) => item.id !== groupId).map((item) => (
+                <Pressable
+                  accessibilityRole="button"
+                  className="flex-row items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 active:opacity-70 dark:border-slate-700 dark:bg-surface"
+                  key={item.id}
+                  nativeID={`group-calendar-switch-group-${item.id}`}
+                  onPress={() => router.push(`/teams/${teamId}/groups/${item.id}/calendar`)}
+                  testID={`group-calendar-switch-group-${item.id}`}
+                >
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={14} />
+                  <Text className="text-xs font-medium text-slate-700 dark:text-slate-200" nativeID={`group-calendar-switch-group-${item.id}-label`} testID={`group-calendar-switch-group-${item.id}-label`}>
+                    {item.name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
       </ScreenCard>
       </ScrollView>
       </PageReveal>

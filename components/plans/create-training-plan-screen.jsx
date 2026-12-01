@@ -16,6 +16,7 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 function CreateTrainingPlanScreenContent() {
@@ -61,14 +62,7 @@ function CreateTrainingPlanScreenContent() {
       >
         <ScreenCard nativeID="create-training-plan-screen-container" testID="create-training-plan-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="create-training-plan-screen-header" testID="create-training-plan-screen-header">
-            <Pressable
-              className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-              nativeID="create-training-plan-screen-back-button"
-              onPress={() => guardedClose(() => router.back())}
-              testID="create-training-plan-screen-back-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            </Pressable>
+          <ScreenBackButton idPrefix="create-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
             <Text className="text-xl text-slate-900 dark:text-white" nativeID="create-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-training-plan-screen-title">
               Crear plan de entrenamiento
             </Text>

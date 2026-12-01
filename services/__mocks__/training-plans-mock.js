@@ -58,11 +58,25 @@ function buildSeedPlans() {
         { sequence_no: 6, activities: [{ position: 1, kind: 'other', other_name: 'Trote regenerativo suave', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
       ],
     },
+    {
+      id: 3,
+      owner_id: 1,
+      name: 'Bloque 17 días — base y velocidad',
+      description: 'Plan largo de 17 días con estímulos espaciados y bloques de descanso para validar calendario y listas extensas.',
+      created_at: now,
+      updated_at: now,
+      day_count: 17,
+      days: [
+        { sequence_no: 1, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 1, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+        { sequence_no: 7, activities: [{ position: 1, kind: 'training', other_name: null, session_id: 2, default_presencial: true, default_time_from: '18:00', default_time_to: '19:00', default_location: { lat: -31.4, lng: -64.2, label: 'Pista municipal' } }] },
+        { sequence_no: 11, activities: [{ position: 1, kind: 'other', other_name: 'Movilidad y estiramientos', session_id: null, default_presencial: false, default_time_from: null, default_time_to: null, default_location: null }] },
+      ],
+    },
   ];
 }
 
 let mockPlans = buildSeedPlans();
-let nextId = 3;
+let nextId = 4;
 
 function findPlanOrThrow(planId) {
   const plan = mockPlans.find((p) => String(p.id) === String(planId));
@@ -171,5 +185,5 @@ export async function mockCloneTrainingPlan(planId) {
 
 export function __resetMockTrainingPlans() {
   mockPlans = buildSeedPlans();
-  nextId = 3;
+  nextId = 4;
 }

@@ -23,6 +23,7 @@ import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 const STEP_TITLES = { 1: 'Datos del equipo', 2: 'Grupos', 3: 'Invitar corredores' };
@@ -194,14 +195,7 @@ function CreateTeamScreenContent() {
     >
       <ScreenCard nativeID="create-team-screen-container" testID="create-team-screen-container">
         <View nativeID="create-team-screen-header" testID="create-team-screen-header" className="mb-6 flex-row items-center gap-2">
-          <Pressable
-            nativeID="create-team-screen-back-button"
-            testID="create-team-screen-back-button"
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            onPress={() => guardedClose(() => router.back())}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="create-team-screen-back" onPress={() => guardedClose(() => router.back())} />
           <View nativeID="create-team-screen-title-group" testID="create-team-screen-title-group">
             <Text
               nativeID="create-team-screen-title"

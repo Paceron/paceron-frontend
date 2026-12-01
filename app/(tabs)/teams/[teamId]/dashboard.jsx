@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { DashboardScreen } from '../../../../components/dashboard/dashboard-screen.jsx';
+import { RequireAuth } from '../../../../components/guards/require-auth.jsx';
 import { PageReveal } from '../../../../components/shared/page-reveal.jsx';
 
 // La pantalla vive DENTRO de `teams/[teamId]/` y NO en `routes/catalog.js`: el
@@ -9,8 +10,10 @@ import { PageReveal } from '../../../../components/shared/page-reveal.jsx';
 export default function TeamDashboard() {
   const { teamId } = useLocalSearchParams();
   return (
-    <PageReveal idPrefix="team-dashboard-page-reveal">
-      <DashboardScreen teamId={teamId} />
-    </PageReveal>
+    <RequireAuth>
+      <PageReveal idPrefix="team-dashboard-page-reveal">
+        <DashboardScreen teamId={teamId} />
+      </PageReveal>
+    </RequireAuth>
   );
 }

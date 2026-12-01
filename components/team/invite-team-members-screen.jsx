@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -135,14 +136,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
     >
       <ScreenCard nativeID="invite-team-screen-container" testID="invite-team-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="invite-team-screen-header" testID="invite-team-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="invite-team-screen-back-button"
-            onPress={() => guardedClose(() => router.back())}
-            testID="invite-team-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="invite-team-screen-back" onPress={() => guardedClose(() => router.back())} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="invite-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="invite-team-screen-title">
             Invitar corredores
           </Text>

@@ -27,6 +27,7 @@ import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-d
 import { openLocationInMaps } from '../../utils/maps-link.js';
 import { requestSessionGpsPermission } from '../../utils/session-gps-permission.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 function ExerciseRow({ exercise, idPrefix }) {
@@ -381,15 +382,7 @@ function SessionPreStartScreenContent() {
       <ScrollView contentContainerClassName="px-4 py-6" nativeID="session-pre-start-screen-scroll" testID="session-pre-start-screen-scroll">
       <ScreenCard nativeID="session-pre-start-screen-container" testID="session-pre-start-screen-container">
         <View className="flex-row items-center justify-between" nativeID="session-pre-start-screen-header-row" testID="session-pre-start-screen-header-row">
-          <Pressable
-            accessibilityLabel="Volver"
-            className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-            nativeID="session-pre-start-screen-back-button"
-            onPress={() => router.back()}
-            testID="session-pre-start-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          </Pressable>
+          <ScreenBackButton idPrefix="session-pre-start-screen-back" onPress={() => router.back()} />
           {/* Solo nativo -- en web no hay cámara, así que de nada le sirve al
               corredor este acceso (terminaba siempre en un aviso de "función
               de la app"). Simplifica el control: en web directamente no

@@ -17,6 +17,7 @@ import { SectionCard } from '../forms/section-card.jsx';
 import { InputField } from '../forms/fields.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
@@ -26,10 +27,8 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 // GroupListEditor para agregar un grupo nuevo. Asignar un plan a este
 // grupo se maneja por el calendario (docs/BACKEND_CALENDAR_ASSIGNMENTS_SPEC.md),
 // no acá. No permite editar membresía (mover corredores de grupo es otro
-// flujo, no implementado todavía) ni el grupo default "Sin grupo" (no
-// tiene sentido renombrar el bucket al que cae todo corredor sin grupo
-// elegido) — la pantalla de detalle no ofrece el lápiz de edición para
-// ese grupo en particular.
+// flujo, no implementado todavía). El grupo principal también puede
+// renombrarse; lo que no se ofrece es eliminarlo.
 function EditGroupScreenContent({ teamId, groupId }) {
   const router = useRouter();
   const colors = useThemeColors();
@@ -125,14 +124,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
     >
       <ScreenCard nativeID="edit-group-screen-container" testID="edit-group-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="edit-group-screen-header" testID="edit-group-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="edit-group-screen-back-button"
-            onPress={() => guardedClose(() => router.back())}
-            testID="edit-group-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="edit-group-screen-back" onPress={() => guardedClose(() => router.back())} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-group-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-group-screen-title">
             Editar grupo
           </Text>

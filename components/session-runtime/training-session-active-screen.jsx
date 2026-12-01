@@ -4,9 +4,11 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useLiveSessionStore } from '../../store/live-session-store.js';
@@ -17,6 +19,7 @@ import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../
 import { isWeb } from '../../utils/platform.js';
 import { formatStopwatch, toIsoUtc } from '../../utils/time.js';
 import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
+import { appendTracePoint } from '../../utils/trace-points.js';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import {
   cancelRun,
@@ -967,9 +970,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
     <View className="flex-1 p-4" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
       <View className="flex-1 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
         <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-back-button`} onPress={handleExit} testID={`${idPrefix}-back-button`}>
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          </Pressable>
+          <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={handleExit} />
           <View className="flex-row items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID={`${idPrefix}-phase-pill`} testID={`${idPrefix}-phase-pill`}>
             <View className={`h-2 w-2 rounded-full ${phase === 'running' ? 'bg-primary' : 'bg-amber-400'}`} nativeID={`${idPrefix}-phase-dot`} testID={`${idPrefix}-phase-dot`} />
             <Text className={`text-xs font-semibold ${phaseMeta.color}`} nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phaseMeta.label}</Text>
@@ -1079,6 +1080,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
 }
 
 function TrainingSessionActiveScreenContent() {
+  useKeepAwake('training-session-active');
   const router = useRouter();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
   const storeRunId = useLiveSessionStore((s) => s.runId);
@@ -1179,7 +1181,7 @@ function TrainingSessionActiveScreenContent() {
   const handleGpsPoint = async (point) => {
     const smoothed = smoothGpsPoint(lastSmoothedPointRef.current, point);
     lastSmoothedPointRef.current = smoothed;
-    setTracePoints((prev) => [...prev, smoothed]);
+    setTracePoints((prev) => appendTracePoint(prev, smoothed));
 
     const setId = activeSetIdRef.current;
     if (!setId || activePhaseRef.current !== 'running') return;

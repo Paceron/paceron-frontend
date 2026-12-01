@@ -3,6 +3,7 @@ import {
   initParticipants,
   applyParticipantMessage,
   applyRunnerStatus,
+  applyResolvedSetCount,
   displayStatus,
   unfinishedParticipants,
 } from '../utils/trainer-participant-state.js';
@@ -219,6 +220,29 @@ describe('applyRunnerStatus', () => {
   test('userId fuera del roster -- devuelve el mismo mapa sin agregar entradas', () => {
     const initial = initParticipants(ROSTER);
     const next = applyRunnerStatus(initial, '999', 'finished');
+    expect(next).toBe(initial);
+    expect(next.size).toBe(2);
+  });
+});
+
+describe('applyResolvedSetCount', () => {
+  test('setea la cantidad resuelta del participante indicado', () => {
+    const initial = initParticipants(ROSTER);
+    const next = applyResolvedSetCount(initial, '12', 3);
+    expect(next.get('12').resolvedSetCount).toBe(3);
+    expect(initial.get('12').resolvedSetCount).toBe(0);
+  });
+
+  test('mismo valor -- devuelve el mismo mapa (identidad, sin re-render de más)', () => {
+    const initial = initParticipants(ROSTER);
+    const once = applyResolvedSetCount(initial, '12', 2);
+    const twice = applyResolvedSetCount(once, '12', 2);
+    expect(twice).toBe(once);
+  });
+
+  test('userId fuera del roster -- devuelve el mismo mapa sin agregar entradas', () => {
+    const initial = initParticipants(ROSTER);
+    const next = applyResolvedSetCount(initial, '999', 3);
     expect(next).toBe(initial);
     expect(next.size).toBe(2);
   });

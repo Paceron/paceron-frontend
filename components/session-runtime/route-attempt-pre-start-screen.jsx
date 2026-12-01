@@ -25,6 +25,7 @@ import { RouteMapPreview } from '../team/route-map-preview';
 import { CompetitionRankingModal } from '../team/competition-ranking-modal.jsx';
 import { logDebug } from '../../utils/debug-log.js';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 // Pre-start dedicado de un intento de competencia por trayectoria (Spec
 // 4c probó en dispositivo que el pre-start genérico, session-pre-start-
@@ -234,14 +235,7 @@ function RouteAttemptPreStartScreenContent() {
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-pre-start-screen-root" testID="route-attempt-pre-start-screen-root">
       <PageReveal idPrefix="route-attempt-pre-start-page-reveal">
       <View className="flex-row items-center justify-between px-4 pt-2" nativeID="route-attempt-pre-start-screen-header-row" testID="route-attempt-pre-start-screen-header-row">
-        <Pressable
-          className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-          nativeID="route-attempt-pre-start-screen-back-button"
-          onPress={() => router.back()}
-          testID="route-attempt-pre-start-screen-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-        </Pressable>
+        <ScreenBackButton idPrefix="route-attempt-pre-start-screen-back" onPress={() => router.back()} />
         <Pressable
           className="h-9 w-9 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800"
           nativeID="route-attempt-pre-start-screen-ranking-button"

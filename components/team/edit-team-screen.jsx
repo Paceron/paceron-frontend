@@ -18,6 +18,7 @@ import { useTeamGeneralInfoForm } from '../../hooks/use-team-general-info-form.j
 import { useTeamConfiguration } from '../../hooks/use-team-configuration.js';
 import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
@@ -125,14 +126,7 @@ function EditTeamForm({ team, teamId }) {
       >
         <ScreenCard nativeID="edit-team-screen-container" testID="edit-team-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="edit-team-screen-header" testID="edit-team-screen-header">
-            <Pressable
-              className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-              nativeID="edit-team-screen-back-button"
-              onPress={() => guardedClose(() => router.back())}
-              testID="edit-team-screen-back-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-            </Pressable>
+            <ScreenBackButton idPrefix="edit-team-screen-back" onPress={() => guardedClose(() => router.back())} />
             <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-team-screen-title">
               Editar equipo
             </Text>

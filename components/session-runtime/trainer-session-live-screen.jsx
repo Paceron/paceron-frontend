@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
@@ -26,6 +27,7 @@ import { nextExercise } from '../../utils/trainer-participant-progress.js';
 import { colorForUserId, TRAINER_MARKER_COLOR } from '../../utils/participant-color.js';
 import { AttendanceSessionModal } from './attendance-session-modal.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { useSessionMessages, useSendSessionMessage } from '../../hooks/use-session-messages.js';
 import { SessionMessagesModal } from './session-messages-modal.jsx';
@@ -482,6 +484,7 @@ function ParticipantDetailModal({ participant, onClose, exercises, feed }) {
 }
 
 function TrainerSessionLiveScreenContent() {
+  useKeepAwake('trainer-session-live');
   const router = useRouter();
   const colors = useThemeColors();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
@@ -590,14 +593,7 @@ function TrainerSessionLiveScreenContent() {
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="trainer-session-live-root" testID="trainer-session-live-root">
       <View className="flex-row items-center justify-between px-4 py-2" nativeID="trainer-session-live-banner-container" testID="trainer-session-live-banner-container">
-        <Pressable
-          className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-          nativeID="trainer-session-live-back-button"
-          onPress={() => router.back()}
-          testID="trainer-session-live-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-        </Pressable>
+        <ScreenBackButton idPrefix="trainer-session-live-back" onPress={() => router.back()} />
         <View className="flex-1 items-center" nativeID="trainer-session-live-banner-center" testID="trainer-session-live-banner-center">
           {connectionStatus && <ConnectionBanner status={connectionStatus} />}
         </View>

@@ -66,8 +66,9 @@ export function UpcomingTrainingsGrid({ trainings, aggregated, role, loading, is
     setDetailVisible(true);
   };
 
-  const previewTrainings = visibleTrainings.slice(0, PREVIEW_COUNT);
-  const hasMore = visibleTrainings.length > PREVIEW_COUNT;
+  const previewLimit = role === 'trainer' ? 3 : PREVIEW_COUNT;
+  const previewTrainings = visibleTrainings.slice(0, previewLimit);
+  const hasMore = visibleTrainings.length > previewLimit;
 
   return (
     <View className="mt-6 gap-2" nativeID="upcoming-trainings-grid-root" testID="upcoming-trainings-grid-root">

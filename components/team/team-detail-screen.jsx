@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
@@ -7,6 +7,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb, isMobile } from '../../utils/platform.js';
+import { goBackOr } from '../../utils/go-back.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
@@ -41,6 +42,7 @@ import { ExpelRunnerModal } from './expel-runner-modal.jsx';
 import { MoveRunnerModal } from './move-runner-modal.jsx';
 import { LeaveGroupModal } from './leave-group-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { TeamJoinRequestsSection } from './team-requests-tab.jsx';
 import { useTeamJoinRequests } from '../../hooks/use-join-requests.js';
 import { LeaderboardTab } from './leaderboard-tab.jsx';
@@ -440,7 +442,7 @@ function GroupMemberRow({ member, colors }) {
 // la lista de miembros va siempre visible. En mobile es una card
 // expandible, mismo patrón que RunnerRow — colapsada por default, tocarla
 // muestra los corredores del grupo.
-function GroupRow({ group, members, colors, onEdit, canEdit, onDelete, deleting, onViewCalendar, canManageTeam }) {
+function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete, deleting, onViewCalendar, canManageTeam }) {
   const [expanded, setExpanded] = useState(false);
   const memberCount = members.length;
 
@@ -492,7 +494,7 @@ function GroupRow({ group, members, colors, onEdit, canEdit, onDelete, deleting,
           />
         </IconTooltip>
       )}
-      {canEdit && (
+      {canDelete && (
         <IconTooltip idPrefix={`team-detail-group-${group.id}-delete-button-tooltip`} label={`Eliminar grupo ${group.name}`}>
           <IconButton
             icon="trash-can-outline"
@@ -711,6 +713,8 @@ function TeamDetailScreenContent({ teamId }) {
   // (email, suscripción, y el grupo de cada uno) es información que hoy
   // solo ve quien gestiona el equipo.
   const isTrainerView = activeRole === 'trainer';
+  const { width: windowWidth } = useWindowDimensions();
+  const compactHeader = windowWidth < 560;
   // El toggle "Mostrar los grupos a los corredores" (Editar equipo) solo
   // afecta a la vista de corredor común — quien gestiona el equipo siempre
   // ve los grupos, con o sin el toggle prendido.
@@ -729,10 +733,20 @@ function TeamDetailScreenContent({ teamId }) {
   const setActiveTab = useTeamDetailTabStore((s) => s.setActiveTab);
   const teamIdForTab = team?.id ?? null;
   const activeTab = teamIdForTab != null && String(storedTeamId) === String(teamIdForTab) ? storedTab : 'corredores';
+  const appliedTabParamRef = useRef(false);
   useEffect(() => {
     if (teamIdForTab == null) return;
     ensureTeamTab(teamIdForTab);
-  }, [ensureTeamTab, teamIdForTab]);
+    if (appliedTabParamRef.current) return;
+    const tab = TAB_ALIASES[params.tab] ?? params.tab;
+    const visibleTabIds = TABS
+      .filter((item) => item.id !== 'grupos' || isTrainerView)
+      .map((item) => item.id);
+    if (visibleTabIds.includes(tab)) {
+      appliedTabParamRef.current = true;
+      setActiveTab(tab);
+    }
+  }, [ensureTeamTab, isTrainerView, params.tab, setActiveTab, teamIdForTab]);
   // Cada pestaña se monta la primera vez que se abre y queda montada: al
   // volver, filtros, scroll y queries conservan su estado en vez de
   // reiniciarse. Las que nunca se visitaron no se montan.
@@ -740,16 +754,6 @@ function TeamDetailScreenContent({ teamId }) {
   useEffect(() => {
     setVisitedTabs((prev) => (prev.has(activeTab) ? prev : new Set(prev).add(activeTab)));
   }, [activeTab]);
-  const appliedTabParamRef = useRef(false);
-  useEffect(() => {
-    if (appliedTabParamRef.current) return;
-    appliedTabParamRef.current = true;
-    const tab = TAB_ALIASES[params.tab] ?? params.tab;
-    const visibleTabIds = TABS
-      .filter((item) => item.id !== 'grupos' || isTrainerView)
-      .map((item) => item.id);
-    if (visibleTabIds.includes(tab)) setActiveTab(tab);
-  }, [isTrainerView, params.tab, setActiveTab]);
   const scrollViewRef = useRef(null);
   const focusCompetitionId = params.focus ?? null;
   const [search, setSearch] = useState('');
@@ -911,7 +915,7 @@ function TeamDetailScreenContent({ teamId }) {
   }, [team, members, search, groupFilter, isTrainerView]);
 
   if (loadingTeam) {
-    return <TeamDetailSkeleton onBack={() => router.back()} />;
+    return <TeamDetailSkeleton onBack={() => goBackOr(router)} />;
   }
 
   if (!team) {
@@ -923,7 +927,7 @@ function TeamDetailScreenContent({ teamId }) {
         <Pressable
           className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
           nativeID="team-detail-not-found-back-button"
-          onPress={() => router.back()}
+          onPress={() => goBackOr(router)}
           testID="team-detail-not-found-back-button"
         >
           <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-detail-not-found-back-button-label" testID="team-detail-not-found-back-button-label">
@@ -1074,7 +1078,8 @@ function TeamDetailScreenContent({ teamId }) {
         {loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : null}
         {[...groups].sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)).map((group) => (
           <GroupRow
-            canEdit={canManageTeam && !group.isDefault}
+            canDelete={canManageTeam && !group.isDefault}
+            canEdit={canManageTeam}
             canManageTeam={canManageTeam}
             colors={colors}
             deleting={deletingGroupId === group.id}
@@ -1110,21 +1115,11 @@ function TeamDetailScreenContent({ teamId }) {
     >
       <ScreenCard nativeID="team-detail-screen-container" testID="team-detail-screen-container">
         <Reveal idPrefix="team-detail-back-reveal">
-        <Pressable
-          className="mb-6 flex-row items-center gap-1.5 self-start py-1 pr-1 hover:opacity-70 active:opacity-70"
-          nativeID="team-detail-back-button"
-          onPress={() => router.back()}
-          testID="team-detail-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="team-detail-back-button-label" testID="team-detail-back-button-label">
-            Equipos
-          </Text>
-        </Pressable>
+          <ScreenBackButton className="mb-6" idPrefix="team-detail-back" onPress={() => goBackOr(router)} />
         </Reveal>
 
         <Reveal delay={40} idPrefix="team-detail-header-reveal">
-        <View className="mb-5 flex-row items-start gap-4" nativeID="team-detail-header" testID="team-detail-header">
+        <View className="mb-5 flex-row flex-wrap items-start gap-4" nativeID="team-detail-header" testID="team-detail-header">
           <AvatarPicker
             accessibilityLabel={`Ícono de ${team.name}`}
             idPrefix="team-detail-photo"
@@ -1135,7 +1130,7 @@ function TeamDetailScreenContent({ teamId }) {
             size={64}
             uri={team.iconUrl}
           />
-          <View className="flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
+          <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
             <View className="mb-1 flex-row flex-wrap items-center gap-2" nativeID="team-detail-title-row" testID="team-detail-title-row">
               <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white" nativeID="team-detail-name" testID="team-detail-name">
                 {team.name}
@@ -1151,6 +1146,12 @@ function TeamDetailScreenContent({ teamId }) {
               </View>
             ) : null}
           </View>
+          <View
+            className="flex-row items-center gap-2"
+            nativeID="team-detail-header-actions"
+            style={compactHeader ? { justifyContent: 'flex-end', width: '100%' } : undefined}
+            testID="team-detail-header-actions"
+          >
           {/* "Sobre el equipo" -- antes la pestaña General, ahora un modal.
               Visible para cualquiera (no gateado por canManageTeam): la
               info del equipo no es solo para quien lo gestiona. */}
@@ -1199,6 +1200,7 @@ function TeamDetailScreenContent({ teamId }) {
               />
             </IconTooltip>
           )}
+          </View>
         </View>
         </Reveal>
 

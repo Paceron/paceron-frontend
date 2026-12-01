@@ -68,6 +68,8 @@ export async function mockSearchTeams(filters, page) {
     member_count: 0,
     owner_name: 'Entrenador Demo',
     is_public: t.is_public !== false,
+    membership_fee: t.membership_fee ?? 0,
+    can_receive_payments: true,
     country: t.country,
     province: t.province,
     city: t.city,

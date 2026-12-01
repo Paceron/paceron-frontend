@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BAND_LABELS, DASHBOARD_BANDS } from '../../utils/dashboard-chart.js';
 import { consistencyPercent, formatBestTimeMetSource, formatDelta, formatMetric, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
 import { useThemeColors } from '../../theme/colors.js';
+import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { ChartGrid, ChartGridItem } from './chart-grid.jsx';
 import { BoxPlot } from './charts/box-plot.jsx';
 import { BulletChart } from './charts/bullet-chart.jsx';
@@ -37,6 +38,7 @@ export function PaletteWithTarget({
   forceExpandCharts = false,
 }) {
   const colors = useThemeColors();
+  const isNarrow = useIsNarrowWeb();
   // Sube la fila entera mientras haya un tooltip abierto: el de cada KPI vive
   // dentro de la fila y sin esto compite contra la card hermana de abajo.
   //
@@ -186,7 +188,7 @@ export function PaletteWithTarget({
 
           return (
           <View
-            className="w-1/3 p-1"
+            className={`${isNarrow ? 'w-1/2' : 'w-1/3'} p-1`}
             key={kpi.key}
             nativeID={`${id}-kpi-cell-${kpi.key}`}
             style={{ zIndex: openTooltip === kpi.key ? 1 : 0 }}
@@ -218,7 +220,7 @@ export function PaletteWithTarget({
                 id={`${id}-kpi-${kpi.key}`}
                 largeValue={kpi.largeValue}
                 label={kpi.label}
-                labelNumberOfLines={kpi.labelNumberOfLines ?? 1}
+                labelNumberOfLines={isNarrow ? 2 : (kpi.labelNumberOfLines ?? 1)}
                 showInfo
                 source={kpi.source}
                 unit={kpi.unit}

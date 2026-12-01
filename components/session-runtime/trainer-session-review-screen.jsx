@@ -25,6 +25,7 @@ import { RecordsFeedModal } from './records-feed-modal.jsx';
 import { AttendanceSessionModal } from './attendance-session-modal.jsx';
 import { TrainerCard } from './trainer-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
 // Resumen post-sesión del entrenador -- entra acá después de confirmar el
@@ -102,13 +103,13 @@ function TrainerSessionReviewScreenContent() {
   const feedOptions = runnerMembers.map((m) => ({ id: m.userId, name: m.name }));
   const attendedCount = sortedParticipants.filter((p) => p.runnerStatus === 'finished' || p.runnerStatus === 'interrupted' || p.runnerStatus === 'wip').length;
 
-  // useTrainerSessionSummary no expone refetch propio (son varios useQueries
-  // por roster, uno por corredor) -- invalidar por prefijo alcanza, sin
-  // necesidad de armar la key exacta de cada corredor.
+  // La query batch no expone un refetch propio acá; invalidar por prefijo
+  // alcanza y además refresca las pantallas de revisión por atleta.
   const queryClient = useQueryClient();
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['session-feedback'] }),
     queryClient.invalidateQueries({ queryKey: ['runner-session'] }),
+    queryClient.invalidateQueries({ queryKey: ['session-participants-status'] }),
     queryClient.invalidateQueries({ queryKey: ['team-users', teamId] }),
   ]));
 
@@ -153,9 +154,7 @@ function TrainerSessionReviewScreenContent() {
       <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="trainer-session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} testID="trainer-session-review-screen-scroll">
       <ScreenCard nativeID="trainer-session-review-screen-container" testID="trainer-session-review-screen-container">
         <View className="flex-row items-center justify-between" nativeID="trainer-session-review-screen-header-row" testID="trainer-session-review-screen-header-row">
-          <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID="trainer-session-review-screen-back-button" onPress={handleDone} testID="trainer-session-review-screen-back-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={20} />
-          </Pressable>
+          <ScreenBackButton idPrefix="trainer-session-review-screen-back" onPress={handleDone} />
           <Pressable
             className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
             nativeID="trainer-session-review-screen-attendance-button"

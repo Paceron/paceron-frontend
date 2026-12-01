@@ -117,6 +117,27 @@ export function toTeamModel(dto) {
     updatedAt: dto.updated_at,
     iconUrl: dto.icon_url ?? null,
     membershipFee: dto.membership_fee ?? 0,
+    canReceivePayments: dto.can_receive_payments ?? null,
+  };
+}
+
+export function toTeamPreviewModel(dto) {
+  if (!dto || !dto.team) return null;
+  return {
+    team: toTeamModel(dto.team),
+    groups: (dto.groups ?? []).map((group) => ({ id: String(group.id), name: group.name })),
+    members: (dto.members ?? []).map((member) => {
+      const groupIds = (member.group_ids ?? []).map(String);
+      return {
+        id: String(member.user_id),
+        userId: String(member.user_id),
+        name: `${member.name ?? ''} ${member.surname ?? ''}`.trim() || 'Corredor',
+        photoUrl: member.photo_url ?? null,
+        groupId: groupIds[0] ?? null,
+        groupIds,
+        joinedAt: member.joined_at ?? null,
+      };
+    }),
   };
 }
 
@@ -216,6 +237,8 @@ export function toTeamSearchResultModel(dto) {
     memberCount: dto.member_count ?? 0,
     ownerName: dto.owner_name ?? null,
     isPublic: Boolean(dto.is_public),
+    membershipFee: dto.membership_fee ?? null,
+    canReceivePayments: dto.can_receive_payments ?? null,
     country: dto.country ?? null,
     province: dto.province ?? null,
     city: dto.city ?? null,
@@ -1134,6 +1157,26 @@ export function toSessionFeedbackModel(dto) {
   };
 }
 
+// Estado batch de participantes de una sesión (Gap 47): roster activo con su
+// runner_session (o null) y el feedback resumido para derivar progreso.
+export function toSessionParticipantsStatusModel(dto) {
+  if (!dto) return null;
+  return {
+    sessionInstanceId: dto.session_instance_id != null ? String(dto.session_instance_id) : null,
+    teamId: dto.team_id != null ? String(dto.team_id) : null,
+    groupId: dto.group_id != null ? String(dto.group_id) : null,
+    participants: (dto.participants ?? []).map((participant) => {
+      const runnerSession = toRunnerSessionModel(participant.runner_session);
+      return {
+        userId: String(participant.athlete_user_id),
+        runnerSession,
+        runnerStatus: runnerSession?.status ?? null,
+      };
+    }),
+    feedback: (dto.feedback ?? []).map(toSessionFeedbackModel).filter(Boolean),
+  };
+}
+
 // Feedbacks de una sesión agrupados por ejercicio y ordenados por set — el
 // shape que consume la vista A de la pantalla de revisión.
 export function toSessionFeedbackListModel(dtos = []) {
@@ -1166,9 +1209,10 @@ export function buildSessionReviewModel(sessionInstance, feedbackGroups = []) {
 
   return exercises.map((exercise) => {
     const setsForExercise = feedbackByExercise.get(String(exercise.id)) ?? [];
+    const usesLegacySetNumbers = setsForExercise.some((f) => f.setNumber === 0);
     const rows = Array.from({ length: Math.max(1, exercise.repeatCount ?? 1) }, (_, i) => {
       const setNumber = i + 1;
-      const feedback = setsForExercise.find((f) => f.setNumber === setNumber) ?? null;
+      const feedback = setsForExercise.find((f) => f.setNumber === (usesLegacySetNumbers ? setNumber - 1 : setNumber)) ?? null;
       const status = feedback ? feedback.completionStatus : 'unregistered';
       return { setNumber, status, feedback };
     });

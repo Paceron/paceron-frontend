@@ -54,6 +54,18 @@ function kindLabel(assignment) {
   return KIND_LABELS[assignment.kind] ?? KIND_LABELS.other;
 }
 
+function assignmentAccessibilityLabel(assignment, aggregated) {
+  const parts = [];
+  parts.push(assignment.kind === 'cancelled' ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabel(assignment)));
+  if (assignment.timeFrom && assignment.timeTo) parts.push(`${assignment.timeFrom} a ${assignment.timeTo}`);
+  else parts.push('Sin horario');
+  if (assignment.isPresencial) parts.push('Presencial');
+  if (aggregated && assignment.groupName) parts.push(assignment.groupName);
+  if (aggregated && assignment.presencialCollision) parts.push('Se superpone con otra actividad');
+  if (assignment.kind === 'cancelled' && assignment.cancelledReason) parts.push(assignment.cancelledReason);
+  return parts.join(', ');
+}
+
 // Título + línea de meta -- vive en un solo lugar porque la caja con
 // horario y la de la franja "sin horario" muestran lo mismo, solo con
 // distinta geometría de contenedor.
@@ -133,6 +145,8 @@ function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
 
   return (
     <Pressable
+      accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
+      accessibilityRole="button"
       className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-red-600 dark:border-red-500' : ''}`}
       disabled={!onSelectAssignment}
       nativeID={idPrefix}
@@ -164,6 +178,8 @@ function UntimedStrip({ untimed, aggregated, onSelectAssignment }) {
         const cardClass = KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other;
         return (
           <Pressable
+            accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
+            accessibilityRole="button"
             className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-solid border-red-600 dark:border-red-500' : ''}`}
             disabled={!onSelectAssignment}
             key={assignment.id}

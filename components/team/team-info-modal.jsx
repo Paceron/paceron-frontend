@@ -8,15 +8,20 @@ function display(value) {
   return value && String(value).trim() ? String(value) : DASH;
 }
 
-function InfoField({ label, value, idPrefix }) {
+function InfoField({ icon, iconColor, label, value, idPrefix }) {
   return (
-    <View className="mb-4" nativeID={idPrefix} testID={idPrefix}>
-      <Text className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        {label}
-      </Text>
-      <Text className="text-sm leading-5 text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
-        {value}
-      </Text>
+    <View className="mb-4 flex-row items-start gap-2.5" nativeID={idPrefix} testID={idPrefix}>
+      <View className="mt-0.5 h-7 w-7 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800" nativeID={`${idPrefix}-icon-wrapper`} testID={`${idPrefix}-icon-wrapper`}>
+        <MaterialCommunityIcons color={iconColor} name={icon} size={15} />
+      </View>
+      <View className="min-w-0 flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
+        <Text className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+          {label}
+        </Text>
+        <Text className="text-sm leading-5 text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
+          {value}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -39,9 +44,9 @@ export function TeamInfoModal({ visible, onClose, ownerName, description, requir
             <IconButton icon="close" iconSize={18} idPrefix="team-info-modal-close-button" label="Cerrar" onPress={onClose} size={32} />
           </View>
 
-          <InfoField idPrefix="team-info-modal-owner" label="Entrenador a cargo" value={display(ownerName)} />
-          <InfoField idPrefix="team-info-modal-description" label="Descripción" value={display(description)} />
-          <InfoField idPrefix="team-info-modal-requirements" label="Requisitos de pertenencia" value={display(requirements)} />
+          <InfoField icon="account-tie-outline" iconColor={colors.primary} idPrefix="team-info-modal-owner" label="Entrenador a cargo" value={display(ownerName)} />
+          <InfoField icon="text-box-outline" iconColor={colors.onSurfaceVariant} idPrefix="team-info-modal-description" label="Descripción" value={display(description)} />
+          <InfoField icon="clipboard-check-outline" iconColor="#d97706" idPrefix="team-info-modal-requirements" label="Requisitos de pertenencia" value={display(requirements)} />
         </Pressable>
       </Pressable>
     </Modal>

@@ -23,37 +23,34 @@ import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
 import { LEVEL_OPTIONS } from './team-general-info-fields.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { useTeamFees } from '../../hooks/use-team-fees.js';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { JoinTeamConfirmModal } from './join-team-confirm-modal.jsx';
+import { TeamSearchPreviewModal } from './team-search-preview-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
-function buttonState(team, myPendingTeamIds) {
-  if (myPendingTeamIds.has(team.id)) return { disabled: true, label: 'Solicitud enviada' };
-  if (!team.isPublic) return { disabled: true, label: 'No acepta solicitudes' };
-  if (team.memberCount >= team.maxMembers) return { disabled: true, label: 'Equipo completo' };
-  return { disabled: false, label: 'Solicitar unirse' };
-}
-
-// `membershipFee` puede venir undefined: sale de un fetch aparte por equipo
-// (useTeamFees — el DTO de búsqueda no trae la cuota), así que mientras no
-// resolvió NO se muestra precio. Mostrar "Gratis" mientras carga sería mostrar
-// un precio equivocado.
-function TeamSearchResultCard({ team, membershipFee, onRequest, requesting }) {
+// `membershipFee` puede venir null si el backend todavía no expone la cuota
+// en el DTO de búsqueda: en ese caso no se muestra precio. Mostrar "Gratis"
+// sin saberlo sería mostrar un precio equivocado.
+function TeamSearchResultCard({ team, membershipFee, onOpen }) {
   const colors = useThemeColors();
   const idPrefix = `team-search-result-${team.id}`;
   const locationLine = [team.city, team.province ? getProvinceName(team.country, team.province) : null, team.country ? getCountryName(team.country) : null].filter(Boolean).join(', ');
-  const feeKnown = membershipFee !== undefined;
+  const feeKnown = membershipFee != null;
 
   return (
-    // Las cards de una misma fila se estiran al alto de la más alta: con
-    // justify-between el botón queda siempre abajo y alineado entre cards,
-    // y el avatar arriba en vez de centrado contra un texto de alto variable.
-    <View className="w-full justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <Pressable
+      accessibilityLabel={`Ver detalle de ${team.name}`}
+      accessibilityRole="button"
+      className="w-full justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 active:opacity-80 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-700 dark:bg-slate-900"
+      nativeID={idPrefix}
+      onPress={() => onOpen(team)}
+      testID={idPrefix}
+    >
       <View className="flex-row items-start gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <AvatarPicker idPrefix={`${idPrefix}-avatar`} placeholder="team" size={44} uri={team.iconUrl} viewable />
+        <AvatarPicker accessibilityLabel={`Ícono de ${team.name}`} idPrefix={`${idPrefix}-avatar`} placeholder="team" size={44} uri={team.iconUrl} viewable />
         <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
           <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
             {team.name}
@@ -84,25 +81,13 @@ function TeamSearchResultCard({ team, membershipFee, onRequest, requesting }) {
           )}
         </View>
       </View>
-      {(() => {
-        const state = buttonState(team, onRequest.myPendingTeamIds);
-        return (
-          <Pressable
-            className={`h-10 w-full flex-row items-center justify-center rounded-full px-4 hover:opacity-90 active:opacity-80 ${state.disabled ? 'bg-slate-200 dark:bg-slate-700' : 'bg-primary'}`}
-            disabled={state.disabled || requesting}
-            nativeID={`${idPrefix}-request-button`}
-            onPress={() => onRequest.handle(team.id)}
-            testID={`${idPrefix}-request-button`}
-          >
-            {requesting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-              <Text className={`text-xs font-semibold uppercase tracking-wide ${state.disabled ? 'text-slate-500 dark:text-slate-400' : 'text-[#111518]'}`} nativeID={`${idPrefix}-request-button-label`} testID={`${idPrefix}-request-button-label`}>
-                {state.label}
-              </Text>
-            )}
-          </Pressable>
-        );
-      })()}
-    </View>
+      <View className="flex-row items-center justify-between gap-2 border-t border-slate-200 pt-3 dark:border-slate-700" nativeID={`${idPrefix}-detail-cta`} testID={`${idPrefix}-detail-cta`}>
+        <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${idPrefix}-detail-cta-label`} testID={`${idPrefix}-detail-cta-label`}>
+          Ver detalle del equipo
+        </Text>
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -127,6 +112,7 @@ function TeamSearchScreenContent() {
   const { createJoinRequest, isCreating } = useJoinRequestMutations();
   const [requestingTeamId, setRequestingTeamId] = useState(null);
   const [confirmingTeam, setConfirmingTeam] = useState(null);
+  const [previewTeam, setPreviewTeam] = useState(null);
 
   const handleCountryChange = (code) => {
     address.handleCountryChange(code);
@@ -157,10 +143,6 @@ function TeamSearchScreenContent() {
   const visibleResults = results.filter((team) => !excludedTeamIds.has(team.id));
 
   const myPendingTeamIds = new Set(myRequests.filter((r) => r.status === 'pending').map((r) => r.teamId));
-
-  // La cuota no viene en el DTO de búsqueda — se resuelve por equipo, ver
-  // hooks/use-team-fees.js.
-  const { getFee } = useTeamFees(visibleResults.map((t) => t.id));
 
   const buildSearchFilters = () => ({ name: name.trim() || undefined, level: level || undefined, country: address.country || undefined, province: address.province || undefined, city: address.city || undefined });
 
@@ -204,18 +186,20 @@ function TeamSearchScreenContent() {
   // precio recién cuando lo aceptan. Equipos gratis (fee 0) y equipos cuya cuota
   // todavía no resolvió van directo, igual que antes de esta rama — un fetch
   // lento no puede trabar el flujo de unirse.
-  const handleRequest = async (teamId) => {
-    const fee = getFee(teamId);
+  const handleRequest = async (team) => {
+    const fee = team.membershipFee ?? 0;
     if (fee > 0) {
-      setConfirmingTeam({ id: teamId, name: visibleResults.find((t) => t.id === teamId)?.name, fee });
+      setConfirmingTeam({ id: team.id, name: team.name, fee });
       return;
     }
-    await submitJoinRequest(teamId);
+    await submitJoinRequest(team.id);
+    setPreviewTeam(null);
   };
 
   const handleConfirmJoin = async () => {
     const teamId = confirmingTeam?.id;
     setConfirmingTeam(null);
+    setPreviewTeam(null);
     if (teamId) await submitJoinRequest(teamId);
   };
 
@@ -224,9 +208,7 @@ function TeamSearchScreenContent() {
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="team-search-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} showsVerticalScrollIndicator={false} testID="team-search-screen-scroll">
       <ScreenCard nativeID="team-search-screen-container" testID="team-search-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="team-search-screen-header" testID="team-search-screen-header">
-          <Pressable className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70" nativeID="team-search-screen-back-button" onPress={() => router.back()} testID="team-search-screen-back-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="team-search-screen-back" onPress={() => router.back()} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="team-search-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-search-screen-title">
             Buscar equipos
           </Text>
@@ -240,8 +222,10 @@ function TeamSearchScreenContent() {
                 className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
                 nativeID="team-search-name-input"
                 onChangeText={setName}
+                onSubmitEditing={handleSearch}
                 placeholder="Buscar por nombre"
                 placeholderTextColor={colors.onSurfaceVariant}
+                returnKeyType="search"
                 testID="team-search-name-input"
                 value={name}
               />
@@ -292,6 +276,18 @@ function TeamSearchScreenContent() {
           )}
         </SectionCard>
 
+        {!searched && (
+          <View className="items-center rounded-xl border border-dashed border-slate-300 px-6 py-10 dark:border-slate-600" nativeID="team-search-initial-state" testID="team-search-initial-state">
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-search-outline" size={36} />
+            <Text className="mt-3 text-base font-semibold text-slate-900 dark:text-white" nativeID="team-search-initial-title" testID="team-search-initial-title">
+              Encontrá tu próximo equipo
+            </Text>
+            <Text className="mt-1 max-w-sm text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-search-initial-description" testID="team-search-initial-description">
+              Buscá por nombre o abrí los filtros para encontrar equipos por nivel y ubicación.
+            </Text>
+          </View>
+        )}
+
         {searched && (
           loading && visibleResults.length === 0 ? (
             <View className="flex-row flex-wrap gap-3" nativeID="team-search-loading" testID="team-search-loading">
@@ -315,9 +311,8 @@ function TeamSearchScreenContent() {
                 {visibleResults.map((team) => (
                   <TeamSearchResultCard
                     key={team.id}
-                    membershipFee={getFee(team.id)}
-                    onRequest={{ handle: handleRequest, myPendingTeamIds }}
-                    requesting={isCreating && requestingTeamId === team.id}
+                    membershipFee={team.membershipFee}
+                    onOpen={setPreviewTeam}
                     team={team}
                   />
                 ))}
@@ -340,6 +335,16 @@ function TeamSearchScreenContent() {
             </>
           )
         )}
+
+        <TeamSearchPreviewModal
+          onClose={() => setPreviewTeam(null)}
+          onRequest={handleRequest}
+          pendingTeamIds={myPendingTeamIds}
+          requesting={isCreating && requestingTeamId === previewTeam?.id}
+          team={previewTeam}
+          usePublicPreview
+          visible={Boolean(previewTeam)}
+        />
 
         <JoinTeamConfirmModal
           membershipFee={confirmingTeam?.fee}

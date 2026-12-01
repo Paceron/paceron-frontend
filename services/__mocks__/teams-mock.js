@@ -1,4 +1,12 @@
-import { __seedDefaultGroup, __seedGroup, __seedGroupUser, __resetMockGroups } from './groups-mock.js';
+import {
+  __seedDefaultGroup,
+  __seedGroup,
+  __seedGroupUser,
+  mockGetGroupUsers,
+  mockListGroups,
+  __resetMockGroups,
+} from './groups-mock.js';
+import { mockBatchLookupUsers } from './user-mock.js';
 
 // user_id del catálogo fijo de autocomplete (services/__mocks__/user-mock.js
 // #SEARCH_CATALOG) — reusarlos acá hace que el roster sembrado resuelva
@@ -58,6 +66,7 @@ function buildSeedTeams() {
       id: 4, name: 'Runners Mendoza', description: 'Grupo social de running para todos los niveles — salidas los martes y jueves a la tarde.',
       level: 'amateur', max_members: 20, owner_id: 1, requirements: 'Ganas de correr, no hace falta experiencia previa.',
       status: 'activo', visible: true, is_public: true, country: 'ARG', province: 'MZ', city: 'Mendoza Capital', street: null, number: null,
+      show_groups_to_runners: true,
       created_at: now, updated_at: now,
     },
     // user_id 1 (demo@paceron.com, mockLogin siempre devuelve ese id) es
@@ -73,6 +82,7 @@ function buildSeedTeams() {
       id: 5, name: 'Atletas del Río', description: 'Equipo mixto de running de ruta, entrenamientos de martes a sábado.',
       level: 'amateur', max_members: 20, owner_id: 99, requirements: 'Sin requisitos, grupo abierto.',
       status: 'activo', visible: true, is_public: true, country: 'ARG', province: 'BA', city: 'Avellaneda', street: null, number: null,
+      show_groups_to_runners: true,
       created_at: now, updated_at: now,
     },
   ];
@@ -173,6 +183,57 @@ export async function mockCreateTeam(payload) {
 
 export async function mockGetTeam(teamId) {
   return findTeamOrThrow(teamId);
+}
+
+// GET /teams/{id}/preview — datos públicos para un usuario autenticado que
+// todavía no es miembro. `show_groups_to_runners` oculta grupos y group_ids,
+// pero el roster visible sigue existiendo (contrato Gap 46).
+export async function mockGetTeamPreview(teamId) {
+  const team = findTeamOrThrow(teamId);
+  if (!team.visible) {
+    const error = new Error('Equipo no encontrado.');
+    error.status = 404;
+    throw error;
+  }
+
+  const groups = team.show_groups_to_runners === false
+    ? []
+    : await mockListGroups(teamId);
+
+  const groupIdsByUserId = new Map();
+  if (groups.length > 0) {
+    for (const group of groups) {
+      const groupUsers = await mockGetGroupUsers(group.id);
+      for (const groupUser of groupUsers) {
+        const ids = groupIdsByUserId.get(groupUser.user_id) ?? [];
+        ids.push(String(group.id));
+        groupIdsByUserId.set(groupUser.user_id, ids);
+      }
+    }
+  }
+
+  const teamUsers = (mockTeamUsers[teamId] ?? []).filter((teamUser) => teamUser.status === 'active');
+  const userIds = [...new Set(teamUsers.map((teamUser) => teamUser.user_id))];
+  const { results: users } = userIds.length > 0
+    ? await mockBatchLookupUsers(userIds)
+    : { results: [] };
+  const userById = new Map(users.map((user) => [Number(user.user_id), user]));
+
+  return {
+    team,
+    groups: groups.map((group) => ({ id: group.id, name: group.name })),
+    members: teamUsers.map((teamUser) => {
+      const user = userById.get(Number(teamUser.user_id));
+      return {
+        user_id: teamUser.user_id,
+        name: user?.name ?? null,
+        surname: user?.surname ?? null,
+        photo_url: user?.photo_url ?? null,
+        group_ids: (groupIdsByUserId.get(teamUser.user_id) ?? []).sort(),
+        joined_at: teamUser.assignment_date ?? null,
+      };
+    }),
+  };
 }
 
 export async function mockListTeams({ ownerId, memberId } = {}) {

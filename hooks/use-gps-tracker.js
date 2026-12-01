@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 export function useGpsTracker(enabled) {
   const subscriptionRef = useRef(null);
   const startedRef = useRef(false);
+  const generationRef = useRef(0);
 
   // Punto inicial de la serie (al terminar el countdown). Fallback a
   // lastKnownPosition como en use-location-picker.js. Devuelve null si el
@@ -32,6 +33,7 @@ export function useGpsTracker(enabled) {
   }, []);
 
   const stop = useCallback(async () => {
+    generationRef.current += 1;
     const subscription = subscriptionRef.current;
     subscriptionRef.current = null;
     startedRef.current = false;
@@ -42,6 +44,8 @@ export function useGpsTracker(enabled) {
     async ({ onPoint } = {}) => {
       if (!enabled || startedRef.current) return;
       startedRef.current = true;
+      generationRef.current += 1;
+      const generation = generationRef.current;
       try {
         const subscription = await Location.watchPositionAsync(
           {
@@ -72,11 +76,15 @@ export function useGpsTracker(enabled) {
             });
           },
         );
+        if (generation !== generationRef.current) {
+          await subscription.remove();
+          return;
+        }
         subscriptionRef.current = subscription;
       } catch {
         // GPS indisponible — se sigue sin distancias (startedRef se resetea
         // para permitir reintentar la próxima serie)
-        startedRef.current = false;
+        if (generation === generationRef.current) startedRef.current = false;
       }
     },
     [enabled],

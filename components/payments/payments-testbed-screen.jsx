@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { createPreference, getPayment } from '../../services/payments.js';
 import { toCreatePreferencePayload, toPreferenceResponseModel, toPaymentModel } from '../../services/normalizers.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { InputField } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -89,14 +89,7 @@ function PaymentsTestbedScreenContent() {
     >
       <View className={`w-full self-center ${isWeb ? 'max-w-3xl' : ''}`} nativeID="payments-testbed-screen-container" testID="payments-testbed-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="payments-testbed-screen-header" testID="payments-testbed-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="payments-testbed-screen-back-button"
-            onPress={() => router.back()}
-            testID="payments-testbed-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="payments-testbed-screen-back" onPress={() => router.back()} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="payments-testbed-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-testbed-screen-title">
             Testbed de pagos
           </Text>

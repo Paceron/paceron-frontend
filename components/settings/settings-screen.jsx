@@ -4,12 +4,14 @@ import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { goBackOr } from '../../utils/go-back.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, useUserMutations } from '../../hooks/use-user.js';
 import { toUpdatePayload } from '../../services/normalizers.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -59,14 +61,14 @@ function SettingsScreenContent() {
 
   // user (perfil) puede tardar en cargar — mismo guard que
   // edit-profile-screen.jsx, evita leer user.defaultTheme/etc contra null.
-  if (userLoading) return <FormScreenSkeleton idPrefix="settings-screen" onBack={() => router.back()} />;
+  if (userLoading) return <FormScreenSkeleton idPrefix="settings-screen" onBack={() => goBackOr(router)} />;
 
   if (!user) {
     return (
       <FormScreenError
         idPrefix="settings-screen"
         message={userError ? 'No pudimos cargar tu perfil.' : 'No encontramos tu perfil.'}
-        onBack={() => router.back()}
+        onBack={() => goBackOr(router)}
         onRetry={userError ? refetchUser : undefined}
         retrying={userFetching}
         title="Ajustes"
@@ -106,14 +108,7 @@ function SettingsScreenContent() {
     >
       <ScreenCard nativeID="settings-screen-container" testID="settings-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="settings-screen-header" testID="settings-screen-header">
-          <Pressable
-            className="flex-row items-center gap-1.5 py-1 pr-1 hover:opacity-70 active:opacity-70"
-            nativeID="settings-screen-back-button"
-            onPress={() => router.back()}
-            testID="settings-screen-back-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          </Pressable>
+          <ScreenBackButton idPrefix="settings-screen-back" onPress={() => goBackOr(router)} />
           <Text className="text-xl text-slate-900 dark:text-white" nativeID="settings-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="settings-screen-title">
             Ajustes
           </Text>

@@ -4,6 +4,7 @@ import { buildPhotoFormData } from '../utils/build-photo-form-data.js';
 import {
   mockCreateTeam,
   mockGetTeam,
+  mockGetTeamPreview,
   mockListTeams,
   mockUpdateTeam,
   mockUpdateTeamAddress,
@@ -25,6 +26,14 @@ export async function createTeam(payload) {
 export async function getTeam(teamId) {
   if (USE_MOCKS) return await mockGetTeam(teamId);
   return await api.get(`/teams/${teamId}`);
+}
+
+// GET /api/v1/teams/{id}/preview — vista pública autenticada para un usuario
+// que todavía no es miembro. Solo equipos visibles; grupos/roster pueden venir
+// vacíos por configuración del equipo (Gap 46).
+export async function getTeamPreview(teamId) {
+  if (USE_MOCKS) return await mockGetTeamPreview(teamId);
+  return await api.get(`/teams/${teamId}/preview`);
 }
 
 // GET /api/v1/teams?owner_id=&member_id= — ambos filtros opcionales,

@@ -4,6 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
+import { useKeepAwake } from 'expo-keep-awake';
 import { usePreventRemove, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -16,6 +17,7 @@ import { useLiveSessionStore } from '../../store/live-session-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { formatStopwatch, toIsoUtc } from '../../utils/time.js';
 import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
+import { appendTracePoint } from '../../utils/trace-points.js';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import {
   cancelRun,
@@ -346,6 +348,7 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
 }
 
 function RouteAttemptLiveScreenContent() {
+  useKeepAwake('route-attempt-live');
   const router = useRouter();
   const navigation = useNavigation();
   const colors = useThemeColors();
@@ -524,7 +527,7 @@ function RouteAttemptLiveScreenContent() {
       distanceRef.current = 0;
       setDistance(0);
       await updateSetDistance(set.id, 0);
-      setTracePoints((prev) => [...prev, lastSmoothedPointRef.current]);
+      setTracePoints((prev) => appendTracePoint(prev, lastSmoothedPointRef.current));
       return;
     }
     const leg = acceptGpsLeg({ from: lastPointRef.current, to: point });
@@ -534,7 +537,7 @@ function RouteAttemptLiveScreenContent() {
     lastSmoothedPointRef.current = smoothed;
     pointOrderRef.current += 1;
     await insertGpsPoint(set.id, pointOrderRef.current, latitude, longitude, timestamp ?? Date.now());
-    setTracePoints((prev) => [...prev, smoothed]);
+    setTracePoints((prev) => appendTracePoint(prev, smoothed));
     const driftMeters = distanceToRouteMeters({ lat: latitude, lng: longitude }, routeAttempt.route?.coordinates ?? []);
     const driftThreshold = routeAttempt.acceptanceRadiusMeters * 3;
     if (driftMeters > driftThreshold) {

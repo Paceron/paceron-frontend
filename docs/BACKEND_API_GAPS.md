@@ -2467,3 +2467,52 @@ frontend en verde al cerrar (detalle en el report de Tarea 19,
   **Frontend:** `70a7928` (`fix(calendar): order banners and correct bulk
   and stamp copy` — textos de `bulk-edit-days-modal.jsx`/`stamp-plan-
   modal.jsx` actualizados a "agrega" en vez de "reemplaza").
+
+## Gap 46 — la vista previa pública de un equipo no garantiza grupos ni roster
+
+> **Resuelto (2026-11-30).** El backend agregó `GET /teams/{id}/preview`
+> (PR #135): equipo + grupos + roster público para usuarios autenticados,
+> sin membresía y solo si el equipo es visible. El frontend lo consume con
+> `getTeamPreview` / `useTeamPreview` y el modal de búsqueda (`usePublicPreview`);
+> las invitaciones privadas siguen usando el camino legacy. Si
+> `show_groups_to_runners=false`, el backend devuelve grupos y `group_ids`
+> vacíos y la UI muestra su estado vacío habitual.
+
+`TeamSearchPreviewModal` (búsqueda de equipos) intenta mostrar el detalle
+completo antes de unirse: usa `GET /teams/{id}` para descripción, requisitos,
+cuota y datos generales, y además `GET /groups?team_id&user_id` +
+`GET /teams/{id}/users` para grupos y corredores. La UI degrada bien si esos
+dos últimos no están disponibles (muestra "El equipo no expone sus grupos /
+corredores antes de unirte"), pero no hay contrato confirmado de que un
+usuario autenticado que todavía no es miembro pueda leerlos. Si el producto
+quiere que la vista previa sea realmente completa, hace falta un endpoint
+público de preview (o permitir esos dos GET para no-miembros devolviendo solo
+datos públicos). Mientras tanto, la cuota y `can_receive_payments` sí salen
+del DTO de búsqueda (Gaps 15/17), y el modal no bloquea la solicitud por la
+falta de grupos/roster.
+
+## Gap 47 — feed de sesión en vivo: estado de participantes por corredor sin endpoint batch
+
+> **Resuelto (2026-11-30).** El backend agregó
+> `GET /session-instances/{id}/participants-status` (PR #138), owner/entrenador-only,
+> con roster activo + `runner_session` por atleta y feedback resumido. El frontend
+> reemplazó los fan-outs de `useTrainerSessionSummary` y `useTrainerSessionRuntime`
+> por una sola query con polling de 6 s (`useSessionParticipantsStatus`), deriva el
+> progreso de las filas de feedback y mantiene el WebSocket como actualización
+> inmediata. La revisión detallada por atleta sigue usando
+> `GET /session-instances/{id}/feedback?athlete_user_id=...`.
+
+La pantalla en vivo del entrenador (`hooks/use-trainer-session-runtime.js`) arma el estado de cada
+participante con una query independiente por miembro: feedback por corredor y `GET
+/session-instances/{id}/runner?athlete_user_id=...` con `refetchInterval: 6000`. Con un roster
+grande eso son N requests cada 6 s desde un solo teléfono (50 corredores = 50 req/6 s; 300 = 50
+req/s), además de un GET por miembro al abrir la pantalla. El WebSocket ya avisa cambios de estado
+en vivo, pero el bootstrap y el refresco de respaldo siguen siendo N+1.
+
+**Pedido concreto:** un endpoint batch, owner/entrenador-only, por sesión — por ejemplo `GET
+/session-instances/{id}/participants-status` — que devuelva para cada atleta del roster el
+`runner_session.status`, timestamps de inicio/fin, progreso de series y, si se quiere evitar el
+segundo fan-out, un resumen mínimo del feedback. Con eso el frontend reemplaza las N queries por
+una sola y puede bajar la frecuencia del polling de respaldo. Mientras no exista, el frontend
+mantiene las queries por miembro (correctas, pero no escalan) y el WS como fuente de actualización
+en vivo.

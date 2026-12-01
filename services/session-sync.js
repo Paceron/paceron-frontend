@@ -10,8 +10,10 @@ import {
   pruneSyncedRuns,
 } from './session-db.js';
 import { createWorkoutFeedback, createWorkoutFeedbackPoints } from './workoutFeedback.js';
-import { createRunnerSession, finishRunnerSession, interruptRunnerSession } from './runnerSession.js';
+import { createRunnerSession, finishRunnerSession, getSessionFeedback, interruptRunnerSession } from './runnerSession.js';
+import { toSessionFeedbackListModel } from './normalizers.js';
 import { buildPointsPayload, buildSetPayload } from '../utils/session-sync-payload.js';
+import { findFeedbackIdForSet } from '../utils/session-sync-feedback.js';
 
 // Orquestador de sync: popular el backend con los sets de un run ya
 // registrados. Cada set es un POST /workout-feedback; si el set tiene
@@ -28,10 +30,17 @@ import { buildPointsPayload, buildSetPayload } from '../utils/session-sync-paylo
 // fire-and-forget del pre-start; acá se recupera), y el PATCH finished solo
 // cuando el run quedó `completed` (cancelar NO completa la sesión). Cada paso
 // se marca en la fila local para no reintentar lo ya logrado.
+async function syncPointsIfNeeded({ feedbackId, run, set }) {
+  if (feedbackId == null || set.status !== 'finished' || set.distance_meters == null) return;
+  const points = await getGpsPoints(set.id);
+  if (points.length) {
+    await createWorkoutFeedbackPoints(feedbackId, buildPointsPayload({ run, set, points }));
+  }
+}
+
 export async function syncRun(runId) {
   const run = await getRun(runId);
   if (!run) return { synced: 0, conflicts: 0, errors: [] };
-
   const result = { synced: 0, conflicts: 0, errors: [] };
 
   if (!run.runner_session_created) {
@@ -63,19 +72,27 @@ export async function syncRun(runId) {
     try {
       const response = await createWorkoutFeedback(buildSetPayload({ set, run }));
       const feedbackId = response?.data?.id;
-      if (feedbackId != null && set.status === 'finished' && set.distance_meters != null) {
-        const points = await getGpsPoints(set.id);
-        if (points.length) {
-          await createWorkoutFeedbackPoints(feedbackId, buildPointsPayload({ run, set, points }));
-        }
-      }
+      await syncPointsIfNeeded({ feedbackId, run, set });
       await markSetSynced(set.id);
       result.synced += 1;
     } catch (error) {
       if (error.status === 409) {
-        await markSetSynced(set.id);
-        result.conflicts += 1;
-        continue;
+        try {
+          const res = await getSessionFeedback(run.session_instance_id, run.athlete_user_id ?? undefined);
+          const groups = toSessionFeedbackListModel(res?.data ?? []);
+          const feedbackId = findFeedbackIdForSet(groups, set.exercise_instance_id, set.set_number + 1);
+          if (!feedbackId) {
+            result.errors.push({ set, error, step: 'resolve_feedback_409' });
+            return result;
+          }
+          await syncPointsIfNeeded({ feedbackId, run, set });
+          await markSetSynced(set.id);
+          result.conflicts += 1;
+          continue;
+        } catch (resolveError) {
+          result.errors.push({ set, error: resolveError, step: 'resolve_feedback_409' });
+          return result;
+        }
       }
       result.errors.push({ set, error });
       return result;
@@ -126,10 +143,11 @@ export async function syncRun(runId) {
 // Llamado desde providers/app-providers.jsx en cada foreground de la app --
 // evento-driven (recupera señal = vuelve a foreground, de 99% de los casos
 // reales), no un polling con intervalo fijo.
-export async function syncPendingRuns() {
+export async function syncPendingRuns(userId = null) {
+  if (userId == null) return;
   try {
     await initSessionDb();
-    const pending = await getRunsPendingSync();
+    const pending = await getRunsPendingSync(userId);
     for (const run of pending) {
       await syncRun(run.id);
     }

@@ -271,14 +271,16 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
               </Text>
             </View>
           )}
-          {competition.type === 'route' && competition.status === 'active' && (
+          {competition.type === 'route' && (competition.status === 'active' || competition.status === 'finished') && (
             <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-1" nativeID={`${idPrefix}-route-meta`} testID={`${idPrefix}-route-meta`}>
-              <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-route-meta-start`} testID={`${idPrefix}-route-meta-start`}>
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-start" size={13} />
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-meta-start-label`} testID={`${idPrefix}-route-meta-start-label`}>
-                  Desde: {formatCompetitionDate(competition.startAt)}
-                </Text>
-              </View>
+              {competition.status === 'active' && (
+                <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-route-meta-start`} testID={`${idPrefix}-route-meta-start`}>
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-start" size={13} />
+                  <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-meta-start-label`} testID={`${idPrefix}-route-meta-start-label`}>
+                    Desde: {formatCompetitionDate(competition.startAt)}
+                  </Text>
+                </View>
+              )}
               <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-route-meta-attempts`} testID={`${idPrefix}-route-meta-attempts`}>
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="counter" size={13} />
                 <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-meta-attempts-label`} testID={`${idPrefix}-route-meta-attempts-label`}>

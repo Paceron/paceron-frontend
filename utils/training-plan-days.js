@@ -46,3 +46,36 @@ export function buildEmptyActivity(position) {
     presencialLocation: null,
   };
 }
+
+// La vista Lista de un plan largo necesita compactar secuencias de descanso:
+// cada día con actividad se muestra solo, y los descansos consecutivos como
+// un único rango ("Días 2–6 · Descanso"). No toca el modelo del plan.
+export function groupPlanDaysForList(days = []) {
+  const rows = [];
+  let restRun = null;
+
+  const flushRest = () => {
+    if (!restRun) return;
+    rows.push({
+      type: 'rest',
+      start: restRun.days[0].sequenceNo,
+      end: restRun.days[restRun.days.length - 1].sequenceNo,
+      count: restRun.days.length,
+      days: restRun.days,
+    });
+    restRun = null;
+  };
+
+  for (const day of days ?? []) {
+    const isRest = (day?.activities ?? []).length === 0;
+    if (isRest) {
+      if (!restRun) restRun = { days: [] };
+      restRun.days.push(day);
+      continue;
+    }
+    flushRest();
+    rows.push({ type: 'day', day });
+  }
+  flushRest();
+  return rows;
+}
