@@ -46,7 +46,7 @@ Diez pantallas, cada una en las tres direcciones:
 7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
 8. **Finanzas** — cobros y pagos: pestañas, ventana de 6 meses, deuda y vencimientos, comprobantes.
 9. **Perfil** — identidad y rol activo, membresía del entrenador (Mercado Pago, tier, cuota), historial de pagos, datos personales, dirección, contacto, accesos y bajas.
-10. **Sesión** — previo, en vivo y revisión.
+10. **Sesión** — previo (sala de espera, Play, cerrada o Registro), en vivo (mapa, serie, cronómetro, GPS, saltear, cierre y sincronización) y revisión (series planificadas vs. registradas, edición, validaciones y resumen del entrenador).
 
 Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corredor), diciembre 2026.
 
@@ -59,6 +59,7 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 - **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
 - **Finanzas**: pestañas Cobros/Pagos según rol, ventana de 6 meses con sus flechas, deuda por período, vencimientos con pago, neto por cobro y comprobante solo de los pagos aprobados; estados de carga, vacío y error.
 - **Historial**: los filtros y el orden reales, filas por sesión + corredor (no por serie), menú con comparar/seleccionar/eliminar, modo selección y borrado en lote, carga paginada y estados. La comparación suma sus propios filtros de rango/tipo/equipo, promedio que excluye la sesión de hoy sin terminar, exportación CSV/PDF y el detalle por ejercicio y serie (objetivo, desviación, series extra, "Sin objetivo").
+- **Sesión**: el flujo completo en tres vistas. El previo es un embudo de estados (sala de espera solo presencial, Play nativo, cerrada por el entrenador, o Registro de Sesión cuando ya hay `runner_session`), con participantes y entrenador para el entrenador y GPS/QR/asistencia para el corredor; el registro en vivo es exclusivo de la app nativa y suma mapa, series bloqueadas por orden, cronómetro, GPS, pausa/saltear/finalizar por deslizamiento, mantener para cancelar, persistencia local y sincronización con reintento; el entrenador ve participantes con estado, registros, mensajes y el cierre que afecta a todos. La revisión es una sola pantalla para dueño y entrenador: filas por serie con estado, edición por serie y por lote, tiempos/fechas/distancias con sus validaciones, trayectoria, metadatos, salida sin guardar y el resumen de la sesión con acceso a cada registro.
 - **Perfil**: identidad con foto y switch de rol (corredor / entrenador con tier, o CTA de activación que pide conectar Mercado Pago), panel de membresía solo con el entrenador activo (estado de MP, tier y próxima cuota), tarjeta de Finanzas o Historial de pagos, datos personales, dirección y contacto completos, accesos a contraseña (en Editar datos), Ajustes y cierre de sesión, y bajas de entrenador y cuenta. El alias de pagos, que es legado, ya no se muestra; el perfil solo informa el estado de MP, sin acción de reconexión.
 
 ## Qué decidir

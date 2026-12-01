@@ -71,6 +71,8 @@
     refresh: '<path d="M20 11a8 8 0 1 0-.6 4"/><path d="M20 5v6h-6"/>',
     file: '<path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
     run: '<circle cx="14" cy="5" r="2"/><path d="m9 20 2.5-5-2-2 1-4 3 2 3 1"/><path d="m13.5 15 3 5"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    stop: '<circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
   };
 
   const sprite = `<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">${Object.entries(ICONS)
