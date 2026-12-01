@@ -1,0 +1,95 @@
+/* Rendimiento — estructura compartida y tratamiento por dirección. */
+.pf-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.pf-period { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; }
+.pf-period .icon { color: var(--muted); }
+
+/* KPIs */
+.pf-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pf-kpi { padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.pf-kpi .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pf-kpi .v { margin-top: 7px; font-size: 27px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pf-kpi .v small { margin-left: 3px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
+.pf-kpi .d { margin-top: 6px; display: flex; gap: 7px; align-items: baseline; font-size: 11.5px; color: var(--muted); }
+.pf-kpi .d b { color: var(--accent-deep); font-weight: 800; white-space: nowrap; }
+
+/* Barras semanales */
+.pf-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: end; padding-top: 6px; }
+.pf-bcol { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; text-align: center; }
+.pf-bcol .bar-v { font-size: 11.5px; font-weight: 750; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-bcol .bar-wrap { display: flex; align-items: flex-end; justify-content: center; width: 100%; max-width: 76px; margin: 0 auto; height: 150px; background: var(--surface-2); border-radius: 8px 8px 3px 3px; }
+.pf-bcol .bar-fill { width: 100%; border-radius: 8px 8px 3px 3px; background: var(--primary-tint); border: 1px solid var(--primary); }
+.pf-bcol .bar-lab { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+/* Bandas de cumplimiento */
+.pf-bands { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.pf-bands span:nth-child(1) { background: var(--primary); }
+.pf-bands span:nth-child(2) { background: #b6d97a; }
+.pf-bands span:nth-child(3) { background: #e7b04b; }
+.pf-bands span:nth-child(4) { background: var(--surface-3); }
+.pf-band-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 16px; }
+.pf-band-legend div { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.pf-band-legend i { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.pf-band-legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Radar y línea de ritmo */
+.pf-radar { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+.pf-radar-grid polygon { fill: none; stroke: var(--line); }
+.pf-radar-grid line { stroke: var(--line); }
+.pf-radar text { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.pf-radar-shape { fill: var(--primary-tint); stroke: var(--primary); stroke-width: 1.6; }
+.pf-radar circle { fill: var(--primary); }
+.pf-spark { width: 100%; height: 96px; display: block; }
+.pf-spark-area { fill: var(--primary-tint); }
+.pf-spark-line { fill: none; stroke: var(--primary); stroke-width: 2; }
+.pf-spark circle { fill: var(--primary); }
+
+/* Ranking y calidad */
+.pf-rank .row { align-items: center; }
+.pf-rank .pos { width: 20px; color: var(--muted); font-size: 12px; font-weight: 800; }
+.pf-rank .bar { width: 90px; }
+.pf-quality { display: grid; gap: 10px; }
+.pf-quality div { padding: 11px 13px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 12px; }
+.pf-quality b { display: block; font-size: 12.5px; margin-bottom: 2px; }
+.pf-quality p { margin: 0; color: var(--muted); }
+
+/* Base: dashboard familiar con cards. */
+.pf-base .pf-kpi { background: var(--surface); }
+.pf-base .pf-kpi .v { font-family: var(--font-display); font-size: 24px; }
+.pf-base .card-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
+/* Pista: cumplimiento como eje y semanas en carriles. */
+.pf-pista .progress-ring { width: 150px; height: 150px; margin: 4px auto 8px; }
+.pf-pista .pf-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.pf-pista .pf-fact { padding: 14px 16px; background: var(--surface); }
+.pf-pista .pf-fact .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.pf-pista .pf-fact .v { margin-top: 5px; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pf-pista .pf-fact .v small { margin-left: 4px; color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: 0; }
+.pf-pista .pf-week { display: grid; grid-template-columns: 84px minmax(0, 1fr) 64px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.pf-pista .pf-week:first-child { border-top: 0; }
+.pf-pista .pf-week b { font-size: 12.5px; }
+.pf-pista .pf-week .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.pf-pista .pf-week .track span { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+.pf-pista .pf-week .num { text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pf-pista .pf-week .num small { display: block; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+
+/* Pulso: telemetría, números grandes y línea. */
+.pf-pulso .pf-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pf-pulso .pf-kpi { background: none; border: 0; border-top: 1px solid var(--line-strong); border-radius: 0; padding: 13px 0 0; }
+.pf-pulso .pf-kpi .v { font-size: 24px; }
+.pf-pulso .pf-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 18px; }
+.pf-pulso .pf-hero h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.02em; }
+.pf-pulso .pf-hero p { margin: 0; color: var(--muted); font-size: 12px; }
+.pf-pulso .pf-hero .big { text-align: right; font-size: 34px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.pf-pulso .pf-hero .big small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .pf-kpis, .pf-pulso .pf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-pista .pf-facts { grid-template-columns: 1fr; }
+  .pf-bars { gap: 8px; }
+}
+@media (max-width: 760px) {
+  .pf-pulso .pf-hero { grid-template-columns: 1fr; gap: 10px; }
+  .pf-pulso .pf-hero .big { text-align: left; }
+  .pf-band-legend { grid-template-columns: 1fr; gap: 8px; }
+  .pf-bcol .bar-wrap { height: 120px; }
+}
