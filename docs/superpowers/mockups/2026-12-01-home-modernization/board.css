@@ -272,13 +272,16 @@ h1, p { margin: 0; }
     radial-gradient(1200px 600px at 50% 0%, rgba(140, 198, 62, .07), transparent 70%),
     #04080d;
 }
+.focus-sizer { position: relative; flex-shrink: 0; }
 .device {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   padding: 14px;
   border-radius: 46px;
   background: #0a1017;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 7px #0d141c, 0 40px 110px rgba(0, 0, 0, .7);
-  transform-origin: center;
+  transform-origin: top left;
 }
 .device[data-size='768'] { padding: 12px; border-radius: 30px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 6px #0d141c, 0 40px 110px rgba(0, 0, 0, .7); }
 .device[data-size='1280'] { padding: 9px; border-radius: 16px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 0 0 5px #0d141c, 0 40px 110px rgba(0, 0, 0, .7); }

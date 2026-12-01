@@ -105,6 +105,7 @@
       <button class="focus-close" id="focus-close">Cerrar · Esc</button>
     </div>
     <div class="focus-stage" id="focus-stage">
+      <div class="focus-sizer" id="focus-sizer">
       <div class="device" id="device">
         <iframe id="focus-frame" title="Vista enfocada"></iframe>
       </div>
@@ -304,14 +305,19 @@
     function fitFocus() {
       const { w, h } = sizes[state.width];
       const stageBox = $('focus-stage');
-      focusScale = Math.min(1, (stageBox.clientWidth - 48) / w, (stageBox.clientHeight - 48) / h);
       const device = $('device');
+      const sizer = $('focus-sizer');
+      device.dataset.size = state.width;
       device.style.width = `${w}px`;
       device.style.height = `${h}px`;
-      device.style.transform = `scale(${focusScale})`;
       focusFrame.style.width = `${w}px`;
       focusFrame.style.height = `${h}px`;
-      device.dataset.size = state.width;
+      const bw = device.offsetWidth;
+      const bh = device.offsetHeight;
+      focusScale = Math.min(1, (stageBox.clientWidth - 48) / bw, (stageBox.clientHeight - 48) / bh);
+      device.style.transform = `scale(${focusScale})`;
+      sizer.style.width = `${Math.round(bw * focusScale)}px`;
+      sizer.style.height = `${Math.round(bh * focusScale)}px`;
     }
 
     function openFocus() {

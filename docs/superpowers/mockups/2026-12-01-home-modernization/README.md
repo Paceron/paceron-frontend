@@ -1,70 +1,78 @@
-# Home modernization — mockup round
+# Paceron · revisión de interfaz
 
-Artefactos de revisión para decidir una posible modernización del Home. **No es código de producción.**
+Herramienta de revisión para decidir la dirección visual de Paceron y el alcance de una futura migración. **No contiene código de producción**: son artefactos estáticos con datos de ejemplo.
 
 ## Cómo abrirlo
 
-Servir la raíz del repo o abrir directo:
+Abrir `index.html` en el navegador (funciona con `file://`, todo está autocontenido en esta carpeta).
 
-```text
-docs/superpowers/mockups/2026-12-01-home-modernization/index.html
-```
+El tablero tiene:
 
-El tablero permite cambiar:
+- **Dirección**: Base / Pista / Pulso.
+- **Pantalla**: las diez pantallas principales, agrupadas por área.
+- **Vista**: mes/semana/día, corredores/grupos/competencias, cobros/pagos, previo/en vivo/revisión, etc.
+- **Rol**: entrenador / corredor. Filtra pantallas y vistas que no aplican.
+- **Tema**: día / noche. Al cambiar de dirección se aplica su tema por defecto.
+- **Ancho**: 390 / 768 / 1280, con el iframe escalado.
+- **Modo foco**: abre el mockup en pantalla completa con marco de dispositivo. Se cierra con el botón o Esc.
+- **Abrir en pestaña**: para revisar el ancho real, sin escalado.
 
-- variante: Pista / Bitácora / Pulso;
-- rol: Entrenador / Corredor;
-- tema: Noche / Día;
-- ancho: 390 / 768 / 1280.
-
-El iframe se escala para entrar en el tablero. Para revisar el ancho real, usar “Abrir en pestaña”.
+Cada pantalla muestra al costado qué mirar en esa vista.
 
 ## Las tres direcciones
 
-### Pista
+| | Base | Pista | Pulso |
+|---|---|---|---|
+| Qué es | El diseño actual, adaptado a los tres anchos | Operación y agenda | Momentum deportivo |
+| Tema | Claro primero | Oscuro | Oscuro |
+| Cuándo | Si se busca continuidad y el menor riesgo de migración | Si el entrenador abre la app y necesita saber qué pasa ahora | Si se quiere una versión más energética, sobre todo para el corredor |
 
-Operación en primer plano. El próximo entrenamiento se parte en un bloque de tiempo lima + contenido, y la agenda se lee como carriles con horas. El resumen del equipo queda en un margen, sin cards.
+**Base** conserva el lenguaje que ya existe: topbar clara, cards con borde tenue, iconos con badge lima, Orbitron en los títulos y tablas para lo denso. Es la opción familiar.
 
-- Favorece: entrenador, uso frecuente, lectura “qué pasa ahora”.
-- Riesgo: densidad en mobile; el corredor necesita una variante de contenido más propia.
-- Señal de marca: hora en Orbitron y campo lima.
+**Pista** reorganiza el Home alrededor del tiempo: bloque lima con la hora, hechos de la sesión, agenda en carriles y un margen con el pulso del equipo. Menos tarjetas, más ritmo horizontal.
 
-### Bitácora
+**Pulso** mide actividad: una línea de siete días arriba, el próximo entrenamiento dominante y métricas al costado. Es la más deportiva y la que más depende de datos reales para no quedar decorativa.
 
-El Home como registro. La fecha ocupa el primer plano, la agenda usa renglones y el margen derecho concentra la señal personal: racha, logro, solicitudes o asistencia.
+## Cobertura
 
-- Favorece: lectura cotidiana, claridad, una marca menos “dashboard”.
-- Riesgo: puede quedar demasiado sobria para operación; la fecha grande cuesta altura en mobile.
-- Señal de marca: fecha editorial + líneas finas + lima solo en acciones.
+Diez pantallas, cada una en las tres direcciones:
 
-### Pulso
+1. **Inicio** — entrenador y corredor.
+2. **Calendario** — mes, semana, día.
+3. **Equipo** — corredores, grupos (solo entrenador), competencias.
+4. **Rendimiento** — KPIs, radar, cumplimiento, ranking.
+5. **Catálogo** — planes, sesiones, ejercicios (solo entrenador).
+6. **Historial** — sesiones y comparación con lo planificado (corredor).
+7. **Asistencia** — registro, QR, PDF y compartir.
+8. **Finanzas** — cobros con gráfico mensual; pagos para ambos roles.
+9. **Perfil** — identidad, datos de entrenador y ajustes.
+10. **Sesión** — previo, en vivo y revisión.
 
-Momentum deportivo. Una línea de siete días cruza la parte superior, el próximo entrenamiento domina y las métricas laterales cuentan la historia de la semana sin glow.
+Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corredor), diciembre 2026.
 
-- Favorece: corredor, energía, lectura de progreso.
-- Riesgo: la línea de pulso debe representar datos reales; si no, es decoración.
-- Señal de marca: línea lima animada + números Orbitron.
+## Qué decidir
 
-## Decisiones de diseño
-
-- Se mantienen los activos y tokens reconocibles: lima `#8cc63e`, tinta `#020617`, Orbitron para display, sistema para lectura.
-- No se agregaron capacidades inventadas: los datos de los mockups son de ejemplo y reflejan flujos existentes.
-- Se evitaron cards idénticas como estructura principal. Cada dirección usa una composición distinta: carriles, renglones o señal.
-- Todas las variantes respetan `prefers-reduced-motion`.
-- Los mockups son estáticos y no incluyen navegación real; los controles del tablero son la única interacción.
-
-## Qué decidir en la revisión
-
-1. ¿Qué dirección representa mejor al entrenador como usuario principal?
-2. ¿La dirección elegida puede adaptarse al corredor sin parecer una vista recortada?
-3. ¿Qué parte del Home actual se conserva: carrusel de siguiente entrenamiento, cards de racha/logro, KPIs, competencias o recientes?
-4. ¿La migración se hace completa o en una primera fase limitada a la primera pantalla?
+1. Qué dirección tomamos como base para la migración.
+2. Si el corredor mantiene la misma estructura o necesita una jerarquía propia.
+3. Qué se conserva del Home actual: carrusel de próximo entrenamiento, KPIs, racha, competencias, recientes.
+4. Si la migración es completa o por etapas (una pantalla por vez).
+5. Más adelante: si conviene **combinar varias pantallas mínimas en una sola** (por ejemplo, sesión y asistencia en el mismo flujo).
 
 ## Archivos
 
 - `index.html` — tablero de revisión.
-- `variant-pista.html`, `variant-bitacora.html`, `variant-pulso.html` — variantes.
-- `mock.css` — sistema visual compartido y responsive.
 - `board.css` — estilos del tablero.
-- `icons.js` — sprite de iconos y lectura de rol/tema.
-- `assets/` — copia local de `Orbitron_700Bold.ttf` y `paceron-symbol-transparent.png`. Son copias a propósito: abrir el tablero con `file://` bloquea assets de directorios padre, así que la carpeta se mantiene autocontenida para revisar sin servidor.
+- `variant-base.html`, `variant-pista.html`, `variant-pulso.html` — hosts de cada dirección.
+- `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
+- `shell.js` — navegación, roles, temas y registro de pantallas.
+- `screen-meta.js` — qué pantallas y vistas existen y para qué rol.
+- `<área>.css` / `<área>-data.js` / `screens-<dirección>-<área>.js` — calendario, equipo, rendimiento, catálogo, historial, asistencia, finanzas, perfil y sesión.
+- `assets/` — logo y tipografía, copiados porque `file://` bloquea archivos de carpetas superiores.
+
+## Reglas de craft que se aplicaron
+
+- Lima `#8cc63e` como único acento; Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible).
+- Sin bordes de acento laterales: el énfasis va por tinte de fondo y color de texto.
+- Textos funcionales de 11 px o más.
+- `prefers-reduced-motion` respetado en las animaciones.
+- Responsive real: 390, 768 y 1280 verificados en las tres direcciones, sin scroll horizontal.
