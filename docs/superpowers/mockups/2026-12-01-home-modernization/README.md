@@ -45,7 +45,7 @@ Diez pantallas, cada una en las tres direcciones:
 6. **Historial** — pestaña de Entrenamientos para los dos roles: filtros por equipo, grupo, fecha, ejercicio y corredor, filas por sesión + corredor con series, menú, selección múltiple y estados; comparación con promedio (la sesión de hoy no suma), gráfico y detalle por serie.
 7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
 8. **Finanzas** — cobros y pagos: pestañas, ventana de 6 meses, deuda y vencimientos, comprobantes.
-9. **Perfil** — identidad, datos de entrenador y ajustes.
+9. **Perfil** — identidad y rol activo, membresía del entrenador (Mercado Pago, tier, cuota), historial de pagos, datos personales, dirección, contacto, accesos y bajas.
 10. **Sesión** — previo, en vivo y revisión.
 
 Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corredor), diciembre 2026.
@@ -59,6 +59,7 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 - **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
 - **Finanzas**: pestañas Cobros/Pagos según rol, ventana de 6 meses con sus flechas, deuda por período, vencimientos con pago, neto por cobro y comprobante solo de los pagos aprobados; estados de carga, vacío y error.
 - **Historial**: los filtros y el orden reales, filas por sesión + corredor (no por serie), menú con comparar/seleccionar/eliminar, modo selección y borrado en lote, carga paginada y estados. La comparación suma sus propios filtros de rango/tipo/equipo, promedio que excluye la sesión de hoy sin terminar, exportación CSV/PDF y el detalle por ejercicio y serie (objetivo, desviación, series extra, "Sin objetivo").
+- **Perfil**: identidad con foto y switch de rol (corredor / entrenador con tier, o CTA de activación que pide conectar Mercado Pago), panel de membresía solo con el entrenador activo (estado de MP, tier y próxima cuota), tarjeta de Finanzas o Historial de pagos, datos personales, dirección y contacto completos, accesos a contraseña (en Editar datos), Ajustes y cierre de sesión, y bajas de entrenador y cuenta. El alias de pagos, que es legado, ya no se muestra; el perfil solo informa el estado de MP, sin acción de reconexión.
 
 ## Qué decidir
 
