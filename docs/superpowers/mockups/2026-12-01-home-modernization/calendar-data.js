@@ -86,7 +86,7 @@
       cells: buildCells(trainerEvents),
       week: weekOf(trainerEvents, [1, 2, 3, 4, 5, 6, 7]),
       day: trainerEvents[1],
-      totals: { sessions: 21, runners: 17, conflicts: 1, upcoming: 3 },
+      totals: { sessions: 27, runners: 17, conflicts: 2, upcoming: 3 },
       upcoming: [
         { when: 'Hoy', time: '07:00', title: 'Fondo suave', group: 'General', n: 6 },
         { when: 'Hoy', time: '18:00', title: 'Series de velocidad', group: 'Avanzado', n: 8 },
@@ -97,7 +97,7 @@
       cells: buildCells(runnerEvents),
       week: weekOf(runnerEvents, [1, 2, 3, 4, 5, 6, 7]),
       day: runnerEvents[1],
-      totals: { sessions: 14, done: 0, conflicts: 0, upcoming: 3 },
+      totals: { sessions: 15, done: 0, conflicts: 0, upcoming: 3 },
       upcoming: [
         { when: 'Hoy', time: '07:00', title: 'Fondo suave', group: 'Asíncrona', n: 45, unit: 'min' },
         { when: 'Jue 3', time: '07:00', title: 'Series 400m', group: 'Presencial', n: 8, unit: 'series' },

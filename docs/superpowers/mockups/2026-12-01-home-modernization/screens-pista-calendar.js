@@ -45,7 +45,7 @@
     const t = ctx.role === 'trainer' ? window.CAL.trainer.totals : window.CAL.runner.totals;
     const items = ctx.role === 'trainer'
       ? [[String(t.sessions), 'Sesiones del mes'], [String(t.runners), 'Corredores'], [String(t.conflicts), t.conflicts === 1 ? 'Conflicto' : 'Conflictos']]
-      : [['14', 'Planificadas'], ['45 min', 'Sesión de hoy'], ['9 días', 'Desafío 10K']];
+      : [[String(t.sessions), 'Planificadas'], ['45 min', 'Sesión de hoy'], ['9 días', 'Desafío 10K']];
     return `<div class="cal-summary">${items.map(([v, k]) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`;
   }
 
@@ -65,16 +65,20 @@
 
   function month(ctx) {
     const cal = window.CAL[ctx.role];
+    const totals = window.CAL[ctx.role].totals;
     const cells = cal.cells.map((cell) => {
       if (!cell) return '<div class="cm-cell is-empty"></div>';
       const today = cell.day === window.CAL.today;
       const evs = cell.events.filter((e) => !e.rest);
-      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}"><i>${ev.t}</i><span>${ev.title}</span></div>`).join('');
-      const dots = evs.slice(0, 4).map(() => '<i></i>').join('');
+      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}"><i>${ev.t}</i><span title="${ev.title}">${ev.title}</span></div>`).join('');
+      const dots = evs.slice(0, 4).map((e) => `<i class="${e.cancelled ? 'is-cancelled' : ''}"></i>`).join('');
       const collision = evs.some((e) => e.collision) ? `<span class="cm-collision" title="Cruce de horario">${icon('alert')}</span>` : '';
-      return `<div class="cm-cell ${today ? 'is-today' : ''}">
+      const closed = evs.length && evs.every((e) => e.cancelled);
+      const rest = cell.rest ? '<span class="cm-rest"><span>Descanso</span></span>' : '';
+      return `<div class="cm-cell ${today ? 'is-today' : ''} ${closed ? 'is-cancelled' : ''}">
         ${collision}
         <span class="cm-num">${cell.day}</span>
+        ${rest}
         <div class="cm-events">${shown}</div>
         <div class="cm-dots">${dots}</div>
       </div>`;
@@ -82,11 +86,15 @@
     const aside = ctx.role === 'trainer'
       ? `${agendaToday(ctx)}
         <div class="card">
-          <h3 class="card-title">Carga del mes</h3>
+          <h3 class="card-title">Reparto del mes</h3>
           <div class="list">
-            <div class="row"><div class="row-main"><b>21 sesiones</b><small>General 14 · Avanzado 7</small></div></div>
-            <div class="row"><div class="row-main"><b>1 cruce</b><small>Hoy · Series 18:00 / Movilidad 19:30</small></div><div class="row-end"><span class="pill pill-amber">Revisar</span></div></div>
+            <div class="row"><div class="row-main"><b>General</b><small>18 sesiones</small></div><div class="row-end strong num">67%</div></div>
+            <div class="row"><div class="row-main"><b>Avanzado</b><small>9 sesiones</small></div><div class="row-end strong num">33%</div></div>
           </div>
+        </div>
+        <div class="cal-alert cal-alert--aside">
+          ${icon('alert', 'icon-sm')}
+          <div><b>1 cruce de horario</b><span>Series 18:00–19:40 y Movilidad 19:30–20:15 · hoy</span></div>
         </div>`
       : `<div class="card">
           <h3 class="card-title">Tu semana</h3>
@@ -104,7 +112,7 @@
         </div>`;
     return `<div class="split">
       <div class="card flush cal-month">
-        <div class="cm-head"><b>${window.CAL.monthLabel}</b><span class="tiny muted">Semana 1 de 5</span></div>
+        <div class="cm-head"><b>${window.CAL.monthLabel}</b><span class="tiny muted">${ctx.role === 'trainer' ? `${totals.sessions} sesiones · ${totals.conflicts} ${totals.conflicts === 1 ? 'cruce' : 'cruces'}` : `${totals.sessions} sesiones`}</span></div>
         <div class="cm-weekdays">${window.CAL.dow.map((d) => `<span>${d}</span>`).join('')}</div>
         <div class="cm-grid">${cells}</div>
       </div>
@@ -124,7 +132,7 @@
             <small>${ev.cancelled ? `Cancelada · ${ev.reason}` : ctx.role === 'trainer' ? `${ev.group} · ${ev.n}` : `${ev.kind} · ${ev.n} ${ev.unit || 'min'}`}</small>
           </div>`).join('')
         : `<div class="cw-rest">${ctx.role === 'runner' ? 'Descanso' : 'Libre'}</div>`;
-      return `<div class="cw-col" ${today ? 'style="border-color:var(--primary)"' : ''}>${head}<div class="cw-body">${body}</div></div>`;
+      return `<div class="cw-col ${today ? 'is-today' : ''}">${head}<div class="cw-body">${body}</div></div>`;
     }).join('');
     return `<div class="cal-week">${cols}</div>`;
   }
@@ -136,7 +144,7 @@
       const inside = list.map((ev) => `<div class="cd-event ${ev.cancelled ? 'is-cancelled' : ''}">
           <b>${ev.title}</b>
           <small>${ev.cancelled ? `Cancelada · ${ev.reason}` : `${ev.t}–${ev.e} · ${ctx.role === 'trainer' ? `${ev.group} · ${ev.kind}` : ev.kind}`}</small>
-          <span class="pill ${ev.state === 'next' ? 'pill-accent' : ''} cd-state">${ev.state === 'next' ? 'Ahora' : ctx.role === 'trainer' ? `${ev.n} anotados` : `${ev.n} ${ev.unit || 'min'}`}</span>
+          <span class="pill ${ev.state === 'next' ? 'pill-accent' : ''} cd-state">${ev.state === 'next' ? 'En curso' : ctx.role === 'trainer' ? `${ev.n} anotados` : `${ev.n} ${ev.unit || 'min'}`}</span>
         </div>`).join('');
       return `<div class="cd-row ${list.length ? 'has-ev' : ''}">
         <span class="cd-hour">${String(h).padStart(2, '0')}:00</span>
@@ -190,7 +198,7 @@
     const rows = evs.map((ev, i) => `<div class="cal-assign-row ${i === 0 ? 'is-on' : ''} ${ev.cancelled ? 'is-cancelled' : ''}">
       <time>${ev.t}</time>
       <div><b>${ev.title}</b><small>${ev.group} · ${ev.kind}${ev.cancelled ? ` · ${ev.reason}` : ''}</small></div>
-      <div class="end">${ev.collision ? '<span class="pill pill-amber">Cruce</span>' : ''}<span class="pill ${ev.state === 'next' ? 'pill-accent' : ''}">${ev.state === 'next' ? 'En curso' : ev.cancelled ? 'Cancelada' : isT ? `${ev.n} anotados` : `${ev.n} ${ev.unit || 'min'}`}</span>${icon('chevron')}</div>
+      <div class="end">${ev.collision ? '<span class="pill pill-amber">Cruce</span>' : ''}<span class="pill cal-status ${ev.state === 'next' ? 'pill-accent' : ev.cancelled ? 'pill-rose' : ''}">${ev.state === 'next' ? 'En curso' : ev.cancelled ? 'Cancelada' : isT ? `${ev.n} anotados` : `${ev.n} ${ev.unit || 'min'}`}</span>${icon('chevron')}</div>
     </div>`).join('');
     const facts = isT
       ? [['Grupo', main.group], ['Ejercicios', String(main.exercises)], ['Horario', `${main.t}–${main.e}`], ['Lugar', main.location || 'Sin sede']]
@@ -208,8 +216,10 @@
       ? `<a class="btn btn-primary" href="${window.PACERON.href('session', 'prestart')}">${icon('play', 'icon-sm')} Abrir sesión</a>
          <a class="btn btn-ghost" href="${window.PACERON.href('attendance')}">${icon('qr', 'icon-sm')} Pasar asistencia</a>
          <button class="btn btn-ghost" data-noop>${icon('edit', 'icon-sm')} Editar</button>
-         <button class="btn btn-ghost" data-noop>Vaciar día</button>
-         <button class="btn btn-ghost cal-cancel" data-noop>Cancelar sesión</button>`
+         <div class="end-group">
+           <button class="btn is-danger" data-noop>${icon('trash', 'icon-sm')} Vaciar día</button>
+           <button class="btn is-danger" data-noop>Cancelar sesión</button>
+         </div>`
       : `<a class="btn btn-primary" href="${window.PACERON.href('session', 'prestart')}">${icon('play', 'icon-sm')} Iniciar entrenamiento</a>
          <a class="btn btn-ghost" href="${window.PACERON.href('history')}">Ver historial</a>`;
     return `<div class="cal-detail">
@@ -223,10 +233,10 @@
           </div>
           <div class="cal-assign-list">${rows}</div>
           <div class="cal-assign-panel">
-            <div class="section-head"><h3 class="card-title">${main.title}</h3><span class="pill pill-accent">En curso</span></div>
+            <div class="section-head"><h3 class="card-title">${main.title}</h3></div>
             <div class="cal-detail-facts">${facts.map(([k, v]) => `<div class="cal-detail-fact"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>
             ${alert}
-            <div class="cal-actions">${actions}</div>
+            <div class="cal-actions ${isT ? '' : 'cal-actions--pair'}">${actions}</div>
           </div>
         </div>
       </div>
