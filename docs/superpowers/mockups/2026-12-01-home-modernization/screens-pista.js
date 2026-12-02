@@ -12,7 +12,14 @@
     </div>`;
   };
 
-  const hero = (d, role) => `
+  const hero = (d, role) => {
+    const facts = [
+      ['Duración', d.next.duration],
+      ['Grupo', d.next.group],
+      [role === 'trainer' ? 'Encuentro' : 'Modalidad', role === 'trainer' ? d.next.place : d.next.type],
+    ];
+    if (role === 'trainer') facts.push(['Anotados', `${d.next.count} corredores`]);
+    return `
     <section class="p-hero">
       <div class="p-time">
         <div class="p-lane-top"><span>Próximo</span><span>01 / 03</span></div>
@@ -23,11 +30,8 @@
         <p class="kicker">Hoy · ${d.next.time}–${d.next.end}</p>
         <h2>${d.next.title}</h2>
         <p class="place">${d.next.group} · ${d.next.place}</p>
-        <div class="p-facts">
-          <div><span>Duración</span><b>${d.next.duration}</b></div>
-          <div><span>Grupo</span><b>${d.next.group}</b></div>
-          <div><span>${role === 'trainer' ? 'Encuentro' : 'Modalidad'}</span><b>${role === 'trainer' ? d.next.place : d.next.type}</b></div>
-          ${role === 'trainer' ? `<div><span>Anotados</span><b>${d.next.count} corredores</b></div>` : ''}
+        <div class="p-facts cols-${facts.length}">
+          ${facts.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}
         </div>
       </div>
       <div class="p-action">
@@ -35,16 +39,17 @@
         <small>${role === 'trainer' ? 'Asistencia abierta' : 'Empieza en 2 h'}</small>
       </div>
     </section>`;
+  };
 
   const strip = (items) => `
-    <section class="p-strip">
-      ${items.map((s) => `<div><b>${s.value}</b><span>${s.label}</span></div>`).join('')}
+    <section class="p-strip cols-${items.length}">
+      ${items.map((s) => `<div><b>${s.value}${s.unit ? `<small>${s.unit}</small>` : ''}</b><span>${s.label}</span></div>`).join('')}
     </section>`;
 
   const trainer = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page p-home">
         <header class="p-head">
           <div>
             <p class="stamp">Martes 01 · Diciembre</p>
@@ -53,7 +58,7 @@
           </div>
           <div class="page-actions">
             <button class="btn btn-ghost btn-sm">${P.icon('users', 'icon-sm')}Abrir grupo</button>
-            <button class="btn btn-primary btn-sm">${P.icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
+            <button class="btn btn-ghost btn-sm">${P.icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
           </div>
         </header>
 
@@ -76,6 +81,15 @@
                   <span class="tag${i === 0 ? ' live' : ''}">${i === 0 ? 'Ahora' : item.tag}</span>
                 </article>`).join('')}
             </div>
+
+            <section class="p-sub">
+              <header class="p-panel-head"><h2>Solicitudes</h2></header>
+              <div class="p-request">
+                <span class="avatar">JA</span>
+                <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].team} · ${d.requests[0].when}</small></div>
+                <button class="btn btn-primary">Aprobar</button>
+              </div>
+            </section>
           </section>
 
           <aside class="p-side">
@@ -86,15 +100,6 @@
                 <div><p class="big">67<small>% activo</small></p><p class="note">Cuatro corredores entrenaron esta semana.</p></div>
               </div>
               ${weekBars(d.week)}
-            </section>
-
-            <section class="p-block">
-              <p class="label">Solicitudes</p>
-              <div class="p-request">
-                <span class="avatar">JA</span>
-                <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].team} · ${d.requests[0].when}</small></div>
-                <button class="btn btn-primary">Aprobar</button>
-              </div>
             </section>
 
             <section class="p-block">
@@ -113,7 +118,7 @@
   const runner = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page p-home">
         <header class="p-head">
           <div>
             <p class="stamp">Martes 01 · Diciembre</p>
@@ -127,22 +132,33 @@
 
         ${hero(d, 'runner')}
         ${strip([
-          { value: '84,25', label: 'Km esta semana' },
+          { value: '84,25', unit: 'km', label: 'Esta semana' },
           { value: '4', label: 'Sesiones' },
-          { value: d.streak.days, label: 'Días de racha' },
+          { value: '12', unit: 'km', label: 'Mejor día' },
         ])}
 
         <div class="p-grid">
           <section>
             <header class="p-panel-head"><h2>Tu semana</h2><a href="${P.href('history')}">Ver historial</a></header>
             <div class="p-lanes">
-              ${d.recent.map((r, i) => `
+              ${d.recent.map((r) => `
                 <article class="p-lane">
                   <span class="hour">${r.date.split(' ')[0]}</span>
                   <div class="lane-main"><b>${r.title}</b><small>${r.meta}</small></div>
-                  <span class="tag${i === 0 ? ' live' : ''}">${i === 0 ? 'Hoy' : 'Listo'}</span>
+                  <span class="tag">Listo</span>
                 </article>`).join('')}
             </div>
+
+            <section class="p-sub">
+              <header class="p-panel-head"><h2>Competencias</h2></header>
+              <div class="p-comps">
+                ${d.competitions.map((c) => `
+                  <div class="p-comp">
+                    <div class="top"><b>${c.name}</b><span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span></div>
+                    <small>${c.progress}</small>
+                  </div>`).join('')}
+              </div>
+            </section>
           </section>
 
           <aside class="p-side">
@@ -153,15 +169,6 @@
                 <div><p class="big">7<small>días</small></p><p class="note">${d.streak.label}. Te faltan 2 sesiones para el logro.</p></div>
               </div>
               ${weekBars(d.week)}
-            </section>
-
-            <section class="p-block">
-              <p class="label">Competencias</p>
-              ${d.competitions.map((c) => `
-                <div class="p-comp">
-                  <div class="top"><b>${c.name}</b><span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span></div>
-                  <small>${c.progress}</small>
-                </div>`).join('')}
             </section>
 
             <section class="p-block">

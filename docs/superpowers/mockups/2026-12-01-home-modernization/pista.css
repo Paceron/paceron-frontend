@@ -110,6 +110,7 @@ html[data-theme='light'] .p-copy .kicker { color: var(--accent-deep); }
 .p-strip > div { padding: 14px 18px; border-left: 1px solid var(--line); }
 .p-strip > div:first-child { border-left: 0; padding-left: 0; }
 .p-strip b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.p-strip b small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .p-strip span { display: block; margin-top: 3px; color: var(--muted); font-size: 10.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 
 /* grid */
@@ -206,4 +207,70 @@ html[data-theme='light'] .p-week.today span { color: var(--accent-deep); }
   .p-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .p-stat-row > div { padding: 12px 10px; }
   .p-stat-row b { font-size: 18px; }
+}
+
+/* ---------- Inicio ----------
+   Ajustes propios de la pantalla: alineación de carriles, paneles secundarios en
+   la columna principal y una escala mínima de 11 px para los textos funcionales.
+   Todo va scopeado a .p-home para no mover la pantalla de Sesión, que comparte
+   .p-hero, .p-lane, .p-facts y .p-side. */
+.p-home .p-lane-top,
+.p-home .p-strip span,
+.p-home .p-lane .tag,
+.p-home .p-block .label,
+.p-home .p-week span,
+.p-home .p-facts span { font-size: 11px; }
+
+/* El carril arranca en el mismo eje que el título del panel, no 16 px adentro. */
+.p-home .p-lane { padding: 15px 0; }
+.p-home .p-lane .tag { white-space: nowrap; }
+
+.p-home .p-sub { margin-top: 26px; }
+.p-home .p-sub .p-request { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.p-home .p-sub .p-request .btn { font-size: 12px; }
+
+.p-home .p-comps { display: grid; }
+.p-home .p-comps .p-comp { margin-top: 0; padding: 13px 0; border-top: 1px solid var(--line); }
+.p-home .p-comps .p-comp:first-child { padding-top: 2px; border-top: 0; }
+.p-home .p-comps .p-comp:last-child { padding-bottom: 2px; }
+
+@media (min-width: 1024px) {
+  .p-home .p-action { align-items: flex-end; }
+}
+
+/* Dos bloques de margen conviven a los costados a 768; el de pulso no necesita todo el ancho. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .p-home .p-side > .p-block:first-child { grid-column: auto; }
+}
+
+@media (max-width: 700px) {
+  .p-home .p-head { flex-direction: column; align-items: stretch; gap: 14px; }
+  .p-home .p-head .page-actions { width: 100%; }
+  .p-home .p-head .page-actions .btn { flex: 1; }
+}
+
+@media (max-width: 640px) {
+  /* Cuatro hechos en 2×2: evita el hecho huérfano en la segunda fila. */
+  .p-home .p-facts.cols-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+  .p-home .p-facts div { min-width: 0; }
+
+  /* El estado queda a la derecha del carril, no en un renglón propio. */
+  .p-home .p-lane { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; }
+  .p-home .p-lane .tag { grid-column: auto; }
+
+  .p-home .p-strip > div { padding: 12px 12px; }
+  .p-home .p-strip > div:first-child { padding-left: 0; }
+  .p-home .p-strip.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .p-home .p-strip.cols-3 > div:nth-child(3) {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding-left: 12px;
+  }
+}
+
+/* En ancho, los hechos del hero reparten el espacio en columnas iguales: llenan
+   el bloque sin dejar un hueco entre el último dato y la acción. */
+@media (min-width: 1200px) {
+  .p-home .p-facts.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px; }
+  .p-home .p-facts.cols-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 22px; }
 }

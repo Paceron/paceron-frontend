@@ -160,3 +160,40 @@ html[data-theme='light'] .u-row .mark { color: var(--accent-deep); }
   .u-pulse svg { height: 78px; }
   .u-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; }
 }
+
+/* ---------- Inicio ----------
+   Ajustes propios de la pantalla: escala mínima de 11 px, banda de pulso sin
+   cortes de línea y bloques secundarios que bajan a la columna principal para
+   que las dos columnas terminen a la misma altura. Scopeado a .u-home porque
+   .u-hero, .u-stats, .u-grid y .u-side también los usa la pantalla de Sesión. */
+.u-home .u-pulse-top .label,
+.u-home .u-days span,
+.u-home .u-hero-copy .eyebrow,
+.u-home .u-hour small,
+.u-home .u-stats .label,
+.u-home .u-block .label,
+.u-home .u-member small,
+.u-home .u-member .pill,
+.u-home .u-request small { font-size: 11px; }
+
+.u-home .u-side { align-items: start; }
+.u-home .u-sub { margin-top: 20px; }
+
+@media (max-width: 640px) {
+  /* Etiqueta y leyenda en dos renglones: sin esto las dos se parten a la mitad. */
+  .u-home .u-pulse-top { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .u-home .u-sub .u-request { flex-wrap: wrap; }
+}
+
+@media (max-width: 700px) {
+  .u-home .u-head { flex-direction: column; align-items: stretch; gap: 14px; }
+  .u-home .u-head .page-actions { width: 100%; }
+  .u-home .u-head .page-actions .btn { flex: 1; }
+}
+
+/* Con dos bloques en el margen, los dos ocupan el ancho; con tres, el último
+   suelto completa la fila en vez de dejar un hueco. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .u-home .u-side > .u-block:first-child,
+  .u-home .u-side > .u-block:nth-child(2):last-child { grid-column: 1 / -1; }
+}

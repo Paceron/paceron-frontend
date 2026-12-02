@@ -27,13 +27,16 @@ html[data-dir='base'] .card { border-color: var(--line); }
 .b-greeting h1 { font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -.05em; line-height: 1.1; }
 .b-greeting .role { color: var(--muted); font-size: 13px; }
 
-/* Próximo entrenamiento */
+/* Próximo entrenamiento: la única superficie teñida de la pantalla, para que se
+   lea primero. La fecha va en lima sólida, como el ancla visual del bloque. */
 .b-next {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) auto;
   gap: 18px;
   align-items: center;
   padding: 18px;
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--primary) 14%, var(--surface)) 0%, color-mix(in srgb, var(--primary) 4%, var(--surface)) 100%);
 }
 .b-next .date-block {
   display: grid;
@@ -41,30 +44,32 @@ html[data-dir='base'] .card { border-color: var(--line); }
   gap: 2px;
   padding: 12px 8px;
   border-radius: 14px;
-  background: var(--primary-tint, #eef3dc);
-  color: var(--accent-deep);
+  background: var(--primary);
+  color: var(--primary-ink);
   text-align: center;
 }
-.b-next .date-block small { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.b-next .date-block small { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .b-next .date-block b { font-size: 27px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-.b-next .date-block span { font-size: 11px; font-weight: 750; }
-.b-next .copy { min-width: 0; }
+.b-next .date-block span { font-size: 11px; font-weight: 800; }
+.b-next .copy { min-width: 0; max-width: 58ch; }
 .b-next .copy .eyebrow { color: var(--accent-deep); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-.b-next .copy h2 { margin-top: 4px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.b-next .copy h2 { margin-top: 4px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
 .b-next .copy p { margin-top: 5px; color: var(--muted); font-size: 12.5px; }
 .b-next .copy .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.b-next .action { justify-self: end; }
 
-/* Resumen de equipos */
-.b-team { display: grid; gap: 10px; }
+/* Resumen de equipos: filas con línea, no cajas dentro de la card. */
+.b-team { display: grid; }
 .b-team-row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: none;
 }
+.b-team-row:first-child { border-top: 0; padding-top: 2px; }
+.b-team-row:last-child { padding-bottom: 2px; }
 .b-team-row .avatar { border-radius: 10px; background: var(--surface-2); }
 .b-team-row .copy { min-width: 0; flex: 1; }
 .b-team-row b { display: block; font-size: 13px; font-weight: 750; }
@@ -82,19 +87,20 @@ html[data-dir='base'] .card { border-color: var(--line); }
 .b-due .amount { margin-top: 8px; color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
 .b-due p { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 
-/* KPIs del corredor */
+/* KPIs del corredor: tiles hundidos (superficie-2, sin borde) para no anidar cards. */
 .b-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .b-kpi {
   padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
+  border-radius: 12px;
+  background: var(--surface-2);
 }
 .b-kpi .label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
 .b-kpi .value { margin-top: 6px; font-size: 24px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .b-kpi .value small { margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; }
 
-/* Racha y logro */
+/* Racha y logro, un solo bloque de progreso. */
+.b-progress { display: grid; gap: 14px; }
+.b-progress .b-achievement { padding-top: 14px; border-top: 1px solid var(--line); }
 .b-streak { display: flex; align-items: center; gap: 12px; }
 .b-streak .flame {
   display: inline-grid;
@@ -112,23 +118,20 @@ html[data-dir='base'] .card { border-color: var(--line); }
 .b-achievement .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .b-achievement .ring { width: 74px; height: 74px; }
 
-/* competencias */
+/* competencias: filas con línea entre sí, sin caja propia */
 .b-comp {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
 }
-.b-comp + .b-comp { margin-top: 8px; }
+.b-comp + .b-comp { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .b-comp .medal { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); color: var(--accent-deep); }
 .b-comp b { display: block; font-size: 13px; }
 .b-comp small { color: var(--muted); font-size: 11.5px; }
 
-@media (max-width: 1023px) and (min-width: 761px) {
-  .split > aside.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .split > aside.stack > .b-due { grid-column: 1 / -1; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .b-home .split > aside.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .b-home .split > aside.stack > .b-due { grid-column: 1 / -1; }
 }
 
 @media (max-width: 900px) {
@@ -143,7 +146,7 @@ html[data-dir='base'] .card { border-color: var(--line); }
 
 @media (max-width: 760px) {
   .b-next { grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 15px; }
-  .b-next .action { grid-column: 1 / -1; }
+  .b-next .action { grid-column: 1 / -1; justify-self: stretch; }
   .b-next .action .btn { width: 100%; }
   .b-next .date-block b { font-size: 22px; }
 }

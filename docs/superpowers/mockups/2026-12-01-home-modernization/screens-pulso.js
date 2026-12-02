@@ -37,7 +37,7 @@
       <div class="u-hour">
         <small>Hoy</small>
         <strong>${d.next.time}</strong>
-        <span>${d.next.end}</span>
+        <span>– ${d.next.end}</span>
       </div>
       <div class="u-hero-copy">
         <p class="eyebrow">Próximo entrenamiento</p>
@@ -53,7 +53,7 @@
   const trainer = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page u-home">
         <header class="u-head">
           <div>
             <p class="stamp">Martes 01 · Diciembre</p>
@@ -62,7 +62,7 @@
           </div>
           <div class="page-actions">
             <button class="btn btn-ghost btn-sm">${P.icon('users', 'icon-sm')}Abrir grupo</button>
-            <button class="btn btn-primary btn-sm">${P.icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
+            <button class="btn btn-ghost btn-sm">${P.icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
           </div>
         </header>
 
@@ -86,6 +86,15 @@
                   <span class="mark">${P.icon('chevron', 'icon-sm')}</span>
                 </div>`).join('')}
             </div>
+
+            <section class="u-block u-sub">
+              <p class="label">Solicitudes</p>
+              <div class="u-request">
+                <span class="avatar">JA</span>
+                <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].when}</small></div>
+                <button class="btn btn-primary">Aprobar</button>
+              </div>
+            </section>
           </section>
 
           <aside class="u-side">
@@ -105,15 +114,6 @@
                   <span class="pill">${m.status}</span>
                 </div>`).join('')}
             </section>
-
-            <section class="u-block">
-              <p class="label">Solicitudes</p>
-              <div class="u-request">
-                <span class="avatar">JA</span>
-                <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].when}</small></div>
-                <button class="btn btn-primary">Aprobar</button>
-              </div>
-            </section>
           </aside>
         </div>
       </section>`;
@@ -122,7 +122,7 @@
   const runner = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page u-home">
         <header class="u-head">
           <div>
             <p class="stamp">Martes 01 · Diciembre</p>
@@ -140,7 +140,7 @@
         <section class="u-stats">
           <div><p class="value">84,25<small>km</small></p><p class="label">Esta semana</p></div>
           <div><p class="value">4</p><p class="label">Sesiones</p></div>
-          <div><p class="value">${d.streak.days}</p><p class="label">Días de racha</p></div>
+          <div><p class="value">12<small>km</small></p><p class="label">Mejor día</p></div>
         </section>
 
         <div class="u-grid">
@@ -154,6 +154,15 @@
                   <span class="mark">${P.icon('check', 'icon-sm')}</span>
                 </div>`).join('')}
             </div>
+
+            <section class="u-block u-sub">
+              <p class="label">Competencias</p>
+              ${d.competitions.map((c) => `
+                <div class="u-member">
+                  <div class="copy"><b>${c.name}</b><small>${c.progress}</small></div>
+                  <span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span>
+                </div>`).join('')}
+            </section>
           </section>
 
           <aside class="u-side">
@@ -168,15 +177,6 @@
               <p class="label">Logro más cercano</p>
               <p class="big">80<small>%</small></p>
               <p class="note">${d.achievement.name} · ${d.achievement.hint}</p>
-            </section>
-
-            <section class="u-block">
-              <p class="label">Competencias</p>
-              ${d.competitions.map((c) => `
-                <div class="u-member">
-                  <div class="copy"><b>${c.name}</b><small>${c.progress}</small></div>
-                  <span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span>
-                </div>`).join('')}
             </section>
 
             <section class="u-block">

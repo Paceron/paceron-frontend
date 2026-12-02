@@ -34,7 +34,7 @@
   const trainerHome = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page b-home">
         <header class="page-head">
           <div class="b-greeting">
             <span class="date">Martes 1 de diciembre</span>
@@ -43,7 +43,7 @@
           </div>
           <div class="page-actions">
             <button class="btn btn-ghost btn-sm">${icon('users', 'icon-sm')}Abrir grupo</button>
-            <button class="btn btn-primary btn-sm">${icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
+            <button class="btn btn-ghost btn-sm">${icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
           </div>
         </header>
 
@@ -113,7 +113,7 @@
                 <span class="badge-icon">${icon('trophy', 'icon-sm')}</span>
                 <h2>Competencia activa</h2>
               </div>
-              <div class="b-comp" style="border:0;padding:0">
+              <div class="b-comp">
                 <span class="medal">${icon('flag', 'icon-sm')}</span>
                 <div class="row-main">
                   <b>${d.competition.name}</b>
@@ -130,7 +130,7 @@
   const runnerHome = (ctx) => {
     const { d } = ctx;
     return `
-      <section class="page">
+      <section class="page b-home">
         <header class="page-head">
           <div class="b-greeting">
             <span class="date">Martes 1 de diciembre</span>
@@ -179,7 +179,7 @@
           </div>
 
           <aside class="stack">
-            <article class="card">
+            <article class="card b-progress">
               <div class="b-streak">
                 <span class="flame">${icon('flame', 'icon-lg')}</span>
                 <div>
@@ -187,22 +187,21 @@
                   <small>${d.streak.label} · seguí así</small>
                 </div>
               </div>
-            </article>
-
-            <article class="card b-achievement">
-              <div class="top">
-                <div>
-                  <p class="tiny muted">Logro más cercano</p>
-                  <p class="strong">${d.achievement.name}</p>
-                </div>
-                <div class="ring">
-                  <div class="progress-ring" style="width:74px;height:74px">
-                    ${ring(d.achievement.value)}
-                    <span class="center"><b>${d.achievement.value}%</b></span>
+              <div class="b-achievement">
+                <div class="top">
+                  <div>
+                    <p class="tiny muted">Logro más cercano</p>
+                    <p class="strong">${d.achievement.name}</p>
+                  </div>
+                  <div class="ring">
+                    <div class="progress-ring" style="width:74px;height:74px">
+                      ${ring(d.achievement.value)}
+                      <span class="center"><b>${d.achievement.value}%</b></span>
+                    </div>
                   </div>
                 </div>
+                <p class="small muted">${d.achievement.hint}</p>
               </div>
-              <p class="small muted">${d.achievement.hint}</p>
             </article>
 
             <article class="card">
