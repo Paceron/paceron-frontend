@@ -33,16 +33,18 @@
     const g = group();
     const sessions = A.sessionsFor(t.id).filter((x) => x.group === g.id);
     return `<div class="card at-pick">
-      <div class="at-step">
-        <div class="at-step-label"><span class="n">1</span><b>Equipo</b><span class="at-step-meta">${A.teams.length} equipos</span></div>
-        <div class="at-choice-row">
-          ${A.teams.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === t.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
+      <div class="at-steps">
+        <div class="at-step">
+          <div class="at-step-label"><span class="n">1</span><b>Equipo</b><span class="at-step-meta">${A.teams.length} equipos</span></div>
+          <div class="at-choice-row">
+            ${A.teams.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === t.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
+          </div>
         </div>
-      </div>
-      <div class="at-step">
-        <div class="at-step-label"><span class="n">2</span><b>Grupo</b><span class="at-step-meta">${g.members} corredores</span></div>
-        <div class="at-choice-row">
-          ${t.groups.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === g.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
+        <div class="at-step">
+          <div class="at-step-label"><span class="n">2</span><b>Grupo</b><span class="at-step-meta">${g.members} corredores</span></div>
+          <div class="at-choice-row">
+            ${t.groups.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === g.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
+          </div>
         </div>
       </div>
       <div class="at-step">
@@ -61,19 +63,19 @@
     return `${head(`${t.name} · ${g.name}`, `
       <a class="btn btn-ghost btn-sm" href="${href('seleccion')}">${icon('calendar', 'icon-sm')} Cambiar sesión</a>
       <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>`)}
-      <div class="at-bar">
+      <div class="card at-summary">
         <div class="at-session">
           <span class="badge">${icon('calendar', 'icon-sm')}</span>
-          <div><b>${s.name}</b><small>${A.date} · ${A.summary.present} de ${A.summary.total} presentes · ${A.summary.pending} sin registrar</small></div>
+          <div class="at-session-main"><b>${s.name}</b><small>${A.date}</small></div>
+          <span class="pill pill-amber">${A.dirty} marcas sin guardar</span>
         </div>
-        <span class="pill pill-amber">${A.dirty} marcas sin guardar</span>
+        ${metrics()}
       </div>
-      ${metrics()}
       <div class="split">${roster()}${qr()}</div>`;
   }
 
   function metrics() {
-    const items = [[`${A.summary.present} de ${A.summary.total}`, 'Presentes'], [`${A.summary.absent}`, 'Ausentes'], [`${A.summary.pending}`, 'Sin registrar']];
+    const items = [[`${A.summary.present}<small>de ${A.summary.total}</small>`, 'Presentes'], [`${A.summary.absent}`, 'Ausentes'], [`${A.summary.pending}`, 'Sin registrar']];
     return `<div class="at-metrics">
       ${items.map(([v, k]) => `<div class="at-metric"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
     </div>`;
@@ -81,7 +83,7 @@
 
   function roster() {
     const rows = A.rows.map((r) => `<tr>
-      <td><div class="row" style="border:0;padding:0"><span class="avatar">${r.initials}</span><div class="row-main"><b>${r.name}</b>${r.marked ? '<small class="at-mark">Cambio sin guardar</small>' : ''}</div></div></td>
+      <td><div class="at-person"><span class="avatar">${r.initials}</span><div class="row-main"><b>${r.name}</b>${r.marked ? '<small class="at-mark">Cambio sin guardar</small>' : ''}</div></div></td>
       <td>${pill(r.state)}</td>
       <td class="muted">${r.source}</td>
       <td class="num">${r.at}</td>
@@ -96,28 +98,43 @@
   }
 
   function qr() {
-    return `<aside class="card">
+    return `<aside class="card at-qr-card">
       <div class="section-head"><h2 class="card-title">Código de la sesión</h2></div>
       <div class="at-qr">
         <div class="code">${window.PACERON.qr()}</div>
-        <p class="hint">Los corredores lo escanean desde la app. También vale el registro manual.</p>
-        <div class="at-actions">
-          <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} Descargar PDF</button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
+        <div class="at-qr-side">
+          <p class="hint">Los corredores lo escanean desde la app. También vale el registro manual.</p>
+          <div class="at-actions">
+            <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
+            <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} Descargar PDF</button>
+            <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
+          </div>
         </div>
       </div>
     </aside>`;
   }
 
+  function fallback() {
+    return `<section class="page at at-base">
+      <div class="page-head"><div><h1>Asistencia</h1><p class="sub">Solo el entrenador abre la planilla.</p></div></div>
+      <div class="card at-fallback">
+        <span class="at-fallback-icon">${icon('qr', 'icon-lg')}</span>
+        <div class="at-fallback-body">
+          <span class="at-eyebrow">Registro en la app</span>
+          <h2>La asistencia se registra desde la app</h2>
+          <p>El entrenador abre la sesión y muestra el QR. Lo escaneás desde la app y tu marca queda en la planilla.</p>
+          <div class="at-fallback-steps">
+            <span><b>1</b>El entrenador abre la sesión</span>
+            <span><b>2</b>Escaneás el QR desde tu teléfono</span>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+
   S.base = Object.assign(S.base || {}, {
     attendance(ctx) {
-      if (ctx.role !== 'trainer') {
-        return `<section class="page at at-base">
-          <div class="page-head"><div><h1>Asistencia</h1></div></div>
-          <div class="card empty">${icon('qr', 'icon-lg')}<b>La asistencia se registra desde la app</b><span class="small muted">El QR de la sesión lo emite el entrenador.</span></div>
-        </section>`;
-      }
+      if (ctx.role !== 'trainer') return fallback();
       const view = ctx.view || 'registro';
       const body = view === 'seleccion'
         ? `${head('Elegí equipo, grupo y sesión para ver la asistencia.', '')}${selector(false)}`

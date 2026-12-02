@@ -36,7 +36,7 @@
         <h2>${s.name}</h2>
         <p class="meta">${t.name} · ${g.name} · ${s.state}</p>
         <div class="meter"><span style="width:${share}%"></span></div>
-        <p class="small muted">${s.attended} de ${s.total} ya registrados</p>
+        <p class="small muted">${slim ? 'Avance del registro' : `${s.attended} de ${s.total} ya registrados`}</p>
       </div>
       <div class="acts">
         ${slim
@@ -68,7 +68,7 @@
   }
 
   function metrics() {
-    const items = [[`${pct}%`, 'Asistencia', `${A.summary.present} de ${A.summary.total}`], [`${A.summary.absent}`, 'Ausentes', 'Sin registrar'], [`${A.summary.pending}`, 'Sin registrar', 'Requiere acción']];
+    const items = [[`${pct}%`, 'Asistencia', `${A.summary.present} de ${A.summary.total}`], [`${A.summary.absent}`, 'Ausentes', `De ${A.summary.total} corredores`], [`${A.summary.pending}`, 'Sin registrar', 'Requiere acción']];
     return `<div class="at-metrics">
       ${items.map(([v, k, s]) => `<div class="at-metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
     </div>`;
@@ -78,7 +78,7 @@
     return A.rows.map((r) => `<div class="at-lane">
       <span class="avatar">${r.initials}</span>
       <div class="at-who"><b>${r.name}</b><small>${r.source === '—' ? 'Sin origen' : r.source}${r.at !== '—' ? ' · ' + r.at : ''}${r.marked ? ' · <span class="at-mark-inline">sin guardar</span>' : ''}</small></div>
-      <span class="at-src" style="text-align:right">${r.state}</span>
+      <span class="at-state at-state-end" data-state="${r.state}">${r.state}</span>
     </div>`).join('');
   }
 
@@ -98,38 +98,53 @@
       ${metrics()}
       <div class="split">
         <div class="card">
-          <div class="section-head"><h2 class="card-title">Registro de la sesión</h2><span class="pill pill-amber">${A.dirty} sin guardar</span></div>
+          <div class="section-head"><h2 class="card-title">Registro de la sesión</h2><span class="pill pill-amber">${A.dirty} marcas sin guardar</span></div>
           ${lanes()}
         </div>
         <aside class="stack">
-          <div class="card">
+          <div class="card at-qr-card">
             <div class="section-head"><h2 class="card-title">QR de la sesión</h2></div>
             <div class="at-qr at-qr-compact">
               <div class="code">${window.PACERON.qr()}</div>
-              <p class="hint">Los corredores escanean el QR desde la app.</p>
-              <div class="at-actions">
-                <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
-                <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} PDF</button>
-                <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
+              <div class="at-qr-side">
+                <p class="hint">Los corredores escanean el QR desde la app.</p>
+                <div class="at-actions">
+                  <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
+                  <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} PDF</button>
+                  <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
+                </div>
               </div>
             </div>
           </div>
           <div class="card">
-            <div class="section-head"><h2 class="card-title">Semanas anteriores</h2></div>
+            <div class="section-head"><h2 class="card-title">Sesiones anteriores</h2></div>
             ${A.recent.map((r) => `<div class="at-side-stat"><span class="k">${r.date} · ${r.title}</span><span class="v">${r.present}/${r.total}</span></div>`).join('')}
           </div>
         </aside>
       </div>`;
   }
 
+  function fallback() {
+    return `<section class="page at at-pulso">
+      <div class="page-head"><div><h1>Asistencia</h1><p class="sub">Solo el entrenador abre la planilla.</p></div></div>
+      <div class="card at-fallback">
+        <span class="at-fallback-icon">${icon('qr', 'icon-lg')}</span>
+        <div class="at-fallback-body">
+          <span class="at-eyebrow">Registro en la app</span>
+          <h2>La asistencia se registra desde la app</h2>
+          <p>El entrenador abre la sesión y muestra el QR. Lo escaneás desde la app y tu marca queda en la planilla.</p>
+          <div class="at-fallback-steps">
+            <span><b>1</b>El entrenador abre la sesión</span>
+            <span><b>2</b>Escaneás el QR desde tu teléfono</span>
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+
   S.pulso = Object.assign(S.pulso || {}, {
     attendance(ctx) {
-      if (ctx.role !== 'trainer') {
-        return `<section class="page at at-pulso">
-          <div class="page-head"><div><h1>Asistencia</h1></div></div>
-          <div class="card empty"><b>La asistencia se registra desde la app</b><span class="small muted">El QR de la sesión lo emite el entrenador.</span></div>
-        </section>`;
-      }
+      if (ctx.role !== 'trainer') return fallback();
       const view = ctx.view || 'registro';
       return `<section class="page at at-pulso">${view === 'seleccion' ? selection() : register()}</section>`;
     },
