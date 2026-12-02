@@ -14,7 +14,7 @@ El tablero tiene:
 - **Rol**: entrenador / corredor. Filtra pantallas y vistas que no aplican.
 - **Tema**: día / noche. Al cambiar de dirección se aplica su tema por defecto.
 - **Ancho**: 390 / 768 / 1280, con el iframe escalado.
-- **Modo foco**: abre el mockup en pantalla completa con marco de dispositivo. Se cierra con el botón o Esc.
+- **Modo foco**: abre el mockup en pantalla completa con marco de dispositivo. La barra superior permite cambiar dirección, interfaz, vista, rol, tema y viewport sin salir del foco, y el tablero queda sincronizado al cerrar. Se cierra con el botón o Esc.
 - **Abrir en pestaña**: para revisar el ancho real, sin escalado.
 
 Cada pantalla muestra al costado qué mirar en esa vista.

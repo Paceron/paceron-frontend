@@ -101,13 +101,56 @@
 
   <div class="focus" id="focus" hidden>
     <div class="focus-bar">
-      <span id="focus-title">Inicio · Entrenador · Noche · 1280</span>
-      <button class="focus-close" id="focus-close">Cerrar · Esc</button>
+      <div class="focus-controls" aria-label="Controles de vista">
+        <div class="focus-field">
+          <span class="focus-label" id="focus-variant-label">Dirección</span>
+          <div class="segmented focus-seg" data-focus-control="variant" role="group" aria-labelledby="focus-variant-label">
+            <button type="button" data-value="base">Base</button>
+            <button type="button" data-value="pista">Pista</button>
+            <button type="button" data-value="pulso">Pulso</button>
+          </div>
+        </div>
+        <div class="focus-field focus-field--screen">
+          <label class="focus-label" for="focus-screen">Interfaz</label>
+          <select class="focus-select" id="focus-screen"></select>
+        </div>
+        <div class="focus-field focus-field--view">
+          <label class="focus-label" for="focus-view">Vista</label>
+          <select class="focus-select" id="focus-view"></select>
+        </div>
+        <div class="focus-field">
+          <span class="focus-label" id="focus-role-label">Rol</span>
+          <div class="segmented focus-seg" data-focus-control="role" role="group" aria-labelledby="focus-role-label">
+            <button type="button" data-value="trainer">Entrenador</button>
+            <button type="button" data-value="runner">Corredor</button>
+          </div>
+        </div>
+        <div class="focus-field">
+          <span class="focus-label" id="focus-theme-label">Tema</span>
+          <div class="segmented focus-seg" data-focus-control="theme" role="group" aria-labelledby="focus-theme-label">
+            <button type="button" data-value="light">Día</button>
+            <button type="button" data-value="dark">Noche</button>
+          </div>
+        </div>
+        <div class="focus-field">
+          <span class="focus-label" id="focus-width-label">Viewport</span>
+          <div class="segmented focus-seg" data-focus-control="width" role="group" aria-labelledby="focus-width-label">
+            <button type="button" data-value="390">390</button>
+            <button type="button" data-value="768">768</button>
+            <button type="button" data-value="1280">1280</button>
+          </div>
+        </div>
+      </div>
+      <div class="focus-end">
+        <span class="sr-only" id="focus-title" aria-live="polite"></span>
+        <button class="focus-close" id="focus-close" type="button">Cerrar · Esc</button>
+      </div>
     </div>
     <div class="focus-stage" id="focus-stage">
       <div class="focus-sizer" id="focus-sizer">
-      <div class="device" id="device">
-        <iframe id="focus-frame" title="Vista enfocada"></iframe>
+        <div class="device" id="device">
+          <iframe id="focus-frame" title="Vista enfocada"></iframe>
+        </div>
       </div>
     </div>
   </div>
@@ -161,6 +204,7 @@
       role: params.get('role') === 'runner' ? 'runner' : 'trainer',
       theme: params.get('theme') || VARIANTS[params.get('variant') || 'base'].defaultTheme,
       width: Number(params.get('width')) || 1280,
+      themeExplicit: params.has('theme'),
     };
 
     const $ = (id) => document.getElementById(id);
@@ -184,6 +228,47 @@
       const v = (viewsOf(target).some((x) => x.id === view) ? view : (viewsOf(target)[0] || {}).id);
       if (v) p.set('view', v);
       return `variant-${state.variant}.html?${p.toString()}`;
+    }
+
+    function setVariant(next) {
+      if (state.variant === next) return;
+      state.variant = next;
+      if (!state.themeExplicit) state.theme = VARIANTS[next].defaultTheme;
+      state.view = '';
+      render();
+    }
+
+    function focusScreenOptions() {
+      const groups = {};
+      availableScreens().forEach((s) => { (groups[s.group] = groups[s.group] || []).push(s); });
+      return Object.entries(groups).map(([group, items]) => `<optgroup label="${group}">${items
+        .map((s) => `<option value="${s.id}">${s.label}</option>`).join('')}</optgroup>`).join('');
+    }
+
+    function renderFocusControls() {
+      document.querySelectorAll('[data-focus-control]').forEach((group) => {
+        group.querySelectorAll('button').forEach((button) => {
+          const on = String(state[group.dataset.focusControl]) === button.dataset.value;
+          button.classList.toggle('active', on);
+          button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      });
+
+      const screenSelect = $('focus-screen');
+      screenSelect.innerHTML = focusScreenOptions();
+      screenSelect.value = state.screen;
+
+      const viewSelect = $('focus-view');
+      const views = viewsOf(state.screen);
+      if (!views.length) {
+        viewSelect.innerHTML = '<option value="">Única</option>';
+        viewSelect.value = '';
+        viewSelect.disabled = true;
+      } else {
+        viewSelect.disabled = false;
+        viewSelect.innerHTML = views.map((v) => `<option value="${v.id}">${v.label}</option>`).join('');
+        viewSelect.value = state.view;
+      }
     }
 
     function renderScreens() {
@@ -246,13 +331,16 @@
     function render() {
       renderScreens();
       renderNotes();
+      renderFocusControls();
       renderControls();
       const url = urlFor();
       if (frame.getAttribute('src') !== url) frame.src = url;
+      if (!focus.hidden && focusFrame.getAttribute('src') !== url) focusFrame.src = url;
       $('open-variant').href = url;
       $('stage-size').textContent = `${sizes[state.width].w} × ${sizes[state.width].h}`;
       syncHash();
       resizeStage();
+      if (!focus.hidden) fitFocus();
     }
 
     function resizeStage() {
@@ -267,12 +355,7 @@
     }
 
     document.querySelectorAll('.variant-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        state.variant = tab.dataset.variant;
-        state.theme = VARIANTS[state.variant].defaultTheme;
-        state.view = '';
-        render();
-      });
+      tab.addEventListener('click', () => setVariant(tab.dataset.variant));
     });
 
     $('screen-groups').addEventListener('click', (event) => {
@@ -296,9 +379,34 @@
         if (!button) return;
         const key = group.dataset.control;
         state[key] = key === 'width' ? Number(button.dataset.value) : button.dataset.value;
+        if (key === 'theme') state.themeExplicit = true;
         if (key === 'role') state.view = '';
         render();
       });
+    });
+
+    document.querySelectorAll('[data-focus-control]').forEach((group) => {
+      group.addEventListener('click', (event) => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const key = group.dataset.focusControl;
+        if (key === 'variant') return setVariant(button.dataset.value);
+        if (key === 'theme') state.themeExplicit = true;
+        state[key] = key === 'width' ? Number(button.dataset.value) : button.dataset.value;
+        if (key === 'role') state.view = '';
+        render();
+      });
+    });
+
+    $('focus-screen').addEventListener('change', (event) => {
+      state.screen = event.target.value;
+      state.view = '';
+      render();
+    });
+
+    $('focus-view').addEventListener('change', (event) => {
+      state.view = event.target.value;
+      render();
     });
 
     let focusScale = 1;
@@ -314,7 +422,7 @@
       focusFrame.style.height = `${h}px`;
       const bw = device.offsetWidth;
       const bh = device.offsetHeight;
-      focusScale = Math.min(1, (stageBox.clientWidth - 48) / bw, (stageBox.clientHeight - 48) / bh);
+      focusScale = Math.max(0.05, Math.min(1, (stageBox.clientWidth - 48) / bw, (stageBox.clientHeight - 48) / bh));
       device.style.transform = `scale(${focusScale})`;
       sizer.style.width = `${Math.round(bw * focusScale)}px`;
       sizer.style.height = `${Math.round(bh * focusScale)}px`;
@@ -323,21 +431,31 @@
     function openFocus() {
       focus.hidden = false;
       document.body.classList.add('is-focus');
+      renderFocusControls();
       focusFrame.src = urlFor();
       fitFocus();
+      const active = document.querySelector('[data-focus-control="variant"] button.active');
+      (active || $('focus-close')).focus({ preventScroll: true });
       if (focus.requestFullscreen) focus.requestFullscreen().catch(() => {});
     }
 
     function closeFocus() {
+      if (focus.hidden) return;
       focus.hidden = true;
       document.body.classList.remove('is-focus');
       focusFrame.removeAttribute('src');
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      $('focus-btn').focus({ preventScroll: true });
     }
 
     $('focus-btn').addEventListener('click', openFocus);
     $('focus-close').addEventListener('click', closeFocus);
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeFocus(); });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || focus.hidden) return;
+      if (event.target && event.target.tagName === 'SELECT') return;
+      closeFocus();
+    });
+    document.addEventListener('fullscreenchange', () => { if (!focus.hidden) fitFocus(); });
     window.addEventListener('resize', () => { resizeStage(); if (!focus.hidden) fitFocus(); });
 
     render();
