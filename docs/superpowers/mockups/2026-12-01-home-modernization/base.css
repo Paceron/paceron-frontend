@@ -74,13 +74,12 @@ html[data-dir='base'] .card { border-color: var(--line); }
 /* Cuotas por vencer */
 .b-due {
   padding: 16px;
-  border: 1px solid rgba(217, 119, 6, .28);
+  border: 1px solid var(--warn-line);
   border-radius: var(--radius);
-  background: color-mix(in srgb, #f59e0b 9%, var(--surface));
+  background: var(--warn-tint);
 }
-.b-due .head { display: flex; align-items: center; gap: 8px; color: #9a5b06; font-size: 12px; font-weight: 800; }
-html[data-theme='dark'] .b-due .head { color: #fbbf24; }
-.b-due .amount { margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.b-due .head { display: flex; align-items: center; gap: 8px; color: var(--warn); font-size: 12px; font-weight: 800; }
+.b-due .amount { margin-top: 8px; color: var(--text); font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
 .b-due p { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 
 /* KPIs del corredor */

@@ -8,7 +8,8 @@ html[data-dir='pulso'] {
   --text: #f2f6f9;
   --muted: #8b9bab;
   --line: rgba(255, 255, 255, .09);
-  --line-strong: rgba(255, 255, 255, .18);
+  --line-strong: rgba(255, 255, 255, .24);
+  --control-line: color-mix(in srgb, var(--text) 28%, transparent);
   --shadow: none;
   --radius: 18px;
 }
@@ -21,7 +22,8 @@ html[data-dir='pulso'][data-theme='light'] {
   --text: #0e1319;
   --muted: #5b6672;
   --line: rgba(14, 19, 25, .11);
-  --line-strong: rgba(14, 19, 25, .22);
+  --line-strong: rgba(14, 19, 25, .24);
+  --control-line: color-mix(in srgb, var(--text) 30%, transparent);
   --accent-deep: #3c6b12;
 }
 
@@ -103,14 +105,23 @@ html[data-theme='light'] .u-title a { color: var(--accent-deep); }
 .u-row .mark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
 html[data-theme='light'] .u-row .mark { color: var(--accent-deep); }
 
-.u-side { display: grid; gap: 20px; }
-.u-block { border-left: 2px solid var(--line-strong); padding-left: 14px; }
-.u-block.accent { border-left-color: var(--primary); }
+.u-side { display: grid; gap: 14px; }
+/* Bloque con superficie propia: el margen solo no alcanza para leerlo como contenedor. */
+.u-block {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.u-block.accent {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--line));
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
 .u-block .label { color: var(--muted); font-size: 10.5px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
 .u-block .big { margin-top: 7px; font-size: 27px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .u-block .big small { margin-left: 5px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .u-block .note { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
-.u-block .bar { height: 5px; margin-top: 9px; background: var(--surface-2); }
+.u-block .bar { height: 5px; margin-top: 9px; background: var(--surface-3); }
 .u-block .bar > span { background: var(--primary); }
 
 .u-member { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); }

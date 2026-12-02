@@ -83,10 +83,16 @@ La primera entrega comparó direcciones visuales. La segunda está alineando cad
 - `<área>.css` / `<área>-data.js` / `screens-<dirección>-<área>.js` — calendario, equipo, rendimiento, catálogo, historial, asistencia, finanzas, perfil y sesión.
 - `assets/` — logo y tipografía, copiados porque `file://` bloquea archivos de carpetas superiores.
 
-## Reglas de craft que se aplicaron
+## Criterios de craft
 
-- Lima `#8cc63e` como único acento; Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible).
-- Sin bordes de acento laterales: el énfasis va por tinte de fondo y color de texto.
-- Textos funcionales de 11 px o más.
-- `prefers-reduced-motion` respetado en las animaciones.
-- Responsive real: 390, 768 y 1280 verificados en las tres direcciones, sin scroll horizontal.
+Reglas que valen para las tres direcciones y para cualquier pantalla nueva.
+
+**Superficies.** Ningún bloque de contenido queda solo por el margen: o tiene borde (`--line` / `--line-strong`) o cambia de superficie contra su padre. El margen se reserva para separar secciones, no para definir contenedores. Los asides, paneles laterales y bloques dentro de cards siguen la misma regla (`--surface` propio, tinte de marca o `.card`), sin sombras pesadas ni bordes decorativos.
+
+**Acciones.** `btn-primary` es la única acción principal por vista; `btn-ghost` es el secundario estándar y siempre lleva superficie propia (`--surface`) con borde `--control-line`, para no fundirse con el bloque que lo contiene. Sobre un fondo de advertencia el secundario es `btn-on-warn`: fondo sólido, borde y texto ámbar — nunca un ghost gris sobre ámbar. Las acciones destructivas dentro de un panel usan `is-danger` (rosa en borde, texto y tinte), también cuando son secundarias (`ss-btn-ghost.is-danger`).
+
+**Advertencia.** Un solo juego de tokens: `--warn` (tinta), `--warn-line` (borde) y `--warn-tint` (superficie). Los bloques de cuota, cruce de horario, calidad y borrado comparten esa receta; no se inventan ámbares nuevos por pantalla.
+
+**Contraste.** Lima `#8cc63e` como único acento; Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible). Textos funcionales de 11 px o más. `--control-line` dibuja el borde de cualquier control secundario y `--line-strong` el de contenedores; si algo se lee como "flotando" en oscuro, se sube el borde antes de agregar relleno.
+
+**Movimiento y ancho.** Sin bordes de acento laterales: el énfasis va por tinte de fondo y color de texto. `prefers-reduced-motion` respetado. Responsive real: 390, 768 y 1280 verificados en las tres direcciones, sin scroll horizontal.

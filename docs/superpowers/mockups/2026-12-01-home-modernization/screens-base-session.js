@@ -256,7 +256,7 @@
             <div class="ss-panel" data-kind="danger">
               <div class="ss-panel-head">${icon('alert', 'icon-sm')}<b>Cancelar sesión</b><span class="ss-badge" data-tone="rose">Mantener 3 s</span></div>
               <p>Vas a cancelar toda la sesión. Las series ya completadas o salteadas se sincronizan; la que esté en curso se descarta.</p>
-              <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Seguir entrenando</button><button class="ss-btn-ghost" data-noop>${icon('close', 'icon-sm')} Cancelar sesión</button></div>
+              <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Seguir entrenando</button><button class="ss-btn-ghost is-danger" data-noop>${icon('close', 'icon-sm')} Cancelar sesión</button></div>
             </div>
             <div class="ss-panel" data-kind="ok">
               <div class="ss-panel-head">${icon('check-circle', 'icon-sm')}<b>¡Sesión completada!</b></div>
@@ -331,7 +331,7 @@
         <div class="ss-panel" data-kind="danger">
           <div class="ss-panel-head">${icon('alert', 'icon-sm')}<b>Finalizar con corredores activos</b></div>
           <p>Todavía hay 2 corredores que no completaron su sesión: Martín Gómez, Sofía Rodríguez. Al finalizar se cierra para todos; quedan registrados hasta donde llegaron.</p>
-          <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Seguir</button><button class="ss-btn-ghost" data-noop>${icon('flag', 'icon-sm')} Finalizar igual</button></div>
+          <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Seguir</button><button class="ss-btn-ghost is-danger" data-noop>${icon('flag', 'icon-sm')} Finalizar igual</button></div>
         </div>
         <div class="card">
           <div class="section-head"><h2 class="card-title">${icon('send', 'icon-sm')} Mensajes</h2></div>

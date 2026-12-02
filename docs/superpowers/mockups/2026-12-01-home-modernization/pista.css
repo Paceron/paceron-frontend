@@ -8,7 +8,8 @@ html[data-dir='pista'] {
   --text: #f3f7fa;
   --muted: #8fa0b3;
   --line: rgba(255, 255, 255, .10);
-  --line-strong: rgba(255, 255, 255, .20);
+  --line-strong: rgba(255, 255, 255, .26);
+  --control-line: color-mix(in srgb, var(--text) 28%, transparent);
   --shadow: none;
   --shadow-lg: 0 30px 80px rgba(0, 0, 0, .5);
   --radius: 16px;
@@ -23,7 +24,8 @@ html[data-dir='pista'][data-theme='light'] {
   --text: #0d141b;
   --muted: #5c6875;
   --line: rgba(13, 20, 27, .12);
-  --line-strong: rgba(13, 20, 27, .24);
+  --line-strong: rgba(13, 20, 27, .26);
+  --control-line: color-mix(in srgb, var(--text) 30%, transparent);
   --accent-deep: #3c6b12;
   --shadow: 0 1px 2px rgba(2, 6, 23, .05);
 }
@@ -123,12 +125,11 @@ html[data-theme='light'] .p-panel-head a { color: var(--accent-deep); }
   grid-template-columns: 66px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
-  padding: 15px 0 15px 14px;
+  padding: 15px 0 15px 16px;
   border-top: 1px solid var(--line);
-  border-left: 2px solid transparent;
 }
 .p-lane:first-child { border-top: 0; }
-.p-lane:hover { border-left-color: var(--primary); background: linear-gradient(90deg, rgba(140, 198, 62, .06), transparent 60%); }
+.p-lane:hover { background: linear-gradient(90deg, rgba(140, 198, 62, .08), transparent 60%); }
 .p-lane .hour { font-size: 14px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .p-lane .lane-main { min-width: 0; }
 .p-lane .lane-main b { display: block; font-size: 14px; font-weight: 750; }

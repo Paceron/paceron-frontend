@@ -92,7 +92,7 @@
               <p class="head">${icon('alert', 'icon-sm')}Cuotas por cobrar</p>
               <p class="amount num">$ 49.000</p>
               <p>3 cuotas vencidas o por vencer</p>
-              <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%">Ver cobros</button>
+              <button class="btn btn-on-warn btn-sm" style="margin-top:12px;width:100%">Ver cobros</button>
             </div>
 
             <article class="card">
@@ -222,7 +222,7 @@
               <p class="head">${icon('card', 'icon-sm')}Próxima cuota</p>
               <p class="amount num">$ 15.000</p>
               <p>${d.payments.upcoming[0].due}</p>
-              <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%">Pagar cuota</button>
+              <button class="btn btn-on-warn btn-sm" style="margin-top:12px;width:100%">Pagar cuota</button>
             </div>
           </aside>
         </div>

@@ -342,9 +342,8 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
 .cg-bulk b { font-size: 12px; font-weight: 750; }
 .cg-bulk small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
 
-.cg-warn { padding: 12px; border: 1px solid rgba(217, 119, 6, .32); border-radius: 11px; background: color-mix(in srgb, #f59e0b 8%, var(--surface)); }
-.cg-warn b { display: block; color: #9a5b06; font-size: 12px; font-weight: 800; }
-html[data-theme='dark'] .cg-warn b { color: #fbbf24; }
+.cg-warn { padding: 12px; border: 1px solid var(--warn-line); border-radius: 11px; background: var(--warn-tint); }
+.cg-warn b { display: block; color: var(--warn); font-size: 12px; font-weight: 800; }
 .cg-warn p, .cg-warn li { color: var(--muted); font-size: 11px; line-height: 1.5; }
 .cg-warn ul { margin: 6px 0; }
 .cg-check { display: flex; align-items: flex-start; gap: 7px; margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.4; }
