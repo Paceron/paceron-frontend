@@ -35,25 +35,25 @@
       <div class="fi-hero-main">
         <span class="fi-kicker">${k.month.label}</span>
         <div class="fi-hero-value">${ars(k.month.value)}</div>
-        <div class="fi-hero-meta">${k.month.hint} · neto de $ 189.000 · comisión $ 9.450</div>
-        <div class="fi-facts-row">
-          <div><b>12</b><span>cobradas</span></div>
-          <div><b>3</b><span>sin pagar</span></div>
-          <div><b>1</b><span>rechazada</span></div>
+        <div class="fi-hero-meta">neto después de la comisión de Paceron</div>
+        <div class="fi-hero-delta">
+          <span class="fi-trend">${icon('activity', 'icon-sm')} +${k.mom.pct}%</span>
+          <b>+${ars(k.mom.delta)}</b>
+          <small>${k.mom.label} · ${k.mom.prevCount} cuotas</small>
         </div>
-      </div>
-      <div class="fi-hero-delta">
-        <span class="fi-trend">${icon('activity', 'icon-sm')} +${k.mom.pct}%</span>
-        <b>+${ars(k.mom.delta)}</b>
-        <small>vs octubre · 12 cuotas vs 11</small>
+        <div class="fi-facts-row">
+          <div><b>${k.month.count}</b><span>cuotas cobradas</span></div>
+          <div><b>${k.pending.count}</b><span>sin pagar</span></div>
+          <div><b>${k.rejected.count}</b><span>rechazada</span></div>
+        </div>
       </div>
       <div class="fi-hero-debt">
         <div class="fi-hero-debt-head">
           <span class="fi-kicker">Adeudado y rechazado</span>
           <span class="fi-select"><span class="k">Período</span><b>Todas</b>${icon('chevron-down', 'icon-sm')}</span>
         </div>
-        <div class="fi-debt-row"><span>Adeudado<small>${k.pending.hint} · vencidas + mes en curso</small></span><b>${ars(k.pending.value)}</b></div>
-        <div class="fi-debt-row"><span>Monto rechazado<small>${k.rejected.hint} · último intento</small></span><b>${ars(k.rejected.value)}</b></div>
+        <div class="fi-debt-row"><span>Adeudado<small>vencidas + mes en curso</small></span><b>${ars(k.pending.value)}</b></div>
+        <div class="fi-debt-row"><span>Monto rechazado<small>último intento</small></span><b>${ars(k.rejected.value)}</b></div>
         <p class="fi-scope">Período: todas (vencidas + mes en curso), mes en curso, mes pasado o último trimestre.</p>
       </div>
     </div>`;
@@ -68,7 +68,7 @@
       </div>`).join('')}
     </div>`;
     return `<div class="fi-pulso-due">
-      <div class="fi-pulso-due-head"><span class="fi-kicker">Por cobrar este mes</span><span class="fi-note">3 cuotas · ${ars(F.kpi.pending.value)} neto</span></div>
+      <div class="fi-pulso-due-head"><span class="fi-kicker">Por cobrar este mes</span><span class="fi-note">Obligaciones sin pagar · neto</span></div>
       <div class="fi-due-cols">${col(F.due.overdue, 'overdue', 'Vencidos')}${col(F.due.soon, 'soon', 'A vencer')}</div>
     </div>`;
   }
@@ -78,7 +78,7 @@
       <div class="fi-panel-head"><h2>Ingresos por mes</h2>${F.windowNav()}</div>
       <div class="fi-chart-wrap">${F.chartBody()}${F.tooltipHtml()}</div>
       <div class="fi-legend"><span><i class="is-coll"></i>Cobrado</span><span><i class="is-pend"></i>Adeudado (cuotas sin pagar que vencen en el mes)</span></div>
-      <p class="fi-netnote">Neto = lo cobrado menos la comisión de Paceron. Noviembre: 12 cuotas cobradas, 3 sin pagar.</p>
+      <p class="fi-netnote">Neto = lo cobrado menos la comisión de Paceron. El detalle del mes acompaña al gráfico.</p>
     </div>`;
   }
 
@@ -88,7 +88,7 @@
       <div class="fi-panel-head"><h2>Cobros por equipo</h2><span class="fi-note">${F.range}</span></div>
       ${F.teams.map((t) => `<div class="fi-team">
         <div class="fi-team-head"><span>${t.name}</span><b>${ars(t.net)}</b></div>
-        <div class="fi-meter"><span style="width:${Math.round((t.net / max) * 100)}%"></span></div>
+        <div class="bar"><span style="width:${Math.round((t.net / max) * 100)}%"></span></div>
         <div class="fi-team-meta">${t.approved} cobros${t.pending ? ` · ${t.pending} pend.` : ''}${t.rejected ? ` · ${t.rejected} rech.` : ''}</div>
       </div>`).join('')}
     </aside>`;
@@ -119,7 +119,7 @@
     return F.received.map((r) => `<div class="fi-prow">
       <span class="avatar">${initials(r.payer)}</span>
       <div class="fi-pwho"><b>${r.payer}</b><small>${r.date} · ${r.team} · ${shortConcept(r.concept)}</small></div>
-      <div class="fi-pmoney"><b>${r.net === null ? '—' : ars(r.net)}</b><small>${r.net === null ? 'sin neto informado' : `neto de ${ars(r.gross)}`}</small></div>
+      <div class="fi-pmoney"><b>${r.net === null ? '—' : ars(r.net)}</b><small>${r.net === null ? 'sin neto informado' : `bruto ${ars(r.gross)}`}</small></div>
       <span class="fi-pstate">${statusPill(r.status, r.tone)}</span>
     </div>`).join('');
   }
@@ -164,8 +164,8 @@
     return `<section class="page fi fi-pulso">
       ${head(role === 'trainer' ? 'Finanzas' : 'Historial de pagos', role === 'trainer' ? `Pagos de ${F.month}` : `Atletas del Río · ${F.month}`)}
       ${bar('history', role)}
-      ${nextCard(role)}
       <p class="fi-intro">${F.intro[role]}</p>
+      ${nextCard(role)}
       ${historyFilters(role)}
       ${role === 'runner' ? '<p class="fi-scope">El corredor no tiene suscripciones de tier: el filtro de tipo solo ofrece pagos a entrenadores.</p>' : ''}
       <div class="card flush fi-prows">
@@ -185,8 +185,8 @@
         ${head('Finanzas', `${window.PACERON.data.trainer.team.name} · ${F.month}`)}
         ${bar(view, role)}
         ${hero()}
-        <div class="split-wide">${chartCard()}${teamsCard()}</div>
         ${due()}
+        <div class="split-wide">${chartCard()}${teamsCard()}</div>
         ${receivedFilters()}
         <div class="card flush fi-prows">
           <div class="fi-prow fi-prow-head"><span></span><span>Corredor</span><span class="right">Monto neto</span><span class="right">Estado</span></div>

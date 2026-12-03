@@ -37,8 +37,8 @@ window.FIN = (function () {
 
     // Montos del mes en curso y variación contra el anterior (netos).
     kpi: {
-      month: { label: 'Cobrado en noviembre', value: 179550, hint: '12 cuotas' },
-      mom: { label: 'vs octubre', delta: 12350, pct: 7, hint: '+7% · 12 cuotas vs 11', direction: 'up' },
+      month: { label: 'Cobrado en noviembre', value: 179550, count: 12, hint: '12 cuotas' },
+      mom: { label: 'vs octubre', delta: 12350, pct: 7, prevCount: 11, hint: '+7% · 12 cuotas vs 11', direction: 'up' },
       periods: [
         { id: 'all', name: 'Todas' },
         { id: 'current', name: 'Mes en curso' },
@@ -46,8 +46,8 @@ window.FIN = (function () {
         { id: 'quarter', name: 'Último trimestre' },
       ],
       period: 'all',
-      pending: { value: 46550, hint: '3 cuotas' },
-      rejected: { value: 14250, hint: '1 cuota' },
+      pending: { value: 46550, count: 3, hint: '3 cuotas' },
+      rejected: { value: 14250, count: 1, hint: '1 cuota' },
     },
 
     months,
@@ -170,14 +170,14 @@ window.FIN = (function () {
         </div>
         <span class="fi-m">${m.label}</span>
       </div>`).join('');
-    return `<div class="fi-chart">${cols}</div>`;
+    return `<div class="fi-chart" role="group" aria-label="Ingresos netos por mes, junio a noviembre de 2026">${cols}</div>`;
   };
 
   data.tooltipHtml = function () {
     const t = data.tooltip;
-    return `<div class="fi-tooltip" role="note">
-      <span class="fi-tooltip-month">${t.month}</span>
-      ${t.rows.map((r) => `<div class="fi-tooltip-row"><span>${r.label}${r.detail ? `<small>${r.detail}</small>` : ''}</span><b>${ars(r.value)}</b></div>`).join('')}
+    return `<div class="fi-detail" role="note" aria-label="Detalle de ${t.month}">
+      <span class="fi-detail-title">${t.month}</span>
+      ${t.rows.map((r) => `<div class="fi-detail-row${r.label === 'Neto' ? ' is-total' : ''}"><span>${r.label}${r.detail ? `<small>${r.detail}</small>` : ''}</span><b>${ars(r.value)}</b></div>`).join('')}
     </div>`;
   };
 

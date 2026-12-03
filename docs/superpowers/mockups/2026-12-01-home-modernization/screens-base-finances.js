@@ -30,8 +30,8 @@
     </div>`;
   }
 
-  function tile({ label, value, hint, ic, tone }) {
-    return `<div class="fi-tile"${tone ? ` data-tone="${tone}"` : ''}>
+  function tile({ label, value, hint, ic }) {
+    return `<div class="fi-tile">
       <span class="fi-ic">${icon(ic, 'icon-sm')}</span>
       <div class="fi-tile-body">
         <div class="k">${label}</div>
@@ -50,9 +50,11 @@
     return `<div class="grid-2 fi-kpis">
       <div class="card fi-kpi-card">
         <div class="section-head"><h2 class="card-title">${icon('chart', 'icon-sm')} Números mensuales</h2><span class="small muted">${F.month}</span></div>
-        <div class="fi-tile-row">
-          ${tile({ label: k.month.label, value: ars(k.month.value), hint: `${k.month.hint} · neto`, ic: 'card' })}
-          ${tile({ label: k.mom.label, value: `${k.mom.delta > 0 ? '+' : ''}${ars(k.mom.delta)}`, hint: k.mom.hint, ic: 'activity', tone: 'up' })}
+        <div class="fi-kpi-main">
+          <span class="fi-tile-k">${k.month.label}</span>
+          <div class="fi-kpi-value">${ars(k.month.value)}</div>
+          <div class="fi-kpi-meta">${k.month.count} cuotas · neto después de la comisión de Paceron</div>
+          <div class="fi-kpi-delta">${icon('activity', 'icon-sm')}<b>+${ars(k.mom.delta)}</b><span>+${k.mom.pct}% ${k.mom.label} · ${k.mom.prevCount} cuotas</span></div>
         </div>
         <p class="fi-scope">Estos números son siempre el mes en curso: correr la ventana del gráfico no los cambia.</p>
       </div>
@@ -114,7 +116,7 @@
   }
 
   function receivedFilters() {
-    return `<div class="fi-filters">
+    return `<div class="fi-filters fi-filters-base">
       ${field('Equipo', 'Todos')}
       ${field('Corredor', 'Todos')}
       ${field('Estado', 'Todos')}
@@ -125,7 +127,7 @@
 
   function historyFilters(role) {
     const type = role === 'trainer' ? 'Todos los tipos' : 'Pagos a entrenadores';
-    return `<div class="fi-filters fi-filters-2">
+    return `<div class="fi-filters fi-filters-2 fi-filters-base">
       ${field('Tipo', type)}
       ${field('Estado del pago', 'Todos los estados')}
     </div>`;
@@ -138,7 +140,7 @@
       <td class="fi-col-team">${r.team}</td>
       <td class="fi-col-concept">${r.concept}</td>
       <td>${statusPill(r.status, r.tone)}</td>
-      <td class="right num"><b>${r.net === null ? '—' : ars(r.net)}</b></td>
+      <td class="right num"><b>${r.net === null ? '—' : ars(r.net)}</b>${r.net === null ? '<small>sin neto</small>' : ''}</td>
     </tr>`).join('');
     return `<div class="card flush fi-list">
       <table class="table fi-table">
@@ -159,7 +161,7 @@
       <td class="fi-col-method">${p.method}</td>
       <td>${statusPill(p.status, p.tone)}</td>
       <td class="right num"><b>${ars(p.amount)}</b>${p.receipt ? `<button class="fi-receipt fi-receipt-narrow" data-noop>${icon('download', 'icon-sm')} PDF</button>` : ''}</td>
-      <td class="right fi-col-receipt">${p.receipt ? `<button class="fi-receipt" data-noop>${icon('download', 'icon-sm')} Comprobante</button>` : ''}</td>
+      <td class="right fi-col-receipt">${p.receipt ? `<button class="fi-receipt" data-noop>${icon('download', 'icon-sm')} PDF</button>` : ''}</td>
     </tr>`).join('');
     return `<div class="card flush fi-list">
       <table class="table fi-table fi-table-history">
@@ -208,8 +210,8 @@
     return `<section class="page fi fi-base">
       ${head(title, sub)}
       ${bar('history', role)}
-      ${upcomingCard(role)}
       <p class="fi-intro">${F.intro[role]}</p>
+      ${upcomingCard(role)}
       ${historyFilters(role)}
       ${role === 'runner' ? '<p class="fi-scope">El corredor no tiene suscripciones de tier: el filtro de tipo solo ofrece pagos a entrenadores.</p>' : ''}
       ${historyTable(role)}

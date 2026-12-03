@@ -2,15 +2,15 @@
    Tres direcciones sobre el mismo flujo: pestañas Cobros/Pagos, ventana de 6
    meses, deuda con selector de período, vencimientos y comprobantes. */
 
-:root { --fi-pending: #d97706; }
-html[data-theme='dark'] { --fi-pending: #fbbf24; }
+:root { --fi-pending: #d97706; --fi-grid: rgba(15, 23, 42, .07); }
+html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, .16); }
 
 /* Barra de vistas */
 .fi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .fi-note { color: var(--muted); font-size: 12px; }
 .fi-stamp { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .fi-title-note { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 750; }
-.fi-intro { max-width: 82ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.fi-intro { max-width: 96ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
 /* Selects y campos (la pantalla real usa selects densos y dos fechas) */
 .fi-select {
@@ -43,10 +43,19 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; }
 .fi-kpi-card .section-head { flex-wrap: wrap; gap: 8px; }
 .fi-tile-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fi-tile { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.fi-tile .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.fi-tile .k, .fi-tile-k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .fi-tile .v { margin-top: 5px; font-size: 22px; font-weight: 820; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-tile .s { margin-top: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
-.fi-tile[data-tone='up'] .v { color: var(--accent-deep); }
+.fi-kpi-main { display: grid; gap: 4px; align-content: start; }
+.fi-kpi-value { font-size: 32px; font-weight: 820; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.fi-kpi-meta { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.fi-kpi-delta {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
+  margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.fi-kpi-delta .icon { width: 15px; height: 15px; align-self: center; color: var(--accent-deep); }
+.fi-kpi-delta b { color: var(--accent-deep); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fi-kpi-delta span { color: var(--muted); font-size: 11.5px; }
 .fi-ic {
   display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
   border-radius: 9px; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--accent-deep);
@@ -89,7 +98,17 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 .fi-chart-wrap { position: relative; }
 .fi-chart { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; height: 196px; padding-top: 24px; align-items: end; }
 .fi-col { display: flex; flex-direction: column; gap: 6px; height: 100%; min-width: 0; }
-.fi-plot { position: relative; display: flex; flex: 1; align-items: flex-end; justify-content: center; }
+.fi-plot {
+  position: relative; display: flex; flex: 1; align-items: flex-end; justify-content: center;
+  border-bottom: 1px solid var(--line-strong);
+  background-image:
+    linear-gradient(var(--fi-grid), var(--fi-grid)),
+    linear-gradient(var(--fi-grid), var(--fi-grid)),
+    linear-gradient(var(--fi-grid), var(--fi-grid));
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 25%, 0 50%, 0 75%;
+}
 .fi-pair { display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 100%; height: 100%; }
 .fi-stack { display: flex; align-items: flex-end; justify-content: center; width: 46%; max-width: 34px; height: 100%; position: relative; }
 .fi-b { display: block; width: 100%; height: 100%; border-radius: 3px 3px 0 0; background: var(--primary); }
@@ -114,19 +133,21 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 .fi-legend .is-pend { background: var(--fi-pending); }
 .fi-netnote { margin-top: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 
-/* Detalle del mes (tooltip del gráfico, siempre visible en el mockup) */
+/* Detalle del mes (acompaña al gráfico: bruto, comisión, neto y adeudado) */
 .fi-chart-wrap { margin-bottom: 2px; }
 .fi-chart-wrap > .fi-chart { min-width: 0; }
-.fi-tooltip {
-  width: auto; padding: 10px 12px;
-  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow);
+.fi-detail {
+  width: auto; padding: 12px 13px; align-self: start;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
 }
-.fi-tooltip-month { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.fi-tooltip-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12px; }
-.fi-tooltip-row span { min-width: 0; }
-.fi-tooltip-row > span { color: var(--muted); }
-.fi-tooltip-row small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.fi-tooltip-row b { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fi-detail-title { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.fi-detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12px; }
+.fi-detail-row span { min-width: 0; }
+.fi-detail-row > span { color: var(--muted); }
+.fi-detail-row small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+.fi-detail-row b { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fi-detail-row.is-total { margin-top: 5px; padding-top: 7px; border-top: 1px solid var(--line-strong); }
+.fi-detail-row.is-total > span, .fi-detail-row.is-total b { color: var(--text); font-weight: 800; }
 
 /* Mini hechos de la banda (Pista y Pulso) */
 .fi-facts-row { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -139,13 +160,11 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 .fi-team + .fi-team { margin-top: 16px; }
 .fi-team-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
 .fi-team-head b { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fi-teams-card .bar { height: 7px; }
+.fi-teams-card .bar { height: 8px; }
 .fi-team-meta { margin-top: 6px; color: var(--muted); font-size: 11.5px; }
-.fi-meter { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
-.fi-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 
 /* Tablas (Base) */
-.fi-table th { white-space: nowrap; }
+.fi-table th { font-size: 11px; white-space: nowrap; }
 .fi-table td b { font-weight: 750; }
 .fi-table td small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.35; }
 .fi-table td small.fi-only-narrow { display: none; }
@@ -207,8 +226,8 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
 .fi-subline { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
 .fi-up { color: var(--accent-deep); font-weight: 800; }
 .fi-pista-debt {
-  padding: 14px 16px; border-radius: 14px;
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 .fi-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .fi-debt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -216,8 +235,9 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
 .fi-debt-row span { color: var(--text); font-size: 12.5px; font-weight: 650; }
 .fi-debt-row span small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
 .fi-debt-row b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fi-block-head .fi-select, .fi-hero-debt-head .fi-select { margin-left: auto; }
 
-.fi-pista-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.fi-pista-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pista-top + .fi-pista-due { margin-top: 0; }
 
 .fi-lanes { padding: 0 16px 6px; }
@@ -237,24 +257,26 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
 
 /* ---------- Pulso ---------- */
 .fi-hero {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .7fr) minmax(0, 1fr); gap: 22px;
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 26px;
   padding: 20px; border: 1px solid var(--line); border-radius: 18px;
   background: linear-gradient(105deg, color-mix(in srgb, var(--primary) 9%, transparent), transparent 62%);
 }
+.fi-hero-main { min-width: 0; }
 .fi-hero-value { margin-top: 6px; font-size: clamp(34px, 4.2vw, 46px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-hero-meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
-.fi-hero-delta {
-  display: grid; gap: 4px; align-content: center; padding: 12px 14px; border-radius: 14px;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+.fi-hero-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 12px; }
+.fi-trend {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--accent-deep); font-size: 12px; font-weight: 800;
 }
-.fi-trend { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-deep); font-size: 12px; font-weight: 800; }
 .fi-trend .icon { width: 15px; height: 15px; }
-.fi-hero-delta b { font-size: 22px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.fi-hero-delta b { font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .fi-hero-delta small { color: var(--muted); font-size: 11.5px; }
-.fi-hero-debt { display: grid; align-content: start; }
+.fi-hero-debt { display: grid; align-content: start; min-width: 0; }
 .fi-hero-debt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
-.fi-pulso-due { padding: 16px; border: 1px solid var(--warn-line); border-radius: 16px; background: var(--warn-tint); }
+.fi-pulso-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pulso-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 
 .fi-prows { padding: 0 16px 6px; }
@@ -288,14 +310,25 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
 
 /* ---------- Responsive ---------- */
 @media (min-width: 901px) {
+  /* En el margen de 320 de Pista el monto y la acción van en su propia fila. */
+  .fi-pista .fi-upcoming-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); row-gap: 8px; align-items: start; }
+  .fi-pista .fi-upcoming-row > .fi-ic { grid-column: 1; grid-row: 1; }
+  .fi-pista .fi-upcoming-row > .fi-row-main { grid-column: 2; grid-row: 1; }
+  .fi-pista .fi-upcoming-row > .fi-row-end {
+    grid-column: 2; grid-row: 2;
+    display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+  }
+}
+
+@media (min-width: 761px) {
   .fi-chart-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 206px; gap: 16px; align-items: start; }
 }
 
 @media (max-width: 1100px) {
-  .fi-kpis { grid-template-columns: minmax(0, 1fr); }
-  .fi-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .fi-hero-main { grid-column: 1 / -1; }
+  .fi-hero { grid-template-columns: minmax(0, 1fr); }
+  .fi-hero-debt { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
   .fi-pista-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fi-pista .split > aside { order: -1; }
 }
 
 @media (max-width: 900px) {
@@ -306,7 +339,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
   .fi-table td small.fi-only-narrow { display: block; }
   .fi-receipt-narrow { display: flex; justify-content: flex-end; margin-top: 4px; }
   .fi-pista-top { grid-template-columns: minmax(0, 1fr); }
-  .fi-pista .split > aside { order: -1; }
   .fi-lane { grid-template-columns: 48px minmax(0, 1fr) 120px 92px; }
   .fi-d-full { display: none; }
   .fi-d-short { display: inline; }
@@ -315,7 +347,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
 
 @media (max-width: 760px) {
   .fi-due-cols { grid-template-columns: minmax(0, 1fr); }
-  .fi-tooltip { margin-top: 12px; }
+  .fi-detail { margin-top: 12px; }
   .fi-chart { height: 166px; gap: 6px; }
   .fi-lane { grid-template-columns: 48px minmax(0, 1fr) 104px; grid-template-areas: "date who money" "date who state"; row-gap: 4px; }
   .fi-lane > .fi-date { grid-area: date; }
@@ -351,7 +383,9 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7
   .fi-col-date { display: none; }
   .fi-tiny-date { display: inline; }
   .fi-filters { grid-template-columns: minmax(0, 1fr); }
-  .fi-hero { grid-template-columns: minmax(0, 1fr); }
+  .fi-filters-base { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fi-filters-2.fi-filters-base { grid-template-columns: minmax(0, 1fr); }
+  .fi-filters-base:not(.fi-filters-2) > .fi-field:nth-child(3) { grid-column: 1 / -1; }
   .fi-next { flex-direction: column; }
   .fi-next-end .btn { width: 100%; }
 }
