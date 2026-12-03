@@ -15,6 +15,7 @@
   ];
 
   const hint = (text) => `<i class="pf-hint" title="${text}" aria-label="${text}">i</i>`;
+  const zones = '<div class="pf-bullet-zones"><span><i data-band="missed"></i>0-80 % falta</span><span><i data-band="near"></i>80-95 % cerca</span><span><i data-band="met"></i>95-100 % cumplió</span></div>';
 
   function head(ctx, role, view) {
     const d = P[role];
@@ -34,7 +35,7 @@
     const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
     return `<div class="pf-tabs">
       <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <span class="pf-scope-note">${icon('filter-variant', 'icon-sm')} ${role === 'trainer' ? 'Scope del equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
+      <span class="pf-scope-note">${icon('filter', 'icon-sm')} ${role === 'trainer' ? 'Scope del equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
     </div>`;
   }
 
@@ -63,10 +64,10 @@
     return `<div class="pf-util">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab" aria-current="true">${icon('filter-variant', 'icon-sm')} Filtros · <b>${a.count}</b></button>
+          <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
           <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-up')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <p class="pf-util-meta">${a.scope}</p>
       <div class="pf-util-body">
@@ -82,7 +83,7 @@
           ${rangeField('Fecha', a.from, a.to, '')}
         </div>
         <div class="pf-actions">
-          <button class="btn btn-ghost" data-noop>${icon('broom', 'icon-sm')} Limpiar</button>
+          <button class="btn btn-ghost" data-noop>Limpiar</button>
           <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
         </div>
         <p class="pf-util-hint">${icon('info', 'icon-sm')} Borrador: se consulta al presionar <b>Filtrar</b>. Minimizado, el conteo queda en la pestaña. El equipo lo fija la ruta.</p>
@@ -108,6 +109,7 @@
         <div class="pf-chart-heading">${icon('chart', 'icon-sm')}<span class="pf-chart-title">${role === 'trainer' ? 'Perfil del equipo' : 'Tu perfil'}</span>${hint('Cinco ejes normalizados a 0-100, cada uno con su escala. Un eje sin dato queda fuera del polígono.')}</div>
       </div>
       ${window.PACERON.radarSVG(d.radar, 230)}
+      <p class="pf-radar-scale">Escala 0–100 · anillos en 33, 66 y 100</p>
       <div style="margin-top:6px">${window.PACERON.axisBars(d.radar)}</div>
     </div>`;
   }
@@ -125,10 +127,10 @@
     return `<div class="pf-util">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab">${icon('filter-variant', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
+          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
           <button class="pf-utab" aria-current="true">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-up')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <div class="pf-util-body">
         <div class="pf-callout">
@@ -152,7 +154,7 @@
     </div>`;
   }
 
-  const collapseBtn = (title) => `<button class="pf-icon-btn" data-noop aria-label="Minimizar ${title}">${icon('chevron-up')}</button>`;
+  const collapseBtn = (title) => `<button class="pf-icon-btn" data-noop aria-label="Minimizar ${title}">${icon('chevron-down', 'pf-flip')}</button>`;
 
   function charts(d) {
     const speed = d.buckets.map((b) => b.achieved);
@@ -160,27 +162,32 @@
     const stats = window.PACERON.boxStats(d.series.map((row) => row.speed));
     const targeted = window.PACERON.BANDS.reduce((total, band) => total + d.bands[band.id], 0);
     const rate = (d.bands.met / targeted) * 100;
-    const all = speed.concat(target);
-    const scale = `${window.PACERON.decimals(Math.min(...all))} a ${window.PACERON.decimals(Math.max(...all))} km/h`;
     return `<div class="pf-grid-head">
         <span class="pf-grid-title">${icon('chart', 'icon-sm')} Gráficos</span>
         <div class="pf-grid-acts">
           <button data-noop>${icon('plus', 'icon-sm')} Maximizar todos</button>
-          <button data-noop>${icon('close', 'icon-sm')} Minimizar todos</button>
+          <button data-noop>${icon('chevron-down', 'icon-sm pf-flip')} Minimizar todos</button>
         </div>
       </div>
       <div class="pf-grid">
         ${chartCard({
           title: 'Cumplimiento del objetivo', ic: 'check-circle', acts: collapseBtn('Cumplimiento'),
           sub: `Tolerancia aplicada ${P.tolerance} · escala fija 0-100 %`,
-          body: `${window.PACERON.bullet(rate)}<p class="pf-chart-foot">Muescas en 80 % y 95 %. La barra no pasa del objetivo.</p>`,
+          body: `${window.PACERON.bullet(rate)}${zones}`,
         })}
         ${chartCard({
-          title: 'Evolución del ritmo', ic: 'activity',
+          title: 'Distribución del ritmo por serie', ic: 'chart', acts: collapseBtn('Distribución'),
+          sub: `${d.series.length} series medidas · la misma que alimenta la variación`,
+          body: `${window.PACERON.boxSVG(d.series.map((row) => row.speed))}
+            <div class="pf-axis-row"><span>mín ${window.PACERON.decimals(stats.min)}</span><span>mediana ${window.PACERON.decimals(stats.median)}</span><span>máx ${window.PACERON.decimals(stats.max)} km/h</span></div>`,
+        })}
+        ${chartCard({
+          title: 'Evolución del ritmo', ic: 'activity', wide: true,
           acts: `<button class="btn btn-ghost" data-noop>${P.granularity} ${icon('chevron-down', 'icon-sm')}</button>${collapseBtn('Evolución')}`,
-          sub: `Continua: ritmo logrado. Punteada: velocidad esperada. Escala ${scale}.`,
-          body: `${window.PACERON.lineSVG({ primary: speed, secondary: target })}
-            <div class="pf-axis-row"><span>15/11</span><span>29/11</span><span>13/12</span></div>`,
+          sub: 'Ritmo en km/h · continua: logrado. Punteada: velocidad esperada.',
+          body: `${window.PACERON.lineSVG({ primary: speed, secondary: target, labels: d.buckets.map((b) => b.label) })}
+            <div class="pf-axis-row"><span>15/11</span><span>29/11</span><span>13/12</span></div>
+            <div class="pf-legend-inline"><span><i class="is-a"></i>Ritmo logrado</span><span><i class="is-ref"></i>Velocidad esperada</span></div>`,
         })}
         ${chartCard({
           title: 'Cumplimiento por período', ic: 'chart', wide: true,
@@ -195,12 +202,6 @@
               <div class="pf-legend">${window.PACERON.BANDS.map((band) => `<div class="pf-legend-row"><i data-band="${band.id}"></i>${band.label}<b>${d.bands[band.id]}</b></div>`).join('')}</div>
             </div>
           </div>`,
-        })}
-        ${chartCard({
-          title: 'Distribución del ritmo por serie', ic: 'chart', acts: collapseBtn('Distribución'),
-          sub: `${d.series.length} series medidas · la misma que alimenta la variación`,
-          body: `${window.PACERON.boxSVG(d.series.map((row) => row.speed))}
-            <div class="pf-axis-row"><span>mín ${window.PACERON.decimals(stats.min)}</span><span>mediana ${window.PACERON.decimals(stats.median)}</span><span>máx ${window.PACERON.decimals(stats.max)} km/h</span></div>`,
         })}
       </div>`;
   }
@@ -223,6 +224,9 @@
     return `<div class="pf-ab-side" data-side="${side}">
       <div class="pf-ab-head"><span class="pf-ab-mark">${side.toUpperCase()}</span><span class="pf-ab-title">Sesión ${side.toUpperCase()}</span></div>
       <p class="pf-ab-context">${[data.group, isTrainer ? data.athlete : null, data.date, data.exercise].filter(Boolean).join(' · ')}</p>
+      <div class="pf-filters" style="grid-template-columns:repeat(1,minmax(0,1fr));margin-top:10px">
+        ${field('Sesión', data.date, { ic: 'calendar' })}
+      </div>
       <div class="pf-ab-counts"><span class="pf-chip">Registradas<b>${data.registered}</b></span><span class="pf-chip">Válidas<b>${data.valid}</b></span></div>
       <div class="pf-ab-rows">${rows.map(([label, value]) => `<div class="pf-ab-row"><span>${label}</span><b>${value}</b></div>`).join('')}</div>
     </div>`;
@@ -253,7 +257,7 @@
         <div class="pf-chart-body">
           ${window.PACERON.compareSVG(d.ab.a.sets, d.ab.b.sets)}
           <div class="pf-axis-row"><span>Serie 1</span><span>Serie 2</span><span>Serie 3</span><span>Serie 4</span></div>
-          <div class="pf-legend-inline"><span><i class="is-a"></i>A</span><span><i class="is-b"></i>B</span><span class="muted">Misma escala</span></div>
+          <div class="pf-legend-inline"><span><i class="is-a"></i>Sesión A</span><span><i class="is-b"></i>Sesión B</span><span class="muted">Velocidad por serie (km/h) · misma escala</span></div>
         </div>
       </div>
     </div>`;
@@ -334,9 +338,9 @@
           </div>
           <div class="stack">
             ${profile(d, role)}
-            ${quality()}
           </div>
         </div>
+        ${quality()}
         ${notes()}
         ${states(role, view)}
       </section>`;

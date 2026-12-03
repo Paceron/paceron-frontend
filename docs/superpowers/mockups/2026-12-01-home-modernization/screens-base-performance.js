@@ -15,6 +15,7 @@
   ];
 
   const hint = (text) => `<i class="pf-hint" title="${text}" aria-label="${text}">i</i>`;
+  const zones = '<div class="pf-bullet-zones"><span><i data-band="missed"></i>0-80 % falta</span><span><i data-band="near"></i>80-95 % cerca</span><span><i data-band="met"></i>95-100 % cumplió</span></div>';
 
   function complianceRate(d) {
     const targeted = window.PACERON.BANDS.reduce((total, band) => total + d.bands[band.id], 0);
@@ -43,7 +44,7 @@
       : 'Tus series · el scope ya viene recortado';
     return `<div class="pf-tabs">
       <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <span class="pf-scope-note">${icon('filter-variant', 'icon-sm')} ${note}</span>
+      <span class="pf-scope-note">${icon('filter', 'icon-sm')} ${note}</span>
     </div>`;
   }
 
@@ -70,48 +71,36 @@
         ${rangeField('Fecha', a.from, a.to, '')}
       </div>
       <div class="pf-actions">
-        <button class="btn btn-ghost" data-noop>${icon('broom', 'icon-sm')} Limpiar</button>
+        <button class="btn btn-ghost" data-noop>Limpiar</button>
         <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
       </div>
-      <p class="pf-util-hint">${icon('info', 'icon-sm')} El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. El equipo lo fija la ruta, por eso no hay select de equipo.</p>`;
+      <p class="pf-util-hint">${icon('info', 'icon-sm')} El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</p>`;
   }
 
-  function utilPanel(role, { collapsed = false } = {}) {
+  function utilPanel(role) {
     const a = P.applied;
-    if (collapsed) {
-      return `<div class="pf-util is-collapsed">
-        <div class="pf-util-head">
-          <div class="pf-util-tabs">
-            <button class="pf-utab" aria-current="true">${icon('filter-variant', 'icon-sm')} Filtros · <b>${a.count}</b></button>
-            <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
-          </div>
-          <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Maximizar filtros y calidad">${icon('chevron-down')}</button></div>
-        </div>
-        <p class="pf-util-meta">${a.scope}</p>
-      </div>`;
-    }
     return `<div class="pf-util">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab" aria-current="true">${icon('filter-variant', 'icon-sm')} Filtros · <b>${a.count}</b></button>
+          <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
           <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-up')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <p class="pf-util-meta">${a.scope}</p>
       <div class="pf-util-body">${filters(role)}</div>
     </div>`;
   }
 
-  function qualityPanel() {
-    const q = P.trainer.quality;
+  function qualityPanel(role) {
+    const q = P[role].quality;
     return `<div class="pf-util">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab">${icon('filter-variant', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
+          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
           <button class="pf-utab" aria-current="true">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-up')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <div class="pf-util-body">
         <div class="pf-callout">
@@ -140,7 +129,7 @@
       </div>
       <div class="pf-chart-sub">El radar resume la forma; las barras dicen cuánto vale cada eje.</div>
       <div class="pf-profile-top">
-        ${window.PACERON.radarSVG(d.radar)}
+        <div class="pf-radar-wrap">${window.PACERON.radarSVG(d.radar)}<p class="pf-radar-scale">Escala 0–100 · anillos en 33, 66 y 100</p></div>
         ${window.PACERON.axisBars(d.radar)}
       </div>
     </div>`;
@@ -157,23 +146,21 @@
     </div>`;
   }
 
-  const collapseBtn = (title) => `<button class="pf-icon-btn" data-noop aria-label="Minimizar ${title}">${icon('chevron-up')}</button>`;
+  const collapseBtn = (title) => `<button class="pf-icon-btn" data-noop aria-label="Minimizar ${title}">${icon('chevron-down', 'pf-flip')}</button>`;
 
   function evolutionCard(d, wide) {
     const buckets = d.buckets;
     const speed = buckets.map((b) => b.achieved);
     const target = buckets.map((b) => b.target);
-    const all = speed.concat(target);
-    const scale = `${window.PACERON.decimals(Math.min(...all))} a ${window.PACERON.decimals(Math.max(...all))} km/h`;
     return chartCard({
       title: 'Evolución del ritmo',
       ic: 'activity',
       wide,
       acts: `<button class="btn btn-ghost" data-noop>${P.granularity} ${icon('chevron-down', 'icon-sm')}</button>${collapseBtn('Evolución del ritmo')}`,
-      sub: `Línea continua: ritmo logrado. Línea punteada: velocidad esperada del objetivo vigente. Escala ${scale}.`,
-      body: `${window.PACERON.lineSVG({ primary: speed, secondary: target })}
+      sub: 'Ritmo en km/h · línea continua: logrado. Línea punteada: velocidad esperada del objetivo vigente.',
+      body: `${window.PACERON.lineSVG({ primary: speed, secondary: target, labels: buckets.map((b) => b.label) })}
         <div class="pf-axis-row"><span>15/11</span><span>29/11</span><span>13/12</span></div>
-        <div class="pf-legend-inline"><span><i class="is-a"></i>Ritmo logrado</span><span><i class="is-b"></i>Velocidad esperada</span></div>`,
+        <div class="pf-legend-inline"><span><i class="is-a"></i>Ritmo logrado</span><span><i class="is-ref"></i>Velocidad esperada</span></div>`,
     });
   }
 
@@ -185,7 +172,7 @@
       acts: collapseBtn('Cumplimiento del objetivo'),
       sub: `Tolerancia aplicada ${P.tolerance} · escala fija 0-100 %`,
       body: `${window.PACERON.bullet(rate)}
-        <p class="pf-chart-foot">Muescas en 80 % (falta) y 95 % (cerca). La barra no se estira más allá del objetivo.</p>`,
+        ${zones}`,
     });
   }
 
@@ -209,39 +196,31 @@
     });
   }
 
-  function boxCard(d) {
+  function distributionCard(d) {
     const stats = window.PACERON.boxStats(d.series.map((row) => row.speed));
     return chartCard({
       title: 'Distribución del ritmo por serie',
       ic: 'chart',
       acts: collapseBtn('Distribución del ritmo por serie'),
-      sub: `${d.series.length} series medidas · misma distribución que alimenta la variación`,
+      sub: `${d.series.length} series medidas · la misma distribución que alimenta la variación`,
       body: `${window.PACERON.boxSVG(d.series.map((row) => row.speed))}
         <div class="pf-axis-row"><span>mín ${window.PACERON.decimals(stats.min)}</span><span>mediana ${window.PACERON.decimals(stats.median)}</span><span>máx ${window.PACERON.decimals(stats.max)} km/h</span></div>`,
     });
   }
 
   function charts(d) {
-    const box = window.PACERON.boxStats(d.series.map((row) => row.speed));
     return `<div class="pf-grid-head">
         <span class="pf-grid-title">${icon('chart', 'icon-sm')} Gráficos</span>
         <div class="pf-grid-acts">
           <button data-noop>${icon('plus', 'icon-sm')} Maximizar todos</button>
-          <button data-noop>${icon('close', 'icon-sm')} Minimizar todos</button>
+          <button data-noop>${icon('chevron-down', 'icon-sm pf-flip')} Minimizar todos</button>
         </div>
       </div>
       <div class="pf-grid">
         ${complianceCard(d)}
-        ${evolutionCard(d)}
+        ${distributionCard(d)}
+        ${evolutionCard(d, true)}
         ${periodsCard(d, true)}
-        <div class="pf-chart">
-          <div class="pf-chart-head">
-            <div class="pf-chart-heading">${icon('chart', 'icon-sm')}<span class="pf-chart-title">Distribución del ritmo por serie</span></div>
-            <div class="pf-chart-acts"><button class="pf-icon-btn" data-noop aria-label="Maximizar Distribución del ritmo por serie">${icon('plus')}</button></div>
-          </div>
-          <p class="pf-chart-sub">Minimizada: queda el dato que resume el gráfico</p>
-          <div class="pf-chart-body"><p class="pf-chart-preview">${d.series.length} series medidas · caja <b>${window.PACERON.decimals(box.q1)} a ${window.PACERON.decimals(box.q3)} km/h</b> · mediana <b>${window.PACERON.decimals(box.median)}</b></p></div>
-        </div>
       </div>
       <p class="pf-footnote">Cada tarjeta se maximiza por separado; «Maximizar/Minimizar todos» opera sobre el conjunto. La pestaña Gráficos es lazy: su esqueleto y su error son propios.</p>`;
   }
@@ -266,7 +245,7 @@
     const rows = [
       ['Mejor serie', data.best],
       ['Peor serie', data.worst],
-      ['Velocidad media', data.speed],
+      ['Ritmo medio', data.speed],
       ['Distancia total', data.distance],
       ['RPE medio', data.rpe],
     ];
@@ -304,7 +283,7 @@
         <div class="pf-ab" style="margin-top:12px">
           ${abSide('a', d.ab.a, isTrainer)}
           <div class="pf-ab-delta">
-            <span class="k">Velocidad · B − A</span>
+            <span class="k">Ritmo · B − A</span>
             <b class="up">${d.ab.delta.speed}</b>
             <small>${d.ab.delta.pct}</small>
           </div>
@@ -313,9 +292,8 @@
         <div class="pf-chart-body">
           ${window.PACERON.compareSVG(d.ab.a.sets, d.ab.b.sets)}
           <div class="pf-axis-row"><span>Serie 1</span><span>Serie 2</span><span>Serie 3</span><span>Serie 4</span></div>
-          <div class="pf-legend-inline"><span><i class="is-a"></i>Sesión A</span><span><i class="is-b"></i>Sesión B</span><span class="muted">Misma escala para las dos</span></div>
+          <div class="pf-legend-inline"><span><i class="is-a"></i>Sesión A</span><span><i class="is-b"></i>Sesión B</span><span class="muted">Velocidad por serie (km/h) · misma escala</span></div>
         </div>
-        <p class="pf-footnote">Sin sesiones en las fechas, el selector avisa y el botón queda deshabilitado; un 403 o 404 de una sesión borrada no ofrece reintentar.</p>
       </div>
     </div>`;
   }
@@ -350,6 +328,23 @@
     return `<div class="pf-linknote">${icon('trophy', 'icon-sm')} El ranking del equipo no vive acá: se ve en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>. La única copia dentro de Rendimiento es la página del PDF.</div>`;
   }
 
+  function collapsedSample() {
+    const a = P.applied;
+    return `<div class="pf-state-sample">
+      <p class="pf-state-caption">Panel minimizado — estado inicial</p>
+      <div class="pf-util is-collapsed">
+        <div class="pf-util-head">
+          <div class="pf-util-tabs">
+            <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
+            <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
+          </div>
+          <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Maximizar filtros y calidad">${icon('chevron-down')}</button></div>
+        </div>
+        <p class="pf-util-meta">${a.scope}</p>
+      </div>
+    </div>`;
+  }
+
   S.base = Object.assign(S.base || {}, {
     performance(ctx) {
       const role = ctx.role;
@@ -377,21 +372,11 @@
         ${head(ctx, view, role)}
         ${tabs(view, role)}
         ${utilPanel(role)}
-        <div class="pf-util is-collapsed">
-          <div class="pf-util-head">
-            <div class="pf-util-tabs">
-              <button class="pf-utab" aria-current="true">${icon('filter-variant', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
-              <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
-            </div>
-            <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Maximizar filtros y calidad">${icon('chevron-down')}</button></div>
-          </div>
-          <p class="pf-util-meta">${P.applied.scope}</p>
-        </div>
-        <p class="pf-footnote">El panel arranca minimizado así; el conteo de cada pregunta vive en su pestaña.</p>
         ${kpis(d)}
         ${profile(d, role)}
-        ${qualityPanel()}
+        ${qualityPanel(role)}
         ${notes()}
+        ${collapsedSample()}
         ${states(role, view)}
       </section>`;
     },

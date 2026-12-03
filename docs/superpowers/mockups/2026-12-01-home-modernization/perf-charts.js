@@ -4,6 +4,8 @@
 //
 // Geometría pura: acá no hay datos mock, solo funciones que reciben números y
 // devuelven markup. Un valor null corta la serie en vez de caer a cero.
+// Los ejes Y van en HTML fuera del SVG: dentro se estirarían con el viewBox y
+// el texto quedaría por debajo de 11 px en mobile.
 (function () {
   const P = window.PACERON || (window.PACERON = {});
 
@@ -18,6 +20,14 @@
   const round = (value) => Math.round(value * 10) / 10;
   const decimals = (value, digits = 1) => value.toFixed(digits).replace('.', ',');
 
+  // Escala vertical compartida: tres marcas (máximo, medio, mínimo) alineadas
+  // con las líneas de grilla del SVG.
+  const yAxis = (marks, height) => `<div class="pf-yaxis" aria-hidden="true">${marks
+    .map((mark) => `<span style="top:${round((mark.y / height) * 100)}%">${mark.label}</span>`)
+    .join('')}</div>`;
+
+  const plot = (svg, marks, height) => `<div class="pf-plot">${yAxis(marks, height)}${svg}</div>`;
+
   // ------------------------------------------------------------------ radar
   // Cinco ejes normalizados a 0-100. Un eje sin dato (`v: null`) NO entra al
   // polígono: la arista lo salta en vez de cerrar por el centro.
@@ -25,19 +35,20 @@
     const width = 300;
     const cx = width / 2;
     const cy = size / 2;
-    const radius = Math.min(size / 2 - 34, 74);
+    const radius = Math.min(size / 2 - 34, 88);
     const count = points.length;
-    const at = (index, ratio) => {
+    const ratio = (value) => Math.min(1, Math.max(0.04, value / 100));
+    const at = (index, value) => {
       const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
-      return [cx + Math.cos(angle) * radius * ratio, cy + Math.sin(angle) * radius * ratio];
+      return [cx + Math.cos(angle) * radius * value, cy + Math.sin(angle) * radius * value];
     };
-    const ring = (ratio) =>
-      points.map((_, index) => at(index, ratio).map((value) => value.toFixed(1)).join(',')).join(' ');
+    const ring = (value) =>
+      points.map((_, index) => at(index, value).map((n) => n.toFixed(1)).join(',')).join(' ');
     const present = points
       .map((point, index) => ({ point, index }))
       .filter(({ point }) => finite(point.v) !== null);
     const shape = present
-      .map(({ point, index }) => at(index, Math.max(0.04, point.v / 100)).map((value) => value.toFixed(1)).join(','))
+      .map(({ point, index }) => at(index, ratio(point.v)).map((value) => value.toFixed(1)).join(','))
       .join(' ');
     const axes = points
       .map((_, index) => {
@@ -47,22 +58,23 @@
       .join('');
     const dots = present
       .map(({ point, index }) => {
-        const [x, y] = at(index, Math.max(0.04, point.v / 100));
+        const [x, y] = at(index, ratio(point.v));
         return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" />`;
       })
       .join('');
     const labels = points
       .map((point, index) => {
         const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
-        const x = cx + Math.cos(angle) * (radius + 18);
-        const y = cy + Math.sin(angle) * (radius + 18);
+        const rawX = cx + Math.cos(angle) * (radius + 20);
+        const x = Math.min(width - 76, Math.max(76, rawX));
+        const y = cy + Math.sin(angle) * (radius + 20);
         const text = finite(point.v) === null ? `${point.axis} · s/d` : point.axis;
         const anchor = x < cx - 6 ? 'end' : x > cx + 6 ? 'start' : 'middle';
         return `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}">${text}</text>`;
       })
       .join('');
     return `<svg class="pf-radar" viewBox="0 0 ${width} ${size}" role="img" aria-label="Perfil de cinco ejes">
-      <g class="pf-radar-grid">${[0.33, 0.66, 1].map((ratio) => `<polygon points="${ring(ratio)}" />`).join('')}${axes}</g>
+      <g class="pf-radar-grid">${[0.33, 0.66, 1].map((value) => `<polygon points="${ring(value)}" />`).join('')}${axes}</g>
       ${present.length >= 3 ? `<polygon class="pf-radar-shape" points="${shape}" />` : ''}
       ${dots}${labels}
     </svg>`;
@@ -80,7 +92,7 @@
           <b class="num">${point.raw}</b>
         </div>
         <div class="pf-axis-track"><span style="width:${value === null ? 0 : Math.min(100, Math.max(0, value))}%"></span></div>
-        <div class="pf-axis-score">${value === null ? 'sin dato para este eje' : `${Math.round(value)} de 100`}${note && value !== null ? ` · ${note}` : ''}</div>
+        <div class="pf-axis-score">${value === null ? 'sin dato para este eje' : `${Math.round(Math.min(100, value))} de 100`}${note && value !== null ? ` · ${note}` : ''}</div>
       </div>`;
     }).join('')}</div>`;
   };
@@ -88,19 +100,19 @@
   // ------------------------------------------------------------------- línea
   // Serie simple con referencia opcional punteada (velocidad esperada). Las
   // etiquetas del eje X van en HTML afuera del SVG: dentro se estirarían al
-  // escalar el viewBox.
-  P.lineSVG = function ({ primary, secondary = null, height = 210, aria = 'Evolución del ritmo' }) {
+  // escalar el viewBox. Las del eje Y también, por el mismo motivo.
+  P.lineSVG = function ({ primary, secondary = null, height = 210, aria = 'Evolución del ritmo', labels = null }) {
     const width = 640;
     const padTop = 16;
-    const padBottom = 12;
-    const padX = 10;
+    const padBottom = 14;
     const values = primary.concat(secondary || []).map(finite).filter((value) => value !== null);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
+    const min = values.length ? Math.min(...values) : 0;
+    const max = values.length ? Math.max(...values) : 1;
     const spread = max - min || 1;
     const low = min - spread * 0.15;
     const high = max + spread * 0.15;
-    const xAt = (index, total) => padX + (total <= 1 ? (width - padX * 2) / 2 : (index / (total - 1)) * (width - padX * 2));
+    const mid = (min + max) / 2;
+    const xAt = (index, total) => 10 + (total <= 1 ? (width - 20) / 2 : (index / (total - 1)) * (width - 20));
     const yAt = (value) => padTop + ((high - value) / (high - low)) * (height - padTop - padBottom);
     const pathFor = (valuesList) => {
       let open = false;
@@ -115,17 +127,18 @@
         return `${command}${round(xAt(index, valuesList.length))} ${round(yAt(safe))}`;
       }).join(' ');
     };
-    const grid = [0.5, 0.85, 1].map((ratio) => {
-      const y = round(yAt(low + (high - low) * ratio));
+    const grid = [max, mid, min].map((value) => {
+      const y = round(yAt(value));
       return `<line x1="0" x2="${width}" y1="${y}" y2="${y}" />`;
     }).join('');
     const dots = primary.map((value, index) => {
       const safe = finite(value);
       if (safe === null) return '';
       const last = index === primary.length - 1;
-      return `<circle cx="${round(xAt(index, primary.length))}" cy="${round(yAt(safe))}" r="${last ? 4.5 : 2.6}" />`;
+      const label = labels && labels[index] ? labels[index] : `Punto ${index + 1}`;
+      return `<circle cx="${round(xAt(index, primary.length))}" cy="${round(yAt(safe))}" r="${last ? 4.5 : 2.6}"><title>${label} · ${decimals(safe)} km/h</title></circle>`;
     }).join('');
-    return `<svg class="pf-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="${aria}">
+    const svg = `<svg class="pf-line" viewBox="0 0 ${width} ${height}" role="img" aria-label="${aria}">
       <g class="pf-line-grid">${grid}</g>
       ${secondary ? `<polyline class="pf-line-ref" points="${secondary
         .map((value, index) => (finite(value) === null ? '' : `${round(xAt(index, secondary.length))},${round(yAt(value))}`))
@@ -133,16 +146,22 @@
       <path class="pf-line-path" d="${pathFor(primary)}" vector-effect="non-scaling-stroke" />
       ${dots}
     </svg>`;
+    return plot(svg, [
+      { y: yAt(max), label: decimals(max) },
+      { y: yAt(mid), label: decimals(mid) },
+      { y: yAt(min), label: decimals(min) },
+    ], height);
   };
 
   // ------------------------------------------------------- área de bandas
   // Cumplimiento por período: las cuatro bandas apiladas sobre el total de cada
   // bucket, con el techo en 100 %. `unknown` va contra el techo porque es lo
-  // que no se pudo evaluar.
+  // que no se pudo evaluar. La grilla no se dibuja: las bandas cubren el área
+  // completa y quedaría siempre tapada; la escala va en el eje Y.
   P.complianceAreaSVG = function (buckets, { height = 200 } = {}) {
     const width = 640;
     const padTop = 14;
-    const padBottom = 12;
+    const padBottom = 14;
     const padX = 8;
     const order = ['met', 'near', 'missed', 'unknown'];
     const xAt = (index) => padX + (buckets.length <= 1 ? (width - padX * 2) / 2 : (index / (buckets.length - 1)) * (width - padX * 2));
@@ -164,13 +183,16 @@
       const bottom = buckets.map((_, index) => `${round(xAt(index))} ${round(yAt(shares[index][band][0]))}`).reverse();
       return `M${top.join(' L')} L${bottom.join(' L')} Z`;
     };
-    const grid = [0, 50, 100].map((percent) => `<line x1="0" x2="${width}" y1="${round(yAt(percent))}" y2="${round(yAt(percent))}" />`).join('');
     const metLine = buckets.map((bucket, index) => `${round(xAt(index))},${round(yAt(shares[index].met[1]))}`).join(' ');
-    return `<svg class="pf-area" viewBox="0 0 ${width} ${height}" role="img" aria-label="Cumplimiento por período">
-      <g class="pf-area-grid">${grid}</g>
+    const svg = `<svg class="pf-area" viewBox="0 0 ${width} ${height}" role="img" aria-label="Cumplimiento por período">
       ${order.slice().reverse().map((band) => `<path class="pf-area-band" data-band="${band}" d="${areaFor(band)}" />`).join('')}
       <polyline class="pf-area-met" points="${metLine}" vector-effect="non-scaling-stroke" />
     </svg>`;
+    return plot(svg, [
+      { y: yAt(100), label: '100 %' },
+      { y: yAt(50), label: '50 %' },
+      { y: yAt(0), label: '0 %' },
+    ], height);
   };
 
   // ------------------------------------------------------------------ anillo
@@ -185,7 +207,7 @@
       const length = Math.max(0, share * circumference - 1.5);
       const circle = `<circle class="pf-donut-slice" data-band="${band}" cx="${size / 2}" cy="${size / 2}" r="${radius}"
         stroke-width="${stroke}" stroke-dasharray="${length} ${circumference - length}"
-        stroke-dashoffset="${-offset}" />`;
+        stroke-dashoffset="${-offset}"><title>${P.BANDS.find((item) => item.id === band).label}: ${counts[band] ?? 0}</title></circle>`;
       offset += share * circumference;
       return total ? circle : '';
     }).join('');
@@ -216,17 +238,18 @@
     const stats = P.boxStats(values);
     if (!stats) return '';
     const width = 640;
-    const height = 120;
+    const height = 96;
     const cy = height / 2;
-    const boxHeight = 44;
+    const boxHeight = 38;
     const padX = 16;
     const low = stats.min - 0.2;
     const high = stats.max + 0.2;
     const xAt = (value) => padX + ((value - low) / (high - low)) * (width - padX * 2);
     return `<svg class="pf-box" viewBox="0 0 ${width} ${height}" role="img" aria-label="Distribución del ritmo por serie">
-      <line class="pf-box-whisker" x1="${round(xAt(stats.min))}" x2="${round(xAt(stats.max))}" y1="${cy}" y2="${cy}" />
-      <line class="pf-box-cap" x1="${round(xAt(stats.min))}" x2="${round(xAt(stats.min))}" y1="${cy - 14}" y2="${cy + 14}" />
-      <line class="pf-box-cap" x1="${round(xAt(stats.max))}" x2="${round(xAt(stats.max))}" y1="${cy - 14}" y2="${cy + 14}" />
+      <line class="pf-box-whisker" x1="${round(xAt(stats.min))}" x2="${round(xAt(stats.q1))}" y1="${cy}" y2="${cy}" />
+      <line class="pf-box-whisker" x1="${round(xAt(stats.q3))}" x2="${round(xAt(stats.max))}" y1="${cy}" y2="${cy}" />
+      <line class="pf-box-cap" x1="${round(xAt(stats.min))}" x2="${round(xAt(stats.min))}" y1="${cy - 12}" y2="${cy + 12}" />
+      <line class="pf-box-cap" x1="${round(xAt(stats.max))}" x2="${round(xAt(stats.max))}" y1="${cy - 12}" y2="${cy + 12}" />
       <rect class="pf-box-body" x="${round(xAt(stats.q1))}" y="${cy - boxHeight / 2}" width="${round(xAt(stats.q3) - xAt(stats.q1))}" height="${boxHeight}" rx="6" />
       <line class="pf-box-median" x1="${round(xAt(stats.median))}" x2="${round(xAt(stats.median))}" y1="${cy - boxHeight / 2}" y2="${cy + boxHeight / 2}" />
     </svg>`;
@@ -235,13 +258,18 @@
   // ------------------------------------------------- comparación A/B por serie
   P.compareSVG = function (a, b, { height = 190 } = {}) {
     const width = 640;
-    const padTop = 14;
-    const padBottom = 12;
+    const padTop = 16;
+    const padBottom = 14;
     const padX = 14;
     const all = a.concat(b).map(finite).filter((value) => value !== null);
     if (!all.length) return '';
-    const min = Math.min(...all) - 0.4;
-    const max = Math.max(...all) + 0.4;
+    const dataMin = Math.min(...all);
+    const dataMax = Math.max(...all);
+    const spread = dataMax - dataMin || 0.5;
+    const pad = Math.max(0.12, spread * 0.18);
+    const min = dataMin - pad;
+    const max = dataMax + pad;
+    const mid = (dataMin + dataMax) / 2;
     const count = Math.max(a.length, b.length);
     const xAt = (index) => padX + (count <= 1 ? (width - padX * 2) / 2 : (index / (count - 1)) * (width - padX * 2));
     const yAt = (value) => padTop + ((max - value) / (max - min)) * (height - padTop - padBottom);
@@ -250,26 +278,32 @@
       .filter(Boolean)
       .join(' ');
     const dots = (sets, cls) => sets.map((value, index) => (finite(value) === null ? ''
-      : `<circle class="${cls}" cx="${round(xAt(index))}" cy="${round(yAt(value))}" r="3.4" />`)).join('');
-    const grid = [0, 0.5, 1].map((ratio) => {
-      const y = round(padTop + ratio * (height - padTop - padBottom));
+      : `<circle class="${cls}" cx="${round(xAt(index))}" cy="${round(yAt(value))}" r="3.4"><title>Serie ${index + 1} · ${decimals(value)} km/h</title></circle>`)).join('');
+    const grid = [dataMax, mid, dataMin].map((value) => {
+      const y = round(yAt(value));
       return `<line x1="0" x2="${width}" y1="${y}" y2="${y}" />`;
     }).join('');
-    return `<svg class="pf-compare" viewBox="0 0 ${width} ${height}" role="img" aria-label="Velocidad por serie de A y B">
+    const svg = `<svg class="pf-compare" viewBox="0 0 ${width} ${height}" role="img" aria-label="Velocidad por serie de A y B">
       <g class="pf-compare-grid">${grid}</g>
       <path class="pf-compare-a" d="${line(a)}" vector-effect="non-scaling-stroke" />
       <path class="pf-compare-b" d="${line(b)}" vector-effect="non-scaling-stroke" />
       ${dots(a, 'pf-compare-dot-a')}${dots(b, 'pf-compare-dot-b')}
     </svg>`;
+    return plot(svg, [
+      { y: yAt(dataMax), label: decimals(dataMax) },
+      { y: yAt(mid), label: decimals(mid) },
+      { y: yAt(dataMin), label: decimals(dataMin) },
+    ], height);
   };
 
   // ------------------------------------------------------------- bullet
   // Cumplimiento: la escala termina en 100 %, así que no hay marcador de
-  // objetivo (caería siempre sobre el borde). Las dos cifras son el logrado y
-  // el tope de la escala.
+  // objetivo (caería siempre sobre el borde). El valor logrado va debajo del
+  // extremo de la barra y el tope de la escala, pegado al borde derecho.
   P.bullet = function (value, max = 100) {
     const safe = finite(value);
     const width = safe === null ? 0 : Math.min(100, Math.max(0, (safe / max) * 100));
+    const atEnd = width > 88;
     return `<div class="pf-bullet">
       <div class="pf-bullet-track" role="img" aria-label="Cumplimiento del objetivo: ${safe === null ? 'sin dato' : `${decimals(safe)} %`}">
         <span class="pf-bullet-fill" style="width:${width}%"></span>
@@ -277,7 +311,9 @@
         <i class="pf-bullet-notch" style="left:95%"></i>
       </div>
       <div class="pf-bullet-caps">
-        <b>${safe === null ? '—' : `${decimals(safe)} %`}</b>
+        ${safe === null
+          ? '<span class="cur is-start">—</span>'
+          : `<span class="cur${atEnd ? ' is-end' : ''}" style="${atEnd ? 'right:42px' : `left:${width}%`}">${decimals(safe)} %</span>`}
         <span>${max} %</span>
       </div>
     </div>`;
