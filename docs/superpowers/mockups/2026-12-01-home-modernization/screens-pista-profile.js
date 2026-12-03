@@ -10,16 +10,16 @@
   function facts(p) {
     const items = p.hasTrainerRole
       ? [
-        ['Mercado Pago', p.mp.label, p.mp.detail, 'ok'],
         ['Cobrado · noviembre', p.finance.collected, `${p.finance.collectedCount} cuotas · neto ${p.finance.net}`, ''],
         ['vs octubre', p.finance.mom, `${p.finance.momPct} · ${p.finance.momCounts}`, 'up'],
-        ['Pendientes · rechazadas', `${p.finance.pendingCount} · ${p.finance.rejectedCount}`, 'cuotas del mes en curso', 'warn'],
+        ['Cuotas pendientes', p.finance.pendingCount, 'por cobrar', 'warn'],
+        ['Rechazadas', p.finance.rejectedCount, 'del mes en curso', 'warn'],
       ]
       : [
-        ['Rol activo', p.role, 'sin perfil de entrenador', ''],
-        ['Estado', p.status, 'acceso habilitado', ''],
-        ['Pagos aprobados', p.payments.approved, `último ${p.payments.last}`, ''],
-        ['Membresía', p.payments.membership, `cuota ${p.payments.fee} · equipo`, 'ok'],
+        ['Pagos aprobados', p.payments.approved, 'en total', ''],
+        ['Último pago', p.payments.last, 'aprobado', ''],
+        ['Cuota del equipo', p.payments.fee, 'por mes', ''],
+        ['Membresía', p.payments.membership, 'sin deuda', 'ok'],
       ];
     return `<div class="prp-facts">${items.map(([k, v, s, tone]) => `
       <div class="prp-fact"><span class="prp-k">${k}</span><b${tone ? ` data-tone="${tone}"` : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>`;
@@ -29,7 +29,7 @@
     if (!p.hasTrainerRole) {
       return `<div class="prp-switch" role="group" aria-label="Rol">
           <span class="is-on">${icon('run', 'icon-sm')} Corredor</span>
-          <button data-noop>${icon('whistle', 'icon-sm')} Volverse Entrenador</button>
+          <button class="is-cta" data-noop>${icon('whistle', 'icon-sm')} Volverse Entrenador</button>
         </div>
         <p class="prp-hint">Activar el perfil de entrenador pide conectar Mercado Pago.</p>`;
     }
@@ -52,7 +52,6 @@
       <div class="prp-id-actions">
         <span class="prp-k">Rol activo</span>
         ${switchRole(p)}
-        <button class="prp-link" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
       </div>
     </div>`;
   }
@@ -99,9 +98,14 @@
       </div>`, true);
   }
 
-  function payments(p) {
-    return block('Pagos', `<a class="prp-link" href="${href('finances', 'history')}">Ver historial ${icon('chevron', 'icon-sm')}</a>`,
-      `<p class="prp-note">Tus pagos a entrenadores, con su estado y el comprobante en PDF. La membresía del equipo está ${p.payments.membership.toLowerCase()} (cuota de ${p.payments.fee.replace(' ', '&nbsp;')} por mes).</p>`);
+  function payments() {
+    return `<section class="prp-payband">
+      <div class="prp-payband-copy">
+        <h2>Pagos</h2>
+        <p class="prp-note">Tus pagos a entrenadores, con su estado y el comprobante en PDF.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="${href('finances', 'history')}">${icon('file', 'icon-sm')} Ver historial</a>
+    </section>`;
   }
 
   function account() {
@@ -140,14 +144,16 @@
           <div>
             <span class="stamp">Perfil · ${p.captured}</span>
             <h1>Mi perfil</h1>
-            <p class="who">${p.name} · ${p.role}${p.tier ? ` · ${p.tier}` : ''}</p>
           </div>
-          <div class="page-actions"><button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button></div>
+          <div class="page-actions">
+            <button class="btn btn-ghost btn-sm" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
+            <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
+          </div>
         </header>
         ${idbar(p)}
         ${facts(p)}
         ${dataBlocks(p)}
-        ${p.hasTrainerRole ? membership(p) : payments(p)}
+        ${p.hasTrainerRole ? membership(p) : payments()}
         ${account()}
         ${baja(p)}
       </section>`;

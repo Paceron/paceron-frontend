@@ -32,11 +32,13 @@
           <p>${p.email}</p>
           <div class="pru-badges"><span class="pill pill-accent">${p.status}</span><span class="pru-role">${p.role}${p.tier ? ` · ${p.tier}` : ''}</span></div>
         </div>
-        <button class="btn btn-primary btn-sm pru-edit" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
+        <div class="pru-actions">
+          <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
+          <button class="pr-link" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
+        </div>
       </div>
       <div class="pru-hero-foot">
         <div class="pru-role-row"><span class="pr-k">Rol activo</span>${switchRole(p)}</div>
-        <button class="pr-link" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
       </div>
     </div>`;
   }
@@ -49,7 +51,7 @@
         <div class="pru-stats">
           <div class="pru-stat"><div class="value">${f.collected}<small>${f.collectedCount} cuotas</small></div><div class="label">${f.collectedLabel}</div><div class="sub">Neto ${f.net}</div></div>
           <div class="pru-stat"><div class="value is-up">${f.mom}<small>${f.momPct}</small></div><div class="label">${f.momLabel}</div><div class="sub">${f.momCounts}</div></div>
-          <div class="pru-stat"><div class="value">${f.pendingCount}<small>${f.rejectedCount} rechazada</small></div><div class="label">Cuotas pendientes</div><div class="sub">del mes en curso</div></div>
+          <div class="pru-stat"><div class="value">${f.pendingCount}<small>· ${f.rejectedCount}</small></div><div class="label">Cuotas pendientes · rechazadas</div><div class="sub">del mes en curso</div></div>
         </div>
         <p class="pru-note">Los montos son netos: bruto menos la comisión de Paceron (5%).</p>
       </section>`;
@@ -58,8 +60,8 @@
     return `<section class="pru-band">
       <div class="u-title"><h2>Pagos</h2><a href="${href('finances', 'history')}">Ver historial ${icon('chevron', 'icon-sm')}</a></div>
       <div class="pru-stats">
-        <div class="pru-stat"><div class="value">${pay.approved}<small>aprobados</small></div><div class="label">Pagos</div><div class="sub">último ${pay.last}</div></div>
-        <div class="pru-stat"><div class="value">${pay.fee}<small>por mes</small></div><div class="label">Cuota del equipo</div><div class="sub">membresía mensual</div></div>
+        <div class="pru-stat"><div class="value">${pay.approved}</div><div class="label">Pagos aprobados</div><div class="sub">último ${pay.last}</div></div>
+        <div class="pru-stat"><div class="value">${pay.fee}</div><div class="label">Cuota del equipo</div><div class="sub">membresía mensual</div></div>
         <div class="pru-stat"><div class="value is-ok">${pay.membership}</div><div class="label">Membresía</div><div class="sub">sin deuda</div></div>
       </div>
       <p class="pru-note">Tus pagos a entrenadores, con su estado y el comprobante en PDF.</p>
@@ -133,7 +135,6 @@
           <div>
             <span class="stamp">Cuenta · ${p.captured}</span>
             <h1>Mi perfil</h1>
-            <p class="who">${p.role}${p.tier ? ` · ${p.tier}` : ''}</p>
           </div>
         </header>
         ${hero(p)}

@@ -52,18 +52,19 @@
     const m = p.membership;
     return `<div class="card prb-member">
       <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Configuración de membresía</h2></div>
-      <div class="prb-box is-mp">
-        <div class="prb-box-row">
+      <div class="prb-mp">
+        <div class="prb-mp-copy">
           <span class="prb-k">Cuenta de Mercado Pago</span>
-          <span class="pill pill-accent">${icon('check-circle', 'icon-sm')} ${p.mp.label}</span>
+          <p class="prb-mp-detail">${p.mp.detail}</p>
         </div>
-        <p class="prb-box-detail">${p.mp.detail}</p>
+        <span class="pill pill-accent">${icon('check-circle', 'icon-sm')} ${p.mp.label}</span>
       </div>
-      <div class="prb-box">
-        <div class="prb-box-row">
-          <div><span class="prb-k">Tier actual</span><b class="prb-tier">${m.tier}</b></div>
-          <button class="btn btn-primary btn-sm" data-noop>${icon('arrow', 'icon-sm')} ${m.action}</button>
+      <div class="prb-tier">
+        <div class="prb-tier-copy">
+          <span class="prb-k">Tier actual</span>
+          <b class="prb-tier-value">${m.tier}</b>
         </div>
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('arrow', 'icon-sm')} ${m.action}</button>
       </div>
       <div class="prb-renewal">
         <div class="prb-renewal-copy">
@@ -71,7 +72,7 @@
           <b>${m.renewal.amount}</b>
           <span class="prb-due">vence ${m.renewal.due}</span>
         </div>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button>
+        <button class="btn btn-primary btn-sm" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button>
       </div>
     </div>`;
   }
