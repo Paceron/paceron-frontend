@@ -8,7 +8,12 @@
   const H = window.HIST;
 
   const toneOf = (pct) => (pct >= 90 ? 'good' : pct >= 50 ? 'partial' : 'low');
-  const badge = (pct, tone, size) => `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${tone || toneOf(pct)}">${pct} %</span>`;
+  const fmtPct = (v) => String(v).replace('.', ',');
+  const badge = (pct, tone, size) => {
+    const t = tone || toneOf(pct);
+    const label = t === 'pending' ? '—' : `${fmtPct(pct)} %`;
+    return `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${t}">${label}</span>`;
+  };
   const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
 
   function bar(view, role) {
@@ -41,7 +46,7 @@
   }
 
   function field(label, value, ic) {
-    return `<label class="hs-field"><span class="k">${label}</span><span class="box">${value}${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
+    return `<label class="hs-field"><span class="k">${label}</span><span class="box"><span class="val">${value}</span>${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
   }
 
   function panel(role, compare) {
@@ -51,13 +56,14 @@
       : role === 'trainer'
         ? [field('Equipo', f.team), field('Grupo', f.group), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise), field('Corredor', f.athlete)]
         : [field('Equipo', f.team), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise)];
+    const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
     return `<div class="hs-panel">
       <div class="hs-panel-head">
         <span class="hs-panel-title">${icon('filter', 'icon-sm')} Filtros <span class="hs-badge-count">${compare ? 1 : f.active}</span></span>
         <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
         <button class="hs-panel-toggle" data-noop aria-label="Contraer filtros">${icon('chevron-down')}</button>
       </div>
-      <div class="hs-filters ${compare ? 'hs-filters-4' : ''}">${fields.join('')}</div>
+      <div class="${layout}">${fields.join('')}</div>
       ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
     </div>`;
   }
@@ -65,8 +71,9 @@
   function metrics(role) {
     const t = H.trainer.summary;
     const r = H.runner.summary;
+    const noReg = H.trainer.rows.filter((x) => x.done === 0);
     const items = role === 'trainer'
-      ? [[`${t.seriesDone}/${t.seriesTotal}`, 'Series completadas', `${t.sessions} sesiones · ${t.athletes} corredores`], [`${t.presencial} de ${t.sessions}`, 'Presenciales', 'El resto, asíncronas'], ['1', 'Sin registro', 'Sofía Rodríguez · 01 dic']]
+      ? [[`${t.seriesDone}/${t.seriesTotal}`, 'Series completadas', `${t.sessions} sesiones · ${t.athletes} corredores`], [`${t.presencial} de ${t.sessions}`, 'Presenciales', 'El resto, asíncronas'], [`${noReg.length}`, 'Sin registro', noReg.map((x) => x.athlete).join(' · ')]]
       : [[`${r.seriesDone}/${r.seriesTotal}`, 'Series completadas', 'En 8 sesiones'], [r.distance, 'Distancia', r.time], ['2 de 3', 'Sesión de hoy', 'En curso, todavía no cuenta']];
     return `<div class="hs-metrics">
       ${items.map(([v, k, s]) => `<div class="hs-metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
@@ -88,12 +95,12 @@
 
   function lane(row, role) {
     const name = row.session ?? 'Sesión eliminada';
-    const who = role === 'trainer' ? `${row.athlete} · ${row.group}` : `${row.group} · ${row.mode}`;
+    const who = role === 'trainer' ? `${row.athlete} · ${row.group}` : row.group;
     const metricsText = [row.mode, row.duration, row.distance].filter(Boolean).join(' · ');
     const pct = Math.round((row.done / row.total) * 100);
     return `<div class="hs-lane">
       <span class="hs-date">${row.date}</span>
-      <div class="hs-lane-who"><b>${name}</b><small>${who}${metricsText ? ` · ${metricsText}` : ''}</small></div>
+      <div class="hs-lane-who"><b class="${row.session ? '' : 'is-missing'}">${name}</b><small>${who}${metricsText ? ` · ${metricsText}` : ''}</small></div>
       ${meter(row)}
       <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}><b>${row.done}/${row.total}</b><small>${pct}% series</small></div>
       ${actions()}
@@ -103,10 +110,18 @@
   function aside(role) {
     if (role === 'trainer') {
       const partial = H.trainer.rows.filter((r) => r.done > 0 && r.done < r.total).slice(0, 3);
-      return `<aside class="card">
-        <div class="section-head"><h2 class="card-title">Sesiones a medias</h2><span class="hs-kicker">3 en esta página</span></div>
-        ${partial.map((r) => `<div class="hs-side-stat"><span class="k">${r.session} · ${r.athlete}</span><span class="v">${r.done}/${r.total}</span></div>`).join('')}
-        <p class="hs-scope" style="margin-top:12px">Nicolás López no registró ninguna serie el 27 nov; lo que falta se completa desde el registro de cada sesión.</p>
+      const missing = H.trainer.rows.filter((r) => r.done === 0);
+      return `<aside class="hs-side">
+        <div class="card">
+          <div class="section-head"><h2 class="card-title">Sesiones a medias</h2><span class="hs-kicker">3 en esta página</span></div>
+          ${partial.map((r) => `<div class="hs-side-stat"><span class="k">${r.session} · ${r.athlete}</span><span class="v">${r.done}/${r.total}</span></div>`).join('')}
+          <p class="hs-scope" style="margin-top:12px">3 de las 8 sesiones de esta página quedaron incompletas.</p>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2 class="card-title">Sin registro</h2><span class="hs-kicker">${missing.length} en esta página</span></div>
+          ${missing.map((r) => `<div class="hs-side-stat"><span class="k">${r.session} · ${r.athlete}</span><span class="v">${r.done}/${r.total}</span></div>`).join('')}
+          <p class="hs-scope" style="margin-top:12px">Ninguna serie cargada: se completa desde el registro de cada sesión.</p>
+        </div>
       </aside>`;
     }
     return `<aside class="card">
@@ -183,24 +198,24 @@
 
   function comparison() {
     const C = H.comparison;
-    const lanes = C.sessions.map((s) => `<a class="hs-lane" href="${href('detail')}">
+    const lanes = C.sessions.map((s) => {
+      const measure = s.duration && s.duration !== '—'
+        ? `<span class="hs-lane-measure">Duración ${s.duration}${s.distance && s.distance !== '—' ? ` · Distancia ${s.distance}` : ''}</span>`
+        : '';
+      return `<a class="hs-lane" href="${href('detail')}">
       <span class="hs-date">${s.date}</span>
-      <div class="hs-lane-who"><b>${s.name}</b><small>${s.sets}</small>${s.pending ? '<span class="hs-cmp-pending">Todavía no cuenta en el promedio</span>' : ''}</div>
+      <div class="hs-lane-who"><b>${s.name}</b><small>${s.sets}</small>${s.pending ? '<span class="hs-cmp-pending">Todavía no cuenta en el promedio</span>' : ''}${measure}</div>
       <div class="hs-lane-meter"><div class="hs-meter" data-tone="${s.tone}"><span style="width:${s.pct}%"></span></div></div>
       <div class="hs-lane-stat">${badge(s.pct, s.tone)}<small>${s.status}</small></div>
       <div class="hs-lane-acts">${icon('chevron')}</div>
-    </a>`).join('');
+    </a>`;
+    }).join('');
     return `<section class="stack">
-      <div class="hs-hero">
-        <div class="big">${C.summary.avg}<small>de lo planificado</small></div>
-        <p>${C.summary.avgBasis} · ${C.summary.planned} planificadas, ${C.summary.withActivity} con actividad. La de hoy se lista con la barra en gris.</p>
-      </div>
       <p class="hs-intro">${C.intro}</p>
       ${panel('runner', true)}
-      <div class="hs-tiles">
-        <div class="hs-tile"><span class="ic">${icon('chart', 'icon-sm')}</span><div><div class="k">Cumplimiento promedio</div><div class="v">${C.summary.avg}</div><div class="s">${C.summary.avgBasis}</div></div></div>
-        <div class="hs-tile"><span class="ic">${icon('file', 'icon-sm')}</span><div><div class="k">Sesiones planificadas</div><div class="v">${C.summary.planned}</div><div class="s">En el rango filtrado</div></div></div>
-        <div class="hs-tile"><span class="ic">${icon('run', 'icon-sm')}</span><div><div class="k">Con actividad</div><div class="v">${C.summary.withActivity}</div><div class="s">La de hoy queda afuera</div></div></div>
+      <div class="hs-hero hs-hero-band">
+        <div class="big">${C.summary.avg}<small>de lo planificado</small></div>
+        <p>${C.summary.avgBasis} · ${C.summary.planned} planificadas, ${C.summary.withActivity} con actividad. La de hoy se lista con la barra en gris.</p>
       </div>
       <div class="card hs-chart-card">
         <div class="hs-chart-head">
@@ -218,18 +233,12 @@
           <div class="section-head"><h2 class="card-title">Sesiones comparadas</h2><span class="hs-kicker">5 en el rango</span></div>
           <div style="margin-top:4px">${lanes}</div>
         </div>
-        <aside class="stack">
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Tu período</h2></div>
-            <div class="hs-side-stat"><span class="k">Mejor sesión</span><span class="v">100 %</span></div>
-            <div class="hs-side-stat"><span class="k">Sesiones en el promedio</span><span class="v">${C.summary.averaged} de ${C.summary.planned}</span></div>
-            <div class="hs-side-stat"><span class="k">Serie extra</span><span class="v">1</span></div>
-            <p class="hs-scope" style="margin-top:12px">La extra suma 400 m y 1:34 al volumen, no al porcentaje.</p>
-          </div>
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Exportar</h2></div>
-            <p class="hs-scope">CSV y PDF salen del rango filtrado. Tocá una barra o una fila para abrir la sesión.</p>
-          </div>
+        <aside class="card">
+          <div class="section-head"><h2 class="card-title">Tu período</h2></div>
+          <div class="hs-side-stat"><span class="k">Mejor sesión</span><span class="v">100 %</span></div>
+          <div class="hs-side-stat"><span class="k">Sesiones en el promedio</span><span class="v">${C.summary.averaged} de ${C.summary.planned}</span></div>
+          <div class="hs-side-stat"><span class="k">Serie extra</span><span class="v">1</span></div>
+          <p class="hs-scope" style="margin-top:12px">La extra suma 400 m y 1:34 al volumen, no al porcentaje.</p>
         </aside>
       </div>
       <div class="hs-states">
@@ -238,13 +247,14 @@
         <span><b>Error</b> «${C.states.error}» · ${C.states.retry}</span>
         <span><b>Hoy sin terminar</b> ${C.states.pending}</span>
         <span><b>Rango</b> dos fechas, ordenadas, máximo 366 días y sin pasar de hoy.</span>
+        <span><b>Exportar</b> CSV y PDF salen del rango filtrado; el PDF no dibuja los gráficos. Tocar una barra o una fila abre el detalle.</span>
       </div>
     </section>`;
   }
 
   function setRow(set, single) {
     const dev = set.dev ? `<small>Desviación ${set.dev}</small>` : '';
-    const showBadge = set.pct != null && !single && !set.extra;
+    const showBadge = set.pct != null && !single && !set.extra && set.status !== 'unregistered';
     return `<div class="hs-set${set.extra ? ' is-extra' : ''}">
       <div class="hs-set-num" data-status="${set.status}">${icon(statusIcon[set.status], 'icon-sm')} <span>Serie ${set.n}${set.extra ? ' (extra)' : ''}</span></div>
       <div class="hs-set-planned">Planificado: ${set.planned}</div>
@@ -271,8 +281,9 @@
       <div class="hs-facts-band">
         <div><div class="k">Duración</div><div class="v">${D.duration}</div><div class="s">planificada vs real</div></div>
         <div><div class="k">Distancia</div><div class="v">${D.distance}</div><div class="s">planificada vs real</div></div>
-        <div><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">${D.setsDetail}. ${D.extra}</div></div>
+        <div><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">${D.setsDetail}</div></div>
       </div>
+      <p class="hs-extra-note">${icon('activity', 'icon-sm')} ${D.extra}</p>
       ${D.exercises.map((ex) => `<div class="card hs-exercise">
         <div class="hs-ex-head">
           <div class="hs-ex-title">

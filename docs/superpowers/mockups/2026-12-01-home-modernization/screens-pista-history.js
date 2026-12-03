@@ -8,7 +8,12 @@
   const H = window.HIST;
 
   const toneOf = (pct) => (pct >= 90 ? 'good' : pct >= 50 ? 'partial' : 'low');
-  const badge = (pct, tone, size) => `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${tone || toneOf(pct)}">${pct} %</span>`;
+  const fmtPct = (v) => String(v).replace('.', ',');
+  const badge = (pct, tone, size) => {
+    const t = tone || toneOf(pct);
+    const label = t === 'pending' ? '—' : `${fmtPct(pct)} %`;
+    return `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${t}">${label}</span>`;
+  };
   const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
 
   function bar(view, role) {
@@ -41,7 +46,7 @@
   }
 
   function field(label, value, ic) {
-    return `<label class="hs-field"><span class="k">${label}</span><span class="box">${value}${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
+    return `<label class="hs-field"><span class="k">${label}</span><span class="box"><span class="val">${value}</span>${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
   }
 
   function panel(role, compare) {
@@ -51,13 +56,14 @@
       : role === 'trainer'
         ? [field('Equipo', f.team), field('Grupo', f.group), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise), field('Corredor', f.athlete)]
         : [field('Equipo', f.team), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise)];
+    const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
     return `<div class="hs-panel">
       <div class="hs-panel-head">
         <span class="hs-panel-title">${icon('filter', 'icon-sm')} Filtros <span class="hs-badge-count">${compare ? 1 : f.active}</span></span>
         <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
         <button class="hs-panel-toggle" data-noop aria-label="Contraer filtros">${icon('chevron-down')}</button>
       </div>
-      <div class="hs-filters ${compare ? 'hs-filters-4' : ''}">${fields.join('')}</div>
+      <div class="${layout}">${fields.join('')}</div>
       ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
     </div>`;
   }
@@ -88,7 +94,7 @@
     const metrics = [row.duration, row.distance].filter(Boolean).join(' · ');
     return `<div class="hs-lane">
       <span class="hs-date">${row.date}</span>
-      <div class="hs-lane-who"><b>${name}</b><small>${who}${metrics ? ` · ${metrics}` : ''}</small></div>
+      <div class="hs-lane-who"><b class="${row.session ? '' : 'is-missing'}">${name}</b><small>${who}${metrics ? ` · ${metrics}` : ''}</small></div>
       <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}>${series(row)}<small>series</small></div>
       ${actions()}
     </div>`;
@@ -108,9 +114,10 @@
   function aside(role) {
     const s = role === 'trainer' ? H.trainer.summary : H.runner.summary;
     const value = Math.round((s.seriesDone / s.seriesTotal) * 100);
+    const noReg = (role === 'trainer' ? H.trainer : H.runner).rows.filter((r) => r.done === 0).length;
     const pulseRows = role === 'trainer'
-      ? [['Corredores', s.athletes], ['Sin registro', '1 sesión'], ['Presenciales', `${s.presencial} de ${s.sessions}`]]
-      : [['Distancia', s.distance], ['Tiempo', s.time], ['Sin registro', '1 sesión']];
+      ? [['Corredores', s.athletes], ['Sin registro', `${noReg} sesiones`], ['Presenciales', `${s.presencial} de ${s.sessions}`]]
+      : [['Distancia', s.distance], ['Tiempo', s.time], ['Sin registro', `${noReg} ${noReg === 1 ? 'sesión' : 'sesiones'}`]];
     const analysis = role === 'trainer'
       ? `<div class="card">
           <div class="section-head"><h2 class="card-title">Análisis</h2></div>
@@ -193,12 +200,17 @@
 
   function comparison() {
     const C = H.comparison;
-    const lanes = C.sessions.map((s) => `<a class="hs-lane" href="${href('detail')}">
+    const lanes = C.sessions.map((s) => {
+      const measure = s.duration && s.duration !== '—'
+        ? `<span class="hs-lane-measure">Duración ${s.duration}${s.distance && s.distance !== '—' ? ` · Distancia ${s.distance}` : ''}</span>`
+        : '';
+      return `<a class="hs-lane" href="${href('detail')}">
       <span class="hs-date">${s.date}</span>
-      <div class="hs-lane-who"><b>${s.name}</b><small>${s.sets}${s.pending ? ' · todavía no cuenta en el promedio' : ''}</small></div>
+      <div class="hs-lane-who"><b>${s.name}</b><small>${s.sets}${s.pending ? ' · todavía no cuenta en el promedio' : ''}</small>${measure}</div>
       <div class="hs-lane-stat">${badge(s.pct, s.tone)}<small>${s.status}</small></div>
       <div class="hs-lane-acts">${icon('chevron')}</div>
-    </a>`).join('');
+    </a>`;
+    }).join('');
     return `<section class="stack">
       <p class="hs-intro">${C.intro}</p>
       ${panel('runner', true)}
@@ -235,7 +247,7 @@
 
   function setRow(set, single) {
     const dev = set.dev ? `<small>Desviación ${set.dev}</small>` : '';
-    const showBadge = set.pct != null && !single && !set.extra;
+    const showBadge = set.pct != null && !single && !set.extra && set.status !== 'unregistered';
     return `<div class="hs-set${set.extra ? ' is-extra' : ''}">
       <div class="hs-set-num" data-status="${set.status}">${icon(statusIcon[set.status], 'icon-sm')} <span>Serie ${set.n}${set.extra ? ' (extra)' : ''}</span></div>
       <div class="hs-set-planned">Planificado: ${set.planned}</div>
@@ -267,7 +279,7 @@
         <div><div class="k">Distancia</div><div class="v">${D.distance}</div><div class="s">planificada vs real</div></div>
         <div><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">${D.setsDetail}</div></div>
       </div>
-      <p class="hs-scope">${D.extra}</p>
+      <p class="hs-extra-note">${icon('activity', 'icon-sm')} ${D.extra}</p>
       ${D.exercises.map((ex) => `<div class="card hs-exercise">
         <div class="hs-ex-head">
           <div class="hs-ex-title">

@@ -216,9 +216,9 @@ window.HIST = (function () {
     return 'partial';
   };
 
-  // Gráfico de cumplimiento por sesión: escala fija 0–100 %, una barra gris para
-  // la sesión de hoy que todavía no cuenta y etiqueta de fecha espaciada. Misma
-  // geometría que utils/compliance-chart.js (barra mínima de 2).
+  // Gráfico de cumplimiento por sesión: escala fija 0–100 %, una pista hueca
+  // para la sesión de hoy que todavía no cuenta y etiqueta de fecha espaciada.
+  // Misma geometría que utils/compliance-chart.js (barra mínima de 2).
   data.chartSVG = function () {
     const list = data.comparison.sessions;
     const W = 620;
@@ -230,18 +230,26 @@ window.HIST = (function () {
     const bw = Math.min(56, slot * 0.56);
     const plotH = H - top - bottom;
     const bars = list.map((s, i) => {
-      const h = Math.max((Math.min(100, s.pct) / 100) * plotH, 2);
       const x = i * (slot + gap) + (slot - bw) / 2;
+      const cx = (x + bw / 2).toFixed(1);
+      const date = `<text class="hs-chart-date" text-anchor="middle" x="${cx}" y="${H - 8}">${s.short}</text>`;
+      if (s.tone === 'pending') {
+        return `<g class="hs-chart-col" data-tone="pending">
+          <rect class="hs-chart-track" height="${plotH}" rx="4" width="${bw.toFixed(1)}" x="${x.toFixed(1)}" y="${top}"></rect>
+          <text class="hs-chart-pending" text-anchor="middle" x="${cx}" y="${top + plotH - 9}">s/d</text>
+          ${date}
+        </g>`;
+      }
+      const h = Math.max((Math.min(100, s.pct) / 100) * plotH, 2);
       const y = top + plotH - h;
       return `<g class="hs-chart-col" data-tone="${s.tone}">
         <rect class="hs-chart-bar" height="${h.toFixed(1)}" rx="4" width="${bw.toFixed(1)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}"></rect>
-        <text class="hs-chart-value" text-anchor="middle" x="${(x + bw / 2).toFixed(1)}" y="${Math.max(y - 7, 12).toFixed(1)}">${s.pct} %</text>
-        <text class="hs-chart-date" text-anchor="middle" x="${(x + bw / 2).toFixed(1)}" y="${H - 8}">${s.short}</text>
+        <text class="hs-chart-value" text-anchor="middle" x="${cx}" y="${Math.max(y - 7, 12).toFixed(1)}">${String(s.pct).replace('.', ',')} %</text>
+        ${date}
       </g>`;
     }).join('');
     return `<svg class="hs-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumplimiento por sesión, de 20 de noviembre a 1 de diciembre">
       <line class="hs-chart-ref" x1="0" x2="${W}" y1="${top}" y2="${top}"></line>
-      <text class="hs-chart-ref-label" text-anchor="end" x="${W}" y="${top - 7}">100 %</text>
       ${bars}
     </svg>`;
   };

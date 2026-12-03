@@ -8,7 +8,12 @@
   const H = window.HIST;
 
   const toneOf = (pct) => (pct >= 90 ? 'good' : pct >= 50 ? 'partial' : 'low');
-  const badge = (pct, tone, size) => `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${tone || toneOf(pct)}">${pct} %</span>`;
+  const fmtPct = (v) => String(v).replace('.', ',');
+  const badge = (pct, tone, size) => {
+    const t = tone || toneOf(pct);
+    const label = t === 'pending' ? '—' : `${fmtPct(pct)} %`;
+    return `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${t}">${label}</span>`;
+  };
   const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
 
   function bar(view, role) {
@@ -19,7 +24,7 @@
     }
     const seg = views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
     const note = view === 'list'
-      ? (role === 'trainer' ? 'Una fila por sesión y corredor · orden por fecha' : 'Una fila por sesión · el registro se abre desde la fila')
+      ? (role === 'trainer' ? 'Una fila por sesión y corredor · orden por fecha' : 'Una fila por sesión · el registro se abre desde la fila y es editable')
       : 'Planificado vs realizado · las series de más no suman al porcentaje';
     return `<div class="hs-bar">
       <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
@@ -41,12 +46,11 @@
         <h1>Historial</h1>
         <p class="sub">${sub}</p>
       </div>
-      <div class="page-actions">${role === 'runner' && view === 'list' ? `<span class="hs-note">${icon('check-circle', 'icon-sm')} Registro editable</span>` : ''}</div>
     </div>`;
   }
 
   function field(label, value, ic, empty) {
-    return `<label class="hs-field${empty ? ' is-empty' : ''}"><span class="k">${label}</span><span class="box">${value}${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
+    return `<label class="hs-field${empty ? ' is-empty' : ''}"><span class="k">${label}</span><span class="box"><span class="val">${value}</span>${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
   }
 
   function panel(role, compare) {
@@ -74,13 +78,14 @@
           field('Ejercicio', f.exercise),
         ];
     const count = compare ? 1 : f.active;
+    const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
     return `<div class="hs-panel">
       <div class="hs-panel-head">
         <span class="hs-panel-title">${icon('filter', 'icon-sm')} Filtros <span class="hs-badge-count">${count}</span></span>
         <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
         <button class="hs-panel-toggle" data-noop aria-label="Contraer filtros">${icon('chevron-down')}</button>
       </div>
-      <div class="hs-filters ${compare ? 'hs-filters-4' : ''}">${fields.join('')}</div>
+      <div class="${layout}">${fields.join('')}</div>
       ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
     </div>`;
   }
@@ -102,7 +107,7 @@
     const name = row.session ?? 'Sesión eliminada';
     const who = role === 'trainer' ? `${row.athlete} · ${row.group}` : `${row.team} · ${row.group}`;
     return `<div class="hs-row-main">
-      <b>${name}</b>
+      <b class="${row.session ? '' : 'is-missing'}">${name}</b>
       <span class="who">${who}</span>
       <div class="hs-row-meta">
         <span>${icon(row.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${row.mode}</span>
@@ -117,15 +122,15 @@
     const rows = (role === 'trainer' ? H.trainer.rows : H.runner.rows).map((r) => {
       const cells = role === 'trainer'
         ? `<td class="num">${r.date}</td>
-           <td class="cell-main"><b>${r.session ?? 'Sesión eliminada'}</b><small>${icon(r.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${r.mode}</small></td>
-           <td>${r.athlete}</td>
+           <td class="cell-main"><b class="${r.session ? '' : 'is-missing'}">${r.session ?? 'Sesión eliminada'}</b><small>${icon(r.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${r.mode}</small></td>
+           <td>${r.athlete}<small class="hs-narrow-meta">${r.group}</small></td>
            <td class="hs-col-group">${r.group}</td>
            <td>${seriesCell(r)}</td>
            <td class="num hs-col-duration">${r.duration ?? '—'}</td>
            <td class="num">${r.distance ?? '—'}</td>
            <td class="cell-actions">${actions()}</td>`
         : `<td class="num">${r.date}</td>
-           <td class="cell-main"><b>${r.session ?? 'Sesión eliminada'}</b><small>${icon(r.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${r.mode}</small></td>
+           <td class="cell-main"><b class="${r.session ? '' : 'is-missing'}">${r.session ?? 'Sesión eliminada'}</b><small>${icon(r.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${r.mode}</small></td>
            <td class="hs-col-team">${r.team}</td>
            <td>${seriesCell(r)}</td>
            <td class="num hs-col-duration">${r.duration ?? '—'}</td>
@@ -261,7 +266,7 @@
 
   function setRow(set, single) {
     const dev = set.dev ? `<small>Desviación ${set.dev}</small>` : '';
-    const showBadge = set.pct != null && !single && !set.extra;
+    const showBadge = set.pct != null && !single && !set.extra && set.status !== 'unregistered';
     return `<div class="hs-set${set.extra ? ' is-extra' : ''}">
       <div class="hs-set-num" data-status="${set.status}">${icon(statusIcon[set.status], 'icon-sm')} <span>Serie ${set.n}${set.extra ? ' (extra)' : ''}</span></div>
       <div class="hs-set-planned">Planificado: ${set.planned}</div>
@@ -303,8 +308,9 @@
         <div class="hs-facts">
           <div class="hs-fact"><div class="k">Duración</div><div class="v">${D.duration}</div><div class="s">planificada vs real</div></div>
           <div class="hs-fact"><div class="k">Distancia</div><div class="v">${D.distance}</div><div class="s">planificada vs real</div></div>
-          <div class="hs-fact"><div class="k">Series</div><div class="v">${D.sets}</div><div class="s">${D.extra}</div></div>
+          <div class="hs-fact"><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">${D.setsDetail}</div></div>
         </div>
+        <p class="hs-extra-note">${icon('activity', 'icon-sm')} ${D.extra}</p>
       </div>
       ${exercises}
       <div class="hs-states">
