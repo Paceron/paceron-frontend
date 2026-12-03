@@ -62,11 +62,6 @@
           <span class="eyebrow">${X.meta.kind} · ${X.meta.group}</span>
           <h2>${X.meta.title}</h2>
           <p>${X.meta.team} · ${X.meta.place}</p>
-          <div class="ss-chips">
-            <span class="ss-chip">${icon('book', 'icon-sm')} ${X.plan.exercises} ejercicios</span>
-            <span class="ss-chip">${icon('refresh', 'icon-sm')} ${X.plan.sets} series</span>
-            <span class="ss-chip">${icon('clock', 'icon-sm')} ${X.plan.duration}</span>
-          </div>
         </div>
         <div class="u-hero-action">
           ${role === 'trainer'
@@ -89,11 +84,15 @@
             </div>`).join('')}
           </div>
           <div class="u-title" style="margin-top:22px"><h2>Plan de la sesión</h2><span class="ss-note">${X.plan.exercises} ejercicios · ${X.plan.sets} series</span></div>
-          ${X.exercises.map((ex) => `<div class="ss-ex">
+          ${X.exercises.map((ex) => {
+            const plans = [...new Set(ex.sets.map((s) => s.plan))];
+            const objective = plans.length === 1 ? `${plans[0]} por serie` : plans.join(' · ');
+            return `<div class="ss-ex">
             <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail} · descanso ${ex.rest}</small></div>
             <div class="ss-dots">${ex.sets.map((s) => `<span class="ss-dot-num">${s.n}</span>`).join('')}</div>
-            <p class="ss-note" style="margin-top:6px">Objetivo ${ex.sets.map((s) => s.plan).join(' · ')}${ex.sets.length > 1 ? ' · pausa 1:45' : ''}</p>
-          </div>`).join('')}
+            <p class="ss-note" style="margin-top:6px">Objetivo ${objective}</p>
+          </div>`;
+          }).join('')}
         </div>
         <aside class="u-side">
           ${role === 'trainer'
@@ -128,18 +127,17 @@
 
   function mapPanel(role) {
     return `<div class="ss-map">
-      <svg viewBox="0 0 320 188" role="img" aria-label="Mapa del recorrido y participantes">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Mapa del recorrido y participantes">
         <g class="base" fill="none" stroke-width="1">
-          <path d="M0 44h320M0 96h320M0 148h320M64 0v188M152 0v188M236 0v188" opacity=".5"/>
-          <path d="M18 160c42-18 58-46 96-44s54 30 88 14 30-52 100-58" opacity=".7"/>
+          <path d="M0 26h100M0 52h100M0 78h100M18 0v100M42 0v100M66 0v100M88 0v100" vector-effect="non-scaling-stroke"/>
+          <path d="M4 88c12-9 17-24 29-23s16 16 27 8 9-27 36-30" vector-effect="non-scaling-stroke" opacity=".7"/>
         </g>
-        <path class="route" d="M42 136c34-8 44-40 78-44s48 26 82 16 28-42 58-46" fill="none" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="42" cy="136" r="6" fill="var(--primary)"/>
-        <circle cx="42" cy="136" r="12" fill="none" stroke="var(--primary)" stroke-opacity=".3" stroke-width="2"/>
-        <circle cx="128" cy="90" r="4.5" fill="var(--primary)" opacity=".8"/>
-        <circle cx="210" cy="106" r="4.5" fill="var(--primary)" opacity=".6"/>
-        <circle cx="262" cy="60" r="4" fill="var(--surface-3)"/>
+        <path class="route" d="M12 78c10-3 13-22 23-24s15 15 26 9 9-24 19-26" fill="none" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
+      <span class="ss-pin is-live" style="left:35%;top:54%"></span>
+      <span class="ss-pin" style="left:12%;top:78%"></span>
+      <span class="ss-pin" style="left:61%;top:63%"></span>
+      <span class="ss-pin" data-tone="quiet" style="left:80%;top:37%"></span>
       <div class="ss-map-head">
         <span class="ss-conn" data-tone="live"><span class="ss-dot" data-tone="live"></span> En vivo</span>
         <div class="ss-map-tools"><button class="icon-btn" data-noop aria-label="Pantalla completa">${icon('arrow', 'icon-sm')}</button></div>
@@ -157,14 +155,16 @@
         <span class="ss-phase"><span class="ss-dot" data-tone="live"></span>En curso</span>
         <span class="ss-badge">Serie 3 de 4</span>
       </div>
-      <div class="progress-ring" style="width:96px;height:96px;margin:10px auto 2px">
-        ${window.PACERON.ring(60, 96, 8)}
-        <div class="center"><b>60 %</b><small>Del bloque</small></div>
-      </div>
       <span class="ex">${X.live.series.exercise}</span>
-      <span class="ss-gps">${icon('pin', 'icon-sm')}${X.live.distance}</span>
-      <div class="ss-timer-big">${X.live.clock}</div>
+      <div class="ss-timer-core">
+        <div class="progress-ring" style="width:104px;height:104px">
+          ${window.PACERON.ring(60, 104, 9)}
+          <div class="center"><b>60 %</b><small>Del bloque</small></div>
+        </div>
+        <div class="ss-timer-big">${X.live.clock}</div>
+      </div>
       <span class="ss-timer-lab">Tiempo de la serie · ${X.live.elapsed} de sesión</span>
+      <span class="ss-gps">${icon('pin', 'icon-sm')}${X.live.distance}</span>
       <div class="ss-slide" style="width:100%">
         <div class="ss-slide-btn" data-variant="pause"><span class="thumb">${icon('pause', 'icon-sm')}</span>Pausar<span class="chev">${icon('chevron', 'icon-sm')}</span></div>
         <div class="ss-slide-btn" data-variant="finish"><span class="thumb">${icon('flag', 'icon-sm')}</span>Finalizar<span class="chev">${icon('chevron', 'icon-sm')}</span></div>
@@ -209,15 +209,6 @@
               <div><span class="k">Conexión</span><span class="v">En vivo</span></div>
             </div>
           </div>
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">${icon('refresh', 'icon-sm')} Cambios de estado</h2></div>
-            <div class="ss-rules">
-              <div class="ss-rule">${icon('play', 'icon-sm')}<div><b>Listo</b><small>Iniciar serie + Saltear. Cuenta regresiva de 3 s cancelable.</small></div></div>
-              <div class="ss-rule">${icon('pause', 'icon-sm')}<div><b>Pausa</b><small>Saltear + Reanudar / Finalizar. Salir a la vista general también pausa.</small></div></div>
-              <div class="ss-rule">${icon('alert', 'icon-sm')}<div><b>Sin señal GPS</b><small>La serie sigue sin distancia; no frena el registro.</small></div></div>
-              <div class="ss-rule">${icon('activity', 'icon-sm')}<div><b>Sin conexión</b><small>“Guardando localmente”. El cierre muestra qué falló y permite reintentar.</small></div></div>
-            </div>
-          </div>
         </aside>
       </div>
       ${mapPanel('runner')}
@@ -252,6 +243,15 @@
           <div class="card">
             <div class="section-head"><h2 class="card-title">${icon('users', 'icon-sm')} Si el entrenador cierra</h2></div>
             <p class="ss-note">La sesión se corta para todos: queda interrumpida con lo registrado y el resto sin registro. En presencial además hay Mensajes y atajo de asistencia por QR.</p>
+          </div>
+          <div class="card">
+            <div class="section-head"><h2 class="card-title">${icon('refresh', 'icon-sm')} Cambios de estado</h2></div>
+            <div class="ss-rules">
+              <div class="ss-rule">${icon('play', 'icon-sm')}<div><b>Listo</b><small>Iniciar serie + Saltear. Cuenta regresiva de 3 s cancelable.</small></div></div>
+              <div class="ss-rule">${icon('pause', 'icon-sm')}<div><b>Pausa</b><small>Saltear + Reanudar / Finalizar. Salir a la vista general también pausa.</small></div></div>
+              <div class="ss-rule">${icon('alert', 'icon-sm')}<div><b>Sin señal GPS</b><small>La serie sigue sin distancia; no frena el registro.</small></div></div>
+              <div class="ss-rule">${icon('activity', 'icon-sm')}<div><b>Sin conexión</b><small>“Guardando localmente”. El cierre muestra qué falló y permite reintentar.</small></div></div>
+            </div>
           </div>
         </aside>
       </div>

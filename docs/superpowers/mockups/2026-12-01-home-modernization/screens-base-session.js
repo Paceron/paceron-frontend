@@ -40,7 +40,9 @@
       ? `<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`
       : view === 'live'
         ? `<span class="ss-badge" data-tone="live">${icon('activity', 'icon-sm')} Serie 3 de 4</span>`
-        : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
+        : role === 'trainer'
+          ? `<span class="ss-badge">${icon('clock', 'icon-sm')} Sin abrir</span>`
+          : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
     const side = view === 'prestart'
       ? `<div class="ss-plan-time">${X.plan.duration}<small>Duración plan</small></div>`
       : view === 'live'
@@ -107,11 +109,17 @@
   }
 
   function planCard() {
-    const exercises = X.exercises.map((ex) => `<div class="ss-ex">
+    const exercises = X.exercises.map((ex) => {
+      const plans = [...new Set(ex.sets.map((s) => s.plan))];
+      const objective = plans.length === 1
+        ? `Objetivo por serie: ${plans[0]}`
+        : `Objetivo por serie: ${plans.join(' · ')}`;
+      return `<div class="ss-ex">
       <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail} · descanso ${ex.rest}</small></div>
       <div class="ss-dots">${ex.sets.map((s) => `<span class="ss-dot-num">${s.n}</span>`).join('')}</div>
-      <p class="ss-note" style="margin-top:6px">Objetivo por serie: ${ex.sets.map((s) => s.plan).join(' · ')}${ex.sets.length > 1 ? '' : ' · distancia libre'}</p>
-    </div>`).join('');
+      <p class="ss-note" style="margin-top:6px">${objective}${ex.sets.length === 1 ? ' · distancia libre' : ''}</p>
+    </div>`;
+    }).join('');
     return `<div class="card">
       <div class="section-head"><h2 class="card-title">${icon('book', 'icon-sm')} Plan de la sesión</h2><span class="small muted">${X.plan.exercises} ejercicios · ${X.plan.sets} series</span></div>
       ${exercises}
@@ -122,7 +130,7 @@
   function participants(compact) {
     return `<div class="card">
       <div class="section-head"><h2 class="card-title">${icon('users', 'icon-sm')} Participantes (${X.participantsLive.length})</h2><span class="small muted">${compact ? 'Búsqueda al expandir' : 'Estado del grupo'}</span></div>
-      <div class="ss-people">
+      <div class="ss-people is-grid">
         ${X.participantsLive.map((p) => `<div class="ss-person">
           <span class="avatar">${p.initials}</span>
           <div><b>${p.name}</b><small>${p.activity}</small></div>
@@ -144,9 +152,9 @@
     </div>`;
     const web = notice('En web no se puede iniciar ni registrar la sesión en vivo: queda el aviso y la revisión del registro.', 'amber');
     return `<div class="stack">
-      ${web}
       ${hero(role, 'prestart')}
       ${facts(role, 'prestart')}
+      ${web}
       ${states(role)}
       <div class="split">
         ${planCard()}
@@ -180,18 +188,21 @@
   }
 
   function mapPanel(role) {
-    const markers = role === 'trainer'
-      ? `<circle cx="118" cy="86" r="5" fill="var(--primary)"/><circle cx="176" cy="62" r="4.5" fill="var(--primary)" opacity=".85"/><circle cx="232" cy="96" r="4.5" fill="var(--primary)" opacity=".7"/><circle cx="268" cy="58" r="4" fill="var(--surface-3)"/>`
-      : `<circle cx="60" cy="128" r="6" fill="var(--primary)"/><circle cx="60" cy="128" r="11" fill="none" stroke="var(--primary)" stroke-opacity=".35" stroke-width="2"/>`;
+    const pins = role === 'trainer'
+      ? `<span class="ss-pin" style="left:12%;top:78%"></span>
+         <span class="ss-pin" style="left:35%;top:54%"></span>
+         <span class="ss-pin" style="left:61%;top:63%"></span>
+         <span class="ss-pin" data-tone="quiet" style="left:80%;top:37%"></span>`
+      : `<span class="ss-pin is-live" style="left:35%;top:54%"></span>`;
     return `<div class="ss-map">
-      <svg viewBox="0 0 320 188" role="img" aria-label="Mapa del recorrido y participantes">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Mapa del recorrido y participantes">
         <g class="base" fill="none" stroke-width="1">
-          <path d="M0 44h320M0 96h320M0 148h320M64 0v188M152 0v188M236 0v188" opacity=".55"/>
-          <path d="M18 160c42-18 58-46 96-44s54 30 88 14 30-52 100-58" opacity=".8"/>
+          <path d="M0 26h100M0 52h100M0 78h100M18 0v100M42 0v100M66 0v100M88 0v100" vector-effect="non-scaling-stroke"/>
+          <path d="M4 88c12-9 17-24 29-23s16 16 27 8 9-27 36-30" vector-effect="non-scaling-stroke" opacity=".8"/>
         </g>
-        <path class="route" d="M42 136c34-8 44-40 78-44s48 26 82 16 28-42 58-46" fill="none" stroke-width="3" stroke-linecap="round"/>
-        ${markers}
+        <path class="route" d="M12 78c10-3 13-22 23-24s15 15 26 9 9-24 19-26" fill="none" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
+      ${pins}
       <div class="ss-map-head">
         <span class="ss-conn" data-tone="live"><span class="ss-dot" data-tone="live"></span> En vivo</span>
         <div class="ss-map-tools"><button class="icon-btn" data-noop aria-label="Pantalla completa">${icon('arrow', 'icon-sm')}</button></div>
@@ -265,7 +276,7 @@
               <span class="ss-sync" data-tone="amber">${icon('refresh', 'icon-sm')} Variante: ${X.sync.error} → Reintentar</span>
               <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>${icon('chart', 'icon-sm')} Ver comparación</button><button class="ss-btn-ghost" data-noop>Terminar</button></div>
             </div>
-            <div class="ss-panel">
+            <div class="ss-panel is-wide">
               <div class="ss-panel-head">${icon('flag', 'icon-sm')}<b>Serie finalizada</b><span class="ss-badge">Resumen</span></div>
               <div class="ss-kv">
                 <div><span class="k">Tiempo total</span><span class="v">1:12</span></div>

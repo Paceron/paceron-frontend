@@ -44,18 +44,18 @@
     </div>`;
   }
 
-  function heroCopy(kicker, chips) {
+  function heroCopy(kicker, chips, withFacts = true) {
     return `<div class="p-copy">
       <span class="kicker">${kicker}</span>
       <h2>${X.meta.title}</h2>
       <span class="place">${icon('pin', 'icon-sm')} ${X.meta.place}</span>
       <div class="p-chips">${chips.map((c) => `<span class="p-chip">${c}</span>`).join('')}</div>
-      <div class="p-facts">
+      ${withFacts ? `<div class="p-facts">
         <div><span>Ejercicios</span><b>${X.plan.exercises}</b></div>
         <div><span>Series</span><b>${X.plan.sets}</b></div>
         <div><span>Plan</span><b>${X.plan.duration}</b></div>
         <div><span>Descanso</span><b>${X.plan.rest}</b></div>
-      </div>
+      </div>` : ''}
     </div>`;
   }
 
@@ -72,9 +72,9 @@
       : `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Empezar</button>`;
     const note = role === 'trainer' ? 'Ya abierta: Reanudar' : 'En web: solo registro';
     const strip = [
-      [X.meta.time, 'Ventana'],
       [String(X.plan.exercises), 'Ejercicios'],
       [String(X.plan.sets), 'Series'],
+      [X.plan.duration, 'Duración plan'],
       [role === 'trainer' ? String(X.participantsLive.length) : X.meta.kind, role === 'trainer' ? 'Anotados' : 'Tipo'],
     ];
     const states = role === 'trainer'
@@ -89,7 +89,7 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock('07:00', `${X.meta.dateShort}`, `${X.meta.time} · inicio`)}
-        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${X.meta.team}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'])}
+        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${X.meta.team}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
         ${heroAction(badge, actions, note)}
       </div>
       <div class="p-strip">${strip.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
@@ -116,7 +116,6 @@
                 <span class="ss-set-n">${s.n}</span>
                 <span class="ss-set-plan">Objetivo <b>${s.plan}</b></span>
                 <span class="rest">Descanso ${ex.rest}</span>
-                <span class="pill-cell"><span class="ss-badge">Plan</span></span>
               </div>`).join('')}</div>
             </div>`).join('')}
           </div>
@@ -160,17 +159,17 @@
 
   function mapPanel(role) {
     return `<div class="ss-map">
-      <svg viewBox="0 0 320 188" role="img" aria-label="Mapa del recorrido y participantes">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Mapa del recorrido y participantes">
         <g class="base" fill="none" stroke-width="1">
-          <path d="M0 44h320M0 96h320M0 148h320M64 0v188M152 0v188M236 0v188" opacity=".5"/>
-          <path d="M18 160c42-18 58-46 96-44s54 30 88 14 30-52 100-58" opacity=".7"/>
+          <path d="M0 26h100M0 52h100M0 78h100M18 0v100M42 0v100M66 0v100M88 0v100" vector-effect="non-scaling-stroke"/>
+          <path d="M4 88c12-9 17-24 29-23s16 16 27 8 9-27 36-30" vector-effect="non-scaling-stroke" opacity=".7"/>
         </g>
-        <path class="route" d="M42 136c34-8 44-40 78-44s48 26 82 16 28-42 58-46" fill="none" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="42" cy="136" r="5" fill="var(--primary)"/>
-        <circle cx="120" cy="92" r="4" fill="var(--primary)" opacity=".8"/>
-        <circle cx="202" cy="108" r="4" fill="var(--primary)" opacity=".65"/>
-        <circle cx="260" cy="62" r="4" fill="var(--surface-3)"/>
+        <path class="route" d="M12 78c10-3 13-22 23-24s15 15 26 9 9-24 19-26" fill="none" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
+      <span class="ss-pin" style="left:12%;top:78%"></span>
+      <span class="ss-pin" style="left:35%;top:54%"></span>
+      <span class="ss-pin" style="left:61%;top:63%"></span>
+      <span class="ss-pin" data-tone="quiet" style="left:80%;top:37%"></span>
       <div class="ss-map-head">
         <span class="ss-conn" data-tone="live"><span class="ss-dot" data-tone="live"></span> En vivo · 4 puntos</span>
         <div class="ss-map-tools"><button class="icon-btn" data-noop aria-label="Pantalla completa">${icon('arrow', 'icon-sm')}</button></div>

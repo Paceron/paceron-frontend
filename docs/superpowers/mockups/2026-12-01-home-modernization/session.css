@@ -125,37 +125,47 @@ html[data-theme='dark'] .ss-lane .act { color: var(--primary); }
 
 /* fila de plan (series sin registro) */
 .ss-plan-row {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px 64px;
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) 96px;
   align-items: center; gap: 10px; padding: 8px 0;
   border-top: 1px solid var(--line); font-size: 12.5px;
 }
 .ss-plan-row:first-child { border-top: 0; }
 .ss-plan-row .rest { color: var(--muted); font-size: 11px; }
-.ss-plan-row .pill-cell { justify-self: end; }
 
 /* ---------- en vivo ---------- */
 .ss-live { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: 'main side'; gap: 16px; align-items: start; }
-.ss-live.is-runner { grid-template-areas: 'map timer' 'main side'; }
-.ss-live.is-runner > .ss-map { grid-area: map; }
+/* En vivo del corredor: el reloj manda. Ocupa la columna principal y el mapa
+   queda al costado, más chico, sin comerse la pantalla. */
+.ss-live.is-runner { grid-template-columns: minmax(0, 1fr) 372px; grid-template-areas: 'timer map' 'main side'; }
+.ss-live.is-runner > .ss-map { grid-area: map; align-self: stretch; }
 .ss-live.is-runner > .ss-timer { grid-area: timer; align-self: start; }
-@media (min-width: 1101px) {
-  .ss-live.is-runner > .ss-map { align-self: stretch; }
-  .ss-live.is-runner > .ss-map > svg { height: 100%; }
-}
+.ss-live.is-runner .ss-timer-big { font-size: 68px; }
 .ss-live > .ss-main { grid-area: main; }
 .ss-live > .ss-side { grid-area: side; }
 .ss-main { display: grid; gap: 14px; min-width: 0; }
 .ss-side { display: grid; gap: 12px; align-content: start; }
 
+/* Mapa: el SVG estira la grilla y la ruta a cualquier ancho (preserveAspectRatio
+   none + non-scaling-stroke); los puntos van en HTML para no deformarse. */
 .ss-map {
-  position: relative; min-height: 188px; padding: 0; overflow: hidden;
+  position: relative; min-height: 196px; padding: 0; overflow: hidden;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
 }
-.ss-map > svg { display: block; width: 100%; height: 188px; }
-.ss-map-head { position: absolute; inset: 10px 10px auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-map > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.ss-pin {
+  position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  border-radius: 999px; background: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface) 75%, transparent);
+}
+.ss-pin[data-tone='quiet'] { background: var(--surface-3); }
+.ss-pin.is-live::after {
+  content: ''; position: absolute; inset: -7px; border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--primary) 42%, transparent);
+}
+.ss-map-head { position: absolute; z-index: 2; inset: 10px 10px auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ss-map-tools { display: flex; gap: 6px; }
 .ss-map-tools .icon-btn { width: 28px; height: 28px; background: var(--surface); border: 1px solid var(--line); }
-.ss-map-foot { position: absolute; inset: auto 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-map-foot { position: absolute; z-index: 2; inset: auto 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ss-map-foot .ss-tag { background: color-mix(in srgb, var(--surface) 88%, transparent); }
 
 .ss-conn {
@@ -216,11 +226,16 @@ html[data-theme='dark'] .ss-chip[data-tone='rose'] { color: #fda4af; }
 }
 .ss-gps .icon { width: 15px; height: 15px; }
 html[data-theme='dark'] .ss-gps { color: var(--primary); }
+/* El reloj va en la tipografía de texto: Orbitron vuelve ilegibles los dígitos
+   (0/Ø, 1/L) justo donde hay que leer un tiempo. */
 .ss-timer-big {
-  margin-top: 8px; font-family: var(--font-display); font-size: 48px; font-weight: 700;
-  letter-spacing: -.045em; line-height: 1.05; font-variant-numeric: tabular-nums;
+  margin-top: 8px; font-size: 54px; font-weight: 850;
+  letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums;
 }
 .ss-timer-lab { color: var(--muted); font-size: 11px; text-align: center; line-height: 1.45; }
+/* Reloj + anillo como una sola pieza: el tiempo sigue siendo lo más grande. */
+.ss-timer-core { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 4px; }
+.ss-timer-core .ss-timer-big { margin-top: 0; }
 .ss-timer .ss-hold { margin-top: 12px; }
 
 /* controles deslizables */
@@ -285,12 +300,15 @@ html[data-theme='dark'] .ss-btn-ghost.is-danger { border-color: color-mix(in srg
 .ss-panel-head .ss-badge { margin-left: auto; }
 .ss-panel p { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .ss-panel .ss-btn-row { margin-top: 2px; }
+/* Tres estados no entran en dos columnas: el tercero cierra la fila. */
+.ss-panel.is-wide { grid-column: 1 / -1; }
+.ss-panel.is-wide .ss-kv { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ss-kv { display: grid; gap: 4px; }
 .ss-kv > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; background: var(--surface-2); }
 .ss-kv .k { color: var(--muted); font-size: 11px; }
 .ss-kv .v { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ss-countdown { display: grid; justify-items: center; gap: 4px; padding: 6px 0 2px; }
-.ss-countdown b { font-family: var(--font-display); font-size: 40px; line-height: 1; letter-spacing: -.04em; }
+.ss-countdown b { font-size: 40px; font-weight: 850; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .ss-sync { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .ss-sync .icon { width: 14px; height: 14px; }
 .ss-sync[data-tone='ok'] { color: var(--accent-deep); }
@@ -309,6 +327,9 @@ html[data-theme='dark'] .ss-sync[data-tone='ok'] { color: var(--primary); }
 .ss-slide-btn.is-wide { grid-column: 1 / -1; }
 
 .ss-people { display: grid; gap: 6px; }
+/* Listas largas en un contenedor ancho: varias columnas en vez de una fila
+   de 1200 px con el estado al final. */
+.ss-people.is-grid { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .ss-person {
   display: grid; grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center; gap: 9px; padding: 8px 9px;
@@ -378,12 +399,21 @@ html[data-theme='dark'] .ss-field-error { color: #fda4af; }
 .ss-toast[data-tone='amber'] .icon { color: var(--warn); }
 
 /* ---------- responsive ---------- */
+@media (min-width: 1024px) {
+  .ss-map { min-height: 222px; }
+}
+
 @media (max-width: 1100px) {
   .ss-live { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'main' 'side'; }
-  .ss-live.is-runner { grid-template-areas: 'timer' 'map' 'main' 'side'; }
+  .ss-live.is-runner { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'timer' 'map' 'main' 'side'; }
+  .ss-live.is-runner .ss-timer-big { font-size: 60px; }
   .ss-review { grid-template-columns: minmax(0, 1fr); }
   .ss-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ss-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* En dos columnas, la ficha de la serie manda: ocupa el ancho y las piezas
+     cortas se reparten abajo sin dejar una columna vacía al lado. */
+  .ss-base .ss-review > .ss-side > .card:first-child { grid-column: 1 / -1; }
+  .ss-pulso .u-side > .card:first-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 760px) {
@@ -396,9 +426,10 @@ html[data-theme='dark'] .ss-field-error { color: #fda4af; }
   .ss-set { grid-template-columns: 24px minmax(0, 1fr) 68px 92px; gap: 8px; }
   .ss-set-meta { display: none; }
   .ss-timer-big { font-size: 40px; }
+  .ss-live.is-runner .ss-timer-big { font-size: 44px; }
   .ss-slide-btn { min-height: 56px; }
   .ss-slide-btn .thumb { width: 36px; height: 36px; }
-  .ss-map, .ss-map > svg { min-height: 150px; height: 150px; }
+  .ss-map { min-height: 164px; }
   .ss-row { grid-template-columns: 18px minmax(0, 1fr); }
   .ss-row .ss-badge, .ss-row .ss-btn-ghost { grid-column: 2; justify-self: start; }
   .ss-lane { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
@@ -406,6 +437,8 @@ html[data-theme='dark'] .ss-field-error { color: #fda4af; }
   .ss-lane .act { grid-column: 2; text-align: left; }
   .ss-plan-row { grid-template-columns: 24px minmax(0, 1fr) auto; }
   .ss-plan-row .rest { display: none; }
+  /* Un solo botón en la cabecera no se estira a todo el ancho. */
+  .ss-base .page-actions .btn:only-child { flex: 0 0 auto; }
 }
 
 /* =========================================================
@@ -438,9 +471,8 @@ html[data-theme='dark'] .ss-field-error { color: #fda4af; }
 .ss-pista .ss-timer-big { color: var(--primary-ink); font-size: 54px; }
 .ss-pista .ss-timer .ss-gps { background: rgba(16, 20, 24, .14); color: var(--primary-ink); }
 .ss-pista .ss-timer .ss-phase .ss-dot { background: var(--primary-ink); box-shadow: none; }
-.ss-pista .ss-hold { background: rgba(16, 20, 24, .1); border-color: rgba(16, 20, 24, .35); color: var(--primary-ink); }
-.ss-pista .ss-hold .track { background: rgba(16, 20, 24, .28); }
-.ss-pista .ss-hold .track span { background: var(--primary-ink); }
+/* El hold de la sesión vive fuera del bloque lima: conserva su tono rojo en los
+   dos temas para no leerse como una acción normal. */
 .ss-pista .ss-slide-btn { background: transparent; }
 .ss-pista .ss-slide-btn[data-variant='finish'] { background: rgba(16, 185, 129, .16); }
 .ss-pista .ss-slide-btn[data-variant='pause'] { background: var(--surface); }
@@ -480,8 +512,49 @@ html[data-dir='pista'][data-theme='light'] .ss-kv > div { background: var(--surf
 .ss-pulso .ss-panel, .ss-pulso .ss-person, .ss-pulso .ss-row, .ss-pulso .ss-field, .ss-pulso .ss-ex-card { border: 0; box-shadow: inset 0 0 0 1px var(--line); }
 .ss-pulso .ss-bar { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 
+/* =========================================================
+   Escala mínima y composición por dirección
+   ========================================================= */
+/* En angosto el título del panel no se parte: la nota baja a su propio renglón. */
+.ss-pista .p-panel-head,
+.ss-pulso .u-title { flex-wrap: wrap; row-gap: 2px; }
+.ss-pista .p-panel-head h2,
+.ss-pulso .u-title h2 { white-space: nowrap; }
+
+/* Piezas que Sesión comparte con el Inicio: ahí ya van a 11 px, acá también. */
+.ss-pista .p-lane-top,
+.ss-pista .p-strip span,
+.ss-pista .p-lane .tag,
+.ss-pista .p-block .label,
+.ss-pista .p-facts span { font-size: 11px; }
+
+.ss-pulso .u-hour small,
+.ss-pulso .u-hero-copy .eyebrow,
+.ss-pulso .u-stats .label { font-size: 11px; }
+
+/* La acción del hero no se estira con la nota: el botón conserva su ancho. */
+.ss-pulso .u-hero-action { align-items: flex-start; }
+.ss-pulso .u-hero-action small { max-width: 26ch; }
+
+/* Base no anida cards: el grupo de series es una lista, no otra tarjeta. */
+.ss-base .ss-ex-card { padding: 0; border: 0; background: transparent; }
+.ss-base .ss-ex-card + .ss-ex-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ss-base .ss-ex-card .ss-row { border: 0; background: var(--surface-2); }
+
+@media (max-width: 1023px) {
+  .ss-pulso .u-hero-action { align-items: center; }
+  .ss-pulso .u-hero-action small { max-width: none; }
+}
+
 @media (max-width: 760px) {
   .ss-pulso .ss-states { grid-template-columns: 1fr; }
   .ss-pulso .ss-timer-big { font-size: 48px; }
   .ss-pista .ss-timer-big { font-size: 44px; }
+  .ss-panel.is-wide .ss-kv { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  /* Los badges del hero no se estiran a todo el ancho. */
+  .ss-pista .p-action { align-items: flex-start; }
+  .ss-pista .p-action small { text-align: left; }
 }
