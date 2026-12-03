@@ -5,6 +5,11 @@ window.TEAM = {
     since: 'marzo 2024', status: 'Activo',
     description: 'Entrenamientos de running en grupo, con planificación semanal y seguimiento individual.',
   },
+  // El corredor pertenece a su propio equipo (coincide con Finanzas e Historial).
+  runnerMeta: {
+    team: 'Atletas del Río', city: 'Mendoza', location: 'Mendoza, Argentina', groups: 1, members: 6,
+    group: 'General', status: 'Activo',
+  },
   trainer: {
     summary: { members: 17, active: 14, adherence: 86, injuries: 2, sessions: 21 },
     requests: [
@@ -26,7 +31,7 @@ window.TEAM = {
     ],
     competitions: [
       { name: 'Desafío 10K', state: 'Activa', dates: '1 – 20 dic', participants: 12, total: 17, metric: '10 km', goal: 'Sub 50 min', progress: 71, attempts: 34, joined: true },
-      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 8, total: 17, metric: '8 km', goal: 'Sumar 3 intentos', progress: 0, attempts: 0, joined: false },
+      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 8, total: 17, metric: '8 km', goal: 'Sumar 3 intentos', progress: 47, attempts: 0, joined: false },
     ],
     leaderboard: [
       { pos: 1, name: 'Valentina Díaz', initials: 'VD', group: 'General', time: '48:12', attempts: 3, pct: 100, trend: '+1' },
@@ -49,8 +54,8 @@ window.TEAM = {
       { name: 'Bruno Salas', initials: 'BS', group: 'General', status: 'Lesionado', last: 'hace 4 días', adherence: 52, week: [0, 0, 1, 0, 0, 0, 0] },
     ],
     competitions: [
-      { name: 'Desafío 10K', state: 'Activa', dates: '1 – 20 dic', participants: 12, total: 17, metric: '10 km', goal: 'Sub 50 min', progress: 71, attempts: 34, joined: true },
-      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 8, total: 17, metric: '8 km', goal: 'Sumar 3 intentos', progress: 0, attempts: 0, joined: false },
+      { name: 'Desafío 10K', state: 'Activa', dates: '1 – 20 dic', participants: 5, total: 6, metric: '10 km', goal: 'Sub 50 min', progress: 83, attempts: 11, joined: true },
+      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 4, total: 6, metric: '8 km', goal: 'Sumar 3 intentos', progress: 67, attempts: 0, joined: false },
     ],
     leaderboard: [
       { pos: 1, name: 'Valentina Díaz', initials: 'VD', group: 'General', time: '48:12', attempts: 3, pct: 100, trend: '+1' },
