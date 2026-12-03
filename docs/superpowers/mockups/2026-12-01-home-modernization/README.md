@@ -52,7 +52,7 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 
 ## Iteración de flujos
 
-La primera entrega comparó direcciones visuales. La segunda está alineando cada pantalla con su flujo real, sin perder información:
+La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero.
 
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
