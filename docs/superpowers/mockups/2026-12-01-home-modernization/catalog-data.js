@@ -220,6 +220,7 @@ window.CATALOG = (function () {
   }), { days: 0, activities: 0, restDays: 0 });
 
   return {
+    plural: (n, one, many) => `${n} ${n === 1 ? one : many}`,
     trainer: {
       owner: 'Demo',
       summary: { plans: plans.length, sessions: sessions.length, exercises: exercises.length },

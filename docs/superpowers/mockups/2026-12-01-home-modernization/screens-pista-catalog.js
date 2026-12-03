@@ -19,6 +19,9 @@
   ];
 
   const kindOf = (name) => C.exercises.find((e) => e.name === name);
+  const plural = window.CATALOG.plural;
+  const SELECTED = ['Trote suave', 'Cuestas largas'];
+  const checkbox = (on) => `<span class="cg-checkbox${on ? ' is-on' : ''}">${on ? icon('check', 'icon-xs') : ''}</span>`;
   const usageText = (n, one, many) => (n > 0
     ? `<span class="cg-link">Usado en ${n} ${n === 1 ? one : many}</span>`
     : `<span class="cg-link" aria-disabled="true">Usado en 0 ${many}</span>`);
@@ -45,7 +48,7 @@
     const primary = view === 'sessions'
       ? `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear sesión</button>`
       : view === 'exercises'
-        ? `<button class="btn btn-ghost btn-sm" data-noop>Seleccionar</button><button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear ejercicio</button>`
+        ? `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear ejercicio</button>`
         : `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear plan</button>`;
     return primary;
   }
@@ -68,8 +71,8 @@
       <div class="cg-lane-lead"><b>${p.stats.days}</b><small>días</small></div>
       <div class="cg-who">
         <b>${p.name}</b>
-        <small>${p.stats.sessions.length} sesiones · ${p.stats.presencial} presenciales · actualizado ${p.updated}</small>
-        <div class="cg-tags"><span class="cg-tag">${p.stats.activities} actividades</span>${p.stats.restDays ? `<span class="cg-tag">${p.stats.restDays} descansos</span>` : ''}${p.stats.other ? `<span class="cg-tag">${p.stats.other} otra actividad</span>` : ''}</div>
+        <small>${plural(p.stats.sessions.length, 'sesión', 'sesiones')} · ${plural(p.stats.presencial, 'presencial', 'presenciales')} · actualizado ${p.updated}</small>
+        <div class="cg-tags"><span class="cg-tag">${plural(p.stats.activities, 'actividad', 'actividades')}</span>${p.stats.restDays ? `<span class="cg-tag">${plural(p.stats.restDays, 'descanso', 'descansos')}</span>` : ''}${p.stats.other ? `<span class="cg-tag">${plural(p.stats.other, 'de otro tipo', 'de otro tipo')}</span>` : ''}</div>
       </div>
       <div class="cg-actions"><span class="btn btn-ghost btn-sm">Abrir</span><span class="cg-icon-btn">${icon('more', 'icon-sm')}</span></div>
     </div>`).join('')}</div>`;
@@ -83,26 +86,26 @@
         <div class="cg-actions">
           <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
+          <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
         </div>
       </div>
       <div class="cg-chips">
-        <span class="cg-chip is-accent">${p.stats.sessions.length} sesiones</span>
-        <span class="cg-chip">${p.stats.activities} actividades</span>
-        <span class="cg-chip">${p.stats.presencial} presenciales</span>
-        <span class="cg-chip">${p.stats.async} asíncronas</span>
+        <span class="cg-chip is-accent">${plural(p.stats.sessions.length, 'sesión', 'sesiones')}</span>
+        <span class="cg-chip">${plural(p.stats.activities, 'actividad', 'actividades')}</span>
+        <span class="cg-chip">${plural(p.stats.presencial, 'presencial', 'presenciales')}</span>
+        <span class="cg-chip">${plural(p.stats.async, 'asíncrona', 'asíncronas')}</span>
       </div>
       <p class="cg-desc">${p.description}</p>
       <div class="cg-meta"><span>Creado por <b>${C.owner}</b></span><span>Actualizado ${p.updated}</span><span>Un día puede tener varias actividades</span></div>
       <div class="cg-subhead"><b>Días</b><div class="cal-seg cg-toggle" role="group" aria-label="Vista de días"><a aria-current="true">Lista</a><a>Calendario</a></div></div>
       <div class="cg-days">${p.days.map((day) => {
-        if (!day.activities.length) return `<div class="cg-day is-rest"><span class="cg-day-time">—</span><div class="cg-day-main"><b>Descanso</b><small>Sin actividades</small></div></div>`;
+        if (!day.activities.length) return `<div class="cg-day is-rest"><div class="cg-day-lead"><span class="cg-day-n">Día ${day.n}</span><span class="cg-day-time">—</span></div><div class="cg-day-main"><b>Descanso</b><small>Sin actividades</small></div></div>`;
         return `<div class="cg-day">
-          <span class="cg-day-time">${day.activities[0].presencial ? day.activities[0].from : 'sin hora'}</span>
+          <div class="cg-day-lead"><span class="cg-day-n">Día ${day.n}</span><span class="cg-day-time">${day.activities[0].presencial ? day.activities[0].from : 'sin hora'}</span></div>
           <div class="cg-day-main">${day.activities.map((a) => `<div>
             <b>${a.kind === 'training' ? a.session : a.name}</b>
             <small>${a.kind === 'training' ? (a.presencial ? `Presencial · ${a.from}–${a.to} · ${a.place}` : 'Asíncrona · sin horario') : 'Otra actividad'}</small>
-          </div>`).join('')}${day.n === 1 && day.activities[0].session ? `<div class="cg-roles">${C.sessions.find((s) => s.name === day.activities[0].session).exercises.map((entry) => `<div class="cg-role r-${entry.role}"><span class="k">${C.roleLabels[entry.role]}</span><b>${exerciseLabel(entry)}</b><small>${kindOf(entry.name).detail}</small></div>`).join('')}</div>` : ''}
+          </div>`).join('')}${day.n === 1 && day.activities[0].session ? `<div class="cg-roles">${C.sessions.find((s) => s.name === day.activities[0].session).exercises.map((entry) => `<div class="cg-role r-${entry.role}"><span class="k">${C.roleLabels[entry.role]}</span><span class="cg-role-body"><b>${exerciseLabel(entry)}</b><small>${kindOf(entry.name).detail}</small></span></div>`).join('')}</div>` : ''}
           </div>
         </div>`;
       }).join('')}</div>
@@ -115,7 +118,7 @@
       <div class="cg-who">
         <b>${s.name}</b>
         <small>${s.description}</small>
-        <div class="cg-tags">${s.exercises.map((e) => `<span class="cg-tag">${exerciseLabel(e)} · ${C.roleLabels[e.role]}</span>`).join('')}<span class="cg-tag cg-only-narrow">${s.usedInPlans.length} ${s.usedInPlans.length === 1 ? 'plan' : 'planes'}</span></div>
+        <div class="cg-tags">${s.exercises.map((e) => `<span class="cg-tag"><b>${exerciseLabel(e)}</b> · ${C.roleLabels[e.role]}</span>`).join('')}<span class="cg-tag cg-only-narrow">${plural(s.usedInPlans.length, 'plan', 'planes')}</span></div>
       </div>
       <div class="cg-uses">
         <b>${s.usedInPlans.length}</b><small>${s.usedInPlans.length === 1 ? 'plan' : 'planes'}</small>
@@ -142,12 +145,15 @@
   }
 
   function exerciseLanes() {
-    return `<div class="card cg-lanes">${C.exercises.map((e) => `<div class="cg-lane">
+    return `<div class="card cg-lanes">${C.exercises.map((e) => {
+      const selected = SELECTED.includes(e.name);
+      return `<div class="cg-lane${selected ? ' is-selected' : ''}">
       <span class="cg-badge">${icon(KINDS[e.kind].icon)}</span>
-      <div class="cg-who"><b>${e.name}</b><small>${e.detail}</small><div class="cg-tags">${kindChip(e.name)}<span class="cg-tag cg-only-narrow">${e.usedInSessions.length} ${e.usedInSessions.length === 1 ? 'sesión' : 'sesiones'}</span></div></div>
+      <div class="cg-who"><b>${e.name}</b><small>${e.detail}</small><div class="cg-tags">${kindChip(e.name)}<span class="cg-tag cg-only-narrow">${plural(e.usedInSessions.length, 'sesión', 'sesiones')}</span></div></div>
       <div class="cg-uses"><b>${e.usedInSessions.length}</b><small>${e.usedInSessions.length === 1 ? 'sesión' : 'sesiones'}</small><div class="cg-use-bar"><span style="width:${Math.round((e.usedInSessions.length / 9) * 100)}%"></span></div></div>
-      <span class="cg-icon-btn">${icon('more', 'icon-sm')}</span>
-    </div>`).join('')}</div>`;
+      ${checkbox(selected)}
+    </div>`;
+    }).join('')}</div>`;
   }
 
   function plansView() {
@@ -168,14 +174,30 @@
       </div>`;
   }
 
+  function bulkBar() {
+    return `<div class="cg-bulk">
+      <div class="cg-bulk-info">
+        ${checkbox(true)}
+        <div><b>2 seleccionados</b><small>Trote suave · Cuestas largas</small></div>
+      </div>
+      <div class="cg-bulk-actions">
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('book', 'icon-sm')} Adjuntar a sesión</button>
+        <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
+        <span class="cg-link">Cancelar</span>
+      </div>
+    </div>`;
+  }
+
   function exercisesView() {
     return `${facts('exercises')}
       <div class="split">
         <div class="stack">
+          ${bulkBar()}
           ${exerciseLanes()}
-          <p class="cg-note">La búsqueda filtra por nombre en el momento. ${C.exercises.filter((e) => !e.usedInSessions.length).map((e) => e.name).join(' y ')} todavía no se usan en ninguna sesión.</p>
+          <p class="cg-note">La búsqueda filtra por nombre en el momento. ${C.exercises.filter((e) => !e.usedInSessions.length).map((e) => e.name).join(' y ')} todavía no se usan en ninguna sesión. Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
         </div>
-        <aside class="stack">${createExerciseCard()}${bulkCard()}${statesCard('exercises')}</aside>
+        <aside class="stack">${createExerciseCard()}${statesCard('exercises')}</aside>
       </div>`;
   }
 
@@ -261,15 +283,6 @@
     </div>`;
   }
 
-  function bulkCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Selección</span><h2>Acciones en bloque</h2></div></div>
-      <div class="cg-bulk"><div><b>2 seleccionados</b><small>Trote suave · Cuestas largas</small></div><span class="cg-link">Cancelar</span></div>
-      <div class="cg-menu"><span>${icon('copy', 'icon-sm')} Clonar</span><span>${icon('book', 'icon-sm')} Adjuntar a sesión existente</span><span class="danger">${icon('trash', 'icon-sm')} Eliminar</span></div>
-      <p class="cg-note">«Seleccionar» cambia el menú por una casilla. El borrado en bloque avisa por cada ejercicio en qué sesiones se usa y pide confirmar antes de seguir.</p>
-    </div>`;
-  }
-
   function statesCard(view) {
     const states = view === 'plans'
       ? [
@@ -287,7 +300,7 @@
         : [
           { title: 'Cargando', body: 'Carriles en esqueleto.', skel: true },
           { title: 'Vacío', body: 'Todavía no creaste ningún ejercicio.', link: 'Crear ejercicio' },
-          { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.' },
+          { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.', link: 'Limpiar búsqueda' },
           { title: 'Error', body: 'No pudimos cargar tus ejercicios.', link: 'Reintentar' },
         ];
     return `<div class="card cg-panel">
@@ -303,7 +316,18 @@
       if (role !== 'trainer') {
         return `<section class="page cg cg-pista">
           <div class="page-head"><div><h1>Catálogo</h1><p class="sub">Biblioteca del entrenador</p></div></div>
-          <div class="card"><div class="empty">${icon('book', 'icon-lg')}<div><b>El catálogo pertenece al entrenador</b><p class="small muted">Los corredores ven sus sesiones desde el calendario.</p></div></div></div>
+          <div class="card cg-fallback">
+            <span class="cg-fallback-icon">${icon('book', 'icon-lg')}</span>
+            <div>
+              <span class="cg-kicker">Solo entrenador</span>
+              <h2>El catálogo lo arma tu entrenador</h2>
+              <p>Acá viven los planes, las sesiones y los ejercicios del equipo. Como corredor, tus entrenamientos aparecen en el calendario y en tu historial.</p>
+              <div class="cg-fallback-actions">
+                <a class="btn btn-primary btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
+                <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('activity', 'icon-sm')} Ver historial</a>
+              </div>
+            </div>
+          </div>
         </section>`;
       }
       const body = view === 'sessions' ? sessionsView() : view === 'exercises' ? exercisesView() : plansView();

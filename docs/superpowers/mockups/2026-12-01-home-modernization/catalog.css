@@ -114,6 +114,10 @@
 .cg-toggle { margin-top: 4px; }
 .cg-toggle a { min-height: 28px; padding: 0 10px; font-size: 11px; }
 
+/* Cabeceras de tabla legibles a 390 (core las deja en 10.5). */
+.cg-table th { font-size: 11px; letter-spacing: .06em; }
+.cg-table tbody tr:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+
 .cg-detail-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .cg-subhead {
   display: flex;
@@ -130,7 +134,7 @@
 .cg-subhead span { letter-spacing: 0; text-transform: none; font-weight: 650; }
 
 .cg-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.cg-num { padding: 10px; border: 1px solid var(--line); border-radius: 11px; }
+.cg-num { padding: 10px; border-radius: 11px; background: var(--surface-2); }
 .cg-num .k { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
 .cg-num b { display: block; margin-top: 3px; font-size: 18px; font-weight: 850; font-variant-numeric: tabular-nums; }
 
@@ -153,7 +157,7 @@
 .cg-days { display: grid; }
 .cg-day {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) auto;
+  grid-template-columns: 62px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
   padding: 10px 0;
@@ -166,11 +170,27 @@
 .cg-day-main small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .cg-day.is-rest .cg-day-main b { color: var(--muted); font-weight: 650; }
 
-.cg-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.cg-role { padding: 7px 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); }
-.cg-role .k { display: block; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.cg-role b { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 750; }
-.cg-role small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+/* Ejercicios de la sesión dentro de un día: filas, no cajas dentro de la card. */
+.cg-roles { display: grid; margin-top: 8px; border-top: 1px solid var(--line); }
+.cg-role {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.cg-role:first-child { border-top: 0; }
+.cg-role .k {
+  flex: 0 0 96px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cg-role-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.cg-role b { font-size: 12px; font-weight: 750; }
+.cg-role small { color: var(--muted); font-size: 11px; }
 .cg-role.r-warmup .k { color: #be123c; }
 .cg-role.r-main .k { color: var(--text); }
 .cg-role.r-cooldown .k { color: #0f766e; }
@@ -211,6 +231,8 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   border-top: 1px solid var(--line);
 }
 .cg-lane:first-child { border-top: 0; }
+.cg-lane:hover { background: color-mix(in srgb, var(--text) 3%, transparent); }
+.cg-lane.is-selected { background: color-mix(in srgb, var(--primary) 8%, transparent); border-radius: 10px; }
 .cg-badge {
   display: grid;
   place-items: center;
@@ -236,6 +258,7 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   font-weight: 700;
   letter-spacing: .02em;
 }
+.cg-tag b { color: var(--text); font-weight: 750; }
 .cg-uses { white-space: nowrap; }
 .cg-uses b { display: inline; font-size: 17px; font-weight: 850; font-variant-numeric: tabular-nums; }
 .cg-uses small { display: inline; margin-left: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
@@ -255,13 +278,18 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
+  transition: border-color .15s, background .15s;
 }
+.cg-card:hover { border-color: var(--line-strong); }
 .cg-card .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .cg-card h3 { margin: 0; font-size: 13.5px; font-weight: 750; letter-spacing: -.01em; line-height: 1.3; }
 .cg-card .sub { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
-.cg-card .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
-.cg-card .nums .k { display: block; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.cg-card .nums b { display: block; margin-top: 2px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Las tres cifras van en filas: en cuatro columnas de card, los rótulos no entran. */
+.cg-card .nums { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
+.cg-card .nums > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cg-card .nums .k { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.cg-card .nums b { display: block; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cg-card .cg-kind { white-space: normal; line-height: 1.2; text-align: left; }
 .cg-card.is-selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
 
 /* Formularios de alta (mock, no interactivos) */
@@ -310,37 +338,47 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   place-items: center;
   width: 20px;
   height: 20px;
-  border: 1.5px solid var(--primary);
+  flex-shrink: 0;
+  border: 1.5px solid var(--line-strong);
   border-radius: 6px;
-  background: var(--primary);
+  background: var(--surface);
   color: var(--primary-ink);
 }
+.cg-checkbox.is-on { border-color: var(--primary); background: var(--primary); }
 
 .btn.cg-danger { background: #dc2626; color: #fff; }
 .btn.cg-danger:hover { filter: brightness(.95); }
+/* Modo selección activo: el botón de entrada se tiñe en vez de repetir "Seleccionar". */
+.cg .btn.is-on { border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: var(--primary-tint); color: var(--accent-deep); }
 
 .cg-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cg-kinds .cg-kind { min-height: 30px; justify-content: flex-start; white-space: normal; line-height: 1.2; text-align: left; }
+.cg-kinds .cg-kind:last-child { grid-column: 1 / -1; }
 .cg-kinds .cg-kind.is-on { outline: 1.5px solid var(--primary); outline-offset: -1.5px; }
 
 .cg-menu { display: grid; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .cg-menu span { display: flex; align-items: center; gap: 7px; padding: 6px 7px; border-radius: 7px; font-size: 11.5px; }
-.cg-menu span.danger { color: #dc2626; }
+.cg-menu span:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.cg-menu span.danger { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; color: #dc2626; }
 html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
 
+/* Barra de selección: vive en el flujo, arriba de la grilla, nunca flotando. */
 .cg-bulk {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 11px;
   background: var(--surface-2);
 }
-.cg-bulk b { font-size: 12px; font-weight: 750; }
-.cg-bulk small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+.cg-bulk-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cg-bulk-info b { font-size: 12px; font-weight: 750; }
+.cg-bulk-info small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+.cg-bulk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cg-bulk-actions .btn { min-height: 32px; padding: 0 11px; font-size: 11.5px; }
 
 .cg-warn { padding: 12px; border: 1px solid var(--warn-line); border-radius: 11px; background: var(--warn-tint); }
 .cg-warn b { display: block; color: var(--warn); font-size: 12px; font-weight: 800; }
@@ -368,12 +406,15 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
   color: var(--muted);
   background: var(--surface-2);
 }
+.cg-icon-btn:hover { color: var(--text); background: var(--surface-3); }
 
 /* Base: tabla familiar */
 .cg-base .cg-table td:first-child { min-width: 0; }
 .cg-base .cg-table .cg-kicker { margin-bottom: 2px; }
 .cg-base .cg-table .cg-chips { margin-top: 5px; }
 .cg-base .cg-menu-cell { width: 34px; text-align: right; }
+.cg-base .cg-table .cg-kind { white-space: normal; line-height: 1.2; text-align: left; }
+.cg-ex-empty { color: var(--muted); font-size: 11px; }
 
 /* Pista: carriles con uso a la derecha */
 .cg-pista .cg-lanes { padding: 4px 18px 8px; }
@@ -381,18 +422,40 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
 .cg-pista .cg-lane-plan { grid-template-columns: 54px minmax(0, 1fr) auto; }
 .cg-pista .cg-uses b { font-size: 18px; }
 .cg-pista .cg-panel-head h2 { font-size: 18px; }
-.cg-pista .cg-day { grid-template-columns: 66px minmax(0, 1fr); }
+.cg-pista .cg-day { grid-template-columns: 72px minmax(0, 1fr); }
+.cg-pista .cg-day-lead { display: grid; gap: 2px; align-content: start; }
 .cg-pista .cg-day > .pill { display: none; }
 .cg-pista .cg-day-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .cg-pista .cg-form .cg-input { border-radius: 8px; background: transparent; }
 
 /* Pulso: tarjetas con adopción */
-.cg-pulso .cg-lane { grid-template-columns: 40px minmax(0, 1fr) 84px; padding: 14px 0; }
+.cg-pulso .cg-lane { grid-template-columns: 40px minmax(0, 1fr) 84px auto; padding: 14px 0; }
 .cg-pulso .cg-use-bar { width: 84px; }
-.cg-pulso .cg-uses .cg-icon-btn { margin: 7px 0 0 auto; }
 .cg-pulso .cg-card h3 { font-size: 14px; }
 .cg-pulso .cg-ring { width: 132px; height: 132px; margin: 4px auto 10px; }
+.cg-pulso .cg-ring .center small { font-size: 11px; letter-spacing: .04em; }
 .cg-pulso .cg-grid { gap: 10px; }
+
+/* Corredor: el catálogo es del entrenador; la pantalla explica y ofrece salida. */
+.cg-fallback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 22px;
+}
+.cg-fallback-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary-tint);
+  color: var(--accent-deep);
+}
+.cg-fallback h2 { margin-top: 3px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.cg-fallback p { margin-top: 6px; max-width: 54ch; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.cg-fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
 @media (max-width: 1100px) {
   .cg-detail-grid { grid-template-columns: minmax(0, 1fr); }
@@ -404,8 +467,8 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
   .cg-fact:nth-child(3) { padding-left: 0; border-left: 0; }
   .cg-fact:nth-child(3),
   .cg-fact:nth-child(4) { padding-top: 2px; }
-  .cg-roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cg-pulso .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* A 768 la columna de ejercicios obliga a dos líneas de chips por fila. */
+  .cg-base .cg-table .hide-narrow { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -420,11 +483,9 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
   .cg-pista .cg-lane { grid-template-columns: 36px minmax(0, 1fr) auto; }
   .cg-pista .cg-uses { display: none; }
   .cg-only-narrow { display: inline-flex; }
-  .cg-pulso .cg-lane { grid-template-columns: 36px minmax(0, 1fr); }
+  .cg-pulso .cg-lane { grid-template-columns: 36px minmax(0, 1fr) auto; }
   .cg-pulso .cg-uses { display: none; }
   .cg-day { grid-template-columns: 54px minmax(0, 1fr); }
-  .cg-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cg-base .cg-table .hide-narrow { display: none; }
   .cg-base .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .cg-base .grid-3 .card { padding: 12px; }
   .cg-base .grid-3 .stat .value { font-size: 26px; }
@@ -432,14 +493,18 @@ html[data-theme='dark'] .cg-menu span.danger { color: #f87171; }
   .cg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .cg-card { padding: 11px; gap: 8px; }
   .cg-card h3 { font-size: 12.5px; }
-  .cg-card .nums { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-top: 8px; }
-  .cg-card .nums > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .cg-card .nums .k { font-size: 11px; }
-  .cg-card .nums b { margin-top: 0; font-size: 13px; }
+  .cg-card .nums { padding-top: 8px; }
+  /* En dos columnas de card el rótulo del tipo no entra: queda el icono. */
+  .cg-card .cg-kind { width: 30px; height: 30px; min-height: 30px; padding: 0; justify-content: center; border-radius: 9px; }
+  .cg-card .cg-kind span { display: none; }
   .cg-kinds { grid-template-columns: minmax(0, 1fr); }
-  .cg-pulso .cg-lane { grid-template-columns: 36px minmax(0, 1fr); }
+  .cg-kinds .cg-kind:last-child { grid-column: 1 / -1; }
+  .cg-bulk { align-items: flex-start; }
+  .cg-bulk-actions { width: 100%; }
+  .cg-bulk-actions .btn { flex: 1 1 auto; }
+  .cg-bulk-actions .cg-link { margin-left: auto; }
 }
 
-@media (max-width: 420px) {
-  .cg-roles { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 520px) {
+  .cg-fallback { grid-template-columns: minmax(0, 1fr); padding: 18px; }
 }

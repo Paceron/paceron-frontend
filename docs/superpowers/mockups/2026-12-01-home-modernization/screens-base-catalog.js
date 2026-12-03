@@ -20,6 +20,7 @@
   ];
 
   const kindOf = (name) => C.exercises.find((e) => e.name === name);
+  const plural = window.CATALOG.plural;
   const usage = (n, one, many) => (n > 0
     ? `<span class="cg-link">Usado en ${n} ${n === 1 ? one : many}</span>`
     : `<span class="cg-link" aria-disabled="true">Usado en 0 ${many}</span>`);
@@ -56,7 +57,7 @@
 
   function headActions(view) {
     if (view === 'sessions') return `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear sesión</button>`;
-    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm" data-noop>Seleccionar</button><button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear ejercicio</button>`;
+    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear ejercicio</button>`;
     return `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear plan</button>`;
   }
 
@@ -76,7 +77,7 @@
     const rows = C.plans.map((p) => `<tr>
       <td><b>${p.name}</b><br><span class="small muted">Actualizado ${p.updated}</span></td>
       <td class="num">${p.stats.days}</td>
-      <td class="num">${p.stats.sessions.length} sesiones</td>
+      <td class="num">${p.stats.sessions.length}</td>
       <td class="num hide-narrow">${p.stats.presencial}</td>
       <td class="right"><span class="cg-icon-btn">${icon('chevron', 'icon-sm')}</span></td>
     </tr>`).join('');
@@ -104,7 +105,7 @@
     </div>`).join('');
     const expanded = day.n === 1 && day.activities[0].session
       ? `<div class="cg-roles">${C.sessions.find((s) => s.name === day.activities[0].session).exercises.map((entry) => `<div class="cg-role r-${entry.role}">
-          <span class="k">${C.roleLabels[entry.role]}</span><b>${exerciseLabel(entry)}</b><small>${kindOf(entry.name).detail}</small>
+          <span class="k">${C.roleLabels[entry.role]}</span><span class="cg-role-body"><b>${exerciseLabel(entry)}</b><small>${kindOf(entry.name).detail}</small></span>
         </div>`).join('')}</div>`
       : '';
     return `<div class="cg-day">
@@ -120,8 +121,7 @@
       const count = p.days.reduce((n, d) => n + d.activities.filter((a) => a.session === name).length, 0);
       const presencial = p.days.reduce((n, d) => n + d.activities.filter((a) => a.session === name && a.presencial).length, 0);
       return `<div class="cg-row">
-        <div class="cg-row-main"><b>${name}</b><small>${days.length === 1 ? 'Día' : 'Días'} ${days.join(', ')} · ${count} ${count === 1 ? 'actividad' : 'actividades'}${presencial ? ` · ${presencial} presencial` : ''}</small></div>
-        <span class="cg-tag">${p.stats.sessions.indexOf(name) + 1}</span>
+        <div class="cg-row-main"><b>${name}</b><small>${days.length === 1 ? 'Día' : 'Días'} ${days.join(', ')} · ${plural(count, 'actividad', 'actividades')}${presencial ? ` · ${plural(presencial, 'presencial', 'presenciales')}` : ''}</small></div>
       </div>`;
     }).join('');
     return `<div class="card cg-panel">
@@ -130,15 +130,15 @@
         <div class="cg-actions">
           <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
+          <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
         </div>
       </div>
       <div class="cg-chips">
         <span class="cg-chip is-accent">${p.stats.days} días</span>
-        <span class="cg-chip">${p.stats.sessions.length} sesiones</span>
-        ${p.stats.presencial ? `<span class="cg-chip">${p.stats.presencial} presenciales</span>` : ''}
-        ${p.stats.async ? `<span class="cg-chip">${p.stats.async} asíncronas</span>` : ''}
-        ${p.stats.other ? `<span class="cg-chip">${p.stats.other} otra actividad</span>` : ''}
+        <span class="cg-chip">${plural(p.stats.sessions.length, 'sesión', 'sesiones')}</span>
+        ${p.stats.presencial ? `<span class="cg-chip">${plural(p.stats.presencial, 'presencial', 'presenciales')}</span>` : ''}
+        ${p.stats.async ? `<span class="cg-chip">${plural(p.stats.async, 'asíncrona', 'asíncronas')}</span>` : ''}
+        ${p.stats.other ? `<span class="cg-chip">${plural(p.stats.other, 'de otro tipo', 'de otro tipo')}</span>` : ''}
       </div>
       <p class="cg-desc">${p.description}</p>
       <div class="cg-meta"><span>Creado por <b>${C.owner}</b></span><span>Actualizado ${p.updated}</span></div>
@@ -150,7 +150,7 @@
             <div class="cg-num"><span class="k">Descansos</span><b>${p.stats.restDays}</b></div>
             <div class="cg-num"><span class="k">Otras</span><b>${p.stats.other}</b></div>
           </div>
-          <div class="cg-subhead" style="margin-top:16px"><b>Sesiones incluidas</b><span>${p.stats.sessions.length}</span></div>
+          <div class="cg-subhead" style="margin-top:16px"><b>Sesiones incluidas</b><span>${plural(p.stats.sessions.length, 'sesión', 'sesiones')}</span></div>
           <div class="cg-rows">${sessionRows}</div>
         </div>
         <div>
@@ -172,18 +172,27 @@
       </div>`;
   }
 
+  function exerciseCells(session) {
+    return C.roleOrder.map((role) => {
+      const items = session.exercises.filter((e) => e.role === role);
+      return `<td class="hide-narrow">${items.length
+        ? items.map((e) => nameChip(e.name, exerciseLabel(e))).join('')
+        : '<span class="cg-ex-empty">—</span>'}</td>`;
+    }).join('');
+  }
+
   function sessionsTable() {
     const rows = C.sessions.map((s) => `<tr>
       <td><b>${s.name}</b><br><span class="small muted">${s.description}</span>
         <div class="cg-chips">${s.exercises.length} ${s.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}${s.exercises.some((e) => e.repeat > 1) ? ' · con series' : ''} · ${usage(s.usedInPlans.length, 'plan', 'planes')}</div>
       </td>
-      <td class="hide-narrow"><div class="cg-chips">${s.exercises.map((e) => nameChip(e.name, exerciseLabel(e))).join('')}</div></td>
+      ${exerciseCells(s)}
       <td class="cg-menu-cell"><span class="cg-icon-btn">${icon('more', 'icon-sm')}</span></td>
     </tr>`).join('');
     return `<div class="card flush">
       <div class="cg-table-head"><div><b>Tus sesiones</b><span class="cg-hint"> · cada fila muestra en qué planes se usa</span></div><span class="pill">${C.summary.sessions}</span></div>
       <table class="table cg-table">
-        <thead><tr><th>Sesión</th><th class="hide-narrow">Ejercicios</th><th></th></tr></thead>
+        <thead><tr><th>Sesión</th>${C.roleOrder.map((role) => `<th class="hide-narrow">${C.roleLabels[role]}</th>`).join('')}<th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -212,14 +221,33 @@
     </div>`;
   }
 
+  const SELECTED = ['Trote suave', 'Cuestas largas'];
+  const checkbox = (on) => `<span class="cg-checkbox${on ? ' is-on' : ''}">${on ? icon('check', 'icon-xs') : ''}</span>`;
+
   function exerciseCard(e) {
-    return `<div class="cg-card">
+    const selected = SELECTED.includes(e.name);
+    return `<div class="cg-card${selected ? ' is-selected' : ''}">
       <div class="top">
-        ${kindChip(e.name, true)}
-        <span class="cg-icon-btn">${icon('more', 'icon-sm')}</span>
+        ${kindChip(e.name)}
+        ${checkbox(selected)}
       </div>
       <div><h3>${e.name}</h3><p class="sub">${e.detail}</p></div>
       ${usage(e.usedInSessions.length, 'sesión', 'sesiones')}
+    </div>`;
+  }
+
+  function bulkBar() {
+    return `<div class="cg-bulk">
+      <div class="cg-bulk-info">
+        ${checkbox(true)}
+        <div><b>2 seleccionados</b><small>Trote suave · Cuestas largas</small></div>
+      </div>
+      <div class="cg-bulk-actions">
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('book', 'icon-sm')} Adjuntar a sesión</button>
+        <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
+        <span class="cg-link">Cancelar</span>
+      </div>
     </div>`;
   }
 
@@ -227,10 +255,11 @@
     const unused = C.exercises.filter((e) => e.usedInSessions.length === 0);
     return `<div class="split">
       <div class="stack">
+        ${bulkBar()}
         <div class="cg-grid">${C.exercises.map((e) => exerciseCard(e)).join('')}</div>
-        <p class="cg-note">Búsqueda local por nombre. <b>${C.usage.exerciseUses}</b> usos en sesiones en total; ${unused.map((e) => e.name).join(' y ')} todavía no se usan.</p>
+        <p class="cg-note">Búsqueda local por nombre. <b>${C.usage.exerciseUses}</b> usos en sesiones en total; ${unused.map((e) => e.name).join(' y ')} todavía no se usan. Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
       </div>
-      <aside class="stack">${createExerciseCard()}${bulkCard()}${statesCard('exercises')}</aside>
+      <aside class="stack">${createExerciseCard()}${statesCard('exercises')}</aside>
     </div>`;
   }
 
@@ -321,22 +350,6 @@
     </div>`;
   }
 
-  function bulkCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Selección</span><h2>Acciones en bloque</h2></div></div>
-      <div class="cg-bulk">
-        <div><b>2 seleccionados</b><small>Trote suave · Cuestas largas</small></div>
-        <span class="cg-link">Cancelar</span>
-      </div>
-      <div class="cg-menu">
-        <span>${icon('copy', 'icon-sm')} Clonar seleccionados</span>
-        <span>${icon('book', 'icon-sm')} Adjuntar a sesión existente</span>
-        <span class="danger">${icon('trash', 'icon-sm')} Eliminar</span>
-      </div>
-      <p class="cg-note">«Seleccionar» cambia el menú de cada tarjeta por una casilla. Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
-    </div>`;
-  }
-
   function statesCard(view) {
     const states = view === 'plans'
       ? [
@@ -354,7 +367,7 @@
         : [
           { title: 'Cargando', body: 'Tarjetas en esqueleto mientras carga.', skel: true },
           { title: 'Vacío', body: 'Todavía no creaste ningún ejercicio.', link: 'Crear ejercicio' },
-          { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.' },
+          { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.', link: 'Limpiar búsqueda' },
           { title: 'Error', body: 'No pudimos cargar tus ejercicios.', link: 'Reintentar' },
         ];
     return `<div class="card cg-panel">
@@ -383,7 +396,18 @@
       if (role !== 'trainer') {
         return `<section class="page cg cg-base">
           <div class="page-head"><div><h1>Catálogo</h1><p class="sub">Biblioteca del entrenador</p></div></div>
-          <div class="card"><div class="empty">${icon('book', 'icon-lg')}<div><b>El catálogo pertenece al entrenador</b><p class="small muted">Los corredores ven sus sesiones desde el calendario.</p></div></div></div>
+          <div class="card cg-fallback">
+            <span class="cg-fallback-icon">${icon('book', 'icon-lg')}</span>
+            <div>
+              <span class="cg-kicker">Solo entrenador</span>
+              <h2>El catálogo lo arma tu entrenador</h2>
+              <p>Acá viven los planes, las sesiones y los ejercicios del equipo. Como corredor, tus entrenamientos aparecen en el calendario y en tu historial.</p>
+              <div class="cg-fallback-actions">
+                <a class="btn btn-primary btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
+                <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('activity', 'icon-sm')} Ver historial</a>
+              </div>
+            </div>
+          </div>
         </section>`;
       }
       const body = view === 'sessions' ? sessionsView() : view === 'exercises' ? exercisesView() : plansView();
