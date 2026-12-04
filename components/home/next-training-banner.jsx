@@ -175,11 +175,14 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
   // teclado adentro / un arrastre en curso tampoco: el contenido cambia justo
   // debajo del cursor o del lector de pantalla.
   const reducedMotion = useReducedMotion();
-  // Dos causas de pausa que no se pisan: puntero/foco encima y arrastre en
-  // curso. Soltar el arrastre no debe reanudar si el mouse sigue sobre la card.
-  const [pointerPaused, setPointerPaused] = useState(false);
+  // Tres causas de pausa que no se pisan: puntero encima, foco de teclado
+  // adentro y arrastre en curso. Soltar el arrastre no debe reanudar si el
+  // mouse sigue sobre la card, y sacar el mouse no debe reanudar si el foco
+  // sigue adentro.
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const autoplayPaused = reducedMotion || pointerPaused || dragging;
+  const autoplayPaused = reducedMotion || hoverPaused || focusPaused || dragging;
   const [pageWidth, setPageWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [uniformCardHeight, setUniformCardHeight] = useState(0);
@@ -337,11 +340,11 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
       <View
         className="relative w-full"
         nativeID="next-training-banner-carousel"
-        onBlur={isWeb ? () => setPointerPaused(false) : undefined}
-        onFocus={isWeb ? () => setPointerPaused(true) : undefined}
+        onBlur={isWeb ? () => setFocusPaused(false) : undefined}
+        onFocus={isWeb ? () => setFocusPaused(true) : undefined}
         onLayout={(event) => setPageWidth(event.nativeEvent.layout.width)}
-        onMouseEnter={isWeb ? () => setPointerPaused(true) : undefined}
-        onMouseLeave={isWeb ? () => setPointerPaused(false) : undefined}
+        onMouseEnter={isWeb ? () => setHoverPaused(true) : undefined}
+        onMouseLeave={isWeb ? () => setHoverPaused(false) : undefined}
         testID="next-training-banner-carousel"
       >
         {nextTrainings.length > 1 ? (
@@ -350,6 +353,7 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
             decelerationRate="fast"
             horizontal
             nativeID="next-training-banner-carousel-pages"
+            onMomentumScrollBegin={() => setDragging(true)}
             onMomentumScrollEnd={handleScrollSettled}
             onScroll={onScrollEnd}
             onScrollBeginDrag={() => {
