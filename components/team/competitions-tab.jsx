@@ -314,7 +314,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
         {hasActions && (
           <View className="ml-auto flex-row items-center gap-1.5" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
             <IconTooltip align="end" idPrefix={`${idPrefix}-participants-tooltip`} label="Participantes" position="bottom">
-              <Pressable className="h-8 flex-row items-center justify-center gap-1 rounded-full bg-slate-100 px-2 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-participants-button`} onPress={() => onOpenParticipants(competition)} testID={`${idPrefix}-participants-button`}>
+              <Pressable className="h-8 flex-row items-center justify-center gap-1 rounded-full bg-slate-100 px-2 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-participants-button`} onPress={() => onOpenParticipants(competition)} testID={`${idPrefix}-participants-button`}>
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-group" size={18} />
                 <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-participants-count`} testID={`${idPrefix}-participants-count`}>
                   {participantCount}
@@ -323,14 +323,14 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             </IconTooltip>
             {canViewRanking && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-ranking-tooltip`} label="Ver ranking" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-ranking-button`} onPress={() => onOpenRanking(competition)} testID={`${idPrefix}-ranking-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-ranking-button`} onPress={() => onOpenRanking(competition)} testID={`${idPrefix}-ranking-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="podium" size={18} />
                 </Pressable>
               </IconTooltip>
             )}
             {canViewRanking && competition.type === 'route' && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-attempts-tooltip`} label="Ver todos los intentos" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-attempts-button`} onPress={() => onOpenAttempts(competition)} testID={`${idPrefix}-attempts-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-attempts-button`} onPress={() => onOpenAttempts(competition)} testID={`${idPrefix}-attempts-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="format-list-bulleted" size={18} />
                 </Pressable>
               </IconTooltip>
@@ -338,7 +338,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             {canApproveReject && (
               <>
                 <IconTooltip align="end" idPrefix={`${idPrefix}-approve-tooltip`} label="Aprobar" position="bottom">
-                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-emerald-100 active:opacity-70 disabled:opacity-60 dark:bg-emerald-900/30" disabled={busy} nativeID={`${idPrefix}-approve-button`} onPress={() => onApprove(competition.id)} testID={`${idPrefix}-approve-button`}>
+                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-emerald-100 active:opacity-70 disabled:opacity-60 dark:bg-emerald-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-approve-button`} onPress={() => onApprove(competition.id)} testID={`${idPrefix}-approve-button`}>
                     {busyAction === 'approve' ? (
                       <ActivityIndicator color="#16a34a" size="small" />
                     ) : (
@@ -347,7 +347,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
                   </Pressable>
                 </IconTooltip>
                 <IconTooltip align="end" idPrefix={`${idPrefix}-reject-tooltip`} label="Rechazar" position="bottom">
-                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} nativeID={`${idPrefix}-reject-button`} onPress={() => onReject(competition.id)} testID={`${idPrefix}-reject-button`}>
+                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-reject-button`} onPress={() => onReject(competition.id)} testID={`${idPrefix}-reject-button`}>
                     {busyAction === 'reject' ? (
                       <ActivityIndicator color="#ef4444" size="small" />
                     ) : (
@@ -359,7 +359,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             )}
             {isOwnPendingProposal && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-cancel-tooltip`} label="Cancelar propuesta" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} nativeID={`${idPrefix}-cancel-button`} onPress={() => onCancel(competition.id)} testID={`${idPrefix}-cancel-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-cancel-button`} onPress={() => onCancel(competition.id)} testID={`${idPrefix}-cancel-button`}>
                   {busyAction === 'cancel' ? (
                     <ActivityIndicator color="#ef4444" size="small" />
                   ) : (
@@ -370,7 +370,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             )}
             {canClose && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-close-tooltip`} label="Cerrar competencia" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-amber-100 active:opacity-70 disabled:opacity-60 dark:bg-amber-900/30" disabled={busy} nativeID={`${idPrefix}-close-button`} onPress={() => onClose(competition)} testID={`${idPrefix}-close-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-amber-100 active:opacity-70 disabled:opacity-60 dark:bg-amber-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-close-button`} onPress={() => onClose(competition)} testID={`${idPrefix}-close-button`}>
                   {busyAction === 'close' ? (
                     <ActivityIndicator color="#d97706" size="small" />
                   ) : (
@@ -381,7 +381,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             )}
             {canRunBase && !isWeb && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-run-tooltip`} label={runTooltipLabel} position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15 active:opacity-70 disabled:opacity-60" disabled={busy || !canPlayNow} nativeID={`${idPrefix}-run-button`} onPress={() => onRun(competition)} testID={`${idPrefix}-run-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15 active:opacity-70 disabled:opacity-60" disabled={busy || !canPlayNow} hitSlop={6} nativeID={`${idPrefix}-run-button`} onPress={() => onRun(competition)} testID={`${idPrefix}-run-button`}>
                   <MaterialCommunityIcons color={colors.primary} name="play" size={18} />
                 </Pressable>
               </IconTooltip>

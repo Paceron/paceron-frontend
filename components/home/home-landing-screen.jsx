@@ -14,7 +14,7 @@ function FeatureCard({ icon, title, description, colors }) {
     >
       <View className="mb-2 flex-row items-start align-center" nativeID={`home-landing-screen-feature-header-${icon}`} testID={`home-landing-screen-feature-header-${icon}`}>
         <View
-          className="h-12 w-12 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15 animate-pulse"
+          className="h-12 w-12 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15"
           nativeID={`home-landing-screen-feature-icon-${icon}`}
           testID={`home-landing-screen-feature-icon-${icon}`}
         >
@@ -160,7 +160,7 @@ export function HomeLandingScreen() {
               testID="home-landing-screen-ai-panel-copy"
             >
               <View
-                className="mb-6 flex-row items-center gap-2 self-start rounded-full bg-primary-tint dark:bg-primary/20 px-4 py-2 animate-pulse"
+                className="mb-6 flex-row items-center gap-2 self-start rounded-full bg-primary-tint dark:bg-primary/20 px-4 py-2"
                 nativeID="home-landing-screen-ai-panel-badge"
                 testID="home-landing-screen-ai-panel-badge"
               >
@@ -212,7 +212,7 @@ export function HomeLandingScreen() {
             >
               <View className="mb-2 flex-row items-start align-center" nativeID={`home-landing-screen-audience-header-${card.icon}`} testID={`home-landing-screen-audience-header-${card.icon}`}>
                 <View
-                  className="h-12 w-12 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15 animate-pulse"
+                  className="h-12 w-12 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15"
                   nativeID={`home-landing-screen-audience-icon-${card.icon}`}
                   testID={`home-landing-screen-audience-icon-${card.icon}`}
                 >

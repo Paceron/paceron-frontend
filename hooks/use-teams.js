@@ -50,7 +50,7 @@ export function useMyMemberTeams(userId) {
       dtos.map((dto) => toTeamModel(dto)).filter((team) => team.ownerId !== Number(userId))),
     enabled: Boolean(userId),
   });
-  return { teams: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch };
 }
 
 // Opciones de la query de un equipo puntual, compartidas por useTeam y por

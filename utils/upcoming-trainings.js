@@ -37,10 +37,17 @@ export function selectUpcomingTrainings(days, now = new Date()) {
 
 const CLOSED_RUNNER_STATUSES = new Set(['finished', 'interrupted']);
 
+// Un `runner_session` cerrado (terminado o interrumpido) ya no es "el próximo
+// entrenamiento". Exportado para que el banner pueda dejar de pedir estados
+// cuando todas las sesiones de un día ya están cerradas.
+export function isClosedRunnerStatus(status) {
+  return CLOSED_RUNNER_STATUSES.has(status);
+}
+
 export function filterUpcomingTrainingsByStatus(trainings, statusBySessionId = {}) {
   return trainings.filter((training) => {
     const sessionInstanceId = training.sessionInstance?.id;
     if (sessionInstanceId == null) return true;
-    return !CLOSED_RUNNER_STATUSES.has(statusBySessionId[String(sessionInstanceId)]);
+    return !isClosedRunnerStatus(statusBySessionId[String(sessionInstanceId)]);
   });
 }

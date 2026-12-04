@@ -12,6 +12,7 @@ import { pad2 } from '../../utils/calendar-month-range.js';
 import { ComplianceBadge } from '../comparison/compliance-badge.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { HomeReveal } from './home-reveal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 
 const WINDOW_DAYS = 90;
@@ -78,7 +79,7 @@ export function RecentTrainingsCard() {
   const dateFrom = toISODate(windowStart);
   const dateTo = toISODate(now);
 
-  const { list, loading } = useComparisonList({ dateFrom, dateTo, enabled: Boolean(userId) });
+  const { list, loading, error, refetch } = useComparisonList({ dateFrom, dateTo, enabled: Boolean(userId) });
 
   if (loading) {
     return (
@@ -97,9 +98,34 @@ export function RecentTrainingsCard() {
     );
   }
 
-  if (!list) return null;
-  const trainings = selectRecentFinishedTrainings(list.sessions);
-  if (trainings.length === 0) return null;
+  if (error) {
+    return (
+      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
+        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
+          Tus entrenamientos recientes
+        </Text>
+        <ErrorState
+          idPrefix="recent-trainings-card-error"
+          message="No pudimos cargar tus entrenamientos recientes."
+          onRetry={refetch}
+        />
+      </View>
+    );
+  }
+
+  const trainings = selectRecentFinishedTrainings(list?.sessions);
+  if (trainings.length === 0) {
+    return (
+      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
+        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
+          Tus entrenamientos recientes
+        </Text>
+        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-empty-label" testID="recent-trainings-card-empty-label">
+          Todavía no registraste entrenamientos en los últimos 90 días.
+        </Text>
+      </View>
+    );
+  }
 
   const goToHistory = () => {
     setCalendarTab('historial');
@@ -132,7 +158,7 @@ export function RecentTrainingsCard() {
         <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="recent-trainings-card-view-history-label" testID="recent-trainings-card-view-history-label">
           Ver historial
         </Text>
-        <MaterialCommunityIcons className="animate-pulse" color={colors.onSurfaceVariant} name="chevron-right" size={14} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={14} />
       </Pressable>
       </View>
     </HomeReveal>

@@ -43,7 +43,7 @@ export function AuthField({
         </Text>
         <View className={`h-12 flex-row items-center rounded-xl border ${borderColor}`} nativeID={`${idPrefix}-field-wrapper`} testID={`${idPrefix}-field-wrapper`}>
           <TextInput
-            className="flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none"
+            className="flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary"
             onBlur={onBlur}
             onChangeText={onChangeText}
             placeholderTextColor={colors.onSurfaceVariant}

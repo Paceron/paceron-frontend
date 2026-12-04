@@ -13,7 +13,7 @@ import { useRunnerKpis } from '../../hooks/use-runner-kpis.js';
 import { useTrainerHomeKpis } from '../../hooks/use-trainer-home-kpis.js';
 import { NextTrainingBannerView } from './next-training-banner.jsx';
 import { HomeReveal, HomeRevealProvider } from './home-reveal.jsx';
-import { HomeLoadingOverlay } from './home-loading-overlay.jsx';
+import { HomeLayoutSkeleton } from './home-layout-skeleton.jsx';
 import { StreakBanner } from './streak-banner.jsx';
 import { AchievementHighlightCard } from './achievement-highlight-card.jsx';
 import { RunnerKpisCard } from './runner-kpis-card.jsx';
@@ -45,7 +45,14 @@ export function AuthenticatedHomeScreen() {
     referenceDate: today,
   });
   const kpiLoading = activeRole === 'trainer' ? trainerKpis.loading : runnerKpis.loading;
-  const criticalLoading = Boolean(userId) && (userLoading || nextTrainingState.loading || kpiLoading);
+  // El estado de `runner_session` por sesión (una consulta por cada
+  // entrenamiento de los próximos 90 días) NO bloquea el Home: lo resuelve
+  // el banner con su propio spinner. Mientras estuvo acá, el Home quedaba
+  // tapado por el overlay hasta que terminaban decenas de GET, y las cards
+  // de racha/logros/cuotas/competencias no se veían ni con sus datos listos.
+  // Ver el riesgo documentado en
+  // docs/superpowers/specs/2026-11-20-home-loading-and-entry-reveal-design.md.
+  const criticalLoading = Boolean(userId) && (userLoading || nextTrainingState.calendarLoading || kpiLoading);
   const [revealState, setRevealState] = useState({ phase: 'hidden', revealKey: 0 });
   const criticalLoadingRef = useRef(criticalLoading);
   criticalLoadingRef.current = criticalLoading;
@@ -191,7 +198,7 @@ export function AuthenticatedHomeScreen() {
           </View>
         </HomeRevealProvider>
       </ScrollView>
-      <HomeLoadingOverlay visible={loadingVisible} />
+      <HomeLayoutSkeleton visible={loadingVisible} />
     </View>
   );
 }

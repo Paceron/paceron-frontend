@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -170,6 +170,19 @@ export function NextTrainingBannerView({ state }) {
 
 function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, onHeroPress, onCancelledPress }) {
   const { colorScheme } = useThemeMode();
+  // El carrusel rota solo cada 20s. Con `prefers-reduced-motion` no debe
+  // moverse sin que el usuario lo pida, y con el mouse encima / el foco de
+  // teclado adentro / un arrastre en curso tampoco: el contenido cambia justo
+  // debajo del cursor o del lector de pantalla.
+  const reducedMotion = useReducedMotion();
+  // Tres causas de pausa que no se pisan: puntero encima, foco de teclado
+  // adentro y arrastre en curso. Soltar el arrastre no debe reanudar si el
+  // mouse sigue sobre la card, y sacar el mouse no debe reanudar si el foco
+  // sigue adentro.
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const autoplayPaused = reducedMotion || hoverPaused || focusPaused || dragging;
   const [pageWidth, setPageWidth] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [uniformCardHeight, setUniformCardHeight] = useState(0);
@@ -262,12 +275,13 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
   }, [nextTrainings.length, pageWidth, scrollToX, setIndex]);
 
   useEffect(() => {
+    if (autoplayPaused) return undefined;
     if (nextTrainings.length <= 1 || pageWidth <= 0) return undefined;
     const timer = setTimeout(() => {
       scrollToIndex((currentIndex + 1) % nextTrainings.length);
     }, CAROUSEL_AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [currentIndex, nextTrainings.length, pageWidth, scrollToIndex]);
+  }, [autoplayPaused, currentIndex, nextTrainings.length, pageWidth, scrollToIndex]);
 
   const onScrollEnd = (event) => {
     if (pageWidth <= 0) return;
@@ -279,6 +293,14 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
     }
     const index = Math.round(offsetX / pageWidth);
     setIndex(Math.max(0, Math.min(nextTrainings.length - 1, index)));
+  };
+
+  // El arrastre manual pausa el autoplay (y lo reanuda al soltar); el
+  // `onScroll` que ya corre durante el gesto no puede reanudarlo, por eso el
+  // despausado vive solo en los dos eventos de fin.
+  const handleScrollSettled = (event) => {
+    setDragging(false);
+    onScrollEnd(event);
   };
 
   const renderTrainingCard = (session, key, idPrefix, isCarousel = false, index = 0) => (
@@ -299,6 +321,7 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
       idPrefix={idPrefix}
       isCarousel={isCarousel}
       isFetching={isFetching}
+      autoplayPaused={isCarousel ? autoplayPaused : false}
       onMeasureCardContentHeight={isCarousel ? measureContentCardHeight : undefined}
       onMeasureContentHeight={isCarousel ? measureCardContentHeight : undefined}
       onPress={() => onHeroPress(session)}
@@ -317,7 +340,11 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
       <View
         className="relative w-full"
         nativeID="next-training-banner-carousel"
+        onBlur={isWeb ? () => setFocusPaused(false) : undefined}
+        onFocus={isWeb ? () => setFocusPaused(true) : undefined}
         onLayout={(event) => setPageWidth(event.nativeEvent.layout.width)}
+        onMouseEnter={isWeb ? () => setHoverPaused(true) : undefined}
+        onMouseLeave={isWeb ? () => setHoverPaused(false) : undefined}
         testID="next-training-banner-carousel"
       >
         {nextTrainings.length > 1 ? (
@@ -326,9 +353,14 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
             decelerationRate="fast"
             horizontal
             nativeID="next-training-banner-carousel-pages"
-            onMomentumScrollEnd={onScrollEnd}
+            onMomentumScrollBegin={() => setDragging(true)}
+            onMomentumScrollEnd={handleScrollSettled}
             onScroll={onScrollEnd}
-            onScrollBeginDrag={clearProgrammaticScroll}
+            onScrollBeginDrag={() => {
+              clearProgrammaticScroll();
+              setDragging(true);
+            }}
+            onScrollEndDrag={handleScrollSettled}
             pagingEnabled
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
@@ -392,7 +424,7 @@ function CarouselArrow({ colorScheme, direction, disabled, idPrefix, onPress }) 
   );
 }
 
-function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFetching, idPrefix, isCarousel, carousel, activeIndex, uniformHeight, uniformContentHeight, onMeasureContentHeight, onMeasureCardContentHeight }) {
+function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFetching, idPrefix, isCarousel, autoplayPaused = false, carousel, activeIndex, uniformHeight, uniformContentHeight, onMeasureContentHeight, onMeasureCardContentHeight }) {
   const heroIcon = session.isPresencial ? 'map-marker-radius' : 'run-fast';
   const isActive = isCarousel ? Boolean(carousel?.isActive) : true;
   const reveal = useSharedValue(1);
@@ -505,7 +537,7 @@ function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFe
           />
         ) : null}
 
-        <CarouselProgressBar active={isCarousel && isActive} colorScheme={colorScheme} idPrefix={idPrefix} />
+        <CarouselProgressBar active={isCarousel && isActive && !autoplayPaused} colorScheme={colorScheme} idPrefix={idPrefix} />
       </View>
 
       {isFetching && (

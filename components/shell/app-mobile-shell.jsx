@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Dimensions, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -20,8 +20,6 @@ import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
 
 const isWeb = Platform.OS === 'web';
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const DRAWER_WIDTH = SCREEN_WIDTH;
 const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 // Alto real de TopAppBar (h-[60px] más abajo) — exportado para que
@@ -40,6 +38,7 @@ function TopAppBar({ onTogglePress, open }) {
       testID="mobile-topbar"
     >
       <IconButton
+        accessibilityState={{ expanded: open }}
         className="absolute left-4"
         icon={open ? 'close' : 'menu'}
         iconSize={24}
@@ -57,6 +56,7 @@ function TopAppBar({ onTogglePress, open }) {
 function NavigationDrawer({ open, pathname, onClose }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
 
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
@@ -78,12 +78,12 @@ function NavigationDrawer({ open, pathname, onClose }) {
   const notificationsBadgeCount = activeRole === 'trainer' ? pendingRequestsCount : myInvitationsCount;
   const { hasUnseen: gamificationHasUnseen } = useGamificationBadge();
 
-  const translateX = useSharedValue(-DRAWER_WIDTH);
+  const translateX = useSharedValue(-width);
 
   useEffect(() => {
-    translateX.value = withTiming(open ? 0 : -DRAWER_WIDTH, ANIMATION_CONFIG);
+    translateX.value = withTiming(open ? 0 : -width, ANIMATION_CONFIG);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, width]);
 
   useEffect(() => {
     if (!open) return;
@@ -119,9 +119,13 @@ function NavigationDrawer({ open, pathname, onClose }) {
   return (
     <>
       <Animated.View
+        accessibilityElementsHidden={!open}
+        aria-hidden={!open}
+        importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
         nativeID="mobile-drawer-panel"
+        pointerEvents={open ? 'auto' : 'none'}
         style={[
-          { position: 'absolute', top: 0, bottom: 0, left: 0, width: DRAWER_WIDTH, zIndex: 60 },
+          { position: 'absolute', top: 0, bottom: 0, left: 0, width, zIndex: 60 },
           drawerAnimatedStyle,
         ]}
         testID="mobile-drawer-panel"

@@ -287,7 +287,7 @@ export function SearchablePickerField({
                   // no hace falta pero no estorba.
                   autoCapitalize="none"
                   autoCorrect={false}
-                  className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+                  className="flex-1 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white"
                   nativeID={`${idPrefix}-modal-search-input`}
                   onChangeText={setQuery}
                   // El filtro ya está aplicado en vivo: la tecla de buscar

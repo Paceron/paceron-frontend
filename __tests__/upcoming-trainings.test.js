@@ -1,4 +1,4 @@
-import { filterUpcomingTrainingsByStatus, upcomingTrainingsRange, selectUpcomingTrainings } from '../utils/upcoming-trainings.js';
+import { filterUpcomingTrainingsByStatus, isClosedRunnerStatus, upcomingTrainingsRange, selectUpcomingTrainings } from '../utils/upcoming-trainings.js';
 
 describe('upcomingTrainingsRange', () => {
   it('returns from=today and to=today+90 days', () => {
@@ -76,5 +76,14 @@ describe('filterUpcomingTrainingsByStatus', () => {
 
   it('mantiene las sesiones sin estado conocido', () => {
     expect(filterUpcomingTrainingsByStatus(trainings, {}).map((t) => t.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
+describe('isClosedRunnerStatus', () => {
+  it('solo finished e interrupted cierran la sesión', () => {
+    expect(isClosedRunnerStatus('finished')).toBe(true);
+    expect(isClosedRunnerStatus('interrupted')).toBe(true);
+    expect(isClosedRunnerStatus('wip')).toBe(false);
+    expect(isClosedRunnerStatus(undefined)).toBe(false);
   });
 });

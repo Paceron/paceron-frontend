@@ -10,6 +10,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
 import { HomeReveal } from './home-reveal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 
 function statusLabel(competition) {
@@ -74,12 +75,12 @@ function ViewAllTile({ wide, onPress }) {
     <Pressable
       accessibilityLabel="Ver todas las competencias"
       accessibilityRole="button"
-      className={`items-center justify-center gap-2 border border-slate-400 rounded-full p-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 dark:border-slate-700 ${wide ? 'w-13' : 'flex-row gap-2'}`}
+      className={`items-center justify-center gap-2 border border-slate-400 rounded-full p-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 dark:border-slate-700 ${wide ? 'w-14 self-stretch' : 'flex-row gap-2'}`}
       nativeID="competitions-preview-card-view-all"
       onPress={onPress}
       testID="competitions-preview-card-view-all"
     >
-      <MaterialCommunityIcons className="animate-pulse" color={colors.onSurfaceVariant} name="dots-horizontal-circle-outline" size={14} />
+      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="dots-horizontal-circle-outline" size={14} />
       <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="competitions-preview-card-view-all-label" testID="competitions-preview-card-view-all-label">
         Ver más
       </Text>
@@ -92,7 +93,7 @@ export function CompetitionsPreviewCard() {
   const userId = useAuthStore((s) => s.userId);
   const isNarrow = useIsNarrowWeb();
   const setAchievementsTab = useAchievementsTabStore((s) => s.setActiveTab);
-  const { competitions, loading } = useMyCompetitions(userId, { status: 'active' });
+  const { competitions, loading, error, refetch } = useMyCompetitions(userId, { status: 'active' });
 
   if (loading) {
     return (
@@ -110,7 +111,33 @@ export function CompetitionsPreviewCard() {
     );
   }
 
-  if (competitions.length === 0) return null;
+  if (error) {
+    return (
+      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="competitions-preview-card" testID="competitions-preview-card">
+        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="competitions-preview-card-kicker" testID="competitions-preview-card-kicker">
+          Tus competencias
+        </Text>
+        <ErrorState
+          idPrefix="competitions-preview-card-error"
+          message="No pudimos cargar tus competencias."
+          onRetry={refetch}
+        />
+      </View>
+    );
+  }
+
+  if (competitions.length === 0) {
+    return (
+      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="competitions-preview-card-empty" testID="competitions-preview-card-empty">
+        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="competitions-preview-card-empty-kicker" testID="competitions-preview-card-empty-kicker">
+          Tus competencias
+        </Text>
+        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="competitions-preview-card-empty-label" testID="competitions-preview-card-empty-label">
+          No participás de ninguna competencia activa.
+        </Text>
+      </View>
+    );
+  }
 
   const preview = sortCompetitionsForPreview(competitions).slice(0, 3);
   const wide = isWeb && !isNarrow;

@@ -35,6 +35,7 @@ jest.mock('../hooks/use-next-training-banner.js', () => ({
     nextTrainings: [],
     cancelledSessions: [],
     loading: false,
+    calendarLoading: false,
     isFetching: false,
   }),
 }));
@@ -62,12 +63,12 @@ jest.mock('../components/home/home-reveal.jsx', () => ({
   HomeReveal: ({ children }) => children,
   HomeRevealProvider: ({ children }) => children,
 }));
-jest.mock('../components/home/home-loading-overlay.jsx', () => {
+jest.mock('../components/home/home-layout-skeleton.jsx', () => {
   const ReactModule = require('react');
   const { View: NativeView } = require('react-native');
   return {
-    HomeLoadingOverlay: ({ visible }) => (
-      visible ? ReactModule.createElement(NativeView, { testID: 'home-loading-overlay' }) : null
+    HomeLayoutSkeleton: ({ visible }) => (
+      visible ? ReactModule.createElement(NativeView, { testID: 'home-loading-skeleton' }) : null
     ),
   };
 });
@@ -133,19 +134,19 @@ test('refresca rachas y logros al volver a enfocar el Home del corredor', async 
   expect(mockQueryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['achievements-catalog'] });
 });
 
-test('muestra el spinner general desde el primer render y lo oculta al asentar la carga', () => {
+test('muestra el skeleton de layout desde el primer render y lo oculta al asentar la carga', () => {
   jest.useFakeTimers();
   mockAuthState.activeRole = 'runner';
   try {
     const { getByTestId, queryByTestId } = render(<AuthenticatedHomeScreen />);
 
-    expect(getByTestId('home-loading-overlay')).toBeTruthy();
+    expect(getByTestId('home-loading-skeleton')).toBeTruthy();
 
     act(() => {
       jest.advanceTimersByTime(200);
     });
 
-    expect(queryByTestId('home-loading-overlay')).toBeNull();
+    expect(queryByTestId('home-loading-skeleton')).toBeNull();
   } finally {
     jest.useRealTimers();
   }

@@ -4,6 +4,13 @@ Fecha: 2026-11-20
 Rama: `fix/ux-audit-improvements`
 Estado: implementado; pendiente validación en device y ajustes visuales menores.
 
+> Actualización 2026-12-04 (pulido de Home + shell): el overlay de spinner
+> pasó a ser un **skeleton de layout** (`components/home/home-layout-skeleton.jsx`,
+> reemplaza a `home-loading-overlay.jsx`) y la consulta de estado por sesión
+> (`runner_session`) **salió del gate crítico**: el banner resuelve su propio
+> spinner y solo se piden los estados del primer día con asignaciones. Ver
+> "Riesgos y mitigaciones" y `components/home/authenticated-home-screen.jsx`.
+
 ## Objetivo
 
 Que el Home de corredor y entrenador se sienta como una sola pantalla:
@@ -217,6 +224,7 @@ Modificados:
 ## Riesgos y mitigaciones
 
 - **Spinner demasiado largo por el estado de `runner_session`:** el calendario se prefetchea; los estados por sesión son la parte más lenta. Si en la práctica tarda, se puede sacar `statusLoading` del gate crítico y dejar que el banner muestre su propio loading. Medir antes de optimizar.
+  - **Resuelto el 2026-12-04:** se sacó. `criticalLoading` usa `nextTrainingState.calendarLoading` (solo el calendario) y `useNextTrainingBanner` pide estados únicamente de las sesiones del primer día con asignaciones, ampliando al día siguiente solo si todas están cerradas. Antes eran ~39 GET por carga de Home.
 - **Prefetch que compite con el login:** timeout de 1.2 s y best-effort; se lanza después de navegar y no se espera.
 - **Doble suscripción al KPI:** no genera requests extra; si se quiere evitar también el doble render, se puede pasar el estado del KPI a la card en una segunda iteración.
 - **Remount del Home en mobile:** la fase inicial es `hidden` y se asienta a los 200 ms; un remount con datos muestra un spinner breve en vez de un flash de contenido.
