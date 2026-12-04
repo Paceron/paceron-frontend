@@ -8,16 +8,17 @@ Abrir `index.html` en el navegador (funciona con `file://`, todo está autoconte
 
 El tablero tiene:
 
-- **Dirección**: Base / Pista / Pulso.
-- **Pantalla**: las diez pantallas principales, agrupadas por área.
-- **Vista**: mes/semana/día, corredores/grupos/competencias, cobros/pagos, previo/en vivo/revisión, etc.
+- **Dirección**: Base / Pista / Pulso, en un selector segmentado. La activa se lleva el lima y su tinte.
+- **Pantalla**: las diez pantallas principales, agrupadas por área en una tira de chips con scroll horizontal.
+- **Vista**: mes/semana/día, corredores/grupos/competencias, cobros/pagos, previo/en vivo/revisión, etc. Aparece como una fila de subrayado solo cuando la pantalla tiene vistas, y las notas cambian con la vista.
 - **Rol**: entrenador / corredor. Filtra pantallas y vistas que no aplican.
-- **Tema**: día / noche. Al cambiar de dirección se aplica su tema por defecto.
-- **Ancho**: 390 / 768 / 1280, con el iframe escalado.
-- **Modo foco**: abre el mockup en pantalla completa con marco de dispositivo. La barra superior permite cambiar dirección, interfaz, vista, rol, tema y viewport sin salir del foco, y el tablero queda sincronizado al cerrar. Se cierra con el botón o Esc.
+- **Tema**: día / noche. Al cambiar de dirección se aplica su tema por defecto y el cromo del tablero sigue ese tema.
+- **Ancho**: 390 / 768 / 1280. El tablero escala el iframe y muestra tamaño y escala en la cabecera del stage; el ancho inicial sale del viewport (390 en mobile, 768 en tablet, 1280 en desktop).
+- **Modo foco**: abre el mockup 1:1, full-bleed y con scroll vertical. La barra superior permite cambiar dirección, interfaz, vista, rol, tema y viewport sin salir del foco, y suma **Ajustar / 100%** para escalar o ver tamaño real. El marco de dispositivo aparece solo con el viewport del navegador por encima de 768; en mobile y tablet va a sangre. El tablero queda sincronizado al cerrar. Se cierra con el botón o Esc.
+- **Notas**: al costado en desktop, colapsadas y arriba del stage en pantallas angostas. En foco hay un botón **Notas** con la tesis de la dirección y qué mirar en la vista.
 - **Abrir en pestaña**: para revisar el ancho real, sin escalado.
 
-Cada pantalla muestra al costado qué mirar en esa vista.
+El hash guarda dirección, pantalla, vista, rol, tema y ancho: recargar o compartir la URL restaura el estado, y un cambio manual del hash también lo actualiza. El foco se comporta como un diálogo modal: fondo `inert`, Tab y Shift+Tab quedan atrapados, Esc cierra aunque un select tenga foco, el foco vuelve al botón que lo abrió y una salida de pantalla completa cierra el foco en un solo paso. El estado se anuncia en una sola línea, y el anillo de foco es el mismo en el tablero y en el foco.
 
 ## Las tres direcciones
 

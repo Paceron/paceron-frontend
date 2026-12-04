@@ -8,71 +8,77 @@
 </head>
 <body>
   <header class="board-head">
-    <div>
-      <h1>Modernización de Paceron</h1>
-      <p>Tres direcciones para las diez pantallas principales. Elegí dirección, pantalla, rol, tema y ancho; el modo foco muestra la interfaz como si estuviera implementada.</p>
-    </div>
-    <div class="board-meta">Datos de ejemplo<br>Prototipo estático<br>2026.12.01</div>
+    <h1>Modernización de Paceron</h1>
+    <p class="board-sub">Tres direcciones · diez pantallas · foco 1:1.</p>
+    <div class="board-meta">Datos de ejemplo · 2026.12.01</div>
   </header>
 
   <main class="board-wrap">
-    <nav class="variant-tabs" aria-label="Direcciones" role="tablist">
-      <button class="variant-tab" data-variant="base" role="tab">
-        <span class="index">01</span>
-        <strong>Base</strong>
-        <span>La evolución del producto actual. Mismos colores, cards e iconos.</span>
-      </button>
-      <button class="variant-tab" data-variant="pista" role="tab">
-        <span class="index">02</span>
-        <strong>Pista</strong>
-        <span>Operación y tiempo. La sesión próxima manda.</span>
-      </button>
-      <button class="variant-tab" data-variant="pulso" role="tab">
-        <span class="index">03</span>
-        <strong>Pulso</strong>
-        <span>Momentum deportivo. Actividad, ritmo y progreso.</span>
-      </button>
-    </nav>
+    <section class="controls" aria-label="Controles de revisión">
+      <div class="control-line control-line--direction">
+        <div class="control-set">
+          <span class="control-label" id="direction-label">Dirección</span>
+          <div class="segmented direction-seg" data-control="variant" role="group" aria-labelledby="direction-label">
+            <button type="button" data-value="base"><span class="seg-index">01</span>Base</button>
+            <button type="button" data-value="pista"><span class="seg-index">02</span>Pista</button>
+            <button type="button" data-value="pulso"><span class="seg-index">03</span>Pulso</button>
+          </div>
+        </div>
+        <div class="control-actions">
+          <button class="btn-primary" id="focus-btn" type="button">Modo foco</button>
+          <a class="btn-secondary" id="open-variant" target="_blank" rel="noreferrer">Abrir en pestaña <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
 
-    <section class="screens" aria-label="Pantallas">
-      <div class="screen-groups" id="screen-groups"></div>
-      <div class="screen-views" id="screen-views" hidden></div>
-    </section>
+      <div class="control-line control-line--screens">
+        <div class="screen-strip" id="screen-groups" role="group" aria-label="Pantallas"></div>
+      </div>
 
-    <section class="toolbar" aria-label="Controles de revisión">
-      <div class="control-set">
-        <span class="control-label">Rol</span>
-        <div class="segmented" data-control="role">
-          <button data-value="trainer">Entrenador</button>
-          <button data-value="runner">Corredor</button>
-        </div>
+      <div class="view-row" id="view-row" hidden>
+        <div class="screen-views" id="screen-views" role="group" aria-label="Vistas"></div>
       </div>
-      <div class="control-set">
-        <span class="control-label">Tema</span>
-        <div class="segmented" data-control="theme">
-          <button data-value="light">Día</button>
-          <button data-value="dark">Noche</button>
+
+      <div class="control-line control-line--toolbar">
+        <div class="control-set">
+          <span class="control-label" id="role-label">Rol</span>
+          <div class="segmented" data-control="role" role="group" aria-labelledby="role-label">
+            <button type="button" data-value="trainer">Entrenador</button>
+            <button type="button" data-value="runner">Corredor</button>
+          </div>
         </div>
-      </div>
-      <div class="control-set">
-        <span class="control-label">Ancho</span>
-        <div class="segmented" data-control="width">
-          <button data-value="390">390</button>
-          <button data-value="768">768</button>
-          <button data-value="1280">1280</button>
+        <div class="control-set">
+          <span class="control-label" id="theme-label">Tema</span>
+          <div class="segmented" data-control="theme" role="group" aria-labelledby="theme-label">
+            <button type="button" data-value="light">Día</button>
+            <button type="button" data-value="dark">Noche</button>
+          </div>
         </div>
-      </div>
-      <div class="toolbar-end">
-        <button class="btn-focus" id="focus-btn">Modo foco</button>
-        <a class="open-link" id="open-variant" target="_blank" rel="noreferrer">Abrir en pestaña <span aria-hidden="true">↗</span></a>
+        <div class="control-set">
+          <span class="control-label" id="width-label">Ancho</span>
+          <div class="segmented" data-control="width" role="group" aria-labelledby="width-label">
+            <button type="button" data-value="390">390</button>
+            <button type="button" data-value="768">768</button>
+            <button type="button" data-value="1280">1280</button>
+          </div>
+        </div>
       </div>
     </section>
 
     <div class="board-layout">
       <section class="stage-card" aria-label="Vista de la pantalla">
-        <div class="stage-top">
-          <span><strong id="stage-screen">Inicio</strong> · <span id="stage-view">—</span></span>
-          <strong id="stage-size">1280 × 900</strong>
+        <div class="stage-top" id="stage-top" role="status" aria-live="polite" aria-atomic="true">
+          <span class="stage-status">
+            <strong id="stage-screen">Inicio</strong>
+            <span class="dot" aria-hidden="true">·</span>
+            <span id="stage-view">Vista única</span>
+            <span class="status-extra"><span class="dot" aria-hidden="true">·</span><span id="stage-role">Entrenador</span></span>
+            <span class="status-extra"><span class="dot" aria-hidden="true">·</span><span id="stage-theme">Día</span></span>
+          </span>
+          <span class="stage-meta">
+            <strong id="stage-size">1280 × 900</strong>
+            <span class="dot" aria-hidden="true">·</span>
+            <span id="stage-scale">100%</span>
+          </span>
         </div>
         <div class="stage" id="stage">
           <div class="stage-inner" id="stage-inner">
@@ -81,29 +87,36 @@
         </div>
       </section>
 
-      <aside class="notes" aria-live="polite">
-        <h2 id="notes-title">Base</h2>
-        <p class="thesis" id="notes-thesis"></p>
-        <dl>
-          <dt>Qué cambia</dt>
-          <dd id="notes-change"></dd>
-          <dt>Riesgo</dt>
-          <dd id="notes-risk"></dd>
-          <dt>Qué mirar en esta pantalla</dt>
-          <dd id="notes-screen"></dd>
-        </dl>
-        <span class="chip" id="notes-chip"></span>
+      <aside class="notes" id="notes" aria-label="Notas de la revisión">
+        <button class="notes-toggle" id="notes-toggle" type="button" aria-expanded="true" aria-controls="notes-body">
+          <span class="notes-flag">Notas</span>
+          <strong id="notes-title">Base</strong>
+          <span class="notes-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="notes-body" id="notes-body">
+          <p class="thesis" id="notes-thesis"></p>
+          <dl>
+            <dt>Qué cambia</dt>
+            <dd id="notes-change"></dd>
+            <dt>Riesgo</dt>
+            <dd id="notes-risk"></dd>
+            <dt>Qué mirar en esta vista</dt>
+            <dd id="notes-screen"></dd>
+          </dl>
+          <span class="chip" id="notes-chip"></span>
+        </div>
       </aside>
     </div>
 
-    <p class="board-foot">Los mockups usan datos de ejemplo tomados de los mocks del producto. No hay navegación real ni backend: los botones no hacen nada. El modo foco abre la pantalla 1:1 con marco de dispositivo; Esc para salir.</p>
+    <p class="board-foot">Los mockups usan datos de ejemplo tomados de los mocks del producto. No hay navegación real ni backend: los botones no hacen nada. El modo foco abre la pantalla 1:1, con scroll y escala ajustable; Esc para salir.</p>
   </main>
 
-  <div class="focus" id="focus" hidden>
+  <div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="focus-dialog-title">
+    <h2 class="sr-only" id="focus-dialog-title">Vista enfocada</h2>
     <div class="focus-bar">
       <div class="focus-controls" aria-label="Controles de vista">
         <div class="focus-field">
-          <span class="focus-label" id="focus-variant-label">Dirección</span>
+          <span class="focus-label sr-only" id="focus-variant-label">Dirección</span>
           <div class="segmented focus-seg" data-focus-control="variant" role="group" aria-labelledby="focus-variant-label">
             <button type="button" data-value="base">Base</button>
             <button type="button" data-value="pista">Pista</button>
@@ -111,48 +124,63 @@
           </div>
         </div>
         <div class="focus-field focus-field--screen">
-          <label class="focus-label" for="focus-screen">Interfaz</label>
+          <label class="focus-label sr-only" for="focus-screen">Interfaz</label>
           <select class="focus-select" id="focus-screen"></select>
         </div>
         <div class="focus-field focus-field--view">
-          <label class="focus-label" for="focus-view">Vista</label>
+          <label class="focus-label sr-only" for="focus-view">Vista</label>
           <select class="focus-select" id="focus-view"></select>
         </div>
         <div class="focus-field">
-          <span class="focus-label" id="focus-role-label">Rol</span>
+          <span class="focus-label sr-only" id="focus-role-label">Rol</span>
           <div class="segmented focus-seg" data-focus-control="role" role="group" aria-labelledby="focus-role-label">
             <button type="button" data-value="trainer">Entrenador</button>
             <button type="button" data-value="runner">Corredor</button>
           </div>
         </div>
         <div class="focus-field">
-          <span class="focus-label" id="focus-theme-label">Tema</span>
+          <span class="focus-label sr-only" id="focus-theme-label">Tema</span>
           <div class="segmented focus-seg" data-focus-control="theme" role="group" aria-labelledby="focus-theme-label">
             <button type="button" data-value="light">Día</button>
             <button type="button" data-value="dark">Noche</button>
           </div>
         </div>
         <div class="focus-field">
-          <span class="focus-label" id="focus-width-label">Viewport</span>
+          <span class="focus-label sr-only" id="focus-width-label">Viewport</span>
           <div class="segmented focus-seg" data-focus-control="width" role="group" aria-labelledby="focus-width-label">
             <button type="button" data-value="390">390</button>
             <button type="button" data-value="768">768</button>
             <button type="button" data-value="1280">1280</button>
           </div>
         </div>
+        <div class="focus-field">
+          <span class="focus-label sr-only" id="focus-zoom-label">Escala</span>
+          <div class="segmented focus-seg" data-focus-control="zoom" role="group" aria-labelledby="focus-zoom-label">
+            <button type="button" data-value="fit">Ajustar</button>
+            <button type="button" data-value="100">100%</button>
+          </div>
+          <span class="focus-scale" id="focus-scale">100%</span>
+        </div>
       </div>
       <div class="focus-end">
-        <span class="sr-only" id="focus-title" aria-live="polite"></span>
+        <span class="sr-only" id="focus-status" role="status" aria-live="off" aria-atomic="true"></span>
+        <button class="focus-notes-btn" id="focus-notes-btn" type="button" aria-expanded="false" aria-controls="focus-notes">Notas</button>
         <button class="focus-close" id="focus-close" type="button">Cerrar · Esc</button>
       </div>
     </div>
     <div class="focus-stage" id="focus-stage">
       <div class="focus-sizer" id="focus-sizer">
         <div class="device" id="device">
-          <iframe id="focus-frame" title="Vista enfocada"></iframe>
+          <iframe id="focus-frame" title="Vista enfocada de la pantalla" tabindex="-1"></iframe>
         </div>
       </div>
     </div>
+    <aside class="focus-notes" id="focus-notes" aria-label="Notas de la vista" hidden>
+      <p class="focus-notes-flag" id="focus-notes-flag">Base</p>
+      <h2 id="focus-notes-title">Inicio</h2>
+      <p class="focus-notes-thesis" id="focus-notes-thesis"></p>
+      <p class="focus-notes-screen" id="focus-notes-screen"></p>
+    </aside>
   </div>
 
   <script src="screen-meta.js"></script>
@@ -194,17 +222,58 @@
       session: 'Previo (sala de espera, Play, cerrada por el entrenador o Registro), en vivo (mapa, serie, cronómetro, GPS, pausa/saltear/finalizar, sincronización) y revisión (series planificadas vs registradas, edición, validaciones y resumen del entrenador).',
     };
 
+    const VIEW_NOTES = {
+      'calendar:month': 'Mes: carga por día, cruces y cancelados; los filtros de equipo y grupo viven arriba.',
+      'calendar:week': 'Semana: agenda por día con hora, grupo y estado; tocar un día abre su detalle.',
+      'calendar:day': 'Día: grilla horaria y todas las asignaciones, con acciones según el rol.',
+      'calendar:detail': 'Detalle del día: cada asignación con horario, lugar, participantes y acciones.',
+      'history:list': 'Historial: filtros, filas por sesión + corredor, menú, selección múltiple y estados.',
+      'history:comparison': 'Comparación: rango, tipo y equipo; el promedio excluye la sesión de hoy sin terminar.',
+      'history:detail': 'Detalle: ejercicio y serie, objetivo, desviación, series extra y exportación.',
+      'finances:received': 'Cobros: ventana de 6 meses, deuda por período, vencimientos y neto por cobro.',
+      'finances:history': 'Pagos: intentos, estado y comprobante solo de los aprobados.',
+      'performance:metrics': 'Métricas: seis KPIs por paleta y radar de cinco ejes; filtros en borrador y Calidad.',
+      'performance:charts': 'Gráficos: grilla colapsable con previews, maximizar y granularidad.',
+      'performance:comparison': 'Comparación A/B: fechas propias, delta y velocidad por serie, con exportación.',
+      'attendance:registro': 'Registro: elegir sesión y registrar con QR, PDF o compartir.',
+      'attendance:seleccion': 'Selección: alternativa a la cascada de selects para llegar a la sesión.',
+      'catalog:plans': 'Planes: días, sesiones y resumen; alta y detalle del plan.',
+      'catalog:sessions': 'Sesiones: ejercicios por rol, uso directo en planes y borrado con confirmación.',
+      'catalog:exercises': 'Ejercicios: búsqueda, tipo, uso en sesiones y selección múltiple.',
+      'team:roster': 'Roster: búsqueda, estado y acciones por corredor.',
+      'team:groups': 'Grupos: composición, entrenador y acciones del grupo.',
+      'team:leaderboard': 'Leaderboard: ranking del equipo y período activo.',
+      'team:competitions': 'Competencias: intentos, cupo y estado.',
+      'session:prestart': 'Previo: sala de espera, Play, cierre del entrenador o Registro de Sesión.',
+      'session:live': 'En vivo: mapa, serie, cronómetro, GPS y cierre por deslizamiento.',
+      'session:review': 'Revisión: series planificadas vs registradas, edición y validaciones.',
+    };
+
     const sizes = { 390: { w: 390, h: 844 }, 768: { w: 768, h: 1024 }, 1280: { w: 1280, h: 900 } };
+    const WIDTHS = [390, 768, 1280];
     const meta = window.SCREENS_META;
     const params = new URLSearchParams(location.hash.slice(1));
+
+    function viewportBucket() {
+      if (window.innerWidth <= 480) return 390;
+      if (window.innerWidth <= 1024) return 768;
+      return 1280;
+    }
+
+    const initialVariant = VARIANTS[params.get('variant')] ? params.get('variant') : 'base';
+    const initialWidth = WIDTHS.includes(Number(params.get('width'))) ? Number(params.get('width')) : viewportBucket();
+
     const state = {
-      variant: params.get('variant') || 'base',
+      variant: initialVariant,
       screen: params.get('screen') || 'home',
       view: params.get('view') || '',
       role: params.get('role') === 'runner' ? 'runner' : 'trainer',
-      theme: params.get('theme') || VARIANTS[params.get('variant') || 'base'].defaultTheme,
-      width: Number(params.get('width')) || 1280,
+      theme: params.get('theme') === 'dark' || params.get('theme') === 'light'
+        ? params.get('theme')
+        : VARIANTS[initialVariant].defaultTheme,
+      width: initialWidth,
       themeExplicit: params.has('theme'),
+      zoom: '100',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -213,6 +282,9 @@
     const focus = $('focus');
     const stage = $('stage');
     const stageInner = $('stage-inner');
+    const screenStrip = $('screen-groups');
+    const viewRow = $('view-row');
+    const screenViews = $('screen-views');
 
     function availableScreens() {
       return meta.filter((m) => !m.roles || m.roles.includes(state.role));
@@ -223,6 +295,22 @@
       return (m && m.views ? m.views : []).filter((v) => !v.roles || v.roles.includes(state.role));
     }
 
+    function currentScreen() {
+      return meta.find((m) => m.id === state.screen) || meta[0];
+    }
+
+    function currentView() {
+      return viewsOf(state.screen).find((v) => v.id === state.view) || null;
+    }
+
+    function screenLabel() {
+      return currentScreen().label;
+    }
+
+    function viewLabel() {
+      return (currentView() || {}).label || 'Vista única';
+    }
+
     function urlFor(target = state.screen, view = state.view) {
       const p = new URLSearchParams({ screen: target, role: state.role, theme: state.theme });
       const v = (viewsOf(target).some((x) => x.id === view) ? view : (viewsOf(target)[0] || {}).id);
@@ -231,7 +319,7 @@
     }
 
     function setVariant(next) {
-      if (state.variant === next) return;
+      if (!VARIANTS[next] || state.variant === next) return;
       state.variant = next;
       if (!state.themeExplicit) state.theme = VARIANTS[next].defaultTheme;
       state.view = '';
@@ -276,32 +364,56 @@
       if (!list.some((s) => s.id === state.screen)) state.screen = 'home';
       const groups = {};
       list.forEach((s) => { (groups[s.group] = groups[s.group] || []).push(s); });
-      $('screen-groups').innerHTML = Object.entries(groups).map(([group, items]) => `
-        <div class="screen-group">
+
+      const signature = list.map((s) => s.id).join('|');
+      if (screenStrip.dataset.signature !== signature) {
+        screenStrip.innerHTML = Object.entries(groups).map(([group, items]) => `
           <span class="group-label">${group}</span>
-          <div class="chips">
-            ${items.map((s) => `<button class="chip-btn${s.id === state.screen ? ' active' : ''}" data-screen="${s.id}">${s.label}</button>`).join('')}
-          </div>
-        </div>`).join('');
+          ${items.map((s) => `<button type="button" class="chip-btn" data-screen="${s.id}">${s.label}</button>`).join('')}`).join('');
+        screenStrip.dataset.signature = signature;
+      }
+
+      screenStrip.querySelectorAll('[data-screen]').forEach((button) => {
+        const on = button.dataset.screen === state.screen;
+        button.classList.toggle('active', on);
+        button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+      });
 
       const views = viewsOf(state.screen);
       if (!views.some((v) => v.id === state.view)) state.view = views[0] ? views[0].id : '';
-      $('screen-views').hidden = views.length === 0;
-      $('screen-views').innerHTML = views.map((v) => `<button class="view-btn${v.id === state.view ? ' active' : ''}" data-view="${v.id}">${v.label}</button>`).join('');
 
-      const current = list.find((s) => s.id === state.screen);
-      $('stage-screen').textContent = current.label;
-      $('stage-view').textContent = (views.find((v) => v.id === state.view) || {}).label || 'Vista única';
+      viewRow.hidden = views.length === 0;
+      screenViews.hidden = views.length === 0;
+      screenViews.setAttribute('aria-label', `Vistas de ${screenLabel()}`);
+      screenViews.innerHTML = views.map((v) => {
+        const on = v.id === state.view;
+        return `<button type="button" class="view-btn${on ? ' active' : ''}" data-view="${v.id}" aria-pressed="${on}"${on ? ' aria-current="true"' : ''}>${v.label}</button>`;
+      }).join('');
+
+      $('stage-screen').textContent = screenLabel();
+      $('stage-view').textContent = viewLabel();
+    }
+
+    function noteForCurrentView() {
+      return VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
     }
 
     function renderNotes() {
-      const v = VARIANTS[state.variant];
-      $('notes-title').textContent = state.variant.charAt(0).toUpperCase() + state.variant.slice(1);
-      $('notes-thesis').textContent = v.thesis;
-      $('notes-change').textContent = v.change;
-      $('notes-risk').textContent = v.risk;
-      $('notes-screen').textContent = NOTES[state.screen] || '';
-      $('notes-chip').textContent = v.chip;
+      const variant = VARIANTS[state.variant];
+      const title = state.variant.charAt(0).toUpperCase() + state.variant.slice(1);
+      $('notes-title').textContent = title;
+      $('notes-thesis').textContent = variant.thesis;
+      $('notes-change').textContent = variant.change;
+      $('notes-risk').textContent = variant.risk;
+      $('notes-screen').textContent = noteForCurrentView();
+      $('notes-chip').textContent = variant.chip;
+
+      $('focus-notes-flag').textContent = title;
+      $('focus-notes-title').textContent = `${screenLabel()} · ${viewLabel()}`;
+      $('focus-notes-thesis').textContent = variant.thesis;
+      $('focus-notes-screen').textContent = noteForCurrentView();
     }
 
     function renderControls() {
@@ -312,14 +424,15 @@
           button.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
       });
-      document.querySelectorAll('.variant-tab').forEach((tab) => {
-        const on = tab.dataset.variant === state.variant;
-        tab.classList.toggle('active', on);
-        tab.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      const label = { trainer: 'Entrenador', runner: 'Corredor' }[state.role];
+
+      const role = { trainer: 'Entrenador', runner: 'Corredor' }[state.role];
       const theme = state.theme === 'dark' ? 'Noche' : 'Día';
-      $('focus-title').textContent = `${meta.find((m) => m.id === state.screen).label} · ${label} · ${theme} · ${state.width}`;
+      $('stage-role').textContent = role;
+      $('stage-theme').textContent = theme;
+
+      const title = `Vista enfocada: ${screenLabel()} · ${viewLabel()}`;
+      $('focus-dialog-title').textContent = title;
+      $('focus-status').textContent = `${screenLabel()} · ${viewLabel()} · ${role} · ${theme} · ${state.width}`;
     }
 
     function syncHash() {
@@ -329,10 +442,12 @@
     }
 
     function render() {
+      document.documentElement.dataset.boardTheme = state.theme;
       renderScreens();
       renderNotes();
       renderFocusControls();
       renderControls();
+
       const url = urlFor();
       if (frame.getAttribute('src') !== url) frame.src = url;
       if (!focus.hidden && focusFrame.getAttribute('src') !== url) focusFrame.src = url;
@@ -340,37 +455,38 @@
       $('stage-size').textContent = `${sizes[state.width].w} × ${sizes[state.width].h}`;
       syncHash();
       resizeStage();
-      if (!focus.hidden) fitFocus();
+      if (!focus.hidden) layoutFocus();
     }
 
     function resizeStage() {
       const { w, h } = sizes[state.width];
-      const available = Math.max(stage.clientWidth - 44, 280);
+      const available = Math.max(stage.clientWidth - 28, 220);
       const scale = Math.min(1, available / w);
       frame.style.width = `${w}px`;
       frame.style.height = `${h}px`;
       frame.style.transform = `scale(${scale})`;
       stageInner.style.width = `${Math.round(w * scale)}px`;
       stageInner.style.height = `${Math.round(h * scale)}px`;
+      $('stage-scale').textContent = `${Math.round(scale * 100)}%`;
     }
 
-    document.querySelectorAll('.variant-tab').forEach((tab) => {
-      tab.addEventListener('click', () => setVariant(tab.dataset.variant));
-    });
+    let notesTouched = false;
+    let notesExpanded = true;
+    const notesMedia = window.matchMedia('(max-width: 1180px)');
 
-    $('screen-groups').addEventListener('click', (event) => {
-      const button = event.target.closest('[data-screen]');
-      if (!button) return;
-      state.screen = button.dataset.screen;
-      state.view = '';
-      render();
-    });
+    function setNotesExpanded(expanded) {
+      notesExpanded = expanded;
+      $('notes-body').hidden = !expanded;
+      $('notes-toggle').setAttribute('aria-expanded', String(expanded));
+    }
 
-    $('screen-views').addEventListener('click', (event) => {
-      const button = event.target.closest('[data-view]');
-      if (!button) return;
-      state.view = button.dataset.view;
-      render();
+    setNotesExpanded(!notesMedia.matches);
+    notesMedia.addEventListener('change', (event) => {
+      if (!notesTouched) setNotesExpanded(!event.matches);
+    });
+    $('notes-toggle').addEventListener('click', () => {
+      notesTouched = true;
+      setNotesExpanded(!notesExpanded);
     });
 
     document.querySelectorAll('[data-control]').forEach((group) => {
@@ -378,11 +494,30 @@
         const button = event.target.closest('button');
         if (!button) return;
         const key = group.dataset.control;
+        if (key === 'variant') return setVariant(button.dataset.value);
         state[key] = key === 'width' ? Number(button.dataset.value) : button.dataset.value;
         if (key === 'theme') state.themeExplicit = true;
         if (key === 'role') state.view = '';
         render();
       });
+    });
+
+    screenStrip.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-screen]');
+      if (!button) return;
+      state.screen = button.dataset.screen;
+      state.view = '';
+      render();
+      button.focus({ preventScroll: true });
+    });
+
+    screenViews.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-view]');
+      if (!button) return;
+      state.view = button.dataset.view;
+      render();
+      const selected = screenViews.querySelector('.view-btn.active');
+      if (selected) selected.focus({ preventScroll: true });
     });
 
     document.querySelectorAll('[data-focus-control]').forEach((group) => {
@@ -409,54 +544,161 @@
       render();
     });
 
-    let focusScale = 1;
-    function fitFocus() {
+    function layoutFocus() {
       const { w, h } = sizes[state.width];
       const stageBox = $('focus-stage');
       const device = $('device');
       const sizer = $('focus-sizer');
       device.dataset.size = state.width;
-      device.style.width = `${w}px`;
-      device.style.height = `${h}px`;
       focusFrame.style.width = `${w}px`;
       focusFrame.style.height = `${h}px`;
-      const bw = device.offsetWidth;
-      const bh = device.offsetHeight;
-      focusScale = Math.max(0.05, Math.min(1, (stageBox.clientWidth - 48) / bw, (stageBox.clientHeight - 48) / bh));
-      device.style.transform = `scale(${focusScale})`;
-      sizer.style.width = `${Math.round(bw * focusScale)}px`;
-      sizer.style.height = `${Math.round(bh * focusScale)}px`;
+
+      const deviceWidth = device.offsetWidth || w;
+      const deviceHeight = device.offsetHeight || h;
+      let scale = 1;
+      if (state.zoom === 'fit') {
+        const availableWidth = Math.max(stageBox.clientWidth - 24, 200);
+        const availableHeight = Math.max(stageBox.clientHeight - 32, 200);
+        scale = Math.max(0.05, Math.min(1, availableWidth / deviceWidth, availableHeight / deviceHeight));
+      }
+
+      device.style.transform = scale === 1 ? 'none' : `scale(${scale})`;
+      sizer.style.width = `${Math.round(deviceWidth * scale)}px`;
+      sizer.style.height = `${Math.round(deviceHeight * scale)}px`;
+      const scaleReadout = $('focus-scale');
+      scaleReadout.hidden = scale === 1;
+      scaleReadout.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    let lastFocus = null;
+
+    function trapFocus(event) {
+      const focusables = Array.from(focus.querySelectorAll('button, select, a[href], [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.disabled && el.getClientRects().length);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (!focus.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function setFocusNotes(open) {
+      $('focus-notes').hidden = !open;
+      $('focus-notes-btn').setAttribute('aria-expanded', String(open));
     }
 
     function openFocus() {
+      if (!focus.hidden) return;
+      lastFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : $('focus-btn');
       focus.hidden = false;
       document.body.classList.add('is-focus');
+      document.querySelector('.board-head').inert = true;
+      document.querySelector('.board-wrap').inert = true;
+      $('stage-top').setAttribute('aria-live', 'off');
+      $('focus-status').setAttribute('aria-live', 'polite');
+      setFocusNotes(false);
       renderFocusControls();
+      renderControls();
       focusFrame.src = urlFor();
-      fitFocus();
+      layoutFocus();
       const active = document.querySelector('[data-focus-control="variant"] button.active');
       (active || $('focus-close')).focus({ preventScroll: true });
       if (focus.requestFullscreen) focus.requestFullscreen().catch(() => {});
     }
 
-    function closeFocus() {
+    function closeFocus(options = {}) {
       if (focus.hidden) return;
       focus.hidden = true;
       document.body.classList.remove('is-focus');
+      document.querySelector('.board-head').inert = false;
+      document.querySelector('.board-wrap').inert = false;
+      $('stage-top').setAttribute('aria-live', 'polite');
+      $('focus-status').setAttribute('aria-live', 'off');
       focusFrame.removeAttribute('src');
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-      $('focus-btn').focus({ preventScroll: true });
+      setFocusNotes(false);
+      if (options.exitFullscreen !== false && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      const target = lastFocus && lastFocus.focus ? lastFocus : $('focus-btn');
+      target.focus({ preventScroll: true });
     }
 
     $('focus-btn').addEventListener('click', openFocus);
     $('focus-close').addEventListener('click', closeFocus);
+    $('focus-notes-btn').addEventListener('click', () => setFocusNotes($('focus-notes').hidden));
+
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || focus.hidden) return;
-      if (event.target && event.target.tagName === 'SELECT') return;
-      closeFocus();
+      if (focus.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeFocus();
+        return;
+      }
+      if (event.key === 'Tab') trapFocus(event);
     });
-    document.addEventListener('fullscreenchange', () => { if (!focus.hidden) fitFocus(); });
-    window.addEventListener('resize', () => { resizeStage(); if (!focus.hidden) fitFocus(); });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && !focus.hidden) closeFocus({ exitFullscreen: false });
+    });
+
+    focusFrame.addEventListener('load', () => {
+      try {
+        const doc = focusFrame.contentDocument;
+        if (!doc) return;
+        doc.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeFocus();
+          }
+        });
+      } catch (error) {
+        /* file:// puede aislar el iframe; Esc sigue funcionando en la barra. */
+      }
+    });
+
+    function applyHash() {
+      const p = new URLSearchParams(location.hash.slice(1));
+      if (![...p.keys()].length) return;
+
+      const variant = p.get('variant');
+      if (variant && VARIANTS[variant] && variant !== state.variant) {
+        state.variant = variant;
+        if (!p.has('theme')) {
+          state.theme = VARIANTS[variant].defaultTheme;
+          state.themeExplicit = false;
+        }
+      }
+      const screen = p.get('screen');
+      if (screen && meta.some((m) => m.id === screen)) state.screen = screen;
+      state.view = p.get('view') || '';
+      const role = p.get('role');
+      if (role === 'runner' || role === 'trainer') state.role = role;
+      const theme = p.get('theme');
+      if (theme === 'light' || theme === 'dark') {
+        state.theme = theme;
+        state.themeExplicit = true;
+      }
+      const width = Number(p.get('width'));
+      if (WIDTHS.includes(width)) state.width = width;
+      render();
+    }
+
+    window.addEventListener('hashchange', applyHash);
+    window.addEventListener('resize', () => {
+      resizeStage();
+      if (!focus.hidden) layoutFocus();
+    });
 
     render();
   </script>
