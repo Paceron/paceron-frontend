@@ -9,6 +9,7 @@ import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { HomeReveal } from './home-reveal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 
 // Ícono de racha con pulso sutil -- solo mobile (ver CLAUDE.md "Theming" y
@@ -41,7 +42,7 @@ function useFirePulse() {
 export function StreakBanner({ daysCount = 7, paired = false }) {
   const router = useRouter();
   const colors = useThemeColors();
-  const { streaks, loading, error } = useStreaks();
+  const { streaks, loading, error, refetch } = useStreaks();
   const pulseStyle = useFirePulse();
   const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
 
@@ -69,8 +70,12 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
   if (error || !streaks) {
     return (
       <HomeReveal delay={60} fill={paired} idPrefix="streak-banner-reveal">
-        <View className={`min-h-[96px] mb-3 h-24 items-center justify-center rounded-2xl bg-white shadow-sm dark:bg-surface ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-error" testID="streak-banner-error">
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="streak-banner-error-label" testID="streak-banner-error-label">No pudimos cargar tu racha.</Text>
+        <View className={`mb-3 ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-error" testID="streak-banner-error">
+          <ErrorState
+            idPrefix="streak-banner-error-state"
+            message="No pudimos cargar tu racha."
+            onRetry={refetch}
+          />
         </View>
       </HomeReveal>
     );

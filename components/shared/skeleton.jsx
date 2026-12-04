@@ -30,13 +30,17 @@ function useShimmer() {
 
 // Shimmer vía react-native-reanimated (no CSS-only) para que anime igual
 // en web y nativo — mismo mecanismo que theme-toggle.jsx/section-card.jsx.
-export function SkeletonBlock({ width, height, rounded = 'rounded-lg', className = '', nativeID, testID }) {
+export function SkeletonBlock({ width, height, rounded = 'rounded-lg', className = '', nativeID, style, testID }) {
   const shimmerStyle = useShimmer();
   return (
     <Animated.View
       className={`bg-slate-200 dark:bg-slate-700 ${rounded} ${className}`}
       nativeID={nativeID}
-      style={[{ width, height }, shimmerStyle]}
+      // `style` además del className: hay casos (ver CLAUDE.md, "Quirks
+      // conocidos") donde className no se aplica a un Animated.View de
+      // Reanimated, así que un caller que no puede arriesgar un bloque
+      // invisible pasa el color por acá.
+      style={[{ width, height }, style, shimmerStyle]}
       testID={testID}
     />
   );

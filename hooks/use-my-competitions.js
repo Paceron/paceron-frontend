@@ -10,7 +10,7 @@ import { competitionsQueryOptions } from './use-competitions.js';
 // normalizado) -- NO "es miembro del equipo", un equipo puede tener
 // competencias en las que este corredor no fue anotado.
 export function useMyCompetitions(userId, { status } = {}) {
-  const { teams, loading: teamsLoading, error: teamsError } = useMyMemberTeams(userId);
+  const { teams, loading: teamsLoading, error: teamsError, refetch: refetchTeams } = useMyMemberTeams(userId);
   const teamIds = teams.map((t) => t.id);
 
   const queries = useQueries({
@@ -35,6 +35,8 @@ export function useMyCompetitions(userId, { status } = {}) {
     competitions,
     loading: teamsLoading || queries.some((q) => q.isLoading),
     error,
-    refetch: () => Promise.all([...queries.map((q) => q.refetch())]),
+    // Incluye el roster de equipos: si lo que falló fue `teams-mine`, reintentar
+    // solo las competencias no cambiaría nada.
+    refetch: () => Promise.all([refetchTeams(), ...queries.map((q) => q.refetch())]),
   };
 }

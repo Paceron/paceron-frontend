@@ -12,6 +12,12 @@ const VARIANTS = {
   warning: { bg: 'bg-amber-100 dark:bg-amber-900/30', color: '#d97706' },
 };
 
+// El default de `size` (36) queda por debajo del mínimo táctil recomendado
+// (44-48). En vez de agrandar la caja -- rompería alineaciones en toolbars y
+// headers que ya están calibradas -- se amplía el área de toque sin mover
+// nada visible. Un caller que necesite otro valor lo pisa con `hitSlop`.
+const DEFAULT_HIT_SLOP = 6;
+
 export const IconButton = forwardRef(function IconButton(
   {
     icon,
@@ -47,7 +53,7 @@ export const IconButton = forwardRef(function IconButton(
       accessibilityState={{ disabled: disabled || loading, ...accessibilityState }}
       className={`${style.bg} items-center justify-center rounded-full active:opacity-70 ${disabled || loading ? 'opacity-50' : ''} ${className}`}
       disabled={disabled || loading}
-      hitSlop={hitSlop}
+      hitSlop={hitSlop ?? DEFAULT_HIT_SLOP}
       nativeID={idPrefix}
       onPress={onPress}
       style={{ height: size, width: size }}

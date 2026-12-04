@@ -12,7 +12,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 
 // Primitivos de formulario compartidos por register y edit de perfil.
 
-export const INPUT_CLASS = 'flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none';
+export const INPUT_CLASS = 'flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary';
 // `mb-1.5` vive acá y no en el wrapper de cada label porque 24 call sites lo
 // usan directamente. Dentro de InputField el margen se corre al subtext
 // (ver abajo) para que la fila de label ocupe siempre el mismo alto.
@@ -23,13 +23,13 @@ export const FIELD_LABEL = 'mb-1.5 text-sm font-semibold text-slate-700 dark:tex
 // clase, aunque medía 48px en cualquier View normal. min-height sí lo
 // respeta. Detectado 2026-09-05 al notar el botón "+" de
 // SelectWithCreateField más alto que el select de al lado.
-export const SELECT_CLASS = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none appearance-none';
+export const SELECT_CLASS = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Igual que SELECT_CLASS pero con el mismo alto que DateField/DurationField
 // en modo `dense` (h-8 px-3, ver más abajo) -- antes `dense` en SelectField
 // solo achicaba el margen del wrapper (mb-3 vs mb-5), la caja del <select>
 // quedaba siempre en min-h-12 sin importar el prop, así que un select "dense"
 // al lado de un DateField dense (h-8) no quedaba parejo.
-const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none appearance-none';
+const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Variante sin caja para selects incrustados en contextos que ya tienen
 // su propio fondo/borde (ej. el header de mes/año del calendario) — solo
 // texto + la flechita propia que se agrega al lado, sin duplicar chrome.
@@ -46,7 +46,7 @@ const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-slate-900 dark:tex
 // `bg-white dark:bg-surface` (en vez de `dark:bg-slate-900`) para que
 // combine con el fondo de la card que lo contiene en vez de un gris
 // genérico.
-const SELECT_CLASS_PLAIN = 'bg-white dark:bg-surface border-0 pl-0 pr-4 py-1 text-sm font-semibold text-slate-900 dark:text-white outline-none appearance-none cursor-pointer';
+const SELECT_CLASS_PLAIN = 'bg-white dark:bg-surface border-0 pl-0 pr-4 py-1 text-sm font-semibold text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
 // Variante `outline` -- select chico, con borde+fondo propios (a
 // diferencia de SELECT_CLASS_PLAIN) y SIN flechita propia (ni la nativa
 // del navegador, ya cubierta por `appearance-none`, ni una manual
@@ -64,8 +64,8 @@ const SELECT_CLASS_PLAIN = 'bg-white dark:bg-surface border-0 pl-0 pr-4 py-1 tex
 // desbordaba igual aunque no se pasara `fixedWidth`. Con un ancho fijo
 // chico (ver prop `fixedWidth`) más esto, el texto que no entra trunca
 // con "…" en vez de desbordar.
-const SELECT_CLASS_OUTLINE = 'overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5 text-center text-sm font-semibold text-slate-900 dark:text-white rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 outline-none appearance-none cursor-pointer';
-const DATE_BASE = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border outline-none appearance-none';
+const SELECT_CLASS_OUTLINE = 'overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5 text-center text-sm font-semibold text-slate-900 dark:text-white rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
+const DATE_BASE = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 
 // Slugifica un label para usarlo como parte de un id estable y legible.
 function slugify(label) {
@@ -641,7 +641,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
           // empujaba el stepper fuera de la caja y los botones quedaban
           // ocultos detrás. Con min-w-0 el input se encoge a lo que sobra,
           // que es lo que necesita: estos campos son de 3 a 6 dígitos.
-          className={stepper ? 'min-w-0 flex-1 px-3 text-sm text-slate-900 outline-none dark:text-white' : INPUT_CLASS}
+          className={stepper ? 'min-w-0 flex-1 px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white' : INPUT_CLASS}
           editable={!disabled}
           keyboardType={keyboardType}
           multiline={multiline}
@@ -931,7 +931,7 @@ export function InlinePicker({
       <View className="relative" nativeID={`inline-picker-${scope}-wrapper`} testID={`inline-picker-${scope}-wrapper`}>
         <select
           aria-label={tooltipLabel}
-          className={`${heightClass} ${widthClass} appearance-none rounded-xl border py-2 pl-3 pr-8 ${textClassName} ${resolvedValueClassName} outline-none ${resolvedTriggerClassName}`}
+          className={`${heightClass} ${widthClass} appearance-none rounded-xl border py-2 pl-3 pr-8 ${textClassName} ${resolvedValueClassName} outline-none focus-visible:ring-2 focus-visible:ring-primary ${resolvedTriggerClassName}`}
           onChange={(e) => onChange(e.target.value)}
           title={tooltipLabel}
           value={value}

@@ -18,6 +18,7 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
+import { isWeb } from '../../utils/platform.js';
 
 const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
 
@@ -30,6 +31,7 @@ function TopBarNarrow({ onTogglePress, open }) {
       testID="web-narrow-topbar"
     >
       <IconButton
+        accessibilityState={{ expanded: open }}
         className="absolute left-4"
         icon={open ? 'close' : 'menu'}
         iconSize={24}
@@ -76,6 +78,30 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, width]);
 
+  // Con el drawer cerrado el panel queda fuera de pantalla por `translateX`,
+  // pero en web sus controles seguían en el orden de tabulación. Se oculta de
+  // verdad (visibility) recién cuando termina la animación de cierre, y se
+  // muestra al abrir antes de animar, así no se pierde el deslizamiento.
+  const [renderedOnWeb, setRenderedOnWeb] = useState(open);
+
+  useEffect(() => {
+    if (open) {
+      setRenderedOnWeb(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => setRenderedOnWeb(false), ANIMATION_CONFIG.duration);
+    return () => clearTimeout(timer);
+  }, [open]);
+
+  useEffect(() => {
+    if (!isWeb || !open || typeof document === 'undefined') return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [onClose, open]);
+
   const drawerAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }],
   }));
@@ -100,9 +126,14 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
 
   return (
     <Animated.View
+      accessibilityElementsHidden={!open}
+      aria-hidden={!open}
+      importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
       nativeID="web-narrow-drawer-panel"
+      pointerEvents={open ? 'auto' : 'none'}
       style={[
         { position: 'absolute', top: 0, bottom: 0, left: 0, width, zIndex: 60 },
+        isWeb && !renderedOnWeb ? { visibility: 'hidden' } : null,
         drawerAnimatedStyle,
       ]}
       testID="web-narrow-drawer-panel"

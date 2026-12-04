@@ -175,6 +175,17 @@ La app nativa compilada (`AppMobileShell`, `HomeMobileScreen`,
 entre nativo y web es funcional (GPS, cámara, sensores — ver
 `utils/platform.js`), no de interfaz.
 
+**Drawer de navegación cerrado (2026-12-04):** el panel de `AppWebShellNarrow`
+y `AppMobileShell` vive fuera de pantalla por `translateX(-width)`, pero sigue
+montado. Sin nada más, en web sus links quedaban en el orden de tabulación y
+en nativo se podían enfocar con lectores de pantalla. El panel lleva
+`aria-hidden` + `accessibilityElementsHidden`/`importantForAccessibility` +
+`pointerEvents="none"` cuando está cerrado, y en web además `visibility: hidden`
+recién al terminar la animación de cierre (`renderedOnWeb`, 280 ms) para no
+perder el deslizamiento. El ancho sale de `useWindowDimensions()`, nunca de un
+`Dimensions.get()` a nivel de módulo (no sigue rotaciones). En web, Esc cierra
+el drawer. Mismo patrón para cualquier panel/overlay persistente nuevo.
+
 **Formularios — aprovechar el ancho en desktop, apilar en mobile:** todo
 formulario nuevo con 2+ campos relacionados (ej. contraseña +
 confirmar, nombre + apellido) se arma con `Row`/`Col` de

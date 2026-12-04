@@ -98,7 +98,7 @@ export function NumberFieldWithSuggestions({
           // intrínseco del <input> — y en web ese ancho es de ~20 caracteres,
           // suficiente para empujar el botón de sugerencias fuera de la caja. Es
           // el mismo motivo por el que InputField lo hace con su stepper.
-          className={`min-w-0 flex-1 ${inputPadding} text-sm text-slate-900 outline-none dark:text-white`}
+          className={`min-w-0 flex-1 ${inputPadding} text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white`}
           editable={!disabled}
           keyboardType="decimal-pad"
           nativeID={`${idPrefix}-input`}

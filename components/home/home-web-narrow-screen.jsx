@@ -13,7 +13,7 @@ function FeatureItem({ icon, title, description, colors }) {
       testID={`home-web-narrow-screen-feature-card-${icon}`}
     >
       <View
-        className="h-10 w-10 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15 animate-pulse"
+        className="h-10 w-10 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15"
         nativeID={`home-web-narrow-screen-feature-icon-${icon}`}
         testID={`home-web-narrow-screen-feature-icon-${icon}`}
       >
@@ -150,7 +150,7 @@ export function HomeWebNarrowScreen() {
           testID="home-web-narrow-screen-ai-panel-card"
         >
           <View
-            className="mb-6 flex-row items-center gap-2 self-start rounded-full bg-primary-tint dark:bg-primary/20 px-3 py-1.5 animate-pulse"
+            className="mb-6 flex-row items-center gap-2 self-start rounded-full bg-primary-tint dark:bg-primary/20 px-3 py-1.5"
             nativeID="home-web-narrow-screen-ai-panel-badge"
             testID="home-web-narrow-screen-ai-panel-badge"
           >
@@ -196,7 +196,7 @@ export function HomeWebNarrowScreen() {
           >
             <View className="mb-1 flex-row items-start align-center" nativeID={`home-web-narrow-screen-audience-header-${card.icon}`} testID={`home-web-narrow-screen-audience-header-${card.icon}`}>
               <View
-                className="h-10 w-10 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15 animate-pulse"
+                className="h-10 w-10 items-center justify-center rounded-xl bg-primary-tint dark:bg-primary/15"
                 nativeID={`home-web-narrow-screen-audience-icon-${card.icon}`}
                 testID={`home-web-narrow-screen-audience-icon-${card.icon}`}
               >
