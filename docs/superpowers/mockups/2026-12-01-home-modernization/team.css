@@ -115,7 +115,7 @@
   background: var(--primary-tint); color: var(--accent-deep);
   font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -.03em;
 }
-.tm-head h1 { margin: 0; font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 32px); line-height: 1; letter-spacing: -.045em; }
+.tm-head h1 { margin: 0; font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 24px); line-height: 1.15; letter-spacing: -.02em; }
 .tm-head .tm-eyebrow { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
 .tm-head .tm-title { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 7px; }
 .tm-head .tm-meta { margin: 7px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
@@ -127,7 +127,7 @@
   padding: 13px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
 .tm-banner .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.tm-banner .badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--primary-tint); color: var(--accent-deep); }
+.tm-banner .badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--primary-tint); color: var(--on-primary-tint); }
 .tm-banner b { display: block; font-size: 13px; }
 .tm-banner small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 .tm-banner .btn { margin-left: auto; }
@@ -137,7 +137,7 @@
   display: flex; flex: 1; align-items: center; gap: 8px; min-width: 210px; height: 38px;
   padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted);
 }
-.tm-search:focus-within { border-color: var(--control-line); color: var(--text); }
+.tm-search:focus-within { border-color: var(--control-line); color: var(--text); outline: 2px solid var(--primary); outline-offset: 2px; }
 .tm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; }
 .tm-search input::placeholder { color: var(--muted); }
 .tm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -146,18 +146,18 @@
   border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700;
 }
 .tm-chip:hover { border-color: var(--control-line); color: var(--text); }
-.tm-chip[aria-current='true'] { border-color: var(--primary); background: var(--primary-tint); color: var(--accent-deep); }
+.tm-chip[aria-current='true'] { border-color: var(--primary); background: var(--primary-tint-subtle); color: var(--on-primary-tint); }
 .tm-tools .count { margin-left: auto; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 
 .tm-requests { display: grid; gap: 8px; margin-bottom: 14px; }
 .tm-requests-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .tm-request {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius); background: var(--primary-tint);
+  border: 1px solid var(--green-200); border-radius: var(--radius); background: var(--green-100);
 }
 .tm-request .grow { flex: 1; min-width: 160px; }
-.tm-request b { display: block; font-size: 13px; }
-.tm-request small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.tm-request b { display: block; color: var(--green-950); font-size: 13px; }
+.tm-request small { display: block; margin-top: 2px; color: var(--green-900); font-size: 12px; }
 .tm-request .page-actions { gap: 6px; }
 
 .tm-more {
@@ -167,14 +167,14 @@
 .tm-more:hover { border-color: var(--control-line); background: var(--surface-2); color: var(--text); }
 .tm-icon-danger {
   display: grid; place-items: center; width: 34px; height: 34px;
-  border: 1px solid color-mix(in srgb, #e11d48 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, #e11d48 6%, var(--surface));
-  color: #b3123c;
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+  color: var(--danger);
 }
-.tm-icon-danger:hover { background: color-mix(in srgb, #e11d48 13%, var(--surface)); }
-html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, #fb7185 42%, transparent); color: #fda4af; }
-.tm-table tr.is-you td { background: var(--primary-tint); }
+.tm-icon-danger:hover { background: color-mix(in srgb, var(--danger) 13%, var(--surface)); }
+html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, var(--danger) 42%, transparent); color: var(--danger); }
+.tm-table tr.is-you td { background: var(--primary-tint-subtle); }
 .tm-table tr.is-you td:first-child { border-radius: 10px 0 0 10px; }
 .tm-table tr.is-you td:last-child { border-radius: 0 10px 10px 0; }
 
@@ -186,7 +186,7 @@ html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, #fb71
 .tm-rank .who small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 .tm-rank .time { font-size: 15px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .tm-rank .trend { min-width: 44px; text-align: right; color: var(--muted); font-size: 11px; font-weight: 750; }
-.tm-rank.is-you { margin: 0 -10px; padding-right: 10px; padding-left: 10px; border-radius: 12px; background: var(--primary-tint); }
+.tm-rank.is-you { margin: 0 -10px; padding-right: 10px; padding-left: 10px; border-radius: 12px; background: var(--primary-tint-subtle); }
 .tm-rank-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
 .tm-rank-head .period { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; }
 .tm-rank-head .tiny { font-size: 12px; }
@@ -300,3 +300,7 @@ html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, #fb71
 @media (max-width: 480px) {
   .tm-head h1 { font-size: 22px; }
 }
+
+html[data-theme='dark'] .tm-request { border-color: var(--green-800); background: var(--green-900); }
+html[data-theme='dark'] .tm-request b { color: var(--green-50); }
+html[data-theme='dark'] .tm-request small { color: var(--green-100); }

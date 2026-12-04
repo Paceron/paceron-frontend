@@ -58,7 +58,7 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 .fi-kpi-delta span { color: var(--muted); font-size: 11.5px; }
 .fi-ic {
   display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
-  border-radius: 9px; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--accent-deep);
+  border-radius: 9px; background: var(--primary-tint); color: var(--on-primary-tint);
 }
 
 /* Por cobrar este mes */
@@ -74,9 +74,9 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 }
 .fi-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
 .fi-due-head > span:first-child { font-size: 12.5px; font-weight: 800; }
-.fi-due-col[data-tone='overdue'] .fi-due-head > span:first-child { color: #b3123c; }
+.fi-due-col[data-tone='overdue'] .fi-due-head > span:first-child { color: var(--danger); }
 .fi-due-col[data-tone='soon'] .fi-due-head > span:first-child { color: var(--warn); }
-html[data-theme='dark'] .fi-due-col[data-tone='overdue'] .fi-due-head > span:first-child { color: #fb7185; }
+html[data-theme='dark'] .fi-due-col[data-tone='overdue'] .fi-due-head > span:first-child { color: var(--danger); }
 .fi-due-head .fi-count { color: var(--muted); font-size: 11px; font-weight: 700; }
 .fi-due-head b { margin-left: auto; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fi-due-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -86,9 +86,9 @@ html[data-theme='dark'] .fi-due-col[data-tone='overdue'] .fi-due-head > span:fir
 .fi-due-row .fi-row-end { text-align: right; white-space: nowrap; }
 .fi-due-row .fi-row-end b { display: block; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .fi-due-row .fi-row-end small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.fi-due-col[data-tone="overdue"] .fi-row-end small { color: #b3123c; }
+.fi-due-col[data-tone="overdue"] .fi-row-end small { color: var(--danger); }
 .fi-due-col[data-tone="soon"] .fi-row-end small { color: var(--warn); }
-html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { color: #fb7185; }
+html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { color: var(--danger); }
 .fi-due-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 
 /* Gráfico mensual */
@@ -209,8 +209,8 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 .fi-upcoming-row .fi-row-main b { display: block; font-size: 13px; font-weight: 750; }
 .fi-upcoming-row .fi-row-main small { display: block; color: var(--muted); font-size: 11.5px; }
 .fi-upcoming-row .due { display: block; margin-top: 2px; color: var(--warn); font-size: 11.5px; font-weight: 700; }
-.fi-upcoming-row[data-tone='overdue'] .due { color: #b3123c; }
-html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: #fb7185; }
+.fi-upcoming-row[data-tone='overdue'] .due { color: var(--danger); }
+html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(--danger); }
 .fi-upcoming-row .fi-row-end { display: grid; justify-items: end; gap: 6px; }
 .fi-upcoming-row .fi-row-end > b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 

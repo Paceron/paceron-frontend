@@ -3,8 +3,8 @@
    y Pulso carriles medidos. La comparación (runner) suma tiles, gráfico y
    detalle por serie. */
 
-:root { --hs-partial: #d97706; --hs-low: #e11d48; }
-html[data-theme='dark'] { --hs-partial: #fbbf24; --hs-low: #fb7185; }
+:root { --hs-partial: #d97706; --hs-low: var(--danger); }
+html[data-theme='dark'] { --hs-partial: #fbbf24; --hs-low: var(--danger); }
 
 /* ---------- barra y entrada ---------- */
 .hs-crumb {
@@ -72,12 +72,11 @@ html[data-theme='dark'] { --hs-partial: #fbbf24; --hs-low: #fb7185; }
 .hs-compare-cta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   padding: 12px 14px; border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
-  background: var(--primary-tint);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: var(--primary-tint-subtle);
 }
 .hs-compare-cta .btn { flex-shrink: 0; }
 .hs-compare-cta .note { flex: 1 1 200px; color: var(--accent-deep); font-size: 12px; font-weight: 650; }
-html[data-theme='dark'] .hs-compare-cta { background: color-mix(in srgb, var(--primary) 12%, transparent); }
 html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 
 /* ---------- selección múltiple ---------- */
@@ -155,7 +154,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .hs-table .pill { font-size: 11px; }
 .hs-table .hs-narrow-meta { display: none; }
-.hs-table tr.is-today { background: color-mix(in srgb, var(--primary) 7%, transparent); }
+.hs-table tr.is-today { background: var(--primary-tint-subtle); }
 
 /* ---------- pie y estados ---------- */
 .hs-loadmore {
@@ -179,7 +178,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 }
 .hs-tile .ic {
   display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
-  border-radius: 9px; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--accent-deep);
+  border-radius: 9px; background: var(--primary-tint); color: var(--on-primary-tint);
 }
 .hs-tile .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .hs-tile .v { margin-top: 4px; font-size: 24px; font-weight: 820; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -230,7 +229,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
   padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text);
   font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.hs-badge[data-tone='good'] { background: color-mix(in srgb, var(--primary) 20%, transparent); color: var(--accent-deep); }
+.hs-badge[data-tone='good'] { background: var(--primary-tint); color: var(--on-primary-tint); }
 .hs-badge[data-tone='partial'] { background: color-mix(in srgb, var(--hs-partial) 16%, transparent); color: var(--hs-partial); }
 .hs-badge[data-tone='low'] { background: color-mix(in srgb, var(--hs-low) 14%, transparent); color: var(--hs-low); }
 .hs-badge[data-tone='pending'] { background: var(--surface-2); color: var(--muted); }

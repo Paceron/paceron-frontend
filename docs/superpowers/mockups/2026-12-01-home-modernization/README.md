@@ -84,6 +84,19 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 - `<área>.css` / `<área>-data.js` / `screens-<dirección>-<área>.js` — calendario, equipo, rendimiento, catálogo, historial, asistencia, finanzas, perfil y sesión.
 - `assets/` — logo y tipografía, copiados porque `file://` bloquea archivos de carpetas superiores.
 
+## Tokens y superficies
+
+Los mockups usan la misma paleta que la app real, no una aproximación.
+
+- **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande.
+- **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
+- **Fondo claro = `paper #cbd5e1`; oscuro = `ink #020617`.** Las cards son blancas / `slate-100` / `slate-200` en claro y `#0f172a` / `#1e293b` / `#334155` en oscuro. El texto es `slate-900` / `slate-500` en claro y `#f8fafc` / `#94a3b8` en oscuro.
+- **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.
+- **Semánticos:** un ámbar (`amber-50/900` claro, `amber-400` con tinte al 14 % oscuro), un rosa/rojo para cancelado y error, y un esmeralda para aprobado. Sin ámbares inventados por pantalla.
+- **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` / `slate-100` y hairline. La sombra queda para Home, dropdowns y modales.
+- **Tipografía:** system sans para todo; Orbitron solo en títulos, entre 20 y 24 px y con tracking cercano a `-.02em`. Horas, cifras y etiquetas no llevan Orbitron. Piso de 11 px para texto funcional.
+- **Estados:** un único anillo de foco lima de 2 px con offset; hover, active y disabled consistentes en botones y controles.
+
 ## Criterios de craft
 
 Reglas que valen para las tres direcciones y para cualquier pantalla nueva.

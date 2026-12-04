@@ -55,7 +55,7 @@
 
 /* ---------- Base ---------- */
 .prb-hero {
-  background: linear-gradient(120deg, var(--surface) 28%, color-mix(in srgb, var(--primary) 9%, var(--surface)));
+  background: var(--surface);
 }
 .prb-hero-top {
   display: grid;
@@ -137,9 +137,9 @@
 }
 .prb-seg:hover { color: var(--text); }
 .prb-seg.is-on {
-  background: var(--primary-tint);
-  color: var(--accent-deep);
-  box-shadow: var(--shadow);
+  background: var(--primary-tint-subtle);
+  color: var(--on-primary-tint);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .prb-seg.is-on.is-trainer {
   background: rgba(245, 158, 11, .16);
@@ -280,22 +280,22 @@
 .prb-linkrow span { flex: 1; min-width: 0; }
 .prb-linkrow b { display: block; font-size: 13px; font-weight: 650; }
 .prb-linkrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 11.5px; }
-.prb-linkrow.is-exit b { color: #b3123c; }
-.prb-linkrow.is-exit > .icon { color: #b3123c; }
+.prb-linkrow.is-exit b { color: var(--danger); }
+.prb-linkrow.is-exit > .icon { color: var(--danger); }
 .prb-linkrow:not(.is-exit):hover b { color: var(--accent-deep); }
 html[data-theme='dark'] .prb-linkrow.is-exit b,
-html[data-theme='dark'] .prb-linkrow.is-exit > .icon { color: #fb7185; }
+html[data-theme='dark'] .prb-linkrow.is-exit > .icon { color: var(--danger); }
 
 .prb-danger {
-  border-color: rgba(225, 29, 72, .26);
-  background: color-mix(in srgb, #e11d48 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 26%, transparent);
+  background: color-mix(in srgb, var(--danger) 4%, var(--surface));
 }
-.prb-danger .card-title .icon { color: #b3123c; }
-html[data-theme='dark'] .prb-danger .card-title .icon { color: #fb7185; }
+.prb-danger .card-title .icon { color: var(--danger); }
+html[data-theme='dark'] .prb-danger .card-title .icon { color: var(--danger); }
 .prb-danger-block + .prb-danger-block {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(225, 29, 72, .2);
+  border-top: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
 }
 .prb-danger-block b { display: block; font-size: 13.5px; }
 .prb-danger-block p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
@@ -311,7 +311,7 @@ html[data-theme='dark'] .prb-danger .card-title .icon { color: #fb7185; }
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: linear-gradient(100deg, var(--surface), color-mix(in srgb, var(--primary) 6%, var(--surface)));
+  background: var(--surface);
 }
 .prp-avatar {
   position: relative;
@@ -371,7 +371,7 @@ html[data-theme='dark'] .prb-danger .card-title .icon { color: #fb7185; }
 .prp-switch .is-on {
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--shadow);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .prp-switch .is-on .icon { color: var(--accent); }
 html[data-theme='light'] .prp-switch .is-on .icon { color: var(--accent-deep); }
@@ -499,15 +499,15 @@ html[data-theme='light'] .prp-link { color: var(--accent-deep); }
 .prp-account-item span { flex: 1; min-width: 0; }
 .prp-account-item b { display: block; font-size: 12.5px; font-weight: 700; }
 .prp-account-item small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.prp-account-item.is-exit b, .prp-account-item.is-exit > .icon { color: #b3123c; }
+.prp-account-item.is-exit b, .prp-account-item.is-exit > .icon { color: var(--danger); }
 .prp-account-item:not(.is-exit):hover b { color: var(--accent-deep); }
 html[data-theme='dark'] .prp-account-item.is-exit b,
-html[data-theme='dark'] .prp-account-item.is-exit > .icon { color: #fb7185; }
+html[data-theme='dark'] .prp-account-item.is-exit > .icon { color: var(--danger); }
 
-.prp-baja { padding-top: 14px; border-top: 2px solid rgba(225, 29, 72, .35); }
+.prp-baja { padding-top: 14px; border-top: 2px solid color-mix(in srgb, var(--danger) 35%, transparent); }
 .prp-baja .prp-blockhead { flex-wrap: wrap; gap: 4px 12px; }
-.prp-baja .prp-blockhead h2 { color: #b3123c; }
-html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: #fb7185; }
+.prp-baja .prp-blockhead h2 { color: var(--danger); }
+html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 .prp-baja-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; }
 .prp-baja-col { display: grid; align-content: start; gap: 6px; }
 .prp-baja-col b { font-size: 13px; }
@@ -521,7 +521,7 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: #fb7185; }
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 20px;
-  background: linear-gradient(110deg, var(--surface) 22%, color-mix(in srgb, var(--primary) 9%, var(--surface)));
+  background: var(--surface);
 }
 .pru-hero-main {
   display: grid;
@@ -692,21 +692,21 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: #fb7185; }
 .pru-linkrow span { flex: 1; min-width: 0; }
 .pru-linkrow b { display: block; font-size: 12.5px; font-weight: 700; }
 .pru-linkrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.pru-linkrow.is-exit b, .pru-linkrow.is-exit > .icon { color: #b3123c; }
+.pru-linkrow.is-exit b, .pru-linkrow.is-exit > .icon { color: var(--danger); }
 .pru-linkrow:not(.is-exit):hover b { color: var(--accent-deep); }
 html[data-theme='dark'] .pru-linkrow.is-exit b,
-html[data-theme='dark'] .pru-linkrow.is-exit > .icon { color: #fb7185; }
+html[data-theme='dark'] .pru-linkrow.is-exit > .icon { color: var(--danger); }
 
 .pru-danger {
-  border-color: rgba(225, 29, 72, .26);
-  background: color-mix(in srgb, #e11d48 4%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 26%, transparent);
+  background: color-mix(in srgb, var(--danger) 4%, var(--surface));
 }
-.pru-danger .card-title .icon { color: #b3123c; }
-html[data-theme='dark'] .pru-danger .card-title .icon { color: #fb7185; }
+.pru-danger .card-title .icon { color: var(--danger); }
+html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
 .pru-danger-block + .pru-danger-block {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(225, 29, 72, .2);
+  border-top: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
 }
 .pru-danger-block b { display: block; font-size: 13.5px; }
 .pru-danger-block p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
