@@ -1,0 +1,200 @@
+/* Dirección Pulso — momentum, actividad y progreso. */
+
+html[data-dir='pulso'] {
+  --bg: #020617;
+  --surface: #0f172a;
+  --surface-2: #1e293b;
+  --surface-3: #334155;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, .16);
+  --line-strong: rgba(148, 163, 184, .34);
+  --control-line: color-mix(in srgb, var(--text) 28%, transparent);
+  --shadow: none;
+  --radius: 18px;
+}
+
+html[data-dir='pulso'][data-theme='light'] {
+  --bg: #cbd5e1;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, .11);
+  --line-strong: rgba(15, 23, 42, .24);
+  --control-line: color-mix(in srgb, var(--text) 30%, transparent);
+  --accent-deep: #3c6b12;
+}
+
+html[data-dir='pulso'] .topbar { background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
+html[data-dir='pulso'][data-theme='light'] .topbar { background: rgba(255, 255, 255, .94); }
+html[data-dir='pulso'] .card { background: var(--surface); box-shadow: none; }
+
+.u-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.u-head .stamp { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.u-head h1 { margin-top: 6px; font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 24px); letter-spacing: -.02em; line-height: 1.1; }
+.u-head .who { margin-top: 7px; color: var(--muted); font-size: 12.5px; }
+
+/* banda de pulso */
+.u-pulse { position: relative; padding: 6px 0 0; border-bottom: 1px solid var(--line); }
+.u-pulse-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.u-pulse-top .label { color: var(--muted); font-size: 11px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+.u-pulse-top .legend { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.u-pulse-top .legend i { width: 18px; height: 2px; border-radius: 2px; background: var(--primary); }
+.u-pulse svg { display: block; width: 100%; height: 96px; overflow: visible; }
+.u-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 2px 0 12px; }
+.u-days span { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.u-days span.today { color: var(--accent); }
+html[data-theme='light'] .u-days span.today { color: var(--accent-deep); }
+
+/* hero */
+.u-hero {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  gap: 0;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(105deg, var(--surface), var(--bg) 55%, var(--surface));
+}
+html[data-theme='light'] .u-hero { background: linear-gradient(105deg, #ffffff, #f8fafc 60%, var(--surface-2)); }
+.u-hour {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 18px 20px;
+  background: var(--green-900);
+  color: var(--green-50);
+}
+html[data-theme='light'] .u-hour { background: var(--green-100); color: var(--green-900); }
+.u-hour small { font-size: 11px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+.u-hour strong { font-size: 31px; font-weight: 800; line-height: .95; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.u-hour span { font-size: 11px; font-weight: 750; opacity: .72; }
+.u-hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 20px 24px; min-width: 0; }
+.u-hero-copy .eyebrow { color: var(--accent); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+html[data-theme='light'] .u-hero-copy .eyebrow { color: var(--accent-deep); }
+.u-hero-copy h2 { font-size: clamp(21px, 2.3vw, 28px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+.u-hero-copy p { color: var(--muted); font-size: 12px; }
+.u-hero-action { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 22px 20px 0; }
+.u-hero-action .btn { width: auto; }
+.u-hero-action small { color: var(--muted); font-size: 11px; }
+
+/* stats */
+.u-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.u-stats > div { padding: 16px 18px; border-left: 1px solid var(--line); }
+.u-stats > div:first-child { border-left: 0; padding-left: 0; }
+.u-stats .value { font-size: 28px; font-weight: 800; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
+.u-stats .value small { margin-left: 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.u-stats .label { margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+
+/* grid */
+.u-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.u-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.u-title h2 { font-size: 12.5px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+.u-title a { color: var(--accent); font-size: 11.5px; font-weight: 750; }
+html[data-theme='light'] .u-title a { color: var(--accent-deep); }
+
+.u-rows { display: grid; }
+.u-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.u-row:first-child { border-top: 0; }
+.u-row .hour { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.u-row .lane-main b { display: block; font-size: 13.5px; font-weight: 750; }
+.u-row .lane-main small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+.u-row .mark { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); }
+html[data-theme='light'] .u-row .mark { color: var(--accent-deep); }
+
+.u-side { display: grid; gap: 14px; }
+/* Bloque con superficie propia: el margen solo no alcanza para leerlo como contenedor. */
+.u-block {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.u-block.accent {
+  border-color: color-mix(in srgb, var(--primary) 36%, var(--line));
+  background: var(--primary-tint-subtle);
+}
+.u-block .label { color: var(--muted); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.u-block .big { margin-top: 7px; font-size: 27px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.u-block .big small { margin-left: 5px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
+.u-block .note { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+.u-block .bar { height: 5px; margin-top: 9px; background: var(--surface-3); }
+.u-block .bar > span { background: var(--primary); }
+
+.u-member { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid var(--line); }
+.u-member:first-of-type { border-top: 0; }
+.u-member .copy { flex: 1; min-width: 0; }
+.u-member b { display: block; font-size: 12.5px; }
+.u-member small { color: var(--muted); font-size: 11px; }
+.u-member .pill { min-height: 22px; font-size: 11px; }
+
+.u-request { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.u-request .copy { flex: 1; min-width: 0; }
+.u-request b { display: block; font-size: 12.5px; }
+.u-request small { color: var(--muted); font-size: 11px; }
+.u-request .btn { min-height: 30px; padding: 0 10px; font-size: 11px; }
+
+@media (max-width: 1023px) {
+  .u-hero { grid-template-columns: 138px minmax(0, 1fr); }
+  .u-hero-action { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 0 20px 18px; }
+  .u-grid { grid-template-columns: minmax(0, 1fr); }
+  .u-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .u-side > .u-block:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .u-hero { grid-template-columns: minmax(0, 1fr); }
+  .u-hour { flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 18px; }
+  .u-hour strong { font-size: 30px; }
+  .u-hero-copy { padding: 16px 18px; }
+  .u-hero-action { flex-direction: column; align-items: stretch; padding: 0 18px 16px; }
+  .u-hero-action .btn { width: 100%; }
+  .u-hero-action small { text-align: center; }
+  .u-stats > div { padding: 13px 10px; }
+  .u-stats .value { font-size: 21px; }
+  .u-side { grid-template-columns: minmax(0, 1fr); }
+  .u-side > .u-block:first-child { grid-column: auto; }
+  .u-pulse svg { height: 78px; }
+  .u-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; }
+}
+
+/* ---------- Inicio ----------
+   Ajustes propios de la pantalla: escala mínima de 11 px, banda de pulso sin
+   cortes de línea y bloques secundarios que bajan a la columna principal para
+   que las dos columnas terminen a la misma altura. Scopeado a .u-home porque
+   .u-hero, .u-stats, .u-grid y .u-side también los usa la pantalla de Sesión. */
+.u-home .u-pulse-top .label,
+.u-home .u-days span,
+.u-home .u-hero-copy .eyebrow,
+.u-home .u-hour small,
+.u-home .u-stats .label,
+.u-home .u-block .label,
+.u-home .u-member small,
+.u-home .u-member .pill,
+.u-home .u-request small { font-size: 11px; }
+
+.u-home .u-side { align-items: start; }
+.u-home .u-sub { margin-top: 20px; }
+
+@media (max-width: 640px) {
+  /* Etiqueta y leyenda en dos renglones: sin esto las dos se parten a la mitad. */
+  .u-home .u-pulse-top { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .u-home .u-sub .u-request { flex-wrap: wrap; }
+}
+
+@media (max-width: 700px) {
+  .u-home .u-head { flex-direction: column; align-items: stretch; gap: 14px; }
+  .u-home .u-head .page-actions { width: 100%; }
+  .u-home .u-head .page-actions .btn { flex: 1; }
+}
+
+/* Con dos bloques en el margen, los dos ocupan el ancho; con tres, el último
+   suelto completa la fila en vez de dejar un hueco. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .u-home .u-side > .u-block:first-child,
+  .u-home .u-side > .u-block:nth-child(2):last-child { grid-column: 1 / -1; }
+}
