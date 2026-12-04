@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -305,6 +305,15 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
 
 export function AppWebShellNarrow({ children, pathname }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (!isWeb) return;
+    const node = contentRef.current;
+    if (!node) return;
+    if (drawerOpen) node.setAttribute('inert', '');
+    else node.removeAttribute('inert');
+  }, [drawerOpen]);
 
   return (
     <SafeAreaView
@@ -315,7 +324,15 @@ export function AppWebShellNarrow({ children, pathname }) {
     >
       <TopBarNarrow onTogglePress={() => setDrawerOpen((v) => !v)} open={drawerOpen} />
       <NavigationDrawerNarrow onClose={() => setDrawerOpen(false)} open={drawerOpen} pathname={pathname} />
-      <View className="flex-1" nativeID="app-web-shell-narrow-content" testID="app-web-shell-narrow-content">{children}</View>
+      <View
+        aria-hidden={drawerOpen}
+        className="flex-1"
+        nativeID="app-web-shell-narrow-content"
+        ref={contentRef}
+        testID="app-web-shell-narrow-content"
+      >
+        {children}
+      </View>
     </SafeAreaView>
   );
 }
