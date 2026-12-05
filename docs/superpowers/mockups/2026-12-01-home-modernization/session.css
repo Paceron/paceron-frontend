@@ -562,6 +562,10 @@ html[data-theme='light'] .ss-pulso .ss-timer {
 @media (max-width: 1023px) {
   .ss-pulso .u-hero-action { align-items: center; }
   .ss-pulso .u-hero-action small { max-width: none; }
+  /* En tablet los márgenes de Sesión van a una columna: con dos columnas, un
+     número impar de tarjetas deja media celda vacía. */
+  .ss-pista .p-side,
+  .ss-pulso .u-side { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {

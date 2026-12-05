@@ -15,20 +15,22 @@ html[data-dir='pulso'] {
 }
 
 html[data-dir='pulso'][data-theme='light'] {
-  --bg: #cbd5e1;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-3: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --line: rgba(15, 23, 42, .11);
-  --line-strong: rgba(15, 23, 42, .24);
+  --bg: #dfddda;
+  --surface: #fffdf9;
+  --surface-2: #f4f2ee;
+  --surface-3: #e3e0db;
+  --text: #221c16;
+  --muted: #6a6052;
+  --muted-strong: #554b3d;
+  --line: rgba(62, 56, 46, .13);
+  --line-strong: rgba(62, 56, 46, .24);
   --control-line: color-mix(in srgb, var(--text) 30%, transparent);
   --accent-deep: #3c6b12;
+  --shadow: 0 1px 2px rgba(50, 44, 34, .06);
 }
 
 html[data-dir='pulso'] .topbar { background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
-html[data-dir='pulso'][data-theme='light'] .topbar { background: rgba(255, 255, 255, .94); }
+html[data-dir='pulso'][data-theme='light'] .topbar { background: rgba(255, 253, 249, .94); }
 html[data-dir='pulso'] .card { background: var(--surface); box-shadow: none; }
 
 .u-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
@@ -59,7 +61,7 @@ html[data-theme='light'] .u-days span.today { color: var(--accent-deep); }
   overflow: hidden;
   background: linear-gradient(105deg, var(--surface), var(--bg) 55%, var(--surface));
 }
-html[data-theme='light'] .u-hero { background: linear-gradient(105deg, #ffffff, #f8fafc 60%, var(--surface-2)); }
+html[data-theme='light'] .u-hero { background: linear-gradient(105deg, var(--surface), var(--surface-2) 60%, var(--surface-3)); }
 .u-hour {
   display: flex;
   flex-direction: column;
@@ -178,11 +180,56 @@ html[data-theme='light'] .u-row .mark { color: var(--accent-deep); }
 .u-home .u-request small { font-size: 11px; }
 
 .u-home .u-side { align-items: start; }
-.u-home .u-sub { margin-top: 20px; }
+
+/* Cada banda es un bloque con superficie: el papel queda solo entre secciones. */
+.u-home .u-pulse {
+  padding: 16px 18px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.u-home .u-pulse svg { margin-top: 6px; }
+.u-home .u-days { padding-bottom: 14px; }
+.u-home .u-stats {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.u-home .u-stats > div { padding: 16px 18px; }
+.u-home .u-grid > section {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.u-home .u-title {
+  margin-bottom: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.u-home .u-sub {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.u-home .u-sub .label { display: block; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.u-home .u-side .u-block { background: var(--surface); }
+.u-home .u-side .u-block.accent { background: var(--primary-tint-subtle); }
+.u-home .u-side .u-block .label {
+  display: block;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
 
 @media (max-width: 640px) {
   /* Etiqueta y leyenda en dos renglones: sin esto las dos se parten a la mitad. */
   .u-home .u-pulse-top { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .u-home .u-pulse { padding: 14px 14px 2px; }
+  .u-home .u-stats > div { padding: 13px 10px; }
+  .u-home .u-grid > section { padding: 15px; }
   .u-home .u-sub .u-request { flex-wrap: wrap; }
 }
 

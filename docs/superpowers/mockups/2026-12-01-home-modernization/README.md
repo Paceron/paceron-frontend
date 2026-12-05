@@ -53,7 +53,7 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 
 ## Iteración de flujos
 
-La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero.
+La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero. La cuarta pasó el tema claro a un gris cálido neutro y generalizó los límites de sección: bandas y paneles de Pista y Pulso —Inicio, Sesión y Perfil— pasan a superficie propia, y las grillas se densifican para no dejar celdas vacías.
 
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
@@ -90,10 +90,10 @@ Los mockups usan la misma paleta que la app real, no una aproximación.
 
 - **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande.
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
-- **Fondo claro = `paper #cbd5e1`; oscuro = `ink #020617`.** Las cards son blancas / `slate-100` / `slate-200` en claro y `#0f172a` / `#1e293b` / `#334155` en oscuro. El texto es `slate-900` / `slate-500` en claro y `#f8fafc` / `#94a3b8` en oscuro.
+- **Fondo claro = `paper #dfddda`, un gris cálido neutro; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fffdf9` / `#f4f2ee` / `#e3e0db`, texto `#221c16` / `#6a6052` y líneas cálidas `rgba(62,56,46,…)`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
 - **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.
 - **Semánticos:** un ámbar (`amber-50/900` claro, `amber-400` con tinte al 14 % oscuro), un rosa/rojo para cancelado y error, y un esmeralda para aprobado. Sin ámbares inventados por pantalla.
-- **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` / `slate-100` y hairline. La sombra queda para Home, dropdowns y modales.
+- **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` y hairline. La sombra queda para Home, dropdowns y modales.
 - **Tipografía:** system sans para todo; Orbitron solo en títulos, entre 20 y 24 px y con tracking cercano a `-.02em`. Horas, cifras y etiquetas no llevan Orbitron. Piso de 11 px para texto funcional.
 - **Estados:** un único anillo de foco lima de 2 px con offset; hover, active y disabled consistentes en botones y controles.
 
