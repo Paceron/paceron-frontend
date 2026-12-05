@@ -42,7 +42,7 @@ Diez pantallas, cada una en las tres direcciones:
 2. **Calendario** — mes, semana, día y detalle del día; filtros equipo/grupo, cruces y cancelaciones.
 3. **Equipo** — identidad, roster con búsqueda, leaderboard, grupos (solo entrenador) y competencias.
 4. **Rendimiento** — métricas (KPIs, radar, gráficos), filtros y calidad, comparación A/B y exportación, con lo que cambia por rol.
-5. **Catálogo** — planes, sesiones y ejercicios (solo entrenador): detalle del plan con días, uso directo de sesiones en planes y de ejercicios en sesiones, búsqueda y selección múltiple, alta y borrado con aviso.
+5. **Catálogo** — planes, sesiones y ejercicios (solo entrenador): detalle del plan con días, uso directo de sesiones en planes y de ejercicios en sesiones, búsqueda y selección múltiple, borrado con aviso y altas separadas del contenido (pantalla propia para plan y sesión, modal para ejercicio).
 6. **Historial** — pestaña de Entrenamientos para los dos roles: filtros por equipo, grupo, fecha, ejercicio y corredor, filas por sesión + corredor con series, menú, selección múltiple y estados; comparación con promedio (la sesión de hoy no suma), gráfico y detalle por serie.
 7. **Asistencia** — elegir sesión y registrar; QR, PDF y compartir.
 8. **Finanzas** — cobros y pagos: pestañas, ventana de 6 meses, deuda y vencimientos, comprobantes.
@@ -53,11 +53,11 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 
 ## Iteración de flujos
 
-La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero.
+La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero. La cuarta pasó el tema claro a un gris neutro con sesgo verde y generalizó los límites de sección: bandas y paneles de Pista y Pulso —Inicio, Sesión y Perfil— pasan a superficie propia, y las grillas se densifican para no dejar celdas vacías. La quinta separó los trazos finos de la lima de marca con `--chart-line` para que gráficos, mapas y anillos se lean sobre claro, y alineó la selección de Planes y Sesiones con la vista previa que muestran.
 
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
-- **Catálogo**: las tres pestañas reales —Planes, Sesiones y Ejercicios— sin filtros ni importación, que no existen en el producto. Los planes muestran días y sesiones, y su detalle suma chips, resumen, sesiones incluidas y días en lista o calendario; el alta arma cada día con su sesión, presencial, horario y ubicación (un día sin actividades es descanso). Las sesiones traen sus ejercicios por rol, el uso directo en planes y el borrado que lista esos planes y pide confirmar. Los ejercicios se buscan por nombre, muestran tipo y uso en sesiones, y suman selección múltiple para clonar, adjuntar a una sesión o eliminar en bloque con aviso. Asignar un plan o una sesión se hace desde el calendario del grupo («Estampar plan»), no desde el catálogo.
+- **Catálogo**: las tres pestañas reales —Planes, Sesiones y Ejercicios— sin filtros ni importación, que no existen en el producto. Los planes muestran días y sesiones, y su detalle suma chips, resumen, sesiones incluidas y días en lista o calendario; el alta arma cada día con su sesión, presencial, horario y ubicación (un día sin actividades es descanso). Las sesiones traen sus ejercicios por rol, el uso directo en planes y el borrado que lista esos planes y pide confirmar. Los ejercicios se buscan por nombre, muestran tipo y uso en sesiones, y suman selección múltiple para clonar, adjuntar a una sesión o eliminar en bloque con aviso. Las altas ya no viven como bloques permanentes dentro de la biblioteca: plan y sesión tienen una pantalla propia con formulario, resumen y cancelar/crear; el ejercicio se abre en un modal sobre la grilla. Asignar un plan o una sesión se hace desde el calendario del grupo («Estampar plan»), no desde el catálogo.
 - **Equipo**: encabezado con estado y acciones, búsqueda y filtro de roster, solicitudes de ingreso, leaderboard y acciones de grupos y competencias.
 - **Finanzas**: pestañas Cobros/Pagos según rol, ventana de 6 meses con sus flechas, deuda por período, vencimientos con pago, neto por cobro y comprobante solo de los pagos aprobados; estados de carga, vacío y error.
 - **Historial**: los filtros y el orden reales, filas por sesión + corredor (no por serie), menú con comparar/seleccionar/eliminar, modo selección y borrado en lote, carga paginada y estados. La comparación suma sus propios filtros de rango/tipo/equipo, promedio que excluye la sesión de hoy sin terminar, exportación CSV/PDF y el detalle por ejercicio y serie (objetivo, desviación, series extra, "Sin objetivo").
@@ -88,14 +88,14 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 
 Los mockups usan la misma paleta que la app real, no una aproximación.
 
-- **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande.
+- **Lima `#8cc63e` = relleno de marca.** Va en CTAs, chips y bloques pequeños con tinta `#111518`; nunca como fondo de un bloque grande. **Acento sobre claro:** texto, íconos, subrayado de navegación, bordes de selección y anillo de foco usan `--accent-line` (`--accent-deep #3c6b12` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1. **Trazos de datos:** líneas, rutas, anillos, barras y puntos usan `--chart-line` (mismo criterio).
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
-- **Fondo claro = `paper #cbd5e1`; oscuro = `ink #020617`.** Las cards son blancas / `slate-100` / `slate-200` en claro y `#0f172a` / `#1e293b` / `#334155` en oscuro. El texto es `slate-900` / `slate-500` en claro y `#f8fafc` / `#94a3b8` en oscuro.
+- **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#565d50` y líneas `rgba(40,48,36,.16)` / `.30`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
 - **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.
 - **Semánticos:** un ámbar (`amber-50/900` claro, `amber-400` con tinte al 14 % oscuro), un rosa/rojo para cancelado y error, y un esmeralda para aprobado. Sin ámbares inventados por pantalla.
-- **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` / `slate-100` y hairline. La sombra queda para Home, dropdowns y modales.
+- **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` y hairline. La sombra queda para Home, dropdowns y modales.
 - **Tipografía:** system sans para todo; Orbitron solo en títulos, entre 20 y 24 px y con tracking cercano a `-.02em`. Horas, cifras y etiquetas no llevan Orbitron. Piso de 11 px para texto funcional.
-- **Estados:** un único anillo de foco lima de 2 px con offset; hover, active y disabled consistentes en botones y controles.
+- **Estados:** un único anillo de foco de 2 px con offset (`--accent-line`: verde profundo en claro, lima en oscuro); hover, active y disabled consistentes en botones y controles.
 
 ## Criterios de craft
 
@@ -107,6 +107,6 @@ Reglas que valen para las tres direcciones y para cualquier pantalla nueva.
 
 **Advertencia.** Un solo juego de tokens: `--warn` (tinta), `--warn-line` (borde) y `--warn-tint` (superficie). Los bloques de cuota, cruce de horario, calidad y borrado comparten esa receta; no se inventan ámbares nuevos por pantalla.
 
-**Contraste.** Lima `#8cc63e` como único acento; Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible). Textos funcionales de 11 px o más. `--control-line` dibuja el borde de cualquier control secundario y `--line-strong` el de contenedores; si algo se lee como "flotando" en oscuro, se sube el borde antes de agregar relleno.
+**Contraste.** Lima `#8cc63e` solo como relleno; el acento textual y los trazos finos usan `--accent-line`/`--chart-line` para superar 3:1 sobre las superficies claras. Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible). Textos funcionales de 11 px o más. `--muted` da 5.15:1 sobre `surface-3` y 5.42:1 sobre `paper`; `--control-line` dibuja el borde de cualquier control secundario y `--line-strong` el de contenedores; si algo se lee como "flotando" en oscuro, se sube el borde antes de agregar relleno.
 
 **Movimiento y ancho.** Sin bordes de acento laterales: el énfasis va por tinte de fondo y color de texto. `prefers-reduced-motion` respetado. Responsive real: 390, 768 y 1280 verificados en las tres direcciones, sin scroll horizontal.

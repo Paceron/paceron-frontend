@@ -21,7 +21,7 @@
         </linearGradient>
       </defs>
       <polygon points="0,${H} ${line} ${W},${H}" fill="url(#pulse-fill)"/>
-      <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
     </svg>`;
   };
 

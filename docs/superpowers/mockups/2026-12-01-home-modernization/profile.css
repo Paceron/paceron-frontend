@@ -70,7 +70,7 @@
   width: 88px;
   height: 88px;
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--primary) 42%, var(--line));
+  border: 1px solid color-mix(in srgb, var(--accent-line) 42%, var(--line));
   border-radius: 50%;
   background: var(--primary-tint);
   color: var(--accent-deep);
@@ -411,7 +411,7 @@ html[data-theme='light'] .prp-switch .is-on .icon { color: var(--accent-deep); }
 .prp-fact small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 
 .prp-block { padding-top: 16px; border-top: 1px solid var(--line-strong); min-width: 0; }
-.prp-block.is-accent { padding-top: 15px; border-top: 2px solid var(--primary); }
+.prp-block.is-accent { padding-top: 15px; border-top: 2px solid var(--accent-line); }
 .prp-blockhead {
   display: flex;
   align-items: baseline;
@@ -514,6 +514,46 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 .prp-baja-col p { color: var(--muted); font-size: 11.5px; line-height: 1.5; }
 .prp-baja-col .btn { justify-self: start; margin-top: 2px; }
 
+/* Pista: cada carril es una superficie, no una línea sobre el papel. */
+.pr-pista .prp-facts {
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.pr-pista .prp-fact:first-child { padding-left: 18px; }
+@media (max-width: 1023px) {
+  .pr-pista .prp-fact:nth-child(3) { padding-left: 18px; }
+}
+.pr-pista .prp-block {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.pr-pista .prp-block.is-accent {
+  border-color: color-mix(in srgb, var(--accent-line) 34%, var(--line));
+  background: var(--primary-tint-subtle);
+}
+.pr-pista .prp-payband { background: var(--surface); }
+.pr-pista .prp-baja {
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, var(--line));
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* La tarjeta de Contacto tiene la mitad de filas que la de Datos personales:
+   apiladas, las dos terminan a la misma altura y no queda un hueco al lado. */
+@media (min-width: 761px) {
+  .prb-data > .card:first-child .prb-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prb-data > .card:nth-child(2) .prb-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1024px) {
+  .pru-grid > .card:first-child .pru-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pru-grid > .card:nth-child(2) .pru-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- Pulso ---------- */
 .pru-hero {
   display: grid;
@@ -536,7 +576,7 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
   width: 76px;
   height: 76px;
   flex-shrink: 0;
-  border: 2px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--accent-line) 45%, transparent);
   border-radius: 50%;
   background: var(--primary-tint);
   color: var(--accent-deep);
@@ -636,6 +676,16 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 }
 .pru-stat .sub { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 .pru-note { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+/* En Pulso la banda también es una sección: título con regla y cifras adentro. */
+.pr-pulso .pru-band {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.pr-pulso .pru-band .u-title { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pr-pulso .pru-band .pru-stats { margin-top: 12px; }
+.pr-pulso .pru-band .pru-note { margin-top: 12px; }
 
 .pru-member-grid {
   display: grid;
@@ -763,6 +813,10 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prp-baja .prp-k { text-align: left; }
 }
 
+@media (max-width: 1023px) {
+  .pru-fields > .pru-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 @media (max-width: 760px) {
   .prb-hero { padding: 15px; }
   .prb-hero-top { gap: 13px; }
@@ -843,4 +897,10 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .pru-grid { grid-template-columns: minmax(0, 1fr); }
   .pru-wide { grid-column: auto; }
   .pru-fields, .pru-fields.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+
+  /* Con un número impar de campos, el último ocupa la fila entera en vez de
+     dejar media celda vacía. */
+  .prp-fields > .prp-field:last-child:nth-child(odd),
+  .prb-fields > .prb-field:last-child:nth-child(odd),
+  .pru-fields > .pru-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

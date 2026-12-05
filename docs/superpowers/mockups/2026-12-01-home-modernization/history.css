@@ -72,7 +72,7 @@ html[data-theme='dark'] { --hs-partial: #fbbf24; --hs-low: var(--danger); }
 .hs-compare-cta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
   padding: 12px 14px; border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-line) 45%, transparent);
   background: var(--primary-tint-subtle);
 }
 .hs-compare-cta .btn { flex-shrink: 0; }
@@ -198,7 +198,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-chart-date { fill: var(--muted); font-size: 11px; font-weight: 700; }
 .hs-chart-ref { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
 .hs-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 11.5px; }
-.hs-chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--primary); vertical-align: -1px; }
+.hs-chart-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--chart-line); vertical-align: -1px; }
 .hs-chart-legend .is-partial { background: var(--hs-partial); }
 .hs-chart-legend .is-pending { background: transparent; border: 1px dashed var(--line-strong); }
 
@@ -343,7 +343,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-pulso .hs-metric .s { margin-top: 5px; color: var(--muted); font-size: 11.5px; }
 .hs-pulso .hs-lane { grid-template-areas: 'date who meter stat acts'; grid-template-columns: 62px minmax(0, 1fr) minmax(80px, 1fr) 66px auto; }
 .hs-meter { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.hs-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.hs-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .hs-meter[data-tone='partial'] > span { background: var(--hs-partial); }
 .hs-meter[data-tone='low'] > span { background: var(--hs-low); }
 .hs-meter[data-tone='none'] > span { background: var(--muted); }

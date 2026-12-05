@@ -18,6 +18,31 @@
     { id: 'sessions', label: 'Sesiones' },
     { id: 'exercises', label: 'Ejercicios' },
   ];
+  const CREATE = window.CATALOG_CREATE;
+  const PLAN_PRESET = {
+    name: 'Plan de 5K para empezar',
+    description: 'Ocho días para llegar al primer 5K, alternando fondo, series cortas y descanso.',
+    days: 8, session: 'Fondo suave', from: '07:00', to: '08:00', place: 'Parque General San Martín',
+    sub: 'Un plan es una secuencia de días. Cada día puede tener una o más actividades; sin actividades, es descanso.',
+  };
+  const SESSION_PRESET = {
+    name: 'Fondo suave de 45 minutos',
+    description: '45 min continuos en Z2, con entrada en calor y vuelta a la calma.',
+    exercises: [
+      { role: 'warmup', name: 'Trote suave', repeat: 1, rest: '0:00' },
+      { role: 'main', name: 'Rodaje suave 8K', repeat: 1, rest: '0:00' },
+      { role: 'cooldown', name: 'Estiramientos post', repeat: 1, rest: '0:00' },
+    ],
+    sub: 'Una sesión es una lista de ejercicios reutilizable: se elige desde un plan o desde el calendario.',
+  };
+  const EXERCISE_PRESET = {
+    name: 'Cuestas de 200m', kind: 'velocidad_distancia', kinds: KINDS,
+    fields: [
+      { label: 'Distancia objetivo', value: '200 m', req: 'Obligatoria' },
+      { label: 'Tiempo', value: '0:45', req: 'Opcional' },
+      { label: 'Velocidad promedio', value: '15 km/h', req: 'Se calcula', muted: true },
+    ],
+  };
 
   const kindOf = (name) => C.exercises.find((e) => e.name === name);
   const plural = window.CATALOG.plural;
@@ -56,9 +81,9 @@
   }
 
   function headActions(view) {
-    if (view === 'sessions') return `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear sesión</button>`;
-    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear ejercicio</button>`;
-    return `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear plan</button>`;
+    if (view === 'sessions') return `<a class="btn btn-primary btn-sm" href="${href('new-session')}">${icon('plus', 'icon-sm')} Crear sesión</a>`;
+    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><a class="btn btn-primary btn-sm" href="${href('new-exercise')}">${icon('plus', 'icon-sm')} Crear ejercicio</a>`;
+    return `<a class="btn btn-primary btn-sm" href="${href('new-plan')}">${icon('plus', 'icon-sm')} Crear plan</a>`;
   }
 
   function summary() {
@@ -74,7 +99,7 @@
     .map((d) => d.n);
 
   function plansTable() {
-    const rows = C.plans.map((p) => `<tr>
+    const rows = C.plans.map((p) => `<tr${p.name === C.detail.name ? ' class="is-selected"' : ''}>
       <td><b>${p.name}</b><br><span class="small muted">Actualizado ${p.updated}</span></td>
       <td class="num">${p.stats.days}</td>
       <td class="num">${p.stats.sessions.length}</td>
@@ -168,7 +193,7 @@
     return `${summary()}
       <div class="split">
         <div class="stack">${plansTable()}${planDetail()}</div>
-        <aside class="stack">${createPlanCard()}${assignCard()}${statesCard('plans')}</aside>
+        <aside class="stack">${assignCard()}${statesCard('plans')}</aside>
       </div>`;
   }
 
@@ -182,7 +207,7 @@
   }
 
   function sessionsTable() {
-    const rows = C.sessions.map((s) => `<tr>
+    const rows = C.sessions.map((s) => `<tr${s.name === C.sessions[0].name ? ' class="is-selected"' : ''}>
       <td><b>${s.name}</b><br><span class="small muted">${s.description}</span>
         <div class="cg-chips">${s.exercises.length} ${s.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}${s.exercises.some((e) => e.repeat > 1) ? ' · con series' : ''} · ${usage(s.usedInPlans.length, 'plan', 'planes')}</div>
       </td>
@@ -217,7 +242,7 @@
   function sessionsView() {
     return `<div class="split">
       <div class="stack">${sessionsTable()}${sessionPreview()}</div>
-      <aside class="stack">${createSessionCard()}${rowMenuCard()}${deleteUsageCard('sesión', 'Fondo suave', C.sessions[0].usedInPlans, 'planes')}${statesCard('sessions')}</aside>
+      <aside class="stack">${rowMenuCard()}${deleteUsageCard('sesión', 'Fondo suave', C.sessions[0].usedInPlans, 'planes')}${statesCard('sessions')}</aside>
     </div>`;
   }
 
@@ -259,54 +284,11 @@
         <div class="cg-grid">${C.exercises.map((e) => exerciseCard(e)).join('')}</div>
         <p class="cg-note">Búsqueda local por nombre. <b>${C.usage.exerciseUses}</b> usos en sesiones en total; ${unused.map((e) => e.name).join(' y ')} todavía no se usan. Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
       </div>
-      <aside class="stack">${createExerciseCard()}${statesCard('exercises')}</aside>
+      <aside class="stack">${statesCard('exercises')}</aside>
     </div>`;
   }
 
-  function createPlanCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Alta</span><h2>Nuevo plan</h2></div></div>
-      <div class="cg-form">
-        <div class="cg-field"><div class="cg-label">Nombre del plan <span class="req">obligatorio</span></div><div class="cg-input">Base 5K</div></div>
-        <div class="cg-field"><div class="cg-label">Descripción <span class="req">opcional</span></div><div class="cg-input is-muted">Para quién es, qué objetivo tiene.</div></div>
-        <div class="cg-field"><div class="cg-label">Cantidad de días</div><div class="cg-stepper"><i>−</i><span>8</span><i>+</i></div></div>
-        <div class="cg-field">
-          <div class="cg-label">Día 1 · Actividad 1 <span class="req">sesión</span></div>
-          <div class="cg-chips"><span class="cg-chip is-accent">Entrenamiento</span><span class="cg-chip">Otra actividad</span></div>
-          <div class="cg-input">Fondo suave ${icon('chevron-down', 'icon-sm')}</div>
-          <div class="cg-field-row"><div class="cg-input">07:00</div><div class="cg-input">08:00</div><div class="cg-input is-muted">Ubicación</div></div>
-          <div class="cg-chips"><span class="cg-chip is-accent">Presencial</span><span class="cg-chip">Asíncrona</span><span class="cg-link">+ Agregar actividad</span></div>
-        </div>
-        <div class="cg-form-foot"><button class="btn btn-primary btn-sm" data-noop>Crear plan</button><button class="btn btn-ghost btn-sm" data-noop>Cancelar</button></div>
-      </div>
-      <p class="cg-note">Alta y edición comparten formulario. Un día sin actividades es descanso; salir con cambios pide confirmación.</p>
-    </div>`;
-  }
 
-  function createSessionCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Alta</span><h2>Nueva sesión</h2></div></div>
-      <div class="cg-form">
-        <div class="cg-field"><div class="cg-label">Nombre <span class="req">obligatorio</span></div><div class="cg-input">Series de velocidad</div></div>
-        <div class="cg-field"><div class="cg-label">Descripción <span class="req">opcional</span></div><div class="cg-input is-muted">Cómo se hace, para qué sirve.</div></div>
-        <div class="cg-field">
-          <div class="cg-label">Ejercicio 1</div>
-          <div class="cg-input">Entrada en calor ${icon('chevron-down', 'icon-sm')}</div>
-          <div class="cg-input">Activación previa ${icon('chevron-down', 'icon-sm')}</div>
-          <div class="cg-chips"><span class="cg-chip">Repeticiones 1</span><span class="cg-chip">Descanso 0:00</span><span class="cg-link">Quitar</span></div>
-        </div>
-        <div class="cg-field">
-          <div class="cg-label">Ejercicio 2</div>
-          <div class="cg-input">Principal ${icon('chevron-down', 'icon-sm')}</div>
-          <div class="cg-input">Series 400m fuertes ${icon('chevron-down', 'icon-sm')}</div>
-          <div class="cg-chips"><span class="cg-chip is-accent">8 repeticiones</span><span class="cg-chip">Descanso 1:45</span><span class="cg-link">Quitar</span></div>
-        </div>
-        <div class="cg-form-foot"><span class="cg-link">+ Agregar ejercicio</span><span class="cg-link">Crear ejercicio</span></div>
-        <div class="cg-form-foot"><button class="btn btn-primary btn-sm" data-noop>Guardar sesión</button><button class="btn btn-ghost btn-sm" data-noop>Cancelar</button></div>
-      </div>
-      <p class="cg-note">En web se abre como modal; en la app, como pantalla propia. Mantener presionado para reordenar ejercicios.</p>
-    </div>`;
-  }
 
   function rowMenuCard() {
     return `<div class="card cg-panel">
@@ -333,22 +315,6 @@
     </div>`;
   }
 
-  function createExerciseCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Alta</span><h2>Nuevo ejercicio</h2></div></div>
-      <div class="cg-form">
-        <div class="cg-field"><div class="cg-label">Nombre <span class="req">obligatorio</span></div><div class="cg-input">Cuestas de 200m</div></div>
-        <div class="cg-field"><div class="cg-label">Tipo <span class="req">define los campos</span></div>
-          <div class="cg-kinds">${Object.entries(KINDS).map(([kind, k]) => `<span class="cg-kind ${k.cls}${kind === 'velocidad_distancia' ? ' is-on' : ''}">${icon(k.icon, 'icon-xs')}<span>${C.kindLabels[kind]}</span></span>`).join('')}</div>
-        </div>
-        <div class="cg-field"><div class="cg-label">Distancia objetivo <span class="req">obligatoria</span></div><div class="cg-input">200 m</div></div>
-        <div class="cg-field"><div class="cg-label">Tiempo <span class="req">opcional</span></div><div class="cg-input">0:45</div></div>
-        <div class="cg-field"><div class="cg-label">Velocidad promedio <span class="req">se calcula</span></div><div class="cg-input is-muted">15 km/h</div></div>
-        <div class="cg-form-foot"><button class="btn btn-primary btn-sm" data-noop>Crear ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cancelar</button></div>
-      </div>
-      <p class="cg-note">El tipo decide qué campos se ven: distancia o tiempo según el caso, velocidad cuando aplica y grupo muscular solo en elongación.</p>
-    </div>`;
-  }
 
   function statesCard(view) {
     const states = view === 'plans'
@@ -410,14 +376,18 @@
           </div>
         </section>`;
       }
-      const body = view === 'sessions' ? sessionsView() : view === 'exercises' ? exercisesView() : plansView();
+      if (view === 'new-plan') return CREATE.planPage('base', PLAN_PRESET);
+      if (view === 'new-session') return CREATE.sessionPage('base', SESSION_PRESET);
+      const listView = view === 'new-exercise' ? 'exercises' : view;
+      const body = listView === 'sessions' ? sessionsView() : listView === 'exercises' ? exercisesView() : plansView();
+      const modal = view === 'new-exercise' ? CREATE.exerciseModal('base', EXERCISE_PRESET) : '';
       return `<section class="page cg cg-base">
         <div class="page-head">
           <div><h1>Catálogo</h1><p class="sub">Solo entrenador · ${C.owner} · ${C.summary.plans} planes, ${C.summary.sessions} sesiones y ${C.summary.exercises} ejercicios</p></div>
-          <div class="page-actions">${headActions(view)}</div>
+          <div class="page-actions">${headActions(listView)}</div>
         </div>
-        ${bar(view)}
-        ${body}
+        ${bar(listView)}
+        ${body}${modal}
       </section>`;
     },
   });

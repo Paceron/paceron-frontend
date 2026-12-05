@@ -8,6 +8,8 @@ html[data-dir='base'] .card { border-color: var(--line); }
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .b-section-head .badge-icon {
   display: inline-grid;
