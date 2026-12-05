@@ -42,7 +42,7 @@ html[data-theme='dark'] .cal-seg a[aria-current='true'] { background: color-mix(
 .cm-more { color: var(--muted); font-size: 11px; font-weight: 700; }
 .cm-rest { color: var(--muted); font-size: 11px; font-weight: 650; }
 .cm-dots { display: none; gap: 3px; }
-.cm-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--primary); }
+.cm-dots i { width: 6px; height: 6px; border-radius: 999px; background: var(--accent-line); }
 .cm-dots i.is-cancelled { background: transparent; box-shadow: inset 0 0 0 1.5px var(--danger); }
 .cal-first-col { grid-column: 1; }
 .cm-note { padding: 10px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
@@ -54,7 +54,7 @@ html[data-theme='dark'] .cal-seg a[aria-current='true'] { background: color-mix(
 .cw-head b { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .cw-head span { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Hoy se marca igual que en el mes: el número en lima, no un borde suelto. */
-.cw-col.is-today { border-color: color-mix(in srgb, var(--primary) 60%, var(--line)); }
+.cw-col.is-today { border-color: color-mix(in srgb, var(--accent-line) 60%, var(--line)); }
 .cw-col.is-today .cw-head { background: var(--primary-tint-subtle); }
 .cw-col.is-today .cw-head span { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding: 0 7px; border-radius: 999px; background: var(--primary); color: var(--primary-ink); }
 .cw-body { display: flex; flex-direction: column; gap: 6px; padding: 8px; min-height: 210px; }
@@ -74,7 +74,7 @@ html[data-theme='dark'] .cal-seg a[aria-current='true'] { background: color-mix(
 .cd-hour { padding-top: 4px; color: var(--muted); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .cd-slot { position: relative; padding: 2px 0 8px; border-left: 1px solid var(--line); padding-left: 14px; }
 .cd-slot::before { content: ''; position: absolute; left: -4px; top: 8px; width: 7px; height: 7px; border-radius: 999px; background: var(--surface-3); }
-.cd-slot.has::before { background: var(--primary); }
+.cd-slot.has::before { background: var(--accent-line); }
 .cd-event { padding: 9px 12px; border-radius: 10px; background: var(--surface-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .cd-event b { font-size: 13.5px; }
 .cd-event small { color: var(--muted); font-size: 11.5px; }

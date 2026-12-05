@@ -57,7 +57,7 @@ html[data-theme='dark'] {
 }
 .pf-utab b { color: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pf-utab .icon { width: 14px; height: 14px; }
-.pf-utab[aria-current='true'] { border-color: color-mix(in srgb, var(--primary) 55%, transparent); background: var(--primary-tint-subtle); color: var(--accent-deep); }
+.pf-utab[aria-current='true'] { border-color: color-mix(in srgb, var(--accent-line) 55%, transparent); background: var(--primary-tint-subtle); color: var(--accent-deep); }
 .pf-util-acts { display: flex; align-items: center; gap: 6px; }
 .pf-util-toggle {
   display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
@@ -165,7 +165,7 @@ html[data-theme='dark'] {
 .pf-axis-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
 .pf-axis-head b { font-size: 11.5px; font-weight: 750; }
 .pf-axis-track { height: 6px; margin-top: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.pf-axis-track span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.pf-axis-track span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .pf-axis-score { margin-top: 4px; color: var(--muted); font-size: 11px; }
 
 /* ---------- gráficos ---------- */
@@ -226,7 +226,7 @@ html[data-theme='dark'] {
 
 /* ---------- bullet de cumplimiento ---------- */
 .pf-bullet-track { position: relative; height: 26px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
-.pf-bullet-fill { display: block; height: 100%; border-radius: 8px; background: var(--primary); }
+.pf-bullet-fill { display: block; height: 100%; border-radius: 8px; background: var(--chart-line); }
 .pf-bullet-notch { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--surface); opacity: .8; }
 .pf-bullet-caps { position: relative; display: flex; justify-content: flex-end; align-items: baseline; min-height: 18px; margin-top: 5px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .pf-bullet-caps .cur { position: absolute; top: 0; transform: translateX(-50%); color: var(--text); font-size: 13px; font-weight: 800; }
@@ -263,7 +263,7 @@ html[data-theme='dark'] {
 .pf-ab-side { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .pf-ab-head { display: flex; align-items: center; gap: 8px; }
 .pf-ab-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; color: #101418; font-size: 12px; font-weight: 850; }
-.pf-ab-side[data-side='a'] .pf-ab-mark { background: var(--primary); }
+.pf-ab-side[data-side='a'] .pf-ab-mark { background: var(--chart-line); }
 .pf-ab-side[data-side='b'] .pf-ab-mark { background: var(--pf-side-b); }
 .pf-ab-title { font-size: 13px; font-weight: 800; }
 .pf-ab-context { margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
@@ -328,7 +328,7 @@ html[data-theme='dark'] {
 .pf-pista .pf-week:first-child { border-top: 0; }
 .pf-pista .pf-week b { font-size: 12px; font-variant-numeric: tabular-nums; }
 .pf-pista .pf-week .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.pf-pista .pf-week .track span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.pf-pista .pf-week .track span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .pf-pista .pf-week .num { text-align: right; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pf-pista .pf-week .num small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .pf-pista .pf-chart { background: var(--surface); }
@@ -359,7 +359,7 @@ html[data-theme='dark'] {
 .pf-pulso .pf-meter-row:first-child { border-top: 0; }
 .pf-pulso .pf-meter-row b { font-size: 12px; font-variant-numeric: tabular-nums; }
 .pf-pulso .pf-meter { height: 5px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.pf-pulso .pf-meter span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.pf-pulso .pf-meter span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .pf-pulso .pf-meter-row .num { text-align: right; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pf-pulso .pf-meter-row .num small { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
 

@@ -88,14 +88,14 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 
 Los mockups usan la misma paleta que la app real, no una aproximación.
 
-- **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande. **Trazos finos:** líneas de gráficos, rutas de mapas, anillos de progreso y sus puntos usan `--chart-line` (`--accent-deep` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1.
+- **Lima `#8cc63e` = relleno de marca.** Va en CTAs, chips y bloques pequeños con tinta `#111518`; nunca como fondo de un bloque grande. **Acento sobre claro:** texto, íconos, subrayado de navegación, bordes de selección y anillo de foco usan `--accent-line` (`--accent-deep #3c6b12` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1. **Trazos de datos:** líneas, rutas, anillos, barras y puntos usan `--chart-line` (mismo criterio).
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
-- **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#62685c` y líneas `rgba(40,48,36,…)`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
+- **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#565d50` y líneas `rgba(40,48,36,.16)` / `.30`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
 - **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.
 - **Semánticos:** un ámbar (`amber-50/900` claro, `amber-400` con tinte al 14 % oscuro), un rosa/rojo para cancelado y error, y un esmeralda para aprobado. Sin ámbares inventados por pantalla.
 - **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` y hairline. La sombra queda para Home, dropdowns y modales.
 - **Tipografía:** system sans para todo; Orbitron solo en títulos, entre 20 y 24 px y con tracking cercano a `-.02em`. Horas, cifras y etiquetas no llevan Orbitron. Piso de 11 px para texto funcional.
-- **Estados:** un único anillo de foco lima de 2 px con offset; hover, active y disabled consistentes en botones y controles.
+- **Estados:** un único anillo de foco de 2 px con offset (`--accent-line`: verde profundo en claro, lima en oscuro); hover, active y disabled consistentes en botones y controles.
 
 ## Criterios de craft
 
@@ -107,6 +107,6 @@ Reglas que valen para las tres direcciones y para cualquier pantalla nueva.
 
 **Advertencia.** Un solo juego de tokens: `--warn` (tinta), `--warn-line` (borde) y `--warn-tint` (superficie). Los bloques de cuota, cruce de horario, calidad y borrado comparten esa receta; no se inventan ámbares nuevos por pantalla.
 
-**Contraste.** Lima `#8cc63e` como único acento; Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible). Textos funcionales de 11 px o más. `--control-line` dibuja el borde de cualquier control secundario y `--line-strong` el de contenedores; si algo se lee como "flotando" en oscuro, se sube el borde antes de agregar relleno.
+**Contraste.** Lima `#8cc63e` solo como relleno; el acento textual y los trazos finos usan `--accent-line`/`--chart-line` para superar 3:1 sobre las superficies claras. Orbitron solo en títulos de 20 px o más (en horas y cifras chicas se vuelve ilegible). Textos funcionales de 11 px o más. `--muted` da 5.15:1 sobre `surface-3` y 5.42:1 sobre `paper`; `--control-line` dibuja el borde de cualquier control secundario y `--line-strong` el de contenedores; si algo se lee como "flotando" en oscuro, se sube el borde antes de agregar relleno.
 
 **Movimiento y ancho.** Sin bordes de acento laterales: el énfasis va por tinte de fondo y color de texto. `prefers-reduced-motion` respetado. Responsive real: 390, 768 y 1280 verificados en las tres direcciones, sin scroll horizontal.
