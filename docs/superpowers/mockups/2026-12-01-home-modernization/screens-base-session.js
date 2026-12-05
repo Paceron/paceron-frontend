@@ -5,6 +5,7 @@
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('session', v);
   const X = window.SESSION;
+  const teamFor = (role) => (window.PACERON.data[role] && window.PACERON.data[role].team.name) || X.meta.team;
 
   const st = (id) => X.status(id);
   const pill = (id) => `<span class="ss-badge" data-tone="${st(id).tone}">${icon(st(id).icon, 'icon-sm')}${st(id).label}</span>`;
@@ -22,9 +23,9 @@
 
   function head(view, role) {
     const copy = {
-      prestart: ['Sesión', `${X.meta.title} · ${X.meta.dateShort} · ${X.meta.time} · ${X.meta.team} · ${X.meta.group}`],
-      live: [role === 'trainer' ? 'En vivo' : 'Entrenamiento en curso', `${X.meta.title} · ${X.meta.start || X.meta.time} · ${X.meta.team}`],
-      review: ['Registro de sesión', `${X.meta.title} · ${X.meta.date} · ${X.meta.team} · ${X.meta.group}`],
+      prestart: ['Sesión', `${X.meta.title} · ${X.meta.dateShort} · ${X.meta.time} · ${teamFor(role)} · ${X.meta.group}`],
+      live: [role === 'trainer' ? 'En vivo' : 'Entrenamiento en curso', `${X.meta.title} · ${X.meta.start || X.meta.time} · ${teamFor(role)}`],
+      review: ['Registro de sesión', `${X.meta.title} · ${X.meta.date} · ${teamFor(role)} · ${X.meta.group}`],
     }[view];
     const actions = view === 'review'
       ? `<a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Ver comparación</a>`
@@ -53,7 +54,7 @@
         <p class="ss-eyebrow">${X.meta.date} · ${X.meta.time} · ${X.meta.kind}</p>
         <h2 class="ss-title">${X.meta.title}</h2>
         <div class="ss-tags">
-          <span class="ss-tag">${icon('users', 'icon-sm')}${X.meta.team} · ${X.meta.group}</span>
+          <span class="ss-tag">${icon('users', 'icon-sm')}${teamFor(role)} · ${X.meta.group}</span>
           <span class="ss-tag is-link">${icon('pin', 'icon-sm')}${X.meta.place}</span>
           <span class="ss-tag">${icon('book', 'icon-sm')}${X.plan.exercises} ejercicios · ${X.plan.sets} series</span>
           ${role === 'trainer' ? `<span class="ss-tag">${icon('users', 'icon-sm')}${X.participantsLive.length} corredores</span>` : ''}
@@ -249,7 +250,7 @@
       <div class="ss-timer">
         <div class="ss-timer-top"><span class="ss-phase"><span class="ss-dot" data-tone="live"></span>En curso</span><span class="ss-badge">Serie 3 de 4</span></div>
         <span class="ex">${X.live.series.exercise}</span>
-        <span class="ser">${X.meta.time} · ${X.meta.team}</span>
+        <span class="ser">${X.meta.time} · ${teamFor('runner')}</span>
         <span class="ss-gps">${icon('pin', 'icon-sm')}${X.live.distance}</span>
         <div class="ss-timer-big">${X.live.clock}</div>
         <span class="ss-timer-lab">Tiempo total de la serie · ${X.live.elapsed} de sesión</span>

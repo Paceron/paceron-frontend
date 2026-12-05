@@ -5,6 +5,7 @@
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('session', v);
   const X = window.SESSION;
+  const teamFor = (role) => (window.PACERON.data[role] && window.PACERON.data[role].team.name) || X.meta.team;
 
   const st = (id) => X.status(id);
   const tag = (id) => `<span class="ss-badge" data-tone="${st(id).tone}">${st(id).label}</span>`;
@@ -89,7 +90,7 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock('07:00', `${X.meta.dateShort}`, `${X.meta.time} · inicio`)}
-        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${X.meta.team}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
+        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${teamFor(role)}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
         ${heroAction(badge, actions, note)}
       </div>
       <div class="p-strip">${strip.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
@@ -309,7 +310,7 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock(`${X.counts().completed}/${X.plan.sets}`, `${X.meta.dateShort}`, 'series registradas')}
-        ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${X.meta.team}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
+        ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${teamFor(role)}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
         ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, `<a class="btn btn-primary" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>`, 'Si llegó a completarse, el badge es verde')}
       </div>
       <div class="p-strip">
@@ -393,10 +394,10 @@
     session(ctx) {
       const view = ctx.view || 'prestart';
       const sub = view === 'live'
-        ? `${X.meta.title} · ${X.meta.time} · ${X.meta.team} · ${ctx.role === 'trainer' ? 'supervisión' : 'registro local'}`
+        ? `${X.meta.title} · ${X.meta.time} · ${teamFor(ctx.role)} · ${ctx.role === 'trainer' ? 'supervisión' : 'registro local'}`
         : view === 'review'
-          ? `${X.meta.title} · ${X.meta.date} · ${X.meta.team} · ${X.meta.group}`
-          : `${X.meta.title} · ${X.meta.date} · ${X.meta.time} · ${X.meta.team}`;
+          ? `${X.meta.title} · ${X.meta.date} · ${teamFor(ctx.role)} · ${X.meta.group}`
+          : `${X.meta.title} · ${X.meta.date} · ${X.meta.time} · ${teamFor(ctx.role)}`;
       const body = view === 'live' ? (ctx.role === 'trainer' ? liveTrainer() : liveRunner()) : view === 'review' ? review(ctx.role) : prestart(ctx.role);
       return `<section class="page ss ss-pista">
         ${head(view, ctx.role, sub)}
