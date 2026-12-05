@@ -15,22 +15,22 @@ html[data-dir='pulso'] {
 }
 
 html[data-dir='pulso'][data-theme='light'] {
-  --bg: #dfddda;
-  --surface: #fffdf9;
-  --surface-2: #f4f2ee;
-  --surface-3: #e3e0db;
-  --text: #221c16;
-  --muted: #6a6052;
-  --muted-strong: #554b3d;
-  --line: rgba(62, 56, 46, .13);
-  --line-strong: rgba(62, 56, 46, .24);
+  --bg: #e4e6e0;
+  --surface: #fdfdfb;
+  --surface-2: #f0f2ed;
+  --surface-3: #dde1d8;
+  --text: #1d211b;
+  --muted: #62685c;
+  --muted-strong: #4c5347;
+  --line: rgba(40, 48, 36, .13);
+  --line-strong: rgba(40, 48, 36, .24);
   --control-line: color-mix(in srgb, var(--text) 30%, transparent);
   --accent-deep: #3c6b12;
-  --shadow: 0 1px 2px rgba(50, 44, 34, .06);
+  --shadow: 0 1px 2px rgba(34, 40, 30, .06);
 }
 
 html[data-dir='pulso'] .topbar { background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(8px); }
-html[data-dir='pulso'][data-theme='light'] .topbar { background: rgba(255, 253, 249, .94); }
+html[data-dir='pulso'][data-theme='light'] .topbar { background: rgba(253, 253, 251, .94); }
 html[data-dir='pulso'] .card { background: var(--surface); box-shadow: none; }
 
 .u-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }

@@ -15,17 +15,17 @@
   --primary-tint-subtle: #eef3dc;
   --on-primary-tint: #3c6b12;
   --ink: #020617;
-  /* Gris cálido neutro: el claro no comparte familia con el slate del oscuro. */
-  --paper: #dfddda;
+  /* Gris neutro con sesgo verde: el claro no comparte familia con el slate del oscuro. */
+  --paper: #e4e6e0;
   --bg: var(--paper);
-  --surface: #fffdf9;
-  --surface-2: #f4f2ee;
-  --surface-3: #e3e0db;
-  --text: #221c16;
-  --muted: #6a6052;
-  --muted-strong: #554b3d;
-  --line: rgba(62, 56, 46, .13);
-  --line-strong: rgba(62, 56, 46, .24);
+  --surface: #fdfdfb;
+  --surface-2: #f0f2ed;
+  --surface-3: #dde1d8;
+  --text: #1d211b;
+  --muted: #62685c;
+  --muted-strong: #4c5347;
+  --line: rgba(40, 48, 36, .13);
+  --line-strong: rgba(40, 48, 36, .24);
   /* Borde de control: lo mínimo para que un botón secundario se lea como tal. */
   --control-line: color-mix(in srgb, var(--text) 30%, transparent);
   /* Escala green de Tailwind: superficie de hero, tiles KPI y badges. */
@@ -52,8 +52,8 @@
   --ok-tint: #ecfdf5;
   --ok-line: color-mix(in srgb, var(--ok) 30%, transparent);
   /* Sombras reservadas a Home, dropdowns y modales. */
-  --shadow: 0 1px 2px rgba(50, 44, 34, .07);
-  --shadow-lg: 0 18px 40px rgba(50, 44, 34, .14);
+  --shadow: 0 1px 2px rgba(34, 40, 30, .07);
+  --shadow-lg: 0 18px 40px rgba(34, 40, 30, .14);
   --radius: 16px;
   --radius-sm: 12px;
   --font-display: 'Orbitron', ui-sans-serif, sans-serif;
