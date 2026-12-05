@@ -449,7 +449,7 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 .ss-base .ss-timer { box-shadow: inset 0 0 0 1px var(--line); }
 .ss-base .ss-timer-big { color: var(--text); }
 .ss-base .ss-map { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
-.ss-base .ss-map svg .route { stroke: var(--primary); }
+.ss-base .ss-map svg .route { stroke: var(--chart-line); }
 .ss-base .ss-map svg .base { stroke: var(--line-strong); }
 
 /* =========================================================
@@ -486,7 +486,7 @@ html[data-theme='light'] .ss-pista .ss-timer {
 .ss-pista .ss-slide-btn[data-variant='finish'] { background: rgba(16, 185, 129, .16); }
 .ss-pista .ss-slide-btn[data-variant='pause'] { background: var(--surface); }
 .ss-pista .ss-map { border-color: var(--line-strong); background: color-mix(in srgb, var(--primary) 5%, transparent); }
-.ss-pista .ss-map svg .route { stroke: var(--primary); }
+.ss-pista .ss-map svg .route { stroke: var(--chart-line); }
 .ss-pista .ss-map svg .base { stroke: var(--line-strong); }
 .ss-pista .ss-panel, .ss-pista .ss-live-ex, .ss-pista .ss-person, .ss-pista .ss-row,
 .ss-pista .ss-field, .ss-pista .ss-ctrl-btn, .ss-pista .ss-ex-card { background: transparent; border-color: var(--line-strong); }
@@ -521,7 +521,7 @@ html[data-theme='light'] .ss-pulso .ss-timer {
 .ss-pulso .progress-ring .center small { font-size: 11px; }
 .ss-pulso .ss-gps { font-size: 18px; }
 .ss-pulso .ss-map { border: 0; box-shadow: inset 0 0 0 1px var(--line); background: radial-gradient(100% 100% at 20% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 65%), var(--surface-2); }
-.ss-pulso .ss-map svg .route { stroke: var(--primary); }
+.ss-pulso .ss-map svg .route { stroke: var(--chart-line); }
 .ss-pulso .ss-map svg .base { stroke: var(--line-strong); }
 .ss-pulso .ss-live-ex { border: 0; background: var(--surface-2); }
 .ss-pulso .ss-live-ex.is-next { background: var(--primary-tint-subtle); box-shadow: inset 0 0 0 1px var(--primary); }

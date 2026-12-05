@@ -248,7 +248,7 @@
     const view = ctx.view || 'month';
     return `<section class="page cal cal-pista">
       <div class="page-head">
-        <div><h1>Calendario</h1><p class="sub">${ctx.d.team.name} · ${ctx.role === 'trainer' ? '2 grupos · 17 corredores' : 'Atletas del Río'}</p></div>
+        <div><h1>Calendario</h1><p class="sub">${ctx.d.team.name} · ${ctx.role === 'trainer' ? '2 grupos · 17 corredores' : '1 grupo'}</p></div>
         ${bar(ctx, view)}
       </div>
       ${context(ctx)}

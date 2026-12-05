@@ -292,6 +292,7 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 .cg-card .nums b { display: block; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cg-card .cg-kind { white-space: normal; line-height: 1.2; text-align: left; }
 .cg-card.is-selected { border-color: var(--primary); background: var(--primary-tint-subtle); }
+.cg-table tr.is-selected td { background: var(--primary-tint-subtle); }
 
 /* Formularios de alta (mock, no interactivos) */
 .cg-form { display: grid; gap: 10px; }

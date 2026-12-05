@@ -53,7 +53,7 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 
 ## Iteración de flujos
 
-La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero. La cuarta pasó el tema claro a un gris neutro con sesgo verde y generalizó los límites de sección: bandas y paneles de Pista y Pulso —Inicio, Sesión y Perfil— pasan a superficie propia, y las grillas se densifican para no dejar celdas vacías.
+La primera entrega comparó direcciones visuales. La segunda alineó cada pantalla con su flujo real, sin perder información. La tercera auditó las diez pantallas en las tres direcciones, ambos roles y 390/768/1280: superficies, jerarquía, controles, estados y tipografía, con capturas y el detector de craft en cero. La cuarta pasó el tema claro a un gris neutro con sesgo verde y generalizó los límites de sección: bandas y paneles de Pista y Pulso —Inicio, Sesión y Perfil— pasan a superficie propia, y las grillas se densifican para no dejar celdas vacías. La quinta separó los trazos finos de la lima de marca con `--chart-line` para que gráficos, mapas y anillos se lean sobre claro, y alineó la selección de Planes y Sesiones con la vista previa que muestran.
 
 - **Asistencia**: los dos estados reales (elegir sesión y registrar) y una alternativa a la cascada de tres selects en cada dirección.
 - **Calendario**: filtros de equipo y grupo, detalle del día con todas las asignaciones, acciones por rol, cruces de horario y sesiones canceladas.
@@ -88,7 +88,7 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 
 Los mockups usan la misma paleta que la app real, no una aproximación.
 
-- **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande.
+- **Lima `#8cc63e` = acento.** Va en CTAs, barras, iconos, bordes de foco y chips; nunca como fondo de un bloque grande. **Trazos finos:** líneas de gráficos, rutas de mapas, anillos de progreso y sus puntos usan `--chart-line` (`--accent-deep` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1.
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
 - **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#62685c` y líneas `rgba(40,48,36,…)`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
 - **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.

@@ -66,7 +66,7 @@
   }
 
   function planCards() {
-    return `<div class="cg-grid">${C.plans.map((p) => `<div class="cg-card">
+    return `<div class="cg-grid">${C.plans.map((p) => `<div class="cg-card${p.name === C.detail.name ? ' is-selected' : ''}">
       <div class="top"><h3>${p.name}</h3><span class="cg-icon-btn">${icon('chevron', 'icon-sm')}</span></div>
       <div class="cg-tags"><span class="cg-tag">Actualizado ${p.updated}</span>${p.stats.presencial ? `<span class="cg-tag">${plural(p.stats.presencial, 'presencial', 'presenciales')}</span>` : ''}${p.stats.restDays ? `<span class="cg-tag">${plural(p.stats.restDays, 'descanso', 'descansos')}</span>` : ''}</div>
       <div class="nums">
@@ -116,7 +116,8 @@
   }
 
   function sessionLanes() {
-    return `<div class="card cg-lanes">${C.sessions.map((s) => `<div class="cg-lane">
+    const preview = C.sessions[1];
+    return `<div class="card cg-lanes">${C.sessions.map((s) => `<div class="cg-lane${s.name === preview.name ? ' is-selected' : ''}">
       <span class="cg-badge">${icon('book')}</span>
       <div class="cg-who"><b>${s.name}</b><small>${s.description}</small><div class="cg-tags">${s.exercises.map((e) => `<span class="cg-tag"><b>${exerciseLabel(e)}</b> · ${C.roleLabels[e.role]}</span>`).join('')}<span class="cg-tag cg-only-narrow">${plural(s.usedInPlans.length, 'plan', 'planes')}</span></div></div>
       <div class="cg-uses"><b>${s.usedInPlans.length}</b><small>${s.usedInPlans.length === 1 ? 'plan' : 'planes'}</small><div class="cg-use-bar"><span style="width:${Math.round((s.usedInPlans.length / 4) * 100)}%"></span></div></div>
@@ -249,7 +250,7 @@
   }
 
   function deleteUsageCard() {
-    const s = C.sessions[0];
+    const s = C.sessions[1];
     return `<div class="card cg-panel">
       <div class="cg-panel-head"><div><span class="cg-kicker">Borrado</span><h2>Eliminar ${s.name}</h2></div></div>
       <p class="cg-desc">Se elimina de forma permanente. Esta acción no se puede deshacer.</p>

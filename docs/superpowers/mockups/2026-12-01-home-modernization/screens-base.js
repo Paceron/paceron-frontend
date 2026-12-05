@@ -5,7 +5,7 @@
     const c = 2 * Math.PI * r;
     return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true">
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="7"/>
-      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--primary)" stroke-width="7"
+      <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--chart-line)" stroke-width="7"
         stroke-linecap="round" stroke-dasharray="${(c * value) / 100} ${c}"/>
     </svg>`;
   };

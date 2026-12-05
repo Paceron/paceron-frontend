@@ -74,7 +74,7 @@
     .map((d) => d.n);
 
   function plansTable() {
-    const rows = C.plans.map((p) => `<tr>
+    const rows = C.plans.map((p) => `<tr${p.name === C.detail.name ? ' class="is-selected"' : ''}>
       <td><b>${p.name}</b><br><span class="small muted">Actualizado ${p.updated}</span></td>
       <td class="num">${p.stats.days}</td>
       <td class="num">${p.stats.sessions.length}</td>
@@ -182,7 +182,7 @@
   }
 
   function sessionsTable() {
-    const rows = C.sessions.map((s) => `<tr>
+    const rows = C.sessions.map((s) => `<tr${s.name === C.sessions[0].name ? ' class="is-selected"' : ''}>
       <td><b>${s.name}</b><br><span class="small muted">${s.description}</span>
         <div class="cg-chips">${s.exercises.length} ${s.exercises.length === 1 ? 'ejercicio' : 'ejercicios'}${s.exercises.some((e) => e.repeat > 1) ? ' · con series' : ''} · ${usage(s.usedInPlans.length, 'plan', 'planes')}</div>
       </td>

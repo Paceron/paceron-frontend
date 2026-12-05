@@ -67,7 +67,7 @@
     .map((d) => d.n);
 
   function planLanes() {
-    return `<div class="card cg-lanes">${C.plans.map((p) => `<div class="cg-lane cg-lane-plan">
+    return `<div class="card cg-lanes">${C.plans.map((p) => `<div class="cg-lane cg-lane-plan${p.name === C.detail.name ? ' is-selected' : ''}">
       <div class="cg-lane-lead"><b>${p.stats.days}</b><small>días</small></div>
       <div class="cg-who">
         <b>${p.name}</b>
@@ -113,7 +113,8 @@
   }
 
   function sessionLanes() {
-    return `<div class="card cg-lanes">${C.sessions.map((s) => `<div class="cg-lane">
+    const preview = C.sessions[1];
+    return `<div class="card cg-lanes">${C.sessions.map((s) => `<div class="cg-lane${s.name === preview.name ? ' is-selected' : ''}">
       <span class="cg-badge">${icon('book')}</span>
       <div class="cg-who">
         <b>${s.name}</b>
@@ -254,7 +255,7 @@
   }
 
   function deleteUsageCard() {
-    const s = C.sessions[0];
+    const s = C.sessions[1];
     return `<div class="card cg-panel">
       <div class="cg-panel-head"><div><span class="cg-kicker">Borrado</span><h2>Eliminar ${s.name}</h2></div></div>
       <p class="cg-desc">Se elimina de forma permanente. Esta acción no se puede deshacer.</p>
