@@ -25,8 +25,13 @@ import { DeleteTrainingPlanModal } from './delete-training-plan-modal.jsx';
 import { EXERCISE_KIND_META, DAY_KIND_META, SESSION_ROLE_ORDER, SESSION_ROLE_META, buildExerciseStatLine } from './exercise-kind-meta.js';
 import { densifyPlanDays, groupPlanDaysForList } from '../../utils/training-plan-days.js';
 import { buildTrainingPlanSummary, formatSessionDaysLabel } from '../../utils/training-plan-summary.js';
+import { buildTrainingPlanPdfHtml, trainingPlanPdfFileName } from '../../utils/training-plan-pdf-html.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
+import { notifyError, notifySuccess } from '../../utils/haptics.js';
+// SIN extensión: con `.js` explícito Metro carga la rama nativa también en web
+// (no falla, exporta por el camino equivocado). Ver services/dashboard-pdf.web.js.
+import { saveTrainingPlanPdf } from '../../services/training-plan-pdf';
 
 function PlanChip({ icon, idPrefix, label }) {
   const colors = useThemeColors();
@@ -432,6 +437,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
   const [selectedCalendarDay, setSelectedCalendarDay] = useState(1);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [cloning, setCloning] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [catalogRetrying, setCatalogRetrying] = useState(false);
   const catalogError = sessionsError ?? exercisesError;
   const updatedAtLabel = plan?.updatedAt ? formatDisplayDate(String(plan.updatedAt).slice(0, 10)) : null;
@@ -517,6 +523,34 @@ function TrainingPlanDetailScreenContent({ planId }) {
     router.back();
   };
 
+  // Exportar no depende de la caché de Query: el documento se arma con el plan
+  // ya cargado y el catálogo de sesiones que la pantalla tiene en memoria (de
+  // ahí salen los nombres). `generatedAt` se sella al presionar, no al
+  // renderizar.
+  const handleExportPdf = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const html = buildTrainingPlanPdfHtml({
+        plan,
+        sessions,
+        ownerName: planOwner.user?.name ?? '',
+        updatedAt: updatedAtLabel ?? '',
+        generatedAt: new Date().toLocaleString('es-AR'),
+      });
+      await saveTrainingPlanPdf(html, trainingPlanPdfFileName(plan));
+      // En web es el diálogo de impresión (el usuario elige "Guardar como
+      // PDF"); en nativo, la hoja de compartir con el archivo ya generado.
+      notifySuccess();
+      Toast.show({ type: 'success', text1: 'PDF listo' });
+    } catch (error) {
+      notifyError();
+      Toast.show({ type: 'error', text1: 'No pudimos generar el PDF', text2: error?.message ?? 'Volvé a intentarlo.' });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
   return (
     <PageReveal idPrefix="training-plan-detail-screen-page-reveal">
     <ScrollView
@@ -578,41 +612,63 @@ function TrainingPlanDetailScreenContent({ planId }) {
           </View>
         </View>
 
-        {canManage && (
-          <View className="mb-5 flex-row flex-wrap gap-2" nativeID="training-plan-detail-actions" testID="training-plan-detail-actions">
-            <Pressable
-              accessibilityRole="button"
-              className="h-10 flex-row items-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
-              nativeID="training-plan-detail-edit-button"
-              onPress={() => router.push(`/training-plans/${planId}/edit`)}
-              testID="training-plan-detail-edit-button"
-            >
-              <MaterialCommunityIcons color={colors.onPrimary} name="pencil-outline" size={16} />
-              <Text className="text-sm font-semibold text-[#111518]" nativeID="training-plan-detail-edit-button-label" testID="training-plan-detail-edit-button-label">Editar</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              className="h-10 flex-row items-center gap-1.5 rounded-full bg-slate-100 px-4 active:opacity-80 disabled:opacity-60 dark:bg-slate-800"
-              disabled={cloning}
-              nativeID="training-plan-detail-clone-button"
-              onPress={handleClone}
-              testID="training-plan-detail-clone-button"
-            >
-              {cloning ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />}
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="training-plan-detail-clone-button-label" testID="training-plan-detail-clone-button-label">Clonar</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              className="h-10 flex-row items-center gap-1.5 rounded-full bg-red-100 px-4 active:opacity-80 dark:bg-red-900/30"
-              nativeID="training-plan-detail-delete-button"
-              onPress={() => setDeleteModalVisible(true)}
-              testID="training-plan-detail-delete-button"
-            >
-              <MaterialCommunityIcons color={colors.error} name="trash-can-outline" size={16} />
-              <Text className="text-sm font-semibold text-red-700 dark:text-red-300" nativeID="training-plan-detail-delete-button-label" testID="training-plan-detail-delete-button-label">Borrar</Text>
-            </Pressable>
-          </View>
-        )}
+        <View className="mb-5 flex-row flex-wrap gap-2" nativeID="training-plan-detail-actions" testID="training-plan-detail-actions">
+          {canManage && (
+            <>
+              <Pressable
+                accessibilityRole="button"
+                className="h-10 flex-row items-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+                nativeID="training-plan-detail-edit-button"
+                onPress={() => router.push(`/training-plans/${planId}/edit`)}
+                testID="training-plan-detail-edit-button"
+              >
+                <MaterialCommunityIcons color={colors.onPrimary} name="pencil-outline" size={16} />
+                <Text className="text-sm font-semibold text-[#111518]" nativeID="training-plan-detail-edit-button-label" testID="training-plan-detail-edit-button-label">Editar</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                className="h-10 flex-row items-center gap-1.5 rounded-full bg-slate-100 px-4 active:opacity-80 disabled:opacity-60 dark:bg-slate-800"
+                disabled={cloning}
+                nativeID="training-plan-detail-clone-button"
+                onPress={handleClone}
+                testID="training-plan-detail-clone-button"
+              >
+                {cloning ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />}
+                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="training-plan-detail-clone-button-label" testID="training-plan-detail-clone-button-label">Clonar</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                className="h-10 flex-row items-center gap-1.5 rounded-full bg-red-100 px-4 active:opacity-80 dark:bg-red-900/30"
+                nativeID="training-plan-detail-delete-button"
+                onPress={() => setDeleteModalVisible(true)}
+                testID="training-plan-detail-delete-button"
+              >
+                <MaterialCommunityIcons color={colors.error} name="trash-can-outline" size={16} />
+                <Text className="text-sm font-semibold text-red-700 dark:text-red-300" nativeID="training-plan-detail-delete-button-label" testID="training-plan-detail-delete-button-label">Borrar</Text>
+              </Pressable>
+            </>
+          )}
+          <Pressable
+            accessibilityHint="Genera un PDF del plan con su resumen y el detalle día por día, para imprimir o compartir."
+            accessibilityLabel="Exportar el plan en PDF"
+            accessibilityRole="button"
+            accessibilityState={{ busy: exportingPdf, disabled: exportingPdf || sessionsLoading }}
+            className={`h-10 flex-row items-center gap-1.5 rounded-full border border-slate-300 px-4 active:opacity-80 dark:border-slate-600 ${exportingPdf || sessionsLoading ? 'opacity-60' : ''}`}
+            disabled={exportingPdf || sessionsLoading}
+            nativeID="training-plan-detail-export-pdf-button"
+            onPress={handleExportPdf}
+            testID="training-plan-detail-export-pdf-button"
+          >
+            {exportingPdf ? (
+              <ActivityIndicator color={colors.onSurfaceVariant} size="small" />
+            ) : (
+              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="file-pdf-box" size={16} />
+            )}
+            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="training-plan-detail-export-pdf-button-label" testID="training-plan-detail-export-pdf-button-label">
+              {exportingPdf ? 'Generando…' : 'Exportar PDF'}
+            </Text>
+          </Pressable>
+        </View>
 
         <SectionCard icon="information-outline" title="Sobre el plan" variant="nested">
           <Text className="text-sm leading-5 text-slate-700 dark:text-slate-200" nativeID="training-plan-detail-description" testID="training-plan-detail-description">

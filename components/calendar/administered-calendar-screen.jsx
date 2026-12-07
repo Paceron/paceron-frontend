@@ -30,7 +30,7 @@ import { AggregatedWeekView } from './aggregated-week-view.jsx';
 import { AggregatedDayView } from './aggregated-day-view.jsx';
 import { CalendarPeriodNav } from './calendar-period-nav.jsx';
 import { CalendarViewToggle } from './calendar-view-toggle.jsx';
-import { DayDetailModal } from './day-detail-modal.jsx';
+import { AssignmentDetailModal, DayDetailModal } from './day-detail-modal.jsx';
 import { TeamGroupPickerModal } from './team-group-picker-modal.jsx';
 import { TrainerCalendarSummary } from './trainer-calendar-summary.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
@@ -69,6 +69,7 @@ function AdministeredCalendarScreenContent() {
   const [filterGroupId, setFilterGroupId] = useState('');
   const [openDate, setOpenDate] = useState(null);
   const [focusAssignmentId, setFocusAssignmentId] = useState(null);
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
   const [groupPickerVisible, setGroupPickerVisible] = useState(false);
   // Lista completa de equipos administrados, no derivada del rango visible
   // -- el atajo y el filtro tienen que poder apuntar a un equipo/grupo sin
@@ -175,13 +176,29 @@ function AdministeredCalendarScreenContent() {
     changeView('day');
   };
 
+  // La vista Día ya muestra la grilla del día -- tocar una box abre el
+  // detalle de ESA asignación sola (AssignmentDetailModal), no el modal con
+  // la grilla otra vez + el panel apilado encima.
   const handleDayViewSelect = (assignment) => {
-    setOpenDate(anchorDate);
-    setFocusAssignmentId(assignment.id);
-    setDayModalVisible(true);
+    setSelectedAssignmentId(assignment.id);
   };
 
+  // Al cambiar de día o de vista el detalle se cierra: sin esto, volver al
+  // día de una asignación abierta antes (ej. navegar día siguiente → día
+  // anterior) la reabriría sola.
+  useEffect(() => {
+    setSelectedAssignmentId(null);
+  }, [anchorDate, view]);
+
   const openAssignments = openDate ? daysByDate[openDate] ?? [] : [];
+  const dayViewAssignments = daysByDate[anchorDate] ?? [];
+  // Se resuelve por id contra los datos del día (no se guarda el objeto) así
+  // el panel sigue mostrando datos frescos tras una invalidación; y solo
+  // mientras la vista Día está activa, para no dejarlo abierto al cambiar
+  // de vista.
+  const selectedDayAssignment = view === 'day'
+    ? dayViewAssignments.find((assignment) => String(assignment.id) === String(selectedAssignmentId)) ?? null
+    : null;
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
     queryClient.invalidateQueries({ queryKey: ['administered-calendar', userId] })
@@ -303,7 +320,7 @@ function AdministeredCalendarScreenContent() {
                   onToday={goToToday}
                 />
                 <AggregatedDayView
-                  assignments={daysByDate[anchorDate] ?? []}
+                  assignments={dayViewAssignments}
                   loading={loading}
                   onSelectAssignment={handleDayViewSelect}
                 />
@@ -338,6 +355,13 @@ function AdministeredCalendarScreenContent() {
         }}
         role="trainer"
         visible={dayModalVisible}
+      />
+
+      <AssignmentDetailModal
+        aggregated
+        assignment={selectedDayAssignment}
+        onClose={() => setSelectedAssignmentId(null)}
+        role="trainer"
       />
 
       <TeamGroupPickerModal
