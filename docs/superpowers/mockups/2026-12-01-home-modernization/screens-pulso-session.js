@@ -58,7 +58,7 @@
       : X.states.map((s) => [s.label, s.when, s.foot, s.tone, s.icon]);
     return `<div class="stack">
       <div class="u-hero">
-        <div class="u-hour"><small>${X.meta.dateShort}</small><strong>07:00</strong><span>${X.meta.time}</span></div>
+        <div class="u-hour"><small>${X.meta.dateShort}</small><strong>${X.meta.time.split('–')[0]}</strong><span>a ${X.meta.time.split('–')[1]}</span></div>
         <div class="u-hero-copy">
           <span class="eyebrow">${X.meta.kind} · ${X.meta.group}</span>
           <h2>${X.meta.title}</h2>
@@ -67,7 +67,7 @@
         <div class="u-hero-action">
           ${role === 'trainer'
             ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>
-               <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Iniciar sesión</button><small>Ya abierta: Reanudar</small>`
+               <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Reanudar sesión</button><small>La sesión sigue abierta</small>`
             : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>
                <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Empezar</button><small>En web: solo registro</small>`}
         </div>

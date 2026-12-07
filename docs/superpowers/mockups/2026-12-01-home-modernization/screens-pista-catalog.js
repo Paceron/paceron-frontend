@@ -108,7 +108,7 @@
         <div class="cg-actions">
           <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-          <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
+          <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
         </div>
       </div>
       <div class="cg-chips">
@@ -145,7 +145,6 @@
       </div>
       <div class="cg-uses">
         <b>${s.usedInPlans.length}</b><small>${s.usedInPlans.length === 1 ? 'plan' : 'planes'}</small>
-        <div class="cg-use-bar"><span style="width:${Math.round((s.usedInPlans.length / 4) * 100)}%"></span></div>
       </div>
       <span class="cg-icon-btn">${icon('more', 'icon-sm')}</span>
     </div>`).join('')}</div>`;
@@ -173,7 +172,7 @@
       return `<div class="cg-lane${selected ? ' is-selected' : ''}">
       <span class="cg-badge">${icon(KINDS[e.kind].icon)}</span>
       <div class="cg-who"><b>${e.name}</b><small>${e.detail}</small><div class="cg-tags">${kindChip(e.name)}<span class="cg-tag cg-only-narrow">${plural(e.usedInSessions.length, 'sesión', 'sesiones')}</span></div></div>
-      <div class="cg-uses"><b>${e.usedInSessions.length}</b><small>${e.usedInSessions.length === 1 ? 'sesión' : 'sesiones'}</small><div class="cg-use-bar"><span style="width:${Math.round((e.usedInSessions.length / 9) * 100)}%"></span></div></div>
+      <div class="cg-uses"><b>${e.usedInSessions.length}</b><small>${e.usedInSessions.length === 1 ? 'sesión' : 'sesiones'}</small></div>
       ${checkbox(selected)}
     </div>`;
     }).join('')}</div>`;
@@ -191,7 +190,7 @@
     return `${facts('sessions')}
       <div class="split">
         <div class="stack">${sessionLanes()}${sessionPreview()}
-          <p class="cg-note">Cada fila muestra su uso directo en planes; el número abre la lista de planes que la referencian. Borrar una sesión en uso pide confirmación aparte.</p>
+          <p class="cg-note">Cada fila muestra su uso directo en planes; el número abre la lista de planes que la referencian. Eliminar una sesión en uso pide confirmación aparte.</p>
         </div>
         <aside class="stack">${menuCard()}${deleteUsageCard()}${statesCard('sessions')}</aside>
       </div>`;

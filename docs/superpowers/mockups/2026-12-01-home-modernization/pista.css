@@ -57,12 +57,11 @@ html[data-dir='pista'] .card { background: var(--surface); border-color: var(--l
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr) 190px;
   min-height: 214px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: 18px;
-  background: linear-gradient(115deg, var(--surface) 0%, var(--bg) 62%, var(--surface) 100%);
+  background: var(--surface);
   overflow: hidden;
 }
-html[data-theme='light'] .p-hero { background: linear-gradient(115deg, var(--surface) 0%, var(--surface-2) 62%, var(--surface-3) 100%); }
 .p-time {
   display: flex;
   flex-direction: column;
@@ -132,7 +131,7 @@ html[data-theme='light'] .p-panel-head a { color: var(--accent-deep); }
   border-top: 1px solid var(--line);
 }
 .p-lane:first-child { border-top: 0; }
-.p-lane:hover { background: linear-gradient(90deg, rgba(140, 198, 62, .08), transparent 60%); }
+.p-lane:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); }
 .p-lane .hour { font-size: 14px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .p-lane .lane-main { min-width: 0; }
 .p-lane .lane-main b { display: block; font-size: 14px; font-weight: 750; }
@@ -152,6 +151,8 @@ html[data-theme='light'] .p-lane .tag.live { color: var(--accent-deep); }
 .p-ring { width: 68px; height: 68px; flex-shrink: 0; position: relative; display: grid; place-items: center; }
 .p-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .p-ring b { position: absolute; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.p-ring .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.p-ring .center b { position: static; }
 .p-weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 66px; margin-top: 12px; }
 .p-week { display: grid; align-content: end; justify-items: center; gap: 4px; height: 100%; }
 .p-week .bar { width: 26px; border-radius: 3px 3px 0 0; background: var(--surface-3); }
@@ -323,3 +324,48 @@ html[data-theme='light'] .p-week.today span { color: var(--accent-deep); }
   .p-home .p-facts.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 22px; }
   .p-home .p-facts.cols-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 22px; }
 }
+
+/* ---------- Pulido por pantalla ----------
+   Ajustes de la dirección que no viven en el CSS de cada área para no mover
+   Base ni Pulso: superficies propias, estados reales y huecos de grilla. */
+
+/* Equipo: una solicitud pendiente no es un estado de éxito. Se lee como aviso,
+   con la misma receta ámbar de los cruces y la calidad de datos. */
+html[data-dir='pista'] .tm-pista .tm-request {
+  border-color: var(--warn-line);
+  background: var(--warn-tint);
+}
+html[data-dir='pista'] .tm-pista .tm-request b { color: var(--text); }
+html[data-dir='pista'] .tm-pista .tm-request small { color: var(--muted); }
+
+/* La fila propia del roster se marca con tinte, no con un style inline. */
+.tm-pista .tm-lane.is-you {
+  margin: 0 -8px;
+  padding-right: 8px;
+  padding-left: 8px;
+  border-radius: 10px;
+  background: var(--primary-tint-subtle);
+}
+
+/* Barra de uso/competencia de la dirección: el trazo es de datos, no lima. */
+.tm-pista .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.tm-pista .track > span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
+
+/* En angosto, las acciones del grupo van en una sola fila: dos botones y el
+   tacho al final, en vez de dejar el tacho solo y centrado en un segundo renglón. */
+@media (max-width: 640px) {
+  .tm-pista .tm-group { padding: 15px; }
+  .tm-pista .tm-group .page-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .tm-pista .tm-group .page-actions .btn { flex: 1 1 0; min-width: 0; }
+  .tm-pista .tm-group .page-actions .tm-icon-danger { flex: 0 0 34px; }
+}
+
+/* Cobros: la cifra grande y los hechos ocupan el alto del bloque de deuda,
+   en vez de dejar la mitad inferior vacía. */
+.fi-pista .fi-pista-top > .fi-pista-block:first-child { display: flex; flex-direction: column; }
+.fi-pista .fi-pista-block:first-child .fi-facts-row { margin-top: auto; }
+
+/* Revisión: el panel de registros ocupa el alto del resumen repartiendo su
+   contenido, en vez de dejar una tarjeta corta y un hueco al lado. */
+.ss-pista .ss-panels.is-review { align-items: stretch; }
+.ss-pista .ss-panels.is-review > .ss-panel { align-content: space-between; }

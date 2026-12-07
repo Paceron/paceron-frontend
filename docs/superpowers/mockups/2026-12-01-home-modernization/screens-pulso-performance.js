@@ -8,12 +8,6 @@
   const href = (v) => window.PACERON.href('performance', v);
   const teamHref = (v) => window.PACERON.href('team', v);
 
-  const VIEWS = [
-    { id: 'metrics', label: 'Métricas' },
-    { id: 'charts', label: 'Gráficos' },
-    { id: 'comparison', label: 'Comparación' },
-  ];
-
   const hint = (text) => `<i class="pf-hint" title="${text}" aria-label="${text}">i</i>`;
   const zones = '<div class="pf-bullet-zones"><span><i data-band="missed"></i>0-80 % falta</span><span><i data-band="near"></i>80-95 % cerca</span><span><i data-band="met"></i>95-100 % cumplió</span></div>';
 
@@ -37,21 +31,18 @@
   }
 
   function tabs(view, role) {
-    const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
+    const main = [
+      { id: 'metrics', label: 'Métricas deportivas' },
+      { id: 'comparison', label: 'Comparación' },
+    ];
+    const mainSeg = main.map((v) => `<a href="${href(v.id === 'comparison' ? 'comparison' : 'metrics')}" ${(v.id === 'metrics' ? view !== 'comparison' : view === 'comparison') ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
+    const inner = view === 'comparison'
+      ? ''
+      : `<div class="cal-seg" role="group" aria-label="Sección">${[['metrics', 'KPIs'], ['charts', 'Gráficos']].map(([id, label]) => `<a href="${href(id)}" ${view === id ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div>`;
     return `<div class="pf-tabs">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
+      <div class="cal-seg" role="group" aria-label="Vista">${mainSeg}</div>
+      ${inner}
       <span class="pf-scope-note">${icon('activity', 'icon-sm')} ${role === 'trainer' ? 'Todo el equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
-    </div>`;
-  }
-
-  function hero(d, role) {
-    const { value, targeted } = rate(d);
-    return `<div class="pf-hero">
-      <div>
-        <h2>${role === 'trainer' ? 'El equipo viene sosteniendo el plan' : 'Venís sosteniendo el plan'}</h2>
-        <p>${d.bands.met} de ${targeted} series con objetivo dentro de la tolerancia · ${d.kpis[0].value} km/h promedio sobre ${d.kpis[1].value} esperados.</p>
-      </div>
-      <div class="big"><b>${window.PACERON.decimals(value)} %</b><small>cumplimiento</small></div>
     </div>`;
   }
 
@@ -124,57 +115,18 @@
     </div>`;
   }
 
-  function bandsCard(d) {
-    const { value, targeted } = rate(d);
-    return `<div class="pf-chart">
-      <div class="pf-chart-head">
-        <div class="pf-chart-heading">${icon('chart', 'icon-sm')}<span class="pf-chart-title">Reparto del período</span>${hint('Las cuatro bandas llegan calculadas por la API. El centro del anillo es el total; cada fila de la leyenda trae su conteo.')}</div>
-      </div>
-      <p class="pf-chart-sub">Sobre las ${targeted} series con objetivo</p>
-      <div class="pf-chart-body">
-        <div class="pf-donut-wrap">${window.PACERON.donutSVG(d.bands)}<div class="center"><b>${window.PACERON.decimals(value)} %</b><small>${d.bands.met} de ${targeted}</small></div></div>
-        <div class="pf-legend" style="margin-top:12px">${window.PACERON.BANDS.map((band) => `<div class="pf-legend-row"><i data-band="${band.id}"></i>${band.label}<b>${d.bands[band.id]}</b></div>`).join('')}</div>
-      </div>
-    </div>`;
-  }
-
   function radarCard(d, role) {
     return `<div class="pf-chart">
       <div class="pf-chart-head">
-        <div class="pf-chart-heading">${icon('chart', 'icon-sm')}<span class="pf-chart-title">${role === 'trainer' ? 'Perfil del equipo' : 'Tu perfil'}</span>${hint('Cinco ejes a 0-100, cada uno con su escala. Un eje sin dato queda fuera del polígono.')}</div>
+        <div class="pf-chart-heading">${icon('chart', 'icon-sm')}<span class="pf-chart-title">${role === 'trainer' ? 'Perfil del equipo en cinco ejes' : 'Tu perfil en cinco ejes'}</span>${hint('Cinco ejes a 0-100, cada uno con su escala. Un eje sin dato queda fuera del polígono.')}</div>
       </div>
       <div class="pf-chart-body">
-        ${window.PACERON.radarSVG(d.radar, 230)}
-        <p class="pf-radar-scale">Escala 0–100 · anillos en 33, 66 y 100</p>
-        <div style="margin-top:8px">${window.PACERON.axisBars(d.radar)}</div>
-      </div>
-    </div>`;
-  }
-
-  function meters(d) {
-    return `<div>${d.buckets.map((bucket) => `<div class="pf-meter-row">
-      <b>${bucket.label}</b>
-      <span class="pf-meter"><span style="width:${bucket.compliance}%"></span></span>
-      <span class="num">${bucket.compliance} %<small>${Object.values(bucket.counts).reduce((total, value) => total + value, 0)} series</small></span>
-    </div>`).join('')}</div>`;
-  }
-
-  function quality() {
-    const q = P.trainer.quality;
-    return `<div class="pf-util">
-      <div class="pf-util-head">
-        <div class="pf-util-tabs">
-          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
-          <button class="pf-utab" aria-current="true">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
-        </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
-      </div>
-      <div class="pf-util-body">
-        <div class="pf-callout">
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Series no calculables: ${q.invalid}</b> Les falta un dato obligatorio del tipo.</span></p>
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Con tiempo degradado: ${q.degraded}</b> Se usó el tiempo total en vez del activo.</span></p>
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Sesiones sin cerrar: ${q.open}</b> Sus series no entran en los KPIs.</span></p>
-          <p class="pf-callout-row is-quiet">${icon('info', 'icon-sm')}<span>${q.legacy} series sin registro en la sesión: se incluyen igual.</span></p>
+        <div class="pf-radar-split">
+          <div class="pf-radar-figure">
+            ${window.PACERON.radarSVG(d.radar, 230)}
+            <p class="pf-radar-scale">Escala 0–100 · anillos en 33, 66 y 100</p>
+          </div>
+          <div>${window.PACERON.axisBars(d.radar)}</div>
         </div>
       </div>
     </div>`;
@@ -230,14 +182,6 @@
             </div>
           </div>`,
         })}
-        <div class="pf-chart is-wide is-stowed">
-          <div class="pf-chart-head">
-            <div class="pf-chart-heading">${icon('calendar', 'icon-sm')}<span class="pf-chart-title">Semanas</span></div>
-            <div class="pf-chart-acts"><button class="pf-icon-btn" data-noop aria-label="Maximizar Semanas">${icon('plus')}</button></div>
-          </div>
-          <p class="pf-chart-sub">Minimizada: el promedio de cada semana</p>
-          <div class="pf-chart-body"><p class="pf-chart-preview">5 semanas · mejor <b>22/11</b> con <b>100 %</b> · peor <b>15/11</b> con <b>60 %</b></p></div>
-        </div>
       </div>`;
   }
 
@@ -352,25 +296,9 @@
       return `<section class="page pf pf-pulso">
         ${head(ctx, role)}
         ${tabs(view, role)}
-        ${hero(d, role)}
         ${kpis(d)}
         ${utilPanel(role)}
-        <div class="split-wide">
-          ${evolutionCard(d)}
-          ${bandsCard(d)}
-        </div>
-        <div class="split-wide">
-          ${radarCard(d, role)}
-          <div>
-            <div class="pf-chart">
-              <div class="pf-chart-head">
-                <div class="pf-chart-heading">${icon('calendar', 'icon-sm')}<span class="pf-chart-title">Semana a semana</span></div>
-              </div>
-              <div class="pf-chart-body">${meters(d)}</div>
-            </div>
-            ${quality()}
-          </div>
-        </div>
+        ${radarCard(d, role)}
         ${notes()}
         ${states(role, view)}
       </section>`;

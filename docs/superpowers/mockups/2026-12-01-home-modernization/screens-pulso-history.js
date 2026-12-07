@@ -68,18 +68,6 @@
     </div>`;
   }
 
-  function metrics(role) {
-    const t = H.trainer.summary;
-    const r = H.runner.summary;
-    const noReg = H.trainer.rows.filter((x) => x.done === 0);
-    const items = role === 'trainer'
-      ? [[`${t.seriesDone}/${t.seriesTotal}`, 'Series completadas', `${t.sessions} sesiones · ${t.athletes} corredores`], [`${t.presencial} de ${t.sessions}`, 'Presenciales', 'El resto, asíncronas'], [`${noReg.length}`, 'Sin registro', noReg.map((x) => x.athlete).join(' · ')]]
-      : [[`${r.seriesDone}/${r.seriesTotal}`, 'Series completadas', 'En 8 sesiones'], [r.distance, 'Distancia', r.time], ['2 de 3', 'Sesión de hoy', 'En curso, todavía no cuenta']];
-    return `<div class="hs-metrics">
-      ${items.map(([v, k, s]) => `<div class="hs-metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
-    </div>`;
-  }
-
   function meter(row) {
     const tone = H.seriesTone(row);
     const pct = Math.round((row.done / row.total) * 100);
@@ -105,32 +93,6 @@
       <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}><b>${row.done}/${row.total}</b><small>${pct}% series</small></div>
       ${actions()}
     </div>`;
-  }
-
-  function aside(role) {
-    if (role === 'trainer') {
-      const partial = H.trainer.rows.filter((r) => r.done > 0 && r.done < r.total).slice(0, 3);
-      const missing = H.trainer.rows.filter((r) => r.done === 0);
-      return `<aside class="hs-side">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Sesiones a medias</h2><span class="hs-kicker">3 en esta página</span></div>
-          ${partial.map((r) => `<div class="hs-side-stat"><span class="k">${r.session} · ${r.athlete}</span><span class="v">${r.done}/${r.total}</span></div>`).join('')}
-          <p class="hs-scope" style="margin-top:12px">3 de las 8 sesiones de esta página quedaron incompletas.</p>
-        </div>
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Sin registro</h2><span class="hs-kicker">${missing.length} en esta página</span></div>
-          ${missing.map((r) => `<div class="hs-side-stat"><span class="k">${r.session} · ${r.athlete}</span><span class="v">${r.done}/${r.total}</span></div>`).join('')}
-          <p class="hs-scope" style="margin-top:12px">Ninguna serie cargada: se completa desde el registro de cada sesión.</p>
-        </div>
-      </aside>`;
-    }
-    return `<aside class="card">
-      <div class="section-head"><h2 class="card-title">Tu período</h2><span class="hs-kicker">8 sesiones</span></div>
-      <div class="hs-side-stat"><span class="k">Sesiones completas</span><span class="v">3</span></div>
-      <div class="hs-side-stat"><span class="k">Series salteadas</span><span class="v">3</span></div>
-      <div class="hs-side-stat"><span class="k">Sin registro</span><span class="v">1 sesión</span></div>
-      <p class="hs-scope" style="margin-top:12px">La de hoy va 2 de 3 series: se termina de registrar desde la fila.</p>
-    </aside>`;
   }
 
   function selection() {
@@ -177,19 +139,15 @@
   function list(role) {
     const data = role === 'trainer' ? H.trainer : H.runner;
     return `<section class="stack">
-      ${metrics(role)}
       ${panel(role, false)}
       ${role === 'runner' ? compareCta() : ''}
-      <div class="hs-split">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Sesiones</h2><span class="hs-kicker">${data.shown} de ${data.total} · ${H.period}</span></div>
-          <div style="margin-top:10px">${data.rows.map((r) => lane(r, role)).join('')}</div>
-          <div class="hs-loadmore">
-            <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
-          </div>
+      <div class="card">
+        <div class="section-head"><h2 class="card-title">Sesiones</h2><span class="hs-kicker">${data.shown} de ${data.total} · ${H.period}</span></div>
+        <div style="margin-top:10px">${data.rows.map((r) => lane(r, role)).join('')}</div>
+        <div class="hs-loadmore">
+          <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
+          <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
         </div>
-        ${aside(role)}
       </div>
       <div class="hs-demo-grid">${selection()}${menuDemo(role)}</div>
       ${states(role)}

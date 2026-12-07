@@ -36,76 +36,43 @@
     return `<div class="page-head"><div><h1>${copy[0]}</h1><p class="sub">${copy[1]}</p></div><div class="page-actions">${actions}</div></div>`;
   }
 
-  function hero(role, view) {
-    const badge = view === 'review'
-      ? `<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`
-      : view === 'live'
-        ? `<span class="ss-badge" data-tone="live">${icon('activity', 'icon-sm')} Serie 3 de 4</span>`
-        : role === 'trainer'
-          ? `<span class="ss-badge">${icon('clock', 'icon-sm')} Sin abrir</span>`
-          : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
-    const side = view === 'prestart'
-      ? `<div class="ss-plan-time">${X.plan.duration}<small>Duración plan</small></div>`
-      : view === 'live'
-        ? `<div class="ss-plan-time">${X.live.elapsed}<small>Total de la sesión</small></div>`
-        : `<div class="ss-plan-time">${X.counts().completed}/${X.plan.sets}<small>Series registradas</small></div>`;
-    return `<div class="ss-hero">
-      <div>
-        <p class="ss-eyebrow">${X.meta.date} · ${X.meta.time} · ${X.meta.kind}</p>
-        <h2 class="ss-title">${X.meta.title}</h2>
-        <div class="ss-tags">
-          <span class="ss-tag">${icon('users', 'icon-sm')}${teamFor(role)} · ${X.meta.group}</span>
-          <span class="ss-tag is-link">${icon('pin', 'icon-sm')}${X.meta.place}</span>
-          <span class="ss-tag">${icon('book', 'icon-sm')}${X.plan.exercises} ejercicios · ${X.plan.sets} series</span>
-          ${role === 'trainer' ? `<span class="ss-tag">${icon('users', 'icon-sm')}${X.participantsLive.length} corredores</span>` : ''}
-        </div>
-      </div>
-      <div class="ss-hero-side">${badge}${side}</div>
-    </div>`;
-  }
-
-  function facts(role, view) {
-    const items = view === 'live'
-      ? [
-        [`${X.live.counts.completed} de ${X.plan.sets}`, 'Series completadas', 'Quedan 2 por resolver'],
-        [X.live.clock, 'Serie en curso', 'Cronómetro local'],
-        [X.live.distance, 'Distancia GPS', 'Serie 3 acumulada'],
-        [role === 'trainer' ? '4 de 6' : 'En vivo', role === 'trainer' ? 'Participantes activos' : 'Conexión', role === 'trainer' ? '2 sin unirse' : 'Se reconecta sola'],
-      ]
-      : [
-        [String(X.plan.exercises), 'Ejercicios', 'Uno o más series cada uno'],
-        [String(X.plan.sets), 'Series', `Descanso ${X.plan.rest}`],
-        [X.plan.duration, 'Duración plan', 'La real sale del cronómetro'],
-        [role === 'trainer' ? String(X.participantsLive.length) : X.meta.kind, role === 'trainer' ? 'Participantes' : 'Tipo', role === 'trainer' ? 'Grupo General' : 'Sesión del grupo'],
-      ];
-    return `<div class="ss-facts">${items.map(([v, k, s]) => `<div class="ss-fact"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>`;
-  }
-
   function notice(text, tone) {
     return `<div class="ss-toast" data-tone="${tone || 'quiet'}">${icon(tone === 'ok' ? 'check-circle' : tone === 'amber' ? 'alert' : 'info', 'icon-sm')}<span>${text}</span></div>`;
   }
 
-  function states(role) {
+  function identity(role) {
+    return `<div class="card ss-identity">
+      <p class="ss-identity-date">${X.meta.date}${X.meta.time ? ` · ${X.meta.time}` : ''} · ${X.meta.kind}</p>
+      <h2 class="ss-identity-name">${X.meta.title}</h2>
+      <div class="ss-identity-scope">
+        <span>${icon('users', 'icon-sm')}${teamFor(role)}</span>
+        <span>${icon('users', 'icon-sm')}${X.meta.group}</span>
+        ${X.meta.place ? `<span class="is-link">${icon('pin', 'icon-sm')}${X.meta.place}</span>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function poseStates(role) {
     const list = role === 'trainer'
       ? [
-        { id: 'open', label: 'Abrir', tone: 'accent', icon: 'play', when: 'Todavía no abrió la sesión', foot: 'Play abre la sesión presencial para todos los corredores.', action: 'Play · pide permiso de GPS' },
-        { id: 'resume', label: 'Reanudar', tone: 'accent', icon: 'refresh', when: 'Ya la abrió y volvió a entrar', foot: 'Sigue la misma sesión: no crea otra ni reinicia series.', action: 'Reanudar sesión' },
-        { id: 'live', label: 'Supervisar', tone: 'live', icon: 'map', when: 'Sesión abierta', foot: 'Mapa, participantes, registros y mensajes.', action: 'Deslizá para finalizar' },
-        { id: 'finish', label: 'Finalizar', tone: 'amber', icon: 'flag', when: 'Con corredores sin terminar', foot: 'Se cierra para todos: lo hecho queda, el resto sin registro.', action: 'Confirmar — Finalizar igual' },
-        { id: 'summary', label: 'Resumen', tone: 'ok', icon: 'users', when: 'Después del cierre', foot: 'Quién vino y cómo le fue, con acceso al registro de cada uno.', action: 'Ver registros' },
+        { id: 'open', label: 'Abrir', tone: 'accent', when: 'Todavía no abrió la sesión', foot: 'Play abre la sesión presencial para todos los corredores.' },
+        { id: 'resume', label: 'Reanudar', tone: 'accent', when: 'Ya la abrió y volvió a entrar', foot: 'Sigue la misma sesión: no crea otra ni reinicia series.' },
+        { id: 'live', label: 'Supervisar', tone: 'live', when: 'Sesión abierta', foot: 'Mapa, participantes, registros y mensajes.' },
+        { id: 'finish', label: 'Finalizar', tone: 'amber', when: 'Con corredores sin terminar', foot: 'Se cierra para todos: lo hecho queda, el resto sin registro.' },
+        { id: 'summary', label: 'Resumen', tone: 'ok', when: 'Después del cierre', foot: 'Quién vino y cómo le fue, con acceso al registro de cada uno.' },
       ]
-      : X.states.map((s) => ({ ...s, foot: s.foot, action: s.action }));
-    const now = role === 'trainer' ? 'open' : 'open';
-    return `<div class="stack">
-      <div class="section-head"><h2 class="card-title">${icon('history', 'icon-sm')} Estados del pie</h2><span class="small muted">Lo que puede encontrar al entrar</span></div>
-      <div class="ss-states">
-        ${list.map((s) => `<div class="ss-state${s.id === now ? ' is-now' : ''}" data-tone="${s.tone}">
-          <div class="ss-state-head">${icon(s.icon, 'icon-sm')}<b>${s.label}</b><span class="ss-dot" data-tone="${s.tone}"></span></div>
-          <span class="when">${s.when || s.label}</span>
-          <span class="foot">${s.foot}</span>
-          <span class="act">${s.action}</span>
-        </div>`).join('')}
-      </div>
+      : [
+        { id: 'play', label: 'Play', tone: 'accent', when: 'Sesión presencial abierta por el entrenador', foot: 'Pide GPS; sin permiso la sesión corre igual pero sin distancias.' },
+        { id: 'waiting', label: 'Sala de espera', tone: 'quiet', when: 'El entrenador todavía no abrió', foot: 'Espera con el estado de la sesión; se actualiza sola.' },
+        { id: 'closed', label: 'Cerrada', tone: 'rose', when: 'El entrenador ya cerró', foot: 'Solo lectura: queda el aviso y el acceso al registro.' },
+        { id: 'review', label: 'Registro de Sesión', tone: 'ok', when: 'Ya hay un runner_session', foot: 'Ingreso manual o revisión de lo registrado, según el estado.' },
+      ];
+    return `<div class="card b-states-card">
+      <div class="b-states-head"><span class="b-panel-icon">${icon('info', 'icon-sm')}</span><b>Estados del pie</b><span class="b-panel-sub">lo que puede encontrar al entrar</span></div>
+      <div class="b-states">${list.map((st) => `<div class="b-state">
+        <b>${st.label}</b>
+        <p>${st.when}. ${st.foot}</p>
+      </div>`).join('')}</div>
     </div>`;
   }
 
@@ -124,7 +91,6 @@
     return `<div class="card">
       <div class="section-head"><h2 class="card-title">${icon('book', 'icon-sm')} Plan de la sesión</h2><span class="small muted">${X.plan.exercises} ejercicios · ${X.plan.sets} series</span></div>
       ${exercises}
-      <p class="ss-note">Las series se muestran al expandir cada ejercicio. Al corredor le sirve para saber qué viene; al entrenador, para confirmar la carga antes de abrir.</p>
     </div>`;
   }
 
@@ -138,53 +104,32 @@
           ${pill(p.status)}
         </div>`).join('')}
       </div>
-      <p class="ss-note" style="margin-top:10px">${compact ? 'El estado se actualiza con cada serie; el modal de participantes suma la búsqueda por nombre.' : 'Se muestran 5 y “Ver todos (6)”, con búsqueda al expandir. Mientras carga: “Cargando participantes…”; si falla: “No pudimos cargar los participantes”.'}</p>
     </div>`;
   }
 
   function prestart(role) {
-    const runnerNotes = `<div class="card">
-      <div class="section-head"><h2 class="card-title">${icon('info', 'icon-sm')} Antes de empezar</h2></div>
-      <div class="ss-rules">
-        <div class="ss-rule">${icon('pin', 'icon-sm')}<div><b>El Play pide permiso de GPS</b><small>Si se niega, la sesión corre igual pero sin distancias. La ubicación no bloquea el inicio.</small></div></div>
-        <div class="ss-rule">${icon('refresh', 'icon-sm')}<div><b>El estado wip del corredor es idempotente</b><small>Si el Play arranca sin red, el sync reintenta antes de subir la primera serie.</small></div></div>
-        <div class="ss-rule">${icon('qr', 'icon-sm')}<div><b>Asistencia por QR</b><small>Disponible en la app nativa para sesiones presenciales; en web no hay cámara y el acceso no se muestra.</small></div></div>
-      </div>
-    </div>`;
-    const web = notice('En web no se puede iniciar ni registrar la sesión en vivo: queda el aviso y la revisión del registro.', 'amber');
-    return `<div class="stack">
-      ${hero(role, 'prestart')}
-      ${facts(role, 'prestart')}
+    const web = role === 'trainer'
+      ? notice('El inicio y registro del entrenamiento solo está disponible en la app nativa', 'ok')
+      : notice('El registro en vivo y el GPS solo están disponibles en la app nativa', 'ok');
+    const action = role === 'trainer'
+      ? `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Iniciar sesión</button>
+         <p class="ss-action-note">Ya abierta: «Reanudar sesión», mismo Play. Al abrir se dispara el POST que habilita el ingreso de los corredores.</p>`
+      : `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Empezar</button>
+         <p class="ss-action-note">El Play pide permiso de GPS. Si se niega, la sesión corre igual pero sin distancias. Cerrada: candado con «El entrenador ya cerró esta sesión»; con registro: botón «Registro de Sesión».</p>`;
+    return `<div class="stack ss-prestart">
+      ${identity(role)}
       ${web}
-      ${states(role)}
-      <div class="split">
-        ${planCard()}
-        <aside class="stack">
-          ${role === 'trainer'
-            ? `<div class="card">
-                <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Entrenador</h2></div>
-                <div class="ss-athlete"><span class="avatar accent">DM</span><div><b>Demo Paceron</b><small>Dueño del equipo · comparte su ubicación</small></div></div>
-                <div class="ss-btn-row" style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button></div>
-              </div>`
-            : `<div class="card">
-                <div class="section-head"><h2 class="card-title">${icon('run', 'icon-sm')} Tu lugar</h2></div>
-                <div class="ss-kv">
-                  <div><span class="k">Corredor</span><span class="v">Lucía Fernández</span></div>
-                  <div><span class="k">Registro</span><span class="v">Propio · se edita después</span></div>
-                  <div><span class="k">Entrenador</span><span class="v">Demo Paceron</span></div>
-                </div>
-              </div>`}
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">${icon('play', 'icon-sm')} Acción del pie</h2></div>
-            ${role === 'trainer'
-              ? `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Iniciar sesión</button>
-                 <p class="ss-note" style="margin-top:8px">Ya abierta: “Reanudar sesión”, mismo Play. Al abrir se dispara el POST que habilita el ingreso de los corredores.</p>`
-              : `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Empezar</button>
-                 <p class="ss-note" style="margin-top:8px">Cerrada: candado con “El entrenador ya cerró esta sesión”. Con registro: botón “Registro de Sesión”.</p>`}
-          </div>
-        </aside>
+      ${planCard()}
+      ${role === 'trainer'
+        ? participants(false)
+        : `<div class="card">
+            <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Entrenador</h2></div>
+            <div class="ss-athlete"><span class="avatar accent">DM</span><div><b>Demo Paceron</b><small>Dueño del equipo · comparte su ubicación</small></div></div>
+          </div>`}
+      <div class="card ss-action">
+        ${action}
       </div>
-      ${role === 'trainer' ? participants(false) : runnerNotes}
+      ${poseStates(role)}
     </div>`;
   }
 
@@ -245,6 +190,14 @@
   }
 
   function liveRunner() {
+    const ruler = [
+      ['Listo', '“Iniciar serie” + Saltear. Al tocar Play arranca una cuenta de 3 s que se puede cancelar.'],
+      ['Pausa', 'Saltear + Reanudar / Finalizar. El tiempo se guarda al pausar y al salir a la vista general.'],
+      ['En curso', 'Pausar / Finalizar por deslizamiento. El GPS suma solo mientras corre la serie.'],
+      ['GPS sin señal', '“Sin señal GPS — esta serie no registra distancia”. No frena el registro.'],
+      ['Saltear', 'Una serie o todo el ejercicio; queda como omitida y se puede cargar en la revisión.'],
+      ['Cuenta regresiva', '“Empezamos en 3” antes de arrancar, con “Cancelar inicio”.'],
+    ];
     return `<div class="ss-live is-runner">
       ${mapPanel('runner')}
       <div class="ss-timer">
@@ -262,56 +215,12 @@
       </div>
       <div class="ss-main">
         ${overviewCard()}
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">${icon('flag', 'icon-sm')} Cómo se cierra</h2></div>
-          <div class="ss-panels">
-            <div class="ss-panel" data-kind="danger">
-              <div class="ss-panel-head">${icon('alert', 'icon-sm')}<b>Cancelar sesión</b><span class="ss-badge" data-tone="rose">Mantener 3 s</span></div>
-              <p>Vas a cancelar toda la sesión. Las series ya completadas o salteadas se sincronizan; la que esté en curso se descarta.</p>
-              <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Seguir entrenando</button><button class="ss-btn-ghost is-danger" data-noop>${icon('close', 'icon-sm')} Cancelar sesión</button></div>
-            </div>
-            <div class="ss-panel" data-kind="ok">
-              <div class="ss-panel-head">${icon('check-circle', 'icon-sm')}<b>¡Sesión completada!</b></div>
-              <p>${X.live.counts.completed} series completadas y 0 salteadas. El registro se sube solo al cerrar la última.</p>
-              <span class="ss-sync" data-tone="ok">${icon('check', 'icon-sm')} ${X.sync.ok}</span>
-              <span class="ss-sync" data-tone="amber">${icon('refresh', 'icon-sm')} Variante: ${X.sync.error} → Reintentar</span>
-              <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>${icon('chart', 'icon-sm')} Ver comparación</button><button class="ss-btn-ghost" data-noop>Terminar</button></div>
-            </div>
-            <div class="ss-panel is-wide">
-              <div class="ss-panel-head">${icon('flag', 'icon-sm')}<b>Serie finalizada</b><span class="ss-badge">Resumen</span></div>
-              <div class="ss-kv">
-                <div><span class="k">Tiempo total</span><span class="v">1:12</span></div>
-                <div><span class="k">Tiempo activo</span><span class="v">1:09</span></div>
-                <div><span class="k">Distancia</span><span class="v">412 m</span></div>
-              </div>
-              <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>Siguiente</button></div>
-            </div>
-          </div>
-          <p class="ss-note" style="margin-top:10px">En presencial, la vista general suma Mensajes y el atajo de asistencia por QR. El entrenador puede cerrar la sesión para todos desde la suya.</p>
+        <div class="card b-states-card">
+          <div class="b-states-head"><span class="b-panel-icon">${icon('refresh', 'icon-sm')}</span><b>Estados del reloj y la conexión</b></div>
+          <div class="b-states">${ruler.map(([label, foot]) => `<div class="b-state"><b>${label}</b><p>${foot}</p></div>`).join('')}</div>
+          <p class="ss-note" style="margin-top:10px">Si el entrenador finaliza la sesión desde su app, se corta y queda como interrumpida, con lo registrado hasta ahí. Sin conexión se guarda local y se reintenta al cerrar.</p>
         </div>
       </div>
-      <aside class="ss-side">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">${icon('refresh', 'icon-sm')} Estados del reloj</h2></div>
-          <div class="ss-rules">
-            <div class="ss-rule">${icon('play', 'icon-sm')}<div><b>Listo</b><small>“Iniciar serie” + Saltear. Al tocar Play arranca una cuenta de 3 s que se puede cancelar.</small></div></div>
-            <div class="ss-rule">${icon('pause', 'icon-sm')}<div><b>Pausa</b><small>Saltear + Reanudar / Finalizar. El tiempo se guarda al pausar y al salir a la vista general.</small></div></div>
-            <div class="ss-rule">${icon('circle-half', 'icon-sm')}<div><b>En curso</b><small>Pausar / Finalizar por deslizamiento. El GPS suma solo mientras corre la serie.</small></div></div>
-            <div class="ss-rule">${icon('alert', 'icon-sm')}<div><b>GPS sin señal</b><small>“Sin señal GPS — esta serie no registra distancia”. No frena el registro.</small></div></div>
-            <div class="ss-rule">${icon('skip', 'icon-sm')}<div><b>Saltear</b><small>Una serie o todo el ejercicio; queda como omitida y se puede cargar en la revisión.</small></div></div>
-            <div class="ss-rule">${icon('clock', 'icon-sm')}<div><b>Cuenta regresiva</b><small>“Empezamos en 3” antes de arrancar, con “Cancelar inicio”.</small></div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">${icon('map', 'icon-sm')} Conexión</h2></div>
-          <div class="ss-kv">
-            <div><span class="k">En vivo</span><span class="v">Online</span></div>
-            <div><span class="k">Conectando / reconectando</span><span class="v">Amarillo</span></div>
-            <div><span class="k">Sin conexión</span><span class="v">Guardando local</span></div>
-          </div>
-          <p class="ss-note" style="margin-top:8px">Si el entrenador finaliza la sesión desde su app, se corta y queda como interrumpida, con lo registrado hasta ahí.</p>
-        </div>
-      </aside>
     </div>`;
   }
 
@@ -407,8 +316,20 @@
 
   function review(role) {
     return `<div class="stack">
-      ${hero(role, 'review')}
-      ${facts(role, 'review')}
+      <div class="card ss-review-head">
+        <div>
+          <p class="ss-eyebrow">${X.meta.date} · ${X.meta.time} · ${X.meta.kind}</p>
+          <div class="ss-review-title-row">
+            <h2 class="ss-title">${X.meta.title}</h2>
+            ${role === 'trainer'
+              ? `<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`
+              : `<span class="ss-badge" data-tone="ok">${icon('check-circle', 'icon-sm')} Sesión completada</span>`}
+          </div>
+          <p class="small muted">${teamFor(role)} · ${X.meta.group}${role === 'trainer' ? ' · Lucía Fernández' : ''}</p>
+          <p class="small muted">${role === 'trainer' ? 'Modo revisión: la sesión ya se cerró (completa o interrumpida).' : 'Revisión con datos cargados. En modo manual el mismo listado arranca vacío.'}</p>
+        </div>
+        <div class="ss-review-total">${X.counts().completed}/${X.plan.sets}<small>Series registradas</small></div>
+      </div>
       ${role === 'trainer' ? `<div class="split">
         <div class="card">
           <div class="section-head"><h2 class="card-title">${icon('users', 'icon-sm')} Resumen de la sesión</h2><span class="small muted">5 de 6 participaron</span></div>
@@ -483,7 +404,7 @@
     session(ctx) {
       const view = ctx.view || 'prestart';
       const body = view === 'live' ? live(ctx.role) : view === 'review' ? review(ctx.role) : prestart(ctx.role);
-      return `<section class="page ss ss-base">
+      return `<section class="page ss ss-base is-${view}">
         ${head(view, ctx.role)}
         ${bar(view, ctx.role)}
         ${body}

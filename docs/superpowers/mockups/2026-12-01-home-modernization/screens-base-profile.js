@@ -11,20 +11,6 @@
 
   const field = ([k, v]) => `<div class="prb-field"><span class="k">${k}</span><span class="v">${v}</span></div>`;
 
-  function roleSwitch(p) {
-    if (!p.hasTrainerRole) {
-      return `<div class="prb-switch" role="group" aria-label="Rol">
-          <span class="prb-seg is-on">${icon('run', 'icon-sm')} Corredor</span>
-          <button class="prb-seg is-cta" data-noop>${icon('whistle', 'icon-sm')} Volverse Entrenador</button>
-        </div>
-        <p class="prb-switch-hint">Activar el perfil de entrenador pide conectar Mercado Pago.</p>`;
-    }
-    return `<div class="prb-switch" role="group" aria-label="Rol activo">
-        <button class="prb-seg" data-noop>${icon('run', 'icon-sm')} Corredor</button>
-        <button class="prb-seg is-on is-trainer" data-noop>${icon('whistle', 'icon-sm')} Entrenador <small>· ${p.tier}</small></button>
-      </div>`;
-  }
-
   function hero(p) {
     return `<div class="card prb-hero">
       <div class="prb-hero-top">
@@ -38,12 +24,7 @@
         </div>
         <div class="prb-hero-actions">
           <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
-          <button class="pr-link" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
         </div>
-      </div>
-      <div class="prb-switchrow">
-        <span class="prb-k">Rol activo</span>
-        ${roleSwitch(p)}
       </div>
     </div>`;
   }
@@ -93,12 +74,7 @@
   function payments(p) {
     return `<div class="card prb-payments">
       <div class="section-head"><h2 class="card-title">${icon('file', 'icon-sm')} Historial de pagos</h2><a class="pr-link" href="${href('finances', 'history')}">Ver todo ${icon('chevron', 'icon-sm')}</a></div>
-      <p class="prb-copy">Tus pagos a entrenadores, con su estado y el comprobante en PDF.</p>
-      <div class="prb-pay-facts">
-        <div><span class="prb-k">Pagos aprobados</span><b>${p.payments.approved}</b></div>
-        <div><span class="prb-k">Último pago</span><b>${p.payments.last}</b></div>
-        <div><span class="prb-k">Membresía del equipo</span><b>${p.payments.membership} · ${p.payments.fee}</b></div>
-      </div>
+      <p class="prb-copy">Tus pagos de suscripción y a entrenadores, con su estado y el comprobante en PDF.</p>
     </div>`;
   }
 
@@ -106,17 +82,6 @@
     return `<div class="card">
       <div class="section-head"><h2 class="card-title">${icon(ic, 'icon-sm')} ${title}</h2></div>
       <div class="prb-fields${cols === 3 ? ' is-3' : ''}">${fields.map(field).join('')}</div>
-    </div>`;
-  }
-
-  function account() {
-    return `<div class="card">
-      <div class="section-head"><h2 class="card-title">${icon('lock', 'icon-sm')} Cuenta y accesos</h2></div>
-      <div class="prb-links">
-        <button class="prb-linkrow" data-noop>${icon('lock', 'icon-sm')}<span><b>Contraseña</b><small>Se cambia en Editar datos</small></span>${icon('chevron', 'icon-sm')}</button>
-        <button class="prb-linkrow" data-noop>${icon('settings', 'icon-sm')}<span><b>Ajustes</b><small>Tema, invitaciones y términos</small></span>${icon('chevron', 'icon-sm')}</button>
-        <button class="prb-linkrow is-exit" data-noop>${icon('logout', 'icon-sm')}<span><b>Cerrar sesión</b></span>${icon('chevron', 'icon-sm')}</button>
-      </div>
     </div>`;
   }
 
@@ -141,7 +106,7 @@
       const p = P[ctx.role];
       return `<section class="page pr pr-base">
         <div class="page-head">
-          <div><h1>Mi perfil</h1><p class="sub">${p.hasTrainerRole ? 'Identidad, membresía y accesos de tu cuenta' : 'Tus datos, tu membresía y tus accesos'}</p></div>
+          <div><h1>Mi perfil</h1><p class="sub">${p.hasTrainerRole ? 'Identidad, membresía y datos de tu cuenta' : 'Tus datos, tu membresía y tus pagos'}</p></div>
         </div>
         ${hero(p)}
         ${p.hasTrainerRole
@@ -152,7 +117,7 @@
           ${dataCard('Contacto', 'phone', p.contact)}
         </div>
         ${dataCard('Dirección', 'pin', p.address, 3)}
-        <div class="grid-2 prb-bottom">${account()}${danger(p)}</div>
+        ${danger(p)}
       </section>`;
     },
   });

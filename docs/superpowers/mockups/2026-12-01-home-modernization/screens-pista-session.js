@@ -68,10 +68,8 @@
     const badge = role === 'trainer'
       ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>`
       : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
-    const actions = role === 'trainer'
-      ? `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Iniciar sesión</button>`
-      : `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Empezar</button>`;
-    const note = role === 'trainer' ? 'Ya abierta: Reanudar' : 'En web: solo registro';
+    const actions = `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} ${role === 'trainer' ? 'Reanudar' : 'Iniciar entrenamiento'}</button>`;
+    const note = role === 'trainer' ? 'Asistencia abierta' : 'En web: solo registro';
     const strip = [
       [String(X.plan.exercises), 'Ejercicios'],
       [String(X.plan.sets), 'Series'],
@@ -319,7 +317,7 @@
         <div><b>${X.counts().unregistered}</b><span>Sin registro</span></div>
         <div><b>26:48</b><span>Duración real</span></div>
       </div>
-      ${role === 'trainer' ? `<div class="ss-panels">
+      ${role === 'trainer' ? `<div class="ss-panels is-review">
         <div class="ss-panel">
           <div class="ss-panel-head">${icon('users', 'icon-sm')}<b>Resumen de la sesión</b><span class="ss-badge">5 de 6</span></div>
           <div class="ss-people">

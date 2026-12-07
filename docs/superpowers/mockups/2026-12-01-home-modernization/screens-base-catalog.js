@@ -67,30 +67,8 @@
 
   function bar(view) {
     const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    const left = view === 'exercises'
-      ? `<label class="cg-search">${icon('search', 'icon-sm')}
-          <input type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio">
-        </label>`
-      : view === 'sessions'
-        ? `<span class="cg-hint"><b>${C.usage.sessionsInUse}</b> de <b>${C.summary.sessions}</b> en algún plan · <b>${C.usage.sessionUses}</b> usos en planes</span>`
-        : `<span class="cg-hint"><b>${C.plans.length}</b> planes · <b>${C.totals.days}</b> días · <b>${C.totals.activities}</b> actividades</span>`;
     return `<div class="cg-bar">
-      ${left}
-      <div class="page-actions"><div class="cal-seg" role="group" aria-label="Tipo de contenido">${seg}</div></div>
-    </div>`;
-  }
-
-  function headActions(view) {
-    if (view === 'sessions') return `<a class="btn btn-primary btn-sm" href="${href('new-session')}">${icon('plus', 'icon-sm')} Crear sesión</a>`;
-    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><a class="btn btn-primary btn-sm" href="${href('new-exercise')}">${icon('plus', 'icon-sm')} Crear ejercicio</a>`;
-    return `<a class="btn btn-primary btn-sm" href="${href('new-plan')}">${icon('plus', 'icon-sm')} Crear plan</a>`;
-  }
-
-  function summary() {
-    return `<div class="grid-3">
-      <div class="card"><div class="stat"><span class="label">Planes</span><span class="value">${C.summary.plans}</span><span class="sub">${C.usage.plansWithSessions} con sesiones incluidas</span></div></div>
-      <div class="card"><div class="stat"><span class="label">Sesiones</span><span class="value">${C.summary.sessions}</span><span class="sub">${C.usage.sessionsInUse} usadas en algún plan</span></div></div>
-      <div class="card"><div class="stat"><span class="label">Ejercicios</span><span class="value">${C.summary.exercises}</span><span class="sub">${C.summary.exercises - C.exercises.filter((e) => e.usedInSessions.length > 0).length} sin usar</span></div></div>
+      <div class="cal-seg" role="group" aria-label="Tipo de contenido">${seg}</div>
     </div>`;
   }
 
@@ -103,13 +81,17 @@
       <td><b>${p.name}</b><br><span class="small muted">Actualizado ${p.updated}</span></td>
       <td class="num">${p.stats.days}</td>
       <td class="num">${p.stats.sessions.length}</td>
-      <td class="num hide-narrow">${p.stats.presencial}</td>
       <td class="right"><span class="cg-icon-btn">${icon('chevron', 'icon-sm')}</span></td>
     </tr>`).join('');
     return `<div class="card flush">
-      <div class="cg-table-head"><div><b>Tus planes</b><span class="cg-hint"> · tocar un plan abre su detalle</span></div><span class="pill">${C.summary.plans}</span></div>
+      <div class="b-panel-head">
+        <span class="b-panel-icon">${icon('book', 'icon-sm')}</span>
+        <b>Tus planes</b>
+        <span class="pill">${C.summary.plans}</span>
+        <a class="btn btn-primary btn-sm b-panel-action" href="${href('new-plan')}">${icon('plus', 'icon-sm')} Crear plan</a>
+      </div>
       <table class="table cg-table">
-        <thead><tr><th>Plan</th><th>Días</th><th>Sesiones</th><th class="hide-narrow">Presenciales</th><th></th></tr></thead>
+        <thead><tr><th>Plan</th><th>Días</th><th>Sesiones</th><th></th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
@@ -190,11 +172,7 @@
   }
 
   function plansView() {
-    return `${summary()}
-      <div class="split">
-        <div class="stack">${plansTable()}${planDetail()}</div>
-        <aside class="stack">${assignCard()}${statesCard('plans')}</aside>
-      </div>`;
+    return `<div class="stack">${plansTable()}${planDetail()}${statesCard('plans')}</div>`;
   }
 
   function exerciseCells(session) {
@@ -215,7 +193,12 @@
       <td class="cg-menu-cell"><span class="cg-icon-btn">${icon('more', 'icon-sm')}</span></td>
     </tr>`).join('');
     return `<div class="card flush">
-      <div class="cg-table-head"><div><b>Tus sesiones</b><span class="cg-hint"> · cada fila muestra en qué planes se usa</span></div><span class="pill">${C.summary.sessions}</span></div>
+      <div class="b-panel-head">
+        <span class="b-panel-icon">${icon('activity', 'icon-sm')}</span>
+        <b>Tus sesiones</b>
+        <span class="pill">${C.summary.sessions}</span>
+        <a class="btn btn-primary btn-sm b-panel-action" href="${href('new-session')}">${icon('plus', 'icon-sm')} Crear sesión</a>
+      </div>
       <table class="table cg-table">
         <thead><tr><th>Sesión</th>${C.roleOrder.map((role) => `<th class="hide-narrow">${C.roleLabels[role]}</th>`).join('')}<th></th></tr></thead>
         <tbody>${rows}</tbody>
@@ -223,27 +206,8 @@
     </div>`;
   }
 
-  function sessionPreview() {
-    const s = C.sessions[0];
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Vista previa</span><h2>${s.name}<small>${s.exercises.length} ejercicios</small></h2></div>
-        <div class="cg-actions"><span class="cg-link">Usado en ${s.usedInPlans.length} planes</span><span class="cg-icon-btn">${icon('more', 'icon-sm')}</span></div>
-      </div>
-      <p class="cg-desc">${s.description}</p>
-      <div class="cg-rows">${C.roleOrder.map((role) => {
-        const entries = s.exercises.filter((e) => e.role === role);
-        if (!entries.length) return '';
-        return entries.map((e) => `<div class="cg-row"><span class="cg-chip">${C.roleLabels[role]}</span><div class="cg-row-main"><b>${exerciseLabel(e)}</b><small>${kindOf(e.name).detail}</small></div>${kindChip(e.name)}</div>`).join('');
-      }).join('')}</div>
-      <p class="cg-note">Una sesión es una <b>lista libre de ejercicios</b>: cada uno lleva su rol, y la repetición suma series y descanso. Se reordena manteniendo presionado.</p>
-    </div>`;
-  }
-
   function sessionsView() {
-    return `<div class="split">
-      <div class="stack">${sessionsTable()}${sessionPreview()}</div>
-      <aside class="stack">${rowMenuCard()}${deleteUsageCard('sesión', 'Fondo suave', C.sessions[0].usedInPlans, 'planes')}${statesCard('sessions')}</aside>
-    </div>`;
+    return `<div class="stack">${sessionsTable()}${statesCard('sessions')}</div>`;
   }
 
   const SELECTED = ['Trote suave', 'Cuestas largas'];
@@ -277,43 +241,23 @@
   }
 
   function exercisesView() {
-    const unused = C.exercises.filter((e) => e.usedInSessions.length === 0);
-    return `<div class="split">
-      <div class="stack">
-        ${bulkBar()}
-        <div class="cg-grid">${C.exercises.map((e) => exerciseCard(e)).join('')}</div>
-        <p class="cg-note">Búsqueda local por nombre. <b>${C.usage.exerciseUses}</b> usos en sesiones en total; ${unused.map((e) => e.name).join(' y ')} todavía no se usan. Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
+    return `<div class="card flush b-cat-panel">
+      <div class="b-panel-head">
+        <span class="b-panel-icon">${icon('book', 'icon-sm')}</span>
+        <b>Tus ejercicios</b>
+        <span class="pill">${C.summary.exercises}</span>
+        <div class="b-panel-tools">
+          <label class="cg-search">${icon('search', 'icon-sm')}
+            <input type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio">
+          </label>
+          <a class="btn btn-primary btn-sm" href="${href('new-exercise')}">${icon('plus', 'icon-sm')} Crear ejercicio</a>
+        </div>
       </div>
-      <aside class="stack">${statesCard('exercises')}</aside>
-    </div>`;
+      <div class="b-cat-body">${bulkBar()}<div class="cg-grid">${C.exercises.map((e) => exerciseCard(e)).join('')}</div></div>
+    </div>
+    ${statesCard('exercises')}`;
   }
 
-
-
-  function rowMenuCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Acciones por fila</span><h2>Menú</h2></div></div>
-      <div class="cg-menu">
-        <span>${icon('edit', 'icon-sm')} Editar</span>
-        <span>${icon('copy', 'icon-sm')} Clonar</span>
-        <span class="danger">${icon('trash', 'icon-sm')} Eliminar</span>
-      </div>
-      <p class="cg-note">Clonar duplica la sesión sin tocar el original. «Usado en N planes» abre la lista de planes que la referencian.</p>
-    </div>`;
-  }
-
-  function deleteUsageCard(kind, name, usedIn, label) {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Borrado</span><h2>Eliminar ${kind}</h2></div></div>
-      <p class="cg-desc">Vas a eliminar «${name}» de forma permanente. Esta acción no se puede deshacer.</p>
-      <div class="cg-warn">
-        <b>Está en uso en ${usedIn.length} ${label}:</b>
-        <ul>${usedIn.map((item) => `<li>• ${item}</li>`).join('')}</ul>
-        <div class="cg-check"><i></i><span>Entiendo que esta ${kind} va a dejar de estar en ${usedIn.length === 1 ? 'ese plan' : 'esos planes'}.</span></div>
-      </div>
-      <div class="cg-form-foot"><span class="btn btn-ghost btn-sm">Cancelar</span><span class="btn cg-danger btn-sm">Eliminar</span></div>
-    </div>`;
-  }
 
 
   function statesCard(view) {
@@ -329,6 +273,7 @@
           { title: 'Cargando', body: 'Esqueletos de sesión mientras carga.', skel: true },
           { title: 'Vacío', body: 'Todavía no creaste ninguna sesión.', link: 'Crear sesión' },
           { title: 'Error', body: 'No pudimos cargar tus sesiones.', link: 'Reintentar' },
+          { title: 'Borrado', body: 'El aviso lista los planes que usan la sesión y pide confirmar antes de eliminarla.' },
         ]
         : [
           { title: 'Cargando', body: 'Tarjetas en esqueleto mientras carga.', skel: true },
@@ -336,22 +281,14 @@
           { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.', link: 'Limpiar búsqueda' },
           { title: 'Error', body: 'No pudimos cargar tus ejercicios.', link: 'Reintentar' },
         ];
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Estados</span><h2>Lo que puede aparecer</h2></div></div>
-      <div class="cg-states">${states.map((s) => `<div class="cg-state">
+    return `<div class="card b-states-card">
+      <div class="b-states-head"><span class="b-panel-icon">${icon('info', 'icon-sm')}</span><b>Estados</b><span class="b-panel-sub">lo que puede aparecer</span></div>
+      <div class="b-states">${states.map((s) => `<div class="b-state">
         <b>${s.title}</b>
         <p>${s.body}</p>
         ${s.skel ? '<div class="cg-skel"><i></i><i></i><i></i></div>' : ''}
         ${s.link ? `<span class="cg-link">${s.link}</span>` : ''}
       </div>`).join('')}</div>
-    </div>`;
-  }
-
-  function assignCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Asignación</span><h2>El catálogo no se asigna acá</h2></div></div>
-      <p class="cg-desc">La sesión se elige al armar un día del calendario del grupo; «Estampar plan» copia el plan completo sobre las fechas.</p>
-      <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
     </div>`;
   }
 
@@ -383,8 +320,7 @@
       const modal = view === 'new-exercise' ? CREATE.exerciseModal('base', EXERCISE_PRESET) : '';
       return `<section class="page cg cg-base">
         <div class="page-head">
-          <div><h1>Catálogo</h1><p class="sub">Solo entrenador · ${C.owner} · ${C.summary.plans} planes, ${C.summary.sessions} sesiones y ${C.summary.exercises} ejercicios</p></div>
-          <div class="page-actions">${headActions(listView)}</div>
+          <div><h1>Catálogo</h1><p class="sub">Planes, sesiones y ejercicios del equipo</p></div>
         </div>
         ${bar(listView)}
         ${body}${modal}
