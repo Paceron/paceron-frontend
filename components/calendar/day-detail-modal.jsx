@@ -42,10 +42,9 @@ function kindLabel(assignment) {
 // member del corredor), porque un usuario puede pertenecer a varios
 // grupos sea cual sea su rol. `role` decide el set de acciones: 'runner'
 // (Iniciar entrenamiento) o 'trainer' (Iniciar/Editar/Vaciar/Cancelar).
-function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onRequestClear }) {
+function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onRequestClear, idPrefix = 'day-detail-modal-detail-panel' }) {
   const router = useRouter();
   const colors = useThemeColors();
-  const idPrefix = 'day-detail-modal-detail-panel';
   const closed = isCalendarDayClosed(assignment.date, {});
   const isCancelled = assignment.kind === 'cancelled';
   const isTraining = assignment.kind === 'training';
@@ -188,6 +187,59 @@ function ClearDayConfirm({ clearTarget, onCancel, onCleared }) {
       title="Vaciar día"
       visible={Boolean(clearTarget)}
     />
+  );
+}
+
+// Modal de UNA sola asignación. La vista Día ya muestra la grilla del día,
+// así que abrir DayDetailModal desde ahí duplicaba la grilla y encima
+// apilaba el panel de detalle: dos capas para la misma información. Acá el
+// panel ES la tarjeta, con la misma confirmación de "Vaciar día" que usa
+// DayDetailModal (vaciar es del DÍA, no de la asignación).
+export function AssignmentDetailModal({ assignment, aggregated, onClose, role }) {
+  const [clearTarget, setClearTarget] = useState(null);
+  // La asignación se retiene mientras el panel está abierto: el botón
+  // "Vaciar día" cierra el detalle ANTES de pedir la confirmación (así lo
+  // hace AssignmentDetailPanel para los tres roles), y sin retenerla la
+  // confirmación quedaría dentro de un Modal ya cerrado.
+  const [retained, setRetained] = useState(assignment ?? null);
+  const displayed = assignment ?? retained;
+  const visible = Boolean(assignment) || Boolean(clearTarget);
+
+  useEffect(() => {
+    if (assignment) setRetained(assignment);
+  }, [assignment]);
+
+  const handleClose = () => {
+    setClearTarget(null);
+    onClose();
+  };
+
+  return (
+    <Modal animationType="fade" nativeID="assignment-detail-modal" onRequestClose={handleClose} testID="assignment-detail-modal" transparent visible={visible}>
+      <View className="relative flex-1 items-center justify-center px-4" nativeID="assignment-detail-modal-overlay" testID="assignment-detail-modal-overlay">
+        <Pressable className="absolute inset-0 bg-black/50" nativeID="assignment-detail-modal-backdrop" onPress={handleClose} testID="assignment-detail-modal-backdrop" />
+        <View className="relative w-full max-w-md" nativeID="assignment-detail-modal-card" testID="assignment-detail-modal-card">
+          {displayed ? (
+            <AssignmentDetailPanel
+              aggregated={aggregated}
+              assignment={displayed}
+              idPrefix="assignment-detail-modal-panel"
+              onClose={handleClose}
+              onRequestClear={setClearTarget}
+              role={role}
+            />
+          ) : null}
+        </View>
+      </View>
+      <ClearDayConfirm
+        clearTarget={clearTarget}
+        onCancel={() => setClearTarget(null)}
+        onCleared={() => {
+          setClearTarget(null);
+          handleClose();
+        }}
+      />
+    </Modal>
   );
 }
 
