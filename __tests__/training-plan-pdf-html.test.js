@@ -205,6 +205,68 @@ describe('buildTrainingPlanPdfHtml', () => {
     expect(html).not.toContain('<h2>Días del plan</h2>');
     expect(html).not.toContain('<table class="days">');
   });
+
+  test('el detalle de cada sesión lista sus ejercicios agrupados por rol', () => {
+    const html = build({
+      sessionsDetail: [
+        {
+          name: 'Fondo suave',
+          daysLabel: 'Días 1, 4',
+          exercises: [
+            { roleLabel: 'Entrada en calor', name: 'Trote suave', statLine: '20 min' },
+            { roleLabel: 'Ejercicio Principal', name: '2 × Series 400m fuertes', statLine: '8 series · descanso 2 min entre series' },
+          ],
+        },
+        {
+          name: 'Series de velocidad',
+          daysLabel: 'Día 1',
+          exercises: [
+            { roleLabel: 'Ejercicio Principal', name: 'Series 400m', statLine: '8 × 400 m' },
+          ],
+        },
+      ],
+    });
+
+    expect(html).toContain('<h2>Sesiones incluidas</h2>');
+    expect(html).toContain('Fondo suave');
+    expect(html).toContain('Días 1, 4');
+    expect(html).toContain('Entrada en calor');
+    expect(html).toContain('Trote suave');
+    expect(html).toContain('2 × Series 400m fuertes');
+    expect(html).toContain('descanso 2 min entre series');
+    expect(html).toContain('Series de velocidad');
+    expect(html).toContain('Series 400m');
+  });
+
+  test('sin sessionsDetail no se imprime la sección de sesiones incluidas', () => {
+    const html = build();
+
+    expect(html).not.toContain('Sesiones incluidas');
+  });
+
+  test('una sesión sin ejercicios resueltos muestra el aviso', () => {
+    const html = build({
+      sessionsDetail: [{ name: 'Rodaje largo', daysLabel: 'Día 4', exercises: [] }],
+    });
+
+    expect(html).toContain('Sin ejercicios cargados.');
+  });
+
+  test('escapa el nombre y la stat line que escribe el entrenador', () => {
+    const html = build({
+      sessionsDetail: [{
+        name: 'Sesión <b>',
+        daysLabel: 'Día 1',
+        exercises: [{ roleLabel: 'Ejercicio Principal', name: '<img src=x>', statLine: 'A & B' }],
+      }],
+    });
+
+    expect(html).not.toContain('<b>');
+    expect(html).toContain('Sesión &lt;b&gt;');
+    expect(html).not.toContain('<img src=x>');
+    expect(html).toContain('&lt;img src=x&gt;');
+    expect(html).toContain('A &amp; B');
+  });
 });
 
 describe('trainingPlanPdfFileName', () => {

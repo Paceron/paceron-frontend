@@ -531,9 +531,39 @@ function TrainingPlanDetailScreenContent({ planId }) {
     if (exportingPdf) return;
     setExportingPdf(true);
     try {
+      const sessionsById = new Map(sessions.map((session) => [String(session.id), session]));
+      const sessionsDetail = summary.sessions.map((entry) => {
+        const session = sessionsById.get(String(entry.sessionId));
+        const exercises = session
+          ? SESSION_ROLE_ORDER.flatMap((role) => (session.exercises ?? [])
+            .filter((entryExercise) => entryExercise.role === role)
+            .map((entryExercise) => {
+              const exercise = exercisesById.get(entryExercise.exerciseId);
+              if (!exercise) return null;
+              return {
+                roleLabel: SESSION_ROLE_META[entryExercise.role]?.label ?? 'Ejercicio',
+                name: entryExercise.repeatCount > 1
+                  ? `${entryExercise.repeatCount} × ${exercise.name}`
+                  : exercise.name,
+                statLine: buildExerciseStatLine(exercise, {
+                  repeatCount: entryExercise.repeatCount,
+                  restMinutes: entryExercise.restMinutes,
+                }),
+              };
+            })
+            .filter(Boolean))
+          : [];
+        return {
+          name: entry.name,
+          daysLabel: formatSessionDaysLabel(entry.days),
+          exercises,
+        };
+      });
+
       const html = buildTrainingPlanPdfHtml({
         plan,
         sessions,
+        sessionsDetail,
         ownerName: planOwner.user?.name ?? '',
         updatedAt: updatedAtLabel ?? '',
         generatedAt: new Date().toLocaleString('es-AR'),

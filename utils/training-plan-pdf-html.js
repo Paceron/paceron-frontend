@@ -47,6 +47,17 @@ const STYLES = `
   td.modality { width: 18%; }
   td.schedule { width: 16%; white-space: nowrap; }
   td.place { width: 24%; }
+  .sessions { margin-top: 2px; }
+  .session { margin: 0 0 10px; padding: 9px 11px; border: 1px solid #e3e7dd; border-radius: 8px; background: #fbfcfa; }
+  .session h3 { margin: 0 0 2px; font-size: 12px; }
+  .session-meta { margin: 0 0 7px; color: #5b6470; font-size: 9px; }
+  .exercises { margin: 0; padding: 0; list-style: none; }
+  .exercise { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; border-top: 1px solid #edf0ea; font-size: 10px; }
+  .exercise:first-child { border-top: 0; }
+  .exercise .role { flex: 0 0 120px; color: #5b6470; font-size: 8px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .exercise .name { flex: 1; font-weight: 600; }
+  .exercise .stat { color: #5b6470; white-space: nowrap; }
+  .no-exercises { margin: 0; color: #5b6470; font-size: 9px; }
   footer { margin-top: 16px; color: #6b7378; font-size: 9px; }
 `;
 
@@ -154,6 +165,32 @@ function daysTableHtml(days, sessionsById) {
 </table>`;
 }
 
+// Detalle de cada sesión involucrada en el plan: nombre, días en los que
+// aparece y sus ejercicios agrupados por rol (nombre con la repetición ya
+// antepuesta y stat line resuelta). Llega PRE-resuelto desde la pantalla para
+// que este módulo siga siendo puro: acá solo se escapa y se arma el markup.
+function sessionsDetailHtml(sessionsDetail) {
+  const entries = sessionsDetail ?? [];
+  if (entries.length === 0) return '';
+
+  const blocks = entries.map((session) => {
+    const exerciseRows = (session.exercises ?? []).map((exercise) => (
+      `<li class="exercise"><span class="role">${escapeHtml(exercise.roleLabel)}</span>`
+      + `<span class="name">${escapeHtml(exercise.name)}</span>`
+      + (exercise.statLine ? `<span class="stat">${escapeHtml(exercise.statLine)}</span>` : '')
+      + '</li>'
+    )).join('');
+
+    return `<section class="session">
+<h3>${escapeHtml(session.name)}</h3>
+${session.daysLabel ? `<p class="session-meta">${escapeHtml(session.daysLabel)}</p>` : ''}
+${exerciseRows ? `<ul class="exercises">${exerciseRows}</ul>` : '<p class="no-exercises">Sin ejercicios cargados.</p>'}
+</section>`;
+  }).join('');
+
+  return `<h2>Sesiones incluidas</h2>\n${blocks}`;
+}
+
 // `plan` es el modelo ya normalizado (toTrainingPlanModel: days[] con
 // activities[] camelCase) y `sessions` el catálogo del dueño del plan, que es de
 // donde sale el nombre de cada sesión. `ownerName`/`updatedAt`/`generatedAt`
@@ -162,6 +199,7 @@ function daysTableHtml(days, sessionsById) {
 export function buildTrainingPlanPdfHtml({
   plan,
   sessions = [],
+  sessionsDetail = [],
   ownerName = '',
   updatedAt = '',
   generatedAt = '',
@@ -186,6 +224,7 @@ ${description ? `<p class="description">${escapeHtml(description)}</p>` : ''}
 <h2>Resumen</h2>
 ${chipsHtml(summary)}
 ${daysTable ? `<h2>Días del plan</h2>\n${daysTable}` : ''}
+${sessionsDetailHtml(sessionsDetail)}
 ${generatedAt ? `<footer>Generado el ${escapeHtml(generatedAt)} · Paceron</footer>` : ''}`;
 
   return page(name, body);
