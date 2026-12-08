@@ -21,7 +21,7 @@
     const t = team();
     return `<div class="at-searchbar">
       <div class="cal-seg">${A.teams.map((x) => `<a href="${href('seleccion')}" aria-current="${x.id === t.id}">${x.short}</a>`).join('')}</div>
-      <label class="at-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar sesión, grupo o fecha" aria-label="Buscar sesión"></label>
+      <span class="at-search-note">${icon('users', 'icon-sm')} ${group().name} · ${A.sessionsFor(t.id).filter((s) => s.group === A.selected.group).length} sesiones</span>
     </div>`;
   }
 
@@ -40,19 +40,17 @@
       </div>
       <div class="acts">
         ${slim
-          ? `<button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>
-             <button class="btn btn-ghost btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>`
-          : `<a class="btn btn-primary btn-sm" href="${href('registro')}">${icon('check', 'icon-sm')} Registrar asistencia</a>
-             <button class="btn btn-ghost btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>`}
+          ? `<button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>`
+          : `<a class="btn btn-primary btn-sm" href="${href('registro')}">${icon('check', 'icon-sm')} Registrar asistencia</a>`}
       </div>
     </div>`;
   }
 
   function sessionList(excludeId) {
     const t = team();
-    const items = A.sessionsFor(t.id).filter((s) => s.id !== excludeId);
+    const items = A.sessionsFor(t.id).filter((s) => s.id !== excludeId && s.group === A.selected.group);
     return `<div class="card at-session-card">
-      <div class="section-head"><h2 class="card-title">Otras sesiones</h2><span class="small muted">${t.name}</span></div>
+      <div class="section-head"><h2 class="card-title">Sesiones del grupo</h2><span class="small muted">${t.name} · ${group().name}</span></div>
       <div class="at-session-list">
         ${items.map((s) => {
           const g = A.group(s.team, s.group);
@@ -68,7 +66,7 @@
   }
 
   function metrics() {
-    const items = [[`${pct}%`, 'Asistencia', `${A.summary.present} de ${A.summary.total}`], [`${A.summary.absent}`, 'Ausentes', `De ${A.summary.total} corredores`], [`${A.summary.pending}`, 'Sin registrar', 'Requiere acción']];
+    const items = [[`${A.summary.present}`, 'Asistentes', `De ${A.summary.total} corredores`], [`${A.summary.total - A.summary.present}`, 'Sin confirmar', 'Requiere acción'], [`${pct}%`, 'Asistencia', 'Confirmadas sobre el total']];
     return `<div class="at-metrics">
       ${items.map(([v, k, s]) => `<div class="at-metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
     </div>`;
@@ -76,9 +74,10 @@
 
   function lanes() {
     return A.rows.map((r) => `<div class="at-lane">
+      <span class="at-check${r.state === 'Presente' ? ' is-on' : ''}">${r.state === 'Presente' ? icon('check', 'icon-sm') : ''}</span>
       <span class="avatar">${r.initials}</span>
       <div class="at-who"><b>${r.name}</b><small>${r.source === '—' ? 'Sin origen' : r.source}${r.at !== '—' ? ' · ' + r.at : ''}${r.marked ? ' · <span class="at-mark-inline">sin guardar</span>' : ''}</small></div>
-      <span class="at-state at-state-end" data-state="${r.state}">${r.state}</span>
+      <span class="at-state at-state-end" data-state="${r.state === 'Presente' ? 'Presente' : 'Sin registrar'}">${r.state === 'Presente' ? 'Confirmado' : 'Sin confirmar'}</span>
     </div>`).join('');
   }
 
@@ -103,11 +102,11 @@
         </div>
         <aside class="stack">
           <div class="card at-qr-card">
-            <div class="section-head"><h2 class="card-title">QR de la sesión</h2></div>
+            <div class="section-head"><h2 class="card-title">Código QR</h2><span class="small muted">Sesión abierta</span></div>
             <div class="at-qr at-qr-compact">
               <div class="code">${window.PACERON.qr()}</div>
               <div class="at-qr-side">
-                <p class="hint">Los corredores escanean el QR desde la app.</p>
+                <p class="hint">Los corredores escanean el QR desde la app y su marca aparece en la grilla.</p>
                 <div class="at-actions">
                   <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
                   <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} PDF</button>
@@ -115,10 +114,6 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Sesiones anteriores</h2></div>
-            ${A.recent.map((r) => `<div class="at-side-stat"><span class="k">${r.date} · ${r.title}</span><span class="v">${r.present}/${r.total}</span></div>`).join('')}
           </div>
         </aside>
       </div>`;

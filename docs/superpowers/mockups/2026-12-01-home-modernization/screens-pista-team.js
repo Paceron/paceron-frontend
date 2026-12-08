@@ -7,6 +7,7 @@
 
   const meta = (ctx) => (ctx.role === 'trainer' ? window.TEAM.meta : window.TEAM.runnerMeta);
   const eyebrow = (ctx, t) => (ctx.role === 'trainer' ? `Equipo · desde ${t.since}` : `Equipo · grupo ${t.group}`);
+  const statusTone = (status) => (status === 'Activo' ? 'pill-ok' : status === 'Lesionado' ? 'pill-amber' : '');
 
   function header(ctx) {
     const t = meta(ctx);
@@ -24,7 +25,7 @@
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
              <button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', 'icon-sm')}</button>`
-          : `<button class="btn btn-ghost btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del equipo</button>`}
+          : `<button class="btn btn-ghost btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
   }
@@ -36,7 +37,7 @@
       <div class="who"><span class="badge">${icon('card', 'icon-sm')}</span>
         <div><b>Membresía ${s.state.toLowerCase()}</b><small>Próxima cuota · ${s.next} · ${s.fee}</small></div>
       </div>
-      <button class="btn btn-ghost btn-sm" data-noop>Ver membresía</button>
+      <button class="btn btn-ghost btn-sm" data-noop>Pagar cuota</button>
     </div>`;
   }
 
@@ -61,9 +62,10 @@
   function facts(ctx) {
     const t = ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner;
     const s = t.summary;
+    const teamMeta = ctx.role === 'trainer' ? window.TEAM.meta : window.TEAM.runnerMeta;
     const items = ctx.role === 'trainer'
-      ? [['Corredores', s.members, 'en 2 grupos'], ['Activos', s.active, 'esta semana'], ['Adherencia', `${s.adherence}%`, 'del mes']]
-      : [['Compañeros', s.members, 'en General'], ['Activos', s.active, 'esta semana'], ['Adherencia', `${s.adherence}%`, 'del grupo']];
+      ? [['Corredores', s.members, 'en 2 grupos'], ['Activos', s.active, 'este mes'], ['Grupos', teamMeta.groups, 'de entrenamiento']]
+      : [['Compañeros', s.members, 'en General'], ['Activos', s.active, 'este mes'], ['Grupo', window.TEAM.runnerMeta.group, 'de entrenamiento']];
     return `<div class="tm-facts">${items.map(([k, v, sub]) => `
       <div class="tm-fact"><div class="k">${k}</div><div class="v">${v} <small>${sub}</small></div></div>`).join('')}</div>`;
   }
@@ -91,7 +93,7 @@
       ${rows.map((r) => `<div class="tm-request">
         <span class="avatar">${r.initials}</span>
         <div class="grow"><b>${r.name}</b><small>${r.email} · ${r.group} · ${r.when}</small></div>
-        <div class="page-actions"><button class="btn btn-ghost btn-sm" data-noop>Rechazar</button><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
+        <div class="page-actions"><button class="btn btn-on-warn btn-sm" data-noop>Rechazar</button><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
       </div>`).join('')}
     </div>`;
   }
@@ -101,27 +103,28 @@
     const trainer = ctx.role === 'trainer';
     const s = ctx.role === 'trainer' ? window.TEAM.trainer.summary : window.TEAM.runner.summary;
     const reqs = window.TEAM.trainer.requests;
+    const activePct = Math.round((s.active / s.members) * 100);
     return `${tools(ctx, rows)}${requests(ctx)}
       <div class="split">
         <div class="card tm-lanes${trainer ? '' : ' no-actions'}">
           <div class="section-head"><h2 class="card-title">Corredores</h2></div>
-          <div class="tm-lane-head"><span>Corredor</span><span>Adherencia</span></div>
-          ${rows.map((r) => `<div class="tm-lane"${r.you ? ' style="background:var(--primary-tint);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:10px"' : ''}>
+          <div class="tm-lane-head"><span>Corredor</span><span>Estado</span></div>
+          ${rows.map((r) => `<div class="tm-lane${r.you ? ' is-you' : ''}">
             <span class="avatar">${r.initials}</span>
-            <div class="who"><b>${r.name}${r.you ? ' · Vos' : ''}</b><small>${r.group} · ${r.last}${r.status !== 'Activo' ? ` · ${r.status}` : ''}</small></div>
-            <div class="num" data-low="${r.adherence < 60}">${r.adherence}%<small>adherencia</small></div>
+            <div class="who"><b>${r.name}${r.you ? ' · Vos' : ''}</b><small>${r.group} · ${r.last}</small></div>
+            <span class="pill ${statusTone(r.status)}">${r.status}</span>
             ${trainer ? `<button class="tm-more" data-noop aria-label="Acciones de ${r.name}">${icon('more', 'icon-sm')}</button>` : ''}
           </div>`).join('')}
         </div>
         <div class="stack">
           <div class="card">
-            <div class="section-head"><h2 class="card-title">Pulso del equipo</h2></div>
-            <div class="progress-ring">${ring(s.adherence)}
-              <div class="center"><b>${s.adherence}%</b><small>adherencia</small></div>
+            <div class="section-head"><h2 class="card-title">Corredores activos</h2></div>
+            <div class="progress-ring">${ring(activePct)}
+              <div class="center"><b>${activePct}%</b><small>activos</small></div>
             </div>
             <div class="divider"></div>
             <div class="list">
-              <div class="row"><div class="row-main"><b>${s.active} de ${s.members}</b><small>con actividad esta semana</small></div></div>
+              <div class="row"><div class="row-main"><b>${s.active} de ${s.members}</b><small>con actividad este mes</small></div></div>
               ${trainer && reqs.length ? `<div class="row"><div class="row-main"><b>${reqs.length}</b><small>solicitud de ingreso</small></div><span class="pill pill-amber">Nuevo</span></div>` : ''}
             </div>
           </div>
@@ -138,8 +141,8 @@
     return `<div class="tm-groups">${window.TEAM.trainer.groups.map((g) => `
       <div class="tm-group card">
         <div class="head">
-          <div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.level} · ${g.members} corredores</small></div>
-          <span class="pill">${g.adherence}% adherencia</span>
+          <div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.members} corredores</small></div>
+          <span class="pill">${g.level}</span>
         </div>
         <div class="nums">
           <div><div class="k">Plan</div><div class="v">${g.plan}</div></div>
@@ -148,7 +151,6 @@
         </div>
         <div class="next">${icon('clock', 'icon-sm')}<span><b>${g.next.split(' · ')[0]}</b></span></div>
         <div class="page-actions">
-          <button class="btn btn-ghost btn-sm" data-noop>Ver grupo</button>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
           ${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar grupo ${g.name}">${icon('trash', 'icon-sm')}</button>`}
@@ -159,6 +161,7 @@
   function leaderboard(ctx) {
     const rows = (ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner).leaderboard;
     const you = rows.find((r) => r.you);
+    const comp = window.TEAM.trainer.competitions[0];
     return `<div class="tm-rank-head">
         <div><span class="tiny muted">Desafío 10K · 1 – 20 dic</span><h2 class="card-title">Ranking del equipo</h2></div>
         <div class="page-actions"><span class="period">${icon('flag', 'icon-sm')} 10 km · Sub 50 min</span><a class="btn btn-ghost btn-sm" href="${href('competitions')}">Ver competencia</a></div>
@@ -175,9 +178,9 @@
           </div>`).join('')}
         </div>
         <div class="stack">
-          ${you ? '' : `<div class="card"><div class="section-head"><h2 class="card-title">Desafío 10K</h2><span class="pill pill-accent">Activa</span></div>
-            <div class="stat"><div class="label">Anotados</div><div class="value">12 de 17</div><div class="sub">71% · 34 intentos</div></div>
-            <div class="track" style="height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin:12px 0"><span style="display:block;width:71%;height:100%;background:var(--primary)"></span></div></div>`}
+          ${you ? '' : `<div class="card"><div class="section-head"><h2 class="card-title">${comp.name}</h2><span class="pill pill-accent">${comp.state}</span></div>
+            <div class="stat"><div class="label">Anotados</div><div class="value">${comp.participants} de ${comp.total}</div><div class="sub">${comp.progress}% · ${comp.attempts} intentos</div></div>
+            <div class="track" style="margin:12px 0"><span style="width:${comp.progress}%"></span></div></div>`}
           ${you ? `<div class="card"><div class="section-head"><h2 class="card-title">Tu posición</h2><span class="pill pill-accent">${you.pos}°</span></div>
             <div class="stat"><div class="label">Mejor tiempo</div><div class="value">${you.time}</div><div class="sub">${you.attempts} intentos · ${you.trend}</div></div>
             <div class="divider"></div><div class="small muted">Faltan 1:27 para el 2° puesto.</div></div>`
@@ -208,7 +211,7 @@
             <div class="foot"><span>${current.participants} de ${current.total} anotados</span><span class="strong">${current.progress}%</span></div>
             <div class="foot"><span>${current.attempts} intentos registrados</span></div>
             <div class="page-actions">
-              ${trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Ver participantes</button><button class="btn btn-ghost btn-sm" data-noop>Editar</button>` : `<button class="btn btn-ghost btn-sm" data-noop>${current.joined ? 'Ver intentos' : 'Unirme'}</button>`}
+              ${trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Ver participantes</button><button class="btn btn-ghost btn-sm" data-noop>${icon('trophy', 'icon-sm')} Ver ranking</button>` : `<button class="btn btn-primary btn-sm" data-noop>${icon('play', 'icon-sm')} Correr</button>`}
               <a class="btn btn-ghost btn-sm" href="${href('leaderboard')}">${icon('chart', 'icon-sm')} Leaderboard</a>
             </div>
           </div>
@@ -225,7 +228,7 @@
             <div class="tm-title"><h2>${next.name}</h2><span class="pill">${next.state}</span></div>
             <p class="tm-meta">${next.dates} · ${next.metric} · ${next.goal}</p>
           </div>
-          ${trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Ver competencia</button>` : `<button class="btn btn-primary btn-sm" data-noop>Unirme</button>`}
+          <button class="btn btn-ghost btn-sm" data-noop>Ver competencia</button>
         </div>
       </div>`;
   }

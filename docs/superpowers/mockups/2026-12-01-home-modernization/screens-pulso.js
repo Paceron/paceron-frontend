@@ -13,15 +13,9 @@
       return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
     });
     const line = pts.map((p) => p.join(',')).join(' ');
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Actividad de los últimos siete días">
-      <defs>
-        <linearGradient id="pulse-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--primary)" stop-opacity=".28"/>
-          <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points="0,${H} ${line} ${W},${H}" fill="url(#pulse-fill)"/>
-      <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Entrenamientos de los últimos siete días">
+      <polygon points="0,${H} ${line} ${W},${H}" fill="var(--primary)" fill-opacity=".12"/>
+      <polyline points="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
     </svg>`;
   };
 
@@ -46,9 +40,67 @@
       </div>
       <div class="u-hero-action">
         <button class="btn btn-primary">${role === 'trainer' ? 'Abrir sesión' : 'Ver entrenamiento'}${P.icon('arrow', 'icon-sm')}</button>
-        <small>${role === 'trainer' ? d.next.count + ' corredores en el grupo' : 'Presencial · 6 corredores'}</small>
+        <small>${d.next.type} · ${d.next.count} corredores</small>
       </div>
     </section>`;
+
+  const picker = (label, value) => `<span class="u-picker"><span>${label}</span>${value}${P.icon('chevron-down', 'icon-sm')}</span>`;
+
+  const dueCard = (role, d) => {
+    const item = role === 'trainer'
+      ? { title: 'Suscripción Premium', sub: 'Cuota 9 · vence el 01/12/2026', amount: '$ 12.000' }
+      : { title: d.team.name, sub: `Cuota mensual · ${d.payments.upcoming[0].due}`, amount: d.payments.upcoming[0].amount };
+    return `<section class="u-due">
+      <div class="u-due-head">${P.icon('alert', 'icon-sm')} Cuotas por vencer<span class="pill pill-amber">1 cuota</span></div>
+      <div class="u-due-row">
+        <b>${item.title}</b>
+        <span class="amount num">${item.amount}</span>
+        <small>${item.sub}</small>
+      </div>
+      <button class="btn btn-primary btn-sm">Pagar</button>
+    </section>`;
+  };
+
+  const trainerSummary = (d) => {
+    const kpis = [
+      ['Sesiones · programadas / realizadas', `${d.stats.sessions}<small>/ ${d.stats.done}</small>`, 'En el período'],
+      ['Presenciales · programadas / realizadas', '14<small>/ 9</small>', 'Subconjunto de sesiones'],
+      ['Cobrado', '$ 179.550', 'Neto, comisión 5 %'],
+      ['Adeudado', '$ 49.000', '3 cuotas sin pagar'],
+    ];
+    return `<section class="u-card">
+      <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Resumen de tus equipos</h2><span class="right">Noviembre</span></header>
+      <div class="u-pickers">${picker('Período', 'Mes')}</div>
+      <div class="u-kpi-grid">
+        ${kpis.map(([k, v, s]) => `<div class="u-kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
+      </div>
+    </section>`;
+  };
+
+  const runnerSummary = (d) => {
+    const kpis = [
+      ['Distancia recorrida', `${d.kpis[0].value}<small>${d.kpis[0].unit}</small>`],
+      ['Mayor distancia en un día', `${d.kpis[1].value}<small>${d.kpis[1].unit}</small>`],
+      ['Mejor velocidad', `${d.kpis[2].value}<small>${d.kpis[2].unit}</small>`],
+      ['Velocidad promedio', `${d.kpis[3].value}<small>${d.kpis[3].unit}</small>`],
+    ];
+    return `<section class="u-card">
+      <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Tus números</h2><span class="right">Este mes</span></header>
+      <div class="u-pickers">${picker('Período', 'Mes')}${picker('Tipo', 'Números generales')}</div>
+      <div class="u-kpi-grid">
+        ${kpis.map(([k, v]) => `<div class="u-kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+      </div>
+      <div class="u-kpi-foot"><span>Suma de series válidas del período</span></div>
+    </section>`;
+  };
+
+  const trainerTeamStructure = () => `<section class="u-card">
+    <header class="u-card-head">${P.icon('users', 'icon-sm')}<h2>Tu estructura actual</h2></header>
+    <div class="u-kpi-grid">
+      <div class="u-kpi"><div class="k">Equipos activos</div><div class="v">2</div></div>
+      <div class="u-kpi"><div class="k">Corredores activos</div><div class="v">17</div></div>
+    </div>
+  </section>`;
 
   const trainer = (ctx) => {
     const { d } = ctx;
@@ -58,66 +110,56 @@
           <div>
             <p class="stamp">Martes 01 · Diciembre</p>
             <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Entrenador · ${d.team.name}</p>
-          </div>
-          <div class="page-actions">
-            <button class="btn btn-ghost btn-sm">${P.icon('users', 'icon-sm')}Abrir grupo</button>
-            <button class="btn btn-ghost btn-sm">${P.icon('plus', 'icon-sm')}Nuevo entrenamiento</button>
+            <p class="who">Entrenador · ${d.team.name} · 2 grupos</p>
           </div>
         </header>
 
-        ${pulseBand(d.week, 'Actividad del equipo · últimos 7 días', 'Sesiones por día')}
+        ${pulseBand(d.week, 'Entrenamientos del equipo · últimos 7 días', 'Programados por día')}
         ${hero(d, 'trainer')}
 
-        <section class="u-stats">
-          <div><p class="value">${d.stats.upcoming}</p><p class="label">Próximos 7 días</p></div>
-          <div><p class="value">${d.stats.teams}</p><p class="label">Equipos con agenda</p></div>
-          <div><p class="value">${d.stats.conflicts}</p><p class="label">Conflictos</p></div>
-        </section>
-
         <div class="u-grid">
-          <section>
-            <header class="u-title"><h2>Lo que viene</h2><a href="${P.href('calendar')}">Ver calendario</a></header>
-            <div class="u-rows">
-              ${d.agenda.map((item) => `
-                <div class="u-row">
-                  <span class="hour">${item.time}</span>
-                  <div class="lane-main"><b>${item.title}</b><small>${item.day} · ${item.group} · ${item.count} corredores</small></div>
-                  <span class="mark">${P.icon('chevron', 'icon-sm')}</span>
-                </div>`).join('')}
-            </div>
-
-            <section class="u-block u-sub">
-              <p class="label">Solicitudes</p>
-              <div class="u-request">
-                <span class="avatar">JA</span>
-                <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].when}</small></div>
-                <button class="btn btn-primary">Aprobar</button>
-              </div>
-            </section>
-          </section>
-
+          <div class="stack">${trainerSummary(d)}</div>
           <aside class="u-side">
-            <section class="u-block accent">
-              <p class="label">Carga del equipo</p>
-              <p class="big">4 de 6<small>corredores</small></p>
-              <p class="note">entrenaron esta semana</p>
-              <div class="bar"><span style="width:67%"></span></div>
-            </section>
-
-            <section class="u-block">
-              <p class="label">Tu equipo</p>
-              ${d.roster.slice(0, 4).map((m) => `
-                <div class="u-member">
-                  <span class="avatar">${m.initials}</span>
-                  <div class="copy"><b>${m.name}</b><small>${m.group} · ${m.last}</small></div>
-                  <span class="pill">${m.status}</span>
-                </div>`).join('')}
-            </section>
+            ${dueCard('trainer', d)}
+            ${trainerTeamStructure()}
           </aside>
         </div>
       </section>`;
   };
+
+  const competitions = (d) => `<section class="u-card">
+    <header class="u-card-head">${P.icon('trophy', 'icon-sm')}<h2>Tus competencias</h2><a class="right" href="${P.href('team', 'competitions')}">Ver todas</a></header>
+    <div class="u-list">
+      ${d.competitions.map((c) => `<a class="u-list-row" href="${P.href('team', 'competitions')}">
+        <div class="copy"><b>${c.name}</b><small>${c.state === 'Activa' ? c.progress : `Empieza en ${c.days} días`}</small></div>
+        <span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span>
+        ${P.icon('chevron', 'icon-sm')}
+      </a>`).join('')}
+    </div>
+  </section>`;
+
+  const recent = (d) => `<section class="u-card">
+    <header class="u-card-head">${P.icon('activity', 'icon-sm')}<h2>Entrenamientos recientes</h2><a class="right" href="${P.href('history')}">Ver historial</a></header>
+    <div class="u-list">
+      ${d.recent.map((r) => `<div class="u-list-row">
+        <div class="copy"><b>${r.title}</b><small>${r.date} · ${r.meta}</small></div>
+        ${P.icon('check', 'icon-sm')}
+      </div>`).join('')}
+    </div>
+  </section>`;
+
+  const streakBlock = (d) => `<section class="u-block">
+    <p class="label">Estado de racha</p>
+    <p class="value">${d.streak.days}<small>días</small></p>
+    <p class="note">Días consecutivos entrenando</p>
+  </section>`;
+
+  const achievementBlock = (d) => `<section class="u-block">
+    <p class="label">Logro más cercano</p>
+    <p class="value">${d.achievement.value}<small>%</small></p>
+    <p class="note">${d.achievement.name} · ${d.achievement.hint}</p>
+    <div class="bar"><span style="width:${d.achievement.value}%"></span></div>
+  </section>`;
 
   const runner = (ctx) => {
     const { d } = ctx;
@@ -129,64 +171,20 @@
             <h1>Hola, ${d.user.name}</h1>
             <p class="who">Corredor · ${d.team.name}</p>
           </div>
-          <div class="page-actions">
-            <button class="btn btn-ghost btn-sm">${P.icon('activity', 'icon-sm')}Registrar actividad</button>
-          </div>
         </header>
 
-        ${pulseBand(d.week, 'Tu actividad · últimos 7 días', 'Sesiones')}
+        ${pulseBand(d.week, 'Tus entrenamientos · últimos 7 días', 'Sesiones por día')}
         ${hero(d, 'runner')}
 
-        <section class="u-stats">
-          <div><p class="value">84,25<small>km</small></p><p class="label">Esta semana</p></div>
-          <div><p class="value">4</p><p class="label">Sesiones</p></div>
-          <div><p class="value">12<small>km</small></p><p class="label">Mejor día</p></div>
-        </section>
-
         <div class="u-grid">
-          <section>
-            <header class="u-title"><h2>Tu semana</h2><a href="${P.href('history')}">Ver historial</a></header>
-            <div class="u-rows">
-              ${d.recent.map((r) => `
-                <div class="u-row">
-                  <span class="hour">${r.date.split(' ')[0]}</span>
-                  <div class="lane-main"><b>${r.title}</b><small>${r.meta}</small></div>
-                  <span class="mark">${P.icon('check', 'icon-sm')}</span>
-                </div>`).join('')}
-            </div>
-
-            <section class="u-block u-sub">
-              <p class="label">Competencias</p>
-              ${d.competitions.map((c) => `
-                <div class="u-member">
-                  <div class="copy"><b>${c.name}</b><small>${c.progress}</small></div>
-                  <span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span>
-                </div>`).join('')}
-            </section>
-          </section>
-
+          <div class="stack">${runnerSummary(d)}${achievementBlock(d)}</div>
           <aside class="u-side">
-            <section class="u-block accent">
-              <p class="label">Racha actual</p>
-              <p class="big">${d.streak.days}<small>días</small></p>
-              <p class="note">${d.streak.label}</p>
-              <div class="bar"><span style="width:80%"></span></div>
-            </section>
-
-            <section class="u-block">
-              <p class="label">Logro más cercano</p>
-              <p class="big">80<small>%</small></p>
-              <p class="note">${d.achievement.name} · ${d.achievement.hint}</p>
-            </section>
-
-            <section class="u-block">
-              <p class="label">Próxima cuota</p>
-              <p class="big">$ 15.000</p>
-              <p class="note">${d.payments.upcoming[0].due}</p>
-              <button class="btn btn-ghost btn-sm" style="margin-top:10px">Pagar cuota</button>
-            </section>
+            ${dueCard('runner', d)}
+            ${streakBlock(d)}
+            ${competitions(d)}
           </aside>
         </div>
+        ${recent(d)}
       </section>`;
   };
 

@@ -1,4 +1,6 @@
-// Asistencia — dirección Base: selector en tres pasos y planilla.
+// Asistencia — dirección Base: selector en cascada, tarjeta de la sesión con
+// el botón del QR y la grilla real (asistió / no confirmó, con su origen).
+// El QR vive en un modal: acá se representa el botón, no el código suelto.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
   const icon = (n, c) => window.PACERON.icon(n, c);
@@ -8,7 +10,8 @@
   const team = () => A.team(A.selected.team);
   const group = () => A.group(A.selected.team, A.selected.group);
   const sel = () => A.current();
-  const pill = (state) => `<span class="pill ${state === 'Presente' ? 'pill-accent' : state === 'Ausente' ? 'pill-rose' : ''}">${state}</span>`;
+  const statusLabel = (state) => (state === 'Presente' ? 'asistió' : 'no confirmó');
+  const sourceLabel = (source) => (source === 'QR' ? 'por QR' : source === 'Manual' ? 'cargada por el entrenador' : '');
 
   function head(sub, actions) {
     return `<div class="page-head">
@@ -17,116 +20,125 @@
     </div>`;
   }
 
-  function pickRow(s, active) {
-    const g = A.group(s.team, s.group);
-    const current = active && s.team === A.selected.team && s.id === A.selected.session;
-    return `<a class="at-pick-row" href="${href('registro')}"${current ? ' aria-current="true"' : ''}>
-      <span class="at-pick-date"><b>${s.time}</b><small>${s.day}</small></span>
-      <span class="at-pick-main"><b>${s.name}</b><small>${g.name} · ${s.dateShort}</small></span>
-      <span class="at-pick-count">${s.attended ? `${s.attended} asistentes` : 'Sin asistentes'}</span>
-      <span class="at-pick-go">${icon('chevron', 'icon-sm')}</span>
-    </a>`;
+  function field(label, value, placeholder) {
+    return `<label class="b-field"><span class="k">${label}</span><span class="box ${value ? '' : 'is-empty'}">${value || placeholder}${icon('chevron-down', 'icon-sm')}</span></label>`;
   }
 
-  function selector(active = true) {
+  function selector(withSession) {
     const t = team();
     const g = group();
     const sessions = A.sessionsFor(t.id).filter((x) => x.group === g.id);
-    return `<div class="card at-pick">
-      <div class="at-steps">
-        <div class="at-step">
-          <div class="at-step-label"><span class="n">1</span><b>Equipo</b><span class="at-step-meta">${A.teams.length} equipos</span></div>
-          <div class="at-choice-row">
-            ${A.teams.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === t.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
-          </div>
-        </div>
-        <div class="at-step">
-          <div class="at-step-label"><span class="n">2</span><b>Grupo</b><span class="at-step-meta">${g.members} corredores</span></div>
-          <div class="at-choice-row">
-            ${t.groups.map((x) => `<a class="at-choice" href="${href('seleccion')}"${x.id === g.id ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}
-          </div>
-        </div>
+    return `<div class="card b-panel at-selector">
+      <div class="b-panel-head">
+        <span class="b-panel-icon">${icon('filter', 'icon-sm')}</span>
+        <b>Selección</b>
+        <span class="b-panel-sub">Elegí equipo, grupo y sesión para cargar asistencia.</span>
       </div>
-      <div class="at-step">
-        <div class="at-step-label"><span class="n">3</span><b>Sesión</b><span class="at-step-meta">Hoy y días anteriores</span></div>
-        <label class="at-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar por nombre o fecha" aria-label="Buscar sesión"></label>
-        <div class="at-pick-list">${sessions.map((s) => pickRow(s, active)).join('')}</div>
+      <div class="b-panel-body">
+        <div class="b-filters is-3">
+          ${field('Equipo', t.name)}
+          ${field('Grupo', g.name)}
+          ${field('Sesión', withSession ? sel().name : '', 'Elegí una sesión')}
+        </div>
+        ${withSession ? `<p class="b-selector-note">${icon('info', 'icon-sm')} La sesión ya trae su fecha y su grupo. El QR sigue disponible aunque haya cambios sin guardar.</p>` : ''}
       </div>
-      <p class="at-pick-foot">Al elegir una sesión se abre la grilla con sus asistentes. El equipo y el grupo ya vienen incluidos.</p>
+    </div>`;
+  }
+
+  function summary() {
+    const done = A.rows.filter((r) => r.state === 'Presente').length;
+    const pending = A.rows.length - done;
+    const rate = Math.round((done / A.rows.length) * 100);
+    const r = (56 - 12) / 2;
+    const c = 2 * Math.PI * r;
+    return `<div class="at-metrics is-card">
+      <div class="at-metric"><span class="at-metric-icon">${icon('check-circle', 'icon-sm')}</span><div><div class="k">Asistentes</div><div class="v num">${done}</div></div></div>
+      <div class="at-metric"><span class="at-metric-icon">${icon('clock', 'icon-sm')}</span><div><div class="k">Sin confirmar</div><div class="v num">${pending}</div></div></div>
+      <div class="at-metric is-rate">
+        <div class="progress-ring" style="width:56px;height:56px">
+          <svg viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="6"/>
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--chart-line)" stroke-width="6"
+              stroke-linecap="round" stroke-dasharray="${(c * rate) / 100} ${c}"/>
+          </svg>
+          <span class="center"><b>${rate}%</b></span>
+        </div>
+        <div><div class="k">Asistencia</div><div class="s">${done} de ${A.rows.length}</div></div>
+      </div>
+    </div>`;
+  }
+
+  function sessionCard() {
+    const s = sel();
+    const t = team();
+    const g = group();
+    return `<div class="card at-session-card">
+      <div class="at-session-copy">
+        <span class="b-kicker">${t.name} · ${g.name}</span>
+        <b class="at-session-name">${s.name}</b>
+        <span class="at-session-date">${A.date}</span>
+      </div>
+      <button class="btn btn-primary btn-sm">${icon('qr', 'icon-sm')} Código QR</button>
+    </div>`;
+  }
+
+  function rows() {
+    return `<div class="at-rows">
+      ${A.rows.map((r) => {
+        const ok = r.state === 'Presente';
+        return `<div class="at-row">
+          <span class="at-check${r.marked ? ' is-marked' : ''}">${icon(r.marked ? 'check' : 'circle', 'icon-sm')}</span>
+          <span class="avatar">${r.initials}</span>
+          <div class="at-row-main">
+            <b>${r.name}</b>
+            <small>${ok ? sourceLabel(r.source) : r.marked ? 'Cambio sin guardar' : 'Sin asistencia registrada'}</small>
+          </div>
+          <span class="at-status" data-ok="${ok ? 'true' : 'false'}">${icon(ok ? 'check-circle' : 'clock', 'icon-sm')}${statusLabel(r.state)}</span>
+          ${ok ? `<button class="icon-btn at-delete" data-noop aria-label="Eliminar la asistencia de ${r.name}">${icon('trash', 'icon-sm')}</button>` : ''}
+        </div>`;
+      }).join('')}
     </div>`;
   }
 
   function register() {
-    const s = sel();
-    const t = team();
-    const g = group();
-    return `${head(`${t.name} · ${g.name}`, `
-      <a class="btn btn-ghost btn-sm" href="${href('seleccion')}">${icon('calendar', 'icon-sm')} Cambiar sesión</a>
-      <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>`)}
-      <div class="card at-summary">
-        <div class="at-session">
-          <span class="badge">${icon('calendar', 'icon-sm')}</span>
-          <div class="at-session-main"><b>${s.name}</b><small>${A.date}</small></div>
-          <span class="pill pill-amber">${A.dirty} marcas sin guardar</span>
+    return `${head(`${team().name} · ${group().name}`, '')}
+      ${selector(true)}
+      ${sessionCard()}
+      ${summary()}
+      <div class="card b-panel at-grid">
+        <div class="b-panel-head">
+          <span class="b-panel-icon">${icon('users', 'icon-sm')}</span>
+          <b>Corredores</b>
+          <label class="at-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar corredor" aria-label="Buscar corredor"></label>
+          <button class="btn btn-ghost btn-sm" data-noop>${icon('sort', 'icon-sm')} A–Z</button>
         </div>
-        ${metrics()}
-      </div>
-      <div class="split">${roster()}${qr()}</div>`;
-  }
-
-  function metrics() {
-    const items = [[`${A.summary.present}<small>de ${A.summary.total}</small>`, 'Presentes'], [`${A.summary.absent}`, 'Ausentes'], [`${A.summary.pending}`, 'Sin registrar']];
-    return `<div class="at-metrics">
-      ${items.map(([v, k]) => `<div class="at-metric"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
-    </div>`;
-  }
-
-  function roster() {
-    const rows = A.rows.map((r) => `<tr>
-      <td><div class="at-person"><span class="avatar">${r.initials}</span><div class="row-main"><b>${r.name}</b>${r.marked ? '<small class="at-mark">Cambio sin guardar</small>' : ''}</div></div></td>
-      <td>${pill(r.state)}</td>
-      <td class="muted">${r.source}</td>
-      <td class="num">${r.at}</td>
-    </tr>`).join('');
-    return `<div class="card flush">
-      <table class="table">
-        <thead><tr><th>Corredor</th><th>Estado</th><th>Origen</th><th class="right">Hora</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <div class="at-table-foot"><span class="small muted">Los cambios se guardan juntos.</span><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Registrar manual</button></div>
-    </div>`;
-  }
-
-  function qr() {
-    return `<aside class="card at-qr-card">
-      <div class="section-head"><h2 class="card-title">Código de la sesión</h2></div>
-      <div class="at-qr">
-        <div class="code">${window.PACERON.qr()}</div>
-        <div class="at-qr-side">
-          <p class="hint">Los corredores lo escanean desde la app. También vale el registro manual.</p>
-          <div class="at-actions">
-            <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} Descargar PDF</button>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
+        <div class="b-panel-body">
+          ${rows()}
+          <div class="at-grid-foot">
+            <span class="small muted">${A.dirty} marcas sin guardar · los cambios se guardan juntos.</span>
+            <a class="btn btn-primary btn-sm" href="${href('registro')}">${icon('check', 'icon-sm')} Guardar</a>
           </div>
         </div>
       </div>
-    </aside>`;
+      <p class="at-note">${icon('qr', 'icon-sm')} «Código QR» abre el modal con el QR, «Descargar PDF», «Compartir» y WhatsApp. El PDF no se adjunta por WhatsApp: sale por «Compartir».</p>`;
+  }
+
+  function selection() {
+    return `${head('Elegí equipo, grupo y sesión para ver la asistencia.', '')}
+      ${selector(false)}
+      <div class="empty">${icon('qr', 'icon-lg')}Con la sesión elegida aparecen sus métricas, la grilla y el botón del QR.</div>`;
   }
 
   function fallback() {
     return `<section class="page at at-base">
-      <div class="page-head"><div><h1>Asistencia</h1><p class="sub">Solo el entrenador abre la planilla.</p></div></div>
+      <div class="page-head"><div><h1>Asistencia</h1></div></div>
       <div class="card at-fallback">
-        <span class="at-fallback-icon">${icon('qr', 'icon-lg')}</span>
+        <span class="at-fallback-icon">${icon('whistle', 'icon-lg')}</span>
         <div class="at-fallback-body">
-          <span class="at-eyebrow">Registro en la app</span>
-          <h2>La asistencia se registra desde la app</h2>
-          <p>El entrenador abre la sesión y muestra el QR. Lo escaneás desde la app y tu marca queda en la planilla.</p>
-          <div class="at-fallback-steps">
-            <span><b>1</b>El entrenador abre la sesión</span>
-            <span><b>2</b>Escaneás el QR desde tu teléfono</span>
-          </div>
+          <span class="at-eyebrow">Solo entrenador</span>
+          <h2>La gestión de asistencia es exclusiva del entrenador</h2>
+          <p>Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia de tus grupos.</p>
+          <a class="btn btn-primary btn-sm" href="${window.PACERON.href('home')}">${icon('users', 'icon-sm')} Cambiar de perfil</a>
         </div>
       </div>
     </section>`;
@@ -136,9 +148,7 @@
     attendance(ctx) {
       if (ctx.role !== 'trainer') return fallback();
       const view = ctx.view || 'registro';
-      const body = view === 'seleccion'
-        ? `${head('Elegí equipo, grupo y sesión para ver la asistencia.', '')}${selector(false)}`
-        : register();
+      const body = view === 'seleccion' ? selection() : register();
       return `<section class="page at at-base">${body}</section>`;
     },
   });

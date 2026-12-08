@@ -8,25 +8,31 @@
   /* Lima = acento de marca, no superficie grande. */
   --primary: #8cc63e;
   --primary-ink: #111518;
-  --accent: var(--primary);
   --accent-deep: #3c6b12;
+  /* La lima sobre blanco no llega a 3:1. En claro, texto/íconos y trazos
+     finos usan el verde profundo; la lima queda para rellenos y CTA. */
+  --accent: var(--accent-deep);
+  --accent-line: var(--accent-deep);
+  --chart-line: var(--accent-deep);
+  --chart-line-b: #0369a1;
   /* Tintes reales de la app: chip fuerte y tab/fila seleccionada. */
   --primary-tint: #dcec9e;
   --primary-tint-subtle: #eef3dc;
   --on-primary-tint: #3c6b12;
   --ink: #020617;
-  --paper: #cbd5e1;
+  /* Gris neutro con sesgo verde: el claro no comparte familia con el slate del oscuro. */
+  --paper: #e4e6e0;
   --bg: var(--paper);
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-3: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --muted-strong: #475569;
-  --line: rgba(15, 23, 42, .10);
-  --line-strong: rgba(15, 23, 42, .18);
+  --surface: #fdfdfb;
+  --surface-2: #f0f2ed;
+  --surface-3: #dde1d8;
+  --text: #1d211b;
+  --muted: #565d50;
+  --muted-strong: #454c40;
+  --line: rgba(40, 48, 36, .16);
+  --line-strong: rgba(40, 48, 36, .30);
   /* Borde de control: lo mínimo para que un botón secundario se lea como tal. */
-  --control-line: color-mix(in srgb, var(--text) 30%, transparent);
+  --control-line: color-mix(in srgb, var(--text) 38%, transparent);
   /* Escala green de Tailwind: superficie de hero, tiles KPI y badges. */
   --green-50: #f0fdf4;
   --green-100: #dcfce7;
@@ -51,8 +57,8 @@
   --ok-tint: #ecfdf5;
   --ok-line: color-mix(in srgb, var(--ok) 30%, transparent);
   /* Sombras reservadas a Home, dropdowns y modales. */
-  --shadow: 0 1px 2px rgba(2, 6, 23, .06);
-  --shadow-lg: 0 18px 40px rgba(2, 6, 23, .10);
+  --shadow: 0 1px 2px rgba(34, 40, 30, .07);
+  --shadow-lg: 0 18px 40px rgba(34, 40, 30, .14);
   --radius: 16px;
   --radius-sm: 12px;
   --font-display: 'Orbitron', ui-sans-serif, sans-serif;
@@ -85,6 +91,10 @@ html[data-theme='dark'] {
   --shadow: 0 1px 2px rgba(0, 0, 0, .35);
   --shadow-lg: 0 22px 50px rgba(0, 0, 0, .45);
   --accent-deep: #a8d95c;
+  --accent: var(--primary);
+  --accent-line: var(--primary);
+  --chart-line: var(--primary);
+  --chart-line-b: #38bdf8;
   --primary-tint: rgba(140, 198, 62, .16);
   --primary-tint-subtle: rgba(140, 198, 62, .10);
   --on-primary-tint: #a8d95c;
@@ -107,7 +117,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 svg { display: block; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 
 /* ---------- shell ---------- */
 .topbar {
@@ -146,7 +156,7 @@ svg { display: block; }
 }
 .nav a:hover { color: var(--text); }
 .nav a:active { color: var(--text); background: var(--surface-2); }
-.nav a[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
+.nav a[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent-line); }
 .nav a .icon { width: 17px; height: 17px; }
 .top-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .icon-btn {
@@ -168,7 +178,7 @@ svg { display: block; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--accent-line);
   box-shadow: 0 0 0 2px var(--surface);
 }
 .user-pill {
@@ -243,7 +253,7 @@ svg { display: block; }
   transition: background-color .15s ease, border-color .15s ease, filter .15s ease;
 }
 .btn .icon { width: 17px; height: 17px; }
-.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .btn:disabled, .btn[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
 .btn:disabled:hover, .btn[aria-disabled='true']:hover { filter: none; }
 .btn-primary { background: var(--primary); color: var(--primary-ink); }
@@ -344,7 +354,7 @@ svg { display: block; }
 .table .right { text-align: right; }
 
 .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.bar > span { display: block; height: 100%; border-radius: inherit; background: var(--chart-line); }
 .progress-ring { display: grid; place-items: center; position: relative; }
 .progress-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .progress-ring .center { position: absolute; text-align: center; }
@@ -388,7 +398,7 @@ svg { display: block; }
 
 @media (max-width: 760px) {
   .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
-  .page-head h1 { font-size: 25px; }
+  .page-head h1 { font-size: 24px; }
   .card { padding: 15px; }
   .table th, .table td { padding-left: 8px; padding-right: 8px; }
 }

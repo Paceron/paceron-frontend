@@ -5,6 +5,7 @@
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('session', v);
   const X = window.SESSION;
+  const teamFor = (role) => (window.PACERON.data[role] && window.PACERON.data[role].team.name) || X.meta.team;
 
   const st = (id) => X.status(id);
   const tag = (id) => `<span class="ss-badge" data-tone="${st(id).tone}">${st(id).label}</span>`;
@@ -67,10 +68,8 @@
     const badge = role === 'trainer'
       ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>`
       : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
-    const actions = role === 'trainer'
-      ? `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Iniciar sesión</button>`
-      : `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Empezar</button>`;
-    const note = role === 'trainer' ? 'Ya abierta: Reanudar' : 'En web: solo registro';
+    const actions = `<button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} ${role === 'trainer' ? 'Reanudar' : 'Iniciar entrenamiento'}</button>`;
+    const note = role === 'trainer' ? 'Asistencia abierta' : 'En web: solo registro';
     const strip = [
       [String(X.plan.exercises), 'Ejercicios'],
       [String(X.plan.sets), 'Series'],
@@ -89,7 +88,7 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock('07:00', `${X.meta.dateShort}`, `${X.meta.time} · inicio`)}
-        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${X.meta.team}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
+        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${teamFor(role)}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
         ${heroAction(badge, actions, note)}
       </div>
       <div class="p-strip">${strip.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
@@ -309,7 +308,7 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock(`${X.counts().completed}/${X.plan.sets}`, `${X.meta.dateShort}`, 'series registradas')}
-        ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${X.meta.team}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
+        ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${teamFor(role)}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
         ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, `<a class="btn btn-primary" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>`, 'Si llegó a completarse, el badge es verde')}
       </div>
       <div class="p-strip">
@@ -318,7 +317,7 @@
         <div><b>${X.counts().unregistered}</b><span>Sin registro</span></div>
         <div><b>26:48</b><span>Duración real</span></div>
       </div>
-      ${role === 'trainer' ? `<div class="ss-panels">
+      ${role === 'trainer' ? `<div class="ss-panels is-review">
         <div class="ss-panel">
           <div class="ss-panel-head">${icon('users', 'icon-sm')}<b>Resumen de la sesión</b><span class="ss-badge">5 de 6</span></div>
           <div class="ss-people">
@@ -393,10 +392,10 @@
     session(ctx) {
       const view = ctx.view || 'prestart';
       const sub = view === 'live'
-        ? `${X.meta.title} · ${X.meta.time} · ${X.meta.team} · ${ctx.role === 'trainer' ? 'supervisión' : 'registro local'}`
+        ? `${X.meta.title} · ${X.meta.time} · ${teamFor(ctx.role)} · ${ctx.role === 'trainer' ? 'supervisión' : 'registro local'}`
         : view === 'review'
-          ? `${X.meta.title} · ${X.meta.date} · ${X.meta.team} · ${X.meta.group}`
-          : `${X.meta.title} · ${X.meta.date} · ${X.meta.time} · ${X.meta.team}`;
+          ? `${X.meta.title} · ${X.meta.date} · ${teamFor(ctx.role)} · ${X.meta.group}`
+          : `${X.meta.title} · ${X.meta.date} · ${X.meta.time} · ${teamFor(ctx.role)}`;
       const body = view === 'live' ? (ctx.role === 'trainer' ? liveTrainer() : liveRunner()) : view === 'review' ? review(ctx.role) : prestart(ctx.role);
       return `<section class="page ss ss-pista">
         ${head(view, ctx.role, sub)}

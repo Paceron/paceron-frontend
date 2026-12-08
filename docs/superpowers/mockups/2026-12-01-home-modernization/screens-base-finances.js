@@ -16,7 +16,7 @@
     views.push({ id: 'history', label: 'Pagos' });
     const seg = role === 'trainer'
       ? `<div class="cal-seg" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
-      : `<span class="fi-title-note">${icon('card', 'icon-sm')} Solo historial de pagos</span>`;
+      : '';
     const note = view === 'received'
       ? 'Montos en neto · comisión de Paceron 5%'
       : 'Comprobante en PDF de los pagos aprobados';
@@ -26,7 +26,6 @@
   function head(title, sub) {
     return `<div class="page-head">
       <div><h1>${title}</h1><p class="sub">${sub}</p></div>
-      <div class="page-actions"><span class="fi-stamp">${F.snapshot}</span></div>
     </div>`;
   }
 
@@ -213,7 +212,6 @@
       <p class="fi-intro">${F.intro[role]}</p>
       ${upcomingCard(role)}
       ${historyFilters(role)}
-      ${role === 'runner' ? '<p class="fi-scope">El corredor no tiene suscripciones de tier: el filtro de tipo solo ofrece pagos a entrenadores.</p>' : ''}
       ${historyTable(role)}
       ${listFoot(4, F.paymentsTotal[role], 'pagos', 'history')}
     </section>`;

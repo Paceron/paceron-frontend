@@ -8,12 +8,6 @@
   const href = (v) => window.PACERON.href('performance', v);
   const teamHref = (v) => window.PACERON.href('team', v);
 
-  const VIEWS = [
-    { id: 'metrics', label: 'Métricas' },
-    { id: 'charts', label: 'Gráficos' },
-    { id: 'comparison', label: 'Comparación' },
-  ];
-
   const hint = (text) => `<i class="pf-hint" title="${text}" aria-label="${text}">i</i>`;
   const zones = '<div class="pf-bullet-zones"><span><i data-band="missed"></i>0-80 % falta</span><span><i data-band="near"></i>80-95 % cerca</span><span><i data-band="met"></i>95-100 % cumplió</span></div>';
 
@@ -38,13 +32,29 @@
   }
 
   function tabs(view, role) {
-    const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    const note = role === 'trainer'
-      ? 'Scope del equipo · el ranking está en Equipo › Leaderboard'
-      : 'Tus series · el scope ya viene recortado';
+    const main = [
+      { id: 'metrics', label: 'Métricas deportivas' },
+      { id: 'comparison', label: 'Comparación' },
+    ];
+    const activeMain = view === 'comparison' ? 'comparison' : 'metrics';
+    const seg = main.map((v) => `<a href="${href(v.id === 'metrics' ? 'metrics' : 'comparison')}" ${v.id === activeMain ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
+    const sub = activeMain === 'metrics'
+      ? `<div class="cal-seg pf-subtabs" role="group" aria-label="Sub-vista">${[
+        { id: 'metrics', label: 'KPIs' },
+        { id: 'charts', label: 'Gráficos' },
+      ].map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
+      : '';
+    const note = activeMain === 'comparison'
+      ? 'Sesiones A/B y período contra período · el ranking está en Equipo › Leaderboard'
+      : role === 'trainer'
+        ? 'Scope del equipo · el ranking está en Equipo › Leaderboard'
+        : 'Tus series · el scope ya viene recortado';
     return `<div class="pf-tabs">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <span class="pf-scope-note">${icon('filter', 'icon-sm')} ${note}</span>
+      <div class="pf-tabs-left">
+        <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
+        ${sub}
+      </div>
+      <span class="pf-scope-note">${icon('filter', 'icon-sm')}<span>${note}</span></span>
     </div>`;
   }
 
@@ -74,7 +84,7 @@
         <button class="btn btn-ghost" data-noop>Limpiar</button>
         <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
       </div>
-      <p class="pf-util-hint">${icon('info', 'icon-sm')} El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</p>`;
+      <p class="pf-util-hint">${icon('info', 'icon-sm')}<span>El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</span></p>`;
   }
 
   function utilPanel(role) {
@@ -89,27 +99,6 @@
       </div>
       <p class="pf-util-meta">${a.scope}</p>
       <div class="pf-util-body">${filters(role)}</div>
-    </div>`;
-  }
-
-  function qualityPanel(role) {
-    const q = P[role].quality;
-    return `<div class="pf-util">
-      <div class="pf-util-head">
-        <div class="pf-util-tabs">
-          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${P.applied.count}</b></button>
-          <button class="pf-utab" aria-current="true">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
-        </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
-      </div>
-      <div class="pf-util-body">
-        <div class="pf-callout">
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Series no calculables: ${q.invalid}</b> Les falta un dato obligatorio del tipo y quedan fuera de los promedios.</span></p>
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Con tiempo degradado: ${q.degraded}</b> Se evaluaron con el tiempo total en vez del activo.</span></p>
-          <p class="pf-callout-row">${icon('alert', 'icon-sm')}<span><b>Sesiones sin cerrar: ${q.open}</b> Sus series todavía no entran en los KPIs.</span></p>
-          <p class="pf-callout-row is-quiet">${icon('info', 'icon-sm')}<span>${q.legacy} series sin registro en la sesión del corredor: se incluyen igual en los indicadores.</span></p>
-        </div>
-      </div>
     </div>`;
   }
 
@@ -268,7 +257,7 @@
     return `<div class="pf-util">
       <div class="pf-util-head">
         <div class="pf-chart-heading">${icon('switch', 'icon-sm')}<span class="pf-chart-title">Comparación de sesiones A/B</span>${hint('Compara dos sesiones del mismo ejercicio, serie por serie. Las fechas son propias del comparador: no siguen los filtros del dashboard.')}</div>
-        <span class="pf-scope-note">${icon('info', 'icon-sm')} Rango independiente</span>
+        <span class="pf-scope-note">${icon('info', 'icon-sm')}<span>Rango independiente</span></span>
       </div>
       <div class="pf-util-body">
         <div class="pf-filters is-pairs">
@@ -328,23 +317,6 @@
     return `<div class="pf-linknote">${icon('trophy', 'icon-sm')} El ranking del equipo no vive acá: se ve en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>. La única copia dentro de Rendimiento es la página del PDF.</div>`;
   }
 
-  function collapsedSample() {
-    const a = P.applied;
-    return `<div class="pf-state-sample">
-      <p class="pf-state-caption">Panel minimizado — estado inicial</p>
-      <div class="pf-util is-collapsed">
-        <div class="pf-util-head">
-          <div class="pf-util-tabs">
-            <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
-            <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
-          </div>
-          <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Maximizar filtros y calidad">${icon('chevron-down')}</button></div>
-        </div>
-        <p class="pf-util-meta">${a.scope}</p>
-      </div>
-    </div>`;
-  }
-
   S.base = Object.assign(S.base || {}, {
     performance(ctx) {
       const role = ctx.role;
@@ -363,6 +335,7 @@
         return `<section class="page pf pf-base">
           ${head(ctx, view, role)}
           ${tabs(view, role)}
+          ${utilPanel(role)}
           ${charts(d)}
           ${notes()}
           ${states(role, view)}
@@ -374,9 +347,7 @@
         ${utilPanel(role)}
         ${kpis(d)}
         ${profile(d, role)}
-        ${qualityPanel(role)}
         ${notes()}
-        ${collapsedSample()}
         ${states(role, view)}
       </section>`;
     },

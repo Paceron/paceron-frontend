@@ -18,7 +18,7 @@
     views.push({ id: 'history', label: 'Pagos' });
     const seg = role === 'trainer'
       ? `<div class="cal-seg" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
-      : `<span class="fi-title-note">${icon('card', 'icon-sm')} Historial de pagos</span>`;
+      : '';
     return `<div class="fi-bar">${seg}<span class="fi-note">${view === 'received' ? 'Montos netos · comisión 5%' : 'Comprobante en PDF · pagos aprobados'}</span></div>`;
   }
 
@@ -111,7 +111,7 @@
   function historyFilters(role) {
     return `<div class="fi-filters fi-filters-2">
       ${field('Tipo', role === 'trainer' ? 'Todos los tipos' : 'Pagos a entrenadores')}
-      ${field('Estado', 'Todos los estados')}
+      ${field('Estado del pago', 'Todos los estados')}
     </div>`;
   }
 
@@ -167,7 +167,6 @@
       <p class="fi-intro">${F.intro[role]}</p>
       ${nextCard(role)}
       ${historyFilters(role)}
-      ${role === 'runner' ? '<p class="fi-scope">El corredor no tiene suscripciones de tier: el filtro de tipo solo ofrece pagos a entrenadores.</p>' : ''}
       <div class="card flush fi-prows">
         <div class="fi-prow fi-prow-head"><span></span><span>Detalle</span><span class="right">Monto</span><span class="right">Estado</span></div>
         ${historyRows(role)}

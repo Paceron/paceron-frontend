@@ -5,6 +5,7 @@
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('session', v);
   const X = window.SESSION;
+  const teamFor = (role) => (window.PACERON.data[role] && window.PACERON.data[role].team.name) || X.meta.team;
 
   const st = (id) => X.status(id);
   const badge = (id) => `<span class="ss-badge" data-tone="${st(id).tone}">${icon(st(id).icon, 'icon-sm')}${st(id).label}</span>`;
@@ -22,10 +23,10 @@
 
   function head(view, role) {
     const sub = view === 'live'
-      ? `${X.meta.title} · ${X.meta.team} · ${X.meta.group} · sesión en curso`
+      ? `${X.meta.title} · ${teamFor(role)} · ${X.meta.group} · sesión en curso`
       : view === 'review'
-        ? `${X.meta.date} · ${X.meta.team} · ${X.meta.group} · registro`
-        : `${X.meta.date} · ${X.meta.time} · ${X.meta.team} · ${X.meta.group}`;
+        ? `${X.meta.date} · ${teamFor(role)} · ${X.meta.group} · registro`
+        : `${X.meta.date} · ${X.meta.time} · ${teamFor(role)} · ${X.meta.group}`;
     return `<div class="u-head">
       <div>
         <p class="stamp">Entrenamientos · ${view === 'review' ? 'registro' : view === 'live' ? 'en vivo' : 'previo'}</p>
@@ -57,16 +58,16 @@
       : X.states.map((s) => [s.label, s.when, s.foot, s.tone, s.icon]);
     return `<div class="stack">
       <div class="u-hero">
-        <div class="u-hour"><small>${X.meta.dateShort}</small><strong>07:00</strong><span>${X.meta.time}</span></div>
+        <div class="u-hour"><small>${X.meta.dateShort}</small><strong>${X.meta.time.split('–')[0]}</strong><span>a ${X.meta.time.split('–')[1]}</span></div>
         <div class="u-hero-copy">
           <span class="eyebrow">${X.meta.kind} · ${X.meta.group}</span>
           <h2>${X.meta.title}</h2>
-          <p>${X.meta.team} · ${X.meta.place}</p>
+          <p>${teamFor(role)} · ${X.meta.place}</p>
         </div>
         <div class="u-hero-action">
           ${role === 'trainer'
             ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>
-               <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Iniciar sesión</button><small>Ya abierta: Reanudar</small>`
+               <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Reanudar sesión</button><small>La sesión sigue abierta</small>`
             : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>
                <button class="btn btn-primary" data-noop>${icon('play', 'icon-sm')} Empezar</button><small>En web: solo registro</small>`}
         </div>
@@ -316,7 +317,7 @@
         <div class="u-hero-copy">
           <span class="eyebrow">Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}</span>
           <h2>${X.meta.title}</h2>
-          <p>${X.meta.team} · ${X.meta.group} · ${X.meta.date}</p>
+          <p>${teamFor(role)} · ${X.meta.group} · ${X.meta.date}</p>
           <div class="ss-chips">
             <span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>
           </div>

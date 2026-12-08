@@ -6,7 +6,6 @@
   const HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 
   function bar(ctx, view) {
-    const trainer = ctx.role === 'trainer';
     const seg = ['month', 'week', 'day']
       .map((v) => `<a href="${href(v)}" ${v === view ? 'aria-current="true"' : ''}>${v === 'month' ? 'Mes' : v === 'week' ? 'Semana' : 'Día'}</a>`)
       .join('');
@@ -17,10 +16,8 @@
         <button class="icon-btn" data-noop aria-label="Período siguiente">${icon('chevron')}</button>
       </div>
       <div class="page-actions">
+        <button class="btn btn-ghost btn-sm" data-noop>Hoy</button>
         <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-        ${trainer
-          ? `<button class="btn btn-primary btn-sm">${icon('plus', 'icon-sm')} Nueva sesión</button>`
-          : `<a class="btn btn-primary btn-sm" href="${window.PACERON.href('session', 'prestart')}">Ver entrenamiento</a>`}
       </div>
     </div>`;
   }
@@ -86,10 +83,9 @@
     const aside = ctx.role === 'trainer'
       ? `${agendaToday(ctx)}
         <div class="card">
-          <h3 class="card-title">Reparto del mes</h3>
+          <h3 class="card-title">Grupos</h3>
           <div class="list">
-            <div class="row"><div class="row-main"><b>General</b><small>18 sesiones</small></div><div class="row-end strong num">67%</div></div>
-            <div class="row"><div class="row-main"><b>Avanzado</b><small>9 sesiones</small></div><div class="row-end strong num">33%</div></div>
+            ${window.TEAM.trainer.groups.map((g) => `<a class="row" href="${window.PACERON.href('team', 'groups')}"><div class="row-main"><b>${g.name}</b><small>${g.members} corredores · ${g.level}</small></div><div class="row-end">${icon('chevron')}</div></a>`).join('')}
           </div>
         </div>
         <div class="cal-alert cal-alert--aside">
@@ -213,8 +209,7 @@
     });
     const alert = conflicts.length ? `<div class="cal-alert">${icon('alert', 'icon-sm')}<span><b>Cruce de horario.</b> ${[...new Set(conflicts)].join(' · ')}</span></div>` : '';
     const actions = isT
-      ? `<a class="btn btn-primary" href="${window.PACERON.href('session', 'prestart')}">${icon('play', 'icon-sm')} Abrir sesión</a>
-         <a class="btn btn-ghost" href="${window.PACERON.href('attendance')}">${icon('qr', 'icon-sm')} Pasar asistencia</a>
+      ? `<a class="btn btn-primary" href="${window.PACERON.href('session', 'prestart')}">${icon('play', 'icon-sm')} Iniciar entrenamiento</a>
          <button class="btn btn-ghost" data-noop>${icon('edit', 'icon-sm')} Editar</button>
          <div class="end-group">
            <button class="btn is-danger" data-noop>${icon('trash', 'icon-sm')} Vaciar día</button>
@@ -248,7 +243,7 @@
     const view = ctx.view || 'month';
     return `<section class="page cal cal-pista">
       <div class="page-head">
-        <div><h1>Calendario</h1><p class="sub">${ctx.d.team.name} · ${ctx.role === 'trainer' ? '2 grupos · 17 corredores' : 'Atletas del Río'}</p></div>
+        <div><h1>Calendario</h1><p class="sub">${ctx.d.team.name} · ${ctx.role === 'trainer' ? '2 grupos · 17 corredores' : '1 grupo'}</p></div>
         ${bar(ctx, view)}
       </div>
       ${context(ctx)}

@@ -19,7 +19,7 @@
 .tm-adh { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .tm-adh b { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .tm-adh .bar { width: 56px; height: 4px; }
-.tm-adh .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.tm-adh .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 /* Adherencia baja: el ámbar advierte, el verde no puede celebrar un 34%. */
 .tm-adh[data-low='true'] b { color: var(--warn); }
 .tm-adh[data-low='true'] .bar > span { background: var(--warn); }
@@ -35,7 +35,7 @@
 
 .tm-week { display: grid; grid-template-columns: repeat(7, 8px); gap: 3px; }
 .tm-week i { height: 8px; border-radius: 2px; background: var(--surface-3); }
-.tm-week i.on { background: var(--primary); }
+.tm-week i.on { background: var(--chart-line); }
 .tm-week i.off { background: var(--surface-2); }
 .tm-week-cap { display: flex; justify-content: space-between; gap: 10px; margin: 14px 0 8px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .tm-week.bars { width: 100%; max-width: 320px; height: auto; align-items: end; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
@@ -59,7 +59,7 @@
 .tm-comp h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
 .tm-comp .meta { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .tm-comp .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.tm-comp .track > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.tm-comp .track > span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .tm-comp .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
 
 .tm-metrics { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
@@ -85,7 +85,7 @@
 .tm-pista .tm-lanes.no-actions .tm-lane-head { padding-right: 0; }
 .tm-pista .tm-groups { grid-template-columns: 1fr; }
 .tm-pista .tm-group { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; background: var(--surface); }
-.tm-pista .tm-week i.on { background: var(--primary); }
+.tm-pista .tm-week i.on { background: var(--chart-line); }
 .tm-pista .progress-ring { width: 168px; height: 168px; margin: 8px auto 4px; }
 
 /* Pulso: lectura semanal por corredor y carga por grupo. */
@@ -99,7 +99,7 @@
 .tm-pulso .tm-pulso-head > span:first-child { grid-column: 1 / 3; }
 .tm-pulso .tm-pulso-head > span:last-child { grid-column: 3; text-align: right; }
 .tm-pulso .tm-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tm-pulso .tm-comp .track > span { background: var(--primary); }
+.tm-pulso .tm-comp .track > span { background: var(--chart-line); }
 .tm-pulso .progress-ring { width: 132px; height: 132px; flex: 0 0 132px; }
 .tm-pulso .tm-comp-hero { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; }
 .tm-ring-block { display: grid; justify-items: center; gap: 8px; }
@@ -137,7 +137,7 @@
   display: flex; flex: 1; align-items: center; gap: 8px; min-width: 210px; height: 38px;
   padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted);
 }
-.tm-search:focus-within { border-color: var(--control-line); color: var(--text); outline: 2px solid var(--primary); outline-offset: 2px; }
+.tm-search:focus-within { border-color: var(--control-line); color: var(--text); outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .tm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; }
 .tm-search input::placeholder { color: var(--muted); }
 .tm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -146,7 +146,7 @@
   border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700;
 }
 .tm-chip:hover { border-color: var(--control-line); color: var(--text); }
-.tm-chip[aria-current='true'] { border-color: var(--primary); background: var(--primary-tint-subtle); color: var(--on-primary-tint); }
+.tm-chip[aria-current='true'] { border-color: var(--accent-line); background: var(--primary-tint-subtle); color: var(--on-primary-tint); }
 .tm-tools .count { margin-left: auto; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 
 .tm-requests { display: grid; gap: 8px; margin-bottom: 14px; }
@@ -198,7 +198,7 @@ html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, var(-
 .tm-comp-detail .section-head { margin-bottom: 0; }
 .tm-comp-detail .meta { color: var(--muted); font-size: 12px; }
 .tm-comp-detail .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.tm-comp-detail .track > span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.tm-comp-detail .track > span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
 .tm-comp-detail .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; }
 .tm-comp-aside { align-content: start; align-self: stretch; padding-left: 24px; border-left: 1px solid var(--line); }
 .tm-comp-aside .section-head { margin-bottom: 6px; }
@@ -214,7 +214,7 @@ html[data-theme='dark'] .tm-icon-danger { border-color: color-mix(in srgb, var(-
 .tm-pista .tm-crest { border-radius: 50%; }
 .tm-pista .tm-banner { background: transparent; }
 .tm-pulso .tm-head { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 18px; }
-.tm-pulso .tm-crest { background: var(--surface-2); color: var(--primary); }
+.tm-pulso .tm-crest { background: var(--surface-2); color: var(--accent-line); }
 
 @media (max-width: 1100px) {
   .tm-pista .split > .stack, .tm-pulso .split > .stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }

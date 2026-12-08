@@ -98,7 +98,6 @@
 
   function actions() {
     return `<div class="hs-actions">
-      <a class="hs-icon-btn" href="${window.PACERON.href('session', 'review')}" aria-label="Ver o editar el registro de la sesión">${icon('edit')}</a>
       <button class="hs-icon-btn" data-noop aria-label="Más opciones">${icon('more')}</button>
     </div>`;
   }
@@ -181,7 +180,6 @@
   function compareCta() {
     return `<div class="hs-compare-cta">
       <a class="btn btn-primary" href="${href('comparison')}">${icon('scale', 'icon-sm')} Comparar entrenamientos</a>
-      <span class="note">Cruza cada serie con lo planificado en el rango de filtros, no solo con el último entrenamiento.</span>
     </div>`;
   }
 

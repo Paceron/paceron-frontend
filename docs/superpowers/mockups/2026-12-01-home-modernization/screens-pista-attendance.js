@@ -67,8 +67,8 @@
     const t = team();
     const g = group();
     return `${head(`${t.name} · ${g.name}`, `
-      <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Manual</button>
-      <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>`)}
+      <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Actualizar</button>
+      <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar</button>`)}
       <div class="at-workspace">
         ${rail(s.id)}
         <div class="stack">

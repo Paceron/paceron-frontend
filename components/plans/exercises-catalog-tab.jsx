@@ -106,24 +106,25 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
   );
 }
 
-// Box/card en vez de fila — en pantallas anchas la cantidad de columnas
-// surge sola del flex-wrap del contenedor (exercises-catalog-list) con
-// un ancho fijo por card (w-[210px], tantas entran como el ancho
-// disponible permita). En pantallas angostas (`narrow`, ver
-// ExercisesCatalogTab) ese ancho fijo dejaba lugar para una sola
-// columna con espacio muerto al costado sin llenar la fila (bug real
-// reportado 2026-09-15) — ahí el ancho pasa a ser un porcentaje
-// (w-[48%]) para forzar exactamente 2 columnas, la opción preferida por
-// el usuario en vez de 1 columna a ancho completo.
-function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, selectionMode, selected, onToggleSelected, narrow }) {
+// Ancho de las cards: todas IGUALES entre sí y repartiendo el ancho total
+// disponible de la fila (sin hueco a la derecha). El número de columnas y
+// el ancho por card los calcula ExercisesCatalogTab: el contenedor se mide
+// con `onLayout` y cada card recibe un ancho en px. No se usa `grid` (la
+// implementación nativa de NativeWind no lo soporta — en nativo quedaría
+// como un layout sin columnas y sin ningún error) ni un `w-[X%]` fijo: en
+// web el ancho disponible depende del shell/sidebar, así que un porcentaje
+// atado a un breakpoint deja hueco en cuanto el contenedor real no coincide
+// con él (bug reportado 2026-12-07, mismo síntoma que el de 2026-09-15).
+function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, selectionMode, selected, onToggleSelected, width }) {
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const idPrefix = `exercise-catalog-row-${exercise.id}`;
   const statLine = buildExerciseStatLine(exercise);
 
   return (
     <View
-      className={`${narrow ? 'w-[48%]' : 'w-[210px]'} gap-2 rounded-xl border p-3 ${selected ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'}`}
+      className={`gap-2 rounded-xl border p-3 ${selected ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'}`}
       nativeID={idPrefix}
+      style={{ width }}
       testID={idPrefix}
     >
       <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-top`} testID={`${idPrefix}-top`}>
@@ -171,6 +172,18 @@ function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, 
   );
 }
 
+// Geometría de la grilla de cards del catálogo. `CARD_GAP` espeja el `gap-3`
+// (12px) de `exercises-catalog-list`: si cambia uno, cambia el otro.
+// `CARD_MIN_WIDTH_WIDE` es el ancho objetivo por card: tantas columnas como
+// entren, y las que entran se reparten todo el ancho (todas iguales). En phone
+// se fuerzan 2 columnas — preferencia del usuario sobre 1 card a ancho
+// completo (2026-09-15). `SECTION_CHROME` es el padding (16×2) + borde (1×2)
+// de SectionCard, lo que separa el ancho medido del contenedor de la pestaña
+// del ancho útil de las cards.
+const CARD_GAP = 12;
+const CARD_MIN_WIDTH_WIDE = 210;
+const SECTION_CHROME = 34;
+
 export function ExercisesCatalogTab() {
   const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
@@ -179,11 +192,27 @@ export function ExercisesCatalogTab() {
   const { sessions, error: sessionsError, refetch: refetchSessions } = useSessions(userId);
   const { updateSession } = useSessionMutations();
   // Umbral propio (no BREAKPOINTS.lg — ese gobierna la elección de shell
-  // ancho/angosto, un problema distinto): a partir de acá 2 cards fijas
-  // de 210px + gap ya no entran en una fila, quedando 1 sola columna con
-  // espacio muerto al costado. Ver ExerciseRow.
+  // ancho/angosto, un problema distinto): en phone se mantienen exactamente
+  // 2 columnas, en el resto la cantidad sale del ancho útil.
   const { width } = useWindowDimensions();
   const isPhoneWidth = width < 600;
+
+  // Ancho real para repartir las cards. Se mide el contenedor de la pestaña
+  // con `onLayout` y se le descuenta el chrome de SectionCard (padding 16×2 +
+  // borde 1×2): `useWindowDimensions` no sirve porque en web incluye el
+  // sidebar/shell, y el ancho útil real cambia con el shell. Mientras no hay
+  // medición (primer frame) se estima restando ese padding de página para no
+  // renderizar cards/esqueleto con ancho 0.
+  const [rootWidth, setRootWidth] = useState(0);
+  const handleRootLayout = (event) => {
+    const next = Math.floor(event.nativeEvent.layout.width);
+    setRootWidth((prev) => (prev === next ? prev : next));
+  };
+  const availableWidth = rootWidth > 0 ? Math.max(0, rootWidth - SECTION_CHROME) : Math.max(0, width - 64);
+  const columns = isPhoneWidth
+    ? 2
+    : Math.max(1, Math.floor((availableWidth + CARD_GAP) / (CARD_MIN_WIDTH_WIDE + CARD_GAP)));
+  const cardWidth = Math.max(0, Math.floor((availableWidth - CARD_GAP * (columns - 1)) / columns));
 
   const visibleError = visibleQueryError(exercises, exercisesError) ?? visibleQueryError(sessions, sessionsError);
   const [search, setSearch] = useState('');
@@ -292,7 +321,7 @@ export function ExercisesCatalogTab() {
   const filteredExercises = query ? exercises.filter((e) => e.name.toLowerCase().includes(query)) : exercises;
 
   return (
-    <View className="relative flex-1" nativeID="exercises-catalog-tab-root" ref={containerRef} testID="exercises-catalog-tab-root">
+    <View className="relative flex-1" nativeID="exercises-catalog-tab-root" onLayout={handleRootLayout} ref={containerRef} testID="exercises-catalog-tab-root">
       <SectionCard
         headerRight={selectedIds.size > 0 ? (
           <View className="flex-row items-center gap-2" nativeID="exercises-catalog-bulk-bar" testID="exercises-catalog-bulk-bar">
@@ -343,9 +372,9 @@ export function ExercisesCatalogTab() {
         variant="nested"
       >
         {loading ? (
-          <SkeletonPulse className="flex-row flex-wrap justify-center gap-3" nativeID="exercises-catalog-loading" testID="exercises-catalog-loading">
+          <SkeletonPulse className="flex-row flex-wrap gap-3" nativeID="exercises-catalog-loading" testID="exercises-catalog-loading">
             {[0, 1, 2, 3].map((index) => (
-              <SkeletonBlock className="rounded-xl" height={160} key={index} nativeID={`exercises-catalog-loading-card-${index}`} testID={`exercises-catalog-loading-card-${index}`} width="47%" />
+              <SkeletonBlock className="rounded-xl" height={160} key={index} nativeID={`exercises-catalog-loading-card-${index}`} testID={`exercises-catalog-loading-card-${index}`} width={cardWidth || undefined} />
             ))}
           </SkeletonPulse>
         ) : visibleError ? (
@@ -392,7 +421,7 @@ export function ExercisesCatalogTab() {
                 Ningún ejercicio coincide con la búsqueda.
               </Text>
             ) : (
-              <View className="flex-row flex-wrap justify-start gap-3" nativeID="exercises-catalog-list" testID="exercises-catalog-list">
+              <View className="flex-row flex-wrap gap-3" nativeID="exercises-catalog-list" testID="exercises-catalog-list">
                 {filteredExercises.map((exercise) => {
                   const usedIn = sessionsUsingExercise(exercise.id, sessions);
                   return (
@@ -400,13 +429,13 @@ export function ExercisesCatalogTab() {
                       containerRef={containerRef}
                       exercise={exercise}
                       key={exercise.id}
-                      narrow={isPhoneWidth}
                       onOpenMenu={handleOpenMenu}
                       onShowUsage={(ex, u) => setUsageTarget({ exercise: ex, usedIn: u })}
                       onToggleSelected={handleToggleSelected}
                       selected={selectedIds.has(exercise.id)}
                       selectionMode={selectionMode}
                       usedIn={usedIn}
+                      width={cardWidth || undefined}
                     />
                   );
                 })}
