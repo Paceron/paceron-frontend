@@ -26,7 +26,13 @@ function DropdownMenu({ onClose }) {
   const userId = useAuthStore((s) => s.userId);
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
+  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleEnterAdminMode = () => {
+    useAuthStore.getState().enterAdminMode();
+    onClose();
+  };
 
   // logout() ahora pega al backend (revoca el refresh token) antes de
   // limpiar el estado local — sin esperar esa promesa, el replace a '/'
@@ -53,6 +59,21 @@ function DropdownMenu({ onClose }) {
               <RoleSwitchToggle idPrefix="web-shell-dropdown-role-switch-toggle" onClose={onClose} />
             </View>
             <View className="mx-4 border-t border-slate-100 dark:border-slate-800" nativeID="web-shell-dropdown-divider-role" testID="web-shell-dropdown-divider-role" />
+          </>
+        )}
+
+        {hasPlatformAdminRole && (
+          <>
+            <Pressable
+              className="flex-row items-center gap-3 px-4 py-3.5 hover:bg-slate-100 dark:hover:bg-slate-800 active:bg-slate-50 dark:active:bg-slate-800/50 transition-colors duration-150"
+              nativeID="web-shell-dropdown-admin-link"
+              onPress={handleEnterAdminMode}
+              testID="web-shell-dropdown-admin-link"
+            >
+              <MaterialCommunityIcons name="shield-crown-outline" size={18} color={colors.onSurfaceVariant} />
+              <Text className="flex-1 text-sm font-medium text-slate-900 dark:text-white" nativeID="web-shell-dropdown-admin-link-label" testID="web-shell-dropdown-admin-link-label">Administración</Text>
+            </Pressable>
+            <View className="mx-4 border-t border-slate-100 dark:border-slate-800" nativeID="web-shell-dropdown-divider-admin" testID="web-shell-dropdown-divider-admin" />
           </>
         )}
 

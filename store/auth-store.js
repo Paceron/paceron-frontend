@@ -32,11 +32,19 @@ export const useAuthStore = create((set, get) => ({
   // useUser(userId)/usePermissions(userId) sin depender del propio cache
   // de Query para saber a quién pedirle.
   userId: null,
-  // Dato puro de UI (no persiste, no dispara nada por sí solo): { role }
-  // cuando switchRole() acaba de cambiar el rol activo, null en reposo. El
-  // componente que lo consume decide qué hacer (animar, navegar según la
-  // ruta actual).
+  // Dato puro de UI (no persiste, no dispara nada por sí solo): { from, to,
+  // targetRoute? } cuando switchRole()/enterAdminMode()/exitAdminMode()
+  // acaba de cambiar de "modo", null en reposo. El componente que lo
+  // consume (RoleSwitchOverlay) decide qué hacer (animar, navegar). Sin
+  // targetRoute navega a '/' (switchRole nunca lo necesitó, el modo admin
+  // sí — ver enterAdminMode).
   roleSwitchAnimating: null,
+
+  // Modo admin: NO es un tercer valor de activeRole (sigue siendo
+  // 'runner'/'trainer' por debajo) — es una capa que se entra/sale, ver
+  // docs/superpowers/specs/2026-12-19-system-admin-module-design.md. No
+  // persiste a propósito: reabrir la app nunca reanuda el modo admin solo.
+  adminModeActive: false,
 
   hydrate: async () => {
     try {
@@ -124,6 +132,21 @@ export const useAuthStore = create((set, get) => ({
   },
 
   clearRoleSwitchAnimation: () => set({ roleSwitchAnimating: null }),
+
+  // enterAdminMode/exitAdminMode: a diferencia de switchRole(), no tocan
+  // activeRole ni persisten nada — el modo admin es una sesión efímera de
+  // UI. El caller (dropdown/drawer) ya verificó hasPlatformAdminRole antes
+  // de llamar a esto; acá no se vuelve a chequear (ver RequirePlatformAdmin
+  // para el guard real de la ruta).
+  enterAdminMode: () => {
+    const { activeRole } = get();
+    set({ adminModeActive: true, roleSwitchAnimating: { from: activeRole, to: 'admin', targetRoute: '/admin' } });
+  },
+
+  exitAdminMode: () => {
+    const { activeRole } = get();
+    set({ adminModeActive: false, roleSwitchAnimating: { from: 'admin', to: activeRole, targetRoute: '/' } });
+  },
 
   // Corrección reactiva disparada por hooks/use-user.js#useRoleReconciliation
   // cuando activeRole quedó en 'trainer' pero los roles reales no incluyen

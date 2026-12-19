@@ -65,6 +65,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
   const activeRole = useAuthStore((s) => s.activeRole);
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
+  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
 
   // activeRole, no un userRole estático que nunca llegó a existir en el
   // modelo real (el backend no trackea "el" rol, solo el conjunto
@@ -100,6 +101,11 @@ function NavigationDrawer({ open, pathname, onClose }) {
 
   const goTo = (href) => {
     router.push(href);
+    onClose();
+  };
+
+  const handleEnterAdminMode = () => {
+    useAuthStore.getState().enterAdminMode();
     onClose();
   };
 
@@ -174,6 +180,18 @@ function NavigationDrawer({ open, pathname, onClose }) {
                 <View className="items-center border-b border-slate-200 px-5 py-2 dark:border-slate-800" nativeID="mobile-drawer-role-switch-row" testID="mobile-drawer-role-switch-row">
                   <RoleSwitchToggle idPrefix="mobile-drawer-role-switch-toggle" onClose={onClose} wide />
                 </View>
+              )}
+
+              {user && hasPlatformAdminRole && (
+                <Pressable
+                  className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-3 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                  nativeID="mobile-drawer-admin-row"
+                  onPress={handleEnterAdminMode}
+                  testID="mobile-drawer-admin-row"
+                >
+                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-crown-outline" size={18} />
+                  <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-admin-label" testID="mobile-drawer-admin-label">Administración</Text>
+                </Pressable>
               )}
 
               {user && (
