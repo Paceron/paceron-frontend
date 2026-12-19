@@ -197,3 +197,25 @@ describe('role switching (activeRole, local-only)', () => {
     expect(useAuthStore.getState().activeRole).toBe('runner');
   });
 });
+
+describe('admin mode (enterAdminMode/exitAdminMode)', () => {
+  test('enterAdminMode sets adminModeActive without touching activeRole', () => {
+    useAuthStore.setState({ activeRole: 'trainer', adminModeActive: false });
+    useAuthStore.getState().enterAdminMode();
+
+    const state = useAuthStore.getState();
+    expect(state.adminModeActive).toBe(true);
+    expect(state.activeRole).toBe('trainer');
+    expect(state.roleSwitchAnimating).toEqual({ from: 'trainer', to: 'admin', targetRoute: '/admin' });
+  });
+
+  test('exitAdminMode clears adminModeActive and animates back to the underlying role', () => {
+    useAuthStore.setState({ activeRole: 'runner', adminModeActive: true });
+    useAuthStore.getState().exitAdminMode();
+
+    const state = useAuthStore.getState();
+    expect(state.adminModeActive).toBe(false);
+    expect(state.activeRole).toBe('runner');
+    expect(state.roleSwitchAnimating).toEqual({ from: 'admin', to: 'runner', targetRoute: '/' });
+  });
+});

@@ -4,8 +4,12 @@ import { useRouter, usePathname } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/auth-store.js';
 
-const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#f59e0b' };
-const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle' };
+// admin no es un rol del toggle runner/trainer (ver store/auth-store.js,
+// enterAdminMode/exitAdminMode) — es un tercer destino que esta misma
+// animación reusa tal cual, índigo para distinguirlo de los dos colores de
+// negocio sin competir con ninguno.
+const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#f59e0b', admin: '#4f46e5' };
+const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle', admin: 'shield-crown-outline' };
 
 // Pantallas cuyo contenido se adapta al rol activo en vez de romperse —
 // quedarse ahí al cambiar de rol en vez de mandar a home. El resto
@@ -43,7 +47,13 @@ export function RoleSwitchOverlay() {
     if (!animating) return;
 
     setContent(animating);
-    if (!SHARED_ROLE_SCREENS.includes(pathname)) router.replace('/');
+    // targetRoute: '/' para switchRole (no lo manda, el default cubre el
+    // comportamiento de siempre) y '/admin'/'/' para entrar/salir del modo
+    // admin (ver enterAdminMode/exitAdminMode en auth-store.js). Un destino
+    // explícito igual respeta SHARED_ROLE_SCREENS solo cuando ES '/' — el
+    // modo admin siempre navega, nunca "se adapta" a la pantalla actual.
+    const targetRoute = animating.targetRoute ?? '/';
+    if (targetRoute !== '/' || !SHARED_ROLE_SCREENS.includes(pathname)) router.replace(targetRoute);
 
     progress.value = 0;
     opacity.value = withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.cubic) });
