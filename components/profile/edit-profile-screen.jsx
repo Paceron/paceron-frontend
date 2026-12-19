@@ -12,11 +12,13 @@ import { toUpdatePayload } from '../../services/normalizers.js';
 import { toAddressFormFields } from '../../utils/location-to-address-fields.js';
 import { toLocationPickerValue, hasLegacyAddressWithoutCoordinates, formatLegacyAddressLabel } from '../../utils/address-fields-to-location.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useUser, useUserMutations } from '../../hooks/use-user.js';
+import { useUser, useUserMutations, usePermissions } from '../../hooks/use-user.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
+import { useTotpStatus } from '../../hooks/use-totp.js';
 import { Row, Col, InputField, DateField } from '../forms/fields.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
+import { TotpEnrollmentForm } from '../shared/totp-enrollment-form.jsx';
 import { LocationPicker } from '../shared/location-picker';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -32,18 +34,19 @@ import { changePassword } from '../../services/user.js';
 // paleta bg-primary-tint-subtle/text-primary cuando está activa), pero acá
 // en las dos plataformas (a diferencia de team-detail, que solo usa tabs en
 // web): con únicamente 2 secciones cortas, apiladas quedaba mal también en
-// mobile.
-const TABS = [
+// mobile. "Seguridad" (2FA) se agrega condicionalmente en EditProfileForm
+// (solo con rol admin) -- irrelevante para corredor/entrenador sin ese rol.
+const BASE_TABS = [
   { id: 'personal', label: 'Datos personales', icon: 'account-details' },
   { id: 'password', label: 'Contraseña', icon: 'lock' },
 ];
 
-function TabBar({ active, onChange }) {
+function TabBar({ active, onChange, tabs }) {
   const colors = useThemeColors();
 
   return (
     <View className="mb-6 flex-row gap-2" nativeID="edit-profile-screen-tab-bar" testID="edit-profile-screen-tab-bar">
-      {TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = tab.id === active;
         return (
           <Pressable
@@ -107,6 +110,11 @@ function EditProfileForm({ user }) {
   const router = useRouter();
   const colors = useThemeColors();
   const { updateUser } = useUserMutations();
+  const { roles } = usePermissions(user.userId);
+  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
+  const visibleTabs = hasPlatformAdminRole
+    ? [...BASE_TABS, { id: 'security', label: 'Seguridad', icon: 'shield-key-outline' }]
+    : BASE_TABS;
 
   const [firstName, setFirstName] = useState(user.name ?? '');
   const [lastName, setLastName] = useState(user.surname ?? '');
@@ -244,7 +252,7 @@ function EditProfileForm({ user }) {
           </Text>
         </View>
 
-        <TabBar active={activeTab} onChange={setActiveTab} />
+        <TabBar active={activeTab} onChange={setActiveTab} tabs={visibleTabs} />
 
         {activeTab === 'personal' && (
         <>
@@ -394,6 +402,8 @@ function EditProfileForm({ user }) {
         )}
 
         {activeTab === 'password' && <ChangePasswordSection userId={user.userId} />}
+
+        {activeTab === 'security' && <TotpSection userId={user.userId} />}
       </ScreenCard>
     </KeyboardAwareScrollView>
     </PageReveal>
@@ -514,6 +524,76 @@ function ChangePasswordSection({ userId }) {
           </>
         )}
       </Pressable>
+    </SectionCard>
+  );
+}
+
+// Segundo factor (TOTP, D9 de modulo-administrador-sistema) para entrar al
+// modo admin -- solo visible con rol admin (gateado en EditProfileForm, no
+// acá). El ALTA DE PRIMERA VEZ ya no pasa por acá (2026-12-19, pedido del
+// usuario): pasa obligatoriamente al intentar entrar al modo admin sin
+// tenerlo configurado (ver admin-totp-gate-modal.jsx) -- esta pestaña
+// arranca mostrando el estado y solo ofrece "Reconfigurar" cuando ya está
+// activo (genera un secreto nuevo y repite el mismo flujo de alta).
+function TotpSection({ userId }) {
+  const colors = useThemeColors();
+  const { active, loading } = useTotpStatus(userId);
+  const [reconfiguring, setReconfiguring] = useState(false);
+
+  return (
+    <SectionCard icon="shield-key-outline" title="Verificación en dos pasos">
+      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-totp-description" testID="edit-profile-screen-totp-description">
+        Protegé el ingreso al modo administración con un código de 6 dígitos que
+        genera una app autenticadora en tu teléfono (Google Authenticator, Authy,
+        1Password, etc.).
+      </Text>
+
+      {loading && (
+        <View className="items-center py-4" nativeID="edit-profile-screen-totp-loading" testID="edit-profile-screen-totp-loading">
+          <ActivityIndicator color={colors.primary} size="small" />
+        </View>
+      )}
+
+      {!loading && !reconfiguring && active && (
+        <View nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
+          <View className="mb-4 flex-row items-center gap-2" nativeID="edit-profile-screen-totp-status-badge-row" testID="edit-profile-screen-totp-status-badge-row">
+            <MaterialCommunityIcons color="#16a34a" name="shield-check" size={18} />
+            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+              Activada
+            </Text>
+          </View>
+
+          <Pressable
+            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 hover:opacity-90"
+            nativeID="edit-profile-screen-totp-reconfigure-button"
+            onPress={() => setReconfiguring(true)}
+            testID="edit-profile-screen-totp-reconfigure-button"
+          >
+            <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
+            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
+              Reconfigurar
+            </Text>
+          </Pressable>
+        </View>
+      )}
+
+      {!loading && !reconfiguring && !active && (
+        <View className="flex-row items-start gap-2" nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-off-outline" size={18} />
+          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+            Todavía no configuraste la verificación en dos pasos. Te la vamos a pedir la primera vez que entres al modo administración.
+          </Text>
+        </View>
+      )}
+
+      {reconfiguring && (
+        <TotpEnrollmentForm
+          idPrefix="edit-profile-screen-totp-enrollment"
+          onCancel={() => setReconfiguring(false)}
+          onVerified={() => setReconfiguring(false)}
+          userId={userId}
+        />
+      )}
     </SectionCard>
   );
 }

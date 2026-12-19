@@ -18,6 +18,7 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
+import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
 
 const isWeb = Platform.OS === 'web';
 const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
@@ -66,6 +67,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
+  const [totpGateVisible, setTotpGateVisible] = useState(false);
 
   // activeRole, no un userRole estático que nunca llegó a existir en el
   // modelo real (el backend no trackea "el" rol, solo el conjunto
@@ -104,9 +106,20 @@ function NavigationDrawer({ open, pathname, onClose }) {
     onClose();
   };
 
+  // El drawer sigue montado cuando está cerrado (translateX, ver nota
+  // "Drawer de navegación cerrado" en CLAUDE.md) -- el estado del gate
+  // sobrevive el cierre de la fila que lo dispara, a diferencia del
+  // DropdownMenu de la web shell (se desmonta, por eso ahí el gate vive un
+  // nivel más arriba, en AppWebShell). SIEMPRE se abre -- el modal decide
+  // adentro si hace falta alta o solo verificación (D9, modulo-administrador-sistema).
   const handleEnterAdminMode = () => {
-    useAuthStore.getState().enterAdminMode();
+    setTotpGateVisible(true);
     onClose();
+  };
+
+  const handleTotpVerified = () => {
+    setTotpGateVisible(false);
+    useAuthStore.getState().enterAdminMode();
   };
 
   // logout() ahora pega al backend (revoca el refresh token) antes de
@@ -310,6 +323,9 @@ function NavigationDrawer({ open, pathname, onClose }) {
           </SafeAreaView>
         </View>
       </Animated.View>
+      {user && hasPlatformAdminRole && (
+        <AdminTotpGateModal onCancel={() => setTotpGateVisible(false)} onVerified={handleTotpVerified} userId={userId} visible={totpGateVisible} />
+      )}
     </>
   );
 }

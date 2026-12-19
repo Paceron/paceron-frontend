@@ -19,8 +19,9 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
+import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
 
-function DropdownMenu({ onClose }) {
+function DropdownMenu({ onClose, onRequestAdminEntry }) {
   const router = useRouter();
   const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
@@ -30,7 +31,7 @@ function DropdownMenu({ onClose }) {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleEnterAdminMode = () => {
-    useAuthStore.getState().enterAdminMode();
+    onRequestAdminEntry();
     onClose();
   };
 
@@ -310,6 +311,9 @@ export function AppWebShell({ children, pathname }) {
   const routesTab = getRoutesByRole(activeRole);
   const [activeTab, setActiveTab] = useState(pathname);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { roles } = usePermissions(userId);
+  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
+  const [totpGateVisible, setTotpGateVisible] = useState(false);
   const { invitations: myInvitations } = useMyInvitations(user?.userId, user?.email);
   const myInvitationsCount = myInvitations.length;
   const pendingRequestsCount = usePendingRequestsCount(activeRole === 'trainer');
@@ -336,6 +340,19 @@ export function AppWebShell({ children, pathname }) {
     setDropdownOpen(false);
   };
 
+  // Vive acá (no en DropdownMenu, que se desmonta al cerrarse) para que el
+  // gate sobreviva el cierre del dropdown que lo dispara. SIEMPRE se abre
+  // -- el modal decide adentro si hace falta alta (sin 2FA configurado
+  // todavía, obligatoria) o solo verificación (D9, modulo-administrador-sistema).
+  const handleRequestAdminEntry = () => {
+    setTotpGateVisible(true);
+  };
+
+  const handleTotpVerified = () => {
+    setTotpGateVisible(false);
+    useAuthStore.getState().enterAdminMode();
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="web-shell-safe-area" testID="web-shell-safe-area">
       <View className="flex-1" nativeID="web-shell-root" testID="web-shell-root">
@@ -354,8 +371,11 @@ export function AppWebShell({ children, pathname }) {
         />
         {!isGuest && (
           <AnimatedDropdown anchorStyle={{ right: 16, top: 60 }} open={dropdownOpen} onClose={handleCloseDropdown}>
-            <DropdownMenu onClose={handleCloseDropdown} />
+            <DropdownMenu onClose={handleCloseDropdown} onRequestAdminEntry={handleRequestAdminEntry} />
           </AnimatedDropdown>
+        )}
+        {hasPlatformAdminRole && (
+          <AdminTotpGateModal onCancel={() => setTotpGateVisible(false)} onVerified={handleTotpVerified} userId={userId} visible={totpGateVisible} />
         )}
         <View className="flex-1" nativeID="web-shell-content" testID="web-shell-content">{children}</View>
       </View>

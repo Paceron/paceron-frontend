@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-12-19-system-admin-module-design.md` (fronten
 
 Por el tamaño, se parte en fases — cada una es su propia rama + PR por repo, mergeable y testeable de forma independiente, igual que el resto del trabajo de este repo (nunca una PR gigante de todo el módulo junto).
 
-**Estado (2026-12-19):** Fase 0 (parcial) y Fase 1 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (no todo lo listado abajo para Fase 0 se hizo en la primera PR — faltan el endpoint de consulta del audit log, el role-gating de roles/tiers/permissions, y la moderación de cuentas de terceros).
+**Estado (2026-12-19):** Fase 0 (parcial), Fase 1 y Fase 2 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (no todo lo listado abajo para Fase 0 se hizo en la primera PR — faltan el endpoint de consulta del audit log, el role-gating de roles/tiers/permissions, y la moderación de cuentas de terceros).
 
 ## Fase 0 — Backend: rol, autorización, auditoría (fundación)
 
@@ -35,7 +35,12 @@ Depende de que el rol `admin` exista y esté otorgado en el ambiente contra el q
 
 ## Fase 2 — 2FA (TOTP)
 
-Backend: secreto cifrado, enroll/verify. Frontend: pantalla de alta (QR) en Mi Perfil, pantalla de verificación interpuesta antes de `enterAdminMode()`.
+**Entregada completa.**
+
+- [x] Backend: tabla `user_totp_secrets` (secreto cifrado), `enroll`/`verify`/`status` self-only, librería `pquerna/otp` (PR #141, `openspec/changes/modulo-administrador-sistema` D9).
+- [x] Frontend: `services/totp.js` + `hooks/use-totp.js` (TanStack Query).
+- [x] Alta (QR + secreto manual + confirmación) en Mi Perfil — pestaña nueva "Seguridad" en `edit-profile-screen.jsx`, visible solo con rol admin. QR renderizado client-side con `react-native-qrcode-svg` (sobre `react-native-svg`, ya instalado — sin módulo nativo nuevo).
+- [x] Verificación interpuesta antes de `enterAdminMode()`: `components/shell/admin-totp-gate-modal.jsx`, montado en `app-web-shell.jsx`/`app-mobile-shell.jsx`, solo si `GET .../totp/status` devuelve `active: true`. Sin 2FA activo, la entrada sigue siendo directa (no es obligatorio, ver spec "Segundo factor para entrar al modo admin").
 
 ## Fase 3 — Gestión global de usuarios
 
