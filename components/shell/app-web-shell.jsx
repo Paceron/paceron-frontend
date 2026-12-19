@@ -20,7 +20,6 @@ import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
 import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
-import { useTotpStatus } from '../../hooks/use-totp.js';
 
 function DropdownMenu({ onClose, onRequestAdminEntry }) {
   const router = useRouter();
@@ -314,9 +313,6 @@ export function AppWebShell({ children, pathname }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const { roles } = usePermissions(userId);
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
-  // Solo se consulta si el usuario tiene rol admin -- nada que gatear para
-  // quien nunca va a ver el botón de entrada (ver hooks/use-totp.js).
-  const { active: totpActive } = useTotpStatus(userId, hasPlatformAdminRole);
   const [totpGateVisible, setTotpGateVisible] = useState(false);
   const { invitations: myInvitations } = useMyInvitations(user?.userId, user?.email);
   const myInvitationsCount = myInvitations.length;
@@ -344,15 +340,12 @@ export function AppWebShell({ children, pathname }) {
     setDropdownOpen(false);
   };
 
-  // Decide acá (no en DropdownMenu, que se desmonta al cerrarse) si hace
-  // falta interponer la verificación TOTP antes de enterAdminMode() -- D9,
-  // modulo-administrador-sistema.
+  // Vive acá (no en DropdownMenu, que se desmonta al cerrarse) para que el
+  // gate sobreviva el cierre del dropdown que lo dispara. SIEMPRE se abre
+  // -- el modal decide adentro si hace falta alta (sin 2FA configurado
+  // todavía, obligatoria) o solo verificación (D9, modulo-administrador-sistema).
   const handleRequestAdminEntry = () => {
-    if (totpActive) {
-      setTotpGateVisible(true);
-      return;
-    }
-    useAuthStore.getState().enterAdminMode();
+    setTotpGateVisible(true);
   };
 
   const handleTotpVerified = () => {

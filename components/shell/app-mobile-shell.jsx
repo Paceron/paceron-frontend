@@ -18,7 +18,6 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
-import { useTotpStatus } from '../../hooks/use-totp.js';
 import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
 
 const isWeb = Platform.OS === 'web';
@@ -68,9 +67,6 @@ function NavigationDrawer({ open, pathname, onClose }) {
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
-  // Solo se consulta si el usuario tiene rol admin -- nada que gatear para
-  // quien nunca va a ver la fila de entrada (ver hooks/use-totp.js).
-  const { active: totpActive } = useTotpStatus(userId, hasPlatformAdminRole);
   const [totpGateVisible, setTotpGateVisible] = useState(false);
 
   // activeRole, no un userRole estático que nunca llegó a existir en el
@@ -114,14 +110,10 @@ function NavigationDrawer({ open, pathname, onClose }) {
   // "Drawer de navegación cerrado" en CLAUDE.md) -- el estado del gate
   // sobrevive el cierre de la fila que lo dispara, a diferencia del
   // DropdownMenu de la web shell (se desmonta, por eso ahí el gate vive un
-  // nivel más arriba, en AppWebShell).
+  // nivel más arriba, en AppWebShell). SIEMPRE se abre -- el modal decide
+  // adentro si hace falta alta o solo verificación (D9, modulo-administrador-sistema).
   const handleEnterAdminMode = () => {
-    if (totpActive) {
-      setTotpGateVisible(true);
-      onClose();
-      return;
-    }
-    useAuthStore.getState().enterAdminMode();
+    setTotpGateVisible(true);
     onClose();
   };
 

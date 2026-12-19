@@ -4,15 +4,15 @@ import { enrollTotp, verifyTotp, getTotpStatus } from '../services/totp.js';
 const totpStatusKey = (userId) => ['totp-status', userId];
 
 // Si el usuario ya tiene el segundo factor activo -- lo consulta Mi Perfil
-// (para decidir alta vs. "ya activado") y el punto de entrada al modo admin
-// (para decidir si interpone la pantalla de verificación). `enabled` permite
-// a los shells (web/mobile) no disparar esta consulta para quien no tiene
-// rol admin -- no hay nada que gatear si nunca va a ver el botón de entrada.
-export function useTotpStatus(userId, enabled = true) {
+// (para decidir estado/"Reconfigurar") y el gate de entrada al modo admin
+// (admin-totp-gate-modal.jsx, para decidir si pide alta obligatoria o solo
+// verificación). Ambos consumidores ya están gateados por hasPlatformAdminRole
+// en su propio render condicional -- no hace falta un flag acá.
+export function useTotpStatus(userId) {
   const query = useQuery({
     queryKey: totpStatusKey(userId),
     queryFn: () => getTotpStatus(userId),
-    enabled: Boolean(userId) && enabled,
+    enabled: Boolean(userId),
   });
 
   return {

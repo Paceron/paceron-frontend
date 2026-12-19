@@ -11,16 +11,14 @@ import { validateDNI } from '../../utils/dni-validators.js';
 import { toUpdatePayload } from '../../services/normalizers.js';
 import { toAddressFormFields } from '../../utils/location-to-address-fields.js';
 import { toLocationPickerValue, hasLegacyAddressWithoutCoordinates, formatLegacyAddressLabel } from '../../utils/address-fields-to-location.js';
-import QRCode from 'react-native-qrcode-svg';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, useUserMutations, usePermissions } from '../../hooks/use-user.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
-import { useTotpStatus, useEnrollTotp, useVerifyTotp } from '../../hooks/use-totp.js';
+import { useTotpStatus } from '../../hooks/use-totp.js';
 import { Row, Col, InputField, DateField } from '../forms/fields.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
-import { OtpInput } from '../forms/otp-input.jsx';
-import { validateOtpCode } from '../../utils/otp-validators.js';
+import { TotpEnrollmentForm } from '../shared/totp-enrollment-form.jsx';
 import { LocationPicker } from '../shared/location-picker';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -532,49 +530,15 @@ function ChangePasswordSection({ userId }) {
 
 // Segundo factor (TOTP, D9 de modulo-administrador-sistema) para entrar al
 // modo admin -- solo visible con rol admin (gateado en EditProfileForm, no
-// acá). Estado local de 3 momentos: sin alta (botón "Activar"), alta en
-// curso (QR + secreto + código a confirmar, `enrollment` no-null) y ya
-// activo (badge + botón "Reconfigurar", que vuelve a generar un secreto
-// pendiente -- mismo flujo que un alta desde cero).
+// acá). El ALTA DE PRIMERA VEZ ya no pasa por acá (2026-12-19, pedido del
+// usuario): pasa obligatoriamente al intentar entrar al modo admin sin
+// tenerlo configurado (ver admin-totp-gate-modal.jsx) -- esta pestaña
+// arranca mostrando el estado y solo ofrece "Reconfigurar" cuando ya está
+// activo (genera un secreto nuevo y repite el mismo flujo de alta).
 function TotpSection({ userId }) {
   const colors = useThemeColors();
   const { active, loading } = useTotpStatus(userId);
-  const enrollMutation = useEnrollTotp(userId);
-  const verifyMutation = useVerifyTotp(userId);
-  const [enrollment, setEnrollment] = useState(null);
-  const [code, setCode] = useState('');
-  const [touched, setTouched] = useState(false);
-
-  const codeError = touched ? validateOtpCode(code) : null;
-
-  const handleStartEnroll = async () => {
-    try {
-      const result = await enrollMutation.mutateAsync();
-      setEnrollment(result);
-      setCode('');
-      setTouched(false);
-    } catch (error) {
-      notifyError();
-      Toast.show({ type: 'error', text1: 'Error', text2: error.message || 'No se pudo generar el segundo factor.' });
-    }
-  };
-
-  const handleVerify = async () => {
-    setTouched(true);
-    if (validateOtpCode(code)) return;
-
-    try {
-      await verifyMutation.mutateAsync(code);
-      notifySuccess();
-      Toast.show({ type: 'success', text1: 'Verificación en dos pasos activada', text2: 'Te vamos a pedir un código cada vez que entres al modo administración.' });
-      setEnrollment(null);
-      setCode('');
-      setTouched(false);
-    } catch (error) {
-      notifyError();
-      Toast.show({ type: 'error', text1: 'Código inválido', text2: error.message || 'Revisá el código e intentá de nuevo.' });
-    }
-  };
+  const [reconfiguring, setReconfiguring] = useState(false);
 
   return (
     <SectionCard icon="shield-key-outline" title="Verificación en dos pasos">
@@ -590,102 +554,45 @@ function TotpSection({ userId }) {
         </View>
       )}
 
-      {!loading && !enrollment && (
+      {!loading && !reconfiguring && active && (
         <View nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-profile-screen-totp-status-badge-row" testID="edit-profile-screen-totp-status-badge-row">
-            <MaterialCommunityIcons
-              color={active ? '#16a34a' : colors.onSurfaceVariant}
-              name={active ? 'shield-check' : 'shield-off-outline'}
-              size={18}
-            />
+            <MaterialCommunityIcons color="#16a34a" name="shield-check" size={18} />
             <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
-              {active ? 'Activada' : 'No activada'}
+              Activada
             </Text>
           </View>
 
           <Pressable
             className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 hover:opacity-90"
-            disabled={enrollMutation.isPending}
-            nativeID="edit-profile-screen-totp-start-button"
-            onPress={handleStartEnroll}
-            testID="edit-profile-screen-totp-start-button"
+            nativeID="edit-profile-screen-totp-reconfigure-button"
+            onPress={() => setReconfiguring(true)}
+            testID="edit-profile-screen-totp-reconfigure-button"
           >
-            {enrollMutation.isPending ? (
-              <ActivityIndicator color={colors.onPrimary} size="small" />
-            ) : (
-              <>
-                <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-profile-screen-totp-start-label" testID="edit-profile-screen-totp-start-label">
-                  {active ? 'Reconfigurar' : 'Activar verificación en dos pasos'}
-                </Text>
-              </>
-            )}
+            <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
+            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
+              Reconfigurar
+            </Text>
           </Pressable>
         </View>
       )}
 
-      {enrollment && (
-        <View nativeID="edit-profile-screen-totp-enrollment" testID="edit-profile-screen-totp-enrollment">
-          <Text className="mb-3 text-sm text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-enrollment-instructions" testID="edit-profile-screen-totp-enrollment-instructions">
-            Escaneá este código con tu app autenticadora y confirmá con el código de 6 dígitos que te muestre.
+      {!loading && !reconfiguring && !active && (
+        <View className="flex-row items-start gap-2" nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-off-outline" size={18} />
+          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+            Todavía no configuraste la verificación en dos pasos. Te la vamos a pedir la primera vez que entres al modo administración.
           </Text>
-
-          {enrollment.otpauthUrl && (
-            // Fondo blanco fijo (sin dark:) a propósito -- un QR lo lee la
-            // cámara del teléfono, no el tema de la app, y el contraste
-            // negro-sobre-blanco es el que mejor garantiza una lectura
-            // confiable en cualquier luz.
-            <View className="mb-3 items-center justify-center self-center rounded-xl bg-white p-3" nativeID="edit-profile-screen-totp-qr-wrapper" testID="edit-profile-screen-totp-qr-wrapper">
-              <QRCode size={180} value={enrollment.otpauthUrl} />
-            </View>
-          )}
-
-          {enrollment.secret && (
-            <View className="mb-4 items-center" nativeID="edit-profile-screen-totp-manual-secret-row" testID="edit-profile-screen-totp-manual-secret-row">
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-totp-manual-secret-label" testID="edit-profile-screen-totp-manual-secret-label">
-                ¿No podés escanear? Cargá este código manualmente:
-              </Text>
-              <Text className="mt-1 text-sm font-semibold tracking-widest text-slate-900 dark:text-white" nativeID="edit-profile-screen-totp-manual-secret-value" testID="edit-profile-screen-totp-manual-secret-value">
-                {enrollment.secret}
-              </Text>
-            </View>
-          )}
-
-          <OtpInput error={codeError} label="Código de verificación" onChange={(v) => { setCode(v); setTouched(true); }} value={code} />
-
-          <View className="flex-row gap-3" nativeID="edit-profile-screen-totp-enrollment-actions" testID="edit-profile-screen-totp-enrollment-actions">
-            <Pressable
-              className="h-12 flex-1 flex-row items-center justify-center rounded-full bg-slate-100 active:opacity-80 hover:opacity-90 dark:bg-slate-800"
-              disabled={verifyMutation.isPending}
-              nativeID="edit-profile-screen-totp-cancel-button"
-              onPress={() => { setEnrollment(null); setCode(''); setTouched(false); }}
-              testID="edit-profile-screen-totp-cancel-button"
-            >
-              <Text className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-cancel-label" testID="edit-profile-screen-totp-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full ${!validateOtpCode(code) ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
-              disabled={verifyMutation.isPending}
-              nativeID="edit-profile-screen-totp-confirm-button"
-              onPress={handleVerify}
-              testID="edit-profile-screen-totp-confirm-button"
-            >
-              {verifyMutation.isPending ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <Text
-                  className={`text-sm font-semibold uppercase tracking-wide ${!validateOtpCode(code) ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}
-                  nativeID="edit-profile-screen-totp-confirm-label"
-                  testID="edit-profile-screen-totp-confirm-label"
-                >
-                  Confirmar
-                </Text>
-              )}
-            </Pressable>
-          </View>
         </View>
+      )}
+
+      {reconfiguring && (
+        <TotpEnrollmentForm
+          idPrefix="edit-profile-screen-totp-enrollment"
+          onCancel={() => setReconfiguring(false)}
+          onVerified={() => setReconfiguring(false)}
+          userId={userId}
+        />
       )}
     </SectionCard>
   );
