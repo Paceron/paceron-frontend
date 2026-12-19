@@ -78,6 +78,9 @@
     "zustand": "^5.0.13"
   },
   "private": true,
+  "overrides": {
+    "tar": "^8.1.10"
+  },
   "devDependencies": {
     "@expo/metro-config": "54.0.17",
     "@testing-library/react-native": "^13.3.3",
