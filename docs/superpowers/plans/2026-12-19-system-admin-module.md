@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-12-19-system-admin-module-design.md` (fronten
 
 Por el tamaño, se parte en fases — cada una es su propia rama + PR por repo, mergeable y testeable de forma independiente, igual que el resto del trabajo de este repo (nunca una PR gigante de todo el módulo junto).
 
-**Estado (2026-12-19):** Fase 0 (parcial), Fase 1 y Fase 2 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (no todo lo listado abajo para Fase 0 se hizo en la primera PR — faltan el endpoint de consulta del audit log, el role-gating de roles/tiers/permissions, y la moderación de cuentas de terceros).
+**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2 y Fase 3 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 siguen faltando el endpoint de consulta del audit log y el role-gating retroactivo de roles/tiers/permissions — la moderación de cuentas de terceros, que originalmente estaba acá, se entregó como parte de Fase 3).
 
 ## Fase 0 — Backend: rol, autorización, auditoría (fundación)
 
@@ -16,7 +16,7 @@ Sin esto, nada del resto tiene a quién autorizar ni dónde registrar acciones.
 - [x] Cerrar el TODO de `platform_setting_service.go`.
 - [ ] Role-gating retroactivo (roles/tiers/permissions).
 - [ ] Endpoint de consulta del audit log.
-- [ ] Endpoint admin-only de cambio de estado de usuario + listado administrativo de usuarios.
+- [x] Endpoint admin-only de cambio de estado de usuario + listado administrativo de usuarios — entregado junto con Fase 3 (PR #142), no en la PR original de esta fase.
 
 Corresponde a las secciones 2-5 de `tasks.md` del change de OpenSpec backend.
 
@@ -39,12 +39,17 @@ Depende de que el rol `admin` exista y esté otorgado en el ambiente contra el q
 
 - [x] Backend: tabla `user_totp_secrets` (secreto cifrado), `enroll`/`verify`/`status` self-only, librería `pquerna/otp` (PR #141, `openspec/changes/modulo-administrador-sistema` D9).
 - [x] Frontend: `services/totp.js` + `hooks/use-totp.js` (TanStack Query).
-- [x] Alta (QR + secreto manual + confirmación) en Mi Perfil — pestaña nueva "Seguridad" en `edit-profile-screen.jsx`, visible solo con rol admin. QR renderizado client-side con `react-native-qrcode-svg` (sobre `react-native-svg`, ya instalado — sin módulo nativo nuevo).
-- [x] Verificación interpuesta antes de `enterAdminMode()`: `components/shell/admin-totp-gate-modal.jsx`, montado en `app-web-shell.jsx`/`app-mobile-shell.jsx`, solo si `GET .../totp/status` devuelve `active: true`. Sin 2FA activo, la entrada sigue siendo directa (no es obligatorio, ver spec "Segundo factor para entrar al modo admin").
+- [x] Mi Perfil ("Seguridad", visible solo con rol admin): muestra el estado del 2FA y, si ya está activo, "Reconfigurar". **No ofrece alta desde cero** — eso pasa obligatoriamente al entrar al modo admin (decisión del usuario 2026-12-19, revierte el diseño original donde el 2FA era opcional).
+- [x] `components/shell/admin-totp-gate-modal.jsx` (montado en `app-web-shell.jsx`/`app-mobile-shell.jsx`): se abre SIEMPRE al tocar "Administración". Sin 2FA configurado, exige el alta (QR + secreto + confirmación, `components/shared/totp-enrollment-form.jsx`) ahí mismo antes de dejar entrar; con 2FA activo, solo pide el código. QR renderizado client-side con `react-native-qrcode-svg` (sobre `react-native-svg`, ya instalado — sin módulo nativo nuevo).
 
 ## Fase 3 — Gestión global de usuarios
 
-Backend ya cubierto en Fase 0 (listado + cambio de estado). Frontend: tabla con filtros (molde `payments-list.jsx`), modal de cambio de estado (`ConfirmDestructiveModal`), modal de otorgar/revocar admin.
+**Entregada completa** (backend PR #142, frontend en la misma rama que esta nota).
+
+- [x] Backend: `GET /admin/users` (paginado, filtros estado/rol/texto libre, roles resueltos en batch) + `PATCH /admin/users/:id/status` (admin-only, paralelo al self-only existente) — sección 5 de `tasks.md`.
+- [x] Frontend: `components/admin/admin-users-tab.jsx` (tabla responsive, molde `payments-list.jsx`/`payment-row.jsx`), filtros (texto libre + `ResponsiveSelectField` para estado/rol, molde `team-search-screen.jsx`), paginación simple (anterior/siguiente).
+- [x] Acciones por fila: ver detalle (`admin-user-detail-modal.jsx`), cambiar estado (`change-user-status-modal.jsx`, select + confirmar), otorgar/revocar rol admin (reusa `ConfirmDestructiveModal`).
+- **Alcance recortado a propósito**: "Ver detalle" muestra solo los campos que ya trae el listado (nombre, email, estado, roles, fecha de alta) — la spec original pedía también equipos + historial de pagos resumido ahí, pero eso necesita endpoints/agregación que no existen todavía. Queda para un incremento futuro, no bloqueante para el resto del módulo.
 
 ## Fase 4 — Accesos y permisos por rol/plan + Precios y alcances de planes
 
