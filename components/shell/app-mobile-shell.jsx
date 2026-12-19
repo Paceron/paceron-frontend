@@ -18,6 +18,8 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
 import { IconButton } from '../shared/icon-button.jsx';
+import { useTotpStatus } from '../../hooks/use-totp.js';
+import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
 
 const isWeb = Platform.OS === 'web';
 const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
@@ -66,6 +68,10 @@ function NavigationDrawer({ open, pathname, onClose }) {
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
+  // Solo se consulta si el usuario tiene rol admin -- nada que gatear para
+  // quien nunca va a ver la fila de entrada (ver hooks/use-totp.js).
+  const { active: totpActive } = useTotpStatus(userId, hasPlatformAdminRole);
+  const [totpGateVisible, setTotpGateVisible] = useState(false);
 
   // activeRole, no un userRole estático que nunca llegó a existir en el
   // modelo real (el backend no trackea "el" rol, solo el conjunto
@@ -104,9 +110,24 @@ function NavigationDrawer({ open, pathname, onClose }) {
     onClose();
   };
 
+  // El drawer sigue montado cuando está cerrado (translateX, ver nota
+  // "Drawer de navegación cerrado" en CLAUDE.md) -- el estado del gate
+  // sobrevive el cierre de la fila que lo dispara, a diferencia del
+  // DropdownMenu de la web shell (se desmonta, por eso ahí el gate vive un
+  // nivel más arriba, en AppWebShell).
   const handleEnterAdminMode = () => {
+    if (totpActive) {
+      setTotpGateVisible(true);
+      onClose();
+      return;
+    }
     useAuthStore.getState().enterAdminMode();
     onClose();
+  };
+
+  const handleTotpVerified = () => {
+    setTotpGateVisible(false);
+    useAuthStore.getState().enterAdminMode();
   };
 
   // logout() ahora pega al backend (revoca el refresh token) antes de
@@ -310,6 +331,9 @@ function NavigationDrawer({ open, pathname, onClose }) {
           </SafeAreaView>
         </View>
       </Animated.View>
+      {user && hasPlatformAdminRole && (
+        <AdminTotpGateModal onCancel={() => setTotpGateVisible(false)} onVerified={handleTotpVerified} userId={userId} visible={totpGateVisible} />
+      )}
     </>
   );
 }
