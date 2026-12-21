@@ -196,7 +196,7 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                   <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-settings-label" testID="web-narrow-drawer-settings-label">Ajustes</Text>
                 </Pressable>
                 <Pressable
-                  className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' ? 'border-r border-slate-200 dark:border-slate-800' : ''}`}
+                  className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' || activeRole === 'trainer' ? 'border-r border-slate-200 dark:border-slate-800' : ''}`}
                   nativeID="web-narrow-drawer-notifications-row"
                   onPress={() => goTo('/notifications')}
                   testID="web-narrow-drawer-notifications-row"
@@ -212,6 +212,19 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                 {/* Gamificación es un módulo pensado para corredores --
                     oculto para entrenador a propósito (pedido real,
                     2026-10-15), reversible: solo este guard de `activeRole`. */}
+                {/* Asistente de IA (feature/ai-assistant-chat): solo entrenador, ocupa
+                    el lugar que Logros ocupa para el corredor. */}
+                {activeRole === 'trainer' && (
+                  <Pressable
+                    className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+                    nativeID="web-narrow-drawer-assistant-row"
+                    onPress={() => goTo('/assistant')}
+                    testID="web-narrow-drawer-assistant-row"
+                  >
+                    <MaterialCommunityIcons color={colors.onSurfaceVariant} name="robot-outline" size={18} />
+                    <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-assistant-label" testID="web-narrow-drawer-assistant-label">Asistente</Text>
+                  </Pressable>
+                )}
                 {activeRole === 'runner' && (
                   <Pressable
                     className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"

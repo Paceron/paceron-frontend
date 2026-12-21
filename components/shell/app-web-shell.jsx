@@ -237,6 +237,17 @@ function TopBar({ isGuest, userName, userPhotoUrl, userInitials, activeRole, dro
                 )}
               </IconButton>
             </IconTooltip>
+            {activeRole === 'trainer' && (
+              <IconTooltip idPrefix="web-shell-topbar-assistant-button-tooltip" label="Asistente IA">
+                <IconButton
+                  icon="robot-outline"
+                  iconSize={20}
+                  idPrefix="web-shell-topbar-assistant-button"
+                  label="Asistente IA"
+                  onPress={() => router.push('/assistant')}
+                />
+              </IconTooltip>
+            )}
             {/* Gamificación (rachas/logros/competencias) es un módulo pensado
                 para corredores -- oculto para entrenador a propósito
                 (pedido real, 2026-10-15), reversible: solo este guard de
