@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { isWeb } from '../../utils/platform.js';
+import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
+import { AI_CONVERSATIONS_KEY, useAiConversations } from '../../hooks/use-ai-conversations.js';
+import { AssistantConversationList } from './assistant-conversation-list.jsx';
 import { goBackOr } from '../../utils/go-back.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
@@ -12,6 +16,7 @@ import { IconButton } from '../shared/icon-button.jsx';
 import {
   AI_MAX_TEXT_LENGTH,
   createAiSession,
+  getAiConversation,
   isAiSessionGone,
   sendAiMessage,
 } from '../../services/ai-assistant.js';
@@ -131,8 +136,17 @@ function AssistantChat() {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [loadingConversation, setLoadingConversation] = useState(false);
+  const [currentId, setCurrentId] = useState(null);
+  const [showList, setShowList] = useState(false);
   const sessionRef = useRef(null);
   const scrollRef = useRef(null);
+  const queryClient = useQueryClient();
+  const narrow = useIsNarrowWeb();
+  // En web ancha el listado va al costado del chat; en angosto y en nativo,
+  // en lugar del chat, detrás del botón de historial.
+  const sideBySide = isWeb && !narrow;
+  const conversations = useAiConversations();
 
   useEffect(() => {
     const t = setTimeout(() => scrollRef.current?.scrollToEnd?.({ animated: true }), 50);
@@ -141,17 +155,22 @@ function AssistantChat() {
 
   const add = (message) => setMessages((prev) => [...prev, { id: newId(), ...message }]);
 
+  const openSession = async () => {
+    const { sessionId } = await createAiSession();
+    sessionRef.current = sessionId;
+    setCurrentId(sessionId);
+    return sessionId;
+  };
+
   const ask = async (text) => {
-    if (!sessionRef.current) {
-      sessionRef.current = (await createAiSession()).sessionId;
-    }
+    if (!sessionRef.current) await openSession();
     try {
       return await sendAiMessage(sessionRef.current, text);
     } catch (error) {
       if (!isAiSessionGone(error)) throw error;
       // La conversación se perdió del lado del servidor: se abre otra y se
       // reenvía el mismo mensaje una sola vez.
-      sessionRef.current = (await createAiSession()).sessionId;
+      await openSession();
       return await sendAiMessage(sessionRef.current, text);
     }
   };
@@ -173,14 +192,53 @@ function AssistantChat() {
       add({ role: 'error', text: error?.message || 'No pude responder. Probá de nuevo.' });
     } finally {
       setSending(false);
+      queryClient.invalidateQueries({ queryKey: AI_CONVERSATIONS_KEY });
     }
   };
 
   const reset = () => {
     sessionRef.current = null;
+    setCurrentId(null);
     setMessages([]);
     setDraft('');
+    setShowList(false);
   };
+
+  // Reabre una conversación del listado: trae sus mensajes del servidor de IA
+  // (vía backend) y sigue en esa misma sesión.
+  const openConversation = async (conversation) => {
+    if (sending || loadingConversation) return;
+    setShowList(false);
+    if (conversation.sessionId === currentId) return;
+    setLoadingConversation(true);
+    setDraft('');
+    try {
+      const conv = await getAiConversation(conversation.sessionId);
+      const loaded = conv.messages.map((m) => ({ id: newId(), ...m }));
+      const closed = conv.status === 'closed';
+      sessionRef.current = closed ? null : conv.sessionId;
+      setCurrentId(conv.sessionId);
+      setMessages(closed
+        ? [...loaded, { id: newId(), role: 'notice', text: 'Esta conversación terminó. Si escribís, empieza una nueva.' }]
+        : loaded);
+    } catch (error) {
+      sessionRef.current = null;
+      setCurrentId(null);
+      setMessages([{
+        id: newId(),
+        role: 'error',
+        text: isAiSessionGone(error)
+          ? 'Esa conversación ya no está en el servidor de IA. Escribí para empezar una nueva.'
+          : error?.message || 'No pude abrir la conversación. Probá de nuevo.',
+      }]);
+    } finally {
+      setLoadingConversation(false);
+    }
+  };
+
+  const list = (
+    <AssistantConversationList onNew={reset} onSelect={openConversation} query={conversations} selectedId={currentId} />
+  );
 
   const onKeyPress = (e) => {
     // En web, Enter manda y Shift+Enter hace salto de línea.
@@ -197,13 +255,22 @@ function AssistantChat() {
       nativeID="assistant-chat-screen"
       testID="assistant-chat-screen"
     >
-      <View className={`w-full flex-1 self-center px-3 pb-3 pt-2 ${isWeb ? 'max-w-3xl' : ''}`} nativeID="assistant-chat-column" testID="assistant-chat-column">
+      <View className={`w-full flex-1 self-center px-3 pb-3 pt-2 ${sideBySide ? 'max-w-6xl' : isWeb ? 'max-w-3xl' : ''}`} nativeID="assistant-chat-column" testID="assistant-chat-column">
         <View className="flex-row items-center gap-2 py-2" nativeID="assistant-chat-header" testID="assistant-chat-header">
           <ScreenBackButton idPrefix="assistant-chat-back" onPress={() => goBackOr(router)} />
           <View className="flex-1 flex-row items-center gap-2" nativeID="assistant-chat-title-row" testID="assistant-chat-title-row">
             <MaterialCommunityIcons color={colors.primary} name="robot-outline" size={22} />
             <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="assistant-chat-title" testID="assistant-chat-title">Asistente Paceron</Text>
           </View>
+          {!sideBySide && (
+            <IconButton
+              icon={showList ? 'message-text-outline' : 'history'}
+              iconSize={20}
+              idPrefix="assistant-chat-history"
+              label={showList ? 'Volver al chat' : 'Conversaciones'}
+              onPress={() => setShowList((v) => !v)}
+            />
+          )}
           <IconButton
             disabled={sending || messages.length === 0}
             icon="message-plus-outline"
@@ -214,53 +281,70 @@ function AssistantChat() {
           />
         </View>
 
-        <View className="flex-1 overflow-hidden rounded-2xl bg-white dark:bg-surface" nativeID="assistant-chat-card" testID="assistant-chat-card">
-          {messages.length === 0 && !sending ? (
-            <EmptyState onPick={(s) => send(s)} />
-          ) : (
-            <ScrollView
-              contentContainerStyle={{ gap: 12, padding: 16 }}
-              nativeID="assistant-chat-messages"
-              ref={scrollRef}
-              testID="assistant-chat-messages"
-            >
-              {messages.map((m) => <MessageRow key={m.id} message={m} />)}
-              {sending && (
-                <View className="flex-row items-center gap-2 self-start px-2 py-1" nativeID="assistant-chat-pending" testID="assistant-chat-pending">
-                  <ActivityIndicator color={colors.primary} size="small" />
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="assistant-chat-pending-label" testID="assistant-chat-pending-label">Pensando…</Text>
-                </View>
-              )}
-            </ScrollView>
+        <View className="flex-1 flex-row gap-3" nativeID="assistant-chat-body" testID="assistant-chat-body">
+          {sideBySide && (
+            <View className="w-72 overflow-hidden rounded-2xl bg-white dark:bg-surface" nativeID="assistant-chat-sidebar" testID="assistant-chat-sidebar">
+              {list}
+            </View>
           )}
+          {!sideBySide && showList ? (
+            <View className="flex-1 overflow-hidden rounded-2xl bg-white dark:bg-surface" nativeID="assistant-chat-list-card" testID="assistant-chat-list-card">
+              {list}
+            </View>
+          ) : (
+            <View className="flex-1 overflow-hidden rounded-2xl bg-white dark:bg-surface" nativeID="assistant-chat-card" testID="assistant-chat-card">
+              {loadingConversation ? (
+                <View className="flex-1 items-center justify-center" nativeID="assistant-chat-loading" testID="assistant-chat-loading">
+                  <ActivityIndicator color={colors.primary} />
+                </View>
+              ) : messages.length === 0 && !sending ? (
+                <EmptyState onPick={(s) => send(s)} />
+              ) : (
+                <ScrollView
+                  contentContainerStyle={{ gap: 12, padding: 16 }}
+                  nativeID="assistant-chat-messages"
+                  ref={scrollRef}
+                  testID="assistant-chat-messages"
+                >
+                  {messages.map((m) => <MessageRow key={m.id} message={m} />)}
+                  {sending && (
+                    <View className="flex-row items-center gap-2 self-start px-2 py-1" nativeID="assistant-chat-pending" testID="assistant-chat-pending">
+                      <ActivityIndicator color={colors.primary} size="small" />
+                      <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="assistant-chat-pending-label" testID="assistant-chat-pending-label">Pensando…</Text>
+                    </View>
+                  )}
+                </ScrollView>
+              )}
 
-          <View className="flex-row items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700" nativeID="assistant-chat-composer" testID="assistant-chat-composer">
-            <TextInput
-              accessibilityLabel="Mensaje para el asistente"
-              className="max-h-32 min-h-[40px] flex-1 rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-900 dark:bg-slate-800 dark:text-white"
-              editable={!sending}
-              maxLength={AI_MAX_TEXT_LENGTH}
-              multiline
-              nativeID="assistant-chat-input"
-              onChangeText={setDraft}
-              onKeyPress={onKeyPress}
-              placeholder="Escribí tu pregunta…"
-              placeholderTextColor={colors.onSurfaceVariant}
-              testID="assistant-chat-input"
-              value={draft}
-            />
-            <IconButton
-              disabled={sending || !draft.trim()}
-              icon="send"
-              iconSize={18}
-              idPrefix="assistant-chat-send"
-              label="Enviar"
-              loading={sending}
-              onPress={() => send()}
-              size={40}
-              variant="primary"
-            />
-          </View>
+              <View className="flex-row items-end gap-2 border-t border-slate-200 p-3 dark:border-slate-700" nativeID="assistant-chat-composer" testID="assistant-chat-composer">
+                <TextInput
+                  accessibilityLabel="Mensaje para el asistente"
+                  className="max-h-32 min-h-[40px] flex-1 rounded-xl bg-slate-100 px-3 py-2.5 text-sm text-slate-900 dark:bg-slate-800 dark:text-white"
+                  editable={!sending && !loadingConversation}
+                  maxLength={AI_MAX_TEXT_LENGTH}
+                  multiline
+                  nativeID="assistant-chat-input"
+                  onChangeText={setDraft}
+                  onKeyPress={onKeyPress}
+                  placeholder="Escribí tu pregunta…"
+                  placeholderTextColor={colors.onSurfaceVariant}
+                  testID="assistant-chat-input"
+                  value={draft}
+                />
+                <IconButton
+                  disabled={sending || !draft.trim()}
+                  icon="send"
+                  iconSize={18}
+                  idPrefix="assistant-chat-send"
+                  label="Enviar"
+                  loading={sending}
+                  onPress={() => send()}
+                  size={40}
+                  variant="primary"
+                />
+              </View>
+            </View>
+          )}
         </View>
         <Text className="mt-2 text-center text-[11px] text-slate-400 dark:text-slate-500" nativeID="assistant-chat-disclaimer" testID="assistant-chat-disclaimer">
           El asistente puede equivocarse. Respuestas basadas en la guía de uso de Paceron.

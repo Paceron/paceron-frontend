@@ -1,7 +1,9 @@
 import {
   AI_REQUEST_TIMEOUT_MS,
   createAiSession,
+  getAiConversation,
   isAiSessionGone,
+  listAiConversations,
   normalizeAiReply,
   sendAiMessage,
 } from '../services/ai-assistant.js';
@@ -12,10 +14,52 @@ jest.mock('../store/auth-store.js', () => ({
 jest.mock('../config/env.js', () => ({ USE_MOCKS: false, API_BASE_URL: 'https://api.test/api/v1' }));
 
 const mockPost = jest.fn();
-jest.mock('../services/api.js', () => ({ __esModule: true, default: { post: (...a) => mockPost(...a) } }));
+const mockGet = jest.fn();
+jest.mock('../services/api.js', () => ({
+  __esModule: true,
+  default: { post: (...a) => mockPost(...a), get: (...a) => mockGet(...a) },
+}));
 
 describe('ai-assistant service', () => {
-  beforeEach(() => mockPost.mockReset());
+  beforeEach(() => {
+    mockPost.mockReset();
+    mockGet.mockReset();
+  });
+
+  test('listAiConversations normaliza el listado', async () => {
+    mockGet.mockResolvedValue({
+      conversations: [
+        { session_id: 's1', harness: 'sql', title: '¿cuántos corredores?', status: 'open', message_count: 2, updated_at: '2026-12-21T03:00:00Z' },
+        { session_id: 's2', harness: 'rag', title: '', status: 'closed', message_count: 1, updated_at: '2026-12-20T03:00:00Z' },
+      ],
+    });
+    const list = await listAiConversations();
+    expect(mockGet).toHaveBeenCalledWith('/ai/conversations');
+    expect(list).toEqual([
+      { sessionId: 's1', harness: 'sql', title: '¿cuántos corredores?', status: 'open', messageCount: 2, updatedAt: '2026-12-21T03:00:00Z' },
+      { sessionId: 's2', harness: 'rag', title: 'Conversación sin título', status: 'closed', messageCount: 1, updatedAt: '2026-12-20T03:00:00Z' },
+    ]);
+  });
+
+  test('listAiConversations tolera una respuesta vacía', async () => {
+    mockGet.mockResolvedValue(null);
+    await expect(listAiConversations()).resolves.toEqual([]);
+  });
+
+  test('getAiConversation trae los mensajes con su razonamiento', async () => {
+    mockGet.mockResolvedValue({
+      session_id: 's1', harness: 'rag', status: 'open',
+      messages: [{ role: 'user', text: 'hola' }, { role: 'assistant', text: 'Hola', thinking: [' saludo ', ''] }],
+    });
+    const conv = await getAiConversation('s 1');
+    expect(mockGet).toHaveBeenCalledWith('/ai/sessions/s%201', { timeout: 30000 });
+    expect(conv).toEqual({
+      sessionId: 's1',
+      harness: 'rag',
+      status: 'open',
+      messages: [{ role: 'user', text: 'hola', thinking: [] }, { role: 'assistant', text: 'Hola', thinking: ['saludo'] }],
+    });
+  });
 
   test('createAiSession devuelve el id de la sesión', async () => {
     mockPost.mockResolvedValue({ session_id: 's1' });

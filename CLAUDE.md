@@ -533,7 +533,9 @@ Ruta `/assistant` (`components/assistant/assistant-chat-screen.jsx`), solo con e
 
 - **Síncrono, sin WebSocket ni polling:** la respuesta llega entera (`{status, text, thinking[]}`) y puede tardar decenas de segundos, por eso el `post` va con `timeout` de 160 s (el default de `services/api.js` es 30 s).
 - **El razonamiento del modelo (`thinking`) se muestra plegado** ("Razonamiento · N pasos"), como DeepSeek/ChatGPT.
-- **El chat no se persiste en el front:** vive en estado local. Si la sesión se pierde (404, o 409 `session_closed`), se abre otra y se reenvía el mensaje una vez; con `status: "closed"` el próximo mensaje abre una nueva.
+- **Historial de conversaciones** (`assistant-conversation-list.jsx`, `hooks/use-ai-conversations.js`): `GET /ai/conversations` lista, `GET /ai/sessions/{id}` reabre una con sus mensajes y el razonamiento de cada respuesta. En web ancha va al costado del chat; en angosto y nativo, detrás del botón de historial del header. Se invalida después de cada turno. El chat en curso vive en estado local; los mensajes guardados viven en el servidor de IA.
+- **Un color por tipo de conversación** (`utils/ai-conversation-kinds.js`, uno por harness del servidor de IA): Ayuda de uso (`rag`, celeste), Consultas (`sql`, violeta), Ejercicios (`exercises`, ámbar). El color va en la barra de la fila, pero nunca solo: cada fila lleva también la etiqueta y el ícono del tipo, y el listado arranca con la leyenda.
+- Si la sesión se pierde (404, o 409 `session_closed`), se abre otra y se reenvía el mensaje una vez; con `status: "closed"` el próximo mensaje abre una nueva. Reabrir una conversación que el servidor de IA ya no tiene muestra un aviso y deja escribir para empezar otra.
 - Sin mocks a propósito: con `EXPO_PUBLIC_USE_MOCKS=true` la pantalla se ve, pero mandar un mensaje da error de red.
 
 ## Quirks conocidos

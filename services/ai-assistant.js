@@ -40,3 +40,38 @@ export function isAiSessionGone(error) {
   const code = error?.data?.code;
   return error?.status === 404 || (error?.status === 409 && code === 'session_closed');
 }
+
+const UNTITLED = 'Conversación sin título';
+
+// GET /ai/conversations — las conversaciones del usuario, más recientes
+// primero. `harness` es el tipo (rag, sql, exercises): ver
+// utils/ai-conversation-kinds.js.
+export async function listAiConversations() {
+  const data = await api.get('/ai/conversations');
+  const rows = Array.isArray(data?.conversations) ? data.conversations : [];
+  return rows.map((c) => ({
+    sessionId: c.session_id,
+    harness: c.harness ?? 'rag',
+    title: c.title?.trim() || UNTITLED,
+    status: c.status ?? 'open',
+    messageCount: c.message_count ?? 0,
+    updatedAt: c.updated_at ?? null,
+  }));
+}
+
+// GET /ai/sessions/{id} — una conversación con sus mensajes, para reabrirla.
+// Cada respuesta trae el razonamiento de su turno.
+export async function getAiConversation(sessionId) {
+  const data = await api.get(`/ai/sessions/${encodeURIComponent(sessionId)}`, { timeout: 30000 });
+  const messages = Array.isArray(data?.messages) ? data.messages : [];
+  return {
+    sessionId: data?.session_id ?? sessionId,
+    harness: data?.harness ?? 'rag',
+    status: data?.status ?? 'open',
+    messages: messages.map((m) => ({
+      role: m.role === 'user' ? 'user' : 'assistant',
+      text: typeof m.text === 'string' ? m.text : '',
+      thinking: normalizeAiReply(m).thinking,
+    })),
+  };
+}
