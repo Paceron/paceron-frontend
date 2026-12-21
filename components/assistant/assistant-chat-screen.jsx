@@ -140,6 +140,8 @@ function AssistantChat() {
   const [currentId, setCurrentId] = useState(null);
   const [showList, setShowList] = useState(false);
   const sessionRef = useRef(null);
+  // Dónde corre el modelo ("gpu" o "cpu"): decide cuánto esperar cada respuesta.
+  const deviceRef = useRef('gpu');
   const scrollRef = useRef(null);
   const queryClient = useQueryClient();
   const narrow = useIsNarrowWeb();
@@ -156,8 +158,9 @@ function AssistantChat() {
   const add = (message) => setMessages((prev) => [...prev, { id: newId(), ...message }]);
 
   const openSession = async () => {
-    const { sessionId } = await createAiSession();
+    const { sessionId, device } = await createAiSession();
     sessionRef.current = sessionId;
+    deviceRef.current = device;
     setCurrentId(sessionId);
     return sessionId;
   };
@@ -165,13 +168,13 @@ function AssistantChat() {
   const ask = async (text) => {
     if (!sessionRef.current) await openSession();
     try {
-      return await sendAiMessage(sessionRef.current, text);
+      return await sendAiMessage(sessionRef.current, text, deviceRef.current);
     } catch (error) {
       if (!isAiSessionGone(error)) throw error;
       // La conversación se perdió del lado del servidor: se abre otra y se
       // reenvía el mismo mensaje una sola vez.
       await openSession();
-      return await sendAiMessage(sessionRef.current, text);
+      return await sendAiMessage(sessionRef.current, text, deviceRef.current);
     }
   };
 
@@ -217,6 +220,7 @@ function AssistantChat() {
       const loaded = conv.messages.map((m) => ({ id: newId(), ...m }));
       const closed = conv.status === 'closed';
       sessionRef.current = closed ? null : conv.sessionId;
+      deviceRef.current = conv.device;
       setCurrentId(conv.sessionId);
       setMessages(closed
         ? [...loaded, { id: newId(), role: 'notice', text: 'Esta conversación terminó. Si escribís, empieza una nueva.' }]

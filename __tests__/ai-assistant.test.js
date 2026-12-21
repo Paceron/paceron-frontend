@@ -1,5 +1,5 @@
 import {
-  AI_REQUEST_TIMEOUT_MS,
+  aiTimeoutMs,
   createAiSession,
   getAiConversation,
   isAiSessionGone,
@@ -48,7 +48,7 @@ describe('ai-assistant service', () => {
 
   test('getAiConversation trae los mensajes con su razonamiento', async () => {
     mockGet.mockResolvedValue({
-      session_id: 's1', harness: 'rag', status: 'open',
+      session_id: 's1', harness: 'rag', status: 'open', device: 'cpu',
       messages: [{ role: 'user', text: 'hola' }, { role: 'assistant', text: 'Hola', thinking: [' saludo ', ''] }],
     });
     const conv = await getAiConversation('s 1');
@@ -57,21 +57,37 @@ describe('ai-assistant service', () => {
       sessionId: 's1',
       harness: 'rag',
       status: 'open',
+      device: 'cpu',
       messages: [{ role: 'user', text: 'hola', thinking: [] }, { role: 'assistant', text: 'Hola', thinking: ['saludo'] }],
     });
   });
 
-  test('createAiSession devuelve el id de la sesión', async () => {
-    mockPost.mockResolvedValue({ session_id: 's1' });
-    await expect(createAiSession()).resolves.toEqual({ sessionId: 's1' });
+  test('createAiSession devuelve el id y dónde corre el modelo', async () => {
+    mockPost.mockResolvedValue({ session_id: 's1', device: 'cpu' });
+    await expect(createAiSession()).resolves.toEqual({ sessionId: 's1', device: 'cpu' });
     expect(mockPost).toHaveBeenCalledWith('/ai/sessions', {});
   });
 
-  test('sendAiMessage usa un timeout largo y normaliza la respuesta', async () => {
+  test('createAiSession sin device asume GPU', async () => {
+    mockPost.mockResolvedValue({ session_id: 's1' });
+    await expect(createAiSession()).resolves.toEqual({ sessionId: 's1', device: 'gpu' });
+  });
+
+  test('aiTimeoutMs: 160 s en GPU y 680 s en CPU', () => {
+    expect(aiTimeoutMs('gpu')).toBe(160000);
+    expect(aiTimeoutMs('cpu')).toBe(680000);
+    expect(aiTimeoutMs(undefined)).toBe(160000);
+    expect(aiTimeoutMs('otra')).toBe(160000);
+  });
+
+  test('sendAiMessage espera según el dispositivo y normaliza la respuesta', async () => {
     mockPost.mockResolvedValue({ status: 'answered', text: 'Así se crea un plan', thinking: [' busco planes ', '', null] });
-    const reply = await sendAiMessage('a/b', '¿cómo creo un plan?');
-    expect(mockPost).toHaveBeenCalledWith('/ai/sessions/a%2Fb/messages', { text: '¿cómo creo un plan?' }, { timeout: AI_REQUEST_TIMEOUT_MS });
+    const reply = await sendAiMessage('a/b', '¿cómo creo un plan?', 'cpu');
+    expect(mockPost).toHaveBeenCalledWith('/ai/sessions/a%2Fb/messages', { text: '¿cómo creo un plan?' }, { timeout: 680000 });
     expect(reply).toEqual({ status: 'answered', text: 'Así se crea un plan', thinking: ['busco planes'] });
+
+    await sendAiMessage('s1', 'hola');
+    expect(mockPost).toHaveBeenLastCalledWith('/ai/sessions/s1/messages', { text: 'hola' }, { timeout: 160000 });
   });
 
   test('normalizeAiReply tolera respuestas incompletas', () => {

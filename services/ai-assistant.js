@@ -6,20 +6,30 @@ import api from './api.js';
 // mostrarlos plegados. Sin mocks: sin servidor de IA no hay nada útil que
 // simular.
 
-// El servidor de IA corta a los 120 s; el backend espera 150 s.
-export const AI_REQUEST_TIMEOUT_MS = 160000;
+// Cuánto se espera cada respuesta según dónde corre el modelo (`device`, que
+// manda el backend al abrir o reabrir una conversación). En GPU el servidor de
+// IA corta a los 120 s y el backend a los 150 s; en CPU (llama.cpp) un turno
+// tarda minutos: 600 s y 660 s.
+const AI_TIMEOUT_MS = { gpu: 160000, cpu: 680000 };
+
+export function aiTimeoutMs(device) {
+  return device === 'cpu' ? AI_TIMEOUT_MS.cpu : AI_TIMEOUT_MS.gpu;
+}
+
+const deviceOf = (data) => (data?.device === 'cpu' ? 'cpu' : 'gpu');
 export const AI_MAX_TEXT_LENGTH = 1000;
 
-// POST /ai/sessions — abre una conversación nueva.
+// POST /ai/sessions — abre una conversación nueva. `device` ("gpu" o "cpu")
+// es dónde corre el modelo: decide cuánto esperar cada respuesta.
 export async function createAiSession() {
   const data = await api.post('/ai/sessions', {});
-  return { sessionId: data?.session_id ?? null };
+  return { sessionId: data?.session_id ?? null, device: deviceOf(data) };
 }
 
 // POST /ai/sessions/{id}/messages — status es "answered", "refused" o
 // "closed" (la conversación terminó y el próximo mensaje abre otra).
-export async function sendAiMessage(sessionId, text) {
-  const data = await api.post(`/ai/sessions/${encodeURIComponent(sessionId)}/messages`, { text }, { timeout: AI_REQUEST_TIMEOUT_MS });
+export async function sendAiMessage(sessionId, text, device) {
+  const data = await api.post(`/ai/sessions/${encodeURIComponent(sessionId)}/messages`, { text }, { timeout: aiTimeoutMs(device) });
   return normalizeAiReply(data);
 }
 
@@ -68,6 +78,7 @@ export async function getAiConversation(sessionId) {
     sessionId: data?.session_id ?? sessionId,
     harness: data?.harness ?? 'rag',
     status: data?.status ?? 'open',
+    device: deviceOf(data),
     messages: messages.map((m) => ({
       role: m.role === 'user' ? 'user' : 'assistant',
       text: typeof m.text === 'string' ? m.text : '',
