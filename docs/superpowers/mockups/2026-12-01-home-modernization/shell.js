@@ -5,8 +5,10 @@
   const role = q.get('role') === 'runner' ? 'runner' : 'trainer';
   const theme = q.get('theme') === 'light' || q.get('theme') === 'dark' ? q.get('theme') : (body.dataset.defaultTheme || 'dark');
   const screen = q.get('screen') || 'home';
+  // Una dirección puede fusionar dos vistas y ocultar la que sobra (`hideIn`).
+  const visibleView = (v) => (!v.roles || v.roles.includes(role)) && !(v.hideIn || []).includes(dir);
   const meta = (window.SCREENS_META || []).find((m) => m.id === screen) || { id: 'home', label: 'Inicio' };
-  const views = (meta.views || []).filter((v) => !v.roles || v.roles.includes(role));
+  const views = (meta.views || []).filter(visibleView);
   const view = views.some((v) => v.id === q.get('view')) ? q.get('view') : (views[0] ? views[0].id : '');
 
   document.documentElement.dataset.theme = theme;
@@ -73,6 +75,8 @@
     run: '<circle cx="14" cy="5" r="2"/><path d="m9 20 2.5-5-2-2 1-4 3 2 3 1"/><path d="m13.5 15 3 5"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
     stop: '<circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    spark: '<path d="M12 3.5c.7 4.6 3.4 7.3 8 8-4.6.7-7.3 3.4-8 8-.7-4.6-3.4-7.3-8-8 4.6-.7 7.3-3.4 8-8Z"/><path d="M19 3v4M17 5h4"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.5 3 7.8 7 9.5 4-1.7 7-5 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
     walk: '<circle cx="13" cy="4.2" r="1.7"/><path d="m11 21 1.6-5.4-2.2-2.2.9-4.2 2.8 1.6 1.8 2.6"/><path d="m14.6 15.6 2.4 5.4"/><path d="M8.6 21h2.6"/>',
     yoga: '<circle cx="12" cy="4.4" r="1.7"/><path d="M12 8v4.5"/><path d="M6.5 20 12 12.5 17.5 20"/><path d="M4 11.5h16"/>',
     speedometer: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M12 4v1.6M4.7 8.6l1.4.8M19.3 8.6l-1.4.8"/>',
@@ -98,7 +102,7 @@
   PACERON.href = (target, nextView) => {
     const p = new URLSearchParams({ screen: target, role, theme });
     const targetMeta = (window.SCREENS_META || []).find((m) => m.id === target);
-    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter((v) => !v.roles || v.roles.includes(role));
+    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter(visibleView);
     if (nextView) p.set('view', nextView);
     else if (targetViews.length) p.set('view', targetViews[0].id);
     return `?${p.toString()}`;
@@ -118,6 +122,9 @@
 
   const navHtml = NAV.map((item) => `<a href="${PACERON.href(item.id)}"${item.id === activeId ? ' aria-current="page"' : ''}>${PACERON.icon(item.icon, 'icon-sm')}${item.label}</a>`).join('');
 
+  // Asistente y Administración solo están en la propuesta, para el entrenador.
+  const modules = dir === 'paceron' && role === 'trainer';
+
   const drawerHtml = `
     <div class="drawer-veil" data-drawer-close>
       <aside class="drawer" role="dialog" aria-label="Menú">
@@ -128,11 +135,12 @@
             <small>${d.user.role} · ${d.team.name}</small>
           </div>
         </div>
-        <nav>${navHtml}</nav>
+        <nav>${navHtml}${modules ? `<a href="${PACERON.href('assistant')}"${screen === 'assistant' ? ' aria-current="page"' : ''}>${PACERON.icon('spark', 'icon-sm')}Asistente IA</a>` : ''}</nav>
         <div class="drawer-foot">
           <a href="${PACERON.href('home')}&role=${role === 'trainer' ? 'runner' : 'trainer'}">${PACERON.icon('switch', 'icon-sm')}Cambiar a ${role === 'trainer' ? 'corredor' : 'entrenador'}</a>
           <a href="?${new URLSearchParams({ screen, role, theme: theme === 'dark' ? 'light' : 'dark' })}">${PACERON.icon(theme === 'dark' ? 'sun' : 'moon', 'icon-sm')}Tema ${theme === 'dark' ? 'claro' : 'oscuro'}</a>
           <a href="${PACERON.href('profile')}">${PACERON.icon('user', 'icon-sm')}Ver perfil</a>
+          ${modules ? `<a href="${PACERON.href('admin')}">${PACERON.icon('shield', 'icon-sm')}Administración</a>` : ''}
           <a href="#" data-noop>${PACERON.icon('logout', 'icon-sm')}Cerrar sesión</a>
         </div>
       </aside>
@@ -147,6 +155,7 @@
       </a>
       <nav class="nav" aria-label="Principal">${navHtml}</nav>
       <div class="top-actions">
+        ${modules ? `<a class="icon-btn" href="${PACERON.href('assistant')}" aria-label="Asistente IA"${screen === 'assistant' ? ' aria-current="page"' : ''}>${PACERON.icon('spark')}</a>` : ''}
         <button class="icon-btn" aria-label="Notificaciones">${PACERON.icon('bell')}<span class="dot"></span></button>
         <a class="user-pill" href="${PACERON.href('profile')}">
           <span class="avatar">${d.user.initials}</span>

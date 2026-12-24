@@ -9,7 +9,7 @@
 <body>
   <header class="board-head">
     <h1>Modernización de Paceron</h1>
-    <p class="board-sub">Tres direcciones · diez pantallas · foco 1:1.</p>
+    <p class="board-sub">Cuatro direcciones · diez pantallas · foco 1:1.</p>
     <div class="board-meta">Datos de ejemplo · 2026.12.01</div>
   </header>
 
@@ -22,6 +22,7 @@
             <button type="button" data-value="base"><span class="seg-index">01</span>Base</button>
             <button type="button" data-value="pista"><span class="seg-index">02</span>Pista</button>
             <button type="button" data-value="pulso"><span class="seg-index">03</span>Pulso</button>
+            <button type="button" data-value="paceron"><span class="seg-index">04</span>Paceron</button>
           </div>
         </div>
         <div class="control-actions">
@@ -121,6 +122,7 @@
             <button type="button" data-value="base">Base</button>
             <button type="button" data-value="pista">Pista</button>
             <button type="button" data-value="pulso">Pulso</button>
+            <button type="button" data-value="paceron">Paceron</button>
           </div>
         </div>
         <div class="focus-field focus-field--screen">
@@ -207,6 +209,41 @@
         chip: 'Corredor primero · Momentum',
         defaultTheme: 'dark',
       },
+      paceron: {
+        thesis: 'La propuesta de DESIGN.md: Base como esqueleto, la composición de Pista y el orden de Pulso.',
+        change: 'Rediseña Inicio, Calendario, Asistencia, Corredores, Rendimiento y Sesión en vivo, y suma Asistente IA y Administración. El resto se hereda de Base.',
+        risk: 'Las pantallas heredadas todavía no siguen DESIGN.md: al navegar se nota la diferencia.',
+        chip: 'Propuesta · DESIGN.md',
+        defaultTheme: 'light',
+      },
+    };
+
+    // Lo que la dirección Paceron rediseña; el resto lo hereda de Base.
+    const PACERON_NOTES = {
+      home: 'Rediseñada. La próxima sesión y su acción van primero; semana y resumen al centro, lo secundario al costado. En desktop la acción es la que funciona en web; en 390, la de la app.',
+      'team:roster': 'Rediseñada. El entrenador ve cuota y actividad por corredor, con vencidos arriba. El corredor solo ve nombre, antigüedad y grupo.',
+      'performance:metrics': 'Rediseñada. KPIs y gráficos en una sola vista, con filtros cerrados. «Menor cumplimiento» es una tarjeta nueva sobre un endpoint que ya existe.',
+      'calendar:month': 'Rediseñada. Al lado del mes se ve el día elegido, sin modal. Lo que no entra se cuenta («+1 más») y se avisa cuando dos presenciales se superponen, como el jueves 3.',
+      'calendar:week': 'Rediseñada. Siete columnas en 1280 y una lista por día en angosto. La cancelada queda visible y tachada.',
+      'calendar:day': 'Rediseñada. Lista en orden, sin horas vacías, con las acciones al lado. Reemplaza también a la vista Detalle.',
+      'attendance:registro': 'Rediseñada. Primero quienes faltan confirmar, y el QR siempre a la vista en desktop. La app no tiene estado «Ausente»: las otras direcciones lo muestran por error.',
+      'attendance:seleccion': 'Rediseñada. La sesión de ahora queda a un toque, en lugar de tres selects. Sale del calendario que la app ya consulta.',
+      'assistant:chat': 'Módulo nuevo sobre la rama del asistente. Respuestas en texto plano y ancho de lectura; el razonamiento queda plegado. El tipo se distingue por ícono y etiqueta.',
+      'assistant:new': 'Conversación vacía, con las tres sugerencias que ya tiene la rama.',
+      'assistant:waiting': 'La respuesta no llega por partes y puede tardar. Muestra el tiempo y permite cancelar: las dos cosas faltan en la rama. Que la respuesta quede guardada al salir hay que confirmarlo con backend.',
+      'assistant:error': 'La pregunta no se pierde y se puede reintentar. Hoy la rama borra el borrador.',
+      'assistant:history': 'Mirar en 390 o 768: el listado ocupa la pantalla. En 1280 va siempre al costado.',
+      'admin:overview': 'Estado de la plataforma y qué atender primero. Según el spec del módulo; su backend todavía no existe. El orden de las secciones pasa de 8 pestañas a un menú agrupado.',
+      'admin:users': 'Sobre la rama de gestión de usuarios: mismos datos y filtros, con las tres acciones en un menú. Tu propia fila no tiene acciones.',
+      'admin:user-status': 'El botón nombra la acción y usa rojo cuando bloquea o suspende. Qué implican Pausada e Inactiva hay que confirmarlo con backend.',
+      'admin:support': 'Lista y conversación a la vez; en 390, tocar un ticket abre la vista Ticket. Según el spec del módulo; su backend todavía no existe.',
+      'admin:ticket': 'Mirar en 390: el ticket ocupa la pantalla y se vuelve con un enlace. En 1280 es igual a Soporte.',
+      'admin:plans': 'Edición de precio, orden y descripción. Según el spec del módulo; su backend todavía no existe. Falta definir qué pasa con las suscripciones activas cuando cambia un precio.',
+      'admin:access': 'Matriz de permisos por plan. Según el spec del módulo; su backend todavía no existe. Solo «Crear equipos» es un permiso real; los demás nombres son de ejemplo.',
+      'admin:finance': 'Mismo lenguaje que Finanzas del entrenador, con cada entrenador desplegable en sus equipos. Según el spec del módulo; su backend todavía no existe.',
+      'admin:operations': 'Conectados por actividad reciente y sesiones en vivo. Según el spec del módulo; su backend todavía no existe.',
+      'admin:tos': 'Versiones con su aceptación. Según el spec del módulo; su backend todavía no existe. Publicar obliga a todos los usuarios a volver a aceptar.',
+      'session:live': 'Rediseñada, mirar en 390. Lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque la app no tiene sesión en vivo en web.',
     };
 
     const NOTES = {
@@ -290,12 +327,12 @@
     const screenViews = $('screen-views');
 
     function availableScreens() {
-      return meta.filter((m) => !m.roles || m.roles.includes(state.role));
+      return meta.filter((m) => (!m.roles || m.roles.includes(state.role)) && (!m.onlyIn || m.onlyIn.includes(state.variant)));
     }
 
     function viewsOf(screenId) {
       const m = meta.find((x) => x.id === screenId);
-      return (m && m.views ? m.views : []).filter((v) => !v.roles || v.roles.includes(state.role));
+      return (m && m.views ? m.views : []).filter((v) => (!v.roles || v.roles.includes(state.role)) && !(v.hideIn || []).includes(state.variant));
     }
 
     function currentScreen() {
@@ -400,7 +437,9 @@
     }
 
     function noteForCurrentView() {
-      return VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      const note = VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      if (state.variant !== 'paceron') return note;
+      return PACERON_NOTES[`${state.screen}:${state.view}`] || PACERON_NOTES[state.screen] || `Heredada de Base, todavía sin rediseñar. ${note}`;
     }
 
     function renderNotes() {
