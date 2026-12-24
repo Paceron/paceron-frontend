@@ -30,6 +30,9 @@ colors:
   danger-dark: "#fb7185"
   ok-light: "#047857"
   ok-dark: "#34d399"
+  admin: "#4f46e5"
+  admin-tint-light: "#e0e7ff"
+  admin-tint-dark: "#272463"
 typography:
   display:
     fontFamily: "Orbitron_700Bold"
@@ -139,6 +142,9 @@ Neutros con sesgo verde en claro, azul tinta en oscuro, y una sola lima de marca
 - **Peligro** (`danger-*`): vencido, cancelado, error, borrar.
 - **Correcto** (`ok-*`): aprobado, al día, sincronizado.
 
+### Modo administración
+- **Índigo** (`admin`): franja que avisa que se está en modo administración. Su tinte marca la sección y la fila elegidas. No se usa fuera de ese modo, y adentro la acción principal sigue siendo lima.
+
 El color nunca va solo: siempre lo acompaña un texto o un ícono.
 
 ### Named Rules
@@ -185,6 +191,8 @@ El ancho máximo es 1280 px, con márgenes de 16 px. El corte entre shell angost
 - **Lista y detalle** (planes, sesiones): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
 - **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo.
+- **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.
+- **Módulo con muchas secciones** (administración): menú lateral agrupado en ancho y selector en angosto. Más de seis pestañas no van en una barra.
 - **Sesión en vivo** (solo app nativa): una pantalla sin scroll, controles de 72 px al alcance del pulgar, mapa y series en hojas.
 
 Separación: 8 a 12 px dentro de un grupo, 16 px dentro de una card, 20 a 24 px entre secciones.
@@ -222,7 +230,7 @@ Usar siempre el componente existente antes de crear otro.
 Píldoras firmes, con ícono cuando aclara la acción.
 - **Primario:** lima con tinta oscura, 44 px de alto (48 px en formularios).
 - **Secundario:** superficie propia y borde visible. Nunca texto suelto.
-- **Destructivo:** tinte rojo, borde y texto rojos. Confirma antes de actuar.
+- **Destructivo:** tinte rojo, borde y texto rojos. Confirma antes de actuar, y el botón nombra la acción ("Bloquear cuenta", no "Guardar").
 - **Estados:** `hover` y `active` bajan la opacidad. Cargando: spinner en el mismo botón, que queda deshabilitado.
 - **Solo ícono:** `IconButton` con etiqueta accesible.
 - **Área táctil:** 44 px como mínimo, sumando `hitSlop` si el botón se ve más chico.

@@ -52,6 +52,14 @@ window.SCREENS_META = [
     id: 'assistant', label: 'Asistente IA', group: 'Operación', icon: 'spark', roles: ['trainer'], onlyIn: ['paceron'],
     views: [{ id: 'chat', label: 'Conversación' }, { id: 'new', label: 'Nueva' }, { id: 'waiting', label: 'Esperando' }, { id: 'error', label: 'Error' }, { id: 'history', label: 'Listado' }],
   },
+  {
+    id: 'admin', label: 'Administración', group: 'Plataforma', icon: 'shield', roles: ['trainer'], onlyIn: ['paceron'],
+    views: [
+      { id: 'overview', label: 'Panel' }, { id: 'users', label: 'Usuarios' }, { id: 'user-status', label: 'Cambiar estado' },
+      { id: 'support', label: 'Soporte' }, { id: 'ticket', label: 'Ticket' }, { id: 'plans', label: 'Planes' }, { id: 'access', label: 'Accesos' },
+      { id: 'finance', label: 'Finanzas' }, { id: 'operations', label: 'Supervisión' }, { id: 'tos', label: 'Términos' },
+    ],
+  },
   { id: 'profile', label: 'Perfil', group: 'Cuenta', icon: 'user' },
   {
     id: 'session', label: 'Sesión', group: 'Operación', icon: 'play',

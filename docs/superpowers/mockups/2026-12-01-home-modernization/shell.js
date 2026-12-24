@@ -140,6 +140,7 @@
           <a href="${PACERON.href('home')}&role=${role === 'trainer' ? 'runner' : 'trainer'}">${PACERON.icon('switch', 'icon-sm')}Cambiar a ${role === 'trainer' ? 'corredor' : 'entrenador'}</a>
           <a href="?${new URLSearchParams({ screen, role, theme: theme === 'dark' ? 'light' : 'dark' })}">${PACERON.icon(theme === 'dark' ? 'sun' : 'moon', 'icon-sm')}Tema ${theme === 'dark' ? 'claro' : 'oscuro'}</a>
           <a href="${PACERON.href('profile')}">${PACERON.icon('user', 'icon-sm')}Ver perfil</a>
+          ${modules ? `<a href="${PACERON.href('admin')}">${PACERON.icon('shield', 'icon-sm')}Administración</a>` : ''}
           <a href="#" data-noop>${PACERON.icon('logout', 'icon-sm')}Cerrar sesión</a>
         </div>
       </aside>

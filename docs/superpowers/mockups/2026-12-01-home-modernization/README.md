@@ -45,6 +45,13 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. Por eso no tiene la vista «Gráficos». |
 | **Sesión en vivo** | Mirar en 390. Reloj, distancia y controles sin scroll; para el entrenador, primero quien necesita atención. En 768 y 1280 se ve un aviso: la app no tiene sesión en vivo en web. |
 
+**Módulos nuevos**, solo para el entrenador:
+
+| Módulo | Estado |
+|---|---|
+| **Asistente IA** | Sobre la rama `feature/ai-assistant-chat`. Suma tiempo de espera, cancelar y reintentar, que la rama no tiene. |
+| **Administración** | Usuarios sigue la rama `feature/admin-user-management`. Las otras siete secciones siguen el [spec](../../specs/2026-12-19-system-admin-module-design.md) y todavía no tienen backend. Las 8 pestañas pasan a un menú agrupado, y a un selector en pantallas angostas. |
+
 El resto se hereda de Base y todavía no sigue `DESIGN.md`; las notas del tablero lo avisan en cada pantalla.
 
 **Decidido (2026-12-24):** se unen KPIs y Gráficos en una vista, y entra la tarjeta «Menor cumplimiento», que no existe hoy en la app. Usa el endpoint de leaderboard ya disponible; el ranking completo sigue en Equipo.
@@ -94,9 +101,10 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 - `board.css` — estilos del tablero.
 - `variant-base.html`, `variant-pista.html`, `variant-pulso.html`, `variant-paceron.html` — hosts de cada dirección.
 - `paceron-data.js`, `screens-paceron.js`, `paceron.css` — la propuesta; carga Base y reemplaza lo que rediseña.
+- `screens-paceron-assistant.js`, `screens-paceron-admin.js`, `paceron-modules.css` — Asistente IA y Administración.
 - `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
 - `shell.js` — navegación, roles, temas y registro de pantallas.
-- `screen-meta.js` — qué pantallas y vistas existen y para qué rol; `hideIn` oculta una vista en una dirección.
+- `screen-meta.js` — qué pantallas y vistas existen y para qué rol; `hideIn` oculta una vista en una dirección y `onlyIn` limita una pantalla a las que la tienen.
 - `<área>.css` / `<área>-data.js` / `screens-<dirección>-<área>.js` — calendario, equipo, rendimiento, catálogo, historial, asistencia, finanzas, perfil y sesión.
 - `assets/` — logo y tipografía, copiados porque `file://` bloquea archivos de carpetas superiores.
 
