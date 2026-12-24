@@ -693,3 +693,8 @@ body.is-focus { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }
 }
+
+/* Con cuatro direcciones, el índice no entra en pantallas angostas. */
+@media (max-width: 480px) {
+  .direction-seg .seg-index { display: none; }
+}

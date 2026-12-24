@@ -98,7 +98,7 @@ components:
 
 # Design System: Paceron
 
-> **Estado: dirección acordada para migrar, no descripción exacta del código de hoy.** Donde la app todavía difiere está anotado en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
+> **Estado: dirección acordada para migrar, no descripción exacta del código de hoy.** Donde la app todavía difiere está anotado en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md) y se ve aplicado en la dirección **Paceron** de los [mockups](docs/superpowers/mockups/2026-12-01-home-modernization/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
 
 ## Overview
 

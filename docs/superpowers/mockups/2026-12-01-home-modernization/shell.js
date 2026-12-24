@@ -5,8 +5,10 @@
   const role = q.get('role') === 'runner' ? 'runner' : 'trainer';
   const theme = q.get('theme') === 'light' || q.get('theme') === 'dark' ? q.get('theme') : (body.dataset.defaultTheme || 'dark');
   const screen = q.get('screen') || 'home';
+  // Una dirección puede fusionar dos vistas y ocultar la que sobra (`hideIn`).
+  const visibleView = (v) => (!v.roles || v.roles.includes(role)) && !(v.hideIn || []).includes(dir);
   const meta = (window.SCREENS_META || []).find((m) => m.id === screen) || { id: 'home', label: 'Inicio' };
-  const views = (meta.views || []).filter((v) => !v.roles || v.roles.includes(role));
+  const views = (meta.views || []).filter(visibleView);
   const view = views.some((v) => v.id === q.get('view')) ? q.get('view') : (views[0] ? views[0].id : '');
 
   document.documentElement.dataset.theme = theme;
@@ -98,7 +100,7 @@
   PACERON.href = (target, nextView) => {
     const p = new URLSearchParams({ screen: target, role, theme });
     const targetMeta = (window.SCREENS_META || []).find((m) => m.id === target);
-    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter((v) => !v.roles || v.roles.includes(role));
+    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter(visibleView);
     if (nextView) p.set('view', nextView);
     else if (targetViews.length) p.set('view', targetViews[0].id);
     return `?${p.toString()}`;

@@ -9,7 +9,7 @@
 <body>
   <header class="board-head">
     <h1>Modernización de Paceron</h1>
-    <p class="board-sub">Tres direcciones · diez pantallas · foco 1:1.</p>
+    <p class="board-sub">Cuatro direcciones · diez pantallas · foco 1:1.</p>
     <div class="board-meta">Datos de ejemplo · 2026.12.01</div>
   </header>
 
@@ -22,6 +22,7 @@
             <button type="button" data-value="base"><span class="seg-index">01</span>Base</button>
             <button type="button" data-value="pista"><span class="seg-index">02</span>Pista</button>
             <button type="button" data-value="pulso"><span class="seg-index">03</span>Pulso</button>
+            <button type="button" data-value="paceron"><span class="seg-index">04</span>Paceron</button>
           </div>
         </div>
         <div class="control-actions">
@@ -121,6 +122,7 @@
             <button type="button" data-value="base">Base</button>
             <button type="button" data-value="pista">Pista</button>
             <button type="button" data-value="pulso">Pulso</button>
+            <button type="button" data-value="paceron">Paceron</button>
           </div>
         </div>
         <div class="focus-field focus-field--screen">
@@ -207,6 +209,21 @@
         chip: 'Corredor primero · Momentum',
         defaultTheme: 'dark',
       },
+      paceron: {
+        thesis: 'La propuesta de DESIGN.md: Base como esqueleto, la composición de Pista y el orden de Pulso.',
+        change: 'Rediseña Inicio, Corredores, Rendimiento y Sesión en vivo, solo con datos que la app ya recibe. El resto se hereda de Base.',
+        risk: 'Las pantallas heredadas todavía no siguen DESIGN.md: al navegar se nota la diferencia.',
+        chip: 'Propuesta · DESIGN.md',
+        defaultTheme: 'light',
+      },
+    };
+
+    // Lo que la dirección Paceron rediseña; el resto lo hereda de Base.
+    const PACERON_NOTES = {
+      home: 'Rediseñada. La próxima sesión y su acción van primero; semana y resumen al centro, lo secundario al costado. En desktop la acción es la que funciona en web; en 390, la de la app.',
+      'team:roster': 'Rediseñada. El entrenador ve cuota y actividad por corredor, con vencidos arriba. El corredor solo ve nombre, antigüedad y grupo.',
+      'performance:metrics': 'Rediseñada. KPIs y gráficos en una sola vista, con filtros cerrados. «Menor cumplimiento» es una propuesta nueva sobre un endpoint que ya existe.',
+      'session:live': 'Rediseñada, mirar en 390. Lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque la app no tiene sesión en vivo en web.',
     };
 
     const NOTES = {
@@ -295,7 +312,7 @@
 
     function viewsOf(screenId) {
       const m = meta.find((x) => x.id === screenId);
-      return (m && m.views ? m.views : []).filter((v) => !v.roles || v.roles.includes(state.role));
+      return (m && m.views ? m.views : []).filter((v) => (!v.roles || v.roles.includes(state.role)) && !(v.hideIn || []).includes(state.variant));
     }
 
     function currentScreen() {
@@ -400,7 +417,9 @@
     }
 
     function noteForCurrentView() {
-      return VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      const note = VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      if (state.variant !== 'paceron') return note;
+      return PACERON_NOTES[`${state.screen}:${state.view}`] || PACERON_NOTES[state.screen] || `Heredada de Base, todavía sin rediseñar. ${note}`;
     }
 
     function renderNotes() {

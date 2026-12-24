@@ -11,7 +11,7 @@ window.SCREENS_META = [
   },
   {
     id: 'performance', label: 'Rendimiento', group: 'Equipos', icon: 'chart',
-    views: [{ id: 'metrics', label: 'Métricas' }, { id: 'charts', label: 'Gráficos' }, { id: 'comparison', label: 'Comparación' }],
+    views: [{ id: 'metrics', label: 'Métricas' }, { id: 'charts', label: 'Gráficos', hideIn: ['paceron'] }, { id: 'comparison', label: 'Comparación' }],
   },
   {
     id: 'calendar', label: 'Calendario', group: 'Entrenamientos', icon: 'calendar',

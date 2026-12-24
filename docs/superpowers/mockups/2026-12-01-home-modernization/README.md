@@ -8,7 +8,7 @@ Abrir `index.html` en el navegador (funciona con `file://`, todo está autoconte
 
 El tablero tiene:
 
-- **Dirección**: Base / Pista / Pulso, en un selector segmentado. La activa se lleva el lima y su tinte.
+- **Dirección**: Base / Pista / Pulso / Paceron, en un selector segmentado. La activa se lleva el lima y su tinte.
 - **Pantalla**: las diez pantallas principales, agrupadas por área en una tira de chips con scroll horizontal.
 - **Vista**: mes/semana/día, corredores/grupos/competencias, cobros/pagos, previo/en vivo/revisión, etc. Aparece como una fila de subrayado solo cuando la pantalla tiene vistas, y las notas cambian con la vista.
 - **Rol**: entrenador / corredor. Filtra pantallas y vistas que no aplican.
@@ -34,9 +34,24 @@ El hash guarda dirección, pantalla, vista, rol, tema y ancho: recargar o compar
 
 **Pulso** mide actividad: una línea de siete días arriba, el próximo entrenamiento dominante y métricas al costado. Es la más deportiva y la que más depende de datos reales para no quedar decorativa.
 
+## La propuesta: Paceron
+
+La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de [comparar las otras tres](../../reviews/2026-12-24-design-directions/README.md): Base como esqueleto, la composición de Pista y el orden de Pulso. Muestra solo datos que la app ya recibe; `paceron-data.js` indica de dónde sale cada uno.
+
+| Pantalla | Qué cambia |
+|---|---|
+| **Inicio** | La próxima sesión y su acción primero, la semana completa y lo secundario al costado. La acción depende de dónde se usa: en web, asistencia; en la app, iniciar. |
+| **Corredores** | Tabla con cuota, sesiones, distancia y cumplimiento, y vencidos arriba. El corredor ve solo nombre, antigüedad y grupo. |
+| **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. Por eso no tiene la vista «Gráficos». |
+| **Sesión en vivo** | Mirar en 390. Reloj, distancia y controles sin scroll; para el entrenador, primero quien necesita atención. En 768 y 1280 se ve un aviso: la app no tiene sesión en vivo en web. |
+
+El resto se hereda de Base y todavía no sigue `DESIGN.md`; las notas del tablero lo avisan en cada pantalla.
+
+**Para decidir:** la tarjeta «Menor cumplimiento» de Rendimiento es nueva. Usa el endpoint de leaderboard que ya existe, pero hoy el ranking vive solo en Equipo.
+
 ## Cobertura
 
-Diez pantallas, cada una en las tres direcciones:
+Diez pantallas, cada una en las tres direcciones originales:
 
 1. **Inicio** — entrenador y corredor.
 2. **Calendario** — mes, semana, día y detalle del día; filtros equipo/grupo, cruces y cancelaciones.
@@ -77,16 +92,17 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 
 - `index.html` — tablero de revisión.
 - `board.css` — estilos del tablero.
-- `variant-base.html`, `variant-pista.html`, `variant-pulso.html` — hosts de cada dirección.
+- `variant-base.html`, `variant-pista.html`, `variant-pulso.html`, `variant-paceron.html` — hosts de cada dirección.
+- `paceron-data.js`, `screens-paceron.js`, `paceron.css` — la propuesta; carga Base y reemplaza lo que rediseña.
 - `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
 - `shell.js` — navegación, roles, temas y registro de pantallas.
-- `screen-meta.js` — qué pantallas y vistas existen y para qué rol.
+- `screen-meta.js` — qué pantallas y vistas existen y para qué rol; `hideIn` oculta una vista en una dirección.
 - `<área>.css` / `<área>-data.js` / `screens-<dirección>-<área>.js` — calendario, equipo, rendimiento, catálogo, historial, asistencia, finanzas, perfil y sesión.
 - `assets/` — logo y tipografía, copiados porque `file://` bloquea archivos de carpetas superiores.
 
 ## Tokens y superficies
 
-Los mockups usan la misma paleta que la app real, no una aproximación.
+Los mockups usan la paleta de la app, salvo el fondo claro: `#e4e6e0` acá y `#cbd5e1` en la app.
 
 - **Lima `#8cc63e` = relleno de marca.** Va en CTAs, chips y bloques pequeños con tinta `#111518`; nunca como fondo de un bloque grande. **Acento sobre claro:** texto, íconos, subrayado de navegación, bordes de selección y anillo de foco usan `--accent-line` (`--accent-deep #3c6b12` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1. **Trazos de datos:** líneas, rutas, anillos, barras y puntos usan `--chart-line` (mismo criterio).
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
