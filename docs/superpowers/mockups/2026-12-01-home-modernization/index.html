@@ -223,6 +223,11 @@
       home: 'Rediseñada. La próxima sesión y su acción van primero; semana y resumen al centro, lo secundario al costado. En desktop la acción es la que funciona en web; en 390, la de la app.',
       'team:roster': 'Rediseñada. El entrenador ve cuota y actividad por corredor, con vencidos arriba. El corredor solo ve nombre, antigüedad y grupo.',
       'performance:metrics': 'Rediseñada. KPIs y gráficos en una sola vista, con filtros cerrados. «Menor cumplimiento» es una tarjeta nueva sobre un endpoint que ya existe.',
+      'assistant:chat': 'Módulo nuevo sobre la rama del asistente. Respuestas en texto plano y ancho de lectura; el razonamiento queda plegado. El tipo se distingue por ícono y etiqueta.',
+      'assistant:new': 'Conversación vacía, con las tres sugerencias que ya tiene la rama.',
+      'assistant:waiting': 'La respuesta no llega por partes y puede tardar. Muestra el tiempo y permite cancelar: las dos cosas faltan en la rama. Que la respuesta quede guardada al salir hay que confirmarlo con backend.',
+      'assistant:error': 'La pregunta no se pierde y se puede reintentar. Hoy la rama borra el borrador.',
+      'assistant:history': 'Mirar en 390 o 768: el listado ocupa la pantalla. En 1280 va siempre al costado.',
       'session:live': 'Rediseñada, mirar en 390. Lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque la app no tiene sesión en vivo en web.',
     };
 
@@ -307,7 +312,7 @@
     const screenViews = $('screen-views');
 
     function availableScreens() {
-      return meta.filter((m) => !m.roles || m.roles.includes(state.role));
+      return meta.filter((m) => (!m.roles || m.roles.includes(state.role)) && (!m.onlyIn || m.onlyIn.includes(state.variant)));
     }
 
     function viewsOf(screenId) {

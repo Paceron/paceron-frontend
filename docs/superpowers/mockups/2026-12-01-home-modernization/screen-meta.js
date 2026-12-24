@@ -47,6 +47,11 @@ window.SCREENS_META = [
       { id: 'history', label: 'Pagos' },
     ],
   },
+  // Módulos que solo existen en la propuesta (`onlyIn`).
+  {
+    id: 'assistant', label: 'Asistente IA', group: 'Operación', icon: 'spark', roles: ['trainer'], onlyIn: ['paceron'],
+    views: [{ id: 'chat', label: 'Conversación' }, { id: 'new', label: 'Nueva' }, { id: 'waiting', label: 'Esperando' }, { id: 'error', label: 'Error' }, { id: 'history', label: 'Listado' }],
+  },
   { id: 'profile', label: 'Perfil', group: 'Cuenta', icon: 'user' },
   {
     id: 'session', label: 'Sesión', group: 'Operación', icon: 'play',
