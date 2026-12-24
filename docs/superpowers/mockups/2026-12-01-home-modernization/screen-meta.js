@@ -15,7 +15,7 @@ window.SCREENS_META = [
   },
   {
     id: 'calendar', label: 'Calendario', group: 'Entrenamientos', icon: 'calendar',
-    views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }, { id: 'detail', label: 'Detalle' }],
+    views: [{ id: 'month', label: 'Mes' }, { id: 'week', label: 'Semana' }, { id: 'day', label: 'Día' }, { id: 'detail', label: 'Detalle', hideIn: ['paceron'] }],
   },
   {
     id: 'history', label: 'Historial', group: 'Entrenamientos', icon: 'activity',

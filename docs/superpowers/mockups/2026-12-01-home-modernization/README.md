@@ -41,6 +41,8 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | Pantalla | Qué cambia |
 |---|---|
 | **Inicio** | La próxima sesión y su acción primero, la semana completa y lo secundario al costado. La acción depende de dónde se usa: en web, asistencia; en la app, iniciar. |
+| **Calendario** | Mes con el detalle del día al lado, sin modal. Lo que no entra se cuenta y se avisa cuando dos presenciales se superponen. |
+| **Asistencia** | La sesión de ahora a un toque, primero quienes faltan confirmar y el QR a la vista en desktop. Solo «Asistió» y «Sin confirmar»: la app no tiene «Ausente», aunque las otras direcciones lo muestren. |
 | **Corredores** | Tabla con cuota, sesiones, distancia y cumplimiento, y vencidos arriba. El corredor ve solo nombre, antigüedad y grupo. |
 | **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. Por eso no tiene la vista «Gráficos». |
 | **Sesión en vivo** | Mirar en 390. Reloj, distancia y controles sin scroll; para el entrenador, primero quien necesita atención. En 768 y 1280 se ve un aviso: la app no tiene sesión en vivo en web. |
@@ -101,6 +103,7 @@ La primera entrega comparó direcciones visuales. La segunda alineó cada pantal
 - `board.css` — estilos del tablero.
 - `variant-base.html`, `variant-pista.html`, `variant-pulso.html`, `variant-paceron.html` — hosts de cada dirección.
 - `paceron-data.js`, `screens-paceron.js`, `paceron.css` — la propuesta; carga Base y reemplaza lo que rediseña.
+- `screens-paceron-daily.js`, `paceron-daily.css` — Calendario y Asistencia de la propuesta.
 - `screens-paceron-assistant.js`, `screens-paceron-admin.js`, `paceron-modules.css` — Asistente IA y Administración.
 - `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
 - `shell.js` — navegación, roles, temas y registro de pantallas.

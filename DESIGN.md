@@ -187,6 +187,8 @@ El ancho máximo es 1280 px, con márgenes de 16 px. El corte entre shell angost
 **Patrones por tipo de pantalla**
 
 - **Inicio:** próxima sesión con hora y acción, el resto del día al costado, resumen debajo. La cuota sube arriba solo si vence.
+- **Calendario:** el detalle del día acompaña al mes en 1280 y va debajo en angosto, sin modal. Una cancelada queda visible y tachada.
+- **Registro** (asistencia): primero lo que falta, y los cambios sin guardar en una barra fija al pie con su botón.
 - **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho.
 - **Lista y detalle** (planes, sesiones): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
@@ -269,7 +271,7 @@ De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-
 - **Don't** usar lima como texto, ícono o línea sobre claro.
 - **Don't** esconder asignaciones, filas o filtros sin decir cuántos son.
 - **Don't** migrar las notas explicativas de los mockups ("Estados del pie", "Validaciones"): son documentación, no interfaz.
-- **Don't** inventar estados: "Lesionado" e "Inactivo" no existen. Los de cuota son Activo, Vencido y En prueba.
+- **Don't** inventar estados: "Lesionado" e "Inactivo" no existen. Los de cuota son Activo, Vencido y En prueba; los de asistencia, Asistió y Sin confirmar.
 - **Don't** abrir una pantalla de análisis con el formulario de filtros desplegado.
 - **Don't** agregar un gráfico que no responda una pregunta concreta de quien lo mira.
 

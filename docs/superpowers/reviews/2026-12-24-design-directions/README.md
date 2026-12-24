@@ -21,4 +21,5 @@ Compara Base, Pista y Pulso, los mockups de [`2026-12-01-home-modernization`](..
 ## Correcciones al verificar
 
 - **Operación, P0 3:** las tres direcciones dibujan documentación como interfaz, pero "PATCH finished", "runner_session" y "Estados del pie" aparecen solo en Base.
+- **Asistencia:** las tres direcciones muestran «Ausente», que no existe en la app. Los reportes no lo marcaron.
 - **Paleta:** el README de los mockups dice usar la paleta real, pero el fondo claro es distinto: `#e4e6e0` en los mockups y `#cbd5e1` en la app. `DESIGN.md` adopta el de los mockups por contraste.

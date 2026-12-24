@@ -1,28 +1,6 @@
 // Paceron — datos propios de la cuarta dirección. Solo campos que la app ya
 // recibe; el comentario de cada bloque dice de dónde sale.
 window.PACERON_DATA = {
-  // useAdministeredCalendar / useMemberCalendar. La asignación no trae cuántos
-  // corredores van, así que ese número no se muestra.
-  week: {
-    trainer: [
-      { d: 'Lun', n: 30, items: ['07:00 Rodaje suave'] },
-      { d: 'Mar', n: 1, today: true, items: ['07:00 Fondo suave', '18:00 Series de velocidad', 'Movilidad'] },
-      { d: 'Mié', n: 2, items: ['07:00 Series 400 m'] },
-      { d: 'Jue', n: 3, items: ['08:00 Rodaje largo', '18:30 Tempo run'] },
-      { d: 'Vie', n: 4, items: ['07:00 Tempo run'] },
-      { d: 'Sáb', n: 5, items: ['08:00 Fondo largo'] },
-      { d: 'Dom', n: 6, items: [] },
-    ],
-    runner: [
-      { d: 'Lun', n: 30, items: [] },
-      { d: 'Mar', n: 1, today: true, items: ['07:00 Fondo suave'] },
-      { d: 'Mié', n: 2, items: [] },
-      { d: 'Jue', n: 3, items: ['18:00 Series de velocidad'] },
-      { d: 'Vie', n: 4, items: [] },
-      { d: 'Sáb', n: 5, items: ['08:00 Rodaje largo', 'Movilidad'] },
-      { d: 'Dom', n: 6, items: [] },
-    ],
-  },
   after: {
     trainer: [
       { when: '18:00', title: 'Series de velocidad', sub: 'Avanzado · Presencial' },
@@ -88,3 +66,45 @@ window.PACERON_DATA = {
 // «Frente al período anterior» está apagado en la app
 // (session-exercise-comparison.jsx): no se muestra en la vista heredada.
 window.PERF.trainer.comparison = null;
+
+// Calendario de la propuesta (useAdministeredCalendar / useMemberCalendar).
+// Clave: día de diciembre; 0 es el lunes 30 de noviembre. Un día sin
+// asignaciones no figura. La asignación no trae cuántos corredores van.
+(function () {
+  const A = (time, end, title, group, place, extra) => ({ time, end, title, group, place, inPerson: Boolean(place), ...extra });
+  const park = 'Parque General San Martín';
+  const track = 'Pista Mendoza';
+  const G = 'General';
+  const V = 'Avanzado';
+  const trainer = {
+    0: [A('07:00', '08:00', 'Rodaje suave', G, park)],
+    1: [A('07:00', '08:00', 'Fondo suave', G, park), A('18:00', '19:40', 'Series de velocidad', V, track), A('', '', 'Movilidad y estiramientos', G)],
+    2: [A('07:00', '08:00', 'Series 400 m', G, track)],
+    3: [A('08:00', '09:30', 'Rodaje largo', G, park), A('08:30', '09:20', 'Series cortas', V, track)],
+    4: [A('07:00', '08:00', 'Tempo run', V, track, { cancelled: 'Lluvia' })],
+    5: [A('08:00', '09:30', 'Fondo largo', G, park)],
+    7: [A('07:00', '08:00', 'Fondo suave', G, park), A('18:00', '19:00', 'Series de velocidad', V, track)],
+    8: [A('07:00', '08:00', 'Series cortas', G, track)], 9: [A('07:00', '08:00', 'Cuestas', V, park)],
+    10: [A('08:00', '09:30', 'Rodaje largo', G, park)], 11: [A('07:00', '08:00', 'Tempo run', V, track)],
+    14: [A('07:00', '08:00', 'Fondo suave', G, park), A('18:00', '19:00', 'Series de velocidad', V, track), A('', '', 'Movilidad', G), A('', '', 'Movilidad', V)],
+    15: [A('07:00', '08:00', 'Series 400 m', G, track)], 16: [A('', '', 'Movilidad', G)], 17: [A('08:00', '09:30', 'Rodaje largo', G, park)],
+    18: [A('07:00', '08:00', 'Tempo run', V, track)], 21: [A('07:00', '08:00', 'Fondo suave', G, park)], 22: [A('07:00', '08:00', 'Series cortas', G, track)],
+    23: [A('', '', 'Movilidad', G)], 26: [A('18:00', '19:00', 'Fondo suave', G, park)], 28: [A('07:00', '08:00', 'Series 400 m', G, track)],
+    29: [A('07:00', '08:00', 'Fondo suave', G, park)], 30: [A('07:00', '08:00', 'Tempo run', V, track)], 31: [A('08:00', '09:30', 'Rodaje largo', G, park)],
+  };
+  const runner = {};
+  [1, 8, 15, 22, 29].forEach((d) => { runner[d] = [A('07:00', '08:00', 'Fondo suave', G, park)]; });
+  [3, 10, 17].forEach((d) => { runner[d] = [A('18:00', '19:00', 'Series de velocidad', G, track)]; });
+  [5, 12, 19].forEach((d) => { runner[d] = [A('08:00', '09:20', 'Rodaje largo', G, park), A('', '', 'Movilidad', G)]; });
+  // Solo dos presenciales pueden superponerse: es lo que marca el backend.
+  const clash = (list) => list.some((a, i) => list.some((b, k) => k > i && [a, b].every((x) => x.inPerson && x.time && !x.cancelled) && a.time < b.end && b.time < a.end));
+  const DOW = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const LONG = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const build = (events) => Array.from({ length: 35 }, (_, d) => {
+    const inMonth = d >= 1 && d <= 31;
+    const items = events[d] || [];
+    return { key: d, n: d === 0 ? 30 : inMonth ? d : d - 31, dow: DOW[d % 7], long: LONG[d % 7], inMonth, today: d === 1, items, clash: clash(items) };
+  });
+  const D = window.PACERON_DATA;
+  D.calendar = { trainer: build(trainer), runner: build(runner) };
+})();

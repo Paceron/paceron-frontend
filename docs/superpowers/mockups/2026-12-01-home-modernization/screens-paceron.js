@@ -25,7 +25,7 @@
     const trainer = ctx.role === 'trainer';
     const web = trainer
       ? `<a class="btn btn-primary" href="${href('attendance')}">${icon('qr')}Tomar asistencia</a>`
-      : `<a class="btn btn-primary" href="${href('calendar', 'detail')}">Ver entrenamiento</a>`;
+      : `<a class="btn btn-primary" href="${href('calendar', 'day')}">Ver entrenamiento</a>`;
     const app = `<a class="btn btn-primary" href="${href('session', 'prestart')}">${icon('play')}Iniciar entrenamiento</a>
       ${trainer ? `<a class="btn pc-btn-hero" href="${href('attendance')}">${icon('qr')}Tomar asistencia</a>` : ''}`;
     return `<section class="pc-hero" aria-label="Próximo entrenamiento">
@@ -36,7 +36,7 @@
         <p>${icon('pin')}${n.place}</p>
       </div>
       <div class="pc-hero-actions">
-        <div class="pc-only-web">${web}${trainer ? `<a class="btn pc-btn-hero" href="${href('calendar', 'detail')}">Ver detalle</a>` : ''}</div>
+        <div class="pc-only-web">${web}${trainer ? `<a class="btn pc-btn-hero" href="${href('calendar', 'day')}">Ver detalle</a>` : ''}</div>
         <div class="pc-only-app">${app}</div>
       </div>
     </section>`;
@@ -51,17 +51,18 @@
     </section>`;
   };
 
-  const after = (role) => card('Después', `<div class="list">${X.after[role].map((r) => `<a class="row pc-next" href="${href('calendar', 'detail')}">
+  const after = (role) => card('Después', `<div class="list">${X.after[role].map((r) => `<a class="row pc-next" href="${href('calendar', 'day')}">
       <span class="time num">${r.when}</span><span class="row-main"><b>${r.title}</b><small>${r.sub}</small></span>${icon('chevron')}
     </a>`).join('')}</div>`, { action: link('Calendario', href('calendar')), cls: 'pc-after' });
 
-  const week = (role) => card('Esta semana', `<div class="pc-week">${X.week[role].map((day) => {
-    const count = day.items.length;
+  const week = (role) => card('Esta semana', `<div class="pc-week">${X.calendar[role].slice(0, 7).map((day) => {
+    const items = day.items.filter((a) => !a.cancelled);
+    const count = items.length;
     const more = count - 2;
     return `<a class="pc-day${day.today ? ' is-today' : ''}" href="${href('calendar', 'day')}"
-        aria-label="${day.d} ${day.n}: ${count === 1 ? '1 sesión' : `${count} sesiones`}">
-      <span class="pc-day-head"><span>${day.d}</span><b class="num">${day.n}</b></span>
-      <span class="pc-day-items">${count ? day.items.slice(0, 2).map((t) => `<span>${t.replace(/^(\d\d:\d\d) /, '<i class="num">$1</i>')}</span>`).join('') : '<em>Sin sesiones</em>'}
+        aria-label="${day.long} ${day.n}: ${count === 1 ? '1 sesión' : `${count} sesiones`}">
+      <span class="pc-day-head"><span>${day.dow}</span><b class="num">${day.n}</b></span>
+      <span class="pc-day-items">${count ? items.slice(0, 2).map((a) => `<span>${a.time ? `<i class="num">${a.time}</i>` : ''}${a.title}</span>`).join('') : '<em>Sin sesiones</em>'}
         ${more > 0 ? `<strong>+${more} más</strong>` : ''}</span>
       <span class="pc-day-count num">${count || '–'}</span>
     </a>`;
