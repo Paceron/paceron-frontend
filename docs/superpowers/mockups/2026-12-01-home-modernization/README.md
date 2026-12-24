@@ -47,7 +47,7 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 
 El resto se hereda de Base y todavía no sigue `DESIGN.md`; las notas del tablero lo avisan en cada pantalla.
 
-**Para decidir:** la tarjeta «Menor cumplimiento» de Rendimiento es nueva. Usa el endpoint de leaderboard que ya existe, pero hoy el ranking vive solo en Equipo.
+**Decidido (2026-12-24):** se unen KPIs y Gráficos en una vista, y entra la tarjeta «Menor cumplimiento», que no existe hoy en la app. Usa el endpoint de leaderboard ya disponible; el ranking completo sigue en Equipo.
 
 ## Cobertura
 
