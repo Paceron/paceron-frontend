@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-12-19-system-admin-module-design.md` (fronten
 
 Por el tamaño, se parte en fases — cada una es su propia rama + PR por repo, mergeable y testeable de forma independiente, igual que el resto del trabajo de este repo (nunca una PR gigante de todo el módulo junto).
 
-**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2 y Fase 3 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 siguen faltando el endpoint de consulta del audit log y el role-gating retroactivo de roles/tiers/permissions — la moderación de cuentas de terceros, que originalmente estaba acá, se entregó como parte de Fase 3).
+**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2, Fase 3 y Fase 4 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 solo sigue faltando el endpoint de consulta del audit log — el role-gating retroactivo, que originalmente estaba acá, se entregó como parte de Fase 4; la moderación de cuentas de terceros se entregó como parte de Fase 3).
 
 ## Fase 0 — Backend: rol, autorización, auditoría (fundación)
 
@@ -14,7 +14,7 @@ Sin esto, nada del resto tiene a quién autorizar ni dónde registrar acciones.
 - [x] Tabla `admin_audit_log` + wiring.
 - [x] Endpoint otorgar/revocar rol admin (sin auto-otorgamiento).
 - [x] Cerrar el TODO de `platform_setting_service.go`.
-- [ ] Role-gating retroactivo (roles/tiers/permissions).
+- [x] Role-gating retroactivo (roles/tiers/permissions) — entregado junto con Fase 4 (`RequireAdminRole`, middleware nuevo, no en la PR original de esta fase).
 - [ ] Endpoint de consulta del audit log.
 - [x] Endpoint admin-only de cambio de estado de usuario + listado administrativo de usuarios — entregado junto con Fase 3 (PR #142), no en la PR original de esta fase.
 
@@ -53,7 +53,14 @@ Depende de que el rol `admin` exista y esté otorgado en el ambiente contra el q
 
 ## Fase 4 — Accesos y permisos por rol/plan + Precios y alcances de planes
 
-Dos tabs, backend compartido (ya modelado: `tiers`/`tier_permissions`/`permissions`, falta UI y endpoints CRUD con gating). Matriz de permisos + formulario de edición de tier.
+**Entregada completa** (backend PR #144, frontend en la misma rama que esta nota).
+
+- [x] Backend: `RequireAdminRole` (middleware nuevo en `app/middleware.go`, no un cambio de firma en los 4 services CRUD existentes) gatea las mutaciones de `/roles`, `/tiers`, `/tiers/:id/permissions` y `/permissions`. Los GET quedan abiertos (pantallas no administrativas resuelven nombres de tier/rol). `GET /auth/permissions` no se toca, es self-service.
+- [x] Frontend "Accesos y permisos por rol/plan": `components/admin/access-permissions-tab.jsx` — matriz filas=permisos, columnas=tiers agrupados por rol (simulada con flex, RN no tiene colspan), toggle por celda. Columnas de tiers del rol `corredor` quedan deshabilitadas (`utils/protected-tier.js`, espejo de `protectedRoleName` del backend).
+- [x] Frontend "Precios y alcances de planes": `components/admin/plans-pricing-tab.jsx` + `edit-tier-modal.jsx` — lista de tiers agrupados por rol, modal de edición (Name/Description/PaymentRequired/TierAmount).
+- **Alcance recortado a propósito (dos puntos):**
+  - Ninguna de las dos pantallas permite crear roles/tiers/permisos nuevos desde cero — solo gestionan asignaciones/edición sobre el catálogo YA existente. Un permiso o rol nuevo sin código que lo verifique en ningún lado no haría nada funcional.
+  - `Hierarchy` se muestra de solo lectura en el modal de edición de tier — `UpdateTierRequest` del backend (`cmd/api/domains/tier/tier_request.go`) no lo acepta (solo `name`/`description`/`payment_required`/`tier_amount`), a diferencia de lo que decía la spec original. Cambiar el orden jerárquico de un tier necesitaría una capacidad de backend que no existe todavía.
 
 ## Fase 5 — Supervisión operativa
 
