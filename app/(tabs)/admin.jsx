@@ -6,6 +6,7 @@ import { RequirePlatformAdmin } from '../../components/guards/require-platform-a
 import { PageReveal } from '../../components/shared/page-reveal.jsx';
 import { TabBar } from '../../components/shared/tab-bar.jsx';
 import { SectionCard } from '../../components/forms/section-card.jsx';
+import { AdminUsersTab } from '../../components/admin/admin-users-tab.jsx';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 
@@ -81,7 +82,7 @@ function AdminPanelBody() {
         )}
         {visitedTabs.has('users') && (
           <View nativeID="admin-screen-tab-users" style={{ display: activeTab === 'users' ? 'flex' : 'none' }} testID="admin-screen-tab-users">
-            <ComingSoonTab idPrefix="admin-screen-users" label="Gestión global de usuarios" />
+            <AdminUsersTab />
           </View>
         )}
         {visitedTabs.has('access') && (
