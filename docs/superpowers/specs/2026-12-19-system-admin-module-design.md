@@ -134,9 +134,15 @@ Columnas propuestas: nombre + email, rol(es) asignado(s), estado de cuenta, fech
 
 CRUD sobre lo que el backend ya modela (`roles`, `tiers`, `tier_permissions`, `permissions`) pero sin UI hoy. Vista de matriz: filas = permisos, columnas = tiers (agrupados por rol), celda = toggle asignado/no asignado — `tier_permission_service.go` ya blinda el tier base de corredor contra permisos (líneas 45-73), el frontend debe reflejar esa celda como deshabilitada, no solo confiar en que el backend la rechace.
 
+**Implementado 2026-12-19, con un recorte de alcance:** "CRUD" acá terminó siendo solo las ASIGNACIONES (tier_permissions) — ninguna de las dos pantallas de Fase 4 ofrece crear roles/tiers/permisos nuevos desde cero. Un permiso o rol nuevo sin código en ningún lado que lo verifique no hace nada funcional, así que no había valor real en exponer ese CRUD completo todavía; se puede sumar más adelante si hace falta. La protección del tier `corredor` se refleja a nivel de COLUMNA entera (no celda por celda): `protectedRoleName` en el backend bloquea CUALQUIER tier de ese rol, no solo el base, así que `utils/protected-tier.js#isProtectedTierRole` deshabilita todas las columnas de ese rol en la matriz. La matriz en sí (`components/admin/access-permissions-tab.jsx`) simula el agrupamiento "columnas por rol" con `flex` (ancho de la celda de grupo = cantidad de tiers de ese rol) porque React Native no tiene equivalente a `colspan` de HTML.
+
 ### Precios y alcances de planes
 
 Submódulo separado (a pedido explícito), aunque comparte entidad (`tiers`) con el anterior — edición de `TierAmount`/`PaymentRequired`/`Description`/`Hierarchy` por tier. Formulario estándar (`InputField`/`ResponsiveSelectField` de `forms/fields.jsx`), con el mismo guard de cambios sin guardar (`useFormDirty`/`useUnsavedChangesGuard`) que el resto de los forms de edición del repo.
+
+**Implementado 2026-12-19, con dos desvíos sobre lo de arriba:**
+- **`Hierarchy` quedó de solo lectura, no editable.** `UpdateTierRequest` del backend (`cmd/api/domains/tier/tier_request.go`) nunca lo aceptó — solo `name`/`description`/`payment_required`/`tier_amount` son parte del update parcial. Mandar `hierarchy` en el PUT no haría nada (Gin lo ignora, no está bindeado en el struct). Cambiar el orden jerárquico de un tier necesitaría una capacidad de backend nueva.
+- **Sin `useFormDirty`/`useUnsavedChangesGuard`.** Ese guard depende de `usePreventRemove` de React Navigation, pensado para interceptar NAVEGACIÓN de ruta (back, gesto, header back) — acá no hay navegación de ruta involucrada (es un modal sobre un tab interno de `/admin`, `activeTab` es estado local de Zustand, no una ruta), así que el mecanismo no aplica. El modal de edición (`edit-tier-modal.jsx`) resetea su estado local al abrir/cambiar de tier en vez de perseguir "cambios sin guardar" con ese hook.
 
 ### Supervisión operativa
 

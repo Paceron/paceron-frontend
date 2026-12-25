@@ -7,6 +7,8 @@ import { PageReveal } from '../../components/shared/page-reveal.jsx';
 import { TabBar } from '../../components/shared/tab-bar.jsx';
 import { SectionCard } from '../../components/forms/section-card.jsx';
 import { AdminUsersTab } from '../../components/admin/admin-users-tab.jsx';
+import { AccessPermissionsTab } from '../../components/admin/access-permissions-tab.jsx';
+import { PlansPricingTab } from '../../components/admin/plans-pricing-tab.jsx';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 
@@ -87,12 +89,12 @@ function AdminPanelBody() {
         )}
         {visitedTabs.has('access') && (
           <View nativeID="admin-screen-tab-access" style={{ display: activeTab === 'access' ? 'flex' : 'none' }} testID="admin-screen-tab-access">
-            <ComingSoonTab idPrefix="admin-screen-access" label="Accesos y permisos por rol/plan" />
+            <AccessPermissionsTab />
           </View>
         )}
         {visitedTabs.has('plans') && (
           <View nativeID="admin-screen-tab-plans" style={{ display: activeTab === 'plans' ? 'flex' : 'none' }} testID="admin-screen-tab-plans">
-            <ComingSoonTab idPrefix="admin-screen-plans" label="Precios y alcances de planes" />
+            <PlansPricingTab />
           </View>
         )}
         {visitedTabs.has('operations') && (
