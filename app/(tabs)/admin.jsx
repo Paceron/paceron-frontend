@@ -11,6 +11,7 @@ import { AccessPermissionsTab } from '../../components/admin/access-permissions-
 import { PlansPricingTab } from '../../components/admin/plans-pricing-tab.jsx';
 import { AdminOverviewTab } from '../../components/admin/admin-overview-tab.jsx';
 import { OperationsTab } from '../../components/admin/operations-tab.jsx';
+import { GlobalFinanceTab } from '../../components/admin/global-finance-tab.jsx';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 
@@ -116,7 +117,7 @@ function AdminPanelBody() {
         )}
         {visitedTabs.has('finance') && (
           <View nativeID="admin-screen-tab-finance" style={{ display: activeTab === 'finance' ? 'flex' : 'none' }} testID="admin-screen-tab-finance">
-            <ComingSoonTab idPrefix="admin-screen-finance" label="Finanzas globales" />
+            <GlobalFinanceTab />
           </View>
         )}
       </ScrollView>

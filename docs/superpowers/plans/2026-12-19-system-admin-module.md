@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-12-19-system-admin-module-design.md` (fronten
 
 Por el tamaño, se parte en fases — cada una es su propia rama + PR por repo, mergeable y testeable de forma independiente, igual que el resto del trabajo de este repo (nunca una PR gigante de todo el módulo junto).
 
-**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2, Fase 3, Fase 4 y Fase 5 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 solo sigue faltando el endpoint de consulta del audit log — el role-gating retroactivo, que originalmente estaba acá, se entregó como parte de Fase 4; la moderación de cuentas de terceros se entregó como parte de Fase 3).
+**Estado (2026-12-25):** Fase 0 (parcial), Fase 1, Fase 2, Fase 3, Fase 4, Fase 5 y Fase 6 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 solo sigue faltando el endpoint de consulta del audit log — el role-gating retroactivo, que originalmente estaba acá, se entregó como parte de Fase 4; la moderación de cuentas de terceros se entregó como parte de Fase 3). Quedan Fase 7 (ToS) y Fase 8 (Soporte), independientes entre sí.
 
 ## Fase 0 — Backend: rol, autorización, auditoría (fundación)
 
@@ -74,7 +74,16 @@ Depende de que el rol `admin` exista y esté otorgado en el ambiente contra el q
 
 ## Fase 6 — Finanzas globales
 
-Backend: DAO sin scope de seller, ambos niveles anidados. Frontend: reuso de `PaymentsDashboard`/`PaymentsMonthlyChart` con hook nuevo.
+**Entregada completa.**
+
+- [x] Backend: `GET /admin/finance/summary` (PR #146) — `AdminFinanceDaoInterface` nuevo sin scope de `seller_user_id`, agregación reusada de `payment_history_service.go` vía funciones puras extraídas (`filterReceivedWindow`/`aggregateReceivedWindow`), `byTrainer[].teams[]` anidado en una sola respuesta.
+- [x] `services/admin-finance.js`/`hooks/use-admin-finance.js` (`useGlobalFinanceSummary`) — mismo patrón que `useReceivedPaymentsSummary` (`hooks/use-payment-history.js`): `until` corre la ventana hacia atrás, cacheada aparte.
+- [x] `services/normalizers.js#toGlobalFinanceSummaryModel` — misma forma que `toReceivedSummaryModel`, reusando `toAmountBucket`/`toObligationsBlock`/`toPeriodAmounts` tal cual; sin `payers`.
+- [x] `PaymentsDashboard` (`components/profile/payments-dashboard.jsx`) ganó un prop opcional `teamsPanel` (override del panel "Cobros por equipo", default `undefined` = comportamiento idéntico al de siempre) para que Finanzas globales pueda swapear ese panel por el desglose de dos niveles, sin duplicar KPIs/gráfico/"por cobrar este mes" ni tocar el comportamiento de `payments-screen.jsx` (que no pasa el prop).
+- [x] `components/admin/global-finance-tab.jsx`: `GlobalFinanceTab` (reusa `PaymentsDashboard` tal cual) + `TrainerBreakdown`/`TrainerRow` (desglose de dos niveles, entrenador expandible a sus equipos, `Set` local de expandidos — colapsado por default, expandir uno no afecta a los demás; mismo criterio de `chart-grid.jsx` pero sin su infraestructura de grilla/"maximizar todos", que no aplica acá).
+- [x] Wireado en `app/(tabs)/admin.jsx`, reemplazando el `ComingSoonTab` del tab `finance`.
+
+`npm test` (2394/2394) y `npm run lint` en verde tras el cambio.
 
 ## Fase 7 — Versionado de ToS + reaceptación bloqueante
 
