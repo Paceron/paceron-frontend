@@ -9,6 +9,8 @@ import { SectionCard } from '../../components/forms/section-card.jsx';
 import { AdminUsersTab } from '../../components/admin/admin-users-tab.jsx';
 import { AccessPermissionsTab } from '../../components/admin/access-permissions-tab.jsx';
 import { PlansPricingTab } from '../../components/admin/plans-pricing-tab.jsx';
+import { AdminOverviewTab } from '../../components/admin/admin-overview-tab.jsx';
+import { OperationsTab } from '../../components/admin/operations-tab.jsx';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 
@@ -79,7 +81,7 @@ function AdminPanelBody() {
 
         {visitedTabs.has('overview') && (
           <View nativeID="admin-screen-tab-overview" style={{ display: activeTab === 'overview' ? 'flex' : 'none' }} testID="admin-screen-tab-overview">
-            <ComingSoonTab idPrefix="admin-screen-overview" label="Panel principal" />
+            <AdminOverviewTab />
           </View>
         )}
         {visitedTabs.has('users') && (
@@ -99,7 +101,7 @@ function AdminPanelBody() {
         )}
         {visitedTabs.has('operations') && (
           <View nativeID="admin-screen-tab-operations" style={{ display: activeTab === 'operations' ? 'flex' : 'none' }} testID="admin-screen-tab-operations">
-            <ComingSoonTab idPrefix="admin-screen-operations" label="Supervisión operativa" />
+            <OperationsTab />
           </View>
         )}
         {visitedTabs.has('tos') && (

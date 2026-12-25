@@ -4,7 +4,7 @@ Spec: `docs/superpowers/specs/2026-12-19-system-admin-module-design.md` (fronten
 
 Por el tamaño, se parte en fases — cada una es su propia rama + PR por repo, mergeable y testeable de forma independiente, igual que el resto del trabajo de este repo (nunca una PR gigante de todo el módulo junto).
 
-**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2, Fase 3 y Fase 4 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 solo sigue faltando el endpoint de consulta del audit log — el role-gating retroactivo, que originalmente estaba acá, se entregó como parte de Fase 4; la moderación de cuentas de terceros se entregó como parte de Fase 3).
+**Estado (2026-12-19):** Fase 0 (parcial), Fase 1, Fase 2, Fase 3, Fase 4 y Fase 5 entregadas. Ver el detalle preciso de qué quedó hecho vs. pendiente en `tasks.md` del change de OpenSpec backend (de Fase 0 solo sigue faltando el endpoint de consulta del audit log — el role-gating retroactivo, que originalmente estaba acá, se entregó como parte de Fase 4; la moderación de cuentas de terceros se entregó como parte de Fase 3).
 
 ## Fase 0 — Backend: rol, autorización, auditoría (fundación)
 
@@ -64,7 +64,13 @@ Depende de que el rol `admin` exista y esté otorgado en el ambiente contra el q
 
 ## Fase 5 — Supervisión operativa
 
-Backend: `last_seen_at` + ventana, enumeración de canales del Hub, `operational-summary`. Frontend: tiles del panel principal + lista de usuarios activos.
+**Entregada completa** (backend PR #145, frontend en la misma rama que esta nota).
+
+- [x] Backend: `users.last_seen_at` + `TouchLastSeenMiddleware` (throttle en memoria de proceso, nuevo, sin tocar `AuthMiddleware`), `GET /admin/online-users` (ventana de 5 min, paginado), `GET /admin/operational-summary` (usuarios online, altas hoy/semana en hora argentina, sesiones en vivo vía `Hub.CountChannelsWithPrefix`, extensión nueva del Hub).
+- [x] Frontend "Panel principal": `components/admin/admin-overview-tab.jsx` — 4 tiles (`StatTile`, mismo componente para los 4 → tamaño consistente), 2 de ellos navegan a "Supervisión operativa" al tocarlos.
+- [x] Frontend "Supervisión operativa": `components/admin/operations-tab.jsx` — lista de usuarios conectados (nombre/email/hace cuánto), paginada, con refetch automático cada 30s (`hooks/use-admin-operations.js`, única query del módulo con `refetchInterval` — el resto no lo necesita, esta sí porque el dato cambia solo).
+- **"Tickets abiertos" y "cobrado del mes" quedan fuera del resumen operativo a propósito** (ya documentado en el backend) — dependen de Soporte (Fase 8) y Finanzas globales (Fase 6), que todavía no existen.
+- `utils/last-seen.js` (nuevo, no reusa `utils/relative-time.js`): esa función solo distingue a nivel de día ("Hoy" para cualquier cosa de <24hs), inútil acá porque la ventana entera de "conectado ahora" es de 5 minutos — todo se vería "Hoy" sin decir nada. El nuevo formatea en minutos ("Ahora mismo", "Hace 3 minutos").
 
 ## Fase 6 — Finanzas globales
 
