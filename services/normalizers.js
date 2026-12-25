@@ -780,6 +780,54 @@ function toPeriodAmounts(dto) {
   };
 }
 
+// GET /admin/finance/summary — resumen de cobros de TODOS los entrenadores de
+// la plataforma (Fase 6, modulo-administrador-sistema). Misma forma que
+// toReceivedSummaryModel (reusa toAmountBucket/toObligationsBlock/
+// toPeriodAmounts tal cual), pero `by_team` pasa a `by_trainer` con los
+// equipos de cada entrenador anidados debajo (D8: ambos niveles en una sola
+// respuesta), y sin `payers` — acá sería "todo corredor de la plataforma", no
+// un selector de filtro útil. El endpoint es nuevo, así que siempre manda
+// `pending_periods`/`rejected_periods` (sin el fallback que sí necesita
+// toReceivedSummaryModel para builds de backend anteriores a ese campo).
+export function toGlobalFinanceSummaryModel(dto) {
+  if (!dto) return null;
+  return {
+    currencyId: dto.currency_id,
+    months: dto.months,
+    monthly: (dto.monthly ?? []).map((m) => ({
+      month: m.month,
+      ...toAmountBucket(m),
+      pendingAmount: m.pending_amount ?? 0,
+      pendingNetAmount: m.pending_net_amount ?? 0,
+      pendingCount: m.pending_count ?? 0,
+    })),
+    byTrainer: (dto.by_trainer ?? []).map((t) => ({
+      trainerId: String(t.trainer_id),
+      trainerName: [t.trainer_name, t.trainer_surname].filter(Boolean).join(' '),
+      ...toAmountBucket(t),
+      teams: (t.teams ?? []).map((team) => ({
+        teamId: String(team.team_id),
+        teamName: team.team_name,
+        ...toAmountBucket(team),
+        pendingCount: team.pending_count ?? 0,
+        rejectedCount: team.rejected_count ?? 0,
+      })),
+    })),
+    pendingPeriods: toPeriodAmounts(dto.pending_periods),
+    rejectedPeriods: toPeriodAmounts(dto.rejected_periods),
+    pendingCount: dto.pending_count ?? 0,
+    rejectedCount: dto.rejected_count ?? 0,
+    pendingAmount: dto.pending_amount ?? 0,
+    pendingNetAmount: dto.pending_net_amount ?? 0,
+    rejectedAmount: dto.rejected_amount ?? 0,
+    rejectedNetAmount: dto.rejected_net_amount ?? 0,
+    earliestMonth: dto.earliest_month ?? null,
+    dueThisMonth: toObligationsBlock(dto.due_this_month),
+    overdue: toObligationsBlock(dto.overdue),
+    generatedAt: dto.generated_at,
+  };
+}
+
 // Próxima cuota sin pagar de una membresía de equipo o de una suscripción de
 // tier (GET /payments/upcoming). `title`/`subtitle` ya vienen resueltos para la
 // tarjeta: equipo y entrenador, o tier y rol.
