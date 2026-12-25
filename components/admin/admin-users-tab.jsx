@@ -6,6 +6,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useAdminUsersList, useAdminUserMutations } from '../../hooks/use-admin-users.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { FIELD_LABEL } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
@@ -96,19 +97,26 @@ export function AdminUsersTab() {
     <View nativeID="admin-users-tab" testID="admin-users-tab">
       <SectionCard icon="magnify" scope="admin-users-filters" title="Filtros">
         <View className={isWide ? 'flex-row items-start gap-3' : 'gap-3'} nativeID="admin-users-filters-row" testID="admin-users-filters-row">
-          <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="admin-users-search-wrapper" testID="admin-users-search-wrapper">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-            <TextInput
-              className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
-              nativeID="admin-users-search-input"
-              onChangeText={setSearchDraft}
-              onSubmitEditing={handleSearchSubmit}
-              placeholder="Buscar por nombre o email"
-              placeholderTextColor={colors.onSurfaceVariant}
-              returnKeyType="search"
-              testID="admin-users-search-input"
-              value={searchDraft}
-            />
+          <View className="mb-3 flex-1" nativeID="admin-users-search-wrapper" testID="admin-users-search-wrapper">
+            {/* Mismo label + alto + borde/fondo que ResponsiveSelectField
+                `dense` (FIELD_LABEL + h-8) -- sin esto el buscador quedaba
+                sin label y 11px más alto que los selects de al lado,
+                desalineado contra ellos en la misma fila. */}
+            <Text className={FIELD_LABEL} nativeID="admin-users-search-label" testID="admin-users-search-label">Buscar</Text>
+            <View className="h-8 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="admin-users-search-input-wrapper" testID="admin-users-search-input-wrapper">
+              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
+              <TextInput
+                className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+                nativeID="admin-users-search-input"
+                onChangeText={setSearchDraft}
+                onSubmitEditing={handleSearchSubmit}
+                placeholder="Nombre o email"
+                placeholderTextColor={colors.onSurfaceVariant}
+                returnKeyType="search"
+                testID="admin-users-search-input"
+                value={searchDraft}
+              />
+            </View>
           </View>
           <View className={isWide ? 'w-48' : 'w-full'} nativeID="admin-users-status-filter-wrapper" testID="admin-users-status-filter-wrapper">
             <ResponsiveSelectField dense hideErrorRow label="Estado" onChange={handleStatusFilterChange} options={STATUS_FILTER_OPTIONS} value={status} />
