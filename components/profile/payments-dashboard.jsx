@@ -61,6 +61,11 @@ export function PaymentsDashboard({
   canNext = false,
   onPrev,
   onNext,
+  // Override opcional del panel "Cobros por equipo": Finanzas globales (admin)
+  // necesita un desglose de dos niveles (entrenador → equipos) en vez del
+  // listado plano por equipo de acá. Sin este prop, el comportamiento/markup
+  // queda idéntico al de siempre (payments-screen.jsx no lo pasa).
+  teamsPanel,
 }) {
   const [kpiPeriod, setKpiPeriod] = useState(DEFAULT_RECEIVED_KPI_PERIOD);
   if (loading) {
@@ -214,41 +219,43 @@ export function PaymentsDashboard({
         </View>
 
         <View nativeID="payments-dashboard-teams-panel" style={isWide ? { flex: 2 } : undefined} testID="payments-dashboard-teams-panel">
-          <SectionCard icon="account-group" scope="payments-dashboard-teams-card" title="Cobros por equipo" variant="nested">
-            <Text className="-mt-2 mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-range" testID="payments-dashboard-teams-range">
-              {range}
-            </Text>
-            {windowLoading ? (
-              <SkeletonBlock height={60} nativeID="payments-dashboard-teams-skeleton" rounded="rounded-xl" testID="payments-dashboard-teams-skeleton" />
-            ) : windowFailed ? null : teams.length === 0 ? (
-              <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-empty" testID="payments-dashboard-teams-empty">
-                Sin cobros en este período.
+          {teamsPanel ?? (
+            <SectionCard icon="account-group" scope="payments-dashboard-teams-card" title="Cobros por equipo" variant="nested">
+              <Text className="-mt-2 mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-range" testID="payments-dashboard-teams-range">
+                {range}
               </Text>
-            ) : (
-              <View className="gap-4" nativeID="payments-dashboard-teams" testID="payments-dashboard-teams">
-                {teams.map(({ team, amount }) => (
-                  <View key={team.teamId} nativeID={`payments-dashboard-team-${team.teamId}`} testID={`payments-dashboard-team-${team.teamId}`}>
-                    <View className="mb-1.5 flex-row items-baseline justify-between gap-3" nativeID={`payments-dashboard-team-${team.teamId}-header`} testID={`payments-dashboard-team-${team.teamId}-header`}>
-                      <Text className="flex-1 text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID={`payments-dashboard-team-${team.teamId}-name`} numberOfLines={1} testID={`payments-dashboard-team-${team.teamId}-name`}>
-                        {team.teamName || 'Equipo eliminado'}
-                      </Text>
-                      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`payments-dashboard-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`payments-dashboard-team-${team.teamId}-gross`}>
-                        {amount.missing ? 's/d' : `${formatArs(amount.value)}${amount.partial ? '*' : ''}`}
+              {windowLoading ? (
+                <SkeletonBlock height={60} nativeID="payments-dashboard-teams-skeleton" rounded="rounded-xl" testID="payments-dashboard-teams-skeleton" />
+              ) : windowFailed ? null : teams.length === 0 ? (
+                <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-empty" testID="payments-dashboard-teams-empty">
+                  Sin cobros en este período.
+                </Text>
+              ) : (
+                <View className="gap-4" nativeID="payments-dashboard-teams" testID="payments-dashboard-teams">
+                  {teams.map(({ team, amount }) => (
+                    <View key={team.teamId} nativeID={`payments-dashboard-team-${team.teamId}`} testID={`payments-dashboard-team-${team.teamId}`}>
+                      <View className="mb-1.5 flex-row items-baseline justify-between gap-3" nativeID={`payments-dashboard-team-${team.teamId}-header`} testID={`payments-dashboard-team-${team.teamId}-header`}>
+                        <Text className="flex-1 text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID={`payments-dashboard-team-${team.teamId}-name`} numberOfLines={1} testID={`payments-dashboard-team-${team.teamId}-name`}>
+                          {team.teamName || 'Equipo eliminado'}
+                        </Text>
+                        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`payments-dashboard-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`payments-dashboard-team-${team.teamId}-gross`}>
+                          {amount.missing ? 's/d' : `${formatArs(amount.value)}${amount.partial ? '*' : ''}`}
+                        </Text>
+                      </View>
+                      <View className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" nativeID={`payments-dashboard-team-${team.teamId}-track`} testID={`payments-dashboard-team-${team.teamId}-track`}>
+                        <View className="h-2 rounded-full bg-primary" nativeID={`payments-dashboard-team-${team.teamId}-bar`} style={{ width: `${((amount.value ?? 0) / maxTeam) * 100}%` }} testID={`payments-dashboard-team-${team.teamId}-bar`} />
+                      </View>
+                      <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`payments-dashboard-team-${team.teamId}-meta`} testID={`payments-dashboard-team-${team.teamId}-meta`}>
+                        {team.approvedCount} {team.approvedCount === 1 ? 'cobro' : 'cobros'}
+                        {team.pendingCount ? ` · ${team.pendingCount} pend.` : ''}
+                        {team.rejectedCount ? ` · ${team.rejectedCount} rech.` : ''}
                       </Text>
                     </View>
-                    <View className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" nativeID={`payments-dashboard-team-${team.teamId}-track`} testID={`payments-dashboard-team-${team.teamId}-track`}>
-                      <View className="h-2 rounded-full bg-primary" nativeID={`payments-dashboard-team-${team.teamId}-bar`} style={{ width: `${((amount.value ?? 0) / maxTeam) * 100}%` }} testID={`payments-dashboard-team-${team.teamId}-bar`} />
-                    </View>
-                    <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`payments-dashboard-team-${team.teamId}-meta`} testID={`payments-dashboard-team-${team.teamId}-meta`}>
-                      {team.approvedCount} {team.approvedCount === 1 ? 'cobro' : 'cobros'}
-                      {team.pendingCount ? ` · ${team.pendingCount} pend.` : ''}
-                      {team.rejectedCount ? ` · ${team.rejectedCount} rech.` : ''}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </SectionCard>
+                  ))}
+                </View>
+              )}
+            </SectionCard>
+          )}
         </View>
       </View>
     </View>

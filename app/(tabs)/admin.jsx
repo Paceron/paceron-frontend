@@ -6,6 +6,12 @@ import { RequirePlatformAdmin } from '../../components/guards/require-platform-a
 import { PageReveal } from '../../components/shared/page-reveal.jsx';
 import { TabBar } from '../../components/shared/tab-bar.jsx';
 import { SectionCard } from '../../components/forms/section-card.jsx';
+import { AdminUsersTab } from '../../components/admin/admin-users-tab.jsx';
+import { AccessPermissionsTab } from '../../components/admin/access-permissions-tab.jsx';
+import { PlansPricingTab } from '../../components/admin/plans-pricing-tab.jsx';
+import { AdminOverviewTab } from '../../components/admin/admin-overview-tab.jsx';
+import { OperationsTab } from '../../components/admin/operations-tab.jsx';
+import { GlobalFinanceTab } from '../../components/admin/global-finance-tab.jsx';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
 
@@ -76,27 +82,27 @@ function AdminPanelBody() {
 
         {visitedTabs.has('overview') && (
           <View nativeID="admin-screen-tab-overview" style={{ display: activeTab === 'overview' ? 'flex' : 'none' }} testID="admin-screen-tab-overview">
-            <ComingSoonTab idPrefix="admin-screen-overview" label="Panel principal" />
+            <AdminOverviewTab />
           </View>
         )}
         {visitedTabs.has('users') && (
           <View nativeID="admin-screen-tab-users" style={{ display: activeTab === 'users' ? 'flex' : 'none' }} testID="admin-screen-tab-users">
-            <ComingSoonTab idPrefix="admin-screen-users" label="Gestión global de usuarios" />
+            <AdminUsersTab />
           </View>
         )}
         {visitedTabs.has('access') && (
           <View nativeID="admin-screen-tab-access" style={{ display: activeTab === 'access' ? 'flex' : 'none' }} testID="admin-screen-tab-access">
-            <ComingSoonTab idPrefix="admin-screen-access" label="Accesos y permisos por rol/plan" />
+            <AccessPermissionsTab />
           </View>
         )}
         {visitedTabs.has('plans') && (
           <View nativeID="admin-screen-tab-plans" style={{ display: activeTab === 'plans' ? 'flex' : 'none' }} testID="admin-screen-tab-plans">
-            <ComingSoonTab idPrefix="admin-screen-plans" label="Precios y alcances de planes" />
+            <PlansPricingTab />
           </View>
         )}
         {visitedTabs.has('operations') && (
           <View nativeID="admin-screen-tab-operations" style={{ display: activeTab === 'operations' ? 'flex' : 'none' }} testID="admin-screen-tab-operations">
-            <ComingSoonTab idPrefix="admin-screen-operations" label="Supervisión operativa" />
+            <OperationsTab />
           </View>
         )}
         {visitedTabs.has('tos') && (
@@ -111,7 +117,7 @@ function AdminPanelBody() {
         )}
         {visitedTabs.has('finance') && (
           <View nativeID="admin-screen-tab-finance" style={{ display: activeTab === 'finance' ? 'flex' : 'none' }} testID="admin-screen-tab-finance">
-            <ComingSoonTab idPrefix="admin-screen-finance" label="Finanzas globales" />
+            <GlobalFinanceTab />
           </View>
         )}
       </ScrollView>
