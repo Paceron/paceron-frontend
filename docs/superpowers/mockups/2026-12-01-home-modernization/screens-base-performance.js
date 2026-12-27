@@ -33,26 +33,17 @@
 
   function tabs(view, role) {
     const main = [
-      { id: 'metrics', label: 'Métricas deportivas' },
+      { id: 'metrics', label: 'Métricas' },
       { id: 'comparison', label: 'Comparación' },
     ];
     const activeMain = view === 'comparison' ? 'comparison' : 'metrics';
     const seg = main.map((v) => `<a href="${href(v.id === 'metrics' ? 'metrics' : 'comparison')}" ${v.id === activeMain ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    const sub = activeMain === 'metrics'
-      ? `<div class="cal-seg pf-subtabs" role="group" aria-label="Sub-vista">${[
-        { id: 'metrics', label: 'KPIs' },
-        { id: 'charts', label: 'Gráficos' },
-      ].map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
-      : '';
     const note = activeMain === 'comparison'
-      ? 'Sesiones A/B y período contra período · el ranking está en Equipo › Leaderboard'
-      : role === 'trainer'
-        ? 'Scope del equipo · el ranking está en Equipo › Leaderboard'
-        : 'Tus series · el scope ya viene recortado';
+      ? 'Dos sesiones, serie por serie'
+      : role === 'trainer' ? 'Todo el equipo' : 'Tus series';
     return `<div class="pf-tabs">
       <div class="pf-tabs-left">
         <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-        ${sub}
       </div>
       <span class="pf-scope-note">${icon('filter', 'icon-sm')}<span>${note}</span></span>
     </div>`;
@@ -84,18 +75,18 @@
         <button class="btn btn-ghost" data-noop>Limpiar</button>
         <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
       </div>
-      <p class="pf-util-hint">${icon('info', 'icon-sm')}<span>El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</span></p>`;
+      <p class="pf-util-hint" data-doc>${icon('info', 'icon-sm')}<span>El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</span></p>`;
   }
 
   function utilPanel(role) {
     const a = P.applied;
-    return `<div class="pf-util">
+    return `<div class="pf-util is-collapsed">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
+          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${role === 'trainer' ? a.count : a.count - 1}</b></button>
           <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-expanded="false" aria-label="Abrir filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <p class="pf-util-meta">${a.scope}</p>
       <div class="pf-util-body">${filters(role)}</div>
@@ -172,7 +163,7 @@
       ic: 'chart',
       wide,
       acts: collapseBtn('Cumplimiento por período'),
-      sub: 'Eje vertical fijo 0-100 % · las bandas llegan calculadas por la API',
+      sub: 'Reparto de las series con objetivo en cada semana',
       body: `<div class="pf-bands-row">
         <div>${window.PACERON.complianceAreaSVG(d.buckets)}
           <div class="pf-axis-row">${d.buckets.map((b) => `<span>${b.label}</span>`).join('')}</div>
@@ -191,13 +182,13 @@
       title: 'Distribución del ritmo por serie',
       ic: 'chart',
       acts: collapseBtn('Distribución del ritmo por serie'),
-      sub: `${d.series.length} series medidas · la misma distribución que alimenta la variación`,
+      sub: `${d.series.length} series medidas`,
       body: `${window.PACERON.boxSVG(d.series.map((row) => row.speed))}
         <div class="pf-axis-row"><span>mín ${window.PACERON.decimals(stats.min)}</span><span>mediana ${window.PACERON.decimals(stats.median)}</span><span>máx ${window.PACERON.decimals(stats.max)} km/h</span></div>`,
     });
   }
 
-  function charts(d) {
+  function charts(d, role) {
     return `<div class="pf-grid-head">
         <span class="pf-grid-title">${icon('chart', 'icon-sm')} Gráficos</span>
         <div class="pf-grid-acts">
@@ -206,35 +197,20 @@
         </div>
       </div>
       <div class="pf-grid">
-        ${complianceCard(d)}
+        ${evolutionCard(d)}
+        ${periodsCard(d)}
+        ${role === 'trainer' ? window.PACERON.lowestCompliance() : complianceCard(d)}
         ${distributionCard(d)}
-        ${evolutionCard(d, true)}
-        ${periodsCard(d, true)}
       </div>
-      <p class="pf-footnote">Cada tarjeta se maximiza por separado; «Maximizar/Minimizar todos» opera sobre el conjunto. La pestaña Gráficos es lazy: su esqueleto y su error son propios.</p>`;
-  }
-
-  function periodCard(d) {
-    if (!d.comparison) return '';
-    const c = d.comparison;
-    return `<div class="pf-util">
-      <div class="pf-util-head">
-        <div class="pf-chart-heading">${icon('switch', 'icon-sm')}<span class="pf-chart-title">Frente al período anterior</span>${hint('El período elegido contra el anterior de la misma duración. Cumplimiento va en puntos porcentuales; en Mejor tiempo el signo ya viene invertido.')}</div>
-        <span class="pill pill-accent">${icon('check', 'icon-sm')} ${c.verdict}</span>
-      </div>
-      <p class="pf-util-meta">${c.range}</p>
-      <div class="pf-util-body">
-        ${c.rows.map((row) => `<div class="pf-ab-row"><span>${row.label} <small class="muted">· antes ${row.previous}</small></span><b>${row.value}</b></div>`).join('')}
-        <p class="pf-chart-foot">${c.current}</p>
-      </div>
-    </div>`;
+      ${profile(d, role)}
+      <p class="pf-footnote" data-doc>Cada tarjeta se maximiza por separado; «Maximizar/Minimizar todos» opera sobre el conjunto. La pestaña Gráficos es lazy: su esqueleto y su error son propios.</p>`;
   }
 
   function abSide(side, data, isTrainer) {
     const rows = [
       ['Mejor serie', data.best],
       ['Peor serie', data.worst],
-      ['Ritmo medio', data.speed],
+      ['Velocidad media', data.speed],
       ['Distancia total', data.distance],
       ['RPE medio', data.rpe],
     ];
@@ -260,6 +236,7 @@
         <span class="pf-scope-note">${icon('info', 'icon-sm')}<span>Rango independiente</span></span>
       </div>
       <div class="pf-util-body">
+        ${isTrainer ? '<div class="cal-seg" role="group" aria-label="Qué comparar" style="margin-bottom:12px"><a href="#" data-noop aria-current="true">Mismo corredor</a><a href="#" data-noop>Dos corredores</a></div>' : ''}
         <div class="pf-filters is-pairs">
           ${field('Desde', '14/11/2026', { ic: 'calendar' })}
           ${field('Hasta', '13/12/2026', { ic: 'calendar' })}
@@ -268,11 +245,11 @@
         <div class="pf-actions" style="margin-top:12px">
           <button class="btn btn-primary" data-noop>${icon('switch', 'icon-sm')} Comparar sesiones</button>
         </div>
-        <p class="pf-chart-sub" style="margin-top:10px">Resultado de la última comparación</p>
+        <p class="pf-chart-sub" style="margin-top:10px">Resultado</p>
         <div class="pf-ab" style="margin-top:12px">
           ${abSide('a', d.ab.a, isTrainer)}
           <div class="pf-ab-delta">
-            <span class="k">Ritmo · B − A</span>
+            <span class="k">Velocidad, B − A</span>
             <b class="up">${d.ab.delta.speed}</b>
             <small>${d.ab.delta.pct}</small>
           </div>
@@ -290,14 +267,14 @@
   function states(role, view) {
     const s = P.states;
     if (view === 'comparison') {
-      return `<div class="pf-states">
+      return `<div class="pf-states" data-doc>
         <span><b>Cargando</b> ${s.loading}</span>
         <span><b>Sin sesiones</b> el selector muestra «Sin sesiones en estas fechas» y el botón queda deshabilitado.</span>
         <span><b>Error</b> ${s.error}</span>
         <span><b>Períodos</b> ${s.role}</span>
       </div>`;
     }
-    return `<div class="pf-states">
+    return `<div class="pf-states" data-doc>
       <span><b>Cargando</b> ${s.loading}</span>
       <span><b>Primer uso</b> ${role === 'trainer' ? s.onboarding : s.onboardingRunner}</span>
       <span><b>Vacío</b> ${s.empty}</span>
@@ -314,7 +291,7 @@
   }
 
   function notes() {
-    return `<div class="pf-linknote">${icon('trophy', 'icon-sm')} El ranking del equipo no vive acá: se ve en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>. La única copia dentro de Rendimiento es la página del PDF.</div>`;
+    return `<div class="pf-linknote" data-doc>${icon('trophy', 'icon-sm')} El ranking del equipo no vive acá: se ve en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>. La única copia dentro de Rendimiento es la página del PDF.</div>`;
   }
 
   S.base = Object.assign(S.base || {}, {
@@ -326,18 +303,7 @@
         return `<section class="page pf pf-base">
           ${head(ctx, view, role)}
           ${tabs(view, role)}
-          ${periodCard(d)}
           ${ab(d, role)}
-          ${states(role, view)}
-        </section>`;
-      }
-      if (view === 'charts') {
-        return `<section class="page pf pf-base">
-          ${head(ctx, view, role)}
-          ${tabs(view, role)}
-          ${utilPanel(role)}
-          ${charts(d)}
-          ${notes()}
           ${states(role, view)}
         </section>`;
       }
@@ -346,7 +312,7 @@
         ${tabs(view, role)}
         ${utilPanel(role)}
         ${kpis(d)}
-        ${profile(d, role)}
+        ${charts(d, role)}
         ${notes()}
         ${states(role, view)}
       </section>`;

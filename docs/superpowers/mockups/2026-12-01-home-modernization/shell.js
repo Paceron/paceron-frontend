@@ -191,6 +191,14 @@
       delete body.dataset.menu;
       return;
     }
+    // Panel de filtros y calidad: se abre desde la flecha o desde sus pestañas.
+    const util = event.target.closest('.pf-util-toggle, .pf-utab');
+    if (util) {
+      const panel = util.closest('.pf-util');
+      panel.classList.toggle('is-collapsed', util.matches('.pf-utab') ? false : undefined);
+      const toggle = panel.querySelector('.pf-util-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', String(!panel.classList.contains('is-collapsed')));
+    }
     if (event.target.closest('[data-noop]')) event.preventDefault();
   });
 

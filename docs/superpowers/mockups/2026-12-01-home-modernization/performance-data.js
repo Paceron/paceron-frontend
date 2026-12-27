@@ -83,18 +83,12 @@ window.PERF = (function () {
         { time: 2705, speed: 10.7 }, { time: 2551, speed: 11.3 },
       ],
       quality,
-      comparison: {
-        range: '14/11/2026 → 13/12/2026 contra el período anterior de la misma longitud',
-        verdict: 'Mejoró',
-        rows: [
-          { label: 'Series', previous: '21 series', value: '+3' },
-          { label: 'Distancia', previous: '43,1 km', value: '+11,8 %' },
-          { label: 'Ritmo', previous: '10,4 km/h', value: '+3,8 %' },
-          { label: 'Cumplimiento', previous: '79,1 %', value: '+4,2 pp' },
-          { label: 'Mejor tiempo', previous: '43:30', value: '−3,8 %' },
-        ],
-        current: 'Período actual: 24 series',
-      },
+      // GET /dashboard/leaderboard con el mismo alcance, de menor a mayor.
+      lowest: [
+        { name: 'Nicolás López', initials: 'NL', sessions: 2, rate: '50,0 %' },
+        { name: 'Diego Herrera', initials: 'DH', sessions: 3, rate: '75,0 %' },
+        { name: 'Martín Gómez', initials: 'MG', sessions: 4, rate: '80,0 %' },
+      ],
       ab: {
         a: {
           group: 'Avanzado', athlete: 'Lucía Fernández', date: '28/11/2026', exercise: 'Rodaje suave 8K',
@@ -143,7 +137,6 @@ window.PERF = (function () {
         { time: 2455, speed: 11.7 }, { time: 2418, speed: 11.9 }, { time: 2566, speed: 11.2 },
       ],
       quality,
-      comparison: null,
       ab: {
         a: {
           group: 'General', athlete: 'Sofía Rodríguez', date: '21/11/2026', exercise: 'Rodaje suave 8K',

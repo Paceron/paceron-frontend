@@ -145,8 +145,6 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
 
 /* La barra y el valor crudo alcanzan; el puntaje repetido alargaba la columna. */
 .pc .pf-axis-score { display: none; }
-.pc .pf-radar text:nth-of-type(2) { transform: translateX(11px); }
-.pc .pf-radar text:nth-of-type(5) { transform: translateX(-11px); }
 
 /* ---------- sesión en vivo (nativa) ---------- */
 .pc-live { display: none; }

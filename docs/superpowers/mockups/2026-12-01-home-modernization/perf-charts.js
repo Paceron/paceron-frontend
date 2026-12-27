@@ -35,7 +35,7 @@
     const width = 300;
     const cx = width / 2;
     const cy = size / 2;
-    const radius = Math.min(size / 2 - 34, 88);
+    const radius = Math.min(size / 2 - 34, 80);
     const count = points.length;
     const ratio = (value) => Math.min(1, Math.max(0.04, value / 100));
     const at = (index, value) => {
@@ -66,7 +66,7 @@
       .map((point, index) => {
         const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
         const rawX = cx + Math.cos(angle) * (radius + 20);
-        const x = Math.min(width - 76, Math.max(76, rawX));
+        const x = Math.min(width - 70, Math.max(70, rawX));
         const y = cy + Math.sin(angle) * (radius + 20);
         const text = finite(point.v) === null ? `${point.axis} · s/d` : point.axis;
         const anchor = x < cx - 6 ? 'end' : x > cx + 6 ? 'start' : 'middle';
@@ -318,6 +318,13 @@
       </div>
     </div>`;
   };
+
+  // Corredores con menor cumplimiento del alcance aplicado (solo entrenador).
+  P.lowestCompliance = () => `<div class="pf-chart pf-lowest">
+      <div class="pf-chart-head"><div class="pf-chart-heading">${P.icon('users', 'icon-sm')}<span class="pf-chart-title">Menor cumplimiento</span></div>
+        <div class="pf-chart-acts"><a class="btn btn-ghost" href="${P.href('team', 'roster')}">Ver todos</a></div></div>
+      <div class="list">${window.PERF.trainer.lowest.map((r) => `<a class="row" href="${P.href('team', 'roster')}"><span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num">${r.rate}</b></a>`).join('')}</div>
+    </div>`;
 
   P.decimals = decimals;
 })();

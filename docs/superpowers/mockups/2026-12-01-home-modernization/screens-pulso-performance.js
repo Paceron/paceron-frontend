@@ -32,16 +32,12 @@
 
   function tabs(view, role) {
     const main = [
-      { id: 'metrics', label: 'Métricas deportivas' },
+      { id: 'metrics', label: 'Métricas' },
       { id: 'comparison', label: 'Comparación' },
     ];
     const mainSeg = main.map((v) => `<a href="${href(v.id === 'comparison' ? 'comparison' : 'metrics')}" ${(v.id === 'metrics' ? view !== 'comparison' : view === 'comparison') ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    const inner = view === 'comparison'
-      ? ''
-      : `<div class="cal-seg" role="group" aria-label="Sección">${[['metrics', 'KPIs'], ['charts', 'Gráficos']].map(([id, label]) => `<a href="${href(id)}" ${view === id ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div>`;
     return `<div class="pf-tabs">
       <div class="cal-seg" role="group" aria-label="Vista">${mainSeg}</div>
-      ${inner}
       <span class="pf-scope-note">${icon('activity', 'icon-sm')} ${role === 'trainer' ? 'Todo el equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
     </div>`;
   }
@@ -65,13 +61,13 @@
 
   function utilPanel(role) {
     const a = P.applied;
-    return `<div class="pf-util">
+    return `<div class="pf-util is-collapsed">
       <div class="pf-util-head">
         <div class="pf-util-tabs">
-          <button class="pf-utab" aria-current="true">${icon('filter', 'icon-sm')} Filtros · <b>${a.count}</b></button>
+          <button class="pf-utab">${icon('filter', 'icon-sm')} Filtros · <b>${role === 'trainer' ? a.count : a.count - 1}</b></button>
           <button class="pf-utab">${icon('alert', 'icon-sm')} Calidad · <b>5 avisos</b></button>
         </div>
-        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-label="Minimizar filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
+        <div class="pf-util-acts"><button class="pf-util-toggle" data-noop aria-expanded="false" aria-label="Abrir filtros y calidad">${icon('chevron-down', 'pf-flip')}</button></div>
       </div>
       <p class="pf-util-meta">${a.scope}</p>
       <div class="pf-util-body">
@@ -90,7 +86,7 @@
           <button class="btn btn-ghost" data-noop>Limpiar</button>
           <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
         </div>
-        <p class="pf-util-hint">${icon('info', 'icon-sm')} Los campos son un borrador: la consulta sale al presionar <b>Filtrar</b>. El equipo lo fija la ruta.</p>
+        <p class="pf-util-hint" data-doc>${icon('info', 'icon-sm')} Los campos son un borrador: la consulta sale al presionar <b>Filtrar</b>. El equipo lo fija la ruta.</p>
       </div>
     </div>`;
   }
@@ -145,31 +141,17 @@
 
   const collapseBtn = (title) => `<button class="pf-icon-btn" data-noop aria-label="Minimizar ${title}">${icon('chevron-down', 'pf-flip')}</button>`;
 
-  function charts(d) {
+  function charts(d, role) {
     const { value, targeted } = rate(d);
-    const stats = window.PACERON.boxStats(d.series.map((row) => row.speed));
     return `${evolutionCard(d, { height: 240, title: 'Evolución del ritmo del período' })}
-      <div class="pf-grid-head" style="margin-top:4px">
-        <span class="pf-grid-title">${icon('chart', 'icon-sm')} Gráficos</span>
-        <div class="pf-grid-acts">
-          <button data-noop>${icon('plus', 'icon-sm')} Maximizar todos</button>
-          <button data-noop>${icon('chevron-down', 'icon-sm pf-flip')} Minimizar todos</button>
-        </div>
-      </div>
       <div class="pf-grid">
-        ${chartCard({
+        ${role === 'trainer' ? window.PACERON.lowestCompliance() : chartCard({
           title: 'Cumplimiento del objetivo', ic: 'check-circle', acts: collapseBtn('Cumplimiento'),
           sub: `Tolerancia aplicada ${P.tolerance} · escala fija 0-100 %`,
           body: `${window.PACERON.bullet(value)}${zones}`,
         })}
         ${chartCard({
-          title: 'Distribución del ritmo por serie', ic: 'chart', acts: collapseBtn('Distribución'),
-          sub: `${d.series.length} series medidas`,
-          body: `${window.PACERON.boxSVG(d.series.map((row) => row.speed))}
-            <div class="pf-axis-row"><span>mín ${window.PACERON.decimals(stats.min)}</span><span>mediana ${window.PACERON.decimals(stats.median)}</span><span>máx ${window.PACERON.decimals(stats.max)} km/h</span></div>`,
-        })}
-        ${chartCard({
-          title: 'Cumplimiento por período', ic: 'chart', wide: true,
+          title: 'Cumplimiento por período', ic: 'chart',
           acts: collapseBtn('Cumplimiento por período'),
           sub: `Eje vertical fijo 0-100 % · ${targeted} series con objetivo`,
           body: `<div class="pf-bands-row">
@@ -185,21 +167,8 @@
       </div>`;
   }
 
-  function periodStrip(d) {
-    if (!d.comparison) return '';
-    const c = d.comparison;
-    return `<div class="pf-util">
-      <div class="pf-util-head">
-        <div class="pf-chart-heading">${icon('switch', 'icon-sm')}<span class="pf-chart-title">Frente al período anterior</span>${hint('El período contra el anterior de la misma duración. Cumplimiento en puntos porcentuales.')}</div>
-        <span class="pill pill-accent">${icon('check', 'icon-sm')} ${c.verdict}</span>
-      </div>
-      <p class="pf-util-meta">${c.range}</p>
-      <div class="pf-util-body">${c.rows.map((row) => `<div class="pf-ab-row"><span>${row.label} <small class="muted">· antes ${row.previous}</small></span><b>${row.value}</b></div>`).join('')}</div>
-    </div>`;
-  }
-
   function abSide(side, data, isTrainer) {
-    const rows = [['Mejor serie', data.best], ['Peor serie', data.worst], ['Ritmo medio', data.speed], ['Distancia', data.distance], ['RPE medio', data.rpe]];
+    const rows = [['Mejor serie', data.best], ['Peor serie', data.worst], ['Velocidad media', data.speed], ['Distancia', data.distance], ['RPE medio', data.rpe]];
     return `<div class="pf-ab-side" data-side="${side}">
       <div class="pf-ab-head"><span class="pf-ab-mark">${side.toUpperCase()}</span><span class="pf-ab-title">Sesión ${side.toUpperCase()}</span></div>
       <p class="pf-ab-context">${[data.group, isTrainer ? data.athlete : null, data.date, data.exercise].filter(Boolean).join(' · ')}</p>
@@ -219,6 +188,7 @@
         <span class="pf-scope-note">${icon('info', 'icon-sm')} Rango independiente</span>
       </div>
       <div class="pf-util-body">
+        ${isTrainer ? '<div class="cal-seg" role="group" aria-label="Qué comparar" style="margin-bottom:12px"><a href="#" data-noop aria-current="true">Mismo corredor</a><a href="#" data-noop>Dos corredores</a></div>' : ''}
         <div class="pf-filters is-pairs">
           ${field('Desde', '14/11/2026', { ic: 'calendar' })}
           ${field('Hasta', '13/12/2026', { ic: 'calendar' })}
@@ -227,10 +197,10 @@
         <div class="pf-actions" style="margin-top:12px">
           <button class="btn btn-primary" data-noop>${icon('switch', 'icon-sm')} Comparar sesiones</button>
         </div>
-        <p class="pf-chart-sub" style="margin-top:10px">Resultado de la última comparación</p>
+        <p class="pf-chart-sub" style="margin-top:10px">Resultado</p>
         <div class="pf-ab" style="margin-top:12px">
           ${abSide('a', d.ab.a, isTrainer)}
-          <div class="pf-ab-delta"><span class="k">Ritmo · B − A</span><b class="up">${d.ab.delta.speed}</b><small>${d.ab.delta.pct}</small></div>
+          <div class="pf-ab-delta"><span class="k">Velocidad, B − A</span><b class="up">${d.ab.delta.speed}</b><small>${d.ab.delta.pct}</small></div>
           ${abSide('b', d.ab.b, isTrainer)}
         </div>
         <div class="pf-chart-body">
@@ -245,14 +215,14 @@
   function states(role, view) {
     const s = P.states;
     if (view === 'comparison') {
-      return `<div class="pf-states">
+      return `<div class="pf-states" data-doc>
         <span><b>Cargando</b> ${s.loading}</span>
         <span><b>Sin sesiones</b> el selector avisa y el botón queda deshabilitado.</span>
         <span><b>Error</b> ${s.error}</span>
         <span><b>Períodos</b> ${s.role}</span>
       </div>`;
     }
-    return `<div class="pf-states">
+    return `<div class="pf-states" data-doc>
       <span><b>Cargando</b> ${s.loading}</span>
       <span><b>Primer uso</b> ${role === 'trainer' ? s.onboarding : s.onboardingRunner}</span>
       <span><b>Vacío</b> ${s.empty}</span>
@@ -267,7 +237,7 @@
   }
 
   function notes() {
-    return `<div class="pf-linknote">${icon('trophy', 'icon-sm')} El ranking se sigue en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>; en Rendimiento solo aparece como página del PDF.</div>`;
+    return `<div class="pf-linknote" data-doc>${icon('trophy', 'icon-sm')} El ranking se sigue en <a href="${teamHref('leaderboard')}">Equipo › Leaderboard</a>; en Rendimiento solo aparece como página del PDF.</div>`;
   }
 
   S.pulso = Object.assign(S.pulso || {}, {
@@ -279,17 +249,7 @@
         return `<section class="page pf pf-pulso">
           ${head(ctx, role)}
           ${tabs(view, role)}
-          ${periodStrip(d)}
           ${ab(d, role)}
-          ${states(role, view)}
-        </section>`;
-      }
-      if (view === 'charts') {
-        return `<section class="page pf pf-pulso">
-          ${head(ctx, role)}
-          ${tabs(view, role)}
-          ${charts(d)}
-          ${notes()}
           ${states(role, view)}
         </section>`;
       }
@@ -298,6 +258,7 @@
         ${tabs(view, role)}
         ${kpis(d)}
         ${utilPanel(role)}
+        ${charts(d, role)}
         ${radarCard(d, role)}
         ${notes()}
         ${states(role, view)}

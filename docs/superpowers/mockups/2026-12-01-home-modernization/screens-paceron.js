@@ -211,7 +211,7 @@
           </div>`)}
         </div>
         <aside class="stack">
-          ${trainer ? card('Menor cumplimiento', `<div class="list">${X.review.map((r) => `<a class="row pc-next" href="${href('team', 'roster')}">
+          ${trainer ? card('Menor cumplimiento', `<div class="list">${d.lowest.map((r) => `<a class="row pc-next" href="${href('team', 'roster')}">
             <span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num">${r.rate}</b></a>`).join('')}</div>`, { action: link('Todos', href('team', 'roster')) }) : ''}
           ${card(trainer ? 'Perfil del equipo' : 'Tu perfil', `${P.radarSVG(d.radar)}${P.axisBars(d.radar)}`)}
         </aside>
