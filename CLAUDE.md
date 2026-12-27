@@ -407,6 +407,11 @@ activo, por `payments-summary-card.jsx`. Consume `GET /payments/history`,
   `checkout-brick.web.jsx` usa una constante de módulo, `useMemo` por valores y
   callbacks estables que leen las props actuales desde un ref. Mismo criterio para
   cualquier otro brick del SDK que se sume.
+- **Una cuota sin pagar vale el precio vigente (2026-12-27).** No hay cobro recurrente: cada
+  pago habilita un mes, y se pueden pagar varios meses juntos al precio de hoy. Si el
+  entrenador o el admin cambian el precio, el backend actualiza lo que falta pagar y no toca lo
+  pagado (`daos/reprice.go`). La tarjeta "Finanzas" del perfil usa los mismos tiles en neto que
+  `/profile/payments` (`monthTileContent(current, 'net')`), para que no difieran.
 - **Las cuotas que todavía no se pagaron no existen como filas.** El backend crea la
   cuota N+1 recién cuando se paga la N, así que lo pendiente por mes del gráfico (barra
   ámbar), "Por cobrar este mes" (Vencidos / A vencer, `payments-due-card.jsx`) y

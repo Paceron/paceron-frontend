@@ -5,13 +5,11 @@ import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useReceivedPaymentsSummary } from '../../hooks/use-payment-history.js';
-import { formatArs } from '../../utils/currency.js';
 import {
-  computeMonthOverMonth,
   formatMonthLong,
-  formatMonthOverMonth,
-  formatNetLabel,
   isSummaryEmpty,
+  monthOverMonthTileContent,
+  monthTileContent,
   selectCurrentAndPrevious,
 } from '../../utils/payments-summary.js';
 import { SectionCard } from '../forms/section-card.jsx';
@@ -68,21 +66,24 @@ export function PaymentsSummaryCard() {
     );
   } else {
     const { current, previous } = selectCurrentAndPrevious(summary.monthly);
-    const mom = computeMonthOverMonth(current, previous);
+    // En neto, igual que Finanzas: las dos pantallas muestran el mismo número.
+    const collected = monthTileContent(current, 'net');
+    const change = monthOverMonthTileContent(current, previous, 'net');
     body = (
       <View className={isWide ? 'flex-row gap-3' : 'gap-3'} nativeID="profile-payments-card-stats" testID="profile-payments-card-stats">
         <StatTile
-          hint={formatNetLabel(current ?? {})}
+          hint={collected.hint}
           icon="cash-plus"
           idPrefix="profile-payments-stat"
           label={`Cobrado en ${formatMonthLong(current?.month)}`}
-          value={formatArs(current?.grossAmount ?? 0)}
+          value={collected.value}
         />
         <StatTile
-          icon={mom.direction === 'down' ? 'trending-down' : mom.direction === 'up' ? 'trending-up' : 'trending-neutral'}
+          hint={change.hint}
+          icon={change.direction === 'down' ? 'trending-down' : change.direction === 'up' ? 'trending-up' : 'trending-neutral'}
           idPrefix="profile-payments-stat"
           label={`vs ${formatMonthLong(previous?.month)}`}
-          value={formatMonthOverMonth(mom)}
+          value={change.value}
         />
         <StatTile
           icon="alert-circle-outline"
