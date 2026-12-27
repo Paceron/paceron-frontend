@@ -12,12 +12,7 @@
   const card = (title, body, { action = '', cls = '' } = {}) => `<section class="card pc-card ${cls}">
     <header class="pc-card-head"><h2>${title}</h2>${action}</header>${body}</section>`;
   const link = (label, to) => `<a class="pc-link" href="${to}">${label}${icon('chevron')}</a>`;
-  const SUB = {
-    activo: ['ok', 'check-circle', 'Activo'],
-    vencido: ['rose', 'alert', 'Vencido'],
-    prueba: ['amber', 'clock', 'En prueba'],
-  };
-  const subPill = (id) => `<span class="pill pill-${SUB[id][0]}">${icon(SUB[id][1])}${SUB[id][2]}</span>`;
+  const subPill = (id) => window.TEAM.pill(id);
 
   // ---------------------------------------------------------------- inicio
   function hero(ctx) {
@@ -116,7 +111,7 @@
     const t = trainer ? window.TEAM.meta : window.TEAM.runnerMeta;
     const tabs = [['roster', 'Corredores'], trainer && ['groups', 'Grupos'], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias'], ['performance', 'Rendimiento']].filter(Boolean);
     return `<header class="pc-team">
-        <span class="avatar lg pc-crest" aria-hidden="true">${trainer ? 'RM' : 'AR'}</span>
+        <span class="avatar lg pc-crest" aria-hidden="true">${t.initials}</span>
         <div><h1>${t.team}</h1><p>${t.location} · ${t.members} corredores · ${t.groups} ${t.groups === 1 ? 'grupo' : 'grupos'}</p></div>
         <div class="pc-team-acts">${trainer
     ? `<button class="btn btn-primary" data-noop aria-label="Invitar corredores">${icon('send')}<span>Invitar</span></button><button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', '')}</button>`
@@ -131,8 +126,8 @@
 
   function trainerRoster() {
     const rq = window.TEAM.trainer.requests[0];
-    const rows = X.roster;
-    const debt = rows.filter((r) => r.sub === 'vencido').length;
+    const rows = window.TEAM.trainer.roster;
+    const debt = window.TEAM.owed;
     return `<section class="pc-request" aria-label="Solicitud de ingreso">
         <span class="avatar">${rq.initials}</span>
         <p><b>${rq.name} quiere entrar al equipo</b><span>${rq.email} · ${rq.when}</span></p>
@@ -170,7 +165,7 @@
         <p><b>Membresía al día</b><span>Próxima cuota: ${s.fee}, vence el ${s.next}</span></p>
         <button class="btn btn-ghost" data-noop>Pagar cuota</button>
       </section>
-      ${card('Tus compañeros', `<div class="pc-mates">${X.mates.map((m) => `<div>
+      ${card('Tus compañeros', `<div class="pc-mates">${window.TEAM.runner.roster.map((m) => `<div>
         <span class="avatar${m.you ? ' accent' : ''}">${m.initials}</span>
         <p><b>${m.name}${m.you ? ' (vos)' : ''}</b><small>${m.since} en el equipo · General</small></p></div>`).join('')}</div>`)}`;
   }

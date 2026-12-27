@@ -1,30 +1,26 @@
-// Equipo — dirección Pista: identidad al frente, carriles y ranking como tabla de tiempos.
+// Equipo — dirección Pista: el roster ordenado por lo que hay que resolver.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('team', v);
-  const ring = (v, size) => window.PACERON.ring(v, size);
-
-  const meta = (ctx) => (ctx.role === 'trainer' ? window.TEAM.meta : window.TEAM.runnerMeta);
-  const eyebrow = (ctx, t) => (ctx.role === 'trainer' ? `Equipo · desde ${t.since}` : `Equipo · grupo ${t.group}`);
-  const statusTone = (status) => (status === 'Activo' ? 'pill-ok' : status === 'Lesionado' ? 'pill-amber' : '');
+  const T = window.TEAM;
+  const mine = (ctx) => (ctx.role === 'trainer' ? T.trainer : T.runner);
+  const meta = (ctx) => (ctx.role === 'trainer' ? T.meta : T.runnerMeta);
 
   function header(ctx) {
     const t = meta(ctx);
     const trainer = ctx.role === 'trainer';
-    const initials = t.team.split(' ').filter((w) => w[0] === w[0].toUpperCase()).map((w) => w[0]).slice(0, 2).join('');
     return `<header class="tm-head">
-      <span class="tm-crest" aria-hidden="true">${initials}</span>
+      <span class="tm-crest" aria-hidden="true">${t.initials}</span>
       <div>
-        <span class="tm-eyebrow">${eyebrow(ctx, t)}</span>
-        <div class="tm-title"><h1>${t.team}</h1><span class="pill pill-accent">${t.status}</span></div>
-        <p class="tm-meta">${t.location} · ${t.members} corredores · ${t.groups} ${t.groups === 1 ? 'grupo' : 'grupos'}</p>
+        <h1>${t.team}</h1>
+        <p class="tm-meta">${t.location} · ${t.members} corredores · ${window.CAL.plural(t.groups, 'grupo', 'grupos')}</p>
       </div>
       <div class="tm-head-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('book', 'icon-sm')} Sobre el equipo</button>
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('info', 'icon-sm')} Sobre el equipo</button>
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
-             <button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', 'icon-sm')}</button>`
+             <button class="btn btn-primary btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>`
           : `<button class="btn btn-ghost btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
@@ -32,205 +28,80 @@
 
   function subscription(ctx) {
     if (ctx.role !== 'runner') return '';
-    const s = window.TEAM.runner.subscription;
+    const s = T.runner.subscription;
     return `<div class="tm-banner">
       <div class="who"><span class="badge">${icon('card', 'icon-sm')}</span>
-        <div><b>Membresía ${s.state.toLowerCase()}</b><small>Próxima cuota · ${s.next} · ${s.fee}</small></div>
-      </div>
+        <div><b>Membresía al día</b><small>Próxima cuota: ${s.fee}, vence el ${s.next}</small></div></div>
       <button class="btn btn-ghost btn-sm" data-noop>Pagar cuota</button>
     </div>`;
   }
 
   function bar(ctx, view) {
-    const trainer = ctx.role === 'trainer';
-    const items = [['roster', 'Corredores'], ['groups', 'Grupos', trainer], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias']];
-    const seg = items
-      .filter(([, , only]) => only === undefined || only)
-      .map(([v, label]) => `<a href="${href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`)
-      .join('');
-    return `<div class="tm-bar">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <div class="page-actions">
-        ${trainer
-          ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>
-             <button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Nuevo grupo</button>`
-          : `<a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar')}">${icon('calendar', 'icon-sm')} Ver calendario</a>`}
-      </div>
-    </div>`;
+    const items = [['roster', 'Corredores'], ctx.role === 'trainer' && ['groups', 'Grupos'], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias'], ['performance', 'Rendimiento']].filter(Boolean);
+    return `<div class="tm-bar"><div class="cal-seg" role="group" aria-label="Vista">${items.map(([v, label]) => `<a href="${v === 'performance' ? window.PACERON.href('performance', 'metrics') : href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div></div>`;
   }
 
-  function facts(ctx) {
-    const t = ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner;
-    const s = t.summary;
-    const teamMeta = ctx.role === 'trainer' ? window.TEAM.meta : window.TEAM.runnerMeta;
-    const items = ctx.role === 'trainer'
-      ? [['Corredores', s.members, 'en 2 grupos'], ['Activos', s.active, 'este mes'], ['Grupos', teamMeta.groups, 'de entrenamiento']]
-      : [['Compañeros', s.members, 'en General'], ['Activos', s.active, 'este mes'], ['Grupo', window.TEAM.runnerMeta.group, 'de entrenamiento']];
-    return `<div class="tm-facts">${items.map(([k, v, sub]) => `
-      <div class="tm-fact"><div class="k">${k}</div><div class="v">${v} <small>${sub}</small></div></div>`).join('')}</div>`;
-  }
-
-  function tools(ctx, rows) {
-    const trainer = ctx.role === 'trainer';
-    const chips = trainer ? ['Todos', 'General', 'Avanzado'] : ['Todos'];
-    const total = trainer ? window.TEAM.trainer.summary.members : rows.length;
-    const count = trainer ? `${rows.length} de ${total} corredores` : `${rows.length} corredores`;
-    return `<div class="tm-tools">
-      <label class="tm-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar corredor o email" aria-label="Buscar corredor"></label>
-      <div class="tm-chips" role="group" aria-label="Filtrar por grupo">
-        ${chips.map((c, i) => `<button class="tm-chip" data-noop ${i === 0 ? 'aria-current="true"' : ''}>${c}</button>`).join('')}
-      </div>
-      <span class="count">${count}</span>
-    </div>`;
-  }
-
-  function requests(ctx) {
-    if (ctx.role !== 'trainer') return '';
-    const rows = window.TEAM.trainer.requests;
-    if (!rows.length) return '';
-    return `<div class="tm-requests">
-      <div class="tm-requests-head"><span>Solicitudes de ingreso</span><span>${rows.length} ${rows.length === 1 ? 'pendiente' : 'pendientes'}</span></div>
-      ${rows.map((r) => `<div class="tm-request">
+  function requests() {
+    return `<div class="tm-requests">${T.trainer.requests.map((r) => `<div class="tm-request">
         <span class="avatar">${r.initials}</span>
-        <div class="grow"><b>${r.name}</b><small>${r.email} · ${r.group} · ${r.when}</small></div>
-        <div class="page-actions"><button class="btn btn-on-warn btn-sm" data-noop>Rechazar</button><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
-      </div>`).join('')}
-    </div>`;
-  }
-
-  function roster(ctx) {
-    const rows = (ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner).roster;
-    const trainer = ctx.role === 'trainer';
-    const s = ctx.role === 'trainer' ? window.TEAM.trainer.summary : window.TEAM.runner.summary;
-    const reqs = window.TEAM.trainer.requests;
-    const activePct = Math.round((s.active / s.members) * 100);
-    return `${tools(ctx, rows)}${requests(ctx)}
-      <div class="split">
-        <div class="card tm-lanes${trainer ? '' : ' no-actions'}">
-          <div class="section-head"><h2 class="card-title">Corredores</h2></div>
-          <div class="tm-lane-head"><span>Corredor</span><span>Estado</span></div>
-          ${rows.map((r) => `<div class="tm-lane${r.you ? ' is-you' : ''}">
-            <span class="avatar">${r.initials}</span>
-            <div class="who"><b>${r.name}${r.you ? ' · Vos' : ''}</b><small>${r.group} · ${r.last}</small></div>
-            <span class="pill ${statusTone(r.status)}">${r.status}</span>
-            ${trainer ? `<button class="tm-more" data-noop aria-label="Acciones de ${r.name}">${icon('more', 'icon-sm')}</button>` : ''}
-          </div>`).join('')}
-        </div>
-        <div class="stack">
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Corredores activos</h2></div>
-            <div class="progress-ring">${ring(activePct)}
-              <div class="center"><b>${activePct}%</b><small>activos</small></div>
-            </div>
-            <div class="divider"></div>
-            <div class="list">
-              <div class="row"><div class="row-main"><b>${s.active} de ${s.members}</b><small>con actividad este mes</small></div></div>
-              ${trainer && reqs.length ? `<div class="row"><div class="row-main"><b>${reqs.length}</b><small>solicitud de ingreso</small></div><span class="pill pill-amber">Nuevo</span></div>` : ''}
-            </div>
-          </div>
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Grupos</h2></div>
-            ${(trainer ? window.TEAM.trainer.groups : [{ name: window.TEAM.runnerMeta.group, members: s.members }]).map((g) => `
-              <div class="row"><div class="row-main"><b>${g.name}${g.default ? ' · Principal' : ''}</b><small>${g.members} corredores${g.level ? ` · ${g.level}` : ''}</small></div>${icon('chevron', 'icon-sm')}</div>`).join('')}
-          </div>
-        </div>
-      </div>`;
-  }
-
-  function groups() {
-    return `<div class="tm-groups">${window.TEAM.trainer.groups.map((g) => `
-      <div class="tm-group card">
-        <div class="head">
-          <div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.members} corredores</small></div>
-          <span class="pill">${g.level}</span>
-        </div>
-        <div class="nums">
-          <div><div class="k">Plan</div><div class="v">${g.plan}</div></div>
-          <div><div class="k">Sesiones</div><div class="v">${g.load.filter((n) => n > 0).length} / semana</div></div>
-          <div><div class="k">Próxima</div><div class="v">${g.next.split(' · ')[1]}</div></div>
-        </div>
-        <div class="next">${icon('clock', 'icon-sm')}<span><b>${g.next.split(' · ')[0]}</b></span></div>
-        <div class="page-actions">
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
-          ${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar grupo ${g.name}">${icon('trash', 'icon-sm')}</button>`}
-        </div>
+        <div class="grow"><b>${r.name} quiere entrar al equipo</b><small>${r.email} · ${r.when}</small></div>
+        <div class="page-actions"><button class="btn btn-ghost btn-sm" data-noop>Rechazar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
       </div>`).join('')}</div>`;
   }
 
+  const search = () => `<label class="tm-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar por nombre o email" aria-label="Buscar corredor"></label>`;
+  const menu = (r) => `<button class="tm-more" data-noop aria-label="Acciones de ${r.name}">${icon('more', 'icon-sm')}</button>`;
+
+  // Compañeros: lo que un corredor puede ver.
+  const mates = () => `<div class="card"><div class="section-head"><h2 class="card-title">Tus compañeros</h2></div>
+      <div class="tm-mates">${T.runner.roster.map((r) => `<div><span class="avatar${r.you ? ' accent' : ''}">${r.initials}</span><p><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${r.since} en el equipo · General</small></p></div>`).join('')}</div></div>`;
+
+  const compActions = (c, trainer) => {
+    if (c.state === 'pending') return trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Rechazar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Aprobar</button>` : '<button class="btn btn-ghost btn-sm" data-noop>Cancelar propuesta</button>';
+    return `<button class="btn btn-ghost btn-sm" data-noop>Participantes</button><button class="btn btn-ghost btn-sm" data-noop>Ranking</button>${c.route ? '<button class="btn btn-ghost btn-sm" data-noop>Intentos</button>' : ''}${c.route && !trainer ? `<button class="btn btn-primary btn-sm ss-app" data-noop>${icon('play', 'icon-sm')} Correr</button>` : ''}`;
+  };
+  const compTabs = (list) => `<div class="cal-seg tm-comp-tabs" role="group" aria-label="Estado"><a href="#" data-noop aria-current="true">Activas: ${list.filter((c) => c.state === 'active').length}</a><a href="#" data-noop>Pendientes: ${list.filter((c) => c.state === 'pending').length}</a><a href="#" data-noop>Finalizadas</a></div>`;
+  const newComp = () => `<button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>`;
+  const pickers = () => `<div class="tm-fields"><div class="tm-field"><span class="k">Métrica</span><span class="box">Distancia${icon('chevron-down', 'icon-sm')}</span></div><div class="tm-field"><span class="k">Período</span><span class="box">Este mes${icon('chevron-down', 'icon-sm')}</span></div></div>`;
+
+  function roster(ctx) {
+    if (ctx.role !== 'trainer') return mates();
+    const rows = T.trainer.roster;
+    const lane = (r) => `<div class="tm-lane"><span class="avatar">${r.initials}</span>
+        <div class="who"><b>${r.name}</b><small>${r.group} · ${r.since} en el equipo</small></div>
+        <span class="tm-cell num"><b>${r.sessions ?? '–'}</b><small>sesiones</small></span><span class="tm-cell num"><b>${r.km ?? '–'}</b><small>km</small></span><span class="tm-cell num"><b>${r.rate == null ? '–' : `${r.rate} %`}</b><small>cumplido</small></span>${menu(r)}</div>`;
+    const block = (id, title, list) => `<section class="tm-section" data-tone="${T.status[id].tone}"><h2>${title}<span class="num">${list.length}</span></h2>${list.map(lane).join('')}</section>`;
+    const by = (id) => rows.filter((r) => r.sub === id);
+    return `${requests()}<div class="split"><div class="stack">
+        <div class="tm-tools">${search()}<span class="count">Actividad de los últimos 30 días</span></div>
+        ${block('vencido', 'Cuota vencida', by('vencido'))}${block('prueba', 'En prueba', by('prueba'))}${block('activo', 'Al día', by('activo'))}</div>
+      <aside class="stack"><div class="card"><h2 class="card-title">Grupos</h2><div class="list">${T.trainer.groups.map((g) => `<a class="row" href="${href('groups')}"><div class="row-main"><b>${g.name}</b><small>${g.members} corredores · ${g.next}</small></div>${icon('chevron', 'icon-sm')}</a>`).join('')}</div></div>
+        <div class="card"><h2 class="card-title">Cuotas</h2><dl class="p-ledger"><div><dt>Cuota mensual</dt><dd class="num">$ 15.000</dd></div><div><dt>Vencidas</dt><dd class="num">${T.owed}</dd></div></dl><a class="btn btn-ghost btn-sm" style="margin-top:12px" href="${window.PACERON.href('finances')}">Ver cobros</a></div></aside></div>`;
+  }
+
+  function groups() {
+    return `<div class="tm-bar"><h2 class="tm-h2">2 grupos</h2><button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button></div>${T.trainer.groups.map((g) => {
+      const list = T.trainer.roster.filter((r) => r.group === g.name);
+      return `<section class="tm-gband card"><div><span class="tm-gcount num">${g.members}</span><small>corredores</small></div>
+        <div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><p>${icon('clock', 'icon-sm')}${g.next}</p><p class="tm-names">${list.map((r) => r.name).join(', ')}</p></div>
+        <div class="page-actions"><button class="btn btn-ghost btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></section>`;
+    }).join('')}`;
+  }
+
+  // Tabla de tiempos: posición, marca y distancia al primero.
   function leaderboard(ctx) {
-    const rows = (ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner).leaderboard;
-    const you = rows.find((r) => r.you);
-    const comp = window.TEAM.trainer.competitions[0];
-    return `<div class="tm-rank-head">
-        <div><span class="tiny muted">Desafío 10K · 1 – 20 dic</span><h2 class="card-title">Ranking del equipo</h2></div>
-        <div class="page-actions"><span class="period">${icon('flag', 'icon-sm')} 10 km · Sub 50 min</span><a class="btn btn-ghost btn-sm" href="${href('competitions')}">Ver competencia</a></div>
-      </div>
-      <div class="split">
-        <div class="card">
-          <div class="tm-lane-head tm-rank-cols"><span>Corredor</span><span>Mejor tiempo</span></div>
-          ${rows.map((r) => `<div class="tm-rank${r.you ? ' is-you' : ''}">
-            <span class="pos">${r.pos}</span>
-            <span class="avatar">${r.initials}</span>
-            <div class="who"><b>${r.name}${r.you ? ' · Vos' : ''}</b><small>${r.group} · ${r.attempts} ${r.attempts === 1 ? 'intento' : 'intentos'}<span class="tm-narrow-only"> · ${r.trend}</span></small></div>
-            <span class="time">${r.time}</span>
-            <span class="trend">${r.trend}</span>
-          </div>`).join('')}
-        </div>
-        <div class="stack">
-          ${you ? '' : `<div class="card"><div class="section-head"><h2 class="card-title">${comp.name}</h2><span class="pill pill-accent">${comp.state}</span></div>
-            <div class="stat"><div class="label">Anotados</div><div class="value">${comp.participants} de ${comp.total}</div><div class="sub">${comp.progress}% · ${comp.attempts} intentos</div></div>
-            <div class="track" style="margin:12px 0"><span style="width:${comp.progress}%"></span></div></div>`}
-          ${you ? `<div class="card"><div class="section-head"><h2 class="card-title">Tu posición</h2><span class="pill pill-accent">${you.pos}°</span></div>
-            <div class="stat"><div class="label">Mejor tiempo</div><div class="value">${you.time}</div><div class="sub">${you.attempts} intentos · ${you.trend}</div></div>
-            <div class="divider"></div><div class="small muted">Faltan 1:27 para el 2° puesto.</div></div>`
-          : `<div class="card"><div class="section-head"><h2 class="card-title">Cómo se mide</h2></div><div class="list">
-              <div class="row"><div class="row-main"><b>Mejor tiempo</b><small>La mejor marca de los intentos válidos.</small></div></div>
-              <div class="row"><div class="row-main"><b>Intentos</b><small>Máximo 3 por corredor en la competencia.</small></div></div>
-            </div></div>`}
-        </div>
-      </div>`;
+    const rows = mine(ctx).leaderboard;
+    const km = (r) => parseFloat(r.value.replace(',', '.'));
+    return `<div class="card">${pickers()}<div class="tm-times">${rows.map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="who">${r.name}${r.you ? ' (vos)' : ''}</span><b class="num">${r.value}</b><span class="num gap">${r.pos === 1 ? 'primero' : `a ${(km(rows[0]) - km(r)).toFixed(1).replace('.', ',')} km`}</span></div>`).join('')}</div></div>`;
   }
 
   function competitions(ctx) {
     const trainer = ctx.role === 'trainer';
-    const rows = (trainer ? window.TEAM.trainer : window.TEAM.runner).leaderboard;
-    const list = (trainer ? window.TEAM.trainer : window.TEAM.runner).competitions;
-    const active = list.filter((c) => c.state === 'Activa').length;
-    const [current, next] = list;
-    return `<div class="section-head">
-        <div class="tm-section-title"><h2 class="card-title">Competencias</h2><span class="tm-section-sub">${list.length} competencias · ${active} ${active === 1 ? 'activa' : 'activas'}</span></div>
-        ${trainer ? `<button class="btn btn-primary btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>` : ''}
-      </div>
-      <div class="card">
-        <div class="tm-comp-body">
-          <div class="tm-comp-detail">
-            <div class="section-head"><h2 class="card-title">${current.name}</h2><span class="pill pill-accent">${current.state}</span></div>
-            <div class="meta">${current.dates} · ${current.metric} · ${current.goal}</div>
-            <div class="track"><span style="width:${current.progress}%"></span></div>
-            <div class="foot"><span>${current.participants} de ${current.total} anotados</span><span class="strong">${current.progress}%</span></div>
-            <div class="foot"><span>${current.attempts} intentos registrados</span></div>
-            <div class="page-actions">
-              ${trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Ver participantes</button><button class="btn btn-ghost btn-sm" data-noop>${icon('trophy', 'icon-sm')} Ver ranking</button>` : `<button class="btn btn-primary btn-sm" data-noop>${icon('play', 'icon-sm')} Correr</button>`}
-              <a class="btn btn-ghost btn-sm" href="${href('leaderboard')}">${icon('chart', 'icon-sm')} Leaderboard</a>
-            </div>
-          </div>
-          <div class="tm-comp-aside">
-            <div class="section-head"><h2 class="card-title">Top 3</h2></div>
-            <div class="list">${rows.slice(0, 3).map((r) => `<div class="row"><span class="num">${r.pos}</span><div class="row-main"><b>${r.name}</b><small>${r.time} · ${r.group}</small></div></div>`).join('')}</div>
-          </div>
-        </div>
-      </div>
-      <div class="card tm-comp-next">
-        <div class="tm-next-row">
-          <div>
-            <span class="tm-eyebrow">Próxima</span>
-            <div class="tm-title"><h2>${next.name}</h2><span class="pill">${next.state}</span></div>
-            <p class="tm-meta">${next.dates} · ${next.metric} · ${next.goal}</p>
-          </div>
-          <button class="btn btn-ghost btn-sm" data-noop>Ver competencia</button>
-        </div>
-      </div>`;
+    const list = [...mine(ctx).competitions].sort((a, b) => (a.state === b.state ? 0 : a.state === 'pending' ? -1 : 1));
+    return `<div class="tm-bar">${compTabs(list)}${newComp()}</div><div class="card tm-clist">${list.map((c) => `<article>
+        <div class="when"><b>${c.dates}</b><small>${c.left}</small></div>
+        <div class="what"><h2>${c.name}${c.state === 'pending' ? ' <span class="pill pill-amber">Pendiente</span>' : ''}</h2><p>${c.kind} · ${c.detail}</p><p>${c.leader ? `Va primero ${c.leader}` : c.by}</p></div>
+        <div class="page-actions">${compActions(c, trainer)}</div></article>`).join('')}</div>`;
   }
 
   const views = { roster, groups, leaderboard, competitions };
@@ -242,7 +113,6 @@
         ${header(ctx)}
         ${subscription(ctx)}
         ${bar(ctx, view)}
-        ${facts(ctx)}
         ${(views[view] || roster)(ctx)}
       </section>`;
     },

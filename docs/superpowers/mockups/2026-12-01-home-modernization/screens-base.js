@@ -1,6 +1,7 @@
-// Inicio — dirección Base: el Home real, en una sola columna.
-// Orden real (components/home/authenticated-home-screen.jsx): saludo, aviso de
-// cuotas, próximo entrenamiento, y después lo que cambia por rol. El entrenador
+// Inicio — dirección Base: el Home real, usando el ancho.
+// Parte del orden real (components/home/authenticated-home-screen.jsx) con dos
+// cambios: el próximo entrenamiento va antes que las cuotas, y en desktop lo
+// secundario pasa a una columna lateral. El entrenador
 // suma "Resumen de tus equipos"; el corredor suma racha/logro, "Tus números",
 // competencias y entrenamientos recientes. No hay accesos rápidos propios del
 // Home: "Abrir grupo" y "Nueva sesión" viven en el calendario, no acá.
@@ -11,7 +12,7 @@
 
   const dueCard = (d, role) => {
     const item = role === 'trainer'
-      ? { title: 'Suscripción Premium', sub: 'Cuota 9', due: 'Vence el 01/12/2026', amount: '$ 12.000' }
+      ? { title: 'Suscripción Premium', sub: 'Cuota 9', due: 'Vence el 05/12', amount: '$ 12.000' }
       : { title: d.team.name, sub: 'Cuota mensual', due: d.payments.upcoming[0].due, amount: d.payments.upcoming[0].amount };
     return `<article class="card b-due">
       <div class="b-due-head">${icon('alert', 'icon-sm')}<b>Cuotas por vencer</b><span class="b-due-count">1 cuota</span></div>
@@ -20,7 +21,7 @@
           <span class="b-due-icon">${icon(role === 'trainer' ? 'card' : 'users', 'icon-sm')}</span>
           <div class="b-due-copy"><b>${item.title}</b><small>${item.sub} · ${item.due}</small></div>
           <b class="b-due-amount num">${item.amount}</b>
-          <button class="btn btn-primary btn-sm">Pagar</button>
+          <button class="btn btn-on-warn btn-sm">Pagar</button>
         </div>
       </div>
     </article>`;
@@ -30,7 +31,7 @@
     <article class="card b-next">
       <div class="b-next-watermark" aria-hidden="true">${icon(d.next.type === 'Presencial' ? 'pin' : 'run', 'icon-lg')}</div>
       <div class="b-next-body">
-        <p class="b-next-kicker">Siguiente entrenamiento <b>(1/2)</b></p>
+        <p class="b-next-kicker">Siguiente entrenamiento</p>
         <div class="b-next-title-row">
           <span class="b-next-icon">${icon(d.next.type === 'Presencial' ? 'pin' : 'run', 'icon-sm')}</span>
           <div>
@@ -44,15 +45,18 @@
         </div>
         <p class="b-next-place">${icon('pin', 'icon-sm')}${d.next.time}–${d.next.end}${d.next.place ? ` · ${d.next.place}` : ''}</p>
       </div>
-      <span class="b-next-go" aria-hidden="true">${icon('chevron')}</span>
+      <div class="b-next-act">${role === 'trainer'
+    ? `<a class="btn btn-primary ss-web" href="${window.PACERON.href('attendance', 'registro')}">${icon('qr', 'icon-sm')} Tomar asistencia</a>`
+    : `<a class="btn btn-primary ss-web" href="${window.PACERON.href('calendar', 'day')}">Ver entrenamiento</a>`}
+        <a class="btn btn-primary ss-app" href="${window.PACERON.href('session', 'prestart')}">${icon('play', 'icon-sm')} Iniciar entrenamiento</a></div>
     </article>`;
 
   const trainerHome = (ctx) => {
     const { d } = ctx;
     const period = [
-      ['Sesiones · programadas / realizadas', '18 / 12', 'calendar'],
-      ['Presenciales · programadas / realizadas', '14 / 9', 'users'],
-      ['Cobrado', '$ 179.550', 'card'],
+      ['Sesiones realizadas', '12<small>de 18</small>', 'calendar'],
+      ['Presenciales realizadas', '9<small>de 14</small>', 'users'],
+      ['Cobrado, neto', '$ 179.550', 'card'],
       ['Adeudado', '$ 49.000', 'clock'],
     ];
     const structure = [
@@ -66,9 +70,8 @@
           <p class="b-home-role">Entrenador · ${d.team.name}</p>
         </header>
 
-        ${dueCard(d, 'trainer')}
+        <div class="b-cols"><div class="b-main">
         ${nextCard(d, 'trainer')}
-
         <article class="card b-kpi-card">
           <div class="b-card-head">
             <span class="b-card-icon">${icon('chart', 'icon-sm')}</span>
@@ -85,6 +88,9 @@
               <p class="b-kpi-value num">${value}</p>
             </div>`).join('')}
           </div>
+        </article></div>
+        <aside class="b-aside">${dueCard(d, 'trainer')}
+        <article class="card b-kpi-card">
           <p class="b-structure-head">${icon('users', 'icon-sm')} Tu estructura actual</p>
           <div class="b-kpi-grid is-pair">
             ${structure.map(([label, value, ic]) => `<div class="b-kpi">
@@ -93,7 +99,7 @@
               <p class="b-kpi-value num">${value}</p>
             </div>`).join('')}
           </div>
-        </article>
+        </article></aside></div>
       </section>`;
   };
 
@@ -172,7 +178,7 @@
         <h2>Tus entrenamientos recientes</h2>
       </div>
       <div class="b-recent-list">
-        ${d.recent.map((r) => `<div class="b-recent-row">
+        ${d.recent.slice(1).map((r) => `<div class="b-recent-row">
           <span class="b-recent-icon">${icon('check', 'icon-sm')}</span>
           <div class="b-recent-main">
             <b>${r.title}</b>
@@ -195,12 +201,10 @@
           <p class="b-home-role">Corredor · ${d.team.name}</p>
         </header>
 
-        ${dueCard(d, 'runner')}
-        ${nextCard(d, 'runner')}
-        ${gamification(d)}
-        ${runnerKpis(d)}
-        ${competitions(d)}
-        ${recent(d)}
+        <div class="b-cols">
+          <div class="b-main">${nextCard(d, 'runner')}${runnerKpis(d)}${recent(d)}</div>
+          <aside class="b-aside">${dueCard(d, 'runner')}${gamification(d)}${competitions(d)}</aside>
+        </div>
       </section>`;
   };
 

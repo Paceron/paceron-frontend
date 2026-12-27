@@ -183,7 +183,7 @@ window.PACERON.data = {
       { label: 'Velocidad media', value: '10,8', unit: 'km/h' },
     ],
     competitions: [
-      { name: 'Desafío 10K', state: 'Activa', progress: '2 de 3 intentos', days: 4 },
+      { name: 'Desafío de diciembre', state: 'Activa', progress: 'Más distancia', days: 19 },
       { name: 'Ruta del Parque', state: 'Pendiente', progress: 'Empieza el 6 dic', days: 5 },
     ],
     recent: [

@@ -1,12 +1,20 @@
 (function () {
   const P = window.PACERON;
 
+  // Sesiones programadas de esta semana (calendario), no actividad pasada.
+  const weekOf = (role) => window.CAL.days[role].slice(0, 7).map((d) => ({ d: d.dow, v: d.items.filter((a) => !a.cancelled).length, today: d.today }));
+  const heroAction = (role) => (role === 'trainer'
+    ? `<a class="btn btn-primary ss-web" href="${P.href('attendance', 'registro')}">${P.icon('qr', 'icon-sm')}Tomar asistencia</a>
+       <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`
+    : `<a class="btn btn-primary ss-web" href="${P.href('calendar', 'day')}">Ver entrenamiento</a>
+       <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`);
+
   const weekBars = (week) => {
     const max = Math.max(...week.map((w) => w.v), 1);
-    return `<div class="p-weeks" aria-label="Sesiones de los últimos siete días">
-      ${week.map((w, i) => `
-        <div class="p-week${i === week.length - 1 ? ' today' : ''}">
-          <span class="bar" style="height:${Math.max(8, Math.round((w.v / max) * 54))}px"></span>
+    return `<div class="p-weeks" aria-label="Sesiones programadas esta semana">
+      ${week.map((w) => `
+        <div class="p-week${w.today ? ' today' : ''}">
+          <b class="num">${w.v || ''}</b><span class="bar" style="height:${w.v ? Math.round((w.v / max) * 54) : 2}px"></span>
           <span>${w.d}</span>
         </div>`).join('')}
     </div>`;
@@ -16,18 +24,17 @@
     const facts = [
       ['Grupo', d.next.group],
       ['Modalidad', d.next.type],
+      ['Termina', d.next.end],
     ];
-    if (role === 'trainer') facts.push(['Anotados', `${d.next.count} corredores`]);
-    else facts.push(['Asistencia', 'QR en la app']);
     return `
     <section class="p-hero">
       <div class="p-time">
-        <div class="p-lane-top"><span>Próximo</span><span>01 / 03</span></div>
+        <div class="p-lane-top"><span>Próximo</span><span>Hoy</span></div>
         <strong>${d.next.time}</strong>
         <span class="meta">${d.next.duration}</span>
       </div>
       <div class="p-copy">
-        <p class="kicker">Hoy · ${d.next.time}–${d.next.end}</p>
+        <p class="kicker">${d.team.name}</p>
         <h2>${d.next.title}</h2>
         <p class="place">${d.next.place}</p>
         <div class="p-facts cols-${facts.length}">
@@ -35,8 +42,7 @@
         </div>
       </div>
       <div class="p-action">
-        <button class="btn btn-primary">${role === 'trainer' ? 'Reanudar' : 'Ver sesión'}${P.icon('arrow', 'icon-sm')}</button>
-        <small>${role === 'trainer' ? 'Asistencia abierta' : 'Empieza en 2 h'}</small>
+        ${heroAction(role)}
       </div>
     </section>`;
   };
@@ -48,8 +54,6 @@
 
   const trainer = (ctx) => {
     const { d } = ctx;
-    const compParts = d.competition.progress.split(' de ').map(Number);
-    const compPct = Math.round((compParts[0] / compParts[1]) * 100);
     return `
       <section class="page p-home">
         <header class="p-head">
@@ -66,22 +70,22 @@
 
         ${hero(d, 'trainer')}
         ${strip([
-          { value: d.stats.upcoming, label: 'Próximos 7 días' },
-          { value: d.stats.teams, label: 'Equipos con agenda' },
-          { value: d.stats.runners, label: 'Corredores' },
-          { value: d.stats.conflicts, label: 'Conflictos' },
+          { value: window.CAL.trainer.totals.today, label: 'Sesiones hoy' },
+          { value: window.CAL.trainer.totals.week, label: 'Próximos 7 días' },
+          { value: d.stats.runners, label: 'Corredores activos' },
+          { value: window.CAL.trainer.totals.conflicts, label: 'Día con conflicto' },
         ])}
 
         <div class="p-grid">
           <section>
             <header class="p-panel-head"><h2>Agenda de hoy</h2><a href="${P.href('calendar')}">Ver calendario</a></header>
             <div class="p-lanes">
-              ${d.today.map((item, i) => `
-                <article class="p-lane">
-                  <span class="hour">${item.time}</span>
-                  <div class="lane-main"><b>${item.title}</b><small>${item.group} · ${item.count} corredores</small></div>
-                  <span class="tag${i === 0 ? ' live' : ''}">${i === 0 ? 'Ahora' : item.tag}</span>
-                </article>`).join('')}
+              ${window.CAL.trainer.day.map((ev, i) => `
+                <a class="p-lane" href="${P.href('calendar', 'day')}">
+                  <span class="hour">${ev.t || 'Hoy'}</span>
+                  <div class="lane-main"><b>${ev.title}</b><small>${ev.group}${ev.location ? ` · ${ev.location}` : ''}</small></div>
+                  <span class="tag${i === 0 ? ' live' : ''}">${i === 0 ? 'Ahora' : ev.kind}</span>
+                </a>`).join('')}
             </div>
 
             <section class="p-sub">
@@ -89,28 +93,28 @@
               <div class="p-request">
                 <span class="avatar">JA</span>
                 <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].team} · ${d.requests[0].when}</small></div>
-                <button class="btn btn-primary">Aceptar</button>
+                <a class="btn btn-ghost" href="${P.href('team', 'roster')}">Revisar</a>
               </div>
             </section>
           </section>
 
           <aside class="p-side">
             <section class="p-block">
-              <p class="label">Pulso del equipo</p>
-              <div class="p-ring-row">
-                <div class="p-ring">${P.ring(82)}<span class="center"><b>14/17</b></span></div>
-                <div><p class="big">82<small>% activo</small></p><p class="note">14 de 17 corredores activos este mes.</p></div>
-              </div>
-              ${weekBars(d.week)}
+              <p class="label">Esta semana</p>
+              ${weekBars(weekOf('trainer'))}
             </section>
 
             <section class="p-block">
-              <p class="label">Competencia activa</p>
-              <div class="p-comp">
-                <div class="top"><b>${d.competition.name}</b><span class="pill pill-accent">${d.competition.state}</span></div>
-                <div class="bar"><span style="width:${compPct}%"></span></div>
-                <small>${d.competition.progress} corredores · cierra en ${d.competition.days} días</small>
-              </div>
+              <p class="label">Noviembre</p>
+              <dl class="p-ledger">
+                ${[['Sesiones realizadas', '12 de 18'], ['Presenciales realizadas', '9 de 14'], ['Cobrado, neto', '$ 179.550'], ['Adeudado', '$ 49.000']].map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}
+              </dl>
+            </section>
+
+            <section class="p-block">
+              <p class="label">Cuota por vencer</p>
+              <dl class="p-ledger"><div><dt>Suscripción Premium, vence el 05/12</dt><dd class="num">$ 12.000</dd></div></dl>
+              <button class="btn btn-ghost btn-sm" style="margin-top:10px">Pagar</button>
             </section>
           </aside>
         </div>
@@ -141,9 +145,9 @@
 
         <div class="p-grid">
           <section>
-            <header class="p-panel-head"><h2>Tu semana</h2><a href="${P.href('history')}">Ver historial</a></header>
+            <header class="p-panel-head"><h2>Últimos entrenamientos</h2><a href="${P.href('history')}">Ver historial</a></header>
             <div class="p-lanes">
-              ${d.recent.map((r) => `
+              ${d.recent.slice(1).map((r) => `
                 <article class="p-lane">
                   <span class="hour">${r.date.split(' ')[0]}</span>
                   <div class="lane-main"><b>${r.title}</b><small>${r.meta}</small></div>
@@ -157,7 +161,7 @@
                 ${d.competitions.map((c) => `
                   <div class="p-comp">
                     <div class="top"><b>${c.name}</b><span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span></div>
-                    <small>${c.progress}</small>
+                    <small>${c.state === 'Activa' ? `Cierra en ${c.days} días` : c.progress}</small>
                   </div>`).join('')}
               </div>
             </section>
@@ -170,7 +174,7 @@
                 <div class="p-ring">${P.ring(d.achievement.value)}<span class="center"><b>${d.achievement.value}%</b></span></div>
                 <div><p class="big">7<small>días</small></p><p class="note">${d.streak.label}. ${d.achievement.hint}.</p></div>
               </div>
-              ${weekBars(d.week)}
+              ${weekBars(weekOf('runner'))}
             </section>
 
             <section class="p-block">

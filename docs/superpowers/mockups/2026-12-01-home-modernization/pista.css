@@ -153,8 +153,9 @@ html[data-theme='light'] .p-lane .tag.live { color: var(--accent-deep); }
 .p-ring b { position: absolute; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .p-ring .center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
 .p-ring .center b { position: static; }
-.p-weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 66px; margin-top: 12px; }
+.p-weeks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; margin-top: 12px; }
 .p-week { display: grid; align-content: end; justify-items: center; gap: 4px; height: 100%; }
+.p-week b { font-size: 13px; }
 .p-week .bar { width: 26px; border-radius: 3px 3px 0 0; background: var(--surface-3); }
 .p-week .bar > i { display: none; }
 .p-week.today .bar { background: var(--chart-line); }

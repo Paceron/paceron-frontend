@@ -1,69 +1,82 @@
-// Equipo — datos compartidos por las tres direcciones.
-window.TEAM = {
-  meta: {
-    team: 'Runners Mendoza', city: 'Mendoza', location: 'Mendoza, Argentina', groups: 2, members: 17,
-    since: 'marzo 2024', status: 'Activo',
-    description: 'Entrenamientos de running en grupo, con planificación semanal y seguimiento individual.',
-  },
-  // El corredor pertenece a su propio equipo (coincide con Finanzas e Historial).
-  runnerMeta: {
-    team: 'Atletas del Río', city: 'Mendoza', location: 'Mendoza, Argentina', groups: 1, members: 6,
-    group: 'General', status: 'Activo',
-  },
-  trainer: {
-    summary: { members: 17, active: 14, adherence: 86, injuries: 2, sessions: 21 },
-    requests: [
-      { name: 'Julián Acosta', initials: 'JA', email: 'julian@correo.com', group: 'General', when: 'hace 2 h' },
-    ],
-    roster: [
-      { name: 'Lucía Fernández', initials: 'LF', group: 'General', status: 'Activo', last: 'Hoy 06:40', adherence: 92, week: [1, 1, 0, 1, 1, 0, 1] },
-      { name: 'Martín Gómez', initials: 'MG', group: 'Avanzado', status: 'Activo', last: 'Ayer 18:20', adherence: 88, week: [1, 0, 1, 1, 0, 1, 0] },
-      { name: 'Sofía Rodríguez', initials: 'SR', group: 'General', status: 'Activo', last: 'Ayer 07:05', adherence: 81, week: [1, 1, 1, 0, 0, 1, 0] },
-      { name: 'Nicolás López', initials: 'NL', group: 'Avanzado', status: 'Inactivo', last: 'hace 9 días', adherence: 34, week: [0, 0, 0, 0, 0, 0, 0] },
-      { name: 'Valentina Díaz', initials: 'VD', group: 'General', status: 'Activo', last: 'Hoy 06:55', adherence: 95, week: [1, 1, 1, 1, 0, 1, 1] },
-      { name: 'Tomás Martínez', initials: 'TM', group: 'General', status: 'Activo', last: 'Lun 18:10', adherence: 76, week: [0, 1, 0, 1, 1, 0, 1] },
-      { name: 'Camila Ruiz', initials: 'CR', group: 'Avanzado', status: 'Activo', last: 'Hoy 06:58', adherence: 90, week: [1, 1, 0, 1, 1, 1, 0] },
-      { name: 'Bruno Salas', initials: 'BS', group: 'General', status: 'Lesionado', last: 'hace 4 días', adherence: 52, week: [0, 0, 1, 0, 0, 0, 0] },
-    ],
-    groups: [
-      { name: 'General', level: 'Inicial', members: 11, plan: 'Base 5K', next: 'Fondo suave · Hoy 07:00', adherence: 84, load: [3, 2, 3, 2, 3, 1, 2], default: true },
-      { name: 'Avanzado', level: 'Intermedio', members: 6, plan: 'Series y velocidad', next: 'Series de velocidad · Hoy 18:00', adherence: 89, load: [2, 3, 2, 3, 2, 1, 3], default: false },
-    ],
-    competitions: [
-      { name: 'Desafío 10K', state: 'Activa', dates: '1 – 20 dic', participants: 12, total: 17, metric: '10 km', goal: 'Sub 50 min', progress: 71, attempts: 34, joined: true },
-      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 8, total: 17, metric: '8 km', goal: 'Sumar 3 intentos', progress: 47, attempts: 0, joined: false },
-    ],
-    leaderboard: [
-      { pos: 1, name: 'Valentina Díaz', initials: 'VD', group: 'General', time: '48:12', attempts: 3, pct: 100, trend: '+1' },
-      { pos: 2, name: 'Martín Gómez', initials: 'MG', group: 'Avanzado', time: '49:04', attempts: 2, pct: 96, trend: '+2' },
-      { pos: 3, name: 'Lucía Fernández', initials: 'LF', group: 'General', time: '50:31', attempts: 3, pct: 92, trend: '=' },
-      { pos: 4, name: 'Camila Ruiz', initials: 'CR', group: 'Avanzado', time: '52:18', attempts: 2, pct: 88, trend: '−2' },
-      { pos: 5, name: 'Sofía Rodríguez', initials: 'SR', group: 'General', time: '54:02', attempts: 1, pct: 84, trend: 'Nuevo' },
-      { pos: 6, name: 'Tomás Martínez', initials: 'TM', group: 'General', time: '56:40', attempts: 2, pct: 80, trend: '+1' },
-    ],
-  },
-  runner: {
-    summary: { members: 6, active: 5, adherence: 88, streak: 7 },
-    subscription: { state: 'Al día', fee: '$ 15.000', next: '1 ene', detail: 'Cuota mensual · Atletas del Río' },
-    roster: [
-      { name: 'Lucía Fernández', initials: 'LF', group: 'General', status: 'Activo', last: 'Hoy 06:40', adherence: 92, week: [1, 1, 0, 1, 1, 0, 1], you: true },
-      { name: 'Martín Gómez', initials: 'MG', group: 'General', status: 'Activo', last: 'Ayer 18:20', adherence: 88, week: [1, 0, 1, 1, 0, 1, 0] },
-      { name: 'Sofía Rodríguez', initials: 'SR', group: 'General', status: 'Activo', last: 'Ayer 07:05', adherence: 81, week: [1, 1, 1, 0, 0, 1, 0] },
-      { name: 'Tomás Martínez', initials: 'TM', group: 'General', status: 'Activo', last: 'Lun 18:10', adherence: 76, week: [0, 1, 0, 1, 1, 0, 1] },
-      { name: 'Valentina Díaz', initials: 'VD', group: 'General', status: 'Activo', last: 'Hoy 06:55', adherence: 95, week: [1, 1, 1, 1, 0, 1, 1] },
-      { name: 'Bruno Salas', initials: 'BS', group: 'General', status: 'Lesionado', last: 'hace 4 días', adherence: 52, week: [0, 0, 1, 0, 0, 0, 0] },
-    ],
-    competitions: [
-      { name: 'Desafío 10K', state: 'Activa', dates: '1 – 20 dic', participants: 5, total: 6, metric: '10 km', goal: 'Sub 50 min', progress: 83, attempts: 11, joined: true },
-      { name: 'Ruta del Parque', state: 'Pendiente', dates: '6 – 18 dic', participants: 4, total: 6, metric: '8 km', goal: 'Sumar 3 intentos', progress: 67, attempts: 0, joined: false },
-    ],
-    leaderboard: [
-      { pos: 1, name: 'Valentina Díaz', initials: 'VD', group: 'General', time: '48:12', attempts: 3, pct: 100, trend: '+1' },
-      { pos: 2, name: 'Martín Gómez', initials: 'MG', group: 'General', time: '49:04', attempts: 2, pct: 96, trend: '+2' },
-      { pos: 3, name: 'Lucía Fernández', initials: 'LF', group: 'General', time: '50:31', attempts: 3, pct: 92, trend: '=', you: true },
-      { pos: 4, name: 'Sofía Rodríguez', initials: 'SR', group: 'General', time: '54:02', attempts: 1, pct: 84, trend: 'Nuevo' },
-      { pos: 5, name: 'Tomás Martínez', initials: 'TM', group: 'General', time: '56:40', attempts: 2, pct: 80, trend: '+1' },
-      { pos: 6, name: 'Bruno Salas', initials: 'BS', group: 'General', time: '—', attempts: 0, pct: 0, trend: '—' },
-    ],
-  },
-};
+// Equipo — un solo origen para las cuatro direcciones. Solo campos que la app
+// recibe:
+// - Identidad, grupo y antigüedad: useTeamRoster. Cuota: useTeamSubscriptions
+//   (Activo, Vencido o En prueba). No existen «Lesionado», «Inactivo», el nivel
+//   de un grupo ni la última actividad.
+// - Sesiones, distancia y cumplimiento de los últimos 30 días:
+//   GET /dashboard/leaderboard, solo para el dueño. Quien no registró series
+//   no viene en la lista.
+// - Un corredor ve de sus compañeros nombre, antigüedad y, si el equipo lo
+//   habilita, el grupo. Ni cuota ni actividad.
+(function () {
+  const roster = [
+    ['Nicolás López', 'nicolas@correo.com', 'Avanzado', 'vencido', 2, '11,4', 50, '1 año'],
+    ['Bruno Salas', 'bruno@correo.com', 'General', 'vencido', 3, '14,0', 58, '7 meses'],
+    ['Lucía Fernández', 'lucia@correo.com', 'General', 'activo', 12, '84,2', 92, '8 meses'],
+    ['Martín Gómez', 'martin@correo.com', 'Avanzado', 'activo', 11, '96,8', 88, '2 años'],
+    ['Sofía Rodríguez', 'sofia@correo.com', 'General', 'activo', 10, '61,5', 81, '1 año'],
+    ['Valentina Díaz', 'valentina@correo.com', 'General', 'activo', 13, '88,1', 95, '2 años'],
+    ['Tomás Martínez', 'tomas@correo.com', 'General', 'activo', 9, '52,3', 76, '5 meses'],
+    ['Camila Ruiz', 'camila@correo.com', 'Avanzado', 'activo', 12, '102,6', 90, '1 año'],
+    ['Diego Herrera', 'diego@correo.com', 'Avanzado', 'activo', 8, '67,9', 75, '10 meses'],
+    ['Agustina Vega', 'agustina@correo.com', 'General', 'prueba', null, null, null, '4 días'],
+    ['Joaquín Peralta', 'joaquin@correo.com', 'General', 'activo', 7, '40,2', 71, '3 meses'],
+    ['Florencia Ibáñez', 'florencia@correo.com', 'Avanzado', 'activo', 11, '91,0', 93, '1 año'],
+    ['Ramiro Castro', 'ramiro@correo.com', 'General', 'activo', 10, '58,7', 84, '9 meses'],
+    ['Milagros Sosa', 'milagros@correo.com', 'General', 'activo', 8, '45,9', 79, '6 meses'],
+    ['Emiliano Funes', 'emiliano@correo.com', 'Avanzado', 'activo', 10, '83,3', 86, '1 año'],
+    ['Carla Méndez', 'carla@correo.com', 'General', 'activo', 9, '49,6', 82, '4 meses'],
+    ['Ignacio Rivas', 'ignacio@correo.com', 'General', 'activo', 6, '33,1', 73, '2 meses'],
+  ].map(([name, email, group, sub, sessions, km, rate, since]) => ({
+    name, email, group, sub, sessions, km, rate, since,
+    initials: name.split(' ').map((w) => w[0]).join(''),
+  }));
+
+  const mates = [
+    ['Lucía Fernández', '8 meses', true], ['Martín Gómez', '2 años'], ['Sofía Rodríguez', '1 año'],
+    ['Tomás Martínez', '5 meses'], ['Valentina Díaz', '2 años'], ['Bruno Salas', '7 meses'],
+  ].map(([name, since, you]) => ({ name, since, you, initials: name.split(' ').map((w) => w[0]).join('') }));
+
+  // Leaderboard: métrica «Distancia», este mes. Top 5 y la fila propia.
+  const board = (list, you) => list.map(([name, km], i) => ({
+    pos: i + 1, name, initials: name.split(' ').map((w) => w[0]).join(''), value: `${km.toFixed(1).replace('.', ',')} km`,
+    pct: Math.round((km / list[0][1]) * 100), you: name === you,
+  }));
+
+  // Competencias por métrica o por ruta. Las propuestas por corredores quedan
+  // pendientes hasta que el entrenador las aprueba.
+  const competitions = [
+    { name: 'Desafío de diciembre', state: 'active', kind: 'Por métrica', detail: 'Más distancia', dates: '1 al 20 dic', left: 'Cierra en 19 días', participants: 12, leader: 'Camila Ruiz, 102,6 km' },
+    { name: 'Vuelta al parque', state: 'active', kind: 'Por ruta', detail: '5 km', dates: '1 al 10 dic', left: 'Cierra en 9 días', participants: 7, leader: 'Martín Gómez, 21:48', route: true, attempts: '1 de 3 intentos' },
+    { name: 'Ruta del Parque', state: 'pending', kind: 'Por ruta', detail: '8 km', dates: '6 al 18 dic', left: 'Empieza el 6 dic', by: 'Propuesta por Florencia Ibáñez', route: true },
+  ];
+
+  window.TEAM = {
+    meta: { team: 'Runners Mendoza', initials: 'RM', location: 'Mendoza, Argentina', groups: 2, members: 17, since: 'marzo 2024' },
+    // El corredor pertenece a su propio equipo (coincide con Finanzas e Historial).
+    runnerMeta: { team: 'Atletas del Río', initials: 'AR', location: 'Mendoza, Argentina', groups: 1, members: 6, group: 'General' },
+    status: {
+      activo: { label: 'Activo', tone: 'ok', icon: 'check-circle' },
+      vencido: { label: 'Vencido', tone: 'rose', icon: 'alert' },
+      prueba: { label: 'En prueba', tone: 'amber', icon: 'clock' },
+    },
+    trainer: {
+      requests: [{ name: 'Julián Acosta', initials: 'JA', email: 'julian@correo.com', when: 'hace 2 h' }],
+      roster,
+      groups: [
+        { name: 'General', members: 11, next: 'Hoy 07:00, Fondo suave', default: true },
+        { name: 'Avanzado', members: 6, next: 'Hoy 18:00, Series de velocidad', default: false },
+      ],
+      leaderboard: board([['Camila Ruiz', 102.6], ['Martín Gómez', 96.8], ['Florencia Ibáñez', 91], ['Valentina Díaz', 88.1], ['Lucía Fernández', 84.2]]),
+      competitions,
+    },
+    runner: {
+      subscription: { state: 'Al día', fee: '$ 15.000', next: '5 dic' },
+      roster: mates,
+      leaderboard: board([['Martín Gómez', 96.8], ['Valentina Díaz', 88.1], ['Lucía Fernández', 84.2], ['Sofía Rodríguez', 61.5], ['Tomás Martínez', 52.3]], 'Lucía Fernández'),
+      competitions: competitions.map((c) => (c.state === 'pending' ? { ...c, by: 'La propusiste vos' } : c)),
+    },
+  };
+  window.TEAM.owed = roster.filter((r) => r.sub === 'vencido').length;
+  window.TEAM.pill = (id) => { const s = window.TEAM.status[id]; return `<span class="pill pill-${s.tone}">${window.PACERON.icon(s.icon, 'icon-sm')}${s.label}</span>`; };
+})();
