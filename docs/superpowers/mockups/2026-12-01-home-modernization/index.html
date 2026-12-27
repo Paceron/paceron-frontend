@@ -218,7 +218,7 @@
       },
       paceron: {
         thesis: 'La propuesta de DESIGN.md: Base como esqueleto, la composición de Pista y el orden de Pulso.',
-        change: 'Rediseña Inicio, Calendario, Asistencia, Corredores, Rendimiento y Sesión en vivo, y suma Asistente IA y Administración. Finanzas, Historial, Catálogo y Perfil son los de Base, ya revisados.',
+        change: 'Rediseña Inicio, Calendario, Asistencia, Corredores, Rendimiento, Catálogo, Historial y Sesión, y suma Asistente IA y Administración. Finanzas y Perfil parten de Base, con sus botones y colores propios.',
         risk: 'Mezcla ideas de las otras tres: si no se respeta DESIGN.md pantalla por pantalla, pierde unidad.',
         chip: 'Propuesta · DESIGN.md',
         defaultTheme: 'light',
@@ -250,6 +250,12 @@
       'admin:finance': 'Ya existe, reusando Finanzas del entrenador. Cada entrenador se despliega en sus equipos.',
       'admin:operations': 'Ya existe. Conectados en los últimos 5 minutos; de las sesiones en vivo la app solo conoce la cantidad.',
       'admin:tos': 'Versiones con su aceptación. El backend ya existe, la pantalla no. Publicar obliga a todos los usuarios a volver a aceptar.',
+      'system': 'Los botones con sus estados, las etiquetas y los colores de la propuesta. Es una referencia, no una pantalla de la app.',
+      'catalog': 'Composición propia: un casillero por día en cada plan, con el mismo código de presencial y asíncrona que el calendario.',
+      'history:comparison': 'Rediseñada. El cumplimiento del rango encabeza la pantalla y cada sesión se compara con su plan. La de hoy sin terminar no cuenta en el promedio.',
+      'history:detail': 'Rediseñada. Cada serie con su plan y lo hecho en columnas. «Sin objetivo» no es cero, y las series de más se marcan aparte.',
+      'session:prestart': 'Rediseñada. La sesión y su acción en un bloque verde, el plan debajo. Los demás estados se ven con Anotaciones.',
+      'session:review': 'Rediseñada. Las series en filas planas, con la edición en el mismo lugar.',
       'session:live': 'Rediseñada, mirar en 390. Lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque la app no tiene sesión en vivo en web.',
     };
 
@@ -290,6 +296,7 @@
       'team:groups': 'Quiénes están en cada grupo y qué se puede hacer con él.',
       'team:leaderboard': 'El ranking del período, con la posición propia siempre a la vista.',
       'team:competitions': 'Las competencias abiertas, con los intentos que quedan.',
+      'system': 'Botones con sus estados, pestañas, etiquetas y colores. Cambiar de dirección para comparar; no es una pantalla de la app.',
       'session:prestart': 'Qué se va a hacer y si ya se puede empezar. Los demás estados se ven con Anotaciones.',
       'session:live': 'Mirar en 390: lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque no existe en web.',
       'session:review': 'Lo registrado contra lo planificado, serie por serie, con la edición en el mismo lugar.',
@@ -447,7 +454,7 @@
     function noteForCurrentView() {
       const note = VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
       if (state.variant !== 'paceron') return note;
-      return PACERON_NOTES[`${state.screen}:${state.view}`] || PACERON_NOTES[state.screen] || `Igual que en Base. ${note}`;
+      return PACERON_NOTES[`${state.screen}:${state.view}`] || PACERON_NOTES[state.screen] || `Parte de Base, con los botones y colores de la propuesta. ${note}`;
     }
 
     function renderNotes() {

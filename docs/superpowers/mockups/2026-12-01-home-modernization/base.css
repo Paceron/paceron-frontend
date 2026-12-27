@@ -352,7 +352,6 @@ html[data-theme='dark'] .b-next-place { color: var(--green-100); }
 /* ---------- Rendimiento ---------- */
 .pf-base .pf-tabs-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-
 .pf-base .pf-util-hint { flex-wrap: nowrap; align-items: flex-start; }
 .pf-base .pf-util-hint > span { min-width: 0; }
 

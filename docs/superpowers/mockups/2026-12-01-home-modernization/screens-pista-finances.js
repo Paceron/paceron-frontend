@@ -17,7 +17,7 @@
     const seg = role === 'trainer'
       ? `<div class="tabs" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
       : `<span class="fi-title-note">${icon('card', 'icon-sm')} Historial de pagos</span>`;
-    return `<div class="fi-bar">${seg}<span class="fi-note">${view === 'received' ? 'Neto = cobrado − comisión Paceron 5%' : 'Comprobante en PDF · pagos aprobados'}</span></div>`;
+    return `<div class="fi-bar">${seg}${view === 'received' ? `<span class="fi-note">${'Neto = cobrado − comisión Paceron 5%'}</span>` : ''}</div>`;
   }
 
   function head(title, sub) {
@@ -124,7 +124,7 @@
       <span class="fi-state">${statusPill(r.status, r.tone)}</span>
     </div>`).join('');
     return `<div class="card flush fi-lanes">
-      ${laneHead([{ label: 'Fecha' }, { label: 'Corredor' }, { label: 'Monto neto', align: true }, { label: 'Estado' }])}
+      ${laneHead([{ label: 'Fecha' }, { label: 'Corredor' }, { label: 'Monto neto', align: true }, { label: 'Estado', align: true }])}
       ${rows}
     </div>`;
   }
@@ -137,7 +137,7 @@
       <span class="fi-state">${statusPill(p.status, p.tone)}</span>
     </div>`).join('');
     return `<div class="card flush fi-lanes">
-      ${laneHead([{ label: 'Fecha' }, { label: 'Detalle' }, { label: 'Monto', align: true }, { label: 'Estado' }])}
+      ${laneHead([{ label: 'Fecha' }, { label: 'Detalle' }, { label: 'Monto', align: true }, { label: 'Estado', align: true }])}
       ${rows}
     </div>`;
   }

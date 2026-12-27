@@ -19,7 +19,7 @@
     const seg = role === 'trainer'
       ? `<div class="tabs" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
       : '';
-    return `<div class="fi-bar">${seg}<span class="fi-note">${view === 'received' ? 'Montos netos · comisión 5%' : 'Comprobante en PDF · pagos aprobados'}</span></div>`;
+    return `<div class="fi-bar">${seg}${view === 'received' ? `<span class="fi-note">${'Montos netos · comisión 5%'}</span>` : ''}</div>`;
   }
 
   function head(title, sub) {

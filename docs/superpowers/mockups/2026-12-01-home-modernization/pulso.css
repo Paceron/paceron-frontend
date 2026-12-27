@@ -105,8 +105,6 @@ html[data-dir='pulso'] :is(.u-hero, .tm-head, .fi-hero, .pru-hero, .at-hero, .pf
 .u-hour strong { font-size: 31px; font-weight: 800; line-height: .95; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .u-hour span { font-size: 11px; font-weight: 750; opacity: .72; }
 .u-hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 20px 24px; min-width: 0; }
-.u-hero-copy .eyebrow { color: var(--accent); font-size: 12px; font-weight: 650; }
-html[data-theme='light'] .u-hero-copy .eyebrow { color: var(--accent-deep); }
 .u-hero-copy h2 { font-size: clamp(21px, 2.3vw, 28px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 .u-hero-copy p { color: var(--muted); font-size: 12px; }
 .u-hero-action { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 22px 20px 0; }
@@ -174,9 +172,6 @@ html[data-theme='light'] .u-title a { color: var(--accent-deep); }
    cortes de línea y bloques secundarios que bajan a la columna principal para
    que las dos columnas terminen a la misma altura. Scopeado a .u-home porque
    .u-hero, .u-stats, .u-grid y .u-side también los usa la pantalla de Sesión. */
-.u-home .u-pulse-top .label,
-.u-home .u-days span,
-.u-home .u-hero-copy .eyebrow,
 .u-home .u-hour small,
 .u-home .u-stats .label,
 .u-home .u-block .label { font-size: 11px; }

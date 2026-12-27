@@ -26,10 +26,6 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
 .pc-select:active { background: var(--surface-3); }
 .pc-select.is-warn > .icon:first-child { color: var(--warn); }
 .pc-card-head .pc-select { min-height: 32px; border-radius: 8px; padding: 0 10px; font-size: 12px; }
-.pc-tabs { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.pc-tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 8px; color: var(--muted); font-size: 13.5px; font-weight: 650; white-space: nowrap; }
-.pc-tabs a:hover { background: var(--surface-2); color: var(--text); }
-.pc-tabs a[aria-current] { background: var(--primary-tint); color: var(--on-primary-tint); }
 .pc-next:hover b { text-decoration: underline; }
 .pc-next > .icon { flex-shrink: 0; color: var(--muted); }
 
@@ -197,8 +193,7 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
   .pc-team h1 { font-size: 20px; }
   .pc-team p { font-size: 12px; }
   .pc-team .avatar.lg { width: 44px; height: 44px; }
-  .pc-tabs { margin: 0 -16px; padding: 0 16px; }
-  .pc-tabs a, .pc-select, .pc-link, .pc-card-head .pc-select { min-height: 44px; }
+  .pc-select, .pc-link, .pc-card-head .pc-select { min-height: 44px; }
   .pc .icon-btn { width: 44px; height: 44px; }
   .pc-card-head { margin-bottom: 4px; }
   .pc-request { flex-wrap: wrap; }
@@ -216,7 +211,6 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
   .pc-member .btn { width: 100%; }
   .pc-mates { grid-template-columns: minmax(0, 1fr); }
   .pc-perf-bar { grid-template-columns: minmax(0, 1fr); }
-  .pc-perf-bar .pc-tabs { margin: 0; padding: 0; }
   .pc-perf-tools .pc-select { flex: 1; justify-content: center; padding: 0 8px; }
   .pc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pc-kpis > div { padding: 12px 14px; border-left: 0; }

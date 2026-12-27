@@ -245,9 +245,6 @@ html[data-theme='dark'] {
 .pf-ab-side[data-side='b'] .pf-ab-mark { background: var(--pf-side-b); }
 .pf-ab-title { font-size: 13px; font-weight: 800; }
 .pf-ab-context { margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
-.pf-ab-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.pf-chip { padding: 5px 9px; border-radius: 8px; background: var(--surface-2); font-size: 11px; }
-.pf-chip b { display: block; margin-top: 1px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .pf-ab-rows { display: grid; margin-top: 10px; }
 .pf-ab-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 11.5px; }
 .pf-ab-row:first-child { border-top: 0; }

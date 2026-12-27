@@ -65,4 +65,6 @@ window.SCREENS_META = [
     id: 'session', label: 'Sesión', group: 'Operación', icon: 'play',
     views: [{ id: 'prestart', label: 'Previo' }, { id: 'live', label: 'En vivo' }, { id: 'review', label: 'Revisión' }],
   },
+  // Referencia para revisar: botones, estados y colores de cada dirección.
+  { id: 'system', label: 'Sistema visual', group: 'Referencia', icon: 'spark' },
 ];

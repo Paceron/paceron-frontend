@@ -35,7 +35,7 @@
   const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
   // --------------------------------------------------------------- usuarios
-  const STATUS = { pause: ['amber', 'Pausada'], blocked: ['rose', 'Bloqueada'], suspended: ['rose', 'Suspendida'] };
+  const STATUS = { active: ['', 'Activa'], inactive: ['', 'Inactiva'], pause: ['amber', 'Pausada'], blocked: ['rose', 'Bloqueada'], suspended: ['rose', 'Suspendida'] };
   const USERS = [
     ['Ana Gómez', 'ana.gomez@correo.com', 'Entrenador', 'active', '03/11/2026'],
     ['Bruno Salas', 'bruno@correo.com', 'Corredor', 'active', '01/11/2026'],

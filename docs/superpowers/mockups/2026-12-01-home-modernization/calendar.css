@@ -261,5 +261,5 @@ html[data-theme='dark'] .cal-alert { background: color-mix(in srgb, #fbbf24 13%,
 .b-cal-sum-tile.is-warn :is(b, small, .icon), .cal-pista .cal-summary .is-warn > * { color: var(--warn); }
 .cal-pulso .cal-summary .is-warn .v { color: #fbbf24; }
 .cal-pista .cal-summary { background: var(--surface); }
-.cal-base .cd-time, .cal-base .cd-event .num { white-space: nowrap; }
+.cal-base .cd-event .num { white-space: nowrap; }
 @media (max-width: 700px) { .cal-groupchip { min-height: 44px; } }

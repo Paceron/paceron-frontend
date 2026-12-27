@@ -618,6 +618,8 @@ body.is-focus { overflow: hidden; }
 
 /* desktop device frame: only above the 768 viewport breakpoint */
 @media (min-width: 769px) {
+  /* En ancho ninguna pantalla queda fuera de la vista. */
+  .screen-strip { flex-wrap: wrap; overflow-x: visible; }
   .focus-sizer { margin: 16px auto; }
   .device {
     border-radius: 14px;

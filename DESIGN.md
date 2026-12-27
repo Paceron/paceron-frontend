@@ -8,11 +8,13 @@ colors:
   primary-tint: "#dcec9e"
   primary-tint-subtle: "#eef3dc"
   on-primary-tint: "#3c6b12"
-  hero-light: "#dcfce7"
-  on-hero-light: "#14532d"
-  hero-dark: "#14532d"
-  on-hero-dark: "#f0fdf4"
-  paper: "#e4e6e0"
+  tonal-light: "#d3e5bb"
+  on-tonal-light: "#28480b"
+  tonal-dark: "#2b4420"
+  on-tonal-dark: "#d3eeae"
+  hero: "#12402b"
+  on-hero: "#f3faf5"
+  paper: "#eaece6"
   surface-light: "#fdfdfb"
   surface-light-2: "#f0f2ed"
   surface-light-3: "#dde1d8"
@@ -30,6 +32,14 @@ colors:
   danger-dark: "#fb7185"
   ok-light: "#047857"
   ok-dark: "#34d399"
+  warn-solid-light: "#92400e"
+  warn-solid-dark: "#fbbf24"
+  danger-solid-light: "#dc2626"
+  danger-solid-dark: "#e11d48"
+  group-1: "#2563eb"
+  group-2: "#7c3aed"
+  group-3: "#0e7490"
+  group-4: "#a21caf"
   admin: "#4f46e5"
   admin-tint-light: "#e0e7ff"
   admin-tint-dark: "#272463"
@@ -80,14 +90,19 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.full}"
+    rounded: "{rounded.lg}"
+    height: "44px"
+    padding: "0 16px"
+  button-tonal:
+    backgroundColor: "{colors.tonal-light}"
+    textColor: "{colors.on-tonal-light}"
+    rounded: "{rounded.lg}"
     height: "44px"
     padding: "0 16px"
   tab-active:
-    backgroundColor: "{colors.primary-tint-subtle}"
-    textColor: "{colors.on-primary-tint}"
-    rounded: "{rounded.md}"
-    padding: "10px 14px"
+    textColor: "{colors.text-light}"
+    height: "44px"
+    padding: "0 14px"
   card:
     backgroundColor: "{colors.surface-light}"
     textColor: "{colors.text-light}"
@@ -130,17 +145,21 @@ Neutros con sesgo verde en claro, azul tinta en oscuro, y una sola lima de marca
 ### Primary
 - **Lima Paceron** (`primary`): relleno de la acción principal, chips y bloques chicos, siempre con tinta `on-primary`. Sobre superficie oscura también sirve como texto y trazo.
 - **Verde profundo** (`accent-deep`): reemplaza a la lima en claro para texto, íconos, bordes de selección, foco y líneas de gráficos.
-- **Tintes de lima** (`primary-tint`, `primary-tint-subtle`): badges, y pestañas o filas seleccionadas.
-- **Verde de sesión** (`hero-light`, `hero-dark`): fondo del bloque de próxima sesión y del cronómetro. Es la única superficie grande con color.
+- **Tintes de lima** (`primary-tint`, `primary-tint-subtle`): badges y filas seleccionadas.
+- **Tonal** (`tonal-*`): botones importantes que no son el principal.
+- **Verde de sesión** (`hero`, `on-hero`): fondo del bloque que identifica la sesión o el dato principal de la pantalla. Es la única superficie grande con color, igual en claro y en oscuro, y hay una sola por pantalla.
 
 ### Neutral
 - **Claro:** `paper` de fondo, `surface-light` para cards, `surface-light-2` para lo anidado, `text-light` y `muted-light` para texto.
 - **Oscuro:** `ink` de fondo, `surface` para cards, `surface-2` para lo anidado, `text-dark` y `muted-dark` para texto.
 
 ### Semánticos
-- **Advertencia** (`warn-*`): por vencer, cruce de horario, aviso de calidad.
-- **Peligro** (`danger-*`): vencido, cancelado, error, borrar.
+- **Advertencia** (`warn-*`): algo espera una decisión o un pago (cuota vencida o por vencer, solicitud, cruce de horario) y cumplimiento bajo.
+- **Peligro** (`danger-*`): cancelado, rechazado, error, borrar. No se usa para juzgar el rendimiento de una persona.
 - **Correcto** (`ok-*`): aprobado, al día, sincronizado.
+
+### Grupos
+Cada grupo tiene un color fijo (`group-1` a `group-4`) en todas las pantallas: un cuadradito delante del nombre, o su tinte en el avatar y el calendario. Ninguno es verde, ámbar ni rojo, para que un grupo no parezca un estado.
 
 ### Modo administración
 - **Índigo** (`admin`): franja que avisa que se está en modo administración. Su tinte marca la sección y la fila elegidas. No se usa fuera de ese modo, y adentro la acción principal sigue siendo lima.
@@ -148,9 +167,11 @@ Neutros con sesgo verde en claro, azul tinta en oscuro, y una sola lima de marca
 El color nunca va solo: siempre lo acompaña un texto o un ícono.
 
 ### Named Rules
-**The Lima Rellena Rule.** En claro, la lima es relleno y nunca texto ni trazo: sobre blanco da 2,05:1. El verde profundo da 6,24:1 sobre card y 5,05:1 sobre fondo.
+**The Lima Rellena Rule.** En claro, la lima es relleno y nunca texto ni trazo: sobre blanco da 2,05:1. El verde profundo da 6,24:1 sobre card y 5,34:1 sobre fondo.
 
-**The Una Acción Rule.** Hay un solo botón lima por vista. Si dos compiten, uno es secundario.
+**The Una Acción Rule.** Hay un solo botón lima por vista. Si dos compiten, uno es tonal.
+
+**The Lo Normal Calla Rule.** El estado esperado ("Al día", "Asistió") va con punto y texto, sin fondo. El fondo de color queda para la excepción: así, en una lista de veinte filas se ven primero las dos que necesitan algo.
 
 ## Typography
 
@@ -217,10 +238,12 @@ Plano por defecto. La profundidad sale del tono (fondo, card, anidado) y de un b
 
 ## Shapes
 
-- **Píldora** (`full`): botones, badges, chips y avatares.
+- **Píldora** (`full`): badges, modalidad y avatares. Informa, no se toca.
 - **16 px** (`xl`): cards y modales.
-- **12 px** (`lg`): inputs y selects.
-- **8 px** (`md`): pestañas y controles chicos.
+- **12 px** (`lg`): botones, inputs y selects.
+- **8 px** (`md`): controles chicos dentro de otro.
+
+La forma separa lo que se toca de lo que informa: un botón nunca es píldora y un badge siempre lo es.
 
 Sin franjas de color al costado de una card: el énfasis va en el fondo y el texto.
 
@@ -229,19 +252,34 @@ Sin franjas de color al costado de una card: el énfasis va en el fondo y el tex
 Usar siempre el componente existente antes de crear otro.
 
 ### Buttons
-Píldoras firmes, con ícono cuando aclara la acción.
-- **Primario:** lima con tinta oscura, 44 px de alto (48 px en formularios).
-- **Secundario:** superficie propia y borde visible. Nunca texto suelto.
-- **Destructivo:** tinte rojo, borde y texto rojos. Confirma antes de actuar, y el botón nombra la acción ("Bloquear cuenta", no "Guardar").
-- **Estados:** `hover` y `active` bajan la opacidad. Cargando: spinner en el mismo botón, que queda deshabilitado.
-- **Solo ícono:** `IconButton` con etiqueta accesible.
-- **Área táctil:** 44 px como mínimo, sumando `hitSlop` si el botón se ve más chico.
+Siete niveles, para que la importancia se vea antes de leer:
+
+| Nivel | Aspecto | Cuándo |
+|---|---|---|
+| **Primario** | Lima con tinta oscura | La acción de la pantalla. Uno solo. |
+| **Tonal** | Verde suave | Acción importante que no es la principal: agregar, crear dentro de una sección. |
+| **Contorno** | Superficie con borde | Alternativa junto a otra acción. |
+| **Quieto** | Gris suave, sin borde | Salir, limpiar, exportar. |
+| **De aviso** | Ámbar lleno | Solo dentro de un aviso de pago o decisión. |
+| **Pide borrar** | Quieto con texto rojo | Abre la confirmación. |
+| **Confirma borrar** | Rojo lleno | Solo en la confirmación. Nombra la acción: "Bloquear cuenta", no "Guardar". |
+
+- **Estados:** `hover` y `active` cambian el tono del fondo, no la opacidad. Foco con anillo de 2 px separado. Cargando: spinner en el mismo botón, que conserva su color y no responde. Deshabilitado: gris en todos los niveles, también en los rojos.
+- **Alto:** 44 px, 48 px en formularios. Chico (filas y encabezados): 36 px en web y 44 px en el teléfono.
+- **Solo ícono:** `IconButton` con etiqueta accesible y 44 px de área táctil, sumando `hitSlop` si se ve más chico.
+
+La pantalla **Sistema visual** de los mockups los muestra todos, con cada estado.
+
+### Etiquetas
+- **Modalidad:** presencial con relleno, asíncrona con borde punteado. Se distinguen sin color, y el calendario y el plan usan el mismo código.
+- **Grupo:** su color y su nombre, siempre juntos.
+- **Estado:** punto y texto si es normal, con fondo si pide atención.
 
 ### Cards
 `SectionCard` para secciones, con sus variantes `warning` y `rose` para avisos. `StatTile` para un número con su rótulo.
 
 ### Tabs
-`TabBar`: variante normal para el primer nivel, `compact` (subrayada) para el segundo. No más de dos niveles.
+`TabBar`: texto con subrayado de 3 px en la activa, sin caja, para que no parezcan botones. Para elegir entre dos o tres opciones del mismo dato (Bruto/Neto, Presencial/Asíncrona), control segmentado. No más de dos niveles.
 
 ### Inputs
 Alto de 48 px, radio de 12 px, foco con anillo. En filtros densos de web, 32 px. Selects con `ResponsiveSelectField`, o `SearchablePickerField` si la lista es larga.
@@ -279,7 +317,10 @@ De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-
 
 | Tema | Hoy en la app | Destino |
 |---|---|---|
-| Fondo claro | `paper: #cbd5e1`; el texto secundario (`slate-500`) da 3,21:1 | `#e4e6e0` con `muted-light`: 5,42:1 |
+| Fondo claro | `paper: #cbd5e1`; el texto secundario (`slate-500`) da 3,21:1 | `#eaece6` con `muted-light`: 5,73:1 |
+| Botones | píldora, dos niveles y estados por opacidad | 12 px, siete niveles y estados por tono |
+| Pestañas | caja con tinte | subrayado |
+| Grupos | sin color propio | color fijo por grupo |
 | Neutros claros | `white` y escala `slate` | `surface-light*`, `text-light`, `muted-light` |
 | Íconos lima en claro | `colors.primary` en cards, tiles y pestañas | `accent-deep` |
 | Textos chicos | `text-[10px]` y `text-[9px]` en más de 70 usos | 11 px o más |

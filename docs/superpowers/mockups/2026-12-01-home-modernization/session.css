@@ -8,8 +8,6 @@
 .ss-note .icon { width: 14px; height: 14px; }
 
 /* ---------- hero ---------- */
-.ss-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; }
-.ss-title { margin-top: 4px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .ss-badge {
   display: inline-flex; align-items: center; gap: 5px;
   min-height: 26px; padding: 0 10px; border-radius: 999px;
@@ -101,16 +99,6 @@ html[data-theme='dark'] .ss-lane .act { color: var(--primary); }
 
 .ss-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.ss-dots { display: flex; flex-wrap: wrap; gap: 5px; }
-.ss-dot-num {
-  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
-  background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-.ss-dot-num[data-tone='ok'] { background: var(--primary-tint); color: var(--on-primary-tint); }
-.ss-dot-num[data-tone='live'] { background: var(--primary); color: var(--primary-ink); }
-.ss-dot-num[data-tone='rose'] { background: color-mix(in srgb, var(--danger) 18%, transparent); color: var(--danger); }
-
 /* cronómetro */
 /* El reloj va en la tipografía de texto: Orbitron vuelve ilegibles los dígitos
    (0/Ø, 1/L) justo donde hay que leer un tiempo. */
@@ -184,39 +172,22 @@ html[data-theme='dark'] .ss-btn-ghost.is-danger { border-color: color-mix(in srg
 .ss-row small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .ss-row .ss-badge { white-space: nowrap; }
 
-.ss-ex-card { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: 9px; }
-.ss-ex-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ss-ex-card-head b { font-size: 13px; }
-
 .ss-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ss-field { padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: 3px; }
-.ss-field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .ss-field-k { color: var(--muted); font-size: 12px; font-weight: 650; }
-.ss-field-head .icon { width: 13px; height: 13px; color: var(--muted); }
 .ss-field-v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ss-field-h { color: var(--muted); font-size: 11px; }
-.ss-fieldgroup { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); }
-.ss-fieldgroup > .label { color: var(--muted); font-size: 12px; font-weight: 650; }
 .ss-input {
   min-height: 30px; display: flex; align-items: center; padding: 0 8px;
   border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);
   color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums;
 }
 .ss-input.is-error { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 14%, transparent); }
-.ss-field-error { color: var(--danger); font-size: 11px; font-weight: 700; }
-html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 
 .ss-rules { display: grid; gap: 7px; }
 .ss-rule { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 7px; align-items: start; }
 .ss-rule .icon { width: 14px; height: 14px; color: var(--muted); margin-top: 1px; }
 .ss-rule b { font-size: 11.5px; }
 .ss-rule small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-
-.ss-athlete { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
-.ss-athlete .avatar { width: 36px; height: 36px; font-size: 12px; }
-.ss-athlete b { display: block; font-size: 12.5px; }
-.ss-athlete small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.ss-athlete .ss-badge { margin-left: auto; }
 
 .ss-bulk { display: grid; gap: 8px; padding: 10px; border: 1px solid color-mix(in srgb, var(--accent-line) 45%, var(--line)); border-radius: var(--radius-sm); background: var(--primary-tint-subtle); }
 .ss-bulk .ss-fields { grid-template-columns: 1fr 1fr; }
@@ -266,11 +237,11 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 /* El hold de la sesión vive fuera del bloque lima: conserva su tono rojo en los
    dos temas para no leerse como una acción normal. */
 .ss-pista .ss-panel, .ss-pista .ss-person, .ss-pista .ss-row,
-.ss-pista .ss-field, .ss-pista .ss-ex-card { background: transparent; border-color: var(--line-strong); }
+.ss-pista .ss-field { background: transparent; border-color: var(--line-strong); }
 .ss-pista .ss-panel[data-kind='danger'] { border-color: var(--danger-line); }
 .ss-pista .ss-panel[data-kind='ok'] { border-color: color-mix(in srgb, var(--accent-line) 55%, transparent); }
 .ss-pista .ss-person .avatar { border-radius: 8px; }
-.ss-pista .ss-note, .ss-pista .ss-eyebrow { letter-spacing: .04em; }
+.ss-pista .ss-note { letter-spacing: .04em; }
 
 /* =========================================================
    Pulso — el reloj como pieza central y el progreso alrededor
@@ -279,7 +250,7 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 .ss-pulso .ss-states > .ss-state:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ss-pulso .ss-state { border: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .ss-pulso .ss-state.is-now { box-shadow: inset 0 0 0 1px var(--primary); }
-.ss-pulso .ss-panel, .ss-pulso .ss-person, .ss-pulso .ss-row, .ss-pulso .ss-field, .ss-pulso .ss-ex-card { border: 0; box-shadow: inset 0 0 0 1px var(--line); }
+.ss-pulso .ss-panel, .ss-pulso .ss-person, .ss-pulso .ss-row, .ss-pulso .ss-field { border: 0; box-shadow: inset 0 0 0 1px var(--line); }
 .ss-pulso .ss-bar { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 
 /* =========================================================
@@ -299,7 +270,6 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 .ss-pista .p-facts span { font-size: 11px; }
 
 .ss-pulso .u-hour small,
-.ss-pulso .u-hero-copy .eyebrow,
 .ss-pulso .u-stats .label { font-size: 11px; }
 
 /* La acción del hero no se estira con la nota: el botón conserva su ancho. */
@@ -307,9 +277,6 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 .ss-pulso .u-hero-action small { max-width: 26ch; }
 
 /* Base no anida cards: el grupo de series es una lista, no otra tarjeta. */
-.ss-base .ss-ex-card { padding: 0; border: 0; background: transparent; }
-.ss-base .ss-ex-card + .ss-ex-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-.ss-base .ss-ex-card .ss-row { border: 0; background: var(--surface-2); }
 
 @media (max-width: 1023px) {
   .ss-pulso .u-hero-action { align-items: center; }

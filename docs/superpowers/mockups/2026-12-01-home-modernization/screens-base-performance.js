@@ -139,7 +139,7 @@
       acts: `<button class="btn btn-ghost" data-noop>${P.granularity} ${icon('chevron-down', 'icon-sm')}</button>${collapseBtn('Evolución del ritmo')}`,
       sub: 'Ritmo en km/h · línea continua: logrado. Línea punteada: velocidad esperada del objetivo vigente.',
       body: `${window.PACERON.lineSVG({ primary: speed, secondary: target, labels: buckets.map((b) => b.label) })}
-        <div class="pf-axis-row"><span>01/11</span><span>15/11</span><span>29/11</span></div>
+        <div class="pf-axis-row">${d.buckets.map((b) => `<span>${b.label}</span>`).join('')}</div>
         <div class="pf-legend-inline"><span><i class="is-a"></i>Ritmo logrado</span><span><i class="is-ref"></i>Velocidad esperada</span></div>`,
     });
   }

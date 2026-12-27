@@ -105,7 +105,7 @@
       <p class="pf-chart-sub">Ritmo en km/h · continua: logrado. Punteada: esperado ${d.kpis[1].value} km/h.</p>
       <div class="pf-chart-body">
         ${window.PACERON.lineSVG({ primary: speed, secondary: target, height, labels: d.buckets.map((b) => b.label) })}
-        <div class="pf-axis-row"><span>01/11</span><span>15/11</span><span>29/11</span></div>
+        <div class="pf-axis-row">${d.buckets.map((b) => `<span>${b.label}</span>`).join('')}</div>
         <div class="pf-legend-inline"><span><i class="is-a"></i>Ritmo logrado</span><span><i class="is-ref"></i>Velocidad esperada</span></div>
       </div>
     </div>`;

@@ -9,7 +9,7 @@ Abrir `index.html` en el navegador (funciona con `file://`, todo está autoconte
 El tablero tiene:
 
 - **Dirección**: Base / Pista / Pulso / Paceron, en un selector segmentado. La activa se lleva el lima y su tinte.
-- **Pantalla**: las diez pantallas principales, agrupadas por área en una tira de chips con scroll horizontal.
+- **Pantalla**: las diez pantallas principales, agrupadas por área en una tira de chips; en angosto tiene scroll horizontal.
 - **Vista**: mes/semana/día, corredores/grupos/competencias, cobros/pagos, previo/en vivo/revisión, etc. Aparece como una fila de subrayado solo cuando la pantalla tiene vistas, y las notas cambian con la vista.
 - **Rol**: entrenador / corredor. Filtra pantallas y vistas que no aplican.
 - **Tema**: día / noche. Al cambiar de dirección se aplica su tema por defecto y el cromo del tablero sigue ese tema.
@@ -55,7 +55,7 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | **Asistente IA** | Sobre la rama `feature/ai-assistant-chat`. Suma tiempo de espera, cancelar y reintentar, que la rama no tiene. |
 | **Administración** | Al 27/12, Panel, Usuarios, Accesos, Planes, Supervisión y Finanzas ya están en la app; Términos tiene solo backend y Soporte todavía nada ([plan](../../plans/2026-12-19-system-admin-module.md)). La propuesta reordena lo existente: menú agrupado en lugar de 8 pestañas, y selector en pantallas angostas. |
 
-Finanzas, Historial, Catálogo, Perfil y el resto de Equipo son los de Base, revisados el 27/12 con `DESIGN.md`. Las notas del tablero lo indican en cada pantalla.
+Catálogo, Historial y Sesión tienen composición propia. Finanzas, Perfil y el resto de Equipo parten de Base, con los botones y colores de la propuesta. Las notas del tablero lo indican en cada pantalla.
 
 **Decidido (2026-12-24):** se unen KPIs y Gráficos en una vista, y entra la tarjeta «Menor cumplimiento», que no existe hoy en la app. Usa el endpoint de leaderboard ya disponible; el ranking completo sigue en Equipo.
 
@@ -81,9 +81,18 @@ Se revisaron todas las pantallas en las cuatro direcciones con los hallazgos de 
 | **Perfil** | Pagos a la izquierda, datos a la derecha | Bandas, la membresía primero | Las cifras del mes primero |
 | **Sesión en vivo** | Todo en una card | El reloj ocupa la pantalla | Anillo de progreso |
 
+**Segunda pasada: botones, color y distinciones.** Vale para las cuatro direcciones y se compara en la pantalla **Sistema visual** (grupo Referencia):
+
+- **Siete niveles de botón** con todos sus estados. La forma cambia por dirección: píldora en Base, esquina firme de 7 px en Pista, 13 px en Pulso y 12 px en Paceron.
+- **Un color fijo por grupo**, siempre con su nombre.
+- **Presencial con relleno, asíncrona punteada**, también en el calendario y en los días de un plan.
+- **Lo normal sin fondo.** El color queda para lo que pide atención: ámbar para pagos, decisiones y cumplimiento bajo; rojo para cancelar, rechazar y borrar.
+- **Pestañas subrayadas**, para no confundirlas con botones.
+- **Sesión, comparación y detalle rehechos**, con filas planas en lugar de cards dentro de cards.
+
 ## Cobertura
 
-Diez pantallas en las cuatro direcciones, con sus vistas, más Asistente IA y Administración solo en Paceron. El tablero muestra únicamente las que corresponden a cada rol.
+Diez pantallas en las cuatro direcciones, con sus vistas, más Sistema visual como referencia, y Asistente IA y Administración solo en Paceron. El tablero muestra únicamente las que corresponden a cada rol.
 
 Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corredor). «Hoy» es el 1 de diciembre de 2026; Finanzas tiene el corte al 28 de noviembre.
 
@@ -103,6 +112,8 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 - `paceron-data.js`, `screens-paceron.js`, `paceron.css` — la propuesta; carga Base y reemplaza lo que rediseña.
 - `screens-paceron-daily.js`, `paceron-daily.css` — Calendario y Asistencia de la propuesta.
 - `screens-paceron-assistant.js`, `screens-paceron-admin.js`, `paceron-modules.css` — Asistente IA y Administración.
+- `screens-paceron-catalog.js` — Catálogo de la propuesta.
+- `system.js`, `system.css` — Sistema visual: botones con sus estados, etiquetas y colores.
 - `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
 - `shell.js` — navegación, roles, temas y registro de pantallas.
 - `session-live.js`, `session-live.css` — Sesión en vivo de las cuatro direcciones, y las piezas para anotaciones y filtros plegados.
@@ -113,11 +124,11 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 
 ## Tokens y superficies
 
-Los mockups usan la paleta de la app, salvo el fondo claro: `#e4e6e0` acá y `#cbd5e1` en la app.
+Los mockups usan la paleta de la app, salvo el fondo claro: `#e4e6e0` en Base, `#eaece6` en Paceron y `#cbd5e1` en la app.
 
 - **Lima `#8cc63e` = relleno de marca.** Va en CTAs, chips y bloques pequeños con tinta `#111518`; nunca como fondo de un bloque grande. **Acento sobre claro:** texto, íconos, subrayado de navegación, bordes de selección y anillo de foco usan `--accent-line` (`--accent-deep #3c6b12` en claro, lima en oscuro), porque la lima pura sobre blanco no llega a 3:1. **Trazos de datos:** líneas, rutas, anillos, barras y puntos usan `--chart-line` (mismo criterio).
 - **Verde `green-*` = superficie.** El hero de próximo entrenamiento, la hora del hero y el cronómetro usan `green-100/200` con texto `green-900` en claro, y `green-900/950` con texto `green-50/100` en oscuro. La lima vuelve a aparecer como acento encima de esa superficie.
-- **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#565d50` y líneas `rgba(40,48,36,.16)` / `.30`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
+- **Fondo claro = `paper #e4e6e0`, un gris neutro con sesgo verde; oscuro = `ink #020617`.** Paceron lo aclara a `#eaece6`. El claro no usa la familia slate: superficies `#fdfdfb` / `#f0f2ed` / `#dde1d8`, texto `#1d211b` / `#565d50` y líneas `rgba(40,48,36,.16)` / `.30`. En oscuro se mantienen `#0f172a` / `#1e293b` / `#334155`, `#f8fafc` / `#94a3b8` y las líneas slate.
 - **Tintes de marca:** `--primary-tint #dcec9e` para chips y badges fuertes, `--primary-tint-subtle #eef3dc` para tabs, filas y estados seleccionados, con tinta `--on-primary-tint #3c6b12`.
 - **Semánticos:** un ámbar (`amber-50/900` claro, `amber-400` con tinte al 14 % oscuro), un rosa/rojo para cancelado y error, y un esmeralda para aprobado. Sin ámbares inventados por pantalla.
 - **Tarjetas:** nivel 1 con superficie y hairline, sin sombra; anidado con `surface-2` y hairline. La sombra queda para Home, dropdowns y modales.
@@ -130,7 +141,7 @@ Reglas que valen para las cuatro direcciones y para cualquier pantalla nueva.
 
 **Superficies.** Ningún bloque de contenido queda solo por el margen: o tiene borde (`--line` / `--line-strong`) o cambia de superficie contra su padre. El margen se reserva para separar secciones, no para definir contenedores. Los asides, paneles laterales y bloques dentro de cards siguen la misma regla (`--surface` propio, tinte de marca o `.card`), sin sombras pesadas ni bordes decorativos.
 
-**Acciones.** `btn-primary` es la única acción principal por vista; `btn-ghost` es el secundario estándar y siempre lleva superficie propia (`--surface`) con borde `--control-line`, para no fundirse con el bloque que lo contiene. Sobre un fondo de advertencia el secundario es `btn-on-warn`: fondo sólido, borde y texto ámbar — nunca un ghost gris sobre ámbar. Las acciones destructivas dentro de un panel usan `is-danger` (rosa en borde, texto y tinte), también cuando son secundarias (`ss-btn-ghost.is-danger`).
+**Acciones.** `btn-primary` es la única acción principal por vista. Le siguen `btn-tonal` (importante), `btn-ghost` (alternativa, con borde) y `btn-quiet` (salir, limpiar, exportar). Dentro de un aviso de pago va `btn-on-warn`, ámbar lleno. Para borrar, `btn-quiet is-danger` pide y `btn is-danger` confirma.
 
 **Advertencia.** Un solo juego de tokens: `--warn` (tinta), `--warn-line` (borde) y `--warn-tint` (superficie). Los bloques de cuota, cruce de horario, calidad y borrado comparten esa receta; no se inventan ámbares nuevos por pantalla.
 
