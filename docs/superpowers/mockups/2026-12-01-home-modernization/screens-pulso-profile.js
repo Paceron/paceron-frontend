@@ -30,10 +30,9 @@
         <div class="pru-who">
           <h2>${p.name}</h2>
           <p>${p.email}</p>
-          <div class="pru-badges"><span class="pill pill-accent">${p.status}</span></div>
         </div>
         <div class="pru-actions">
-          <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
+          <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
         </div>
       </div>
       <div class="pru-hero-foot">
@@ -48,17 +47,17 @@
       return `<section class="pru-band">
         <div class="u-title"><h2>Tu mes</h2><a href="${href('finances', 'received')}">Ver finanzas ${icon('chevron', 'icon-sm')}</a></div>
         <div class="pru-stats">
-          <div class="pru-stat"><div class="value">${f.collected}<small>${f.collectedCount} cuotas</small></div><div class="label">${f.collectedLabel}</div><div class="sub">Neto ${f.net}</div></div>
-          <div class="pru-stat"><div class="value is-up">${f.mom}<small>${f.momPct}</small></div><div class="label">${f.momLabel}</div><div class="sub">${f.momCounts}</div></div>
-          <div class="pru-stat"><div class="value">${f.pendingCount} · ${f.rejectedCount}</div><div class="label">Cuotas pendientes · rechazadas</div><div class="sub">del mes en curso</div></div>
+          <div class="pru-stat"><div class="value">${f.collected}</div><div class="label">Cobrado, neto</div><div class="sub">${f.collectedCount} cuotas en noviembre</div></div>
+          <div class="pru-stat"><div class="value is-up">${f.mom}</div><div class="label">Contra octubre</div><div class="sub">${f.momPct}</div></div>
+          <div class="pru-stat"><div class="value">${f.owed}</div><div class="label">Adeudado</div><div class="sub">${f.owedCount} cuotas sin pagar</div></div>
         </div>
-        <p class="pru-note">Los montos son netos: bruto menos la comisión de Paceron (5%).</p>
       </section>`;
     }
-    const pay = p.payments;
+    const n = p.next;
     return `<section class="pru-band">
-      <div class="u-title"><h2>Historial de pagos</h2><a href="${href('finances', 'history')}">Ver todo ${icon('chevron', 'icon-sm')}</a></div>
-      <p class="pru-note">Tus pagos de suscripción y a entrenadores, con su estado y el comprobante en PDF. Último pago: ${pay.last} · ${pay.fee}</p>
+      <div class="u-title"><h2>Próxima cuota</h2><a href="${href('finances', 'history')}">Ver pagos ${icon('chevron', 'icon-sm')}</a></div>
+      <div class="pru-next"><div><b>${n.amount}</b><span>vence ${n.due}</span><small>${n.team}, cuota ${n.number}</small></div>
+        <button class="btn btn-primary" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button></div>
     </section>`;
   }
 
@@ -116,7 +115,6 @@
       return `<section class="page pr pr-pulso">
         <header class="u-head">
           <div>
-            <span class="stamp">Cuenta · ${p.captured}</span>
             <h1>Mi perfil</h1>
           </div>
         </header>

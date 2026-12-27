@@ -904,3 +904,26 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prb-fields > .prb-field:last-child:nth-child(odd),
   .pru-fields > .pru-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* ---------- segunda vuelta: el pago arriba, todo en neto ---------- */
+.pr-base { max-width: none; }
+.prb-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.prb-fin-stat .is-up { color: var(--accent-deep); font-weight: 700; }
+.pr-base .prb-danger { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.pr-base .prb-danger .section-head { grid-column: 1 / -1; }
+.pr-base .prb-danger-block + .prb-danger-block { margin-top: 0; padding-top: 0; border-top: 0; }
+.prp-cell b[data-tone='up'] { color: var(--accent-deep); }
+.prp-cell b[data-tone='warn'] { color: var(--warn); }
+.prp-pay-amount { font-size: 13px; }
+.prp-pay-amount b { margin-right: 6px; font-size: 24px; font-weight: 830; letter-spacing: -.03em; }
+.prp-payband .prp-payband-copy { flex: 1; }
+.pru-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.pru-next b { margin-right: 8px; font-size: 34px; font-weight: 850; letter-spacing: -.04em; line-height: 1; }
+.pru-next small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+@media (max-width: 900px) { .prb-layout, .pr-base .prb-danger { grid-template-columns: minmax(0, 1fr); } .pr-base .prb-danger-block + .prb-danger-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } }
+@media (max-width: 600px) {
+  .pr .btn { width: 100%; }
+  .pr .pr-link, .pr .prp-link, .pr .u-title a { min-height: 44px; }
+  .pr .prp-switch > *, .pr .pru-switch > * { min-height: 44px; }
+  .pru-next > div, .pru-actions { width: 100%; }
+}
