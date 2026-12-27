@@ -453,3 +453,6 @@ body[data-menu='open'] .drawer-veil { display: block; }
   .cal-seg a { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .fold > summary .icon:last-child { transition: none; } }
+
+/* Solo para lectores de pantalla. */
+.pc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

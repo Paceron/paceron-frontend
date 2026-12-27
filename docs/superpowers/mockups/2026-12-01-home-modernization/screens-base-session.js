@@ -67,13 +67,7 @@
         { id: 'closed', label: 'Cerrada', tone: 'rose', when: 'El entrenador ya cerró', foot: 'Solo lectura: queda el aviso y el acceso al registro.' },
         { id: 'review', label: 'Registro de Sesión', tone: 'ok', when: 'Ya hay un runner_session', foot: 'Ingreso manual o revisión de lo registrado, según el estado.' },
       ];
-    return `<div class="card b-states-card" data-doc>
-      <div class="b-states-head"><span class="b-panel-icon">${icon('info', 'icon-sm')}</span><b>Estados del pie</b><span class="b-panel-sub">lo que puede encontrar al entrar</span></div>
-      <div class="b-states">${list.map((st) => `<div class="b-state">
-        <b>${st.label}</b>
-        <p>${st.when}. ${st.foot}</p>
-      </div>`).join('')}</div>
-    </div>`;
+    return window.PACERON.docs('Estados del pie', list.map((st) => [st.label, `${st.when}. ${st.foot}`]));
   }
 
   function planCard() {

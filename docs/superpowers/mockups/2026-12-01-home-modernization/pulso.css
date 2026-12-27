@@ -439,16 +439,9 @@ html[data-theme='dark'] .tm-pulso .tm-request small { color: var(--muted); }
   }
 }
 
-/* ---------- Catálogo · detalle del plan en una columna ---------- */
-.cg-pulso .cg-detail-stack { display: grid; gap: 18px; }
-.cg-pulso .cg-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-@media (max-width: 900px) {
-  .cg-pulso .cg-days { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 640px) {
-  .cg-pulso .cg-grid { grid-template-columns: minmax(0, 1fr); }
-}
+/* ---------- Catálogo ---------- */
+.cg-pulso .cg-days { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+@media (max-width: 900px) { .cg-pulso .cg-days { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Historial · lista sin panel lateral ---------- */
 .hs-pulso .hs-lane {
