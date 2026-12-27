@@ -42,7 +42,6 @@
 
 /* Bandas de conteo */
 
-
 /* Panel interno */
 .cg-panel { display: grid; gap: 14px; }
 .cg-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -55,7 +54,6 @@
 .cg-link { color: var(--accent-deep); font-size: 12px; font-weight: 750; text-decoration: underline; text-underline-offset: 2px; }
 .cg-link[aria-disabled='true'] { color: var(--muted); font-weight: 600; text-decoration: none; }
 .cg-desc { color: var(--muted); font-size: 12px; line-height: 1.5; }
-
 
 .cg-toggle { margin-top: 4px; }
 .cg-toggle a { min-height: 28px; padding: 0 10px; font-size: 11px; }
@@ -77,7 +75,6 @@
   text-transform: uppercase;
 }
 .cg-subhead span { letter-spacing: 0; text-transform: none; font-weight: 650; }
-
 
 .cg-rows { display: grid; }
 .cg-row {
@@ -219,13 +216,10 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   font-size: 12.5px;
 }
 .cg-input.is-muted { color: var(--muted); }
-.cg-input .chev { margin-left: auto; color: var(--muted); }
 .cg-field-row { display: flex; align-items: center; gap: 8px; }
 .cg-field-row .cg-input { flex: 1; min-width: 0; }
 .cg-form-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .cg-form-foot .btn { min-height: 34px; padding: 0 13px; font-size: 12px; }
-.cg-note { color: var(--muted); font-size: 11px; line-height: 1.45; }
-.cg-note b { color: var(--text); font-weight: 750; }
 
 .cg-kind.is-icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 10px; }
 .cg-kind.is-icon span { display: none; }
@@ -250,7 +244,6 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 .cg-kinds .cg-kind:last-child { grid-column: 1 / -1; }
 .cg-kinds .cg-kind.is-on { outline: 1.5px solid var(--accent-line); outline-offset: -1.5px; }
 
-
 /* Barra de selección: vive en el flujo, arriba de la grilla, nunca flotando. */
 .cg-bulk {
   display: flex;
@@ -269,8 +262,6 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 .cg-bulk-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .cg-bulk-actions .btn { min-height: 32px; padding: 0 11px; font-size: 11.5px; }
 
-
-
 .cg-icon-btn {
   display: inline-grid;
   place-items: center;
@@ -284,8 +275,6 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 
 /* Base: tabla familiar */
 .cg-base .cg-table td:first-child { min-width: 0; }
-.cg-base .cg-table .cg-kicker { margin-bottom: 2px; }
-.cg-base .cg-table .cg-chips { margin-top: 5px; }
 .cg-base .cg-menu-cell { width: 34px; text-align: right; }
 .cg-base .cg-table .cg-kind { white-space: normal; line-height: 1.2; text-align: left; }
 .cg-ex-empty { color: var(--muted); font-size: 11px; }
@@ -328,7 +317,7 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 .cg-back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cg-create-head h1 { max-width: 30ch; }
 .cg-create-head .sub { max-width: 72ch; }
-.cg-activity-edit, .cg-ex-edit {
+.cg-activity-edit {
   display: grid;
   gap: 10px;
   padding: 13px;
@@ -336,8 +325,8 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
   border-radius: 12px;
   background: color-mix(in srgb, var(--surface-2) 68%, transparent);
 }
-.cg-activity-head, .cg-ex-edit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.cg-activity-head b, .cg-ex-edit-head b { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cg-activity-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cg-activity-head b { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 .cg-modal {
   position: fixed;
@@ -366,7 +355,6 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 }
 .cg-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .cg-modal-head h2 { margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-.cg-modal-head .cg-note { margin-top: 4px; }
 .cg-modal-close {
   display: grid;
   place-items: center;
@@ -415,7 +403,6 @@ button.cg-kind { border: 0; font-family: inherit; cursor: pointer; }
 .cg-act a { font-size: 12.5px; font-weight: 750; }
 .cg-act a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cg-act + .cg-act { margin-top: 8px; }
-
 
 .cg-row .cg-link, .cg-row .cg-unused { align-self: center; }
 /* La forma del plan: un casillero por día. */

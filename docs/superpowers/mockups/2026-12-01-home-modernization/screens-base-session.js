@@ -199,7 +199,7 @@
         <aside class="stack">
           <div class="card">
             <div class="section-head"><h2 class="card-title">${icon('file', 'icon-sm')} Registros y asistencia</h2></div>
-            <button class="btn btn-primary btn-sm" data-noop style="width:100%;justify-content:center">${icon('file', 'icon-sm')} Ver registros (5)</button>
+            <button class="btn btn-ghost btn-sm" data-noop style="width:100%;justify-content:center">${icon('file', 'icon-sm')} Ver registros (5)</button>
             <div class="ss-btn-row" style="margin-top:8px"><button class="ss-btn-ghost" data-noop>${icon('qr', 'icon-sm')} Asistencia</button><button class="ss-btn-ghost" data-noop>${icon('calendar', 'icon-sm')} Volver al calendario</button></div>
             <p class="ss-note" data-doc style="margin-top:8px">El feed se filtra por corredor; tocar un participante abre su registro, con el mismo editor.</p>
           </div>
@@ -220,7 +220,7 @@
               <div class="ss-field"><span class="ss-field-k">Distancia (m)</span><span class="ss-input">metros</span></div>
             </div>
             <div class="ss-field"><span class="ss-field-k">Anotaciones</span><span class="ss-input">Mismo texto para las series elegidas…</span></div>
-            <div class="ss-btn-row"><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>${icon('close', 'icon-sm')} Cerrar</button></div>
+            <div class="ss-btn-row"><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>${icon('close', 'icon-sm')} Cerrar</button></div>
           </details>
           <div class="stack" data-doc>
             ${notice('“Sincronizando el registro…” bloquea la pantalla al volver de una sesión que todavía está subiendo.', 'quiet')}

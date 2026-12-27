@@ -8,7 +8,6 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 /* Barra de vistas */
 .fi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .fi-note { color: var(--muted); font-size: 12px; }
-.fi-stamp { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .fi-title-note { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 750; }
 .fi-intro { max-width: 96ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
 

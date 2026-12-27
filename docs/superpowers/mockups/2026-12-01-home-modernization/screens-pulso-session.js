@@ -139,7 +139,7 @@
           </div>
         </div>
         <div class="u-hero-action">
-          <a class="btn btn-primary" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>
+          <a class="btn btn-ghost" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>
         </div>
       </div>
       ${stats([[`${X.counts().completed}`, 'Completadas'], [`${X.counts().skipped}`, 'Salteadas'], [`${X.counts().unregistered}`, 'Sin registro']])}
@@ -180,7 +180,7 @@
               <div class="ss-field"><span class="ss-field-k">Tiempo activo</span><span class="ss-input">mm:ss</span></div>
               <div class="ss-field"><span class="ss-field-k">Distancia (m)</span><span class="ss-input">metros</span></div>
             </div>
-            <div class="ss-btn-row"><button class="btn btn-primary btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cerrar</button></div>
+            <div class="ss-btn-row"><button class="btn btn-ghost btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cerrar</button></div>
           </details>
           <div class="stack" data-doc style="margin-top:14px">
             <div class="ss-toast" data-tone="ok">${icon('check-circle', 'icon-sm')}<span>Al guardar la última serie de un ingreso manual, la sesión se completa sola (finished).</span></div>

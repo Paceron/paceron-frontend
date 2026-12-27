@@ -39,7 +39,7 @@
       <p><b>${title}</b><span>${sub}</span></p><span class="lv-conn">${icon('activity')}En vivo</span></header>`;
   const controls = () => `<div class="lv-controls">${slide('Pausar', 'pause')}${slide('Finalizar', 'flag', 'is-main')}</div>
       <button class="lv-cancel" data-noop>Mantené para cancelar la sesión</button>`;
-  const sheets = () => `<div class="lv-sheets">${open('Mapa', '412 m en esta serie', 'map')}${open('Series', '3 de 5 completas', 'check-circle')}</div>`;
+  const sheets = () => `<div class="lv-sheets">${open('Mapa', '412 m en esta serie', 'map')}${open('Series', '3 de 5 de la sesión', 'check-circle')}</div>`;
 
   const L = X.live;
   const runner = {

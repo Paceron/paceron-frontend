@@ -160,7 +160,7 @@
       <div class="p-hero">
         ${heroClock(`${X.counts().completed}/${X.plan.sets}`, `${X.meta.dateShort}`, 'series registradas')}
         ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${teamFor(role)}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
-        ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, `<a class="btn btn-primary" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>`, '')}
+        ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, `<a class="btn btn-ghost" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>`, '')}
       </div>
       <div class="p-strip">
         <div><b>${X.counts().completed}</b><span>Completadas</span></div>
@@ -205,7 +205,7 @@
               <div class="ss-field"><span class="ss-field-k">Tiempo activo</span><span class="ss-input">mm:ss</span></div>
               <div class="ss-field"><span class="ss-field-k">Distancia (m)</span><span class="ss-input">metros</span></div>
             </div>
-            <div class="ss-btn-row"><button class="btn btn-primary btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cerrar</button></div>
+            <div class="ss-btn-row"><button class="btn btn-ghost btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cerrar</button></div>
           </details>
           <p class="ss-note" data-doc style="margin-top:14px">Modo revisión con datos; en modo manual el mismo listado arranca en “Sin registro”. Al completar todas, la sesión pasa a finished sola.</p>
         </div>

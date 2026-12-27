@@ -28,30 +28,6 @@
 .pr .btn .icon { width: 16px; height: 16px; }
 
 /* Filas de datos que también usa screens-pista-session.js (previo/revisión). */
-.pr-rows { border-top: 1px solid var(--line); }
-.pr-row {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.pr-row:last-child { border-bottom: 0; }
-.pr-row.plain { grid-template-columns: minmax(0, 1fr) auto; }
-.pr-row .pill, .pr-row .end, .pr-row a { justify-self: end; }
-.pr-row .lead {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--surface-2);
-  color: var(--muted);
-}
-.pr-row .k { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-.pr-row .v { margin-top: 2px; font-size: 13.5px; font-weight: 650; }
-.pr-row .end { color: var(--muted); font-size: 12px; }
 
 /* ---------- Base ---------- */
 .prb-hero {
@@ -97,61 +73,6 @@
 .prb-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 .prb-role { color: var(--muted); font-size: 12.5px; font-weight: 700; }
 .prb-hero-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
-
-.prb-switchrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 15px;
-  border-top: 1px solid var(--line);
-}
-.prb-switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
-}
-.prb-seg {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-.prb-seg small {
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  opacity: .8;
-}
-.prb-seg:hover { color: var(--text); }
-.prb-seg.is-on {
-  background: var(--primary-tint-subtle);
-  color: var(--on-primary-tint);
-  box-shadow: inset 0 0 0 1px var(--line-strong);
-}
-.prb-seg.is-on.is-trainer {
-  background: rgba(245, 158, 11, .16);
-  color: var(--warn);
-}
-.prb-seg.is-cta {
-  border: 1px dashed var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
-}
-.prb-seg.is-cta:hover { border-color: var(--accent-deep); color: var(--accent-deep); }
-.prb-switch-hint { flex-basis: 100%; color: var(--muted); font-size: 12px; }
 
 .prb-member { display: grid; gap: 0; align-content: start; }
 .prb-mp {
@@ -217,31 +138,8 @@
 }
 .prb-fin-stat b.is-up { color: var(--accent-deep); }
 .prb-fin-stat small { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
-.prb-footnote { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 
-.prb-copy { max-width: 72ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
 /* Tres cifras en una banda con separadores: nada de cajas dentro de la card. */
-.prb-pay-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.prb-pay-facts > div {
-  min-width: 0;
-  padding: 14px 18px 0;
-  border-left: 1px solid var(--line);
-}
-.prb-pay-facts > div:first-child { padding-left: 0; border-left: 0; }
-.prb-pay-facts b {
-  display: block;
-  margin-top: 4px;
-  font-size: 19px;
-  font-weight: 820;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
 
 .prb-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 26px; }.prb-fields.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .prb-field { min-width: 0; }
@@ -261,31 +159,6 @@
   overflow-wrap: anywhere;
 }
 
-.prb-links { display: grid; }
-.prb-linkrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 11px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  color: var(--text);
-  text-align: left;
-}
-.prb-linkrow:first-child { padding-top: 0; border-top: 0; }
-.prb-linkrow:last-child { padding-bottom: 0; }
-.prb-linkrow > .icon { flex-shrink: 0; color: var(--muted); }
-.prb-linkrow span { flex: 1; min-width: 0; }
-.prb-linkrow b { display: block; font-size: 13px; font-weight: 650; }
-.prb-linkrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 11.5px; }
-.prb-linkrow.is-exit b { color: var(--danger); }
-.prb-linkrow.is-exit > .icon { color: var(--danger); }
-.prb-linkrow:not(.is-exit):hover b { color: var(--accent-deep); }
-html[data-theme='dark'] .prb-linkrow.is-exit b,
-html[data-theme='dark'] .prb-linkrow.is-exit > .icon { color: var(--danger); }
-
 .prb-danger {
   border-color: color-mix(in srgb, var(--danger) 26%, transparent);
   background: color-mix(in srgb, var(--danger) 4%, var(--surface));
@@ -299,8 +172,6 @@ html[data-theme='dark'] .prb-danger .card-title .icon { color: var(--danger); }
 }
 .prb-danger-block b { display: block; font-size: 13.5px; }
 .prb-danger-block p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.prb-bottom { align-items: start; }
-.prb-data { align-items: start; }
 
 /* ---------- Pista ---------- */
 .prp-id {
@@ -387,28 +258,6 @@ html[data-theme='light'] .prp-switch .is-on .icon { color: var(--accent-deep); }
   opacity: .75;
 }
 .prp-hint { color: var(--muted); font-size: 11.5px; text-align: right; }
-
-.prp-facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.prp-fact { min-width: 0; padding: 14px 18px; border-left: 1px solid var(--line); }
-.prp-fact:first-child { padding-left: 0; border-left: 0; }
-.prp-fact b {
-  display: block;
-  margin-top: 6px;
-  font-size: 21px;
-  font-weight: 800;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-.prp-fact b[data-tone='ok'] { color: var(--accent-deep); }
-.prp-fact b[data-tone='up'] { color: var(--accent-deep); }
-.prp-fact b[data-tone='warn'] { color: var(--warn); }
-.prp-fact small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 
 .prp-block { padding-top: 16px; border-top: 1px solid var(--line-strong); min-width: 0; }
 .prp-block.is-accent { padding-top: 15px; border-top: 2px solid var(--accent-line); }
@@ -515,16 +364,7 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 .prp-baja-col .btn { justify-self: start; margin-top: 2px; }
 
 /* Pista: cada carril es una superficie, no una línea sobre el papel. */
-.pr-pista .prp-facts {
-  padding: 0 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.pr-pista .prp-fact:first-child { padding-left: 18px; }
-@media (max-width: 1023px) {
-  .pr-pista .prp-fact:nth-child(3) { padding-left: 18px; }
-}
+
 .pr-pista .prp-block {
   padding: 16px 18px;
   border: 1px solid var(--line);
@@ -545,10 +385,7 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 
 /* La tarjeta de Contacto tiene la mitad de filas que la de Datos personales:
    apiladas, las dos terminan a la misma altura y no queda un hueco al lado. */
-@media (min-width: 761px) {
-  .prb-data > .card:first-child .prb-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .prb-data > .card:nth-child(2) .prb-fields { grid-template-columns: minmax(0, 1fr); }
-}
+
 @media (min-width: 1024px) {
   .pru-grid > .card:first-child .pru-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pru-grid > .card:nth-child(2) .pru-fields { grid-template-columns: minmax(0, 1fr); }
@@ -599,8 +436,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 .pru-who { min-width: 0; }
 .pru-who h2 { font-size: 26px; font-weight: 820; letter-spacing: -.04em; line-height: 1.05; }
 .pru-who p { margin-top: 3px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.pru-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
-.pru-role { color: var(--muted); font-size: 12.5px; font-weight: 700; }
 .pru-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
 .pru-actions .pr-link { font-size: 12px; }
 .pru-hero-foot {
@@ -675,7 +510,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
   text-transform: uppercase;
 }
 .pru-stat .sub { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
-.pru-note { margin-top: 10px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
 /* En Pulso la banda también es una sección: título con regla y cifras adentro. */
 .pr-pulso .pru-band {
   padding: 16px 18px;
@@ -685,7 +519,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 }
 .pr-pulso .pru-band .u-title { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .pr-pulso .pru-band .pru-stats { margin-top: 12px; }
-.pr-pulso .pru-band .pru-note { margin-top: 12px; }
 
 .pru-member-grid {
   display: grid;
@@ -723,30 +556,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 }
 .pru-field b { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
 
-.pru-links { display: grid; }
-.pru-linkrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-  color: var(--text);
-  text-align: left;
-}
-.pru-linkrow:first-child { padding-top: 0; border-top: 0; }
-.pru-linkrow:last-child { padding-bottom: 0; }
-.pru-linkrow > .icon { flex-shrink: 0; color: var(--muted); }
-.pru-linkrow span { flex: 1; min-width: 0; }
-.pru-linkrow b { display: block; font-size: 12.5px; font-weight: 700; }
-.pru-linkrow small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
-.pru-linkrow.is-exit b, .pru-linkrow.is-exit > .icon { color: var(--danger); }
-.pru-linkrow:not(.is-exit):hover b { color: var(--accent-deep); }
-html[data-theme='dark'] .pru-linkrow.is-exit b,
-html[data-theme='dark'] .pru-linkrow.is-exit > .icon { color: var(--danger); }
-
 .pru-danger {
   border-color: color-mix(in srgb, var(--danger) 26%, transparent);
   background: color-mix(in srgb, var(--danger) 4%, var(--surface));
@@ -778,9 +587,6 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   }
   .prp-id-actions .prp-k { justify-self: start; }
   .prp-hint { text-align: left; }
-  .prp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prp-fact:nth-child(3) { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
-  .prp-fact:nth-child(4) { border-top: 1px solid var(--line); }
   .pru-hero-main { grid-template-columns: auto minmax(0, 1fr); }
   .pru-actions {
     grid-column: 1 / -1;
@@ -792,7 +598,6 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
 }
 
 @media (max-width: 900px) {
-  .prb-data, .prb-bottom { grid-template-columns: minmax(0, 1fr); }
   .pru-grid { grid-template-columns: minmax(0, 1fr); }
   .prp-band3 { grid-template-columns: minmax(0, 1fr); }
   .prp-cell {
@@ -824,17 +629,7 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prb-avatar-badge { width: 26px; height: 26px; }
   .prb-who h2 { font-size: 20px; }
   .prb-hero-actions .btn { flex: 1; }
-  .prb-switchrow { flex-direction: column; align-items: flex-start; }
-  .prb-switch { width: 100%; }
-  .prb-seg { flex: 1; justify-content: center; padding: 0 9px; }
   .prb-fields, .prb-fields.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
-  .prb-pay-facts { grid-template-columns: minmax(0, 1fr); }
-  .prb-pay-facts > div {
-    padding: 12px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .prb-pay-facts > div:first-child { border-top: 0; padding-top: 0; }
   .prb-renewal {
     flex-direction: column;
     align-items: stretch;
@@ -849,10 +644,6 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prp-id-actions { width: 100%; }
   .prp-switch { width: 100%; }
   .prp-switch > * { flex: 1; justify-content: center; padding: 0 8px; }
-  .prp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prp-fact { padding: 12px 14px; }
-  .prp-fact:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .prp-fact:nth-child(n+3) { border-top: 1px solid var(--line); }
   .prp-fields, .prp-fields.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
   .prp-field {
     display: grid;

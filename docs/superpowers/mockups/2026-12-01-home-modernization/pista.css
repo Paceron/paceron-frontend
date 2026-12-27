@@ -177,9 +177,6 @@ html[data-theme='light'] .p-week.today span { color: var(--accent-deep); }
 .p-comp small { display: block; margin-top: 7px; color: var(--muted); font-size: 11px; }
 
 /* runner */
-.p-stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.p-stat-row > div { padding: 14px 18px; border-left: 1px solid var(--line); }
-.p-stat-row > div:first-child { border-left: 0; padding-left: 0; }
 
 @media (max-width: 1023px) {
   .p-hero { grid-template-columns: 210px minmax(0, 1fr); }
@@ -208,9 +205,6 @@ html[data-theme='light'] .p-week.today span { color: var(--accent-deep); }
   .p-side > .p-block:first-child { grid-column: auto; }
   .p-lane { grid-template-columns: 54px minmax(0, 1fr); gap: 12px; }
   .p-lane .tag { grid-column: 2; }
-  .p-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .p-stat-row > div { padding: 12px 10px; }
-  .p-stat-row b { font-size: 18px; }
 }
 
 /* ---------- Inicio ----------
