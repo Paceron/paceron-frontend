@@ -6,6 +6,13 @@
   const X = window.SESSION;
   const icon = (n, c = 'icon-sm') => P.icon(n, c);
 
+  // Panel de filtros plegable: abierto en ancho si hay algo aplicado, cerrado en el
+  // teléfono, donde el resumen lo dice sin empujar la lista fuera de la vista.
+  P.fold = (count, summary, body, cls = '') => `<details class="fold ${cls}" ${count && window.innerWidth > 600 ? 'open' : ''}>
+    <summary>${icon('filter')}<b>Filtros</b>${count ? `<span class="fold-count">${count}</span>` : ''}<span class="fold-sum">${summary}</span>${icon('chevron-down')}</summary>
+    <div class="fold-body">${body}</div>
+  </details>`;
+
   const DOCS = {
     runner: [
       ['Listo', '«Iniciar serie» y Saltear. Al tocar Play hay una cuenta de 3 s que se puede cancelar.'],

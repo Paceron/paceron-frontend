@@ -16,19 +16,6 @@
   };
   const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
 
-  function bar(view, role) {
-    const views = [{ id: 'list', label: 'Historial' }];
-    if (role === 'runner') {
-      views.push({ id: 'comparison', label: 'Comparación' });
-      views.push({ id: 'detail', label: 'Detalle' });
-    }
-    const seg = views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    return `<div class="hs-bar">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <span class="hs-note">${view === 'list' ? `${role === 'trainer' ? 'todos los grupos' : 'Atletas del Río'} · ${(role === 'trainer' ? H.trainer : H.runner).shown} de ${(role === 'trainer' ? H.trainer : H.runner).total} sesiones` : 'Planificado vs realizado'}</span>
-    </div>`;
-  }
-
   function head(view, role) {
     const sub = view === 'list'
       ? 'Lo que pasó, sesión por sesión'
@@ -37,11 +24,10 @@
         : 'La sesión contra su plan, ejercicio por ejercicio';
     return `<div class="page-head">
       <div>
-        <p class="hs-crumb">Entrenamientos › <b>Historial</b></p>
-        <h1>Historial</h1>
+        <p class="hs-crumb">Entrenamientos › ${view === 'list' ? '<b>Historial</b>' : view === 'comparison' ? 'Historial › <b>Comparación</b>' : 'Historial › Comparación › <b>Detalle</b>'}</p>
+        <h1>${view === 'list' ? 'Historial' : view === 'comparison' ? 'Comparación' : 'Detalle de la sesión'}</h1>
         <p class="sub">${sub} · ${role === 'trainer' ? 'Runners Mendoza' : 'Atletas del Río'}</p>
       </div>
-      <div class="page-actions"><span class="hs-kicker">${view === 'detail' ? '26 nov 2026' : H.period}</span></div>
     </div>`;
   }
 
@@ -57,82 +43,39 @@
         ? [field('Equipo', f.team), field('Grupo', f.group), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise), field('Corredor', f.athlete)]
         : [field('Equipo', f.team), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise)];
     const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
-    return `<div class="hs-panel">
-      <div class="hs-panel-head">
-        <span class="hs-panel-title">${icon('filter', 'icon-sm')} Filtros <span class="hs-badge-count">${compare ? 1 : f.active}</span></span>
+    const summary = compare
+      ? `${H.comparison.filters.from} – ${H.comparison.filters.to}`
+      : `${f.team} · ${f.from.slice(0, 5)} – ${f.to.slice(0, 5)}`;
+    return window.PACERON.fold(compare ? 2 : f.active, summary, `<div class="${layout}">${fields.join('')}</div>
+      <div class="hs-panel-foot">
+        ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
         <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
-        <button class="hs-panel-toggle" data-noop aria-label="Contraer filtros">${icon('chevron-down')}</button>
-      </div>
-      <div class="${layout}">${fields.join('')}</div>
-      ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
-    </div>`;
-  }
-
-  function facts(role) {
-    const f = role === 'trainer'
-      ? [[H.trainer.summary.sessions, 'Sesiones registradas', 'En el período filtrado'], [`${H.trainer.summary.seriesDone}/${H.trainer.summary.seriesTotal}`, 'Series completadas', `${H.trainer.summary.athletes} corredores`], [`${H.trainer.summary.presencial} / ${H.trainer.summary.async}`, 'Presencial / asíncrona', 'Cómo se registró']]
-      : [[H.runner.summary.sessions, 'Sesiones registradas', 'En el período filtrado'], [H.runner.summary.distance, 'Distancia', H.runner.summary.time], [`${H.runner.summary.seriesDone}/${H.runner.summary.seriesTotal}`, 'Series completadas', 'Agrupadas por sesión']];
-    return `<div class="hs-facts-band">${f.map(([v, k, s]) => `<div><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>`;
+      </div>`, 'hs-panel');
   }
 
   function series(row) {
     const tone = H.seriesTone(row);
     const ic = tone === 'all' ? 'check-circle' : tone === 'partial' ? 'circle-half' : 'skip';
-    return `<span class="hs-series" data-tone="${tone}">${icon(ic, 'icon-sm')} ${row.done}/${row.total}</span>`;
+    return `<span class="hs-series" data-tone="${tone}">${icon(ic, 'icon-sm')} ${row.done} de ${row.total} series</span>`;
   }
 
   function actions() {
     return `<div class="hs-lane-acts">
-      <a class="hs-icon-btn" href="${window.PACERON.href('session', 'review')}" aria-label="Ver o editar el registro">${icon('edit')}</a>
       <button class="hs-icon-btn" data-noop aria-label="Más opciones">${icon('more')}</button>
     </div>`;
   }
 
   function lane(row, role) {
-    const name = row.session ?? 'Sesión eliminada';
-    const who = role === 'trainer' ? `${row.athlete} · ${row.group} · ${row.mode}` : `${row.team} · ${row.group} · ${row.mode}`;
+    const trainer = role === 'trainer';
+    const name = trainer ? row.athlete : row.session ?? 'Sesión eliminada';
     const metrics = [row.duration, row.distance].filter(Boolean).join(' · ');
-    return `<div class="hs-lane">
-      <span class="hs-date">${row.date}</span>
-      <div class="hs-lane-who"><b class="${row.session ? '' : 'is-missing'}">${name}</b><small>${who}${metrics ? ` · ${metrics}` : ''}</small></div>
-      <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}>${series(row)}<small>series</small></div>
+    const detail = trainer ? metrics || 'Sin registro' : [row.team, row.mode, metrics].filter(Boolean).join(' · ');
+    return `<div class="hs-lane${trainer ? ' is-athlete' : ''}">
+      ${trainer ? '' : `<span class="hs-date">${row.date}</span>`}
+      <div class="hs-lane-who"><a href="${window.PACERON.href('session', 'review')}"><b class="${trainer || row.session ? '' : 'is-missing'}">${name}</b></a><small>${detail}</small></div>
+      <div class="hs-lane-stat">${series(row)}</div>
       ${actions()}
     </div>`;
-  }
-
-  function pulse(role, value, label, rows) {
-    return `<div class="card">
-      <div class="section-head"><h2 class="card-title">Pulso del período</h2><span class="hs-kicker">${role === 'trainer' ? 'equipo' : 'vos'}</span></div>
-      <div class="progress-ring" style="width:150px;height:150px;margin:6px auto 12px">
-        ${window.PACERON.ring(value, 150, 11)}
-        <div class="center"><b>${value}%</b><small>${label}</small></div>
-      </div>
-      ${rows.map(([k, v]) => `<div class="hs-side-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
-    </div>`;
-  }
-
-  function aside(role) {
-    const s = role === 'trainer' ? H.trainer.summary : H.runner.summary;
-    const value = Math.round((s.seriesDone / s.seriesTotal) * 100);
-    const noReg = (role === 'trainer' ? H.trainer : H.runner).rows.filter((r) => r.done === 0).length;
-    const pulseRows = role === 'trainer'
-      ? [['Corredores', s.athletes], ['Sin registro', `${noReg} sesiones`], ['Presenciales', `${s.presencial} de ${s.sessions}`]]
-      : [['Distancia', s.distance], ['Tiempo', s.time], ['Sin registro', `${noReg} ${noReg === 1 ? 'sesión' : 'sesiones'}`]];
-    const analysis = role === 'trainer'
-      ? `<div class="card">
-          <div class="section-head"><h2 class="card-title">Análisis</h2></div>
-          <p class="hs-scope">El historial es la evidencia; el cumplimiento por corredor vive en Rendimiento, no en esta lista.</p>
-          <a class="btn btn-primary btn-sm" href="${window.PACERON.href('performance')}" style="margin-top:10px">${icon('chart', 'icon-sm')} Abrir rendimiento</a>
-        </div>`
-      : `<div class="card">
-          <div class="section-head"><h2 class="card-title">Comparar</h2></div>
-          <p class="hs-scope">Cruza cada serie con lo planificado y mirá qué sesiones se cayeron antes de ajustar la semana.</p>
-          <a class="btn btn-primary btn-sm" href="${href('comparison')}" style="margin-top:10px">${icon('scale', 'icon-sm')} Ver comparación</a>
-        </div>`;
-    return `<aside class="hs-side">
-      ${pulse(role, value, 'series', pulseRows)}
-      ${analysis}
-    </aside>`;
   }
 
   function menuDemo(role) {
@@ -159,13 +102,12 @@
 
   function compareCta() {
     return `<div class="hs-compare-cta">
-      <a class="btn btn-primary" href="${href('comparison')}">${icon('scale', 'icon-sm')} Comparar entrenamientos</a>
-      <span class="note">Mismo rango que el historial: 02 nov – 01 dic 2026.</span>
+      <a class="btn btn-primary" href="${href('comparison')}">${icon('chart', 'icon-sm')} Comparar entrenamientos</a>
     </div>`;
   }
 
   function listStates(role) {
-    return `<div class="hs-states">
+    return `<div class="hs-states" data-doc>
       <span><b>Cargando</b> ${H.states.loading}</span>
       ${role === 'trainer' ? `<span><b>Sin equipo</b> «${H.states.emptyTrainerNoTeam}»</span>` : ''}
       <span><b>Sin resultados</b> «${H.states.empty}»</span>
@@ -176,24 +118,42 @@
     </div>`;
   }
 
+  // Pista agrupa por sesión: el entrenador lee de un vistazo quién registró y
+  // quién no. El corredor tiene una fila por sesión, agrupada por semana.
+  function groups(rows, role) {
+    const out = [];
+    rows.forEach((r) => {
+      const day = Number(r.iso.slice(8));
+      const key = role === 'trainer' ? `${r.iso}|${r.session}` : r.iso >= '2026-11-30' ? 'Esta semana' : r.iso >= '2026-11-23' ? '23 al 29 de noviembre' : '16 al 22 de noviembre';
+      let g = out.find((x) => x.key === key);
+      if (!g) { g = { key, day, rows: [] }; out.push(g); }
+      g.rows.push(r);
+    });
+    return out;
+  }
+
   function list(role) {
     const data = role === 'trainer' ? H.trainer : H.runner;
+    const cards = groups(data.rows, role).map((g) => {
+      const first = g.rows[0];
+      const title = role === 'trainer' ? first.session : g.key;
+      const sub = role === 'trainer'
+        ? `${first.date} · ${first.group} · ${first.mode}`
+        : `${g.rows.length} ${g.rows.length === 1 ? 'sesión' : 'sesiones'}`;
+      return `<div class="card hs-group">
+        <div class="hs-group-head"><h2>${title}</h2><span>${sub}</span></div>
+        ${g.rows.map((r) => lane(r, role)).join('')}
+      </div>`;
+    }).join('');
     return `<section class="stack">
-      ${facts(role)}
       ${panel(role, false)}
       ${role === 'runner' ? compareCta() : ''}
-      <div class="hs-split">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Sesiones del período</h2><span class="hs-kicker">${data.shown} de ${data.total}</span></div>
-          <div style="margin-top:10px">${data.rows.map((r) => lane(r, role)).join('')}</div>
-          <div class="hs-loadmore">
-            <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
-          </div>
-        </div>
-        ${aside(role)}
+      <div class="hs-groups" data-role="${role}">${cards}</div>
+      <div class="hs-loadmore">
+        <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
+        <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
       </div>
-      <div class="hs-demo-grid">${selection()}${menuDemo(role)}</div>
+      <div class="hs-demo-grid" data-doc>${selection()}${menuDemo(role)}</div>
       ${listStates(role)}
     </section>`;
   }
@@ -212,12 +172,13 @@
     </a>`;
     }).join('');
     return `<section class="stack">
+      <a class="hs-backlink" href="${href('list')}">${icon('chevron-left', 'icon-sm')} Volver al historial</a>
       <p class="hs-intro">${C.intro}</p>
       ${panel('runner', true)}
       <div class="hs-facts-band">
         <div><div class="k">Cumplimiento promedio</div><div class="v">${C.summary.avg}</div><div class="s">${C.summary.avgBasis}</div></div>
         <div><div class="k">Sesiones planificadas</div><div class="v">${C.summary.planned}</div><div class="s">En el rango filtrado</div></div>
-        <div><div class="k">Con actividad</div><div class="v">${C.summary.withActivity}</div><div class="s">La de hoy queda afuera del promedio</div></div>
+        <div><div class="k">Con actividad</div><div class="v">${C.summary.withActivity}</div><div class="s">Al menos una serie cargada</div></div>
       </div>
       <div class="card hs-chart-card">
         <div class="hs-chart-head">
@@ -232,10 +193,9 @@
       </div>
       <div class="card">
         <div class="section-head"><h2 class="card-title">Sesiones comparadas</h2><span class="hs-kicker">5 en el rango</span></div>
-        <p class="hs-scope" style="margin-bottom:6px">Tocá una sesión para abrir el detalle por ejercicio y serie.</p>
         <div style="margin-top:4px">${lanes}</div>
       </div>
-      <div class="hs-states">
+      <div class="hs-states" data-doc>
         <span><b>Cargando</b> ${C.states.loading}</span>
         <span><b>Sin resultados</b> «${C.states.empty}»</span>
         <span><b>Error</b> «${C.states.error}» · ${C.states.retry}</span>
@@ -291,7 +251,7 @@
         </div>
         ${ex.sets.map((s) => setRow(s, ex.single)).join('')}
       </div>`).join('')}
-      <div class="hs-states">
+      <div class="hs-states" data-doc>
         <span><b>Cargando</b> ${D.states.loading}</span>
         <span><b>Sin objetivo</b> cuando falta el dato se muestra «${D.states.noTarget}», nunca 0; una serie completada sin objetivo cuenta como cumplida.</span>
         <span><b>Sesión borrada</b> «${D.states.missing}» · ${D.states.missingHint} (sin reintentar)</span>
@@ -307,7 +267,6 @@
       const view = role === 'runner' ? (ctx.view || 'list') : 'list';
       return `<section class="page hs hs-pista">
         ${head(view, role)}
-        ${bar(view, role)}
         ${view === 'detail' ? detail() : view === 'comparison' ? comparison() : list(role)}
       </section>`;
     },

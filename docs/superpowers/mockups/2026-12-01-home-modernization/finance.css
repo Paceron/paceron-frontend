@@ -240,7 +240,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-pista-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pista-top + .fi-pista-due { margin-top: 0; }
 
-.fi-lanes { padding: 0 16px 6px; }
+.card.fi-lanes { padding: 0 16px 6px; }
 .fi-lane { display: grid; grid-template-columns: 76px minmax(0, 1fr) 132px 100px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .fi-lane-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .fi-lane .right { text-align: right; }
@@ -279,7 +279,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-pulso-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pulso-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 
-.fi-prows { padding: 0 16px 6px; }
+.card.fi-prows { padding: 0 16px 6px; }
 .fi-prow { display: grid; grid-template-columns: 38px minmax(0, 1fr) 132px 100px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .fi-prow-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .fi-prow-head span { text-align: left; }
@@ -369,7 +369,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-chart { height: 148px; }
   .fi-col:not(.is-current) .fi-val { display: none; }
   .fi-val.is-pending { display: none; }
-  .fi-lanes, .fi-prows { padding: 0 12px 4px; }
+  .card.fi-lanes, .card.fi-prows { padding: 0 12px 4px; }
   .fi-lane { grid-template-columns: 44px minmax(0, 1fr) 96px; }
   .fi-prow { grid-template-columns: 30px minmax(0, 1fr) 98px; gap: 10px; }
   .fi-prow > .avatar { width: 30px; height: 30px; font-size: 11px; }
@@ -388,4 +388,19 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-filters-base:not(.fi-filters-2) > .fi-field:nth-child(3) { grid-column: 1 / -1; }
   .fi-next { flex-direction: column; }
   .fi-next-end .btn { width: 100%; }
+}
+
+/* En la columna lateral los vencimientos se apilan. */
+.split-wide > aside .fi-due-cols { grid-template-columns: minmax(0, 1fr); }
+/* Los filtros ya viven en el panel plegable: sin segunda caja alrededor. */
+.fold .fi-filters { padding: 0; border: 0; background: none; }
+.fi-pista .fold .fi-filters:not(.fi-filters-2) { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.fi-pista .fold .cal-select { display: flex; }
+.fi-pista .fold .cal-select .icon { margin-left: auto; }
+.fi-pista .fi-debt-row span small { color: color-mix(in srgb, var(--text) 80%, transparent); }
+.fi-pista-debt .fi-kicker { color: color-mix(in srgb, var(--text) 78%, transparent); }
+@media (max-width: 600px) {
+  .fold .fi-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fi-pista .fold .fi-filters.fi-filters { grid-template-columns: minmax(0, 1fr); }
+  .fi-receipt { min-height: 44px; }
 }

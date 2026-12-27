@@ -22,7 +22,7 @@ window.PACERON_DATA = {
     { label: 'Sesiones realizadas', value: '12', unit: 'de 18' },
     { label: 'Presenciales realizadas', value: '9', unit: 'de 14' },
     { label: 'Cobrado, neto', value: '$ 179.550', unit: '' },
-    { label: 'Adeudado', value: '$ 49.000', unit: '3 cuotas' },
+    { label: 'Adeudado', value: '$ 46.550', unit: '3 cuotas' },
   ],
 };
 

@@ -461,6 +461,14 @@ html[data-theme='dark'] .tm-pulso .tm-request small { color: var(--muted); }
     grid-template-columns: 58px minmax(0, 1fr) 76px auto;
   }
 }
+@media (max-width: 560px) {
+  .hs-pulso .hs-lane {
+    grid-template-areas: 'date stat acts' 'who who who' 'meter meter meter';
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center; row-gap: 0;
+  }
+  .hs-pulso .hs-lane-meter { display: block; margin-top: 8px; }
+}
 
 /* ---------- Perfil · rol y miembros sin ámbar inventado ---------- */
 .pr-pulso .pru-switch .is-on.is-trainer { background: var(--primary-tint); color: var(--on-primary-tint); }

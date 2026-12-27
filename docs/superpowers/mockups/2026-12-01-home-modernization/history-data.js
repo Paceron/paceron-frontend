@@ -66,7 +66,7 @@ window.HIST = (function () {
     // Fila real del corredor: la misma agrupación, con equipo y grupo. No hay
     // columna de "estado": el estado se lee en las series (0 de N = sin registro).
     runner: {
-      summary: { sessions: 8, seriesDone: 18, seriesTotal: 29, distance: '47,8 km', time: '5:20 h' },
+      summary: { sessions: 12, seriesDone: 18, seriesTotal: 29, distance: '47,8 km', time: '5:20 h' },
       total: 12,
       shown: 8,
       rows: [

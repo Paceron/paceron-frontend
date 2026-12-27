@@ -57,7 +57,7 @@
       ['Sesiones realizadas', '12<small>de 18</small>', 'calendar'],
       ['Presenciales realizadas', '9<small>de 14</small>', 'users'],
       ['Cobrado, neto', '$ 179.550', 'card'],
-      ['Adeudado', '$ 49.000', 'clock'],
+      ['Adeudado', '$ 46.550', 'clock'],
     ];
     const structure = [
       ['Equipos activos', '2', 'users'],

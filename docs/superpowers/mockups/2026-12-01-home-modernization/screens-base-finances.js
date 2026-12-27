@@ -55,7 +55,7 @@
           <div class="fi-kpi-meta">${k.month.count} cuotas · neto después de la comisión de Paceron</div>
           <div class="fi-kpi-delta">${icon('activity', 'icon-sm')}<b>+${ars(k.mom.delta)}</b><span>+${k.mom.pct}% ${k.mom.label} · ${k.mom.prevCount} cuotas</span></div>
         </div>
-        <p class="fi-scope">Estos números son siempre el mes en curso: correr la ventana del gráfico no los cambia.</p>
+        <p class="fi-scope" data-doc>Estos números son siempre el mes en curso: correr la ventana del gráfico no los cambia.</p>
       </div>
       <div class="card fi-kpi-card">
         <div class="section-head"><h2 class="card-title">${icon('clock', 'icon-sm')} Adeudado y rechazado</h2>${periodSelect()}</div>
@@ -63,7 +63,7 @@
           ${tile({ label: 'Adeudado', value: ars(k.pending.value), hint: `${k.pending.hint} · Todas`, ic: 'clock' })}
           ${tile({ label: 'Monto rechazado', value: ars(k.rejected.value), hint: `${k.rejected.hint} · último intento`, ic: 'alert' })}
         </div>
-        <p class="fi-scope">El período aplica solo a estas dos cifras: vencidas más el mes en curso, mes pasado o último trimestre.</p>
+        <p class="fi-scope" data-doc>El período aplica solo a estas dos cifras: vencidas más el mes en curso, mes pasado o último trimestre.</p>
       </div>
     </div>`;
   }
@@ -81,7 +81,7 @@
 
   function dueCard() {
     return `<div class="card fi-due-card">
-      <div class="section-head"><h2 class="card-title">${icon('calendar', 'icon-sm')} Por cobrar este mes</h2><span class="small muted">Obligaciones sin pagar · neto</span></div>
+      <div class="section-head"><h2 class="card-title">${icon('calendar', 'icon-sm')} Por cobrar este mes</h2><span class="small muted">Sin pagar · neto</span></div>
       <div class="fi-due-cols">${dueList(F.due.overdue, 'overdue', 'Vencidos')}${dueList(F.due.soon, 'soon', 'A vencer')}</div>
     </div>`;
   }
@@ -92,7 +92,7 @@
       ${F.windowNav()}
       <div class="fi-chart-wrap">${F.chartBody()}${F.tooltipHtml()}</div>
       <div class="fi-legend"><span><i class="is-coll"></i>Cobrado</span><span><i class="is-pend"></i>Adeudado (cuotas sin pagar que vencen en el mes)</span></div>
-      <p class="fi-netnote">Neto = lo cobrado menos la comisión de Paceron. Tocá un mes para ver cobrado, comisión, neto y adeudado.</p>
+      <p class="fi-netnote" data-doc>Neto = lo cobrado menos la comisión de Paceron. Tocá un mes para ver cobrado, comisión, neto y adeudado.</p>
     </div>`;
   }
 
@@ -101,12 +101,12 @@
     const rows = F.teams.map((t) => `<div class="fi-team">
       <div class="fi-team-head"><span>${t.name}</span><b>${ars(t.net)}</b></div>
       <div class="bar"><span style="width:${Math.round((t.net / max) * 100)}%"></span></div>
-      <div class="fi-team-meta">${t.approved} cobros${t.pending ? ` · ${t.pending} pend.` : ''}${t.rejected ? ` · ${t.rejected} rech.` : ''}</div>
+      <div class="fi-team-meta">${t.approved} cobros${t.pending ? ` · ${t.pending} sin pagar` : ''}${t.rejected ? ` · ${t.rejected} rechazado` : ''}</div>
     </div>`).join('');
     return `<aside class="card fi-teams-card">
       <div class="section-head"><h2 class="card-title">${icon('users', 'icon-sm')} Cobros por equipo</h2><span class="small muted">${F.range}</span></div>
       ${rows}
-      <p class="fi-netnote">El monto es lo que queda después de la comisión de Paceron.</p>
+      <p class="fi-netnote" data-doc>El monto es lo que queda después de la comisión de Paceron.</p>
     </aside>`;
   }
 
@@ -115,21 +115,21 @@
   }
 
   function receivedFilters() {
-    return `<div class="fi-filters fi-filters-base">
+    return window.PACERON.fold(0, 'Sin filtros aplicados', `<div class="fi-filters fi-filters-base">
       ${field('Equipo', 'Todos')}
       ${field('Corredor', 'Todos')}
       ${field('Estado', 'Todos')}
       ${field('Desde', 'DD/MM/AAAA', 'calendar')}
       ${field('Hasta', 'DD/MM/AAAA', 'calendar')}
-    </div>`;
+    </div>`);
   }
 
   function historyFilters(role) {
     const type = role === 'trainer' ? 'Todos los tipos' : 'Pagos a entrenadores';
-    return `<div class="fi-filters fi-filters-2 fi-filters-base">
+    return window.PACERON.fold(0, 'Sin filtros aplicados', `<div class="fi-filters fi-filters-2 fi-filters-base">
       ${field('Tipo', type)}
       ${field('Estado del pago', 'Todos los estados')}
-    </div>`;
+    </div>`);
   }
 
   function receivedTable() {
@@ -139,7 +139,7 @@
       <td class="fi-col-team">${r.team}</td>
       <td class="fi-col-concept">${r.concept}</td>
       <td>${statusPill(r.status, r.tone)}</td>
-      <td class="right num"><b>${r.net === null ? '—' : ars(r.net)}</b>${r.net === null ? '<small>sin neto</small>' : ''}</td>
+      <td class="right num"><b>${ars(r.net)}</b></td>
     </tr>`).join('');
     return `<div class="card flush fi-list">
       <table class="table fi-table">
@@ -178,7 +178,7 @@
       <span class="small muted">${shown} de ${total} ${noun}</span>
       <button class="btn btn-ghost btn-sm" data-noop>Cargar más</button>
     </div>
-    <div class="fi-states">
+    <div class="fi-states" data-doc>
       <span><b>Cargando</b> esqueleto de 4 filas</span>
       <span><b>Sin resultados</b> «${empty}»</span>
       <span><b>Error</b> «${F.states.error}» · ${F.states.retry}</span>
@@ -205,7 +205,7 @@
 
   function historyPage(role) {
     const title = role === 'trainer' ? 'Finanzas' : 'Historial de pagos';
-    const sub = role === 'trainer' ? `Pagos de ${F.month}` : `Atletas del Río · ${F.month}`;
+    const sub = role === 'trainer' ? 'Tus pagos' : 'Atletas del Río';
     return `<section class="page fi fi-base">
       ${head(title, sub)}
       ${bar('history', role)}
@@ -226,11 +226,11 @@
         ${head('Finanzas', `${window.PACERON.data.trainer.team.name} · ${F.month}`)}
         ${bar(view, role)}
         ${kpis()}
-        ${dueCard()}
-        <div class="split-wide">${chartCard()}${teamsCard()}</div>
-        ${receivedFilters()}
-        ${receivedTable()}
-        ${listFoot(F.receivedShown, F.receivedTotal, 'cobros', 'received')}
+        <div class="split-wide">
+          <div class="stack fi-moves">${receivedFilters()}${receivedTable()}${listFoot(F.receivedShown, F.receivedTotal, 'cobros', 'received')}</div>
+          <aside class="stack">${dueCard()}${teamsCard()}</aside>
+        </div>
+        ${chartCard()}
       </section>`;
     },
   });

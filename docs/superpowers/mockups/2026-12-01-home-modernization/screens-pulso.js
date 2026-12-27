@@ -73,7 +73,7 @@
       ['Sesiones realizadas', '12<small>de 18</small>', 'En el período'],
       ['Presenciales realizadas', '9<small>de 14</small>', 'Dentro del total'],
       ['Cobrado', '$ 179.550', 'Neto, comisión 5 %'],
-      ['Adeudado', '$ 49.000', '3 cuotas sin pagar'],
+      ['Adeudado', '$ 46.550', '3 cuotas sin pagar'],
     ];
     return `<section class="u-card">
       <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Resumen de tus equipos</h2><span class="right">Noviembre</span></header>

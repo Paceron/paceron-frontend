@@ -69,15 +69,7 @@ html[data-theme='dark'] { --hs-partial: #fbbf24; --hs-low: var(--danger); }
 .hs-order .icon { color: var(--muted); }
 
 /* ---------- CTA de comparación (fuera del panel, pegado) ---------- */
-.hs-compare-cta {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
-  padding: 12px 14px; border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--accent-line) 45%, transparent);
-  background: var(--primary-tint-subtle);
-}
-.hs-compare-cta .btn { flex-shrink: 0; }
-.hs-compare-cta .note { flex: 1 1 200px; color: var(--accent-deep); font-size: 12px; font-weight: 650; }
-html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
+.hs-compare-cta { display: flex; }
 
 /* ---------- selección múltiple ---------- */
 .hs-selection {
@@ -134,7 +126,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-series { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .hs-series .icon { width: 14px; height: 14px; }
 .hs-series[data-tone='all'] { color: var(--accent-deep); }
-.hs-series[data-tone='partial'] { color: var(--hs-partial); }
+.hs-series[data-tone='partial'] { color: var(--warn); }
 .hs-series[data-tone='none'] { color: var(--muted); }
 
 /* ---------- tabla (Base, ancho) ---------- */
@@ -148,13 +140,14 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-table tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 65%, transparent); }
 .hs-table .right { text-align: right; }
 .hs-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs-table .cell-main .icon { width: 13px; height: 13px; }
 .hs-table .cell-main b { display: block; font-size: 13px; font-weight: 750; }
-.hs-table .cell-main small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+.hs-table .cell-main small { display: flex; align-items: center; gap: 4px; margin-top: 1px; color: var(--muted); font-size: 11px; }
 .hs-table .cell-actions { width: 74px; }
 .hs-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .hs-table .pill { font-size: 11px; }
 .hs-table .hs-narrow-meta { display: none; }
-.hs-table tr.is-today { background: var(--primary-tint-subtle); }
+.hs-table tr.is-today td:first-child { color: var(--text); font-weight: 800; }
 
 /* ---------- pie y estados ---------- */
 .hs-loadmore {
@@ -189,7 +182,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-chart-tools { display: flex; align-items: center; gap: 6px; }
 .hs-chart-tools .btn { min-height: 30px; padding: 0 10px; font-size: 11.5px; }
 .hs-chart { width: 100%; max-width: 780px; height: auto; margin: 4px auto 0; }
-.hs-chart-bar { fill: var(--primary); }
+.hs-chart-bar { fill: var(--chart-line); }
 .hs-chart-col[data-tone='partial'] .hs-chart-bar { fill: var(--hs-partial); }
 .hs-chart-col[data-tone='low'] .hs-chart-bar { fill: var(--hs-low); }
 .hs-chart-track { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
@@ -230,7 +223,7 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
   font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .hs-badge[data-tone='good'] { background: var(--primary-tint); color: var(--on-primary-tint); }
-.hs-badge[data-tone='partial'] { background: color-mix(in srgb, var(--hs-partial) 16%, transparent); color: var(--hs-partial); }
+.hs-badge[data-tone='partial'] { background: color-mix(in srgb, var(--hs-partial) 9%, var(--surface)); color: var(--warn); }
 .hs-badge[data-tone='low'] { background: color-mix(in srgb, var(--hs-low) 14%, transparent); color: var(--hs-low); }
 .hs-badge[data-tone='pending'] { background: var(--surface-2); color: var(--muted); }
 .hs-badge.is-lg { min-width: 74px; padding: 6px 12px; font-size: 17px; }
@@ -358,6 +351,23 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 .hs-backlink { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
 .hs-backlink:hover { color: var(--text); }
 
+.hs-lane-who a, .cell-main a, .hs-row-main a { display: block; }
+.hs-lane-who a:hover b, .cell-main a:hover b, .hs-row-main a:hover b { text-decoration: underline; }
+.hs-panel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.hs-panel-foot .hs-order { margin: 0; }
+
+/* Pista: una tarjeta por sesión (entrenador) o por semana (corredor). */
+.hs-groups { display: grid; gap: 14px; }
+.hs-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.hs-group-head h2 { font-size: 15px; font-weight: 800; }
+.hs-group-head span { color: var(--muted); font-size: 12px; }
+.hs-group .hs-lane { grid-template-columns: 72px minmax(0, 1fr) auto auto; }
+.hs-group .hs-lane.is-athlete { grid-template-areas: 'who stat acts'; grid-template-columns: minmax(0, 1fr) auto auto; }
+.hs-group-head + .hs-lane { border-top: 0; }
+@media (min-width: 1000px) {
+  .hs-groups[data-role='trainer'] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
 /* ---------- responsive ---------- */
 .hs-narrow-only { display: none; }
 
@@ -417,7 +427,6 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
     grid-template-areas: 'date acts' 'who who' 'stat stat';
     align-items: start;
   }
-  .hs-pulso .hs-lane { grid-template-areas: 'date acts' 'who who' 'stat stat' 'meter meter'; }
   .hs-lane .hs-date { padding-top: 1px; }
   .hs-lane-stat { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; text-align: left; }
   .hs-lane-stat small { display: inline; }
@@ -450,4 +459,13 @@ html[data-theme='dark'] .hs-compare-cta .note { color: var(--accent-deep); }
 
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }
+}
+
+@media (max-width: 560px) {
+  .hs-group .hs-lane { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'date acts' 'who acts' 'stat acts'; }
+  .hs-group .hs-lane.is-athlete { grid-template-areas: 'who stat acts'; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+}
+
+@media (max-width: 600px) {
+  .hs-lane-who a, .hs-row-main a { padding: 12px 0; margin: -12px 0; }
 }

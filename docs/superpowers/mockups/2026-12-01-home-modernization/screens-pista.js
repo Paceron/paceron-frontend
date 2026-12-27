@@ -107,7 +107,7 @@
             <section class="p-block">
               <p class="label">Noviembre</p>
               <dl class="p-ledger">
-                ${[['Sesiones realizadas', '12 de 18'], ['Presenciales realizadas', '9 de 14'], ['Cobrado, neto', '$ 179.550'], ['Adeudado', '$ 49.000']].map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}
+                ${[['Sesiones realizadas', '12 de 18'], ['Presenciales realizadas', '9 de 14'], ['Cobrado, neto', '$ 179.550'], ['Adeudado', '$ 46.550']].map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}
               </dl>
             </section>
 

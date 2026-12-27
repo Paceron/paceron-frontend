@@ -16,19 +16,6 @@
   };
   const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
 
-  function bar(view, role) {
-    const views = [{ id: 'list', label: 'Historial' }];
-    if (role === 'runner') {
-      views.push({ id: 'comparison', label: 'Comparación' });
-      views.push({ id: 'detail', label: 'Detalle' });
-    }
-    const seg = views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    return `<div class="hs-bar">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <span class="hs-note">${view === 'list' ? (role === 'trainer' ? 'Todo el equipo' : 'Tus sesiones') : 'Lo planificado contra lo hecho'}</span>
-    </div>`;
-  }
-
   function head(view, role) {
     const sub = view === 'list'
       ? (role === 'trainer' ? 'El equipo, sesión por sesión' : 'Tu período, sesión por sesión')
@@ -37,11 +24,10 @@
         : 'Una sesión, serie por serie';
     return `<div class="page-head">
       <div>
-        <p class="hs-crumb">Entrenamientos › <b>Historial</b></p>
-        <h1>Historial</h1>
+        <p class="hs-crumb">Entrenamientos › ${view === 'list' ? '<b>Historial</b>' : view === 'comparison' ? 'Historial › <b>Comparación</b>' : 'Historial › Comparación › <b>Detalle</b>'}</p>
+        <h1>${view === 'list' ? 'Historial' : view === 'comparison' ? 'Comparación' : 'Detalle de la sesión'}</h1>
         <p class="sub">${view === 'detail' ? '26 nov 2026' : H.period} · ${sub}</p>
       </div>
-      <div class="page-actions"><span class="hs-kicker">${role === 'trainer' ? 'Runners Mendoza' : 'Atletas del Río'}</span></div>
     </div>`;
   }
 
@@ -57,15 +43,14 @@
         ? [field('Equipo', f.team), field('Grupo', f.group), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise), field('Corredor', f.athlete)]
         : [field('Equipo', f.team), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise)];
     const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
-    return `<div class="hs-panel">
-      <div class="hs-panel-head">
-        <span class="hs-panel-title">${icon('filter', 'icon-sm')} Filtros <span class="hs-badge-count">${compare ? 1 : f.active}</span></span>
+    const summary = compare
+      ? `${H.comparison.filters.from} – ${H.comparison.filters.to}`
+      : `${f.team} · ${f.from.slice(0, 5)} – ${f.to.slice(0, 5)}`;
+    return window.PACERON.fold(compare ? 2 : f.active, summary, `<div class="${layout}">${fields.join('')}</div>
+      <div class="hs-panel-foot">
+        ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
         <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
-        <button class="hs-panel-toggle" data-noop aria-label="Contraer filtros">${icon('chevron-down')}</button>
-      </div>
-      <div class="${layout}">${fields.join('')}</div>
-      ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
-    </div>`;
+      </div>`, 'hs-panel');
   }
 
   function meter(row) {
@@ -76,7 +61,6 @@
 
   function actions() {
     return `<div class="hs-lane-acts">
-      <a class="hs-icon-btn" href="${window.PACERON.href('session', 'review')}" aria-label="Ver o editar el registro">${icon('edit')}</a>
       <button class="hs-icon-btn" data-noop aria-label="Más opciones">${icon('more')}</button>
     </div>`;
   }
@@ -88,9 +72,9 @@
     const pct = Math.round((row.done / row.total) * 100);
     return `<div class="hs-lane">
       <span class="hs-date">${row.date}</span>
-      <div class="hs-lane-who"><b class="${row.session ? '' : 'is-missing'}">${name}</b><small>${who}${metricsText ? ` · ${metricsText}` : ''}</small></div>
+      <div class="hs-lane-who"><a href="${window.PACERON.href('session', 'review')}"><b class="${row.session ? '' : 'is-missing'}">${name}</b></a><small>${who}${metricsText ? ` · ${metricsText}` : ''}</small></div>
       ${meter(row)}
-      <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}><b>${row.done}/${row.total}</b><small>${pct}% series</small></div>
+      <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}><b>${row.done}/${row.total}</b><small>series</small></div>
       ${actions()}
     </div>`;
   }
@@ -119,13 +103,12 @@
 
   function compareCta() {
     return `<div class="hs-compare-cta">
-      <a class="btn btn-primary" href="${href('comparison')}">${icon('scale', 'icon-sm')} Comparar entrenamientos</a>
-      <span class="note">El promedio de la comparación excluye la sesión de hoy sin terminar.</span>
+      <a class="btn btn-primary" href="${href('comparison')}">${icon('chart', 'icon-sm')} Comparar entrenamientos</a>
     </div>`;
   }
 
   function states(role) {
-    return `<div class="hs-states">
+    return `<div class="hs-states" data-doc>
       <span><b>Cargando</b> ${H.states.loading}</span>
       ${role === 'trainer' ? `<span><b>Sin equipo</b> «${H.states.emptyTrainerNoTeam}»</span>` : ''}
       <span><b>Sin resultados</b> «${H.states.empty}»</span>
@@ -142,14 +125,14 @@
       ${panel(role, false)}
       ${role === 'runner' ? compareCta() : ''}
       <div class="card">
-        <div class="section-head"><h2 class="card-title">Sesiones</h2><span class="hs-kicker">${data.shown} de ${data.total} · ${H.period}</span></div>
+        <div class="section-head"><h2 class="card-title">Sesiones</h2><span class="hs-kicker">${H.period}</span></div>
         <div style="margin-top:10px">${data.rows.map((r) => lane(r, role)).join('')}</div>
         <div class="hs-loadmore">
           <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
           <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
         </div>
       </div>
-      <div class="hs-demo-grid">${selection()}${menuDemo(role)}</div>
+      <div class="hs-demo-grid" data-doc>${selection()}${menuDemo(role)}</div>
       ${states(role)}
     </section>`;
   }
@@ -169,11 +152,12 @@
     </a>`;
     }).join('');
     return `<section class="stack">
+      <a class="hs-backlink" href="${href('list')}">${icon('chevron-left', 'icon-sm')} Volver al historial</a>
       <p class="hs-intro">${C.intro}</p>
       ${panel('runner', true)}
       <div class="hs-hero hs-hero-band">
         <div class="big">${C.summary.avg}<small>de lo planificado</small></div>
-        <p>${C.summary.avgBasis} · ${C.summary.planned} planificadas, ${C.summary.withActivity} con actividad. La de hoy se lista con la barra en gris.</p>
+        <p>${C.summary.avgBasis} · ${C.summary.planned} planificadas, ${C.summary.withActivity} con actividad</p>
       </div>
       <div class="card hs-chart-card">
         <div class="hs-chart-head">
@@ -186,20 +170,11 @@
         ${H.chartSVG()}
         <div class="hs-chart-legend"><span><i></i>Cumplimiento</span><span><i class="is-partial"></i>Parcial</span><span><i class="is-pending"></i>Hoy, sin terminar</span></div>
       </div>
-      <div class="hs-split">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Sesiones comparadas</h2><span class="hs-kicker">5 en el rango</span></div>
-          <div style="margin-top:4px">${lanes}</div>
-        </div>
-        <aside class="card">
-          <div class="section-head"><h2 class="card-title">Tu período</h2></div>
-          <div class="hs-side-stat"><span class="k">Mejor sesión</span><span class="v">100 %</span></div>
-          <div class="hs-side-stat"><span class="k">Sesiones en el promedio</span><span class="v">${C.summary.averaged} de ${C.summary.planned}</span></div>
-          <div class="hs-side-stat"><span class="k">Serie extra</span><span class="v">1</span></div>
-          <p class="hs-scope" style="margin-top:12px">La extra suma 400 m y 1:34 al volumen, no al porcentaje.</p>
-        </aside>
+      <div class="card">
+        <div class="section-head"><h2 class="card-title">Sesiones comparadas</h2><span class="hs-kicker">5 en el rango</span></div>
+        <div style="margin-top:4px">${lanes}</div>
       </div>
-      <div class="hs-states">
+      <div class="hs-states" data-doc>
         <span><b>Cargando</b> ${C.states.loading}</span>
         <span><b>Sin resultados</b> «${C.states.empty}»</span>
         <span><b>Error</b> «${C.states.error}» · ${C.states.retry}</span>
@@ -254,7 +229,7 @@
         <div class="hs-meter" data-tone="${toneOf(ex.pct)}" style="margin:8px 0 2px"><span style="width:${ex.pct}%"></span></div>
         ${ex.sets.map((s) => setRow(s, ex.single)).join('')}
       </div>`).join('')}
-      <div class="hs-states">
+      <div class="hs-states" data-doc>
         <span><b>Cargando</b> ${D.states.loading}</span>
         <span><b>Sin objetivo</b> cuando falta el dato se muestra «${D.states.noTarget}», nunca 0; una serie completada sin objetivo cuenta como cumplida.</span>
         <span><b>Sesión borrada</b> «${D.states.missing}» · ${D.states.missingHint} (sin reintentar)</span>
@@ -270,7 +245,6 @@
       const view = role === 'runner' ? (ctx.view || 'list') : 'list';
       return `<section class="page hs hs-pulso">
         ${head(view, role)}
-        ${bar(view, role)}
         ${view === 'detail' ? detail() : view === 'comparison' ? comparison() : list(role)}
       </section>`;
     },

@@ -25,7 +25,7 @@
   function head(title, sub) {
     return `<div class="page-head">
       <div><h1>${title}</h1><p class="sub">${sub}</p></div>
-      <div class="page-actions"><span class="fi-stamp">${F.snapshot}</span></div>
+      
     </div>`;
   }
 
@@ -54,7 +54,7 @@
         </div>
         <div class="fi-debt-row"><span>Adeudado<small>vencidas + mes en curso</small></span><b>${ars(k.pending.value)}</b></div>
         <div class="fi-debt-row"><span>Monto rechazado<small>último intento</small></span><b>${ars(k.rejected.value)}</b></div>
-        <p class="fi-scope">Período: todas (vencidas + mes en curso), mes en curso, mes pasado o último trimestre.</p>
+        <p class="fi-scope" data-doc>Período: todas (vencidas + mes en curso), mes en curso, mes pasado o último trimestre.</p>
       </div>
     </div>`;
   }
@@ -68,7 +68,7 @@
       </div>`).join('')}
     </div>`;
     return `<div class="fi-pulso-due">
-      <div class="fi-pulso-due-head"><span class="fi-kicker">Por cobrar este mes</span><span class="fi-note">Obligaciones sin pagar · neto</span></div>
+      <div class="fi-pulso-due-head"><span class="fi-kicker">Por cobrar este mes</span><span class="fi-note">Sin pagar · neto</span></div>
       <div class="fi-due-cols">${col(F.due.overdue, 'overdue', 'Vencidos')}${col(F.due.soon, 'soon', 'A vencer')}</div>
     </div>`;
   }
@@ -78,7 +78,7 @@
       <div class="fi-panel-head"><h2>Ingresos por mes</h2>${F.windowNav()}</div>
       <div class="fi-chart-wrap">${F.chartBody()}${F.tooltipHtml()}</div>
       <div class="fi-legend"><span><i class="is-coll"></i>Cobrado</span><span><i class="is-pend"></i>Adeudado (cuotas sin pagar que vencen en el mes)</span></div>
-      <p class="fi-netnote">Neto = lo cobrado menos la comisión de Paceron. El detalle del mes acompaña al gráfico.</p>
+      <p class="fi-netnote" data-doc>Neto = lo cobrado menos la comisión de Paceron. El detalle del mes acompaña al gráfico.</p>
     </div>`;
   }
 
@@ -89,7 +89,7 @@
       ${F.teams.map((t) => `<div class="fi-team">
         <div class="fi-team-head"><span>${t.name}</span><b>${ars(t.net)}</b></div>
         <div class="bar"><span style="width:${Math.round((t.net / max) * 100)}%"></span></div>
-        <div class="fi-team-meta">${t.approved} cobros${t.pending ? ` · ${t.pending} pend.` : ''}${t.rejected ? ` · ${t.rejected} rech.` : ''}</div>
+        <div class="fi-team-meta">${t.approved} cobros${t.pending ? ` · ${t.pending} sin pagar` : ''}${t.rejected ? ` · ${t.rejected} rechazado` : ''}</div>
       </div>`).join('')}
     </aside>`;
   }
@@ -99,27 +99,27 @@
   }
 
   function receivedFilters() {
-    return `<div class="fi-filters">
+    return window.PACERON.fold(0, 'Sin filtros aplicados', `<div class="fi-filters">
       ${field('Equipo', 'Todos')}
       ${field('Corredor', 'Todos')}
       ${field('Estado', 'Todos')}
       ${field('Desde', 'DD/MM/AAAA', 'calendar')}
       ${field('Hasta', 'DD/MM/AAAA', 'calendar')}
-    </div>`;
+    </div>`);
   }
 
   function historyFilters(role) {
-    return `<div class="fi-filters fi-filters-2">
+    return window.PACERON.fold(0, 'Sin filtros aplicados', `<div class="fi-filters fi-filters-2">
       ${field('Tipo', role === 'trainer' ? 'Todos los tipos' : 'Pagos a entrenadores')}
       ${field('Estado del pago', 'Todos los estados')}
-    </div>`;
+    </div>`);
   }
 
   function receivedRows() {
     return F.received.map((r) => `<div class="fi-prow">
       <span class="avatar">${initials(r.payer)}</span>
       <div class="fi-pwho"><b>${r.payer}</b><small>${r.date} · ${r.team} · ${shortConcept(r.concept)}</small></div>
-      <div class="fi-pmoney"><b>${r.net === null ? '—' : ars(r.net)}</b><small>${r.net === null ? 'sin neto informado' : `bruto ${ars(r.gross)}`}</small></div>
+      <div class="fi-pmoney"><b>${ars(r.net)}</b></div>
       <span class="fi-pstate">${statusPill(r.status, r.tone)}</span>
     </div>`).join('');
   }
@@ -139,7 +139,7 @@
       <span class="fi-note">${shown} de ${total} ${noun}</span>
       <button class="btn btn-ghost btn-sm" data-noop>Cargar más</button>
     </div>
-    <div class="fi-states">
+    <div class="fi-states" data-doc>
       <span><b>Cargando</b> esqueleto de 4 filas</span>
       <span><b>Sin resultados</b> «${empty}»</span>
       <span><b>Error</b> «${F.states.error}» · ${F.states.retry}</span>
@@ -162,7 +162,7 @@
 
   function historyPage(role) {
     return `<section class="page fi fi-pulso">
-      ${head(role === 'trainer' ? 'Finanzas' : 'Historial de pagos', role === 'trainer' ? `Pagos de ${F.month}` : `Atletas del Río · ${F.month}`)}
+      ${head(role === 'trainer' ? 'Finanzas' : 'Historial de pagos', role === 'trainer' ? 'Tus pagos' : 'Atletas del Río')}
       ${bar('history', role)}
       <p class="fi-intro">${F.intro[role]}</p>
       ${nextCard(role)}
@@ -184,14 +184,17 @@
         ${head('Finanzas', `${window.PACERON.data.trainer.team.name} · ${F.month}`)}
         ${bar(view, role)}
         ${hero()}
+        ${chartCard()}
         ${due()}
-        <div class="split-wide">${chartCard()}${teamsCard()}</div>
-        ${receivedFilters()}
-        <div class="card flush fi-prows">
-          <div class="fi-prow fi-prow-head"><span></span><span>Corredor</span><span class="right">Monto neto</span><span class="right">Estado</span></div>
-          ${receivedRows()}
+        <div class="split-wide">
+          <div class="stack">${receivedFilters()}
+            <div class="card flush fi-prows">
+              <div class="fi-prow fi-prow-head"><span></span><span>Corredor</span><span class="right">Monto neto</span><span class="right">Estado</span></div>
+              ${receivedRows()}
+            </div>
+            ${foot(F.receivedShown, F.receivedTotal, 'cobros', 'received')}</div>
+          ${teamsCard()}
         </div>
-        ${foot(F.receivedShown, F.receivedTotal, 'cobros', 'received')}
       </section>`;
     },
   });

@@ -432,3 +432,24 @@ body[data-menu='open'] .drawer-veil { display: block; }
 .drawer nav a:hover, .drawer nav a[aria-current='page'] { background: var(--surface-2); }
 .drawer .drawer-foot { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
 .drawer .drawer-foot a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 12.5px; }
+
+/* ---------- panel de filtros plegable ---------- */
+.fold { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.fold.hs-panel { padding: 0; }
+.fold > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary .icon { flex-shrink: 0; color: var(--muted); }
+.fold > summary .icon:last-child { transition: transform .18s; }
+.fold[open] > summary .icon:last-child { transform: rotate(180deg); }
+.fold-count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--primary-tint); color: var(--on-primary-tint); font-size: 11px; font-weight: 800; text-align: center; }
+.fold-sum { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.fold-body { padding: 4px 16px 14px; }
+
+/* En el teléfono todo lo que se toca mide 44 px, sin importar la densidad que
+   cada pantalla use en ancho. */
+@media (max-width: 600px) {
+  .btn, .cal-seg a, .hs-icon-btn, .hs-order, .hs-clear, .hs-backlink, .fi-window-arrow { min-height: 44px !important; }
+  .hs-icon-btn, .fi-window-arrow { min-width: 44px; }
+  .cal-seg a { padding-inline: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .fold > summary .icon:last-child { transition: none; } }
