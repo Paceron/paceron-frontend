@@ -87,9 +87,9 @@
       <div class="pc-cols">
         <section class="card pc-card"><header class="pc-card-head"><h2>Otras sesiones</h2></header>
           <div class="pc-tools at-filters">${select('Runners Mendoza')}${select('Todos los grupos')}</div>
-          <div class="list">${past.map((s) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${s.group} · ${s.time}</small></span><span class="num small">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>
+          <div class="list">${past.map((s) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${window.CAL.grp(s.group)} · ${s.time}</small></span><span class="num small">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>
         <aside class="stack"><section class="card pc-card"><header class="pc-card-head"><h2>Más tarde hoy</h2></header>
-          <div class="list">${later.map((a) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${a.time}</span><span class="row-main"><b>${a.title}</b><small>${a.group}</small></span>${icon('chevron')}</a>`).join('')}</div></section></aside>
+          <div class="list">${later.map((a) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${a.time}</span><span class="row-main"><b>${a.title}</b><small>${window.CAL.grp(a.group)}</small></span>${icon('chevron')}</a>`).join('')}</div></section></aside>
       </div></section>`;
   }
 

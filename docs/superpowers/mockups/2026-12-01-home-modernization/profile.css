@@ -262,7 +262,7 @@ html[data-theme='light'] .prp-switch .is-on .icon { color: var(--accent-deep); }
   gap: 12px;
   margin-bottom: 8px;
 }
-.prp-blockhead h2 { font-size: 12.5px; font-weight: 650; }
+.prp-blockhead h2 { font-size: 15.5px; font-weight: 750; }
 .prp-link {
   display: inline-flex;
   align-items: center;
@@ -320,7 +320,7 @@ html[data-theme='light'] .prp-link { color: var(--accent-deep); }
   border-radius: 14px;
 }
 .prp-payband-copy { min-width: 0; }
-.prp-payband-copy h2 { font-size: 12.5px; font-weight: 650; }
+.prp-payband-copy h2 { font-size: 15.5px; font-weight: 750; }
 .prp-payband .prp-note { margin-top: 4px; }
 .prp-payband .btn { flex-shrink: 0; }
 
@@ -507,7 +507,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
   border-radius: var(--radius-sm);
   background: var(--surface);
 }
-.pr-pulso .pru-band .u-title { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .pr-pulso .pru-band .pru-stats { margin-top: 12px; }
 
 .pru-member-grid {
@@ -702,7 +701,13 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
 @media (max-width: 900px) { .prb-layout, .pr-base .prb-danger { grid-template-columns: minmax(0, 1fr); } .pr-base .prb-danger-block + .prb-danger-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } }
 @media (max-width: 600px) {
   .pr .btn { width: 100%; }
-  .pr .pr-link, .pr .prp-link, .pr .u-title a { min-height: 44px; }
+  .pr .pr-link, .pf .pr-link, .pr .prp-link, .pr .u-title a { min-height: 44px; }
   .pr .prp-switch > *, .pr .pru-switch > * { min-height: 44px; }
   .pru-next > div, .pru-actions { width: 100%; }
 }
+
+/* Iniciales centradas aunque el botón herede el alto de línea del texto. */
+:is(.prb-avatar, .prp-avatar, .pru-avatar) { padding: 0; line-height: 1; }
+/* Paceron: identidad sobre el verde profundo, como el próximo entrenamiento. */
+html[data-dir='paceron'] .prb-hero { border-color: transparent; }
+html[data-dir='paceron'] .prb-hero .prb-avatar { background: var(--surface-2); color: var(--text); }

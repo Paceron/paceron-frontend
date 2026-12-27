@@ -7,8 +7,8 @@
   const F = window.FIN;
   const ars = (n) => F.ars(n);
 
-  const pillCls = { ok: 'pill-accent', wait: 'pill-amber', bad: 'pill-rose' };
-  const statusPill = (status, tone) => `<span class="pill ${pillCls[tone] || ''}">${status}</span>`;
+  const pillCls = { wait: 'pill-amber', bad: 'pill-rose' };
+  const statusPill = (status, tone) => (tone === 'ok' ? `<span class="state">${status}</span>` : `<span class="pill ${pillCls[tone] || ''}">${status}</span>`);
   const initials = (name) => name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
   const shortConcept = (concept) => concept.replace(/^Membresía de [^,]+, /, '');
 
@@ -52,8 +52,8 @@
           <span class="fi-kicker">Adeudado y rechazado</span>
           <span class="fi-select"><span class="k">Período</span><b>Todas</b>${icon('chevron-down', 'icon-sm')}</span>
         </div>
-        <div class="fi-debt-row"><span>Adeudado<small>vencidas + mes en curso</small></span><b>${ars(k.pending.value)}</b></div>
-        <div class="fi-debt-row"><span>Monto rechazado<small>último intento</small></span><b>${ars(k.rejected.value)}</b></div>
+        <div class="fi-debt-row"><span>Adeudado<small>vencidas + mes en curso</small></span><b class="is-owed">${ars(k.pending.value)}</b></div>
+        <div class="fi-debt-row"><span>Monto rechazado<small>último intento</small></span><b class="is-bad">${ars(k.rejected.value)}</b></div>
         <p class="fi-scope" data-doc>Período: todas (vencidas + mes en curso), mes en curso, mes pasado o último trimestre.</p>
       </div>
     </div>`;
@@ -68,7 +68,7 @@
       </div>`).join('')}
     </div>`;
     return `<div class="fi-pulso-due">
-      <div class="fi-pulso-due-head"><span class="fi-kicker">Por cobrar este mes</span><span class="fi-note">Sin pagar · neto</span></div>
+      <div class="fi-pulso-due-head"><h2 class="card-title">Por cobrar este mes</h2><span class="fi-note">Sin pagar · neto</span></div>
       <div class="fi-due-cols">${col(F.due.overdue, 'overdue', 'Vencidos')}${col(F.due.soon, 'soon', 'A vencer')}</div>
     </div>`;
   }
@@ -156,7 +156,7 @@
         <b>${u.title}</b>
         <small>${u.subtitle} · cuota ${u.installment} · ${u.toneText} ${u.due}</small>
       </div>
-      <div class="fi-next-end"><b>${ars(u.amount)}</b><button class="btn btn-primary btn-sm" data-noop>Pagar</button></div>
+      <div class="fi-next-end"><b>${ars(u.amount)}</b><button class="btn btn-on-warn btn-sm" data-noop>Pagar</button></div>
     </div>`;
   }
 

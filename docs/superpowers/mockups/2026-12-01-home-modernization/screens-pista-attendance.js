@@ -10,7 +10,7 @@
     <div class="at-rail-filters"><button class="cal-select" data-noop><b>${A.team}</b>${icon('chevron-down')}</button><button class="cal-select" data-noop><b>Todos los grupos</b>${icon('chevron-down')}</button></div>
     ${A.sessions.map((s) => `<a class="at-rail-item" href="${href('registro')}"${active && s.current ? ' aria-current="true"' : ''}>
       <span class="at-rail-time"><b>${s.time}</b>${s.day}</span>
-      <span class="at-rail-main"><b>${s.name}</b><small>${s.group}</small></span>
+      <span class="at-rail-main"><b>${s.name}</b><small>${window.CAL.grp(s.group)}</small></span>
       <span class="at-rail-count num">${s.attended}/${s.total}</span></a>`).join('')}</aside>`;
 
   const openLane = (r) => `<label class="at-lane"><input type="checkbox"${r.marked ? ' checked' : ''}><b>${r.name}</b>${r.marked ? '<small>Sin guardar</small>' : ''}</label>`;

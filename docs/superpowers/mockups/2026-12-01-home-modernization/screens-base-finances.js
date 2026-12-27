@@ -7,8 +7,8 @@
   const F = window.FIN;
   const ars = (n) => F.ars(n);
 
-  const pillCls = { ok: 'pill-accent', wait: 'pill-amber', bad: 'pill-rose' };
-  const statusPill = (status, tone) => `<span class="pill ${pillCls[tone] || ''}">${status}</span>`;
+  const pillCls = { wait: 'pill-amber', bad: 'pill-rose' };
+  const statusPill = (status, tone) => (tone === 'ok' ? `<span class="state">${status}</span>` : `<span class="pill ${pillCls[tone] || ''}">${status}</span>`);
 
   function bar(view, role) {
     const views = [];
@@ -17,9 +17,7 @@
     const seg = role === 'trainer'
       ? `<div class="tabs" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
       : '';
-    const note = view === 'received'
-      ? 'Montos en neto · comisión de Paceron 5%'
-      : 'Comprobante en PDF de los pagos aprobados';
+    const note = view === 'received' ? 'Montos en neto · comisión de Paceron 5%' : '';
     return `<div class="fi-bar">${seg}<span class="fi-note">${note}</span></div>`;
   }
 
@@ -29,8 +27,8 @@
     </div>`;
   }
 
-  function tile({ label, value, hint, ic }) {
-    return `<div class="fi-tile">
+  function tile({ tone, label, value, hint, ic }) {
+    return `<div class="fi-tile" data-tone="${tone}">
       <span class="fi-ic">${icon(ic, 'icon-sm')}</span>
       <div class="fi-tile-body">
         <div class="k">${label}</div>
@@ -60,8 +58,8 @@
       <div class="card fi-kpi-card">
         <div class="section-head"><h2 class="card-title">${icon('clock', 'icon-sm')} Adeudado y rechazado</h2>${periodSelect()}</div>
         <div class="fi-tile-row">
-          ${tile({ label: 'Adeudado', value: ars(k.pending.value), hint: `${k.pending.hint} · Todas`, ic: 'clock' })}
-          ${tile({ label: 'Monto rechazado', value: ars(k.rejected.value), hint: `${k.rejected.hint} · último intento`, ic: 'alert' })}
+          ${tile({ tone: 'warn', label: 'Adeudado', value: ars(k.pending.value), hint: `${k.pending.hint} · Todas`, ic: 'clock' })}
+          ${tile({ tone: 'bad', label: 'Monto rechazado', value: ars(k.rejected.value), hint: `${k.rejected.hint} · último intento`, ic: 'alert' })}
         </div>
         <p class="fi-scope" data-doc>El período aplica solo a estas dos cifras: vencidas más el mes en curso, mes pasado o último trimestre.</p>
       </div>
@@ -195,7 +193,7 @@
         <small>${u.subtitle} · cuota ${u.installment}</small>
         <span class="due">${u.toneText} ${u.due}</span>
       </div>
-      <div class="fi-row-end"><b>${ars(u.amount)}</b><button class="btn btn-primary btn-sm" data-noop>Pagar</button></div>
+      <div class="fi-row-end"><b>${ars(u.amount)}</b><button class="btn btn-on-warn btn-sm" data-noop>Pagar</button></div>
     </div>`).join('');
     return `<div class="card fi-upcoming">
       <div class="section-head"><h2 class="card-title">${icon('calendar', 'icon-sm')} Próximos vencimientos</h2><span class="small muted">Cuotas por vencer o vencidas</span></div>

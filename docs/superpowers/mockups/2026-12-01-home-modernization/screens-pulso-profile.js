@@ -49,7 +49,7 @@
         <div class="pru-stats">
           <div class="pru-stat"><div class="value">${f.collected}</div><div class="label">Cobrado, neto</div><div class="sub">${f.collectedCount} cuotas en noviembre</div></div>
           <div class="pru-stat"><div class="value is-up">${f.mom}</div><div class="label">Contra octubre</div><div class="sub">${f.momPct}</div></div>
-          <div class="pru-stat"><div class="value">${f.owed}</div><div class="label">Adeudado</div><div class="sub">${f.owedCount} cuotas sin pagar</div></div>
+          <div class="pru-stat"><div class="value is-owed">${f.owed}</div><div class="label">Adeudado</div><div class="sub">${f.owedCount} cuotas sin pagar</div></div>
         </div>
       </section>`;
     }

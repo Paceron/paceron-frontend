@@ -14,7 +14,7 @@
   const row = (r) => `<tr${r.ok ? '' : ' class="is-open"'}>
     <td class="at-td-mark">${r.ok ? `<span class="at-ok">${icon('check')}</span>` : `<input type="checkbox" aria-label="Marcar a ${r.name}"${r.marked ? ' checked' : ''}>`}</td>
     <td class="cell-main"><b>${r.name}</b><small class="at-only-narrow">${r.ok ? A.how(r) : r.marked ? 'Sin guardar' : 'Sin confirmar'}</small></td>
-    <td class="at-td-wide">${r.ok ? '<span class="pill pill-accent">Asistió</span>' : `<span class="pill">Sin confirmar</span>`}</td>
+    <td class="at-td-wide">${r.ok ? '<span class="state">Asistió</span>' : `<span class="pill">Sin confirmar</span>`}</td>
     <td class="at-td-wide">${r.ok ? A.how(r) : r.marked ? 'Marcada, sin guardar' : ''}</td>
     <td class="at-td-end">${r.ok ? A.remove(r) : ''}</td></tr>`;
 

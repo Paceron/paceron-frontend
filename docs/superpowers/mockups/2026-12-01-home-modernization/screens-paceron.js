@@ -178,7 +178,7 @@
     const targeted = P.BANDS.reduce((t, b) => t + d.bands[b.id], 0);
     const pct = P.decimals((d.bands.met / targeted) * 100);
     const labels = d.buckets.map((b) => `<span>${b.label}</span>`).join('');
-    const scope = `${trainer ? 'Avanzado · ' : ''}Rodaje suave 8K · 5 a 8 km · 14/11 al 13/12`;
+    const scope = `${trainer ? 'Avanzado · ' : ''}Rodaje suave 8K · 5 a 8 km · 31/10 al 29/11`;
     return `<section class="page pc pf">
       <header class="page-head">
         <div><p class="pf-crumb">Equipos › ${ctx.d.team.name}</p><h1>Rendimiento</h1></div>
@@ -190,8 +190,8 @@
           <button class="pc-select" data-noop aria-expanded="false">${icon('filter')}Filtros: <b class="num">${trainer ? 7 : 6}</b>${icon('chevron-down')}</button>
           <button class="pc-select is-warn" data-noop aria-expanded="false">${icon('alert')}Calidad: <b class="num">5</b> avisos${icon('chevron-down')}</button>
         </div>
-        <p class="pc-scope">${scope}</p>
       </div>
+      <p class="pc-scope">${scope}</p>
       <dl class="pc-figures pc-kpis">${[k[3], k[0], k[1], k[2], k[4], k[5]].map((x) => `<div><dt>${x.label}</dt>
         <dd class="num">${x.value}${x.unit ? `<small>${x.unit}</small>` : ''}</dd><p>${x.note}</p></div>`).join('')}</dl>
       <div class="pc-cols">
@@ -207,7 +207,7 @@
         </div>
         <aside class="stack">
           ${trainer ? card('Menor cumplimiento', `<div class="list">${d.lowest.map((r) => `<a class="row pc-next" href="${href('team', 'roster')}">
-            <span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num">${r.rate}</b></a>`).join('')}</div>`, { action: link('Todos', href('team', 'roster')) }) : ''}
+            <span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num${parseFloat(r.rate) < 80 ? ' is-owed' : ''}">${r.rate}</b></a>`).join('')}</div>`, { action: link('Todos', href('team', 'roster')) }) : ''}
           ${card(trainer ? 'Perfil del equipo' : 'Tu perfil', `${P.radarSVG(d.radar)}${P.axisBars(d.radar)}`)}
         </aside>
       </div>

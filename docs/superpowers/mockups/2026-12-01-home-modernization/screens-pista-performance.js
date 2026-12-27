@@ -92,7 +92,7 @@
   function weeks(d) {
     return `<div>${d.buckets.map((bucket) => `<div class="pf-week">
       <b>${bucket.label}</b>
-      <span class="track"><span style="width:${bucket.compliance}%"></span></span>
+      <span class="track"><span${window.TEAM.low(bucket.compliance)} style="width:${bucket.compliance}%"></span></span>
       <span class="num">${bucket.compliance} %<small>${sum(bucket.counts)} series · ${window.PACERON.decimals(bucket.achieved)} km/h</small></span>
     </div>`).join('')}</div>`;
   }
@@ -142,14 +142,13 @@
   }
 
   function abSide(side, data, isTrainer) {
-    const rows = [['Mejor serie', data.best], ['Peor serie', data.worst], ['Velocidad media', data.speed], ['Distancia', data.distance], ['RPE medio', data.rpe]];
+    const rows = [['Series válidas', `${data.valid} de ${data.registered}`], ['Mejor serie', data.best], ['Peor serie', data.worst], ['Velocidad media', data.speed], ['Distancia', data.distance], ['RPE medio', data.rpe]];
     return `<div class="pf-ab-side" data-side="${side}">
       <div class="pf-ab-head"><span class="pf-ab-mark">${side.toUpperCase()}</span><span class="pf-ab-title">Sesión ${side.toUpperCase()}</span></div>
       <p class="pf-ab-context">${[data.group, isTrainer ? data.athlete : null, data.date, data.exercise].filter(Boolean).join(' · ')}</p>
       <div class="pf-filters" style="grid-template-columns:repeat(1,minmax(0,1fr));margin-top:10px">
         ${field('Sesión', data.date, { ic: 'calendar' })}
       </div>
-      <div class="pf-ab-counts"><span class="pf-chip">Registradas<b>${data.registered}</b></span><span class="pf-chip">Válidas<b>${data.valid}</b></span></div>
       <div class="pf-ab-rows">${rows.map(([label, value]) => `<div class="pf-ab-row"><span>${label}</span><b>${value}</b></div>`).join('')}</div>
     </div>`;
   }
@@ -163,15 +162,12 @@
       </div>
       <div class="pf-util-body">
         ${isTrainer ? '<div class="cal-seg" role="group" aria-label="Qué comparar" style="margin-bottom:12px"><a href="#" data-noop aria-current="true">Mismo corredor</a><a href="#" data-noop>Dos corredores</a></div>' : ''}
-        <div class="pf-filters is-pairs">
-          ${field('Desde', '14/11/2026', { ic: 'calendar' })}
-          ${field('Hasta', '13/12/2026', { ic: 'calendar' })}
+        <div class="pf-filters is-pairs has-go">
+          ${field('Desde', '31/10/2026', { ic: 'calendar' })}
+          ${field('Hasta', '29/11/2026', { ic: 'calendar' })}
           ${isTrainer ? field('Corredor de A y B', 'Lucía Fernández') : field('Ejercicio', 'Rodaje suave 8K')}
-        </div>
-        <div class="pf-actions" style="margin-top:12px">
           <button class="btn btn-primary" data-noop>${icon('switch', 'icon-sm')} Comparar sesiones</button>
         </div>
-        <p class="pf-chart-sub" style="margin-top:10px">Resultado</p>
         <div class="pf-ab" style="margin-top:12px">
           ${abSide('a', d.ab.a, isTrainer)}
           <div class="pf-ab-delta"><span class="k">Velocidad, B − A</span><b class="up">${d.ab.delta.speed}</b><small>${d.ab.delta.pct}</small></div>

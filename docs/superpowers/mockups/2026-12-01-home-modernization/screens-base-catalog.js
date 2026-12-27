@@ -27,8 +27,9 @@
     ],
   };
 
+  K.presets = { plan: PLAN_PRESET, session: SESSION_PRESET, exercise: EXERCISE_PRESET };
   const head = (view) => `<div class="page-head"><div><h1>Catálogo</h1><p class="sub">Tus planes, sesiones y ejercicios</p></div><div class="page-actions">${view === 'exercises' ? K.selectButton() : ''}${K.create(view)}</div></div>
-    ${K.seg(view)}`;
+    <div class="cg-bar">${K.seg(view)}</div>`;
 
   function plans() {
     const p = C.detail;

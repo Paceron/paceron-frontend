@@ -38,7 +38,7 @@
           <span class="prb-k">Cuenta de Mercado Pago</span>
           <p class="prb-mp-detail">${p.mp.detail}</p>
         </div>
-        <span class="pill pill-accent">${icon('check-circle', 'icon-sm')} ${p.mp.label}</span>
+        <span class="state">${p.mp.label}</span>
       </div>
       <div class="prb-tier">
         <div class="prb-tier-copy">
@@ -64,7 +64,7 @@
       <div class="section-head"><h2 class="card-title">${icon('chart', 'icon-sm')} Finanzas</h2><a class="pr-link" href="${href('finances', 'received')}">Ver todo ${icon('chevron', 'icon-sm')}</a></div>
       <div class="prb-fin">
         <div class="prb-fin-stat"><span class="prb-k">Cobrado en noviembre, neto</span><b>${f.collected}</b><small>${f.collectedCount} cuotas · <span class="is-up">${f.mom} (${f.momPct})</span> que en octubre</small></div>
-        <div class="prb-fin-stat"><span class="prb-k">Adeudado</span><b>${f.owed}</b><small>${f.owedCount} cuotas sin pagar · ${f.rejectedCount} pago rechazado</small></div>
+        <div class="prb-fin-stat"><span class="prb-k">Adeudado</span><b class="is-owed">${f.owed}</b><small>${f.owedCount} cuotas sin pagar · ${f.rejectedCount} pago rechazado</small></div>
       </div>
     </div>`;
   }
@@ -116,8 +116,8 @@
         </div>
         ${hero(p)}
         <div class="prb-layout">
-          <div class="stack">${p.hasTrainerRole ? `${membership(p)}${finance(p)}` : payments(p)}${dataCard('Contacto', 'phone', p.contact)}</div>
-          <div class="stack">${dataCard('Datos personales', 'user', p.personal)}${dataCard('Dirección', 'pin', p.address)}</div>
+          <div class="stack">${p.hasTrainerRole ? `${membership(p)}${finance(p)}` : payments(p)}</div>
+          <div class="stack">${dataCard('Datos personales', 'user', p.personal)}${dataCard('Contacto', 'phone', p.contact)}${dataCard('Dirección', 'pin', p.address)}</div>
         </div>
         ${danger(p)}
       </section>`;

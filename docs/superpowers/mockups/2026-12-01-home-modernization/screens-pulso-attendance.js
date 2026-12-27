@@ -24,7 +24,7 @@
   const selection = () => `<div class="page-head"><div><h1>Asistencia</h1></div></div>
     ${hero(`<a class="btn btn-primary" href="${href('registro')}">Tomar asistencia</a>`)}
     <section class="card"><div class="section-head"><h2 class="card-title">Otras sesiones</h2><button class="cal-select" data-noop><b>Todos los grupos</b>${icon('chevron-down')}</button></div>
-      <div class="at-sessions">${A.sessions.filter((s) => !s.current).map((s) => `<a href="${href('registro')}"><span class="at-when">${s.day}<small>${s.time}</small></span><span class="at-what"><b>${s.name}</b><small>${s.group}</small></span>
+      <div class="at-sessions">${A.sessions.filter((s) => !s.current).map((s) => `<a href="${href('registro')}"><span class="at-when">${s.day}<small>${s.time}</small></span><span class="at-what"><b>${s.name}</b><small>${window.CAL.grp(s.group)}</small></span>
         <span class="at-meter" aria-hidden="true"><i style="width:${Math.round((s.attended / s.total) * 100)}%"></i></span><span class="num">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>`;
 
   S.pulso = Object.assign(S.pulso || {}, {

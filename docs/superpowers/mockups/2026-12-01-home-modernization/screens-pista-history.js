@@ -92,7 +92,7 @@
 
   function selection() {
     return `<div class="hs-selection">
-      <span class="count">2 seleccionadas <small>⋯ → Seleccionar</small></span>
+      <span class="count">2 seleccionadas</span>
       <div class="acts">
         <button class="hs-icon-btn is-danger" data-noop aria-label="Eliminar seleccionadas">${icon('trash')}</button>
         <button class="hs-icon-btn" data-noop aria-label="Salir de la selección">${icon('close')}</button>
@@ -138,7 +138,7 @@
       const first = g.rows[0];
       const title = role === 'trainer' ? first.session : g.key;
       const sub = role === 'trainer'
-        ? `${first.date} · ${first.group} · ${first.mode}`
+        ? `${first.date} · ${window.CAL.grp(first.group)} ${window.CAL.mode(first.mode)}`
         : `${g.rows.length} ${g.rows.length === 1 ? 'sesión' : 'sesiones'}`;
       return `<div class="card hs-group">
         <div class="hs-group-head"><h2>${title}</h2><span>${sub}</span></div>

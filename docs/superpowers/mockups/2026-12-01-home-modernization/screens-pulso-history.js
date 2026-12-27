@@ -67,7 +67,7 @@
 
   function lane(row, role) {
     const name = row.session ?? 'Sesión eliminada';
-    const who = role === 'trainer' ? `${row.athlete} · ${row.group}` : row.group;
+    const who = role === 'trainer' ? `${row.athlete} · ${window.CAL.grp(row.group)}` : row.group;
     const metricsText = [row.mode, row.duration, row.distance].filter(Boolean).join(' · ');
     const pct = Math.round((row.done / row.total) * 100);
     return `<div class="hs-lane">
@@ -81,7 +81,7 @@
 
   function selection() {
     return `<div class="hs-selection">
-      <span class="count">2 seleccionadas <small>⋯ → Seleccionar</small></span>
+      <span class="count">2 seleccionadas</span>
       <div class="acts">
         <button class="hs-icon-btn is-danger" data-noop aria-label="Eliminar seleccionadas">${icon('trash')}</button>
         <button class="hs-icon-btn" data-noop aria-label="Salir de la selección">${icon('close')}</button>

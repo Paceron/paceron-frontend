@@ -16,7 +16,7 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px;
   border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
 }
-.fi-select .k { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .05em; }
+.fi-select .k { color: var(--muted); font-size: 11px; font-weight: 650; }
 .fi-select b { font-size: 12px; font-weight: 800; }
 .fi-select .icon { width: 14px; height: 14px; color: var(--muted); }
 .fi-scope { margin-top: 12px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
@@ -41,7 +41,11 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 .fi-kpi-card { display: grid; gap: 12px; align-content: start; }
 .fi-kpi-card .section-head { flex-wrap: wrap; gap: 8px; }
 .fi-tile-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fi-tile { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.fi-tile { display: flex; gap: 10px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+.fi-tile[data-tone='warn'] { background: var(--warn-tint); }
+.fi-tile[data-tone='warn'] :is(.v, .fi-ic) { color: var(--warn); }
+.fi-tile[data-tone='bad'] { background: var(--danger-soft); }
+.fi-tile[data-tone='bad'] :is(.v, .fi-ic) { color: var(--danger); }
 .fi-tile .k, .fi-tile-k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-tile .v { margin-top: 5px; font-size: 22px; font-weight: 820; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-tile .s { margin-top: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
@@ -64,12 +68,11 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 .fi-due-card, .fi-pista-due, .fi-pulso-due { display: grid; gap: 12px; }
 .fi-due-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .fi-due-col {
-  padding: 12px; border-radius: 12px; border: 1px solid var(--warn-line);
+  padding: 14px; border-radius: 12px;
   background: var(--warn-tint);
 }
 .fi-due-col[data-tone='overdue'] {
-  border-color: color-mix(in srgb, #f43f5e 38%, transparent);
-  background: color-mix(in srgb, #f43f5e 8%, var(--surface));
+  background: var(--danger-soft);
 }
 .fi-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
 .fi-due-head > span:first-child { font-size: 12.5px; font-weight: 800; }
@@ -217,7 +220,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-kicker { color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-pista-top {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px;
-  padding: 18px; border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
 }
 .fi-pista-block { min-width: 0; }
 .fi-big { margin-top: 8px; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -225,8 +228,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-subline { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
 .fi-up { color: var(--accent-deep); font-weight: 800; }
 .fi-pista-debt {
-  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--text) 4%, transparent);
+  padding: 0 0 0 20px; border-left: 1px solid var(--line);
 }
 .fi-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .fi-debt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -403,3 +405,12 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-pista .fold .fi-filters.fi-filters { grid-template-columns: minmax(0, 1fr); }
   .fi-receipt { min-height: 44px; }
 }
+
+.fi-tile[data-tone] .fi-ic { background: none; width: 22px; }
+.fi-upcoming-row .fi-ic { background: none; color: var(--warn); width: 24px; }
+/* Paceron: lo cobrado manda, sobre el verde profundo. */
+html[data-dir='paceron'] .fi-kpis > :first-child { border-color: transparent; }
+html[data-dir='paceron'] .fi-kpis > :first-child .fi-kpi-value { font-size: 44px; }
+
+.is-bad { color: var(--danger); }
+@media (max-width: 767px) { .fi-pista-debt { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); } }

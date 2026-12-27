@@ -139,7 +139,7 @@
 
   function selection() {
     return `<div class="hs-selection">
-      <span class="count">2 seleccionadas <small>el modo se activa desde ⋯ → Seleccionar</small></span>
+      <span class="count">2 seleccionadas</span>
       <div class="acts">
         <button class="hs-icon-btn is-danger" data-noop aria-label="Eliminar seleccionadas">${icon('trash')}</button>
         <button class="hs-icon-btn" data-noop aria-label="Salir de la selección">${icon('close')}</button>

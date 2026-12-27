@@ -148,7 +148,7 @@ svg { display: block; }
 
 /* Superficies oscuras dentro de cualquier tema: redefinen los tokens, así todo
    lo que va adentro (botones, pestañas, texto) se adapta solo. */
-.on-green, html[data-dir='pista'] .topbar, .band, .p-time, .pc-hero {
+.on-green, html[data-dir='pista'] .topbar, .band, .p-time, .pc-hero, html[data-dir='paceron'] .fi-kpis > :first-child, html[data-dir='paceron'] .prb-hero {
   --surface: #17432e; --surface-2: #1f5239; --surface-3: #286447;
   --text: #f3faf5; --muted: #b3ccbd; --muted-strong: #d3e3d9;
   --line: rgba(243, 250, 245, .15); --line-strong: rgba(243, 250, 245, .28); --control-line: rgba(243, 250, 245, .42);
@@ -332,8 +332,8 @@ svg { display: block; }
 .btn.is-danger { background: var(--danger-solid); color: #fff; }
 .btn.is-danger:hover { background: color-mix(in srgb, var(--danger-solid) 88%, #000); }
 .btn.is-danger:active { background: color-mix(in srgb, var(--danger-solid) 76%, #000); }
-.btn-quiet.is-danger { background: var(--danger-soft); color: var(--danger); }
-.btn-quiet.is-danger:hover { background: color-mix(in srgb, var(--danger) 16%, var(--surface)); }
+.btn-quiet.is-danger { background: var(--soft); color: var(--danger); }
+.btn-quiet.is-danger:hover { background: var(--danger-soft); }
 .btn-quiet.is-danger:active { background: color-mix(in srgb, var(--danger) 24%, var(--surface)); }
 .btn-sm { min-height: var(--btn-h-sm); padding: 0 calc(var(--btn-pad) - 3px); font-size: 12.5px; }
 .btn.is-loading { pointer-events: none; }
@@ -343,6 +343,9 @@ svg { display: block; }
 /* Pestañas: dónde estoy. Subrayadas, sin caja, para que no parezcan botones. */
 .tabs { display: flex; flex: 1 1 auto; gap: 4px; min-width: 0; max-width: 100%; border-bottom: 1px solid var(--line-strong); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
+/* Con algo al lado, la línea la lleva la fila entera. */
+:is(.fi-bar, .pf-tabs, .cg-bar, .tm-bar, .pc-perf-bar):has(.tabs) { border-bottom: 1px solid var(--line-strong); }
+:is(.fi-bar, .pf-tabs, .cg-bar, .tm-bar, .pc-perf-bar) .tabs { border-bottom: 0; }
 .tabs a { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; color: var(--muted); font-size: 14px; font-weight: 650; white-space: nowrap; }
 .tabs a::after { content: ''; position: absolute; right: 10px; bottom: 0; left: 10px; height: 3px; border-radius: 3px 3px 0 0; }
 .tabs a:hover { color: var(--text); }
@@ -474,7 +477,7 @@ html[data-theme='dark'] [data-g='4'] { --g: #e879f9; --g-tint: #4a1d52; --g-ink:
 }
 
 /* Cumplimiento bajo 80 %: misma barra, otro color. */
-.bar > .is-low { background: var(--band-near, #d97706); }
+.bar > .is-low, .track > .is-low { background: var(--band-near, #d97706); }
 
 /* Cifra con proporción y cifra pendiente de cobro. */
 .bar.part { display: block; height: 6px; margin-top: 8px; background: var(--surface-3); }
@@ -561,3 +564,6 @@ body[data-menu='open'] .drawer-veil { display: block; }
   main .b-sum-action, main .pf-utab, main .pf-grid-acts button, main .tm-chip, main .ss-btn-ghost, main .b-vermas { min-height: 44px; }
   main .p-panel-head > a, main .section-head > a.small, main .u-card-head > a.right { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
 }
+
+/* Lo que acompaña a las pestañas no toca su línea. */
+:is(.cg-bar, .fi-bar, .pf-tabs, .pc-perf-bar):has(.tabs) > :not(.tabs, .pf-tabs-left) { margin-bottom: 8px; }
