@@ -21,7 +21,7 @@
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
              <button class="btn btn-primary btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>`
-          : `<button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
+          : `<button class="btn btn-quiet btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
   }
@@ -70,7 +70,7 @@
     if (ctx.role !== 'trainer') return mates();
     const rows = T.trainer.roster;
     return `${requests()}${panel('users', `Corredores (${rows.length})`, `
-      <div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>Cuota vencida: ${T.owed}</button><span class="count">Actividad de los últimos 30 días</span></div>
+      <div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('alert', 'icon-sm')} Cuota vencida: ${T.owed}</button><span class="count">Actividad de los últimos 30 días</span></div>
       <table class="table tm-table"><thead><tr><th>Corredor</th><th>Grupo</th><th>Cuota</th><th class="right">Sesiones</th><th class="right">Cumplimiento</th><th>En el equipo</th><th><span class="tm-sr">Acciones</span></th></tr></thead>
       <tbody>${rows.map((r) => `<tr><td><span class="tm-person"><span class="avatar">${r.initials}</span><span><b>${r.name}</b><small>${r.email}</small></span></span></td><td>${window.CAL.grp(r.group)}</td><td>${T.pill(r.sub)}</td><td class="right num">${r.sessions ?? '–'}</td><td class="right num">${r.rate == null ? '–' : `${r.rate} %`}</td><td>${r.since}</td><td>${menu(r)}</td></tr>`).join('')}</tbody></table>
       <div class="tm-stack">${rows.map((r) => `<div><span class="avatar">${r.initials}</span><p><b>${r.name}</b><small>${r.group} · ${r.sessions == null ? 'sin actividad' : `${r.sessions} ses. · ${r.rate} %`}</small></p>${T.pill(r.sub)}${menu(r)}</div>`).join('')}</div>`)}`;
@@ -79,28 +79,27 @@
   function groups() {
     return panel('users', 'Grupos', T.trainer.groups.map((g) => {
       const list = T.trainer.roster.filter((r) => r.group === g.name);
-      return `<div class="b-group"><div class="b-group-head"><span class="b-group-icon">${icon('users', 'icon-sm')}</span>
-          <div class="b-group-main"><b>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</b><small>${g.members} corredores · Próxima: ${g.next}</small></div>
-          <div class="b-group-actions"><button class="icon-btn" data-noop aria-label="Calendario de ${g.name}">${icon('calendar', 'icon-sm')}</button><button class="icon-btn" data-noop aria-label="Editar ${g.name}">${icon('edit', 'icon-sm')}</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></div>
+      return `<div class="b-group"${window.CAL.groupAttr(g.name)}><div class="b-group-head"><span class="b-group-icon num">${g.members}</span>
+          <div class="b-group-main"><b>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</b><small>corredores · Próxima: ${g.next}</small></div>
+          <div class="b-group-actions"><button class="btn btn-quiet btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></div>
         <div class="b-group-members">${list.map((r) => `<span class="b-member"><span class="avatar">${r.initials}</span>${r.name}</span>`).join('')}</div></div>`;
     }).join(''), `<button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button>`);
   }
 
   function leaderboard(ctx) {
-    return panel('trophy', 'Leaderboard', `${pickers()}<div class="tm-board">${mine(ctx).leaderboard.map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who">${r.name}${r.you ? ' (vos)' : ''}</span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div>`);
+    return panel('trophy', 'Leaderboard', `${pickers()}<div class="tm-board">${mine(ctx).leaderboard.map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who"><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${T.groupOf(r.name)}</small></span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div>`);
   }
 
   function competitions(ctx) {
     const trainer = ctx.role === 'trainer';
     const list = mine(ctx).competitions;
-    const card = (c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><span class="pill ${c.state === 'active' ? 'pill-accent' : 'pill-amber'}">${c.state === 'active' ? 'Activa' : 'Pendiente'}</span></div>
-      <div class="meta">${c.kind} · ${c.detail} · ${c.dates}</div><p>${c.leader ? `Va primero ${c.leader}` : c.by}</p><div class="foot"><span>${c.left}</span>${c.participants ? `<span>${c.participants} participantes</span>` : ''}</div><div class="page-actions">${compActions(c, trainer)}</div></div>`;
-    const pending = list.filter((c) => c.state === 'pending');
-    return `<div class="tm-bar">${compTabs(list)}${newComp()}</div><div class="grid-2">${list.filter((c) => c.state === 'active').map(card).join('')}</div>
-      ${pending.length ? `<h2 class="tm-h2">${trainer ? 'Esperan tu aprobación' : 'Esperan aprobación'}</h2><div class="grid-2">${pending.map(card).join('')}</div>` : ''}`;
+    const card = (c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><small>${c.left}</small></div>
+      <div class="meta">${c.kind} · ${c.detail} · ${c.dates} · ${c.participants} participantes</div><div class="tm-lead"><small>Va primero</small><b>${c.leader}</b></div><div class="page-actions">${compActions(c, trainer)}</div></div>`;
+    return `<div class="tm-bar">${compTabs(list)}${newComp()}</div>${T.pendingRows(list, trainer)}<div class="grid-2">${list.filter((c) => c.state === 'active').map(card).join('')}</div>`;
   }
 
   const views = { roster, groups, leaderboard, competitions };
+  T.baseViews = views;
 
   S.base = Object.assign(S.base || {}, {
     team(ctx) {

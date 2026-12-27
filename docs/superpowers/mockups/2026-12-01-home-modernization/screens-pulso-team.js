@@ -22,7 +22,7 @@
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
              <button class="btn btn-primary btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>`
-          : `<button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
+          : `<button class="btn btn-quiet btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
   }
@@ -68,11 +68,11 @@
   function roster(ctx) {
     if (ctx.role !== 'trainer') return mates();
     const rows = [...T.trainer.roster].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-    return `${requests()}<div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('sort', 'icon-sm')} Cumplimiento</button><button class="tm-chip" data-noop>Cuota vencida: ${T.owed}</button><span class="count">Últimos 30 días</span></div>
+    return `${requests()}<div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('sort', 'icon-sm')} Cumplimiento</button><button class="tm-chip" data-noop>${icon('alert', 'icon-sm')} Cuota vencida: ${T.owed}</button><span class="count">Últimos 30 días</span></div>
       <div class="card tm-pulse-list">${rows.map((r) => `<div><span class="avatar">${r.initials}</span>
         <p class="who"><b>${r.name}</b><small>${window.CAL.grp(r.group)}${r.sessions == null ? '' : ` · ${r.sessions} sesiones · ${r.km} km`}</small></p>
-        <span class="meter"><span class="bar" aria-hidden="true"><span style="width:${r.rate ?? 0}%"></span></span><b class="num">${r.rate == null ? 'Sin datos' : `${r.rate} %`}</b></span>
-        <span class="state">${r.sub === 'activo' ? '' : T.pill(r.sub)}</span>${menu(r)}</div>`).join('')}</div>`;
+        <span class="meter"><span class="bar" aria-hidden="true"><span${T.low(r.rate)} style="width:${r.rate ?? 0}%"></span></span><b class="num">${r.rate == null ? 'Sin datos' : `${r.rate} %`}</b></span>
+        <span class="sub">${T.pill(r.sub)}</span>${menu(r)}</div>`).join('')}</div>`;
   }
 
   function groups() {
@@ -81,9 +81,10 @@
         const list = T.trainer.roster.filter((r) => r.group === g.name);
         const rated = list.filter((r) => r.rate != null);
         const avg = Math.round(rated.reduce((n, r) => n + r.rate, 0) / rated.length);
-        return `<div class="card tm-group"><div class="head"><div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.members} corredores</small></div>
+        return `<div class="card tm-group"${window.CAL.groupAttr(g.name)}><div class="head"><div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.members} corredores</small></div>
           <div class="page-actions"><button class="icon-btn" data-noop aria-label="Calendario de ${g.name}">${icon('calendar', 'icon-sm')}</button><button class="icon-btn" data-noop aria-label="Editar ${g.name}">${icon('edit', 'icon-sm')}</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></div>
           <div class="tm-gavg"><b class="num">${avg} %</b><span>cumplimiento promedio de quienes tienen datos</span></div>
+          <span class="bar" aria-hidden="true"><span${T.low(avg)} style="width:${avg}%"></span></span>
           <div class="next">${icon('clock', 'icon-sm')}<span>${g.next}</span></div>
           <div class="tm-faces">${list.map((r) => `<span class="avatar" title="${r.name}">${r.initials}</span>`).join('')}</div></div>`;
       }).join('')}</div>`;
@@ -94,7 +95,7 @@
     const order = [rows[1], rows[0], rows[2]];
     return `<div class="card">${pickers()}
         <div class="tm-podium">${order.map((r) => `<div data-pos="${r.pos}"${r.you ? ' class="is-you"' : ''}><span class="avatar lg">${r.initials}</span><b>${r.name}${r.you ? ' (vos)' : ''}</b><span class="step"><b class="num">${r.pos}</b><small class="num">${r.value}</small></span></div>`).join('')}</div>
-        <div class="tm-board">${rows.slice(3).map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who">${r.name}</span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div></div>`;
+        <div class="tm-board">${rows.slice(3).map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who"><b>${r.name}</b><small>${T.groupOf(r.name)}</small></span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div></div>`;
   }
 
   function competitions(ctx) {
@@ -102,7 +103,7 @@
     const list = mine(ctx).competitions;
     const progress = { 'Desafío de diciembre': 5, 'Vuelta al parque': 10 };
     return `<div class="tm-bar">${compTabs(list)}${newComp()}</div>
-      ${list.filter((c) => c.state === 'pending').map((c) => `<div class="tm-request"><div class="grow"><b>${c.name}</b><small>${c.by} · ${c.kind}, ${c.detail} · ${c.dates}</small></div><div class="page-actions">${compActions(c, trainer)}</div></div>`).join('')}
+      ${T.pendingRows(list, trainer)}
       <div class="grid-2">${list.filter((c) => c.state === 'active').map((c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><small>${c.left}</small></div><div class="bar" role="img" aria-label="Avance del plazo"><span style="width:${progress[c.name]}%"></span></div>
         <div class="tm-lead"><small>Va primero</small><b>${c.leader}</b></div><div class="meta">${c.kind} · ${c.detail} · ${c.participants} participantes</div><div class="page-actions">${compActions(c, trainer)}</div></div>`).join('')}</div>`;
   }

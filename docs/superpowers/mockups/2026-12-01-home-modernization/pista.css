@@ -334,12 +334,6 @@ html[data-theme='light'] .p-week.today span { color: var(--accent-deep); }
 
 /* Equipo: una solicitud pendiente no es un estado de éxito. Se lee como aviso,
    con la misma receta ámbar de los cruces y la calidad de datos. */
-html[data-dir='pista'] .tm-pista .tm-request {
-  border-color: var(--warn-line);
-  background: var(--warn-tint);
-}
-html[data-dir='pista'] .tm-pista .tm-request b { color: var(--text); }
-html[data-dir='pista'] .tm-pista .tm-request small { color: var(--muted); }
 
 /* La fila propia del roster se marca con tinte, no con un style inline. */
 .tm-pista .tm-lane.is-you {

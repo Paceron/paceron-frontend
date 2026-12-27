@@ -69,6 +69,7 @@
   --tonal-hover: #c5dca8;
   --tonal-press: #b6d194;
   --on-tonal: #28480b;
+  --deep: #12402b;
   --soft: rgba(40, 48, 36, .08);
   --soft-hover: rgba(40, 48, 36, .14);
   --soft-press: rgba(40, 48, 36, .2);
@@ -471,6 +472,9 @@ html[data-theme='dark'] [data-g='4'] { --g: #e879f9; --g-tint: #4a1d52; --g-ink:
   text-align: center;
   font-size: 12px;
 }
+
+/* Cumplimiento bajo 80 %: misma barra, otro color. */
+.bar > .is-low { background: var(--band-near, #d97706); }
 
 /* Cifra con proporción y cifra pendiente de cobro. */
 .bar.part { display: block; height: 6px; margin-top: 8px; background: var(--surface-3); }

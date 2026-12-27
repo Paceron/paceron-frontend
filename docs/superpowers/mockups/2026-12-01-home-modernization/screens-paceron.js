@@ -106,7 +106,7 @@
   }
 
   // ------------------------------------------------------------ corredores
-  function teamHead(ctx) {
+  function teamHead(ctx, view = 'roster') {
     const trainer = ctx.role === 'trainer';
     const t = trainer ? window.TEAM.meta : window.TEAM.runnerMeta;
     const tabs = [['roster', 'Corredores'], trainer && ['groups', 'Grupos'], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias'], ['performance', 'Rendimiento']].filter(Boolean);
@@ -117,12 +117,12 @@
     ? `<button class="btn btn-primary" data-noop aria-label="Invitar corredores">${icon('send')}<span>Invitar</span></button><button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', '')}</button>`
     : `<button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', '')}</button>`}</div>
       </header>
-      <nav class="tabs" aria-label="Secciones del equipo">${tabs.map(([v, l]) => `<a href="${v === 'performance' ? href('performance') : href('team', v)}"${v === 'roster' ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+      <nav class="tabs" aria-label="Secciones del equipo">${tabs.map(([v, l]) => `<a href="${v === 'performance' ? href('performance') : href('team', v)}"${v === view ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   }
 
   const rate = (r) => (r.rate == null
     ? '<span class="muted">Sin datos</span>'
-    : `<span class="pc-rate"><span class="bar" aria-hidden="true"><span style="width:${r.rate}%"></span></span><b class="num">${r.rate} %</b></span>`);
+    : `<span class="pc-rate"><span class="bar" aria-hidden="true"><span${window.TEAM.low(r.rate)} style="width:${r.rate}%"></span></span><b class="num">${r.rate} %</b></span>`);
 
   function trainerRoster() {
     const rq = window.TEAM.trainer.requests[0];
@@ -275,7 +275,7 @@
         ${ctx.role === 'trainer' ? trainerHome(ctx) : runnerHome(ctx)}</section>`;
     },
     team(ctx) {
-      if (ctx.view && ctx.view !== 'roster') return base.team(ctx);
+      if (ctx.view && ctx.view !== 'roster') return `<section class="page pc tm tm-base">${teamHead(ctx, ctx.view)}${window.TEAM.baseViews[ctx.view](ctx)}</section>`;
       return `<section class="page pc">${teamHead(ctx)}${ctx.role === 'trainer' ? trainerRoster() : runnerRoster()}</section>`;
     },
     performance(ctx) { return ctx.view === 'comparison' ? base.performance(ctx) : performance(ctx); },

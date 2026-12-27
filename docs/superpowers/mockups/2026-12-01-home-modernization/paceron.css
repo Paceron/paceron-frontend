@@ -97,6 +97,7 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
 .pc-crest { background: var(--primary-tint); color: var(--on-primary-tint); }
 .pc-team-acts { display: flex; align-items: center; gap: 6px; }
 .pc-request, .pc-member { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.pc-request { border-color: var(--warn-line); background: var(--warn-tint); }
 .pc-request p, .pc-member p { flex: 1; min-width: 0; }
 .pc-request p b, .pc-request p span, .pc-member b, .pc-member span { display: block; }
 .pc-request p b, .pc-member b { font-size: 13.5px; }

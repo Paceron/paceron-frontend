@@ -77,6 +77,16 @@
       competitions: competitions.map((c) => (c.state === 'pending' ? { ...c, by: 'La propusiste vos' } : c)),
     },
   };
+  // Zonas de cumplimiento de la app (bullet del dashboard): bajo 80 % falta.
+  window.TEAM.low = (rate) => (rate != null && rate < 80 ? ' class="is-low"' : '');
+  window.TEAM.groupOf = (name) => { const r = roster.find((x) => x.name === name); return r ? window.CAL.grp(r.group) : ''; };
+  // Lo que espera una decisión va primero y con el mismo formato: solicitudes
+  // de ingreso y competencias propuestas.
+  window.TEAM.pendingRows = (list, trainer) => list.filter((c) => c.state === 'pending').map((c) => `<div class="tm-request">
+      <div class="grow"><b>${c.name}</b><small>${c.by} · ${c.kind}, ${c.detail} · ${c.dates}</small></div>
+      <div class="page-actions">${trainer
+    ? `<button class="btn btn-quiet btn-sm" data-noop>Rechazar</button><button class="btn btn-tonal btn-sm" data-noop>${window.PACERON.icon('check', 'icon-sm')} Aprobar</button>`
+    : '<button class="btn btn-quiet btn-sm" data-noop>Cancelar propuesta</button>'}</div></div>`).join('');
   window.TEAM.owed = roster.filter((r) => r.sub === 'vencido').length;
   window.TEAM.pill = (id) => { const s = window.TEAM.status[id]; if (id === 'activo') return `<span class="state">${s.label}</span>`; return `<span class="pill pill-${s.tone}">${window.PACERON.icon(s.icon, 'icon-sm')}${s.label}</span>`; };
 })();
