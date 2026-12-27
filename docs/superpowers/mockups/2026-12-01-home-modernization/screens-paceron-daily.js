@@ -75,36 +75,35 @@
   const now = { title: 'Fondo suave', sub: 'Runners Mendoza · General', time: '07:00', end: '08:00' };
 
   function pick() {
-    const past = A.sessions.filter((s) => s.team === 'rm' && s.state === 'Cerrada');
+    const past = A.sessions.filter((s) => s.day !== 'Hoy');
     const later = X.calendar.trainer[1].items.filter((a) => a.inPerson && a.time !== '07:00');
     return `<section class="pc page"><header class="page-head"><h1>Asistencia</h1></header>
       <section class="pc-hero" aria-label="Sesión de ahora">
         <div class="pc-hero-time"><span>Hoy</span><b class="num">${now.time}</b><small class="num">hasta las ${now.end}</small></div>
-        <div class="pc-hero-copy"><h2>${now.title}</h2><p>${now.sub}</p><p>4 corredores ya asistieron</p></div>
+        <div class="pc-hero-copy"><h2>${now.title}</h2><p>${now.sub}</p><p>${A.done.length} corredores ya asistieron</p></div>
         <div class="pc-hero-actions"><div><a class="btn btn-primary" href="${href('attendance', 'registro')}">${icon('check')}Tomar asistencia</a></div></div>
       </section>
       <div class="pc-cols">
         <section class="card pc-card"><header class="pc-card-head"><h2>Otras sesiones</h2></header>
           <div class="pc-tools at-filters">${select('Runners Mendoza')}${select('Todos los grupos')}</div>
-          <div class="list">${past.map((s) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${A.group(s.team, s.group).name} · ${s.time}</small></span><span class="num small">${s.attended} asistieron</span>${icon('chevron')}</a>`).join('')}</div></section>
+          <div class="list">${past.map((s) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${s.group} · ${s.time}</small></span><span class="num small">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>
         <aside class="stack"><section class="card pc-card"><header class="pc-card-head"><h2>Más tarde hoy</h2></header>
           <div class="list">${later.map((a) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${a.time}</span><span class="row-main"><b>${a.title}</b><small>${a.group}</small></span>${icon('chevron')}</a>`).join('')}</div></section></aside>
       </div></section>`;
   }
 
   function register() {
-    const done = A.rows.filter((r) => r.state === 'Presente');
-    const open = [...A.rows.filter((r) => r.state !== 'Presente'), { name: 'Camila Ruiz', initials: 'CR' }];
+    const { done, open } = A;
     return `<section class="pc page at-page">
       <header class="at-head"><a class="icon-btn" href="${href('attendance', 'seleccion')}" aria-label="Elegir otra sesión">${icon('chevron-left', '')}</a>
         <div><h1>${now.title}</h1><p>Hoy, ${now.time} · ${now.sub}</p></div>
         <button class="btn btn-ghost at-qr-open" data-noop>${icon('qr')}Código QR</button></header>
       <div class="pc-cols">
         <section class="card pc-card at-list">
-          <header class="pc-card-head"><h2>${done.length} de ${A.rows.length + 1} asistieron</h2><button class="icon-btn" data-noop aria-label="Actualizar">${icon('refresh', '')}</button></header>
+          <header class="pc-card-head"><h2>${done.length} de ${A.rows.length} asistieron</h2><button class="icon-btn" data-noop aria-label="Actualizar">${icon('refresh', '')}</button></header>
           <label class="pc-search">${icon('search')}<input type="search" placeholder="Filtrar por nombre" aria-label="Filtrar por nombre"></label>
           <h3>Sin confirmar <span class="num">${open.length}</span></h3>
-          ${open.map((r, i) => `<label class="at-row"><input type="checkbox"${i < 2 ? ' checked' : ''}><span class="avatar">${r.initials}</span><b>${r.name}</b></label>`).join('')}
+          ${open.map((r) => `<label class="at-row"><input type="checkbox"${r.marked ? ' checked' : ''}><span class="avatar">${r.initials}</span><b>${r.name}</b></label>`).join('')}
           <h3>Asistieron <span class="num">${done.length}</span></h3>
           ${done.map((r) => `<div class="at-row"><span class="at-ok">${icon('check')}</span><span class="avatar">${r.initials}</span><span><b>${r.name}</b><small>${r.source === 'QR' ? 'Con QR' : 'Cargada a mano'}, <span class="num">${r.at}</span></small></span><button class="icon-btn" data-noop aria-label="Eliminar la asistencia de ${r.name}">${icon('trash')}</button></div>`).join('')}
         </section>

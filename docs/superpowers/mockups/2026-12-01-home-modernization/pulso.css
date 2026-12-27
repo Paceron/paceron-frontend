@@ -501,24 +501,6 @@ html[data-theme='light'] .ss-pulso .ss-timer { background: var(--green-50); }
 .fi-pulso .fi-hero { background: var(--surface); }
 .fi-pulso .fi-bar .fi-note { margin-left: auto; }
 
-/* ---------- Asistencia · grilla con marca explícita ---------- */
-.at-pulso .at-lane { grid-template-columns: 22px 34px minmax(0, 1fr) auto; }
-.at-check {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--control-line);
-  border-radius: 6px;
-  color: transparent;
-}
-.at-check.is-on { border-color: transparent; background: var(--primary); color: var(--primary-ink); }
-.at-search-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
-.at-search-note .icon { width: 15px; height: 15px; }
-
-@media (max-width: 900px) {
-  .at-pulso .at-lane { grid-template-columns: 22px 30px minmax(0, 1fr) auto; gap: 8px; }
-}
 
 .pf-pulso .pf-tabs { justify-content: flex-start; }
 .pf-pulso .pf-scope-note { margin-left: auto; }

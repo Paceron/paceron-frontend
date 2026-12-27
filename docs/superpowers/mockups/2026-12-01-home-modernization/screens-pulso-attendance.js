@@ -1,147 +1,33 @@
-// Asistencia — dirección Pulso: próxima sesión primero y registro debajo.
+// Asistencia — dirección Pulso: cuántos llegaron, en grande, y una ficha por
+// persona para marcar de un toque con el grupo delante.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
-  const icon = (n, c) => window.PACERON.icon(n, c);
+  const icon = (n, c = 'icon-sm') => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('attendance', v);
   const A = window.ATT;
 
-  const team = () => A.team(A.selected.team);
-  const group = () => A.group(A.selected.team, A.selected.group);
-  const sel = () => A.current();
-  const pct = Math.round((A.summary.present / A.summary.total) * 100);
+  const count = (s) => `<div class="at-count"><b class="num">${s.attended}<small>de ${s.total}</small></b><span>asistieron</span>
+    <div class="at-dots" aria-hidden="true">${Array.from({ length: s.total }, (_, i) => `<i${i < s.attended ? ' class="is-on"' : ''}></i>`).join('')}</div></div>`;
+  const hero = (action) => `<section class="card at-hero">${count(A.current)}
+    <div class="at-hero-copy"><span class="at-eyebrow">${A.current.day}, ${A.current.time} a ${A.current.end}</span><h2>${A.current.name}</h2><p>${A.team} · ${A.current.group}</p></div>${action}</section>`;
 
-  function head(sub, actions) {
-    return `<div class="page-head">
-      <div><h1>Asistencia</h1><p class="sub">${sub}</p></div>
-      <div class="page-actions">${actions}</div>
-    </div>`;
-  }
+  const tile = (r) => (r.ok
+    ? `<div class="at-tile is-ok"><span class="avatar">${r.initials}</span><b>${r.name}</b><small>${A.how(r)}</small>${A.remove(r)}</div>`
+    : `<label class="at-tile"><input type="checkbox"${r.marked ? ' checked' : ''}><span class="avatar">${r.initials}</span><b>${r.name}</b><small>${r.marked ? 'Sin guardar' : 'Tocá para marcar'}</small></label>`);
 
-  function searchbar() {
-    const t = team();
-    return `<div class="at-searchbar">
-      <div class="cal-seg">${A.teams.map((x) => `<a href="${href('seleccion')}" aria-current="${x.id === t.id}">${x.short}</a>`).join('')}</div>
-      <span class="at-search-note">${icon('users', 'icon-sm')} ${group().name} · ${A.sessionsFor(t.id).filter((s) => s.group === A.selected.group).length} sesiones</span>
-    </div>`;
-  }
+  const register = () => `<div class="page-head"><div><h1>Asistencia</h1></div><a class="btn btn-ghost" href="${href('seleccion')}">Cambiar sesión</a></div>
+    ${hero(`<button class="btn btn-ghost" data-noop>${icon('qr')} Código QR</button>`)}
+    <section><div class="section-head"><h2 class="card-title">Sin confirmar, ${A.open.length}</h2></div><div class="at-tiles">${A.open.map(tile).join('')}</div></section>
+    <section><div class="section-head"><h2 class="card-title">Asistieron, ${A.done.length}</h2></div><div class="at-tiles">${A.done.map(tile).join('')}</div></section>
+    ${A.save()}${A.docs()}`;
 
-  function hero(slim) {
-    const s = sel();
-    const t = team();
-    const g = group();
-    const share = Math.round((s.attended / s.total) * 100);
-    return `<div class="at-next${slim ? ' is-slim' : ''}">
-      <div class="when"><span class="d">${s.day} · ${s.dateShort}</span><span class="t">${s.time}</span><span class="e">hasta ${s.end}</span></div>
-      <div class="body">
-        <h2>${s.name}</h2>
-        <p class="meta">${t.name} · ${g.name} · ${s.state}</p>
-        <div class="meter"><span style="width:${share}%"></span></div>
-        <p class="small muted">${slim ? 'Avance del registro' : `${s.attended} de ${s.total} ya registrados`}</p>
-      </div>
-      <div class="acts">
-        ${slim
-          ? `<button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ${A.dirty} marcas</button>`
-          : `<a class="btn btn-primary btn-sm" href="${href('registro')}">${icon('check', 'icon-sm')} Registrar asistencia</a>`}
-      </div>
-    </div>`;
-  }
-
-  function sessionList(excludeId) {
-    const t = team();
-    const items = A.sessionsFor(t.id).filter((s) => s.id !== excludeId && s.group === A.selected.group);
-    return `<div class="card at-session-card">
-      <div class="section-head"><h2 class="card-title">Sesiones del grupo</h2><span class="small muted">${t.name} · ${group().name}</span></div>
-      <div class="at-session-list">
-        ${items.map((s) => {
-          const g = A.group(s.team, s.group);
-          return `<a class="at-session-row" href="${href('registro')}">
-            <span class="at-pick-date"><b>${s.time}</b><small>${s.day}</small></span>
-            <span class="at-pick-main"><b>${s.name}</b><small>${g.name} · ${s.dateShort}</small></span>
-            <span class="at-pick-count">${s.attended}/${s.total}</span>
-            <span class="at-pick-go">${icon('chevron', 'icon-sm')}</span>
-          </a>`;
-        }).join('')}
-      </div>
-    </div>`;
-  }
-
-  function metrics() {
-    const items = [[`${A.summary.present}`, 'Asistentes', `De ${A.summary.total} corredores`], [`${A.summary.total - A.summary.present}`, 'Sin confirmar', 'Requiere acción'], [`${pct}%`, 'Asistencia', 'Confirmadas sobre el total']];
-    return `<div class="at-metrics">
-      ${items.map(([v, k, s]) => `<div class="at-metric"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
-    </div>`;
-  }
-
-  function lanes() {
-    return A.rows.map((r) => `<div class="at-lane">
-      <span class="at-check${r.state === 'Presente' ? ' is-on' : ''}">${r.state === 'Presente' ? icon('check', 'icon-sm') : ''}</span>
-      <span class="avatar">${r.initials}</span>
-      <div class="at-who"><b>${r.name}</b><small>${r.source === '—' ? 'Sin origen' : r.source}${r.at !== '—' ? ' · ' + r.at : ''}${r.marked ? ' · <span class="at-mark-inline">sin guardar</span>' : ''}</small></div>
-      <span class="at-state at-state-end" data-state="${r.state === 'Presente' ? 'Presente' : 'Sin registrar'}">${r.state === 'Presente' ? 'Confirmado' : 'Sin confirmar'}</span>
-    </div>`).join('');
-  }
-
-  function selection() {
-    return `${head('La próxima sesión, primero.', '')}
-      ${searchbar()}
-      ${hero(false)}
-      ${sessionList(A.selected.session)}`;
-  }
-
-  function register() {
-    const s = sel();
-    const g = group();
-    const t = team();
-    return `${head(`${t.name} · ${g.name}`, `<a class="btn btn-ghost btn-sm" href="${href('seleccion')}">${icon('calendar', 'icon-sm')} Cambiar sesión</a>`)}
-      ${hero(true)}
-      ${metrics()}
-      <div class="split">
-        <div class="card">
-          <div class="section-head"><h2 class="card-title">Registro de la sesión</h2><span class="pill pill-amber">${A.dirty} marcas sin guardar</span></div>
-          ${lanes()}
-        </div>
-        <aside class="stack">
-          <div class="card at-qr-card">
-            <div class="section-head"><h2 class="card-title">Código QR</h2><span class="small muted">Sesión abierta</span></div>
-            <div class="at-qr at-qr-compact">
-              <div class="code">${window.PACERON.qr()}</div>
-              <div class="at-qr-side">
-                <p class="hint">Los corredores escanean el QR desde la app y su marca aparece en la grilla.</p>
-                <div class="at-actions">
-                  <button class="btn btn-primary btn-sm" data-noop>${icon('qr', 'icon-sm')} Mostrar QR</button>
-                  <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} PDF</button>
-                  <button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Compartir</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </aside>
-      </div>`;
-  }
-
-  function fallback() {
-    return `<section class="page at at-pulso">
-      <div class="page-head"><div><h1>Asistencia</h1><p class="sub">Solo el entrenador abre la planilla.</p></div></div>
-      <div class="card at-fallback">
-        <span class="at-fallback-icon">${icon('qr', 'icon-lg')}</span>
-        <div class="at-fallback-body">
-          <span class="at-eyebrow">Registro en la app</span>
-          <h2>La asistencia se registra desde la app</h2>
-          <p>El entrenador abre la sesión y muestra el QR. Lo escaneás desde la app y tu marca queda en la planilla.</p>
-          <div class="at-fallback-steps">
-            <span><b>1</b>El entrenador abre la sesión</span>
-            <span><b>2</b>Escaneás el QR desde tu teléfono</span>
-          </div>
-        </div>
-      </div>
-    </section>`;
-  }
+  const selection = () => `<div class="page-head"><div><h1>Asistencia</h1></div></div>
+    ${hero(`<a class="btn btn-primary" href="${href('registro')}">Tomar asistencia</a>`)}
+    <section class="card"><div class="section-head"><h2 class="card-title">Otras sesiones</h2><button class="cal-select" data-noop><b>Todos los grupos</b>${icon('chevron-down')}</button></div>
+      <div class="at-sessions">${A.sessions.filter((s) => !s.current).map((s) => `<a href="${href('registro')}"><span class="at-when">${s.day}<small>${s.time}</small></span><span class="at-what"><b>${s.name}</b><small>${s.group}</small></span>
+        <span class="at-meter" aria-hidden="true"><i style="width:${Math.round((s.attended / s.total) * 100)}%"></i></span><span class="num">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>`;
 
   S.pulso = Object.assign(S.pulso || {}, {
-    attendance(ctx) {
-      if (ctx.role !== 'trainer') return fallback();
-      const view = ctx.view || 'registro';
-      return `<section class="page at at-pulso">${view === 'seleccion' ? selection() : register()}</section>`;
-    },
+    attendance: (ctx) => (ctx.role !== 'trainer' ? A.runner('at-pulso') : `<section class="page at at-pulso">${ctx.view === 'seleccion' ? selection() : register()}</section>`),
   });
 })();
