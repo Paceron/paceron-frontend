@@ -308,10 +308,6 @@ html[data-theme='dark'] .cg-kind.k-vel-distancia { color: #fdba74; }
 .cg-activity-edit {
   display: grid;
   gap: 10px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--surface-2) 68%, transparent);
 }
 .cg-activity-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cg-activity-head b { font-size: 12px; font-weight: 650; color: var(--muted); }
@@ -420,9 +416,10 @@ button.cg-kind { border: 0; font-family: inherit; cursor: pointer; }
 .cg-stepper span { min-width: 34px; text-align: center; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .cg-daynav { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .cg-daynav button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 11px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
-.cg-daynav .is-load { background: var(--primary-tint); border-color: transparent; color: var(--accent-deep); }
+.cg-daynav .is-load { background: var(--tonal); border-color: transparent; color: var(--on-tonal); }
+.cg-daynav .is-load:nth-child(3) { border: 1px dashed var(--accent-line); background: none; color: var(--text); }
 .cg-daynav .is-rest { background: var(--surface-2); border-color: transparent; }
-.cg-daynav .is-empty { border-style: dashed; border-color: var(--line-strong); }
+.cg-daynav .is-rest { color: var(--text); }
 .cg-daynav [aria-current] { outline: 2px solid var(--accent-line); outline-offset: 1px; }
 .cg-activity-edit { display: grid; gap: 12px; }
 .cg-activity-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

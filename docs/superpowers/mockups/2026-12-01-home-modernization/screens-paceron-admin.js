@@ -35,7 +35,7 @@
   const initials = (n) => n.split(' ').map((w) => w[0]).slice(0, 2).join('');
 
   // --------------------------------------------------------------- usuarios
-  const STATUS = { active: ['ok', 'Activa'], inactive: ['', 'Inactiva'], pause: ['amber', 'Pausada'], blocked: ['rose', 'Bloqueada'], suspended: ['rose', 'Suspendida'] };
+  const STATUS = { pause: ['amber', 'Pausada'], blocked: ['rose', 'Bloqueada'], suspended: ['rose', 'Suspendida'] };
   const USERS = [
     ['Ana Gómez', 'ana.gomez@correo.com', 'Entrenador', 'active', '03/11/2026'],
     ['Bruno Salas', 'bruno@correo.com', 'Corredor', 'active', '01/11/2026'],
@@ -48,7 +48,7 @@
     ['Hernán Ortiz', 'hernan@correo.com', 'Entrenador', 'suspended', '02/10/2026'],
     ['Inés Maldonado', 'ines.m@correo.com', 'Corredor', 'active', '28/09/2026'],
   ];
-  const statusPill = (s) => `<span class="pill ${STATUS[s][0] ? `pill-${STATUS[s][0]}` : ''}">${STATUS[s][1]}</span>`;
+  const statusPill = (s) => s === 'active' ? '<span class="state">Activa</span>' : s === 'inactive' ? '<span class="small muted">Inactiva</span>' : `<span class="pill ${STATUS[s][0] ? `pill-${STATUS[s][0]}` : ''}">${STATUS[s][1]}</span>`;
 
   const usersBody = () => `<div class="pc-tools">${search('Buscar por nombre o email')}${select('Todos los estados')}${select('Todos los roles')}</div>
     <section class="card flush pc-roster">
@@ -88,7 +88,7 @@
     ['No me llega el código de recuperación', 'Federico Luna', '29 nov', 'Sin asignar'],
   ];
   const ticketRow = ([t, who, when, to], current) => `<a class="row pc-next ad-ticket" href="${href('ticket')}"${current ? ' aria-current="true"' : ''}>
-    <span class="row-main"><b>${t}</b><small>${who} · ${when}</small></span><span class="pill${to === 'Sin asignar' ? ' pill-amber' : ''}">${to}</span></a>`;
+    <span class="row-main"><b>${t}</b><small>${who} · ${when}</small></span><span class="${to === 'Sin asignar' ? 'pill pill-amber' : 'small muted'}">${to}</span></a>`;
 
   const figures = (rows) => `<dl class="pc-figures ad-figures">${rows.map(([l, v, u, to]) => `<div><dt>${l}</dt><dd class="num">${v}${u ? `<small>${u}</small>` : ''}</dd>${to ? link('Ver', href(to)) : ''}</div>`).join('')}</dl>`;
 
@@ -110,7 +110,7 @@
   </div>`;
 
   // ---------------------------------------------------------------- soporte
-  const support = (open) => `${open ? `<a class="pc-link ad-backlink" href="${href('support')}">${icon('chevron-left')}Tickets</a>` : ''}<nav class="pc-tabs" aria-label="Estado de los tickets"><a href="${href('support')}" aria-current="page">Abiertos: 5</a><a href="${href('support')}">En curso: 2</a><a href="${href('support')}">Resueltos</a></nav>
+  const support = (open) => `${open ? `<a class="pc-link ad-backlink" href="${href('support')}">${icon('chevron-left')}Tickets</a>` : ''}<nav class="tabs" aria-label="Estado de los tickets"><a href="${href('support')}" aria-current="page">Abiertos: 5</a><a href="${href('support')}">En curso: 2</a><a href="${href('support')}">Resueltos</a></nav>
     <div class="ad-split${open ? ' is-open' : ''}">
       <section class="card ad-tickets"><div class="list">${TICKETS.map((t, i) => ticketRow(t, i === 0)).join('')}</div></section>
       <section class="card ad-detail">

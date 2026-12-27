@@ -89,7 +89,7 @@
       <div class="lv-scroll">${[...watch, ...rest].map(person).join('')}</div>${quick()}`,
   };
 
-  const notice = (role) => `<div class="lv-notice">${icon('phone', 'icon-lg')}<h1>La sesión en vivo se usa desde la app</h1>
+  const notice = (role) => `<div class="lv-notice">${icon('mobile', 'icon-lg')}<h1>La sesión en vivo se usa desde la app</h1>
       <p>${role === 'trainer' ? 'Necesita el mapa y la conexión del teléfono. Desde acá podés tomar asistencia y, cuando termine, revisar los registros.' : 'Necesita el GPS del teléfono. Desde acá podés cargar o revisar tus series cuando termines.'}</p>
       <div>${role === 'trainer' ? `<a class="btn btn-primary" href="${P.href('attendance')}">Tomar asistencia</a>` : `<a class="btn btn-primary" href="${P.href('session', 'review')}">Revisar mis series</a>`}<a class="btn btn-quiet" href="${P.href('calendar')}">Volver al calendario</a></div></div>`;
 

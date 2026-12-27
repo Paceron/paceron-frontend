@@ -7,14 +7,7 @@
   const href = (v) => window.PACERON.href('history', v);
   const H = window.HIST;
 
-  const toneOf = (pct) => (pct >= 90 ? 'good' : pct >= 50 ? 'partial' : 'low');
-  const fmtPct = (v) => String(v).replace('.', ',');
-  const badge = (pct, tone, size) => {
-    const t = tone || toneOf(pct);
-    const label = t === 'pending' ? '—' : `${fmtPct(pct)} %`;
-    return `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${t}">${label}</span>`;
-  };
-  const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
+  const { badge } = H;
 
   function head(view, role) {
     const sub = view === 'list'
@@ -24,7 +17,7 @@
         : 'Una sesión, serie por serie';
     return `<div class="page-head">
       <div>
-        <p class="hs-crumb">Entrenamientos › ${view === 'list' ? '<b>Historial</b>' : view === 'comparison' ? 'Historial › <b>Comparación</b>' : 'Historial › Comparación › <b>Detalle</b>'}</p>
+        ${view === 'list' ? '' : `<a class="hs-backlink" href="${href(view === 'comparison' ? 'list' : 'comparison')}">${icon('chevron-left', 'icon-sm')} ${view === 'comparison' ? 'Historial' : 'Comparación'}</a>`}
         <h1>${view === 'list' ? 'Historial' : view === 'comparison' ? 'Comparación' : 'Detalle de la sesión'}</h1>
         <p class="sub">${view === 'detail' ? '26 nov 2026' : H.period} · ${sub}</p>
       </div>
@@ -141,7 +134,7 @@
     const C = H.comparison;
     const lanes = C.sessions.map((s) => {
       const measure = s.duration && s.duration !== '—'
-        ? `<span class="hs-lane-measure">Duración ${s.duration}${s.distance && s.distance !== '—' ? ` · Distancia ${s.distance}` : ''}</span>`
+        ? `<span class="hs-lane-measure">${H.versus(s.duration)}${s.distance && s.distance !== '—' ? ` · ${H.versus(s.distance)}` : ''}</span>`
         : '';
       return `<a class="hs-lane" href="${href('detail')}">
       <span class="hs-date">${s.date}</span>
@@ -152,8 +145,6 @@
     </a>`;
     }).join('');
     return `<section class="stack">
-      <a class="hs-backlink" href="${href('list')}">${icon('chevron-left', 'icon-sm')} Volver al historial</a>
-      <p class="hs-intro">${C.intro}</p>
       ${panel('runner', true)}
       <div class="hs-hero hs-hero-band">
         <div class="big">${C.summary.avg}<small>de lo planificado</small></div>
@@ -162,13 +153,11 @@
       <div class="card hs-chart-card">
         <div class="hs-chart-head">
           <h2>Cumplimiento por sesión</h2>
-          <div class="hs-chart-tools">
-            <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-            <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
-          </div>
+          ${H.tools()}
         </div>
         ${H.chartSVG()}
-        <div class="hs-chart-legend"><span><i></i>Cumplimiento</span><span><i class="is-partial"></i>Parcial</span><span><i class="is-pending"></i>Hoy, sin terminar</span></div>
+        <div class="hs-chart-legend"><span><i></i>90 % o más</span><span><i class="is-partial"></i>Menos de 90 %</span><span><i class="is-pending"></i>Hoy, sin terminar</span></div>
+        ${H.how()}
       </div>
       <div class="card">
         <div class="section-head"><h2 class="card-title">Sesiones comparadas</h2><span class="hs-kicker">5 en el rango</span></div>
@@ -185,50 +174,18 @@
     </section>`;
   }
 
-  function setRow(set, single) {
-    const dev = set.dev ? `<small>Desviación ${set.dev}</small>` : '';
-    const showBadge = set.pct != null && !single && !set.extra && set.status !== 'unregistered';
-    return `<div class="hs-set${set.extra ? ' is-extra' : ''}">
-      <div class="hs-set-num" data-status="${set.status}">${icon(statusIcon[set.status], 'icon-sm')} <span>Serie ${set.n}${set.extra ? ' (extra)' : ''}</span></div>
-      <div class="hs-set-planned">Planificado: ${set.planned}</div>
-      <div class="hs-set-actual"><b>Realizado: ${set.actual}</b>${dev}</div>
-      <div class="hs-set-badge">${showBadge ? badge(set.pct) : ''}</div>
-    </div>`;
-  }
-
   function detail() {
     const D = H.detail;
     return `<section class="stack">
-      <div class="hs-bar">
-        <a class="hs-backlink" href="${href('comparison')}">${icon('chevron-left', 'icon-sm')} Volver a la comparación</a>
-        <div class="hs-chart-tools">
-          <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-          <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
-        </div>
-      </div>
-      <div class="hs-hero">
+      <div class="hs-hero hs-hero-band">
         <div class="big">${D.pct} %<small>de lo planificado</small></div>
-        <p>${D.date} · ${D.schedule} · ${D.status} — <b>${D.name}</b></p>
-        <p class="hs-scope">${D.meta}</p>
+        <h2>${D.name}</h2>
+        <p>${D.meta} · ${D.date}, ${D.schedule}</p>
+        ${H.tools()}
       </div>
-      <div class="hs-facts-band">
-        <div><div class="k">Duración</div><div class="v">${D.duration}</div><div class="s">planificada vs real</div></div>
-        <div><div class="k">Distancia</div><div class="v">${D.distance}</div><div class="s">planificada vs real</div></div>
-        <div><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">${D.setsDetail}</div></div>
-      </div>
+      <div class="hs-facts-band is-detail">${H.facts('')}</div>
       <p class="hs-extra-note">${icon('activity', 'icon-sm')} ${D.extra}</p>
-      ${D.exercises.map((ex) => `<div class="card hs-exercise">
-        <div class="hs-ex-head">
-          <div class="hs-ex-title">
-            <div class="hs-ex-role">${ex.role}</div>
-            <div class="hs-ex-name">${ex.name}</div>
-            <p class="hs-ex-plan">Plan: <b>${ex.plan}</b>${ex.extras ? ` · ${ex.extras}` : ''}</p>
-          </div>
-          ${badge(ex.pct)}
-        </div>
-        <div class="hs-meter" data-tone="${toneOf(ex.pct)}" style="margin:8px 0 2px"><span style="width:${ex.pct}%"></span></div>
-        ${ex.sets.map((s) => setRow(s, ex.single)).join('')}
-      </div>`).join('')}
+      ${D.exercises.map((ex) => H.exercise(ex, true)).join('')}
       <div class="hs-states" data-doc>
         <span><b>Cargando</b> ${D.states.loading}</span>
         <span><b>Sin objetivo</b> cuando falta el dato se muestra «${D.states.noTarget}», nunca 0; una serie completada sin objetivo cuenta como cumplida.</span>

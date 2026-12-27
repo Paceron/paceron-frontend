@@ -567,3 +567,10 @@ body[data-menu='open'] .drawer-veil { display: block; }
 
 /* Lo que acompaña a las pestañas no toca su línea. */
 :is(.cg-bar, .fi-bar, .pf-tabs, .pc-perf-bar):has(.tabs) > :not(.tabs, .pf-tabs-left) { margin-bottom: 8px; }
+@media (max-width: 767px) {
+  /* En angosto la nota baja: la línea vuelve a ser de las pestañas. */
+  :is(.fi-bar, .pf-tabs, .cg-bar, .tm-bar, .pc-perf-bar):has(.tabs) { border-bottom: 0; }
+  :is(.fi-bar, .pf-tabs, .cg-bar, .tm-bar, .pc-perf-bar) .tabs { flex-basis: 100%; border-bottom: 1px solid var(--line-strong); }
+  :is(.cg-bar, .fi-bar, .pf-tabs, .pc-perf-bar):has(.tabs) > :not(.tabs, .pf-tabs-left) { margin: 0; }
+  .pf-tabs-left { flex-basis: 100%; }
+}

@@ -218,7 +218,7 @@
   // Las dos pantallas son nativas (sin barra superior). En web la ruta no
   // existe: arriba de 600 px se muestra el aviso.
   const onlyApp = (ctx) => `<div class="pc-only-app-notice">
-      ${icon('phone', 'icon-lg')}<h1>La sesión en vivo se usa desde la app</h1>
+      ${icon('mobile', 'icon-lg')}<h1>La sesión en vivo se usa desde la app</h1>
       <p>${ctx.role === 'trainer'
     ? 'Necesita el mapa y la conexión del teléfono. Desde acá podés tomar asistencia y, cuando termine, revisar los registros.'
     : 'Necesita el GPS del teléfono. Desde acá podés cargar o revisar tus series cuando termines.'}</p>

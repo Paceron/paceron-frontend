@@ -269,8 +269,6 @@ html[data-theme='dark'] .ss-field-error { color: var(--danger); }
 .ss-pista .ss-field, .ss-pista .ss-ex-card { background: transparent; border-color: var(--line-strong); }
 .ss-pista .ss-panel[data-kind='danger'] { border-color: var(--danger-line); }
 .ss-pista .ss-panel[data-kind='ok'] { border-color: color-mix(in srgb, var(--accent-line) 55%, transparent); }
-.ss-pista .ss-kv > div { background: rgba(255, 255, 255, .04); }
-html[data-dir='pista'][data-theme='light'] .ss-kv > div { background: var(--surface-2); }
 .ss-pista .ss-person .avatar { border-radius: 8px; }
 .ss-pista .ss-note, .ss-pista .ss-eyebrow { letter-spacing: .04em; }
 
@@ -351,3 +349,60 @@ details.ss-bulk > :not(summary) { margin-top: 8px; }
   .ss-row .ss-badge, .ss-row .ss-btn-ghost { grid-column: 3; justify-self: end; }
   .ss-review .ss-fields, .p-side .ss-fields, .u-side .ss-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- listas planas y campos de verdad ---------- */
+.ss-badge:is([data-tone='ok'], [data-tone='quiet'], [data-tone='live']) { padding: 0; background: none; color: var(--muted); font-weight: 600; }
+.ss-badge:is([data-tone='ok'], [data-tone='live']) .icon { color: var(--accent-deep); }
+.ss .ss-rows { gap: 0; }
+.ss .ss-row {
+  width: 100%; grid-template-columns: 20px minmax(0, 1fr) auto; padding: 11px 8px; border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.ss .ss-row:first-child { border-top: 0; }
+.ss .ss-row:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.ss .ss-row[aria-current] { border-radius: 10px; border-color: transparent; background: var(--primary-tint-subtle); }
+.ss .ss-row[aria-current] + .ss-row { border-color: transparent; }
+.ss .ss-row b { font-size: 13.5px; }
+.ss-row-end { text-align: right; font-variant-numeric: tabular-nums; }
+.ss-row-end.is-off { color: var(--muted); font-size: 12px; font-weight: 600; }
+.ss .ss-person { padding: 10px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.ss .ss-people { gap: 0; }
+.ss .ss-person:first-child { border-top: 0; }
+.ss .ss-kv { gap: 0; }
+.ss .ss-kv > div { padding: 9px 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.ss .ss-kv > div:first-child { border-top: 0; }
+.ss .ss-kv .v { font-weight: 650; text-align: right; }
+.ss .ss-field { padding: 0; border: 0; background: none; box-shadow: none; gap: 5px; }
+.ss .ss-field.is-wide { grid-column: 1 / -1; }
+.ss .ss-field .ss-field-v, .ss .ss-field .ss-input {
+  display: flex; align-items: center; min-height: 40px; padding: 0 11px; border: 1px solid var(--control-line); border-radius: 10px;
+  background: var(--surface-2); font-size: 13px; font-weight: 600;
+}
+.ss-editor { display: grid; gap: 14px; }
+.ss-editor .section-head { margin: 0; }
+.ss-trace, .ss-where { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.ss-goal { color: var(--muted); font-size: 13px; }
+.ss-goal b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ss-identity { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.ss-identity h2, .ss-review-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -.025em; }
+.ss-identity-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 8px; font-size: 13px; }
+.ss-identity-line { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.ss-identity-act { display: grid; gap: 8px; max-width: 260px; }
+.ss-review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.pc-hero .ss-where { max-width: 210px; }
+.pc-hero .ss-identity-tags { margin: 0; }
+.pc-hero-copy p:has(.ss-badge) { flex-wrap: wrap; margin-top: 4px; }
+.ss-pulso .u-grid > div:first-child { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ss-pulso .u-grid > div:first-child .u-title { margin-top: 0; }
+.ss details.ss-bulk { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 0; margin-top: 8px; }
+.ss details.ss-bulk summary { color: var(--accent-deep); }
+@media (max-width: 767px) {
+  .ss-identity { display: grid; gap: 14px; }
+  .ss-identity-act { max-width: none; }
+  .ss-identity-act .btn, .pc-hero .ss-app { width: 100%; }
+}
+/* Sobre verde profundo la interrupción va en texto claro, no en rojo sobre rosa. */
+html .pc-hero .ss-badge[data-tone='rose'] { background: #fdf0d5; color: #7a3d00; }
+.ss-pulso .u-title h2 { font-size: 15.5px; font-weight: 800; }
+.ss-pista .p-lane-top { min-height: 0; }
+.ss-where .icon { flex: 0 0 18px; width: 18px; height: 18px; }

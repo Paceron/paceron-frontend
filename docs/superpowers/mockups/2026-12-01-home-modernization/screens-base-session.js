@@ -23,9 +23,9 @@
 
   function head(view, role) {
     const copy = {
-      prestart: ['Sesión', `${X.meta.title} · ${X.meta.dateShort} · ${X.meta.time} · ${teamFor(role)} · ${X.meta.group}`],
+      prestart: ['Sesión', teamFor(role)],
       live: [role === 'trainer' ? 'En vivo' : 'Entrenamiento en curso', `${X.meta.title} · ${X.meta.start || X.meta.time} · ${teamFor(role)}`],
-      review: ['Registro de sesión', `${X.meta.title} · ${X.meta.date} · ${teamFor(role)} · ${X.meta.group}`],
+      review: ['Registro de sesión', `${X.meta.date} · ${teamFor(role)}`],
     }[view];
     const actions = view === 'review'
       ? `<a class="btn btn-tonal btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Ver comparación</a>`
@@ -40,15 +40,29 @@
     return `<div class="ss-toast" data-tone="${tone || 'quiet'}">${icon(tone === 'ok' ? 'check-circle' : tone === 'amber' ? 'alert' : 'info', 'icon-sm')}<span>${text}</span></div>`;
   }
 
+  // Paceron abre con la hora sobre el verde profundo, igual que Inicio y
+  // Asistencia; Base la deja en una card con sus datos.
+  const green = () => document.documentElement.dataset.dir === 'paceron';
+  const tags = () => `${window.CAL.grp(X.meta.group)} ${window.CAL.mode(X.meta.kind)}`;
+
   function identity(role) {
+    const [from, to] = X.meta.time.split('–');
+    const web = role === 'trainer'
+      ? 'La sesión se abre desde la app: usa el mapa y el GPS del teléfono.'
+      : 'Se inicia desde la app: usa el GPS del teléfono.';
+    const action = `<button class="btn btn-primary ss-app" data-noop>${icon('play', 'icon-sm')} ${role === 'trainer' ? 'Iniciar sesión' : 'Iniciar entrenamiento'}</button>
+      <p class="ss-web ss-where">${icon('mobile', 'icon-sm')} ${web}</p>`;
+    if (green()) return `<section class="pc-hero" aria-label="Sesión de hoy">
+      <div class="pc-hero-time"><span>Hoy</span><b class="num">${from}</b><small class="num">hasta las ${to}</small></div>
+      <div class="pc-hero-copy"><h2>${X.meta.title}</h2><p>${tags()}</p><p>${icon('pin', 'icon-sm')} ${X.meta.place}</p></div>
+      <div class="pc-hero-actions"><div>${action}</div></div>
+    </section>`;
     return `<div class="card ss-identity">
-      <p class="ss-identity-date">${X.meta.date}${X.meta.time ? ` · ${X.meta.time}` : ''} · ${X.meta.kind}</p>
-      <h2 class="ss-identity-name">${X.meta.title}</h2>
-      <div class="ss-identity-scope">
-        <span>${icon('users', 'icon-sm')}${teamFor(role)}</span>
-        <span>${icon('users', 'icon-sm')}${X.meta.group}</span>
-        ${X.meta.place ? `<span class="is-link">${icon('pin', 'icon-sm')}${X.meta.place}</span>` : ''}
-      </div>
+      <div><h2>${X.meta.title}</h2>
+        <p class="ss-identity-tags">${tags()}</p>
+        <p class="ss-identity-line">${icon('clock', 'icon-sm')} ${X.meta.date}, ${from} a ${to}</p>
+        <p class="ss-identity-line">${icon('pin', 'icon-sm')} ${X.meta.place}</p></div>
+      <div class="ss-identity-act">${action}</div>
     </div>`;
   }
 
@@ -73,13 +87,9 @@
   function planCard() {
     const exercises = X.exercises.map((ex) => {
       const plans = [...new Set(ex.sets.map((s) => s.plan))];
-      const objective = plans.length === 1
-        ? `Objetivo por serie: ${plans[0]}`
-        : `Objetivo por serie: ${plans.join(' · ')}`;
       return `<div class="ss-ex">
       <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail} · descanso ${ex.rest}</small></div>
-      <div class="ss-dots">${ex.sets.map((s) => `<span class="ss-dot-num">${s.n}</span>`).join('')}</div>
-      <p class="ss-note" style="margin-top:6px">${objective}${ex.sets.length === 1 ? ' · distancia libre' : ''}</p>
+      <p class="ss-goal">${ex.sets.length === 1 ? '1 serie' : `${ex.sets.length} series`} de <b>${plans.join(' · ')}</b>${ex.sets.length === 1 ? ', distancia libre' : ''}</p>
     </div>`;
     }).join('');
     return `<div class="card">
@@ -102,93 +112,43 @@
   }
 
   function prestart(role) {
-    const web = role === 'trainer'
-      ? notice('La sesión se abre desde la app, que usa el mapa y el GPS del teléfono.', 'ok')
-      : notice('El entrenamiento se inicia desde la app, que usa el GPS del teléfono.', 'ok');
-    const action = role === 'trainer'
-      ? `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Iniciar sesión</button>
-         <p class="ss-action-note" data-doc>Ya abierta: «Reanudar sesión», mismo Play. Al abrir se dispara el POST que habilita el ingreso de los corredores.</p>`
-      : `<button class="btn btn-primary" data-noop style="justify-content:center;width:100%">${icon('play', 'icon-sm')} Iniciar entrenamiento</button>
-         <p class="ss-action-note" data-doc>El Play pide permiso de GPS. Si se niega, la sesión corre igual pero sin distancias. Cerrada: candado con «El entrenador ya cerró esta sesión»; con registro: botón «Registro de Sesión».</p>`;
     return `<div class="stack ss-prestart">
       ${identity(role)}
-      <div class="ss-web">${web}</div>
-      ${planCard()}
-      ${role === 'trainer'
-        ? participants(false)
-        : `<div class="card">
-            <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Entrenador</h2></div>
-            <div class="ss-athlete"><span class="avatar accent">DM</span><div><b>Demo Paceron</b><small>Dueño del equipo · comparte su ubicación</small></div></div>
-          </div>`}
-      <div class="card ss-action ss-app">
-        ${action}
+      <div class="split">
+        ${planCard()}
+        <aside class="stack">${role === 'trainer' ? participants() : `<div class="card">
+            <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Tu entrenador</h2></div>
+            <div class="ss-person"><span class="avatar">DM</span><div><b>Demo Paceron</b><small>Comparte su ubicación al abrir la sesión</small></div></div>
+          </div>`}</aside>
       </div>
       ${poseStates(role)}
     </div>`;
   }
 
   function reviewRows() {
-    return X.exercises.map((ex) => {
-      const editable = ex.sets.filter((s) => s.status === 'completed' || s.status === 'unregistered').length;
-      return `<div class="ss-ex-card">
-      <div class="ss-ex-card-head"><b>${ex.name}</b>${editable > 1 ? `<button class="ss-btn-ghost" data-noop>${icon('copy', 'icon-sm')} Guardar todo</button>` : ''}</div>
-      <div class="ss-rows">
-        ${ex.sets.map((s) => `<div class="ss-row" data-tone="${st(s.status).tone}">
-          ${icon(st(s.status).icon, 'icon-sm')}
-          <div><b>Serie ${s.n}</b><small>${s.status === 'completed' ? `${s.total} · ${s.distance}` : s.status === 'skipped' ? 'Salteada. Se puede cargar igual' : 'Sin registro'}</small></div>
-          ${pill(s.status)}
-        </div>`).join('')}
-      </div>
-    </div>`;
-    }).join('');
+    return X.exercises.map((ex) => `<section class="ss-ex">
+      <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail}</small></div>
+      <div class="ss-rows">${ex.sets.map((s) => X.row(s)).join('')}</div>
+    </section>`).join('');
   }
 
-  function detailCard() {
-    const field = (label, value, hint, edit) => `<div class="ss-field">
-      <div class="ss-field-head"><span class="ss-field-k">${label}</span>${icon('edit', 'icon-sm')}</div>
-      ${edit ? `<span class="ss-input${edit.error ? ' is-error' : ''}">${edit.value}</span>${edit.error ? `<span class="ss-field-error">${edit.error}</span>` : ''}` : `<span class="ss-field-v">${value}</span>`}
-      ${hint ? `<span class="ss-field-h">${hint}</span>` : ''}
-    </div>`;
-    return `<div class="card">
-      <div class="section-head"><h2 class="card-title">Serie 2 · 400 m fuertes</h2>${pill('completed')}</div>
-      <div class="ss-fields">
-        ${field('Inicio', '01/12/2026 07:27')}
-        ${field('Fin', '01/12/2026 07:29')}
-        ${field('Duración', '1:41')}
-        ${field('Tiempo activo', '1:39')}
-        ${field('Distancia', '405 m')}
-        ${field('Anotaciones', 'Ritmo parejo, buena pisada.')}
-      </div>
-      <div class="ss-fieldgroup" data-doc>
-        <span class="label">Editando · lápiz activo</span>
-        <div class="ss-fields">
-          ${field('Distancia (m)', '', 'Metros, entero ≥ 0', { value: '40a5', error: 'Distancia: ingresá un número de metros.' })}
-          ${field('Duración', '', 'Solo dígitos · 330 → 3:30', { value: '1:4' })}
-        </div>
-      </div>
-      <div class="ss-btn-row" style="margin-top:10px">
-        <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar serie</button>
-        <button class="btn btn-quiet btn-sm" data-noop>${icon('close', 'icon-sm')} Cancelar edición</button>
-      </div>
-      <p class="ss-note" data-doc style="margin-top:8px">El lápiz habilita la edición; sin cambios el guardado queda deshabilitado. Al salir con datos sin guardar se pide confirmación. Si la sesión se cortó a mitad de camino, el badge pasa a “Sesión interrumpida”.</p>
+  function reviewHead(role) {
+    const c = X.counts();
+    const state = `<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`;
+    const rest = `${c.skipped} salteada, ${c.unregistered} sin registro`;
+    if (green()) return `<section class="pc-hero" aria-label="Resumen del registro">
+      <div class="pc-hero-time"><span>Registradas</span><b class="num">${c.completed}/${c.total}</b><small>${rest}</small></div>
+      <div class="pc-hero-copy"><h2>${X.meta.title}</h2><p>${role === 'trainer' ? 'Lucía Fernández · ' : ''}${tags()}</p><p>${state} <b class="num">${X.live.elapsed}</b> de actividad</p></div>
+    </section>`;
+    return `<div class="card ss-review-head">
+      <div><h2>${X.meta.title}</h2><p class="ss-identity-tags">${role === 'trainer' ? 'Lucía Fernández ' : ''}${tags()}</p>${state}</div>
+      <dl class="cg-factline"><div><dd>${c.completed} de ${c.total}</dd><dt>series</dt></div><div><dd>${X.live.elapsed}</dd><dt>de actividad</dt></div></dl>
     </div>`;
   }
 
   function review(role) {
     return `<div class="stack">
-      <div class="card ss-review-head">
-        <div>
-          <p class="ss-eyebrow">${X.meta.date} · ${X.meta.time} · ${X.meta.kind}</p>
-          <div class="ss-review-title-row">
-            <h2 class="ss-title">${X.meta.title}</h2>
-            ${role === 'trainer'
-              ? `<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`
-              : `<span class="ss-badge" data-tone="ok">${icon('check-circle', 'icon-sm')} Sesión completada</span>`}
-          </div>
-          <p class="small muted">${teamFor(role)} · ${X.meta.group}${role === 'trainer' ? ' · Lucía Fernández' : ''}</p>
-        </div>
-        <div class="ss-review-total">${X.counts().completed}/${X.plan.sets}<small>Series registradas</small></div>
-      </div>
+      ${reviewHead(role)}
       ${role === 'trainer' ? `<div class="split">
         <div class="card">
           <div class="section-head"><h2 class="card-title">${icon('users', 'icon-sm')} Resumen de la sesión</h2><span class="small muted">5 de 6 participaron</span></div>
@@ -199,18 +159,17 @@
         <aside class="stack">
           <div class="card">
             <div class="section-head"><h2 class="card-title">${icon('file', 'icon-sm')} Registros y asistencia</h2></div>
-            <button class="btn btn-quiet btn-sm" data-noop style="width:100%;justify-content:center">${icon('file', 'icon-sm')} Ver registros (5)</button>
-            <div class="ss-btn-row" style="margin-top:8px"><button class="ss-btn-ghost" data-noop>${icon('qr', 'icon-sm')} Asistencia</button><button class="ss-btn-ghost" data-noop>${icon('calendar', 'icon-sm')} Volver al calendario</button></div>
+            <button class="btn btn-tonal btn-sm" data-noop>${icon('file', 'icon-sm')} Ver registros (5)</button>
+            <div class="ss-btn-row" style="margin-top:8px"><button class="btn btn-quiet btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button></div>
             <p class="ss-note" data-doc style="margin-top:8px">El feed se filtra por corredor; tocar un participante abre su registro, con el mismo editor.</p>
           </div>
-          <div class="ss-athlete"><span class="avatar">LF</span><div><b>Lucía Fernández</b><small>3 de 5 series</small></div>${pill('interrupted')}</div>
         </aside>
       </div>` : ''}
       <div class="ss-review">
         <div class="ss-main">
           <div class="card">
             <div class="section-head"><h2 class="card-title">${icon('file', 'icon-sm')} Series de la sesión</h2><span class="small muted">Tocá una serie para editarla</span></div>
-            <div class="stack">${reviewRows()}</div>
+            ${reviewRows()}
             <p class="ss-note" data-doc style="margin-top:10px">${role === 'trainer' ? 'Modo revisión: la sesión ya se cerró (completa o interrumpida).' : 'Modo revisión con datos cargados. En modo manual el mismo listado arranca vacío.'}</p>
           </div>
           <details class="ss-bulk"><summary>Completar un ejercicio entero</summary>
@@ -229,16 +188,7 @@
           </div>
         </div>
         <aside class="ss-side">
-          ${detailCard()}
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">${icon('map', 'icon-sm')} Trayectoria y metadatos</h2><span class="small muted">Serie 2</span></div>
-            <div class="ss-kv">
-              <div><span class="k">Puntos GPS</span><span class="v">39 puntos</span></div>
-              <div><span class="k">Origen</span><span class="v">Corredor</span></div>
-              <div><span class="k">Reporte</span><span class="v">${role === 'trainer' ? 'Del dueño' : 'Propio'}</span></div>
-            </div>
-            <p class="ss-note" data-doc style="margin-top:8px">Sin puntos GPS la trayectoria no se dibuja; los valores cargados a mano siguen valiendo.</p>
-          </div>
+          ${X.editor()}
           <div class="card" data-doc>
             <div class="section-head"><h2 class="card-title">${icon('info', 'icon-sm')} Lo que se valida</h2></div>
             <div class="ss-rules">

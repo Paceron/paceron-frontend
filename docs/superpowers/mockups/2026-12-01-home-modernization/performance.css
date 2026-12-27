@@ -402,3 +402,5 @@ html[data-theme='dark'] {
   .pf-ab-table .pf-ab-mark { margin: 0; }
   .pf-ab-pick { min-height: 44px; font-size: 12px; }
 }
+.pf-ab-table .diff { white-space: nowrap; }
+@media (max-width: 767px) { .pf-ab-table thead th > small { display: none; } .pf-ab-table .is-lead td { font-size: 13px; } }

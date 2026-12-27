@@ -139,7 +139,7 @@ window.HIST = (function () {
     // es el Tempo run del 26 nov, el caso de la HU: series salteadas y sin
     // registro cuentan 0, y una serie extra suma volumen pero no porcentaje.
     detail: {
-      date: '26-11-2026',
+      date: '26/11/2026',
       schedule: '18:30 – 18:52',
       status: 'Completada',
       name: 'Tempo run',
@@ -253,6 +253,46 @@ window.HIST = (function () {
       ${bars}
     </svg>`;
   };
+
+  // --- piezas que comparten las cuatro direcciones ---
+  const ic = (n) => window.PACERON.icon(n, 'icon-sm');
+  const statusIcon = { completed: 'check-circle', skipped: 'skip', unregistered: 'circle' };
+  data.toneOf = (pct) => (pct >= 90 ? 'good' : pct >= 50 ? 'partial' : 'low');
+  data.badge = (pct, tone, size) => {
+    const t = tone || data.toneOf(pct);
+    return `<span class="hs-badge${size ? ' is-lg' : ''}" data-tone="${t}">${t === 'pending' ? 'Hoy' : `${String(pct).replace('.', ',')} %`}</span>`;
+  };
+  // «28:00 vs 34:12» obliga a recordar cuál es cuál: primero lo hecho, después el plan.
+  const vs = (text) => { const [plan, real] = String(text).split(' vs '); return real ? { plan, real } : null; };
+  data.versus = (text) => { const v = vs(text); return v ? `${v.real} <span>de ${v.plan}</span>` : ''; };
+  data.facts = (cls) => {
+    const D = data.detail;
+    const one = (k, text) => { const v = vs(text); return `<div class="${cls}"><div class="k">${k}</div><div class="v">${v.real}</div><div class="s">de ${v.plan} planificados</div></div>`; };
+    return `${one('Duración', D.duration)}${one('Distancia', D.distance)}<div class="${cls}"><div class="k">Series</div><div class="v">${D.setsValue}</div><div class="s">1 salteada, 3 sin registro</div></div>`;
+  };
+  data.how = () => `<details class="hs-how"><summary>${ic('info')} Cómo se calcula</summary><p>${data.comparison.intro}</p></details>`;
+  data.tools = () => `<div class="hs-chart-tools"><button class="btn btn-quiet btn-sm" data-noop>${ic('download')} <span>CSV</span></button><button class="btn btn-quiet btn-sm" data-noop>${ic('file')} <span>PDF</span></button></div>`;
+
+  function setRow(set, single) {
+    const show = set.pct != null && !single && !set.extra && set.status !== 'unregistered';
+    const off = set.status !== 'completed';
+    return `<div class="hs-set${set.extra ? ' is-extra' : ''}">
+      <div class="hs-set-num" data-status="${set.status}">${ic(statusIcon[set.status])} <span>Serie ${set.n}${set.extra ? ' (extra)' : ''}</span></div>
+      <div class="hs-set-planned"><span class="hs-lbl">Plan </span>${set.planned}</div>
+      <div class="hs-set-actual${off ? ' is-off' : ''}"><b>${set.actual}</b>${set.dev && !/^[+]0/.test(set.dev) ? `<small>${set.dev} contra el plan</small>` : ''}</div>
+      <div class="hs-set-badge">${show ? data.badge(set.pct) : ''}</div>
+    </div>`;
+  }
+  data.exercise = (ex, meter) => `<section class="card hs-exercise">
+    <div class="hs-ex-head">
+      <div class="hs-ex-title"><h2 class="hs-ex-name">${ex.name}</h2>
+        <p class="hs-ex-plan">${ex.role} · <b>${ex.plan}</b>${ex.extras ? ` · ${ex.extras}` : ''}</p></div>
+      ${data.badge(ex.pct, null, true)}
+    </div>
+    ${meter ? `<div class="hs-meter" data-tone="${data.toneOf(ex.pct)}"><span style="width:${ex.pct}%"></span></div>` : ''}
+    <div class="hs-set hs-set-head" aria-hidden="true"><span></span><span>Plan</span><span>Hecho</span><span></span></div>
+    ${ex.sets.map((set) => setRow(set, ex.single)).join('')}
+  </section>`;
 
   return data;
 })();

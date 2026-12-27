@@ -25,11 +25,10 @@
     const sub = view === 'live'
       ? `${X.meta.title} · ${teamFor(role)} · ${X.meta.group} · sesión en curso`
       : view === 'review'
-        ? `${X.meta.date} · ${teamFor(role)} · ${X.meta.group} · registro`
-        : `${X.meta.date} · ${X.meta.time} · ${teamFor(role)} · ${X.meta.group}`;
+        ? `${X.meta.date} · ${teamFor(role)}`
+        : `${X.meta.date} · ${teamFor(role)}`;
     return `<div class="u-head">
       <div>
-        <p class="stamp">Entrenamientos · ${view === 'review' ? 'registro' : view === 'live' ? 'en vivo' : 'previo'}</p>
         <h1>${view === 'review' ? 'Registro' : view === 'live' ? 'En vivo' : 'Sesión'}</h1>
         <p class="who">${sub}</p>
       </div>
@@ -60,20 +59,20 @@
       <div class="u-hero">
         <div class="u-hour"><small>${X.meta.dateShort}</small><strong>${X.meta.time.split('–')[0]}</strong><span>a ${X.meta.time.split('–')[1]}</span></div>
         <div class="u-hero-copy">
-          <span class="eyebrow">${X.meta.kind} · ${X.meta.group}</span>
           <h2>${X.meta.title}</h2>
-          <p>${teamFor(role)} · ${X.meta.place}</p>
+          <p class="ss-identity-tags">${window.CAL.grp(X.meta.group)} ${window.CAL.mode(X.meta.kind)}</p>
+          <p>${X.meta.place}</p>
         </div>
         <div class="u-hero-action">
           ${role === 'trainer'
-            ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>
+            ? `<span class="small muted">${X.participantsLive.length} corredores</span>
                <button class="btn btn-primary ss-app" data-noop>${icon('play', 'icon-sm')} Reanudar sesión</button>`
-            : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>
+            : `<span class="state">Abierta por el entrenador</span>
                <button class="btn btn-primary ss-app" data-noop>${icon('play', 'icon-sm')} Iniciar entrenamiento</button>`}
         </div>
       </div>
-      ${stats([[`${X.plan.sets}`, 'Series en el plan'], [X.plan.duration, 'Duración prevista'], [role === 'trainer' ? `${X.participantsLive.length}` : X.meta.kind, role === 'trainer' ? 'Corredores' : 'Tipo']])}
-      <div class="ss-toast ss-web">${icon('phone', 'icon-sm')}<span>La sesión se inicia desde la app, que usa el GPS del teléfono.</span></div>
+      ${stats([[`${X.plan.sets}`, 'Series en el plan'], [X.plan.duration, 'Duración prevista'], [`${X.plan.exercises}`, 'Ejercicios']])}
+      <p class="ss-web ss-where">${icon('mobile', 'icon-sm')} Se inicia desde la app: usa el GPS del teléfono.</p>
       <div class="u-grid">
         <div>
           <div data-doc><div class="u-title"><h2>Estados del previo</h2><span class="ss-note">El pie cambia según el estado</span></div>
@@ -87,11 +86,9 @@
           <div class="u-title"><h2>Plan de la sesión</h2><span class="ss-note">${X.plan.exercises} ejercicios · ${X.plan.sets} series</span></div>
           ${X.exercises.map((ex) => {
             const plans = [...new Set(ex.sets.map((s) => s.plan))];
-            const objective = plans.length === 1 ? `${plans[0]} por serie` : plans.join(' · ');
             return `<div class="ss-ex">
             <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail} · descanso ${ex.rest}</small></div>
-            <div class="ss-dots">${ex.sets.map((s) => `<span class="ss-dot-num">${s.n}</span>`).join('')}</div>
-            <p class="ss-note" style="margin-top:6px">Objetivo ${objective}</p>
+            <p class="ss-goal">${ex.sets.length === 1 ? '1 serie' : `${ex.sets.length} series`} de <b>${plans.join(' · ')}</b></p>
           </div>`;
           }).join('')}
         </div>
@@ -131,15 +128,11 @@
       <div class="u-hero">
         <div class="u-hour"><small>${X.meta.dateShort}</small><strong>${X.counts().completed}/${X.plan.sets}</strong><span>series registradas</span></div>
         <div class="u-hero-copy">
-          <span class="eyebrow">Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}</span>
           <h2>${X.meta.title}</h2>
-          <p>${teamFor(role)} · ${X.meta.group} · ${X.meta.date}</p>
+          <p class="ss-identity-tags">${role === 'trainer' ? 'Lucía Fernández · ' : ''}${window.CAL.grp(X.meta.group)} ${window.CAL.mode(X.meta.kind)}</p>
           <div class="ss-chips">
             <span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>
           </div>
-        </div>
-        <div class="u-hero-action">
-          <a class="btn btn-ghost" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>
         </div>
       </div>
       ${stats([[`${X.counts().completed}`, 'Completadas'], [`${X.counts().skipped}`, 'Salteadas'], [`${X.counts().unregistered}`, 'Sin registro']])}
@@ -154,23 +147,17 @@
           <div class="ss-panel-head">${icon('file', 'icon-sm')}<b>Registros y asistencia</b></div>
           
           <div class="ss-kv"><div><span class="k">Participantes</span><span class="v">5 de 6</span></div><div><span class="k">Registros</span><span class="v">12 series</span></div><div><span class="k">Asistencia</span><span class="v">4 asistieron</span></div></div>
-          <div class="ss-athlete"><span class="avatar">LF</span><div><b>Lucía Fernández</b><small>3 de 5 series</small></div>${badge('interrupted')}</div>
           <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>${icon('file', 'icon-sm')} Ver registros (5)</button><button class="ss-btn-ghost" data-noop>${icon('qr', 'icon-sm')} Asistencia</button></div>
         </div>
       </div>` : ''}
       <div class="u-grid">
         <div>
-          <div class="u-title"><h2>Lo registrado</h2><span class="ss-note">Tocar una serie abre el detalle</span></div>
+          <div class="u-title"><h2>Series</h2><span class="ss-note">Elegí una para editarla</span></div>
           ${X.exercises.map((ex) => {
-            const editable = ex.sets.filter((s) => s.status === 'completed' || s.status === 'unregistered').length;
             return `<div class="ss-ex">
-            <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail}</small>${editable > 1 ? `<button class="ss-btn-ghost" data-noop>${icon('copy', 'icon-sm')} Guardar todo</button>` : ''}</div>
+            <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail}</small></div>
             <div class="ss-rows">
-              ${ex.sets.map((s) => `<div class="ss-row" data-tone="${st(s.status).tone}">
-                ${icon(st(s.status).icon, 'icon-sm')}
-                <div><b>Serie ${s.n}</b><small>${s.status === 'completed' ? `${s.total} · ${s.distance}` : s.status === 'skipped' ? 'Salteada. Se puede completar' : 'Sin registro'}</small></div>
-                ${badge(s.status)}
-              </div>`).join('')}
+              ${ex.sets.map((s) => X.row(s)).join('')}
             </div>
           </div>`;
           }).join('')}
@@ -188,19 +175,7 @@
           </div>
         </div>
         <aside class="u-side">
-          <div class="card">
-            <div class="section-head"><h2 class="card-title">Serie 2 · 400 m</h2>${badge('completed')}</div>
-            <div class="ss-fields">
-              <div class="ss-field"><span class="ss-field-k">Inicio</span><span class="ss-field-v">07:27</span></div>
-              <div class="ss-field"><span class="ss-field-k">Fin</span><span class="ss-field-v">07:29</span></div>
-              <div class="ss-field"><span class="ss-field-k">Duración</span><span class="ss-field-v">1:41</span></div>
-              <div class="ss-field"><span class="ss-field-k">Activo</span><span class="ss-field-v">1:39</span></div>
-              <div class="ss-field"><span class="ss-field-k">Distancia</span><span class="ss-field-v">405 m</span></div>
-              <div class="ss-field"><span class="ss-field-k">GPS</span><span class="ss-field-v">39 puntos</span></div>
-            </div>
-            <p class="ss-note" data-doc style="margin-top:8px">Anotaciones con dictado y lectura. Trayectoria de la serie y origen del registro.</p>
-            <button class="btn btn-primary btn-sm" data-noop style="margin-top:8px">${icon('check', 'icon-sm')} Guardar serie</button>
-          </div>
+          ${X.editor()}
           <div class="card" data-doc>
             <div class="section-head"><h2 class="card-title">${icon('check', 'icon-sm')} Validaciones</h2></div>
             <div class="ss-rules">

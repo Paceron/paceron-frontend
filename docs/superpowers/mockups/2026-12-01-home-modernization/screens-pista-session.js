@@ -39,18 +39,17 @@
 
   function heroClock(value, top, meta) {
     return `<div class="p-time">
-      <div class="p-lane-top"><span>${top}</span><span>${X.meta.kind}</span></div>
+      <div class="p-lane-top"><span>${top}</span></div>
       <strong>${value}</strong>
       <div class="meta">${meta}</div>
     </div>`;
   }
 
-  function heroCopy(kicker, chips, withFacts = true) {
+  function heroCopy(kicker = '', withFacts = false) {
     return `<div class="p-copy">
-      <span class="kicker">${kicker}</span>
       <h2>${X.meta.title}</h2>
+      <span class="ss-identity-tags">${kicker}${window.CAL.grp(X.meta.group)} ${window.CAL.mode(X.meta.kind)}</span>
       <span class="place">${icon('pin', 'icon-sm')} ${X.meta.place}</span>
-      <div class="p-chips">${chips.map((c) => `<span class="p-chip">${c}</span>`).join('')}</div>
       ${withFacts ? `<div class="p-facts">
         <div><span>Ejercicios</span><b>${X.plan.exercises}</b></div>
         <div><span>Series</span><b>${X.plan.sets}</b></div>
@@ -66,16 +65,10 @@
 
   function prestart(role) {
     const badge = role === 'trainer'
-      ? `<span class="ss-badge" data-tone="accent">${icon('users', 'icon-sm')} ${X.participantsLive.length} corredores</span>`
-      : `<span class="ss-badge" data-tone="accent">${icon('play', 'icon-sm')} Abierta por el entrenador</span>`;
+      ? `<span class="small muted">${X.participantsLive.length} corredores</span>`
+      : `<span class="state">Abierta por el entrenador</span>`;
     const actions = `<button class="btn btn-primary ss-app" data-noop>${icon('play', 'icon-sm')} ${role === 'trainer' ? 'Reanudar' : 'Iniciar entrenamiento'}</button>`;
     const note = '';
-    const strip = [
-      [String(X.plan.exercises), 'Ejercicios'],
-      [String(X.plan.sets), 'Series'],
-      [X.plan.duration, 'Duración plan'],
-      [role === 'trainer' ? String(X.participantsLive.length) : X.meta.kind, role === 'trainer' ? 'Corredores' : 'Tipo'],
-    ];
     const states = role === 'trainer'
       ? [
         ['01', 'Abrir', 'Todavía no abrió', 'El Play abre la sesión para todos. Pide GPS.', 'Play'],
@@ -88,14 +81,10 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock('07:00', `${X.meta.dateShort}`, `${X.meta.time} · inicio`)}
-        ${heroCopy(X.meta.kind + ' · ' + X.meta.group, [`<b>${teamFor(role)}</b>`, role === 'trainer' ? 'Asistencia por QR' : 'Asistencia en la app', role === 'trainer' ? 'Comparte ubicación' : 'Tu registro'], false)}
+        ${heroCopy('', true)}
         ${heroAction(badge, actions, note)}
       </div>
-      <div class="p-strip">${strip.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-      <div class="ss-panel ss-web">
-        <div class="ss-panel-head">${icon('phone', 'icon-sm')}<b>Se inicia desde la app</b></div>
-        <p>El registro en vivo necesita el GPS del teléfono. Desde acá podés ver el plan.</p>
-      </div>
+      <p class="ss-web ss-where">${icon('mobile', 'icon-sm')} Se inicia desde la app: usa el GPS del teléfono.</p>
       <div class="p-grid">
         <div>
           <div data-doc><div class="p-panel-head"><h2>Carriles de estado</h2><span class="ss-note">Lo que puede encontrar al entrar</span></div>
@@ -134,7 +123,7 @@
                    <div><span class="k">Plan</span><span class="v">20 min + 4 × 400 m</span></div>
                    <div><span class="k">GPS</span><span class="v">Pide permiso al tocar Play</span></div>
                    <div><span class="k">Sin GPS</span><span class="v">Corre igual, sin distancia</span></div>
-                   <div><span class="k">Sin red</span><span class="v">El sync reintenta</span></div>
+                   <div><span class="k">Sin red</span><span class="v">Se guarda y sube después</span></div>
                  </div>`}
           </div>
           <div class="p-block" data-doc>
@@ -159,8 +148,8 @@
     return `<div class="stack">
       <div class="p-hero">
         ${heroClock(`${X.counts().completed}/${X.plan.sets}`, `${X.meta.dateShort}`, 'series registradas')}
-        ${heroCopy(`Registro · ${role === 'trainer' ? 'Lucía Fernández' : 'tu sesión'}`, [`<b>${teamFor(role)}</b>`, X.meta.group, `${X.counts().skipped} salteada`, `${X.counts().unregistered} sin registro`])}
-        ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, `<a class="btn btn-ghost" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparar</a>`, '')}
+        ${heroCopy(role === 'trainer' ? 'Lucía Fernández · ' : '')}
+        ${heroAction(`<span class="ss-badge" data-tone="rose">${icon('alert', 'icon-sm')} Sesión interrumpida</span>`, '', '')}
       </div>
       <div class="p-strip">
         <div><b>${X.counts().completed}</b><span>Completadas</span></div>
@@ -179,23 +168,17 @@
           <div class="ss-panel-head">${icon('file', 'icon-sm')}<b>Registros y asistencia</b></div>
           
           <div class="ss-kv"><div><span class="k">Participantes</span><span class="v">5 de 6</span></div><div><span class="k">Registros</span><span class="v">12 series</span></div><div><span class="k">Asistencia</span><span class="v">4 asistieron</span></div></div>
-          <div class="ss-athlete"><span class="avatar">LF</span><div><b>Lucía Fernández</b><small>3 de 5 series</small></div>${tag('interrupted')}</div>
           <div class="ss-btn-row"><button class="ss-btn-ghost" data-noop>${icon('file', 'icon-sm')} Ver registros (5)</button><button class="ss-btn-ghost" data-noop>${icon('qr', 'icon-sm')} Asistencia</button></div>
         </div>
       </div>` : ''}
       <div class="p-grid">
         <div>
-          <div class="p-panel-head"><h2>Lista de control</h2><span class="ss-note">Tocar una serie abre el detalle</span></div>
+          <div class="p-panel-head"><h2>Series</h2><span class="ss-note">Elegí una para editarla</span></div>
           ${X.exercises.map((ex) => {
-            const editable = ex.sets.filter((s) => s.status === 'completed' || s.status === 'unregistered').length;
             return `<div class="ss-ex">
-            <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail}</small>${editable > 1 ? `<button class="ss-btn-ghost" data-noop>${icon('copy', 'icon-sm')} Guardar todo</button>` : ''}</div>
+            <div class="ss-ex-head"><b>${ex.name}</b><small>${ex.detail}</small></div>
             <div class="ss-rows">
-              ${ex.sets.map((s) => `<div class="ss-row" data-tone="${st(s.status).tone}">
-                ${icon(st(s.status).icon, 'icon-sm')}
-                <div><b>Serie ${s.n} · ${s.plan}</b><small>${s.status === 'completed' ? `${s.total} · ${s.distance} · ${s.start.slice(11)}–${s.end.slice(11)}` : s.status === 'skipped' ? 'Salteada. Se puede cargar igual' : 'Sin registro'}</small></div>
-                ${tag(s.status)}
-              </div>`).join('')}
+              ${ex.sets.map((s) => X.row(s)).join('')}
             </div>
           </div>`;
           }).join('')}
@@ -210,19 +193,7 @@
           <p class="ss-note" data-doc style="margin-top:14px">Modo revisión con datos; en modo manual el mismo listado arranca en “Sin registro”. Al completar todas, la sesión pasa a finished sola.</p>
         </div>
         <aside class="p-side">
-          <div class="p-block">
-            <span class="label">Serie 2 · detalle</span>
-            <div class="ss-fields" style="margin-top:8px">
-              <div class="ss-field"><span class="ss-field-k">Inicio</span><span class="ss-field-v">01/12 07:27</span></div>
-              <div class="ss-field"><span class="ss-field-k">Fin</span><span class="ss-field-v">01/12 07:29</span></div>
-              <div class="ss-field"><span class="ss-field-k">Duración</span><span class="ss-field-v">1:41</span></div>
-              <div class="ss-field"><span class="ss-field-k">Activo</span><span class="ss-field-v">1:39</span></div>
-              <div class="ss-field"><span class="ss-field-k">Distancia</span><span class="ss-field-v">405 m</span></div>
-              <div class="ss-field"><span class="ss-field-k">GPS</span><span class="ss-field-v">39 puntos</span></div>
-            </div>
-            <p class="note" data-doc>Anotaciones con dictado y lectura en voz alta. Trayectoria de la serie y origen del registro (corredor o entrenador).</p>
-            <div class="ss-btn-row" style="margin-top:8px"><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar serie</button></div>
-          </div>
+          ${X.editor()}
           <div class="p-block" data-doc>
             <span class="label">Validaciones</span>
             <div class="ss-rules" style="margin-top:8px">
@@ -243,8 +214,8 @@
       const view = ctx.view || 'prestart';
       if (view === 'live') return window.PACERON.live('pista', ctx.role);
       const sub = view === 'review'
-          ? `${X.meta.title} · ${X.meta.date} · ${teamFor(ctx.role)} · ${X.meta.group}`
-          : `${X.meta.title} · ${X.meta.date} · ${X.meta.time} · ${teamFor(ctx.role)}`;
+          ? `${X.meta.date} · ${teamFor(ctx.role)}`
+          : `${X.meta.date} · ${teamFor(ctx.role)}`;
       const body = view === 'review' ? review(ctx.role) : prestart(ctx.role);
       return `<section class="page ss ss-pista">
         ${head(view, ctx.role, sub)}

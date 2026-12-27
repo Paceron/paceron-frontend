@@ -162,3 +162,28 @@ window.SESSION.setMeta = {
 window.SESSION.status = function (id) {
   return this.setMeta[id] || this.setMeta.unregistered;
 };
+
+// Serie registrada: el resultado a la derecha dice el estado; no se repite en
+// una etiqueta. Solo lo que falta lleva palabra.
+window.SESSION.row = function (set) {
+  const meta = this.status(set.status);
+  const done = set.status === 'completed';
+  return `<button class="ss-row" data-tone="${meta.tone}"${set.n === 2 && done ? ' aria-current="true"' : ''} data-noop>
+    ${window.PACERON.icon(meta.icon, 'icon-sm')}
+    <span class="ss-row-main"><b>Serie ${set.n}</b><small>Plan ${set.plan}</small></span>
+    ${done ? `<span class="ss-row-end"><b>${set.total}</b><small>${set.distance}</small></span>` : `<span class="ss-row-end is-off">${meta.label}</span>`}
+  </button>`;
+};
+
+// Editor de la serie elegida: campos de verdad, listos para escribir.
+window.SESSION.fields = [['Inicio', '07:27'], ['Fin', '07:29'], ['Duración', '1:41'], ['Tiempo activo', '1:39'], ['Distancia', '405 m'], ['RPE', '8']];
+window.SESSION.editor = function () {
+  const icon = window.PACERON.icon;
+  return `<div class="card ss-editor">
+    <div class="section-head"><h2 class="card-title">Serie 2 de 4</h2><span class="small muted">Series 400 m fuertes</span></div>
+    <div class="ss-fields">${this.fields.map(([k, v]) => `<label class="ss-field"><span class="ss-field-k">${k}</span><span class="ss-field-v">${v}</span></label>`).join('')}
+      <label class="ss-field is-wide"><span class="ss-field-k">Anotaciones (opcional)</span><span class="ss-field-v">Ritmo parejo, buena pisada.</span></label></div>
+    <div class="ss-btn-row"><button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar serie</button><button class="btn btn-quiet btn-sm" data-noop>Cancelar</button></div>
+    <p class="ss-trace">${icon('map', 'icon-sm')} 39 puntos de GPS, cargada por el corredor</p>
+  </div>`;
+};

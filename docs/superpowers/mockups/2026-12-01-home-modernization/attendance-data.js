@@ -50,6 +50,6 @@
   A.runner = (cls) => `<section class="page at ${cls}"><div class="page-head"><div><h1>Asistencia</h1></div></div>
     <div class="card at-checkin"><div><span class="at-eyebrow">Hoy, 07:00 a 08:00</span><h2>Fondo suave</h2><p>Atletas del Río · General</p></div>
       <button class="btn btn-primary ss-app" data-noop>${icon('qr')} Escanear código</button>
-      <p class="ss-web at-checkin-web">${icon('phone')} Escaneá el código desde la app en tu teléfono.</p></div>
+      <p class="ss-web at-checkin-web">${icon('mobile')} Escaneá el código desde la app en tu teléfono.</p></div>
     <p class="small muted">Tu entrenador muestra el código al empezar. Si no podés escanearlo, pedile que te marque a mano.</p></section>`;
 })();

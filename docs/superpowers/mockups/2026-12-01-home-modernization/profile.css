@@ -707,7 +707,7 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
 }
 
 /* Iniciales centradas aunque el botón herede el alto de línea del texto. */
-:is(.prb-avatar, .prp-avatar, .pru-avatar) { padding: 0; line-height: 1; }
+:is(.prb-avatar, .prp-avatar, .pru-avatar) { display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
 /* Paceron: identidad sobre el verde profundo, como el próximo entrenamiento. */
 html[data-dir='paceron'] .prb-hero { border-color: transparent; }
 html[data-dir='paceron'] .prb-hero .prb-avatar { background: var(--surface-2); color: var(--text); }
