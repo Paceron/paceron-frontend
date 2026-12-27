@@ -289,9 +289,9 @@ svg { display: block; }
 }
 .pill-accent { background: var(--primary-tint); color: var(--on-primary-tint); }
 .pill-ink { background: var(--text); color: var(--surface); }
-.pill-amber { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-.pill-rose { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-.pill-ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+.pill-amber { background: var(--warn-tint); color: var(--warn); }
+.pill-rose { background: var(--danger-tint); color: var(--danger); }
+.pill-ok { background: var(--ok-tint); color: var(--ok); }
 
 .avatar {
   display: inline-grid;

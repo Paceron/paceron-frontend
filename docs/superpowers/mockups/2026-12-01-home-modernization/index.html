@@ -62,6 +62,13 @@
             <button type="button" data-value="1280">1280</button>
           </div>
         </div>
+        <div class="control-set">
+          <span class="control-label" id="doc-label">Anotaciones</span>
+          <div class="segmented" data-control="doc" role="group" aria-labelledby="doc-label">
+            <button type="button" data-value="0">No</button>
+            <button type="button" data-value="1">Sí</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -313,6 +320,7 @@
         : VARIANTS[initialVariant].defaultTheme,
       width: initialWidth,
       themeExplicit: params.has('theme'),
+      doc: params.get('doc') === '1' ? '1' : '0',
       zoom: '100',
     };
 
@@ -353,6 +361,7 @@
 
     function urlFor(target = state.screen, view = state.view) {
       const p = new URLSearchParams({ screen: target, role: state.role, theme: state.theme });
+      if (state.doc === '1') p.set('notes', '1');
       const v = (viewsOf(target).some((x) => x.id === view) ? view : (viewsOf(target)[0] || {}).id);
       if (v) p.set('view', v);
       return `variant-${state.variant}.html?${p.toString()}`;
@@ -480,6 +489,7 @@
     function syncHash() {
       const p = new URLSearchParams({ variant: state.variant, screen: state.screen, role: state.role, theme: state.theme, width: state.width });
       if (state.view) p.set('view', state.view);
+      if (state.doc === '1') p.set('doc', '1');
       history.replaceState(null, '', `#${p.toString()}`);
     }
 

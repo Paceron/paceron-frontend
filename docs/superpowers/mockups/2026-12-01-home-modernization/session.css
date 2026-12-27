@@ -580,3 +580,22 @@ html[data-theme='light'] .ss-pulso .ss-timer {
   .ss-pista .p-action { align-items: flex-start; }
   .ss-pista .p-action small { text-align: left; }
 }
+
+/* Carga de varias series: plegada, no compite con la lista. */
+details.ss-bulk { display: block; padding: 0 12px; border-color: var(--line-strong); }
+details.ss-bulk summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 700; cursor: pointer; }
+details.ss-bulk[open] { padding-bottom: 12px; }
+details.ss-bulk > :not(summary) { margin-top: 8px; }
+
+/* Carga de varias series: plegada, no compite con la lista. */
+details.ss-bulk { display: block; padding: 0 12px; border-color: var(--line-strong); }
+details.ss-bulk summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; font-weight: 700; cursor: pointer; }
+details.ss-bulk[open] { padding-bottom: 12px; }
+details.ss-bulk > :not(summary) { margin-top: 8px; }
+.ss-badge[data-tone='amber'] { background: var(--warn-tint); }
+.p-copy .place { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 760px) {
+  .ss-row { grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; }
+  .ss-row .ss-badge, .ss-row .ss-btn-ghost { grid-column: 3; justify-self: end; }
+  .ss-review .ss-fields, .p-side .ss-fields, .u-side .ss-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

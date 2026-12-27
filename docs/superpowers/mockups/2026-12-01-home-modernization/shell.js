@@ -14,6 +14,9 @@
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.role = role;
   document.documentElement.dataset.dir = dir;
+  // Anotaciones de diseño (`data-doc`): ocultas salvo que se pidan.
+  const notes = q.get('notes') === '1';
+  if (notes) document.documentElement.dataset.notes = '1';
   if (q.get('menu') === '1') body.dataset.menu = 'open';
   document.title = `${meta.label} · Paceron ${dir}`;
 
@@ -103,6 +106,7 @@
     const p = new URLSearchParams({ screen: target, role, theme });
     const targetMeta = (window.SCREENS_META || []).find((m) => m.id === target);
     const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter(visibleView);
+    if (notes) p.set('notes', '1');
     if (nextView) p.set('view', nextView);
     else if (targetViews.length) p.set('view', targetViews[0].id);
     return `?${p.toString()}`;
