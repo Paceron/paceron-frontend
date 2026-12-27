@@ -1,7 +1,8 @@
 // Administración — dirección Paceron. Parte del spec
-// 2026-12-19-system-admin-module-design.md. Usuarios y «Cambiar estado» usan
-// los campos de la rama feature/admin-user-management; las demás secciones
-// siguen el spec y sus endpoints todavía no existen. Datos de ejemplo.
+// 2026-12-19-system-admin-module-design.md y lo construido al 27/12/2026:
+// Panel, Usuarios, Accesos, Planes, Supervisión y Finanzas ya existen en la
+// app; Términos tiene backend pero no pantalla; Soporte y el historial de
+// cambios todavía no tienen endpoint. Datos de ejemplo.
 (function () {
   const P = window.PACERON;
   const icon = (n, c = 'icon-sm') => P.icon(n, c);
@@ -135,10 +136,11 @@
       <section class="card ad-detail">
         <header><div><h2>Premium, entrenador</h2><p>Última edición: 28 nov, Elena Quiroga</p></div></header>
         <form class="ad-form" onsubmit="return false">
+          <label><span>Nombre</span><input value="Premium"></label>
           <label class="ad-check"><input type="checkbox" checked><span><b>Requiere pago</b><small>Sin tildar, el plan es gratis.</small></span></label>
-          <div class="ad-pair"><label><span>Precio mensual</span><input value="$ 12.000" inputmode="numeric"></label><label><span>Orden</span><input value="2" inputmode="numeric"></label></div>
+          <div class="ad-pair"><label><span>Precio mensual</span><input value="$ 12.000" inputmode="numeric"></label><div><span>Orden</span><b class="num">2</b></div></div>
           <label><span>Descripción (opcional)</span><textarea rows="3">Más de un equipo, límite de corredores ampliado y planes de entrenamiento sin restricciones.</textarea></label>
-          <p class="ad-audit">El cambio queda registrado con tu usuario.</p>
+          <p class="ad-audit">Los días ya pagados no cambian. El precio nuevo se cobra en la próxima renovación.</p>
           <footer><button class="btn btn-ghost" data-noop>Descartar</button><button class="btn btn-primary" data-noop>Guardar cambios</button></footer>
         </form>
       </section></div>`;
@@ -171,8 +173,8 @@
 
   // ------------------------------------------------- supervisión y términos
   const operations = () => `<div class="pc-cols">
-    ${card('Conectados ahora: 23', `<div class="list">${USERS.filter((u) => u[3] === 'active').map(([n, , r], i) => `<div class="row"><span class="avatar">${initials(n)}</span><span class="row-main"><b>${n}</b><small>${r}</small></span><small class="muted">${i === 0 ? 'recién' : `hace ${Math.min(i, 4)} min`}</small></div>`).join('')}</div><p class="pc-foot">Usuarios con actividad en los últimos 5 minutos.</p>`, link('Ver todos', href('users')))}
-    ${card('Sesiones en vivo: 4', `<div class="list">${[['Fondo suave', 'Runners Mendoza · General', '07:00'], ['Series 400 m', 'Pista 10K · Avanzado', '07:15'], ['Tempo run', 'Trail Norte · General', '07:30'], ['Rodaje largo', 'Runners del Parque · General', '07:30']].map(([t, s, h]) => `<div class="row"><span class="row-main"><b>${t}</b><small>${s}</small></span><span class="num muted">${h}</span></div>`).join('')}</div>`)}
+    ${card('Conectados ahora: 23', `<div class="list">${USERS.filter((u) => u[3] === 'active').map(([n, e], i) => `<div class="row"><span class="avatar">${initials(n)}</span><span class="row-main"><b>${n}</b><small>${e}</small></span><small class="muted">${i === 0 ? 'Ahora mismo' : `Hace ${Math.min(i, 4)} min`}</small></div>`).join('')}</div><p class="pc-foot">Usuarios con actividad en los últimos 5 minutos.</p>`, link('Ver todos', href('users')))}
+    <aside class="stack">${figures([['Sesiones en vivo', '4', 'ahora'], ['Altas de hoy', '3', '14 esta semana']])}</aside>
   </div>`;
 
   const tos = () => `<div class="pc-cols">

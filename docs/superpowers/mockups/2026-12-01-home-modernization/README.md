@@ -52,7 +52,7 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | Módulo | Estado |
 |---|---|
 | **Asistente IA** | Sobre la rama `feature/ai-assistant-chat`. Suma tiempo de espera, cancelar y reintentar, que la rama no tiene. |
-| **Administración** | Usuarios sigue la rama `feature/admin-user-management`. Las otras siete secciones siguen el [spec](../../specs/2026-12-19-system-admin-module-design.md) y todavía no tienen backend. Las 8 pestañas pasan a un menú agrupado, y a un selector en pantallas angostas. |
+| **Administración** | Al 27/12, Panel, Usuarios, Accesos, Planes, Supervisión y Finanzas ya están en la app; Términos tiene solo backend y Soporte todavía nada ([plan](../../plans/2026-12-19-system-admin-module.md)). La propuesta reordena lo existente: menú agrupado en lugar de 8 pestañas, y selector en pantallas angostas. |
 
 El resto se hereda de Base y todavía no sigue `DESIGN.md`; las notas del tablero lo avisan en cada pantalla.
 

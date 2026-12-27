@@ -153,6 +153,9 @@ body:has(.ad) { overflow-x: clip; }
 .ad-form input:not([type='checkbox']) { height: 48px; }
 .pc-link.ad-backlink { display: none; }
 .ad-pair { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+.ad-pair > div span, .ad-pair > div b { display: block; }
+.ad-pair > div span { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.ad-pair > div b { padding: 12px 0; font-size: 14px; }
 .ad-check { display: flex; align-items: flex-start; gap: 10px; }
 .ad-check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent-line); }
 .ad-check b, .ad-check small { display: block; }
