@@ -105,7 +105,7 @@
         ? `<td class="num">${r.date}</td>
            <td class="cell-main"><a href="${window.PACERON.href('session', 'review')}"><b class="${r.session ? '' : 'is-missing'}">${r.session ?? 'Sesión eliminada'}</b></a><small>${icon(r.mode === 'Presencial' ? 'pin' : 'run', 'icon-sm')} ${r.mode}</small></td>
            <td>${r.athlete}<small class="hs-narrow-meta">${r.group}</small></td>
-           <td class="hs-col-group">${r.group}</td>
+           <td class="hs-col-group">${window.CAL.grp(r.group)}</td>
            <td>${seriesCell(r)}</td>
            <td class="num hs-col-duration">${r.duration ?? '—'}</td>
            <td class="num">${r.distance ?? '—'}</td>
@@ -169,7 +169,7 @@
     const data = role === 'trainer' ? H.trainer : H.runner;
     return `<div class="hs-loadmore">
       <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
-      <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
+      <button class="btn btn-quiet btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
     </div>`;
   }
 
@@ -227,8 +227,8 @@
         <div class="hs-chart-head">
           <h2>Cumplimiento por sesión</h2>
           <div class="hs-chart-tools">
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
+            <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
+            <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
           </div>
         </div>
         ${H.chartSVG()}
@@ -281,8 +281,8 @@
           <div class="hs-summary-side">
             <div class="hs-summary-pct"><span class="k">Cumplimiento</span>${badge(D.pct, null, true)}</div>
             <div class="hs-chart-tools">
-              <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-              <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
+              <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
+              <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
             </div>
           </div>
         </div>

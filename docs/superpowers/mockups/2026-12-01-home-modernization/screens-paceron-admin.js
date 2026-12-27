@@ -75,7 +75,7 @@
       <p class="ad-who"><span class="avatar">BS</span><span><b>Bruno Salas</b><small>bruno@correo.com · hoy está activa</small></span></p>
       <fieldset><legend class="pc-sr">Nuevo estado</legend>${options.map(([id, d]) => `<label><input type="radio" name="st"${id === 'blocked' ? ' checked' : ''}><span><b>${STATUS[id][1]}</b><small>${d}</small></span></label>`).join('')}</fieldset>
       <p class="ad-audit">El cambio queda registrado con tu usuario.</p>
-      <footer><a class="btn btn-ghost" href="${href('users')}">Cancelar</a><button class="btn is-danger" data-noop>Bloquear cuenta</button></footer>
+      <footer><a class="btn btn-quiet" href="${href('users')}">Cancelar</a><button class="btn is-danger" data-noop>Bloquear cuenta</button></footer>
     </div></div>`;
   };
 
@@ -141,7 +141,7 @@
           <div class="ad-pair"><label><span>Precio mensual</span><input value="$ 12.000" inputmode="numeric"></label><div><span>Orden</span><b class="num">2</b></div></div>
           <label><span>Descripción (opcional)</span><textarea rows="3">Más de un equipo, límite de corredores ampliado y planes de entrenamiento sin restricciones.</textarea></label>
           <p class="ad-audit">Los días ya pagados no cambian. El precio nuevo se cobra en la próxima renovación.</p>
-          <footer><button class="btn btn-ghost" data-noop>Descartar</button><button class="btn btn-primary" data-noop>Guardar cambios</button></footer>
+          <footer><button class="btn btn-quiet" data-noop>Descartar</button><button class="btn btn-primary" data-noop>Guardar cambios</button></footer>
         </form>
       </section></div>`;
 

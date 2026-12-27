@@ -1,37 +1,23 @@
 (function () {
   const P = window.PACERON;
 
-  // Sesiones programadas de esta semana (calendario), no actividad pasada.
-  const weekOf = (role) => window.CAL.days[role].slice(0, 7).map((d) => ({ d: d.dow, v: d.items.filter((a) => !a.cancelled).length, today: d.today }));
   const heroAction = (role) => (role === 'trainer'
     ? `<a class="btn btn-primary ss-web" href="${P.href('attendance', 'registro')}">${P.icon('qr', 'icon-sm')}Tomar asistencia</a>
        <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`
     : `<a class="btn btn-primary ss-web" href="${P.href('calendar', 'day')}">Ver entrenamiento</a>
        <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`);
 
-  const pulse = (week) => {
-    const max = Math.max(...week.map((w) => w.v), 1);
-    const W = 700;
-    const H = 86;
-    const pad = 8;
-    const pts = week.map((item, i) => {
-      const cell = W / week.length;
-      const x = cell * (i + 0.5);
-      const y = H - pad - (item.v / max) * (H - pad * 2);
-      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
-    });
-    const line = pts.map((p) => p.join(',')).join(' ');
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Sesiones programadas esta semana">
-      <polygon points="0,${H} ${line} ${W},${H}" fill="var(--primary)" fill-opacity=".12"/>
-      <polyline points="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>
-    </svg>`;
-  };
-
-  const pulseBand = (week, label, legend) => `
-    <section class="u-pulse">
-      <div class="u-pulse-top"><span class="label">${label}</span><span class="legend"><i></i>${legend}</span></div>
-      ${pulse(week)}
-      <div class="u-days">${week.map((w) => `<span class="${w.today ? 'today' : ''}">${w.d}<b class="num">${w.v}</b></span>`).join('')}</div>
+  // Carga de la semana: un bloque por sesión, con el color del grupo y el
+  // relleno de la modalidad. Una línea entre días sueltos no diría nada.
+  const load = (role, label) => `
+    <section class="u-load">
+      <header><h2>${label}</h2>${window.CAL.key()}</header>
+      <div class="u-load-days">${window.CAL.days[role].slice(0, 7).map((day) => {
+    const items = day.items.filter((a) => !a.cancelled);
+    return `<a class="${day.today ? 'is-today' : ''}" href="${P.href('calendar', 'day')}" aria-label="${day.long} ${day.n}: ${items.length} sesiones">
+        <span class="stack-col">${items.map((a) => `<i${window.CAL.tag(a)}></i>`).join('')}</span>
+        <b class="num">${items.length || '–'}</b><span>${day.dow} <span class="num">${day.n}</span></span></a>`;
+  }).join('')}</div>
     </section>`;
 
   const hero = (d, role) => `
@@ -42,7 +28,6 @@
         <span>hasta las ${d.next.end}</span>
       </div>
       <div class="u-hero-copy">
-        <p class="eyebrow">Próximo entrenamiento</p>
         <h2>${d.next.title}</h2>
         <p>${d.next.group} · ${d.next.type} · ${d.next.place}</p>
       </div>
@@ -70,10 +55,10 @@
 
   const trainerSummary = (d) => {
     const kpis = [
-      ['Sesiones realizadas', '12<small>de 18</small>', 'En el período'],
-      ['Presenciales realizadas', '9<small>de 14</small>', 'Dentro del total'],
+      ['Sesiones realizadas', '12<small>de 18</small>', P.part(12, 18)],
+      ['Presenciales realizadas', '9<small>de 14</small>', P.part(9, 14)],
       ['Cobrado', '$ 179.550', 'Neto, comisión 5 %'],
-      ['Adeudado', '$ 46.550', '3 cuotas sin pagar'],
+      ['Adeudado', '<span class="is-owed">$ 46.550</span>', '3 cuotas sin pagar'],
     ];
     return `<section class="u-card">
       <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Resumen de tus equipos</h2><span class="right">Noviembre</span></header>
@@ -114,14 +99,13 @@
       <section class="page u-home">
         <header class="u-head">
           <div>
-            <p class="stamp">Martes 01 · Diciembre</p>
             <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Entrenador · ${d.team.name} · 2 grupos</p>
+            <p class="who">Martes 1 de diciembre · ${d.team.name}, 2 grupos</p>
           </div>
         </header>
 
         ${hero(d, 'trainer')}
-        ${pulseBand(weekOf('trainer'), 'Esta semana', 'Sesiones por día')}
+        ${load('trainer', 'Esta semana')}
 
         <div class="u-grid">
           <div class="stack">${trainerSummary(d)}</div>
@@ -173,14 +157,13 @@
       <section class="page u-home">
         <header class="u-head">
           <div>
-            <p class="stamp">Martes 01 · Diciembre</p>
             <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Corredor · ${d.team.name}</p>
+            <p class="who">Martes 1 de diciembre · ${d.team.name}</p>
           </div>
         </header>
 
         ${hero(d, 'runner')}
-        ${pulseBand(weekOf('runner'), 'Tu semana', 'Sesiones por día')}
+        ${load('runner', 'Tu semana')}
 
         <div class="u-grid">
           <div class="stack">${runnerSummary(d)}${achievementBlock(d)}</div>

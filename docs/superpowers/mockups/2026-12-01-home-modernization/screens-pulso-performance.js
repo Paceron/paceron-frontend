@@ -24,8 +24,8 @@
         <p class="sub">${ctx.d.team.name} · ${P.period} · ${d.scope}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
       </div>
     </div>`;
   }
@@ -37,7 +37,7 @@
     ];
     const mainSeg = main.map((v) => `<a href="${href(v.id === 'comparison' ? 'comparison' : 'metrics')}" ${(v.id === 'metrics' ? view !== 'comparison' : view === 'comparison') ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
     return `<div class="pf-tabs">
-      <div class="cal-seg" role="group" aria-label="Vista">${mainSeg}</div>
+      <div class="tabs" role="group" aria-label="Vista">${mainSeg}</div>
       <span class="pf-scope-note">${icon('activity', 'icon-sm')} ${role === 'trainer' ? 'Todo el equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
     </div>`;
   }
@@ -83,7 +83,7 @@
           ${rangeField('Fecha', a.from, a.to, '')}
         </div>
         <div class="pf-actions">
-          <button class="btn btn-ghost" data-noop>Limpiar</button>
+          <button class="btn btn-quiet" data-noop>Limpiar</button>
           <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
         </div>
         <p class="pf-util-hint" data-doc>${icon('info', 'icon-sm')} Los campos son un borrador: la consulta sale al presionar <b>Filtrar</b>. El equipo lo fija la ruta.</p>

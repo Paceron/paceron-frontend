@@ -151,7 +151,7 @@
       <div class="hs-groups" data-role="${role}">${cards}</div>
       <div class="hs-loadmore">
         <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
       </div>
       <div class="hs-demo-grid" data-doc>${selection()}${menuDemo(role)}</div>
       ${listStates(role)}
@@ -184,8 +184,8 @@
         <div class="hs-chart-head">
           <h2>Cumplimiento por sesión</h2>
           <div class="hs-chart-tools">
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
+            <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
+            <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
           </div>
         </div>
         ${H.chartSVG()}
@@ -222,8 +222,8 @@
       <div class="hs-bar">
         <a class="hs-backlink" href="${href('comparison')}">${icon('chevron-left', 'icon-sm')} Volver a la comparación</a>
         <div class="hs-chart-tools">
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
+          <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} <span>CSV</span></button>
+          <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} <span>PDF</span></button>
         </div>
       </div>
       <div class="hs-summary-band">

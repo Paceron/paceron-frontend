@@ -78,5 +78,5 @@
     },
   };
   window.TEAM.owed = roster.filter((r) => r.sub === 'vencido').length;
-  window.TEAM.pill = (id) => { const s = window.TEAM.status[id]; return `<span class="pill pill-${s.tone}">${window.PACERON.icon(s.icon, 'icon-sm')}${s.label}</span>`; };
+  window.TEAM.pill = (id) => { const s = window.TEAM.status[id]; if (id === 'activo') return `<span class="state">${s.label}</span>`; return `<span class="pill pill-${s.tone}">${window.PACERON.icon(s.icon, 'icon-sm')}${s.label}</span>`; };
 })();

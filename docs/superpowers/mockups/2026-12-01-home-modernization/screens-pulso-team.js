@@ -18,11 +18,11 @@
         <p class="tm-meta">${t.location} · ${t.members} corredores · ${window.CAL.plural(t.groups, 'grupo', 'grupos')}</p>
       </div>
       <div class="tm-head-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('info', 'icon-sm')} Sobre el equipo</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('info', 'icon-sm')} Sobre el equipo</button>
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
              <button class="btn btn-primary btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>`
-          : `<button class="btn btn-ghost btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
+          : `<button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
   }
@@ -33,20 +33,20 @@
     return `<div class="tm-banner">
       <div class="who"><span class="badge">${icon('card', 'icon-sm')}</span>
         <div><b>Membresía al día</b><small>Próxima cuota: ${s.fee}, vence el ${s.next}</small></div></div>
-      <button class="btn btn-ghost btn-sm" data-noop>Pagar cuota</button>
+      <button class="btn btn-tonal btn-sm" data-noop>Pagar cuota</button>
     </div>`;
   }
 
   function bar(ctx, view) {
     const items = [['roster', 'Corredores'], ctx.role === 'trainer' && ['groups', 'Grupos'], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias'], ['performance', 'Rendimiento']].filter(Boolean);
-    return `<div class="tm-bar"><div class="cal-seg" role="group" aria-label="Vista">${items.map(([v, label]) => `<a href="${v === 'performance' ? window.PACERON.href('performance', 'metrics') : href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div></div>`;
+    return `<div class="tm-bar"><div class="tabs" role="group" aria-label="Vista">${items.map(([v, label]) => `<a href="${v === 'performance' ? window.PACERON.href('performance', 'metrics') : href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div></div>`;
   }
 
   function requests() {
     return `<div class="tm-requests">${T.trainer.requests.map((r) => `<div class="tm-request">
         <span class="avatar">${r.initials}</span>
         <div class="grow"><b>${r.name} quiere entrar al equipo</b><small>${r.email} · ${r.when}</small></div>
-        <div class="page-actions"><button class="btn btn-ghost btn-sm" data-noop>Rechazar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
+        <div class="page-actions"><button class="btn btn-quiet btn-sm" data-noop>Rechazar</button><button class="btn btn-tonal btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
       </div>`).join('')}</div>`;
   }
 
@@ -58,11 +58,11 @@
       <div class="tm-mates">${T.runner.roster.map((r) => `<div><span class="avatar${r.you ? ' accent' : ''}">${r.initials}</span><p><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${r.since} en el equipo · General</small></p></div>`).join('')}</div></div>`;
 
   const compActions = (c, trainer) => {
-    if (c.state === 'pending') return trainer ? `<button class="btn btn-ghost btn-sm" data-noop>Rechazar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Aprobar</button>` : '<button class="btn btn-ghost btn-sm" data-noop>Cancelar propuesta</button>';
-    return `<button class="btn btn-ghost btn-sm" data-noop>Participantes</button><button class="btn btn-ghost btn-sm" data-noop>Ranking</button>${c.route ? '<button class="btn btn-ghost btn-sm" data-noop>Intentos</button>' : ''}${c.route && !trainer ? `<button class="btn btn-primary btn-sm ss-app" data-noop>${icon('play', 'icon-sm')} Correr</button>` : ''}`;
+    if (c.state === 'pending') return trainer ? `<button class="btn btn-quiet btn-sm" data-noop>Rechazar</button><button class="btn btn-tonal btn-sm" data-noop>${icon('check', 'icon-sm')} Aprobar</button>` : '<button class="btn btn-quiet btn-sm" data-noop>Cancelar propuesta</button>';
+    return `<button class="btn btn-quiet btn-sm" data-noop>Participantes</button><button class="btn btn-quiet btn-sm" data-noop>Ranking</button>${c.route ? '<button class="btn btn-quiet btn-sm" data-noop>Intentos</button>' : ''}${c.route && !trainer ? `<button class="btn btn-primary btn-sm ss-app" data-noop>${icon('play', 'icon-sm')} Correr</button>` : ''}`;
   };
   const compTabs = (list) => `<div class="cal-seg tm-comp-tabs" role="group" aria-label="Estado"><a href="#" data-noop aria-current="true">Activas: ${list.filter((c) => c.state === 'active').length}</a><a href="#" data-noop>Pendientes: ${list.filter((c) => c.state === 'pending').length}</a><a href="#" data-noop>Finalizadas</a></div>`;
-  const newComp = () => `<button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>`;
+  const newComp = () => `<button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>`;
   const pickers = () => `<div class="tm-fields"><div class="tm-field"><span class="k">Métrica</span><span class="box">Distancia${icon('chevron-down', 'icon-sm')}</span></div><div class="tm-field"><span class="k">Período</span><span class="box">Este mes${icon('chevron-down', 'icon-sm')}</span></div></div>`;
 
   function roster(ctx) {
@@ -70,13 +70,13 @@
     const rows = [...T.trainer.roster].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
     return `${requests()}<div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('sort', 'icon-sm')} Cumplimiento</button><button class="tm-chip" data-noop>Cuota vencida: ${T.owed}</button><span class="count">Últimos 30 días</span></div>
       <div class="card tm-pulse-list">${rows.map((r) => `<div><span class="avatar">${r.initials}</span>
-        <p class="who"><b>${r.name}</b><small>${r.group}${r.sessions == null ? '' : ` · ${r.sessions} sesiones · ${r.km} km`}</small></p>
+        <p class="who"><b>${r.name}</b><small>${window.CAL.grp(r.group)}${r.sessions == null ? '' : ` · ${r.sessions} sesiones · ${r.km} km`}</small></p>
         <span class="meter"><span class="bar" aria-hidden="true"><span style="width:${r.rate ?? 0}%"></span></span><b class="num">${r.rate == null ? 'Sin datos' : `${r.rate} %`}</b></span>
         <span class="state">${r.sub === 'activo' ? '' : T.pill(r.sub)}</span>${menu(r)}</div>`).join('')}</div>`;
   }
 
   function groups() {
-    return `<div class="tm-bar"><h2 class="tm-h2">2 grupos</h2><button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button></div>
+    return `<div class="tm-bar"><h2 class="tm-h2">2 grupos</h2><button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button></div>
       <div class="tm-groups">${T.trainer.groups.map((g) => {
         const list = T.trainer.roster.filter((r) => r.group === g.name);
         const rated = list.filter((r) => r.rate != null);

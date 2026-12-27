@@ -322,7 +322,7 @@
   // Corredores con menor cumplimiento del alcance aplicado (solo entrenador).
   P.lowestCompliance = () => `<div class="pf-chart pf-lowest">
       <div class="pf-chart-head"><div class="pf-chart-heading">${P.icon('users', 'icon-sm')}<span class="pf-chart-title">Menor cumplimiento</span></div>
-        <div class="pf-chart-acts"><a class="btn btn-ghost" href="${P.href('team', 'roster')}">Ver todos</a></div></div>
+        <div class="pf-chart-acts"><a class="btn btn-quiet" href="${P.href('team', 'roster')}">Ver todos</a></div></div>
       <div class="list">${window.PERF.trainer.lowest.map((r) => `<a class="row" href="${P.href('team', 'roster')}"><span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num">${r.rate}</b></a>`).join('')}</div>
     </div>`;
 

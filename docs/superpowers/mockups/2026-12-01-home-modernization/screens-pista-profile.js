@@ -99,7 +99,7 @@
         <p class="prp-pay-amount"><b>${n.amount}</b> vence ${n.due}</p>
         <p class="prp-note">${n.team}, cuota ${n.number}</p>
       </div>
-      <a class="btn btn-ghost btn-sm" href="${href('finances', 'history')}">${icon('file', 'icon-sm')} Ver historial</a>
+      <a class="btn btn-quiet btn-sm" href="${href('finances', 'history')}">${icon('file', 'icon-sm')} Ver historial</a>
       <button class="btn btn-primary btn-sm" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button>
     </section>`;
   }
@@ -121,12 +121,12 @@
         ${p.hasTrainerRole ? `<div class="prp-baja-col">
           <b>Perfil de entrenador</b>
           <p>Volvés a quedar solo con el perfil de corredor. Podés reactivarlo cuando quieras.</p>
-          <button class="btn btn-ghost btn-sm is-danger" data-noop>Dar de baja perfil de entrenador</button>
+          <button class="btn btn-quiet is-danger btn-sm" data-noop>Dar de baja perfil de entrenador</button>
         </div>` : ''}
         <div class="prp-baja-col">
           <b>Cuenta</b>
           <p>Desactiva tu acceso a Paceron. Podés solicitar la reactivación más adelante.</p>
-          <button class="btn btn-ghost btn-sm is-danger" data-noop>Borrar cuenta</button>
+          <button class="btn btn-quiet is-danger btn-sm" data-noop>Borrar cuenta</button>
         </div>
       </div>
     </section>`;

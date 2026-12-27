@@ -39,7 +39,7 @@ html[data-theme='dark'] {
   display: grid; gap: 4px; min-width: 0; padding: 14px 16px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
-.pf-kpi .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.pf-kpi .k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-kpi .v { font-size: 25px; font-weight: 820; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .pf-kpi .v small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .pf-kpi .s { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
@@ -81,7 +81,7 @@ html[data-theme='dark'] {
 .pf-field { min-width: 0; }
 .pf-field .k {
   display: block; margin-bottom: 5px; color: var(--muted);
-  font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+  font-size: 12px; font-weight: 650;
 }
 .pf-field .box {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -95,17 +95,16 @@ html[data-theme='dark'] {
   flex: 1; min-width: 0; padding: 6px 9px; border: 1px solid var(--line-strong);
   border-radius: 10px; background: var(--surface-2);
 }
-.pf-mini .kl { display: block; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pf-mini .kl { display: block; color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-mini .kv { display: flex; align-items: baseline; gap: 3px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pf-mini .kv small { color: var(--muted); font-size: 11px; font-weight: 650; }
 .pf-mini.is-error { border-color: var(--pf-missed); }
 .pf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.pf-actions .btn { min-height: 34px; padding: 0 14px; font-size: 12px; }
 .pf-actions .btn[disabled], .pf-actions .btn.is-disabled { opacity: .45; }
 
 /* ---------- grilla de gráficos ---------- */
 .pf-grid-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
-.pf-grid-title { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.pf-grid-title { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-grid-title .icon { width: 15px; height: 15px; }
 .pf-grid-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .pf-grid-acts button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 8px; border-radius: 999px; color: var(--muted); font-size: 11px; font-weight: 750; }
@@ -125,7 +124,6 @@ html[data-theme='dark'] {
 }
 .pf-chart-sub { margin-top: 3px; color: var(--muted); font-size: 11.5px; }
 .pf-chart-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.pf-chart-acts .btn { min-height: 28px; padding: 0 9px; font-size: 11px; }
 .pf-icon-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--muted); }
 .pf-icon-btn:hover { background: var(--surface-2); color: var(--text); }
 .pf-icon-btn .icon { width: 15px; height: 15px; }
@@ -144,7 +142,7 @@ html[data-theme='dark'] {
 .pf-radar-scale { margin-top: 2px; color: var(--muted); font-size: 11px; text-align: center; }
 .pf-axes { display: grid; gap: 11px; }
 .pf-axis-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.pf-axis-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.pf-axis-label { color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-axis-head b { font-size: 11.5px; font-weight: 750; }
 .pf-axis-track { height: 6px; margin-top: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .pf-axis-track span { display: block; height: 100%; border-radius: 999px; background: var(--chart-line); }
@@ -193,7 +191,7 @@ html[data-theme='dark'] {
 .pf-donut-slice[data-band='unknown'] { stroke: var(--pf-unknown); }
 .pf-donut-wrap .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .pf-donut-wrap .center b { font-size: 21px; font-weight: 820; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.pf-donut-wrap .center small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+.pf-donut-wrap .center small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-bands-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 14px; align-items: center; }
 .pf-bands-row .pf-plot { max-width: none; }
 .pf-bands-row .pf-axis-row { max-width: none; }
@@ -260,7 +258,7 @@ html[data-theme='dark'] {
   display: grid; place-content: center; justify-items: center; gap: 3px; padding: 12px 14px; min-width: 156px;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); text-align: center;
 }
-.pf-ab-delta .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.pf-ab-delta .k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-ab-delta b { font-size: 20px; font-weight: 820; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pf-ab-delta small { color: var(--muted); font-size: 11px; }
 .pf-ab-delta .up { color: var(--accent-deep); }
@@ -291,7 +289,7 @@ html[data-theme='dark'] {
 }
 .pf-pista .pf-fact { padding: 14px 0; }
 .pf-pista .pf-fact + .pf-fact { padding-left: 16px; border-left: 1px solid var(--line); }
-.pf-pista .pf-fact .k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.pf-pista .pf-fact .k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .pf-pista .pf-fact .v { margin-top: 4px; font-size: 27px; font-weight: 830; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 .pf-pista .pf-fact .v small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .pf-pista .pf-fact .s { margin-top: 4px; color: var(--muted); font-size: 11.5px; }

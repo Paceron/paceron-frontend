@@ -18,7 +18,7 @@
     <td class="at-td-wide">${r.ok ? A.how(r) : r.marked ? 'Marcada, sin guardar' : ''}</td>
     <td class="at-td-end">${r.ok ? A.remove(r) : ''}</td></tr>`;
 
-  const register = () => `${head(`${A.current.name} · ${A.date}, ${A.current.time}`, `<button class="btn btn-ghost at-narrow-qr" data-noop>${icon('qr')} Código QR</button>`)}
+  const register = () => `${head(`${A.current.name} · ${A.date}, ${A.current.time}`, `<button class="btn btn-tonal at-narrow-qr" data-noop>${icon('qr')} Código QR</button>`)}
     ${selector(true)}
     <div class="at-cols">
       <section class="card flush at-sheet">

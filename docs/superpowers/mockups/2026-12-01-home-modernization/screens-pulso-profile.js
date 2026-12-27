@@ -99,12 +99,12 @@
       ${p.hasTrainerRole ? `<div class="pru-danger-block">
         <b>Perfil de entrenador</b>
         <p>Volvés a quedar solo con el perfil de corredor. Podés reactivarlo cuando quieras.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('whistle', 'icon-sm')} Dar de baja perfil de entrenador</button>
+        <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('whistle', 'icon-sm')} Dar de baja perfil de entrenador</button>
       </div>` : ''}
       <div class="pru-danger-block">
         <b>Cuenta</b>
         <p>Desactiva tu acceso a Paceron. Podés solicitar la reactivación más adelante.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('trash', 'icon-sm')} Borrar cuenta</button>
+        <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar cuenta</button>
       </div>
     </div>`;
   }

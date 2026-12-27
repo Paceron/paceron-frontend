@@ -15,8 +15,8 @@
     ? `<div class="at-tile is-ok"><span class="avatar">${r.initials}</span><b>${r.name}</b><small>${A.how(r)}</small>${A.remove(r)}</div>`
     : `<label class="at-tile"><input type="checkbox"${r.marked ? ' checked' : ''}><span class="avatar">${r.initials}</span><b>${r.name}</b><small>${r.marked ? 'Sin guardar' : 'Tocá para marcar'}</small></label>`);
 
-  const register = () => `<div class="page-head"><div><h1>Asistencia</h1></div><a class="btn btn-ghost" href="${href('seleccion')}">Cambiar sesión</a></div>
-    ${hero(`<button class="btn btn-ghost" data-noop>${icon('qr')} Código QR</button>`)}
+  const register = () => `<div class="page-head"><div><h1>Asistencia</h1></div><a class="btn btn-quiet" href="${href('seleccion')}">Cambiar sesión</a></div>
+    ${hero(`<button class="btn btn-tonal" data-noop>${icon('qr')} Código QR</button>`)}
     <section><div class="section-head"><h2 class="card-title">Sin confirmar, ${A.open.length}</h2></div><div class="at-tiles">${A.open.map(tile).join('')}</div></section>
     <section><div class="section-head"><h2 class="card-title">Asistieron, ${A.done.length}</h2></div><div class="at-tiles">${A.done.map(tile).join('')}</div></section>
     ${A.save()}${A.docs()}`;

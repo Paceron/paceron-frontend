@@ -22,7 +22,7 @@
       ? `<a class="btn btn-primary" href="${href('attendance')}">${icon('qr')}Tomar asistencia</a>`
       : `<a class="btn btn-primary" href="${href('calendar', 'day')}">Ver entrenamiento</a>`;
     const app = `<a class="btn btn-primary" href="${href('session', 'prestart')}">${icon('play')}Iniciar entrenamiento</a>
-      ${trainer ? `<a class="btn pc-btn-hero" href="${href('attendance')}">${icon('qr')}Tomar asistencia</a>` : ''}`;
+      ${trainer ? `<a class="btn btn-quiet" href="${href('attendance')}">${icon('qr')}Tomar asistencia</a>` : ''}`;
     return `<section class="pc-hero" aria-label="Próximo entrenamiento">
       <div class="pc-hero-time"><span>Hoy</span><b class="num">${n.time}</b><small class="num">hasta las ${n.end}</small></div>
       <div class="pc-hero-copy">
@@ -31,7 +31,7 @@
         <p>${icon('pin')}${n.place}</p>
       </div>
       <div class="pc-hero-actions">
-        <div class="pc-only-web">${web}${trainer ? `<a class="btn pc-btn-hero" href="${href('calendar', 'day')}">Ver detalle</a>` : ''}</div>
+        <div class="pc-only-web">${web}${trainer ? `<a class="btn btn-quiet" href="${href('calendar', 'day')}">Ver detalle</a>` : ''}</div>
         <div class="pc-only-app">${app}</div>
       </div>
     </section>`;
@@ -47,7 +47,7 @@
   };
 
   const after = (role) => card('Después', `<div class="list">${X.after[role].map((r) => `<a class="row pc-next" href="${href('calendar', 'day')}">
-      <span class="time num">${r.when}</span><span class="row-main"><b>${r.title}</b><small>${r.sub}</small></span>${icon('chevron')}
+      <span class="time num">${r.when}</span><span class="row-main"><b>${r.title}</b><small>${r.group ? `${window.CAL.grp(r.group)} · ` : ''}${r.sub}</small></span>${icon('chevron')}
     </a>`).join('')}</div>`, { action: link('Calendario', href('calendar')), cls: 'pc-after' });
 
   const week = (role) => card('Esta semana', `<div class="pc-week">${X.calendar[role].slice(0, 7).map((day) => {
@@ -57,14 +57,14 @@
     return `<a class="pc-day${day.today ? ' is-today' : ''}" href="${href('calendar', 'day')}"
         aria-label="${day.long} ${day.n}: ${count === 1 ? '1 sesión' : `${count} sesiones`}">
       <span class="pc-day-head"><span>${day.dow}</span><b class="num">${day.n}</b></span>
-      <span class="pc-day-items">${count ? items.slice(0, 2).map((a) => `<span>${a.time ? `<i class="num">${a.time}</i>` : ''}${a.title}</span>`).join('') : '<em>Sin sesiones</em>'}
+      <span class="pc-day-items">${count ? items.slice(0, 2).map((a) => `<span class="cd-chip"${window.CAL.tag(a)}>${a.time ? `<i class="num">${a.time}</i>` : ''}${a.title}</span>`).join('') : '<em>Sin sesiones</em>'}
         ${more > 0 ? `<strong>+${more} más</strong>` : ''}</span>
       <span class="pc-day-count num">${count || '–'}</span>
     </a>`;
-  }).join('')}</div>`, { cls: 'pc-week-card' });
+  }).join('')}</div>${window.CAL.key()}`, { cls: 'pc-week-card' });
 
   const figures = (rows) => `<dl class="pc-figures">${rows.map((k) => `<div><dt>${k.label}</dt>
-    <dd class="num">${k.value}${k.unit ? `<small>${k.unit}</small>` : ''}</dd></div>`).join('')}</dl>`;
+    <dd class="num">${k.owed ? `<span class="is-owed">${k.value}</span>` : k.value}${k.unit ? `<small>${k.unit}</small>` : ''}</dd>${k.part ? window.PACERON.part(...k.part) : ''}</div>`).join('')}</dl>`;
 
   const select = (label) => `<button class="pc-select" data-noop>${label}${icon('chevron-down')}</button>`;
 
@@ -117,7 +117,7 @@
     ? `<button class="btn btn-primary" data-noop aria-label="Invitar corredores">${icon('send')}<span>Invitar</span></button><button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', '')}</button>`
     : `<button class="icon-btn" data-noop aria-label="Más acciones del equipo">${icon('more', '')}</button>`}</div>
       </header>
-      <nav class="pc-tabs" aria-label="Secciones del equipo">${tabs.map(([v, l]) => `<a href="${v === 'performance' ? href('performance') : href('team', v)}"${v === 'roster' ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+      <nav class="tabs" aria-label="Secciones del equipo">${tabs.map(([v, l]) => `<a href="${v === 'performance' ? href('performance') : href('team', v)}"${v === 'roster' ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   }
 
   const rate = (r) => (r.rate == null
@@ -131,7 +131,7 @@
     return `<section class="pc-request" aria-label="Solicitud de ingreso">
         <span class="avatar">${rq.initials}</span>
         <p><b>${rq.name} quiere entrar al equipo</b><span>${rq.email} · ${rq.when}</span></p>
-        <div><button class="btn btn-ghost" data-noop>Rechazar</button><button class="btn btn-ghost" data-noop>${icon('check')}Aceptar</button></div>
+        <div><button class="btn btn-quiet" data-noop>Rechazar</button><button class="btn btn-tonal" data-noop>${icon('check')}Aceptar</button></div>
       </section>
       <div class="pc-tools">
         <label class="pc-search">${icon('search')}<input type="search" placeholder="Buscar por nombre o email" aria-label="Buscar corredor"></label>
@@ -144,7 +144,7 @@
           <thead><tr><th>Corredor</th><th>Grupo</th><th aria-sort="descending">Cuota ${icon('chevron-down')}</th><th class="right">Sesiones</th><th class="right">Distancia</th><th>Cumplimiento</th><th>En el equipo</th><th><span class="pc-sr">Acciones</span></th></tr></thead>
           <tbody>${rows.map((r) => `<tr>
             <td><span class="tm-person"><span class="avatar">${r.initials}</span><span><b>${r.name}</b><small>${r.email}</small></span></span></td>
-            <td>${r.group}</td><td>${subPill(r.sub)}</td>
+            <td>${window.CAL.grp(r.group)}</td><td>${subPill(r.sub)}</td>
             <td class="right num">${r.sessions ?? '–'}</td><td class="right num">${r.km ? `${r.km} km` : '–'}</td>
             <td>${rate(r)}</td><td>${r.since}</td>
             <td class="right"><button class="icon-btn" data-noop aria-label="Acciones de ${r.name}">${icon('more', '')}</button></td>
@@ -163,7 +163,7 @@
     const s = window.TEAM.runner.subscription;
     return `<section class="pc-member">
         <p><b>Membresía al día</b><span>Próxima cuota: ${s.fee}, vence el ${s.next}</span></p>
-        <button class="btn btn-ghost" data-noop>Pagar cuota</button>
+        <button class="btn btn-tonal" data-noop>Pagar cuota</button>
       </section>
       ${card('Tus compañeros', `<div class="pc-mates">${window.TEAM.runner.roster.map((m) => `<div>
         <span class="avatar${m.you ? ' accent' : ''}">${m.initials}</span>
@@ -182,10 +182,10 @@
     return `<section class="page pc pf">
       <header class="page-head">
         <div><p class="pf-crumb">Equipos › ${ctx.d.team.name}</p><h1>Rendimiento</h1></div>
-        <div class="page-actions"><button class="btn btn-ghost" data-noop>${icon('download')}CSV</button><button class="btn btn-ghost" data-noop>${icon('file')}PDF</button></div>
+        <div class="page-actions"><button class="btn btn-quiet" data-noop>${icon('download')}CSV</button><button class="btn btn-quiet" data-noop>${icon('file')}PDF</button></div>
       </header>
       <div class="pc-perf-bar">
-        <nav class="pc-tabs" aria-label="Vistas de rendimiento"><a href="${href('performance', 'metrics')}" aria-current="page">Métricas</a><a href="${href('performance', 'comparison')}">Comparación</a></nav>
+        <nav class="tabs" aria-label="Vistas de rendimiento"><a href="${href('performance', 'metrics')}" aria-current="page">Métricas</a><a href="${href('performance', 'comparison')}">Comparación</a></nav>
         <div class="pc-perf-tools">
           <button class="pc-select" data-noop aria-expanded="false">${icon('filter')}Filtros: <b class="num">${trainer ? 7 : 6}</b>${icon('chevron-down')}</button>
           <button class="pc-select is-warn" data-noop aria-expanded="false">${icon('alert')}Calidad: <b class="num">5</b> avisos${icon('chevron-down')}</button>
@@ -223,7 +223,7 @@
     ? 'Necesita el mapa y la conexión del teléfono. Desde acá podés tomar asistencia y, cuando termine, revisar los registros.'
     : 'Necesita el GPS del teléfono. Desde acá podés cargar o revisar tus series cuando termines.'}</p>
       <div>${ctx.role === 'trainer' ? `<a class="btn btn-primary" href="${href('attendance')}">Tomar asistencia</a>` : `<a class="btn btn-primary" href="${href('session', 'review')}">Revisar mis series</a>`}
-      <a class="btn btn-ghost" href="${href('calendar')}">Volver al calendario</a></div>
+      <a class="btn btn-quiet" href="${href('calendar')}">Volver al calendario</a></div>
     </div>`;
 
   const slide = (label, ic, cls = '') => `<button class="pc-slide ${cls}" data-noop aria-label="Deslizar para ${label.toLowerCase()}"><span>${icon(ic, 'icon-lg')}</span>${label}${icon('chevron')}</button>`;

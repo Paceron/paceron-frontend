@@ -17,7 +17,7 @@
   const doneLane = (r) => `<div class="at-lane"><span class="at-ok">${icon('check')}</span><b>${r.name}</b><small class="num">${r.at} ${r.source === 'QR' ? 'QR' : 'a mano'}</small>${A.remove(r)}</div>`;
 
   const register = () => `<div class="page-head"><div><a class="at-back" href="${href('seleccion')}">${icon('chevron-left')} Sesiones</a><h1>${A.current.name}</h1><p class="sub">${A.date}, ${A.current.time} a ${A.current.end} · ${A.current.group}</p></div>
-      <button class="btn btn-ghost" data-noop>${icon('qr')} Código QR</button></div>
+      <button class="btn btn-tonal" data-noop>${icon('qr')} Código QR</button></div>
     <div class="at-workspace">${rail(true)}
       <div class="stack">
         <div class="at-board">

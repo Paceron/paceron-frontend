@@ -23,8 +23,8 @@
         <p class="sub">${ctx.d.team.name} · ${P.period} · ${d.scope}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
       </div>
     </div>`;
   }
@@ -32,7 +32,7 @@
   function tabs(view, role) {
     const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
     return `<div class="pf-tabs">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
+      <div class="tabs" role="group" aria-label="Vista">${seg}</div>
       <span class="pf-scope-note">${icon('filter', 'icon-sm')} ${role === 'trainer' ? 'Todo el equipo' : 'Tus series'} · ${P.granularity.toLowerCase()}</span>
     </div>`;
   }
@@ -81,7 +81,7 @@
           ${rangeField('Fecha', a.from, a.to, '')}
         </div>
         <div class="pf-actions">
-          <button class="btn btn-ghost" data-noop>Limpiar</button>
+          <button class="btn btn-quiet" data-noop>Limpiar</button>
           <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
         </div>
         <p class="pf-util-hint" data-doc>${icon('info', 'icon-sm')} Borrador: se consulta al presionar <b>Filtrar</b>. Minimizado, el conteo queda en la pestaña. El equipo lo fija la ruta.</p>

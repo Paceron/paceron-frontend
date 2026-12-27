@@ -15,7 +15,7 @@
     if (role === 'trainer') views.push({ id: 'received', label: 'Cobros' });
     views.push({ id: 'history', label: 'Pagos' });
     const seg = role === 'trainer'
-      ? `<div class="cal-seg" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
+      ? `<div class="tabs" role="group" aria-label="Vista">${views.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('')}</div>`
       : `<span class="fi-title-note">${icon('card', 'icon-sm')} Historial de pagos</span>`;
     return `<div class="fi-bar">${seg}<span class="fi-note">${view === 'received' ? 'Neto = cobrado − comisión Paceron 5%' : 'Comprobante en PDF · pagos aprobados'}</span></div>`;
   }
@@ -146,7 +146,7 @@
     const empty = variant === 'received' ? F.states.emptyReceived : F.states.emptyHistory;
     return `<div class="fi-list-foot">
       <span class="fi-note">${shown} de ${total} ${noun}</span>
-      <button class="btn btn-ghost btn-sm" data-noop>Cargar más</button>
+      <button class="btn btn-quiet btn-sm" data-noop>Cargar más</button>
     </div>
     <div class="fi-states" data-doc>
       <span><b>Cargando</b> esqueleto de 4 filas</span>

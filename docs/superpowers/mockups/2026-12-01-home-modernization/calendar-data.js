@@ -65,7 +65,19 @@
     };
   };
 
+  // Color de grupo según su orden en el equipo. El corredor ve un solo grupo:
+  // para esa vista no hay nada que distinguir y queda el verde de marca.
+  const GROUPS = ['General', 'Avanzado'];
+  const runnerView = () => document.documentElement.dataset.role === 'runner';
+  const groupAttr = (name) => (runnerView() || !GROUPS.includes(name) ? '' : ` data-g="${GROUPS.indexOf(name) + 1}"`);
+  const pres = (a) => a.inPerson ?? (a.kind === 'Presencial' || a.mode === 'Presencial');
+
   window.CAL = {
+    groupAttr,
+    grp: (name) => (groupAttr(name) ? `<span class="grp"${groupAttr(name)}>${name}</span>` : name),
+    mode: (kind) => `<span class="mode" data-mode="${kind === 'Presencial' ? 'pres' : 'async'}">${window.PACERON.icon(kind === 'Presencial' ? 'pin' : 'run')}${kind}</span>`,
+    tag: (a) => `${groupAttr(a.group)} data-mode="${pres(a) ? 'pres' : 'async'}"`,
+    key: () => `<p class="key">${runnerView() ? '' : GROUPS.map((g) => `<span class="grp"${groupAttr(g)}>${g}</span>`).join('')}<span class="is-pres">Presencial</span><span class="is-async">Asíncrona</span></p>`,
     monthLabel: 'Diciembre 2026', weekLabel: '30 nov al 6 dic', dow: DOW, dowLong: LONG, today: 1, days,
     trainer: { ...forRole('trainer'), filters: { team: 'Todos los equipos', group: 'Todos los grupos', groups: ['Todos', 'General', 'Avanzado'], teams: [['Todos los equipos', 'Todos'], ['Runners Mendoza', 'Runners'], ['Trail Norte', 'Trail']] } },
     runner: { ...forRole('runner'), filters: { team: 'Atletas del Río', group: 'General' } },

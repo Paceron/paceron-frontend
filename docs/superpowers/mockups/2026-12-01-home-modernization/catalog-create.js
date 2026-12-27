@@ -28,7 +28,7 @@ window.CATALOG_CREATE = (function () {
     ? `<button class="cg-link" data-noop>Usado en ${plural(n, one, many)}</button>`
     : '<span class="cg-unused">Sin usar</span>');
   const more = (name) => `<button class="cg-icon-btn" data-noop aria-label="Más opciones de ${name}">${icon('more', 'icon-sm')}</button>`;
-  const seg = (view) => `<div class="cal-seg cg-seg" role="group" aria-label="Tipo de contenido">${VIEWS.map(([id, label]) => `<a href="${href(id)}" ${id === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div>`;
+  const seg = (view) => `<div class="tabs cg-seg" role="group" aria-label="Tipo de contenido">${VIEWS.map(([id, label]) => `<a href="${href(id)}" ${id === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div>`;
   const create = (view) => {
     const v = VIEWS.find(([id]) => id === view);
     return `<a class="btn btn-primary btn-sm" href="${href(v[3])}">${icon('plus', 'icon-sm')} ${v[2]}</a>`;
@@ -49,10 +49,10 @@ window.CATALOG_CREATE = (function () {
   const days = (plan, open) => `<div class="cg-days">${plan.days.map((d) => `<div class="cg-day is-${dayType(d)}"><span class="cg-day-n">Día ${d.n}</span><div class="cg-day-main">${d.activities.length ? d.activities.map(activity).join('') : '<b>Descanso</b>'}${open && d.n === 1 ? roles(d.activities[0].session) : ''}</div></div>`).join('')}</div>`;
   const daysHead = () => '<div class="cg-subhead"><b>Días del plan</b><div class="cal-seg cg-toggle" role="group" aria-label="Vista de días"><a aria-current="true">Lista</a><a>Calendario</a></div></div>';
   const planActions = () => `<div class="cg-actions">
-      <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Asignar a un grupo</a>
+      <a class="btn btn-tonal btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Asignar a un grupo</a>
       <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
-      <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-      <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
+      <button class="btn btn-quiet btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
+      <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button>
     </div>`;
   const planFacts = (p) => [
     [p.stats.days, 'días'], [p.stats.sessions.length, 'sesiones'], [p.stats.presencial, 'presenciales'], [p.stats.async, 'asíncronas'], [p.stats.restDays, 'descansos'],
@@ -62,14 +62,14 @@ window.CATALOG_CREATE = (function () {
   const SELECTED = NOTES ? ['Trote suave', 'Cuestas largas'] : [];
   const isSelected = (name) => SELECTED.includes(name);
   const checkbox = (name) => (NOTES ? `<span class="cg-checkbox${isSelected(name) ? ' is-on' : ''}">${isSelected(name) ? icon('check', 'icon-xs') : ''}</span>` : more(name));
-  const selectButton = () => `<button class="btn btn-ghost btn-sm${NOTES ? ' is-on' : ''}" aria-pressed="${NOTES}" data-noop>Seleccionar</button>`;
+  const selectButton = () => `<button class="btn btn-tonal btn-sm${NOTES ? ' is-on' : ''}" aria-pressed="${NOTES}" data-noop>Seleccionar</button>`;
   const bulkBar = () => (NOTES ? `<div class="cg-bulk">
       <div class="cg-bulk-info"><b>2 seleccionados</b><small>${SELECTED.join(', ')}</small></div>
       <div class="cg-bulk-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('book', 'icon-sm')} Adjuntar a sesión</button>
-        <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
-        <button class="btn btn-ghost btn-sm" data-noop>Cancelar</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
+        <button class="btn btn-tonal btn-sm" data-noop>${icon('book', 'icon-sm')} Adjuntar a sesión</button>
+        <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
+        <button class="btn btn-quiet btn-sm" data-noop>Cancelar</button>
       </div>
     </div>` : '');
 
@@ -78,7 +78,7 @@ window.CATALOG_CREATE = (function () {
       <p class="cg-desc">${s.description}</p>
       <div class="cg-rows">${s.exercises.map((e) => `<div class="cg-row"><div class="cg-row-main"><small>${C.roleLabels[e.role]}</small><b>${exLabel(e)}</b><small>${kindOf(e.name).detail}</small></div>${kindChip(e.name)}</div>`).join('')}</div>
       <div><div class="cg-subhead"><b>Planes que la usan</b></div><p class="cg-desc">${s.usedInPlans.join(', ')}</p></div>
-      <div class="cg-actions"><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button></div>
+      <div class="cg-actions"><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button><button class="btn btn-quiet btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button></div>
     </div>`;
 
   const DOCS = {
@@ -124,7 +124,7 @@ window.CATALOG_CREATE = (function () {
           <p>Como corredor, tus entrenamientos aparecen en el calendario y en tu historial.</p>
           <div class="cg-fallback-actions">
             <a class="btn btn-primary btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
-            <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('activity', 'icon-sm')} Ver historial</a>
+            <a class="btn btn-quiet btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('activity', 'icon-sm')} Ver historial</a>
           </div>
         </div>
       </div>
@@ -148,7 +148,7 @@ window.CATALOG_CREATE = (function () {
       <a class="cg-back" href="${href(o.back)}">${icon('chevron-left', 'icon-sm')} ${o.trail}</a>
       <div class="page-head cg-create-head">
         <div><h1>${o.title}</h1></div>
-        <div class="page-actions"><a class="btn btn-ghost" href="${href(o.back)}">Cancelar</a><button class="btn btn-primary" data-noop>${icon('check', 'icon-sm')} ${o.submit}</button></div>
+        <div class="page-actions"><a class="btn btn-quiet" href="${href(o.back)}">Cancelar</a><button class="btn btn-primary" data-noop>${icon('check', 'icon-sm')} ${o.submit}</button></div>
       </div>
       <div class="cg-create-grid${o.asideFirst ? ' is-aside-first' : ''}">
         <div class="stack">${o.main}</div>
@@ -182,7 +182,7 @@ window.CATALOG_CREATE = (function () {
         </div>
         <div class="card cg-panel">
           <nav class="cg-daynav" aria-label="Días del plan">${all.map((n) => `<button class="is-${sampleOf(n)}" data-noop ${n === 1 ? 'aria-current="true"' : ''} aria-label="Día ${n}">${n}</button>`).join('')}</nav>
-          <div class="cg-panel-head"><h2>Día 1</h2><button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar actividad</button></div>
+          <div class="cg-panel-head"><h2>Día 1</h2><button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar actividad</button></div>
           <div class="cg-activity-edit">
             <div class="cg-activity-head"><div class="cal-seg" role="group" aria-label="Tipo de actividad"><a aria-current="true">Entrenamiento</a><a>Otra</a></div><button class="cg-icon-btn" data-noop aria-label="Quitar actividad">${icon('trash', 'icon-sm')}</button></div>
             ${box('Sesión', v.session, { chevron: true })}
@@ -221,10 +221,10 @@ window.CATALOG_CREATE = (function () {
         <div class="card cg-panel">
           <div class="cg-panel-head"><h2>Ejercicios</h2><span class="cg-hint">${plural(v.exercises.length, 'ejercicio', 'ejercicios')}, ${plural(v.exercises.reduce((n, e) => n + e.repeat, 0), 'serie', 'series')}</span></div>
           <ol class="cg-exs">${v.exercises.map(exerciseRow).join('')}</ol>
-          <button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar ejercicio</button>
+          <button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar ejercicio</button>
         </div>`,
       aside: `<div class="card cg-panel cg-source">
-          <div class="cg-panel-head"><h2>Catálogo de ejercicios</h2><button class="btn btn-ghost btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear</button></div>
+          <div class="cg-panel-head"><h2>Catálogo de ejercicios</h2><button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Crear</button></div>
           ${search()}
           <ul>${C.exercises.map((e) => `<li><span class="cg-kind is-icon ${KINDS[e.kind].cls}">${icon(KINDS[e.kind].icon, 'icon-xs')}</span><div class="cg-row-main"><b>${e.name}</b><small>${e.detail}</small></div><button class="cg-icon-btn" data-noop aria-label="Agregar ${e.name}">${icon('plus', 'icon-sm')}</button></li>`).join('')}</ul>
         </div>`,
@@ -242,7 +242,7 @@ window.CATALOG_CREATE = (function () {
             <div class="cg-kinds">${Object.entries(KINDS).map(([kind, k]) => `<button class="cg-kind ${k.cls}${kind === v.kind ? ' is-on' : ''}" aria-pressed="${kind === v.kind}" data-noop>${icon(k.icon, 'icon-xs')}<span>${C.kindLabels[kind]}</span></button>`).join('')}</div>
           </div>
           ${v.fields.map((f) => box(`${f.label}${f.req === 'Opcional' ? ' (opcional)' : f.req === 'Se calcula' ? ' (se calcula sola)' : ''}`, f.value, { muted: f.muted, chevron: f.chevron })).join('')}
-          <div class="cg-form-foot"><a class="btn btn-ghost" href="${href('exercises')}">Cancelar</a><button class="btn btn-primary" data-noop>Crear ejercicio</button></div>
+          <div class="cg-form-foot"><a class="btn btn-quiet" href="${href('exercises')}">Cancelar</a><button class="btn btn-primary" data-noop>Crear ejercicio</button></div>
         </div>
       </div>
     </div>`;

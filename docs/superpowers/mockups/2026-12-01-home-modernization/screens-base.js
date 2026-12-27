@@ -29,21 +29,11 @@
 
   const nextCard = (d, role) => `
     <article class="card b-next">
-      <div class="b-next-watermark" aria-hidden="true">${icon(d.next.type === 'Presencial' ? 'pin' : 'run', 'icon-lg')}</div>
+      <span class="b-next-icon">${icon(d.next.type === 'Presencial' ? 'pin' : 'run')}</span>
       <div class="b-next-body">
-        <p class="b-next-kicker">Siguiente entrenamiento</p>
-        <div class="b-next-title-row">
-          <span class="b-next-icon">${icon(d.next.type === 'Presencial' ? 'pin' : 'run', 'icon-sm')}</span>
-          <div>
-            <h2>${d.next.title}</h2>
-            <p class="b-next-date">Hoy, 01/12/2026</p>
-          </div>
-        </div>
-        <div class="b-next-scope">
-          <span>${icon('users', 'icon-sm')}${d.team.name}</span>
-          <span>${icon('users', 'icon-sm')}${d.next.group}</span>
-        </div>
-        <p class="b-next-place">${icon('pin', 'icon-sm')}${d.next.time}–${d.next.end}${d.next.place ? ` · ${d.next.place}` : ''}</p>
+        <h2>${d.next.title}</h2>
+        <p class="b-next-date num">Hoy, de ${d.next.time} a ${d.next.end}</p>
+        <p class="b-next-place">${d.team.name}, ${d.next.group}${d.next.place ? `<br>${d.next.place}` : ''}</p>
       </div>
       <div class="b-next-act">${role === 'trainer'
     ? `<a class="btn btn-primary ss-web" href="${window.PACERON.href('attendance', 'registro')}">${icon('qr', 'icon-sm')} Tomar asistencia</a>`
@@ -54,10 +44,10 @@
   const trainerHome = (ctx) => {
     const { d } = ctx;
     const period = [
-      ['Sesiones realizadas', '12<small>de 18</small>', 'calendar'],
-      ['Presenciales realizadas', '9<small>de 14</small>', 'users'],
-      ['Cobrado, neto', '$ 179.550', 'card'],
-      ['Adeudado', '$ 46.550', 'clock'],
+      ['Sesiones realizadas', '12<small>de 18</small>', window.PACERON.part(12, 18)],
+      ['Presenciales realizadas', '9<small>de 14</small>', window.PACERON.part(9, 14)],
+      ['Cobrado, neto', '$ 179.550', ''],
+      ['Adeudado', '<span class="is-owed">$ 46.550</span><small>3 cuotas</small>', ''],
     ];
     const structure = [
       ['Equipos activos', '2', 'users'],
@@ -82,23 +72,16 @@
             ${picker('Mes')}
           </div>
           <div class="b-kpi-grid">
-            ${period.map(([label, value, ic]) => `<div class="b-kpi">
-              <span class="b-kpi-icon">${icon(ic, 'icon-sm')}</span>
+            ${period.map(([label, value, part]) => `<div class="b-kpi">
               <p class="b-kpi-label">${label}</p>
-              <p class="b-kpi-value num">${value}</p>
+              <p class="b-kpi-value num">${value}</p>${part}
             </div>`).join('')}
           </div>
         </article></div>
         <aside class="b-aside">${dueCard(d, 'trainer')}
         <article class="card b-kpi-card">
-          <p class="b-structure-head">${icon('users', 'icon-sm')} Tu estructura actual</p>
-          <div class="b-kpi-grid is-pair">
-            ${structure.map(([label, value, ic]) => `<div class="b-kpi">
-              <span class="b-kpi-icon">${icon(ic, 'icon-sm')}</span>
-              <p class="b-kpi-label">${label}</p>
-              <p class="b-kpi-value num">${value}</p>
-            </div>`).join('')}
-          </div>
+          <div class="b-card-head"><span class="b-card-icon">${icon('users', 'icon-sm')}</span><h2>Tus equipos</h2></div>
+          <div class="list">${structure.map(([label, value]) => `<a class="row" href="${window.PACERON.href('team', 'roster')}"><span class="row-main"><b>${label}</b></span><b class="b-kpi-value num">${value}</b>${icon('chevron', 'icon-sm')}</a>`).join('')}</div>
         </article></aside></div>
       </section>`;
   };
@@ -188,7 +171,7 @@
           ${icon('chevron', 'icon-sm')}
         </div>`).join('')}
       </div>
-      <button class="btn btn-ghost btn-sm b-recent-more">Ver historial ${icon('chevron', 'icon-sm')}</button>
+      <button class="btn btn-quiet btn-sm b-recent-more">Ver historial ${icon('chevron', 'icon-sm')}</button>
     </article>`;
   };
 

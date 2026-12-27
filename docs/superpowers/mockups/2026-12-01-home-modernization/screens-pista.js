@@ -29,14 +29,13 @@
     return `
     <section class="p-hero">
       <div class="p-time">
-        <div class="p-lane-top"><span>Próximo</span><span>Hoy</span></div>
+        <div class="p-lane-top"><span>Hoy</span></div>
         <strong>${d.next.time}</strong>
         <span class="meta">${d.next.duration}</span>
       </div>
       <div class="p-copy">
-        <p class="kicker">${d.team.name}</p>
         <h2>${d.next.title}</h2>
-        <p class="place">${d.next.place}</p>
+        <p class="place">${d.team.name}, ${d.next.place}</p>
         <div class="p-facts cols-${facts.length}">
           ${facts.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}
         </div>
@@ -49,7 +48,7 @@
 
   const strip = (items) => `
     <section class="p-strip cols-${items.length}">
-      ${items.map((s) => `<div><b>${s.value}${s.unit ? `<small>${s.unit}</small>` : ''}</b><span>${s.label}</span></div>`).join('')}
+      ${items.map((s) => `<div${s.warn ? ' class="is-warn"' : ''}><b>${s.value}${s.unit ? `<small>${s.unit}</small>` : ''}</b><span>${s.warn ? P.icon('alert', 'icon-sm') : ''}${s.label}</span></div>`).join('')}
     </section>`;
 
   const trainer = (ctx) => {
@@ -58,13 +57,12 @@
       <section class="page p-home">
         <header class="p-head">
           <div>
-            <p class="stamp">Martes 01 · Diciembre</p>
             <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Entrenador · ${d.team.name} · 2 grupos</p>
+            <p class="who">Martes 1 de diciembre · ${d.team.name}, 2 grupos</p>
           </div>
           <div class="page-actions">
-            <a class="btn btn-ghost btn-sm" href="${P.href('team', 'groups')}">${P.icon('users', 'icon-sm')}Abrir grupo</a>
-            <a class="btn btn-ghost btn-sm" href="${P.href('calendar')}">${P.icon('calendar', 'icon-sm')}Ver calendario</a>
+            <a class="btn btn-tonal btn-sm" href="${P.href('team', 'groups')}">${P.icon('users', 'icon-sm')}Abrir grupo</a>
+            <a class="btn btn-quiet btn-sm" href="${P.href('calendar')}">${P.icon('calendar', 'icon-sm')}Ver calendario</a>
           </div>
         </header>
 
@@ -73,7 +71,7 @@
           { value: window.CAL.trainer.totals.today, label: 'Sesiones hoy' },
           { value: window.CAL.trainer.totals.week, label: 'Próximos 7 días' },
           { value: d.stats.runners, label: 'Corredores activos' },
-          { value: window.CAL.trainer.totals.conflicts, label: 'Día con conflicto' },
+          { value: window.CAL.trainer.totals.conflicts, label: 'Día con conflicto', warn: true },
         ])}
 
         <div class="p-grid">
@@ -81,41 +79,42 @@
             <header class="p-panel-head"><h2>Agenda de hoy</h2><a href="${P.href('calendar')}">Ver calendario</a></header>
             <div class="p-lanes">
               ${window.CAL.trainer.day.map((ev, i) => `
-                <a class="p-lane" href="${P.href('calendar', 'day')}">
+                <a class="p-lane"${window.CAL.tag(ev)} href="${P.href('calendar', 'day')}">
                   <span class="hour">${ev.t || 'Hoy'}</span>
-                  <div class="lane-main"><b>${ev.title}</b><small>${ev.group}${ev.location ? ` · ${ev.location}` : ''}</small></div>
-                  <span class="tag${i === 0 ? ' live' : ''}">${i === 0 ? 'Ahora' : ev.kind}</span>
+                  <div class="lane-main"><b>${ev.title}</b><small>${window.CAL.grp(ev.group)}${ev.location ? ` · ${ev.location}` : ''}</small></div>
+                  ${i === 0 ? '<span class="pill pill-accent">Ahora</span>' : window.CAL.mode(ev.kind)}
                 </a>`).join('')}
             </div>
+
+            <section class="p-sub">
+              <header class="p-panel-head"><h2>Esta semana</h2><span class="small muted">Sesiones por día</span></header>
+              ${weekBars(weekOf('trainer'))}
+            </section>
 
             <section class="p-sub">
               <header class="p-panel-head"><h2>Solicitudes</h2></header>
               <div class="p-request">
                 <span class="avatar">JA</span>
                 <div class="copy"><b>${d.requests[0].name}</b><small>${d.requests[0].team} · ${d.requests[0].when}</small></div>
-                <a class="btn btn-ghost" href="${P.href('team', 'roster')}">Revisar</a>
+                <a class="btn btn-tonal" href="${P.href('team', 'roster')}">Revisar</a>
               </div>
             </section>
           </section>
 
           <aside class="p-side">
-            <section class="p-block">
-              <p class="label">Esta semana</p>
-              ${weekBars(weekOf('trainer'))}
+            <section class="p-block is-due">
+              <p class="label">${P.icon('alert', 'icon-sm')}Cuota por vencer</p>
+              <dl class="p-ledger"><div><dt>Suscripción Premium, vence el 05/12</dt><dd class="num">$ 12.000</dd></div></dl>
+              <button class="btn btn-on-warn btn-sm">Pagar</button>
             </section>
 
             <section class="p-block">
               <p class="label">Noviembre</p>
               <dl class="p-ledger">
-                ${[['Sesiones realizadas', '12 de 18'], ['Presenciales realizadas', '9 de 14'], ['Cobrado, neto', '$ 179.550'], ['Adeudado', '$ 46.550']].map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}
+                ${[['Sesiones realizadas', '12 de 18'], ['Presenciales realizadas', '9 de 14'], ['Cobrado, neto', '$ 179.550'], ['Adeudado', '<span class="is-owed">$ 46.550</span>']].map(([k, v]) => `<div><dt>${k}</dt><dd class="num">${v}</dd></div>`).join('')}
               </dl>
             </section>
 
-            <section class="p-block">
-              <p class="label">Cuota por vencer</p>
-              <dl class="p-ledger"><div><dt>Suscripción Premium, vence el 05/12</dt><dd class="num">$ 12.000</dd></div></dl>
-              <button class="btn btn-ghost btn-sm" style="margin-top:10px">Pagar</button>
-            </section>
           </aside>
         </div>
       </section>`;
@@ -127,12 +126,11 @@
       <section class="page p-home">
         <header class="p-head">
           <div>
-            <p class="stamp">Martes 01 · Diciembre</p>
             <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Corredor · ${d.team.name}</p>
+            <p class="who">Martes 1 de diciembre · ${d.team.name}</p>
           </div>
           <div class="page-actions">
-            <a class="btn btn-ghost btn-sm" href="${P.href('history')}">${P.icon('activity', 'icon-sm')}Ver historial</a>
+            <a class="btn btn-quiet btn-sm" href="${P.href('history')}">${P.icon('activity', 'icon-sm')}Ver historial</a>
           </div>
         </header>
 
@@ -177,11 +175,11 @@
               ${weekBars(weekOf('runner'))}
             </section>
 
-            <section class="p-block">
-              <p class="label">Próxima cuota</p>
+            <section class="p-block is-due">
+              <p class="label">${P.icon('alert', 'icon-sm')}Próxima cuota</p>
               <p class="big">$ 15.000</p>
               <p class="note">${d.payments.upcoming[0].due}</p>
-              <button class="btn btn-ghost btn-sm" style="margin-top:10px">Pagar cuota</button>
+              <button class="btn btn-on-warn btn-sm" style="margin-top:10px">Pagar cuota</button>
             </section>
           </aside>
         </div>

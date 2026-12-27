@@ -40,7 +40,7 @@
   A.qrCard = () => `<section class="card at-qr-card"><div class="section-head"><h2 class="card-title">Código QR</h2></div>
     <div class="at-code">${window.PACERON.qr()}</div>
     <p class="small muted">Cada corredor lo escanea desde la app.</p>
-    <div class="at-qr-btns"><button class="btn btn-ghost btn-sm" data-noop>${icon('download')} PDF</button><button class="btn btn-ghost btn-sm" data-noop>${icon('send')} Compartir</button></div></section>`;
+    <div class="at-qr-btns"><button class="btn btn-quiet btn-sm" data-noop>${icon('download')} PDF</button><button class="btn btn-quiet btn-sm" data-noop>${icon('send')} Compartir</button></div></section>`;
   A.docs = () => window.PACERON.docs('Asistencia', [
     ['Código QR', 'En teléfono abre un modal con el código, PDF, Compartir y WhatsApp. El PDF no se adjunta por WhatsApp: sale por Compartir.'],
     ['Sin sesiones', 'El grupo no tiene presenciales: se ofrece ir al calendario.'],

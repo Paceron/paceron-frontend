@@ -18,7 +18,7 @@
       live: role === 'trainer' ? 'Supervisión de la sesión abierta' : 'Registro local · se sincroniza al cerrar',
       review: role === 'trainer' ? 'Mismo registro que edita el corredor' : 'Series planificadas vs. registradas',
     }[view];
-    return `<div class="ss-bar" data-doc><div class="cal-seg" role="group" aria-label="Vista">${seg}</div><span class="ss-note">${icon('info', 'icon-sm')}${note}</span></div>`;
+    return `<div class="ss-bar" data-doc><div class="tabs" role="group" aria-label="Vista">${seg}</div><span class="ss-note">${icon('info', 'icon-sm')}${note}</span></div>`;
   }
 
   function head(view, role) {
@@ -28,10 +28,10 @@
       review: ['Registro de sesión', `${X.meta.title} · ${X.meta.date} · ${teamFor(role)} · ${X.meta.group}`],
     }[view];
     const actions = view === 'review'
-      ? `<a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Ver comparación</a>`
+      ? `<a class="btn btn-tonal btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Ver comparación</a>`
       : view === 'prestart'
-        ? `${role === 'trainer' ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button>` : ''}
-           <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar', 'day')}">${icon('calendar', 'icon-sm')} Calendario</a>`
+        ? `${role === 'trainer' ? `<button class="btn btn-tonal btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button>` : ''}
+           <a class="btn btn-quiet btn-sm" href="${window.PACERON.href('calendar', 'day')}">${icon('calendar', 'icon-sm')} Calendario</a>`
         : `<span class="ss-badge" data-tone="live">${icon('activity', 'icon-sm')} En vivo</span>`;
     return `<div class="page-head"><div><h1>${copy[0]}</h1><p class="sub">${copy[1]}</p></div><div class="page-actions">${actions}</div></div>`;
   }
@@ -168,7 +168,7 @@
       </div>
       <div class="ss-btn-row" style="margin-top:10px">
         <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar serie</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('close', 'icon-sm')} Cancelar edición</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('close', 'icon-sm')} Cancelar edición</button>
       </div>
       <p class="ss-note" data-doc style="margin-top:8px">El lápiz habilita la edición; sin cambios el guardado queda deshabilitado. Al salir con datos sin guardar se pide confirmación. Si la sesión se cortó a mitad de camino, el badge pasa a “Sesión interrumpida”.</p>
     </div>`;
@@ -199,7 +199,7 @@
         <aside class="stack">
           <div class="card">
             <div class="section-head"><h2 class="card-title">${icon('file', 'icon-sm')} Registros y asistencia</h2></div>
-            <button class="btn btn-ghost btn-sm" data-noop style="width:100%;justify-content:center">${icon('file', 'icon-sm')} Ver registros (5)</button>
+            <button class="btn btn-quiet btn-sm" data-noop style="width:100%;justify-content:center">${icon('file', 'icon-sm')} Ver registros (5)</button>
             <div class="ss-btn-row" style="margin-top:8px"><button class="ss-btn-ghost" data-noop>${icon('qr', 'icon-sm')} Asistencia</button><button class="ss-btn-ghost" data-noop>${icon('calendar', 'icon-sm')} Volver al calendario</button></div>
             <p class="ss-note" data-doc style="margin-top:8px">El feed se filtra por corredor; tocar un participante abre su registro, con el mismo editor.</p>
           </div>
@@ -220,7 +220,7 @@
               <div class="ss-field"><span class="ss-field-k">Distancia (m)</span><span class="ss-input">metros</span></div>
             </div>
             <div class="ss-field"><span class="ss-field-k">Anotaciones</span><span class="ss-input">Mismo texto para las series elegidas…</span></div>
-            <div class="ss-btn-row"><button class="btn btn-ghost btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>${icon('close', 'icon-sm')} Cerrar</button></div>
+            <div class="ss-btn-row"><button class="btn btn-tonal btn-sm" data-noop>${icon('check', 'icon-sm')} Guardar ejercicio</button><button class="btn btn-quiet btn-sm" data-noop>${icon('close', 'icon-sm')} Cerrar</button></div>
           </details>
           <div class="stack" data-doc>
             ${notice('“Sincronizando el registro…” bloquea la pantalla al volver de una sesión que todavía está subiendo.', 'quiet')}

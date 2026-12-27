@@ -93,7 +93,7 @@ html[data-theme='dark'] [data-kind='exercises'] .ai-kind { background: #42280a; 
   .ai-composer { padding: 10px 12px 0; }
   .ai-composer textarea { font-size: 16px; }
   .ai-pending, .ai-error { flex-wrap: wrap; }
-  .ai-pending .btn, .ai-error .btn { width: 100%; min-height: 44px; }
+  .ai-pending .btn, .ai-error .btn { width: 100%; }
 }
 
 .top-actions .icon-btn[aria-current='page'] { background: var(--primary-tint); color: var(--on-primary-tint); }
@@ -209,7 +209,6 @@ body:has(.ad) { overflow-x: clip; }
 .ad-dialog input { width: 18px; height: 18px; margin: 0; accent-color: var(--danger); }
 .ad-dialog label b { font-size: 13.5px; }
 .ad-dialog footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.ad-dialog .btn { min-height: 44px; }
 
 @media (max-width: 1100px) { .ad .pc-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1023px) {
@@ -231,14 +230,13 @@ body:has(.ad) { overflow-x: clip; }
 @media (max-width: 600px) {
   .ad-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-figures > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .ad-head .btn { width: 100%; min-height: 44px; }
+  .ad-head .btn { width: 100%; }
   .ad .pc-people .row { align-items: center; }
   .ad .row-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ad-noact { width: 38px; }
   .ad .pc-tools .pc-select { padding: 0 8px; }
   .ad-ticket { min-height: 60px; }
   .ad-detail form footer { display: grid; grid-template-columns: 1fr 1fr; }
-  .ad-detail form footer .btn { min-height: 44px; padding: 0 8px; }
   .ad-matrix .table :is(th, td) { padding-left: 6px; padding-right: 6px; }
   .ad-matrix .table :is(th, td):first-child { padding-left: 14px; }
   .ad-matrix .table thead th { font-size: 11px; }

@@ -191,12 +191,12 @@ html[data-theme='dark'] .ss-btn-ghost.is-danger { border-color: color-mix(in srg
 .ss-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ss-field { padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: 3px; }
 .ss-field-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.ss-field-k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.ss-field-k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .ss-field-head .icon { width: 13px; height: 13px; color: var(--muted); }
 .ss-field-v { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ss-field-h { color: var(--muted); font-size: 11px; }
 .ss-fieldgroup { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-2); }
-.ss-fieldgroup > .label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.ss-fieldgroup > .label { color: var(--muted); font-size: 12px; font-weight: 650; }
 .ss-input {
   min-height: 30px; display: flex; align-items: center; padding: 0 8px;
   border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg);

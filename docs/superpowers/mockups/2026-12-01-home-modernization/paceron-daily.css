@@ -20,12 +20,12 @@
 .cd-num .icon, .cd-col em { color: var(--warn); }
 .is-out .cd-num { color: var(--muted); font-weight: 500; }
 .cd-chip { display: block; padding: 3px 6px; border-radius: 8px; background: var(--surface-2); font-size: 11.5px; line-height: 1.3; overflow-wrap: anywhere; }
-.is-today .cd-chip { background: var(--surface); }
 .cd-chip i { display: block; font-style: normal; font-weight: 700; }
 .cd-chip.is-off, .cd-block.is-off b { text-decoration: line-through; }
 .cd-chip.is-off { color: var(--danger); }
 .cd-cell strong { padding-left: 6px; color: var(--accent-line); font-size: 11.5px; }
 .cd-count { display: none; }
+.cd-key { padding: 12px 10px 2px; border-top: 1px solid var(--line); }
 .cd-item { display: grid; gap: 3px; padding: 14px 0; border-top: 1px solid var(--line); }
 .pc-card-head + .cd-item { border-top: 0; padding-top: 4px; }
 .cd-item:last-child { padding-bottom: 0; }
@@ -35,7 +35,6 @@
 .cd-item.is-off h3 { text-decoration: line-through; }
 .cd-item p.cd-off { color: var(--danger); font-weight: 600; }
 .cd-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.pc .cd-acts .btn { min-height: 36px; padding: 0 12px; font-size: 12.5px; }
 .cd-clash { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 9px 12px; border-radius: 12px; background: var(--warn-tint); font-size: 12.5px; }
 .cd-clash .icon { color: var(--warn); }
 .cd-none { color: var(--muted); font-size: 13px; }
@@ -47,7 +46,6 @@
 .cd-col h2 em { margin-left: auto; align-self: center; }
 .cd-col > p { padding: 0 4px; color: var(--muted); font-size: 12px; }
 .cd-block { display: grid; gap: 1px; padding: 9px 10px; border-radius: 12px; background: var(--surface-2); font-size: 12px; }
-.is-today .cd-block { background: var(--surface); }
 .cd-block:hover b { text-decoration: underline; }
 .cd-block b { font-size: 13px; line-height: 1.3; }
 .cd-block small { color: var(--muted); font-size: 12px; }
@@ -86,7 +84,6 @@ label.at-row:hover b { text-decoration: underline; }
 .at-save b, .at-save span { display: block; }
 .at-save b { font-size: 14px; }
 .at-save span { color: var(--muted); font-size: 12px; }
-.pc .at-save .btn { min-height: 44px; }
 .at-runner .pc-hero-actions p { max-width: 150px; font-size: 13px; }
 
 @media (max-width: 1100px) {
@@ -125,7 +122,7 @@ label.at-row:hover b { text-decoration: underline; }
   .cd-day .cd-item { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .cd-day .cd-item > div { display: block; }
   .cd-day .cd-acts { margin-top: 10px; }
-  .pc .cd-acts .btn { flex: 1; min-height: 44px; }
+  .pc .cd-acts .btn { flex: 1; }
   .pc .at-qr-open { display: inline-flex; min-height: 44px; }
   .at-page .pc-cols { display: block; }
   .at-page .pc-cols > .at-side { display: none; }

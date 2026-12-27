@@ -30,7 +30,7 @@
 
   const list = (selected) => `<aside class="ai-list" aria-label="Conversaciones">
     <div class="ai-list-head">
-      <a class="btn btn-ghost" href="${href('new')}">${icon('plus')}Nueva conversación</a>
+      <a class="btn btn-tonal" href="${href('new')}">${icon('plus')}Nueva conversación</a>
       <button class="pc-select" data-noop>${icon('filter')}Todos los tipos${icon('chevron-down')}</button>
     </div>
     <div class="ai-list-scroll">${LIST.map(([group, rows]) => `<h2>${group}</h2>${rows.map(([kind, title, when, current]) => `
@@ -76,13 +76,13 @@
         ${user('Armame un mensaje para avisarle al grupo')}
         <div class="ai-pending" role="status"><span class="ai-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <p><b>Pensando, <span class="num">0:42</span></b><span>Puede tardar hasta 2 minutos. Si salís, la respuesta queda en tus conversaciones.</span></p>
-          <button class="btn btn-ghost" data-noop>Cancelar</button></div>
+          <button class="btn btn-quiet" data-noop>Cancelar</button></div>
       </div></div>${composer(true)}`,
     error: () => `${head('¿Cómo tomo asistencia con QR?', 'rag')}
       <div class="ai-scroll"><div class="ai-thread">${firstTurn()}
         ${user('Armame un mensaje para avisarle al grupo')}
         <div class="ai-error" role="alert">${icon('alert')}<p><b>No llegó la respuesta</b><span>Tu pregunta quedó guardada acá. Podés mandarla de nuevo.</span></p>
-          <button class="btn btn-ghost" data-noop>${icon('refresh')}Reintentar</button></div>
+          <button class="btn btn-tonal" data-noop>${icon('refresh')}Reintentar</button></div>
       </div></div>${composer()}`,
     new: () => `${head('Asistente')}
       <div class="ai-scroll"><div class="ai-empty">

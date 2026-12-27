@@ -93,6 +93,8 @@
 
   window.PACERON = window.PACERON || {};
   PACERON.icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  // «12 de 18» con su barra: la proporción se ve sin hacer la cuenta.
+  PACERON.part = (done, total) => `<span class="bar part" role="img" aria-label="${Math.round((done / total) * 100)} %"><span style="width:${(done / total) * 100}%"></span></span>`;
   PACERON.ring = (value, size = 68, stroke = 7) => {
     const r = (size - stroke - 2) / 2;
     const c = 2 * Math.PI * r;
@@ -181,6 +183,25 @@
 
   const app = document.getElementById('app');
   app.innerHTML = `${sprite}${drawerHtml}${headerHtml}<main class="main">${content}</main>`;
+
+  // El avatar toma el color del grupo de esa persona (vista del entrenador).
+  if (role === 'trainer' && window.TEAM) {
+    const byInitials = Object.fromEntries(window.TEAM.trainer.roster.map((r) => [r.initials, r.group]));
+    app.querySelectorAll('main .avatar').forEach((el) => {
+      const group = byInitials[el.textContent.trim()];
+      if (group) el.dataset.g = { General: 1, Avanzado: 2 }[group];
+    });
+  }
+
+  // Pista: título y pestañas viven en una banda verde continua con la barra.
+  const pageEl = app.querySelector('.main > .page');
+  if (dir === 'pista' && pageEl) {
+    const inBand = '.cg-back, .page-head, .p-head, .tm-head, .pf-tabs, .cg-bar, .fi-bar, .tm-bar:has(> .tabs)';
+    const band = document.createElement('div');
+    band.className = 'band';
+    while (pageEl.firstElementChild && pageEl.firstElementChild.matches(inBand)) band.append(pageEl.firstElementChild);
+    if (band.children.length) pageEl.prepend(band);
+  }
 
   app.addEventListener('click', (event) => {
     if (event.target.closest('[data-menu-open]')) {

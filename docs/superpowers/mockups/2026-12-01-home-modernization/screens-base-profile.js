@@ -97,12 +97,12 @@
       ${p.hasTrainerRole ? `<div class="prb-danger-block">
         <b>Perfil de entrenador</b>
         <p>Dar de baja tu perfil de entrenador te vuelve a dejar solo con el perfil de corredor. Podés reactivarlo cuando quieras.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('whistle', 'icon-sm')} Dar de baja perfil de entrenador</button>
+        <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('whistle', 'icon-sm')} Dar de baja perfil de entrenador</button>
       </div>` : ''}
       <div class="prb-danger-block">
         <b>Cuenta</b>
         <p>Dar de baja tu cuenta desactiva tu acceso a Paceron. Podrás solicitar reactivación más adelante.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('trash', 'icon-sm')} Borrar cuenta</button>
+        <button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar cuenta</button>
       </div>
     </div>`;
   }

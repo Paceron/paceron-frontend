@@ -15,7 +15,7 @@
         <button class="icon-btn" data-noop aria-label="Período siguiente">${icon('chevron')}</button>
       </div>
       <div class="page-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>Hoy</button>
+        <button class="btn btn-quiet btn-sm" data-noop>Hoy</button>
         <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
       </div>
     </div>`;
@@ -29,11 +29,10 @@
         <div class="cal-select is-readonly"><span class="k">Grupo</span><b>${f.group}</b></div>
       </div>`;
     }
-    const teams = f.teams.map(([name, short], i) => `<a href="#" data-noop class="${i === 0 ? 'is-on' : ''}" ${i === 0 ? 'aria-current="true"' : ''}>${short}</a>`).join('');
     return `<div class="cal-context">
-      <div class="cal-seg" role="group" aria-label="Equipo">${teams}</div>
-      <div class="cal-groupchips">${f.groups.map((g) => `<span class="cal-groupchip ${g === f.groups[0] ? 'is-on' : ''}">${g}</span>`).join('')}</div>
-      <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('team', 'groups')}">${icon('calendar', 'icon-sm')} Abrir grupo</a>
+      <div class="cal-select"><span class="k">Equipo</span><b>${f.team}</b>${icon('chevron-down', 'icon-sm')}</div>
+      <div class="cal-groupchips" role="group" aria-label="Grupo">${f.groups.map((g, i) => `<button class="cal-groupchip" data-noop aria-pressed="${i === 0}">${i === 0 ? 'Todos los grupos' : window.CAL.grp(g)}</button>`).join('')}</div>
+      <a class="btn btn-primary btn-sm" href="${window.PACERON.href('team', 'groups')}">${icon('calendar', 'icon-sm')} Abrir grupo</a>
     </div>`;
   }
 
@@ -42,7 +41,7 @@
     const items = ctx.role === 'trainer'
       ? [[String(t.today), 'Hoy'], [String(t.week), 'Próximos 7 días'], [String(t.conflicts), t.conflicts === 1 ? 'Conflicto' : 'Conflictos']]
       : [[String(t.today), 'Hoy'], [String(t.week), 'Próximos 7 días'], [String(t.sessions), 'En el mes']];
-    return `<div class="cal-summary">${items.map(([v, k]) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`;
+    return `<div class="cal-summary">${items.map(([v, k]) => `<div${/^Conflicto/.test(k) && v !== '0' ? ' class="is-warn"' : ''}><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`;
   }
 
   function agendaToday(ctx) {
@@ -72,7 +71,7 @@
       if (!cell) return '<div class="cm-cell is-empty"></div>';
       const today = cell.today;
       const evs = cell.events;
-      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}">${ev.t ? `<i>${ev.t}</i>` : ''}<span>${ev.title}</span></div>`).join('');
+      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>${ev.t ? `<i>${ev.t}</i>` : ''}<span>${ev.title}</span></div>`).join('');
       const more = evs.length > 2 ? `<span class="cm-more">+${evs.length - 2} más</span>` : '';
       const count = evs.length ? `<span class="cm-count">${evs.length}</span>` : '';
       const collision = evs.some((e) => e.collision) ? `<span class="cm-collision" title="Dos presenciales a la misma hora">${icon('alert')}</span>` : '';
@@ -89,7 +88,7 @@
           <div><b>${c.day}: dos a la misma hora</b><span>${c.names}</span></div></div>`).join('')}${agendaToday(ctx)}${next(ctx)}`;
     return `<div class="split">
       <div class="card flush cal-month">
-        <div class="cm-head"><b>${window.CAL.monthLabel}</b><span class="tiny muted">${ctx.role === 'trainer' ? `${totals.sessions} sesiones · ${totals.conflicts} ${totals.conflicts === 1 ? 'cruce' : 'cruces'}` : `${totals.sessions} sesiones`}</span></div>
+        <div class="cm-head"><b>${window.CAL.monthLabel}</b>${window.CAL.key()}</div>
         <div class="cm-weekdays">${window.CAL.dow.map((d) => `<span>${d}</span>`).join('')}</div>
         <div class="cm-grid">${cells}</div>
       </div>
@@ -104,7 +103,7 @@
       const today = day.today;
       const head = `<div class="cw-head"><b>${window.CAL.dow[day.dow]}</b><span>${day.day}</span></div>`;
       const body = evs.length
-        ? evs.map((ev) => `<div class="cw-ev ${ev.collision ? 'is-clash' : ''} ${ev.cancelled ? 'is-cancelled' : ''}">
+        ? evs.map((ev) => `<div class="cw-ev ${ev.collision ? 'is-clash' : ''} ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
             <span class="cw-time">${window.CAL.when(ev)}</span><b>${ev.title}</b>
             <small>${window.CAL.meta(ev, ctx.role)}</small>
           </div>`).join('')
@@ -119,7 +118,7 @@
     // Solo las horas con algo: sin renglones vacíos entre medio.
     const rows = evs.map((ev) => `<div class="cd-row has-ev">
         <span class="cd-hour">${window.CAL.when(ev)}</span>
-        <div class="cd-slot has"><div class="cd-event ${ev.cancelled ? 'is-cancelled' : ''}">
+        <div class="cd-slot has"><div class="cd-event ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
           <div><b>${ev.title}</b><small>${window.CAL.meta(ev, ctx.role)}${ev.e ? ` · hasta las ${ev.e}` : ''}</small>${ev.location ? `<small>${ev.location}</small>` : ''}</div>
           ${ev.state === 'next' ? '<span class="pill pill-accent cd-state">Ahora</span>' : ''}</div></div>
       </div>`).join('');
@@ -140,7 +139,7 @@
     const isT = ctx.role === 'trainer';
     const evs = window.CAL[ctx.role].day;
     const main = evs[0];
-    const rows = evs.map((ev, i) => `<div class="cal-assign-row ${i === 0 ? 'is-on' : ''} ${ev.cancelled ? 'is-cancelled' : ''}">
+    const rows = evs.map((ev, i) => `<div class="cal-assign-row ${i === 0 ? 'is-on' : ''} ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
       <time>${window.CAL.when(ev)}</time>
       <div><b>${ev.title}</b><small>${ev.group}${ev.cancelled ? ` · ${ev.reason}` : ''}</small></div>
       <div class="end">${ev.collision ? '<span class="pill pill-amber">Cruce</span>' : ''}<span class="pill cal-status ${ev.state === 'next' ? 'pill-accent' : ev.cancelled ? 'pill-rose' : ''}">${ev.state === 'next' ? 'Ahora' : ev.cancelled ? 'Cancelada' : ev.kind}</span>${icon('chevron')}</div>
@@ -152,7 +151,7 @@
          <button class="btn btn-ghost" data-noop>${icon('edit', 'icon-sm')} Editar</button>
          <div class="end-group"><button class="btn is-danger" data-noop>Cancelar sesión</button></div>`
       : `<a class="btn btn-primary" href="${window.PACERON.href('session', 'prestart')}">Ver entrenamiento</a>
-         <a class="btn btn-ghost" href="${window.PACERON.href('history')}">Ver historial</a>`;
+         <a class="btn btn-quiet" href="${window.PACERON.href('history')}">Ver historial</a>`;
     return `<div class="cal-detail">
       ${month(ctx)}
       <div class="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-detail-title">
@@ -160,7 +159,7 @@
         <div class="cal-modal-card">
           <div class="cal-modal-head">
             <div><span class="k">Hoy · Martes</span><h2 id="cal-detail-title">1 de diciembre</h2><p class="small muted">${window.CAL.plural(evs.length, 'sesión', 'sesiones')}</p></div>
-            ${isT ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('trash', 'icon-sm')} Vaciar día</button>` : ''}<button class="icon-btn" data-noop aria-label="Cerrar detalle">${icon('close')}</button>
+            ${isT ? `<button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Vaciar día</button>` : ''}<button class="icon-btn" data-noop aria-label="Cerrar detalle">${icon('close')}</button>
           </div>
           <div class="cal-assign-list">${rows}</div>
           <div class="cal-assign-panel">

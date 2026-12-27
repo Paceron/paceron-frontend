@@ -18,7 +18,7 @@
       : view === 'live'
         ? (role === 'trainer' ? 'El pulso del grupo, en vivo' : 'Tu pulso, serie por serie')
         : 'Lo hecho contra lo planificado';
-    return `<div class="ss-bar" data-doc><div class="cal-seg" role="group" aria-label="Vista">${seg}</div><span class="ss-note"><span class="ss-dot" data-tone="live"></span>${note}</span></div>`;
+    return `<div class="ss-bar" data-doc><div class="tabs" role="group" aria-label="Vista">${seg}</div><span class="ss-note"><span class="ss-dot" data-tone="live"></span>${note}</span></div>`;
   }
 
   function head(view, role) {
@@ -35,9 +35,9 @@
       </div>
       <div class="page-actions">
         ${view === 'review'
-          ? `<a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparación</a>`
-          : `${role === 'trainer' ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button>` : ''}
-             <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar', 'day')}">${icon('calendar', 'icon-sm')} Calendario</a>`}
+          ? `<a class="btn btn-quiet btn-sm" href="${window.PACERON.href('history', 'comparison')}">${icon('chart', 'icon-sm')} Comparación</a>`
+          : `${role === 'trainer' ? `<button class="btn btn-tonal btn-sm" data-noop>${icon('qr', 'icon-sm')} Asistencia</button>` : ''}
+             <a class="btn btn-quiet btn-sm" href="${window.PACERON.href('calendar', 'day')}">${icon('calendar', 'icon-sm')} Calendario</a>`}
       </div>
     </div>`;
   }
@@ -180,7 +180,7 @@
               <div class="ss-field"><span class="ss-field-k">Tiempo activo</span><span class="ss-input">mm:ss</span></div>
               <div class="ss-field"><span class="ss-field-k">Distancia (m)</span><span class="ss-input">metros</span></div>
             </div>
-            <div class="ss-btn-row"><button class="btn btn-ghost btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-ghost btn-sm" data-noop>Cerrar</button></div>
+            <div class="ss-btn-row"><button class="btn btn-tonal btn-sm" data-noop>Guardar ejercicio</button><button class="btn btn-quiet btn-sm" data-noop>Cerrar</button></div>
           </details>
           <div class="stack" data-doc style="margin-top:14px">
             <div class="ss-toast" data-tone="ok">${icon('check-circle', 'icon-sm')}<span>Al guardar la última serie de un ingreso manual, la sesión se completa sola (finished).</span></div>

@@ -3,9 +3,9 @@
 window.PACERON_DATA = {
   after: {
     trainer: [
-      { when: '18:00', title: 'Series de velocidad', sub: 'Avanzado · Presencial' },
-      { when: 'Hoy', title: 'Movilidad y estiramientos', sub: 'General · Asíncrona, sin horario' },
-      { when: 'Mié 2', title: 'Series 400 m', sub: 'General · 07:00' },
+      { when: '18:00', title: 'Series de velocidad', group: 'Avanzado', sub: 'Presencial' },
+      { when: 'Hoy', title: 'Movilidad y estiramientos', group: 'General', sub: 'Asíncrona, sin horario' },
+      { when: 'Mié 2', title: 'Series 400 m', group: 'General', sub: '07:00, presencial' },
     ],
     runner: [
       { when: 'Jue 3', title: 'Series de velocidad', sub: '18:00 · Presencial' },
@@ -19,10 +19,10 @@ window.PACERON_DATA = {
   },
   // useTrainerHomeKpis: período y estructura.
   trainerKpis: [
-    { label: 'Sesiones realizadas', value: '12', unit: 'de 18' },
-    { label: 'Presenciales realizadas', value: '9', unit: 'de 14' },
+    { label: 'Sesiones realizadas', value: '12', unit: 'de 18', part: [12, 18] },
+    { label: 'Presenciales realizadas', value: '9', unit: 'de 14', part: [9, 14] },
     { label: 'Cobrado, neto', value: '$ 179.550', unit: '' },
-    { label: 'Adeudado', value: '$ 46.550', unit: '3 cuotas' },
+    { label: 'Adeudado', value: '$ 46.550', unit: '3 cuotas', owed: true },
   ],
 };
 

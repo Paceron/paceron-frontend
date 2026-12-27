@@ -76,7 +76,6 @@
 .tm-base .b-member .avatar { width: 26px; height: 26px; }
 
 /* Pista: secciones por estado de cuota y cifras en columnas. */
-.tm-pista .tm-head { padding-bottom: 16px; border-bottom: 1px solid var(--line-strong); }
 .tm-pista .tm-crest { border-radius: 50%; }
 .tm-section { padding: 14px 18px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .tm-section h2 { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 14px; font-weight: 750; }

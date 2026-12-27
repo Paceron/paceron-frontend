@@ -25,8 +25,8 @@
         <p class="sub">${ctx.d.team.name} · ${P.period} · ${d.scope}</p>
       </div>
       <div class="page-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('download', 'icon-sm')} CSV</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('file', 'icon-sm')} PDF</button>
       </div>
     </div>`;
   }
@@ -43,7 +43,7 @@
       : role === 'trainer' ? 'Todo el equipo' : 'Tus series';
     return `<div class="pf-tabs">
       <div class="pf-tabs-left">
-        <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
+        <div class="tabs" role="group" aria-label="Vista">${seg}</div>
       </div>
       <span class="pf-scope-note">${icon('filter', 'icon-sm')}<span>${note}</span></span>
     </div>`;
@@ -72,7 +72,7 @@
         ${rangeField('Fecha', a.from, a.to, '')}
       </div>
       <div class="pf-actions">
-        <button class="btn btn-ghost" data-noop>Limpiar</button>
+        <button class="btn btn-quiet" data-noop>Limpiar</button>
         <button class="btn btn-primary" data-noop>${icon('filter', 'icon-sm')} Filtrar</button>
       </div>
       <p class="pf-util-hint" data-doc>${icon('info', 'icon-sm')}<span>El formulario es un borrador: nada se consulta hasta presionar <b>Filtrar</b>. Un rango invertido deja el error en el campo y deshabilita el botón. Minimizado, el panel es solo su fila de pestañas con los dos conteos. El equipo lo fija la ruta, por eso no hay select de equipo.</span></p>`;

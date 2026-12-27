@@ -1,7 +1,7 @@
 /* Paceron — aplica DESIGN.md. Una sola superficie grande con color (la próxima
    sesión), una acción lima por vista y una distribución propia por ancho. */
-html[data-dir='paceron'] { --hero: #dcfce7; --on-hero: #14532d; --hero-line: rgba(20, 83, 45, .28); }
-html[data-dir='paceron'][data-theme='dark'] { --hero: #14532d; --on-hero: #f0fdf4; --hero-line: rgba(240, 253, 244, .34); }
+html[data-dir='paceron'] { --deep: #12402b; --bg: #eaece6; --btn-r: 12px; --hero-line: rgba(243, 250, 245, .26); }
+html[data-dir='paceron'][data-theme='dark'] { --bg: var(--ink); }
 
 /* Badges en claro: fondo tinte sólido, la mezcla de core.css no llega a 4,5:1. */
 html[data-dir='paceron'] .pill-ok { background: var(--ok-tint); }
@@ -9,7 +9,6 @@ html[data-dir='paceron'] .pill-amber { background: var(--warn-tint); }
 html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
 
 .pc { gap: 20px; }
-.pc .btn { min-height: 40px; }
 .pc .stack { gap: 20px; }
 .pc-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .pc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 10px; }
@@ -40,7 +39,7 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
 .pc-hello p { color: var(--muted); font-size: 13px; }
 .pc-hero {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 32px;
-  padding: 26px 28px; border-radius: 16px; background: var(--hero); color: var(--on-hero);
+  padding: 26px 28px; border-radius: 16px;
 }
 .pc-hero-time { display: grid; padding-right: 32px; border-right: 1px solid var(--hero-line); }
 .pc-hero-time span { font-size: 14px; font-weight: 700; }
@@ -50,19 +49,20 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
 .pc-hero-copy h2 { font-size: 24px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; }
 .pc-hero-copy p { display: flex; align-items: center; gap: 6px; font-size: 14px; }
 .pc-hero-actions > div { display: grid; gap: 8px; }
-.pc-hero-actions .btn { min-height: 44px; }
-.pc-btn-hero { border-color: var(--hero-line); color: var(--on-hero); }
-.pc-btn-hero:hover { background: color-mix(in srgb, var(--on-hero) 10%, transparent); }
 .pc-hero-actions > .pc-only-app { display: none; }
 
 .pc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 -6px; }
 .pc-day { display: flex; flex-direction: column; gap: 8px; min-height: 124px; padding: 10px 8px; border-radius: 12px; }
 .pc-day:hover { background: var(--surface-2); }
-.pc-day.is-today { background: var(--primary-tint-subtle); }
+.pc-day.is-today { background: var(--surface-2); }
+.pc-day.is-today .pc-day-head b { display: grid; place-items: center; min-width: 26px; height: 26px; margin-block: -2px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 14px; }
+html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--primary); color: var(--primary-ink); }
 .pc-day-head { display: flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .pc-day-head b { color: var(--text); font-size: 16px; }
 .pc-day-items { display: grid; gap: 6px; font-size: 12px; line-height: 1.3; }
-.pc-day-items i { display: block; color: var(--muted); font-style: normal; }
+.pc-day-items .cd-chip { padding: 3px 6px; border-radius: 6px; font-weight: 600; }
+.pc-day-items i { display: block; font-size: 11px; font-style: normal; }
+.pc-week-card .key { margin-top: 12px; }
 .pc-day-items em { color: var(--muted); font-style: normal; }
 .pc-day-items strong { color: var(--accent-line); font-weight: 750; }
 .pc-day-count { display: none; }
@@ -179,7 +179,6 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
   .pc-hero-copy h2 { font-size: 20px; }
   .pc-hero-actions > .pc-only-web { display: none; }
   .pc-hero-actions > .pc-only-app { display: grid; }
-  .pc-hero-actions .btn { min-height: 48px; font-size: 14px; }
   .pc-cols { display: flex; flex-direction: column; align-items: stretch; }
   .pc-cols > .stack { display: contents; }
   .pc-after { order: -1; }
@@ -203,7 +202,7 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
   .pc-card-head { margin-bottom: 4px; }
   .pc-request { flex-wrap: wrap; }
   .pc-request > div { width: 100%; }
-  .pc-request > div .btn { flex: 1; min-height: 44px; }
+  .pc-request > div .btn { flex: 1; }
   .pc-tools { gap: 8px; }
   .pc-search { flex: 1 0 100%; min-height: 44px; }
   .pc-tools .pc-select { flex: 1; justify-content: center; }
@@ -213,7 +212,7 @@ html[data-dir='paceron'] .pill-rose { background: var(--danger-tint); }
   .pc-people .row:first-child { border-top: 0; }
   .pc-people .icon-btn { width: 44px; height: 44px; margin-left: -6px; }
   .pc-member { flex-wrap: wrap; }
-  .pc-member .btn { width: 100%; min-height: 44px; }
+  .pc-member .btn { width: 100%; }
   .pc-mates { grid-template-columns: minmax(0, 1fr); }
   .pc-perf-bar { grid-template-columns: minmax(0, 1fr); }
   .pc-perf-bar .pc-tabs { margin: 0; padding: 0; }
