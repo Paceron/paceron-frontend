@@ -380,11 +380,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 /* La tarjeta de Contacto tiene la mitad de filas que la de Datos personales:
    apiladas, las dos terminan a la misma altura y no queda un hueco al lado. */
 
-@media (min-width: 1024px) {
-  .pru-grid > .card:first-child .pru-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pru-grid > .card:nth-child(2) .pru-fields { grid-template-columns: minmax(0, 1fr); }
-}
-
 /* ---------- Pulso ---------- */
 .pru-hero {
   display: grid;
@@ -430,8 +425,6 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 .pru-who { min-width: 0; }
 .pru-who h2 { font-size: 26px; font-weight: 820; letter-spacing: -.04em; line-height: 1.05; }
 .pru-who p { margin-top: 3px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.pru-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
-.pru-actions .pr-link { font-size: 12px; }
 .pru-hero-foot {
   display: flex;
   flex-wrap: wrap;
@@ -467,94 +460,7 @@ html[data-theme='dark'] .prp-baja .prp-blockhead h2 { color: var(--danger); }
 }
 .pru-hint { flex-basis: 100%; color: var(--muted); font-size: 11.5px; }
 
-.pru-band .u-title a { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.pru-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.pru-stat { min-width: 0; padding: 16px 18px; border-left: 1px solid var(--line); }
-.pru-stat:first-child { padding-left: 0; border-left: 0; }
-.pru-stat .value {
-  font-size: 28px;
-  font-weight: 820;
-  letter-spacing: -.045em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.pru-stat .value small {
-  margin-left: 5px;
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.pru-stat .value.is-up { color: var(--accent-deep); }
-.pru-stat .value.is-ok { font-size: 24px; color: var(--accent-deep); }
-.pru-stat .label {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-.pru-stat .sub { margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 /* En Pulso la banda también es una sección: título con regla y cifras adentro. */
-.pr-pulso .pru-band {
-  padding: 16px 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-}
-.pr-pulso .pru-band .pru-stats { margin-top: 12px; }
-
-.pru-member-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 4px;
-  border-top: 1px solid var(--line);
-}
-.pru-member-cell {
-  display: grid;
-  align-content: start;
-  gap: 5px;
-  min-width: 0;
-  padding: 14px 18px;
-  border-left: 1px solid var(--line);
-}
-.pru-member-cell:first-child { padding-left: 0; border-left: 0; }
-.pru-member-cell b { font-size: 20px; font-weight: 820; letter-spacing: -.02em; }
-.pru-member-cell b.is-ok { display: flex; align-items: center; gap: 6px; color: var(--accent-deep); }
-.pru-member-cell b.is-ok .icon { color: var(--accent-deep); }
-.pru-member-cell small { color: var(--muted); font-size: 11.5px; }
-.pru-member-cell .btn { justify-self: start; margin-top: 4px; }
-
-.pru-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.pru-wide { grid-column: 1 / -1; }
-.pru-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
-.pru-fields.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pru-field { min-width: 0; }
-.pru-field span {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-.pru-field b { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
-
-.pru-danger {
-  border-color: color-mix(in srgb, var(--danger) 26%, transparent);
-  background: color-mix(in srgb, var(--danger) 4%, var(--surface));
-}
-.pru-danger .card-title .icon { color: var(--danger); }
-html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
-.pru-danger-block + .pru-danger-block {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
-}
-.pru-danger-block b { display: block; font-size: 13.5px; }
-.pru-danger-block p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1023px) {
@@ -574,17 +480,9 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prp-id-actions .prp-k { justify-self: start; }
   .prp-hint { text-align: left; }
   .pru-hero-main { grid-template-columns: auto minmax(0, 1fr); }
-  .pru-actions {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-  }
 }
 
 @media (max-width: 900px) {
-  .pru-grid { grid-template-columns: minmax(0, 1fr); }
   .prp-band3 { grid-template-columns: minmax(0, 1fr); }
   .prp-cell {
     padding: 12px 0;
@@ -602,10 +500,6 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .prp-baja-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .prp-baja .prp-blockhead { flex-direction: column; align-items: flex-start; }
   .prp-baja .prp-k { text-align: left; }
-}
-
-@media (max-width: 1023px) {
-  .pru-fields > .pru-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 @media (max-width: 760px) {
@@ -650,36 +544,11 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
   .pru-who h2 { font-size: 21px; }
   .pru-switch { width: 100%; }
   .pru-switch > * { flex: 1; justify-content: center; padding: 0 9px; }
-  .pru-stats { grid-template-columns: minmax(0, 1fr); }
-  .pru-stat {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px;
-    padding: 11px 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .pru-stat:first-child { border-top: 0; padding-top: 0; }
-  .pru-stat .value { order: 2; font-size: 22px; }
-  .pru-stat .label { order: 1; margin-top: 0; }
-  .pru-stat .sub { order: 3; flex-basis: 100%; margin-top: 0; }
-  .pru-member-grid { grid-template-columns: minmax(0, 1fr); }
-  .pru-member-cell {
-    padding: 12px 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .pru-member-cell:first-child { padding-top: 0; border-top: 0; }
-  .pru-grid { grid-template-columns: minmax(0, 1fr); }
-  .pru-wide { grid-column: auto; }
-  .pru-fields, .pru-fields.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 
   /* Con un número impar de campos, el último ocupa la fila entera en vez de
      dejar media celda vacía. */
   .prp-fields > .prp-field:last-child:nth-child(odd),
-  .prb-fields > .prb-field:last-child:nth-child(odd),
-  .pru-fields > .pru-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .prb-fields > .prb-field:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 
 /* ---------- segunda vuelta: el pago arriba, todo en neto ---------- */
@@ -694,15 +563,11 @@ html[data-theme='dark'] .pru-danger .card-title .icon { color: var(--danger); }
 .prp-pay-amount { font-size: 13px; }
 .prp-pay-amount b { margin-right: 6px; font-size: 24px; font-weight: 830; letter-spacing: -.03em; }
 .prp-payband .prp-payband-copy { flex: 1; }
-.pru-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
-.pru-next b { margin-right: 8px; font-size: 34px; font-weight: 850; letter-spacing: -.04em; line-height: 1; }
-.pru-next small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
 @media (max-width: 900px) { .prb-layout, .pr-base .prb-danger { grid-template-columns: minmax(0, 1fr); } .pr-base .prb-danger-block + .prb-danger-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } }
 @media (max-width: 600px) {
   .pr .btn { width: 100%; }
   .pr .pr-link, .pf .pr-link, .pr .prp-link, .pr .u-title a { min-height: 44px; }
   .pr .prp-switch > *, .pr .pru-switch > * { min-height: 44px; }
-  .pru-next > div, .pru-actions { width: 100%; }
 }
 
 /* Iniciales centradas aunque el botón herede el alto de línea del texto. */

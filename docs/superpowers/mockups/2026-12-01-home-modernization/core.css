@@ -564,7 +564,7 @@ body[data-menu='open'] .drawer-veil { display: block; }
 @media (max-width: 600px) {
   main .icon-btn, main .pf-util-toggle, main .pf-icon-btn, main .tm-more { min-width: 44px; min-height: 44px; }
   main .b-sum-action, main .pf-utab, main .pf-grid-acts button, main .tm-chip, main .ss-btn-ghost, main .b-vermas { min-height: 44px; }
-  main .p-panel-head > a, main .section-head > a.small, main .u-card-head > a.right { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
+  main .p-panel-head > a, main .section-head > a.small { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
 }
 
 /* Lo que acompaña a las pestañas no toca su línea. */

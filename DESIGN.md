@@ -210,10 +210,13 @@ El ancho máximo es 1280 px, con márgenes de 16 px. El corte entre shell angost
 - **Inicio:** próxima sesión con hora y acción, el resto del día al costado, resumen debajo. La cuota sube arriba solo si vence.
 - **Calendario:** el detalle del día acompaña al mes en 1280 y va debajo en angosto, sin modal. Una cancelada queda visible y tachada.
 - **Registro** (asistencia): primero lo que falta, y los cambios sin guardar en una barra fija al pie con su botón.
-- **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho.
+- **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho. Si varias filas comparten fecha, se escribe una sola vez.
+- **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo.
+- **Grupos:** una card a lo ancho por grupo, con cuatro datos y sus corredores ordenados del que menos cumple al que más.
+- **Perfil:** pagos y plan en una franja, datos por tema y las bajas al final, en renglones.
 - **Lista y detalle** (planes, sesiones): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
-- **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo.
+- **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en barras con su dato crudo, sin radar.
 - **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.
 - **Módulo con muchas secciones** (administración): menú lateral agrupado en ancho y selector en angosto. Más de seis pestañas no van en una barra.
 - **Sesión en vivo** (solo app nativa): una pantalla sin scroll, controles de 72 px al alcance del pulgar, mapa y series en hojas.

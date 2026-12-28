@@ -111,29 +111,12 @@ html[data-theme='light'] .u-title a { color: var(--accent-deep); }
 
 .u-side { display: grid; gap: 14px; }
 /* Bloque con superficie propia: el margen solo no alcanza para leerlo como contenedor. */
-.u-block {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-}
-.u-block.accent {
-  border-color: color-mix(in srgb, var(--accent-line) 36%, var(--line));
-  background: var(--primary-tint-subtle);
-}
-.u-block .label { color: var(--muted); font-size: 12px; font-weight: 650; }
-.u-block .big { margin-top: 7px; font-size: 27px; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.u-block .big small { margin-left: 5px; color: var(--muted); font-size: 11.5px; font-weight: 700; }
-.u-block .note { margin-top: 4px; color: var(--muted); font-size: 11.5px; }
-.u-block .bar { height: 5px; margin-top: 9px; background: var(--surface-3); }
-.u-block .bar > span { background: var(--chart-line); }
 
 @media (max-width: 1023px) {
   .u-hero { grid-template-columns: 138px minmax(0, 1fr); }
   .u-hero-action { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 0 20px 18px; }
   .u-grid { grid-template-columns: minmax(0, 1fr); }
   .u-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .u-side > .u-block:first-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
@@ -147,7 +130,6 @@ html[data-theme='light'] .u-title a { color: var(--accent-deep); }
   .u-stats > div { padding: 13px 10px; }
   .u-stats .value { font-size: 21px; }
   .u-side { grid-template-columns: minmax(0, 1fr); }
-  .u-side > .u-block:first-child { grid-column: auto; }
 }
 
 /* ---------- Panel de tinta: lo que pasa ahora ---------- */
@@ -404,9 +386,6 @@ html:not([data-theme='dark']) .cal-pulso .cw-col.is-today .cw-head span { backgr
 
 /* ---------- Perfil · rol y miembros sin ámbar inventado ---------- */
 .pr-pulso .pru-switch .is-on.is-trainer { background: var(--primary-tint); color: var(--on-primary-tint); }
-.pr-pulso .pru-stat .value small { font-size: 11px; }
-.pr-pulso .pru-band .pru-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.pr-pulso .pru-member-cell .btn { margin-top: 6px; }
 
 /* ---------- Sesión · sin glow ni gradiente ---------- */
 .ss-pulso .u-stats {
@@ -550,7 +529,6 @@ html:not([data-theme='dark']) .cal-pulso .cw-col.is-today .cw-head span { backgr
   .pf-pulso .pf-tabs .u-select { flex: 1; justify-content: center; }
 }
 
-
 @media (max-width: 1023px) {
   .cal-pulso .cal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cal-pulso .cal-summary > div:nth-child(odd) { border-left: 0; }
@@ -558,36 +536,16 @@ html:not([data-theme='dark']) .cal-pulso .cw-col.is-today .cw-head span { backgr
 }
 
 @media (max-width: 760px) {
-  .u-kpi-grid { grid-template-columns: minmax(0, 1fr); }
-  .u-kpi { padding-right: 0; }
-  .u-kpi:nth-child(even) { padding-left: 0; border-left: 0; }
-  .u-kpi:nth-last-child(-n + 2) { border-bottom: 1px solid var(--line); }
-  .u-kpi:last-child { border-bottom: 0; }
   .tm-pulso .tm-lane { grid-template-columns: 30px minmax(0, 1fr) auto 30px; gap: 9px; }
-  .pr-pulso .pru-band .pru-stats { grid-template-columns: minmax(0, 1fr); }
-  .pr-pulso .pru-stat { padding: 13px 0; border-left: 0; border-top: 1px solid var(--line); }
-  .pr-pulso .pru-stat:first-child { border-top: 0; }
 }
 
 @media (max-width: 700px) {
   .cal-pulso .cal-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cal-pulso .cal-summary .v { font-size: 20px; }
   .cal-pulso .cal-summary > div { padding: 12px 14px; }
-  .cal-pulso .cal-summary-foot .note { flex-basis: 100%; }
 }
 
 /* Cuota: mismo ámbar que el resto; cifras de a dos en celular. */
-.u-home .u-due { background: var(--warn-tint); border-color: var(--warn-line); }
-.u-home .u-block .value { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
-.u-home .u-block .value small { margin-left: 5px; font-size: 13px; letter-spacing: 0; }
-@media (max-width: 600px) { .u-home .u-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-@media (max-width: 600px) {
-  .u-load-days { gap: 2px; }
-  .u-load-days a { padding-inline: 4px; text-align: center; }
-  .u-load-days a > span:last-child > span { display: block; }
-}
-.u-kpi .part { margin-right: 14px; }
 
 /* Catálogo: dos columnas para que la medida y el tipo no queden lejos del nombre. */
 @media (min-width: 1200px) {

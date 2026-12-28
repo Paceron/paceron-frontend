@@ -33,7 +33,7 @@ El hash guarda dirección, pantalla, vista, rol, tema y ancho: recargar o compar
 
 **Pista** ordena por tiempo y en carriles: la hora de la próxima sesión, un casillero por día en cada plan, una fila ancha por corredor o ejercicio. Menos tarjetas, más ritmo horizontal.
 
-**Pulso** pone primero el número que importa y ordena por él: la semana, cuántos vinieron, qué sesión se usa más. Es la más deportiva y la que más depende de datos reales para no quedar decorativa.
+**Pulso** abre cada pantalla con un panel de tinta que contesta una pregunta (qué se corre ahora, cuánto se cobró, cuántos vinieron) y ordena el resto por ese número. Es la más deportiva y la que más depende de datos reales para no quedar decorativa.
 
 ## La propuesta: Paceron
 
@@ -45,7 +45,11 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | **Calendario** | Mes con el detalle del día al lado, sin modal. Lo que no entra se cuenta y se avisa cuando dos presenciales se superponen. |
 | **Asistencia** | La sesión de ahora a un toque, primero quienes faltan confirmar y el QR a la vista en desktop. Solo «Asistió» y «Sin confirmar», como en la app. |
 | **Corredores** | Tabla con cuota, sesiones, distancia y cumplimiento, y vencidos arriba. El corredor ve solo nombre, antigüedad y grupo. |
-| **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. |
+| **Grupos y Leaderboard** | Cada grupo a lo ancho, con sus corredores del que menos cumple al que más. En el ranking, cuánto falta para alcanzar al de arriba. |
+| **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. El perfil va en barras, sin radar. |
+| **Finanzas** | Cobrado, adeudado y rechazado en un bloque; tabla de cobros y, al costado, lo que falta cobrar. |
+| **Historial** | Tabla con la fecha una vez por día y las series como barra. |
+| **Perfil** | Pagos y plan en una franja, datos en tres columnas y las bajas al final. |
 | **Sesión en vivo** | Mirar en 390. Reloj, distancia y controles sin scroll; para el entrenador, primero quien necesita atención. En 768 y 1280 se ve un aviso: la app no tiene sesión en vivo en web. |
 
 **Módulos nuevos**, solo para el entrenador:
@@ -55,7 +59,7 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | **Asistente IA** | Sobre la rama `feature/ai-assistant-chat`. Suma tiempo de espera, cancelar y reintentar, que la rama no tiene. |
 | **Administración** | Al 27/12, Panel, Usuarios, Accesos, Planes, Supervisión y Finanzas ya están en la app; Términos tiene solo backend y Soporte todavía nada ([plan](../../plans/2026-12-19-system-admin-module.md)). La propuesta reordena lo existente: menú agrupado en lugar de 8 pestañas, y selector en pantallas angostas. |
 
-Catálogo, Historial y Sesión tienen composición propia. Finanzas, Perfil y el resto de Equipo parten de Base, con los botones y colores de la propuesta. Las notas del tablero lo indican en cada pantalla.
+Catálogo y Sesión también tienen composición propia. Competencias y la comparación A/B de Rendimiento parten de Base, con los botones y colores de la propuesta. Las notas del tablero lo indican en cada pantalla.
 
 **Decidido (2026-12-24):** se unen KPIs y Gráficos en una vista, y entra la tarjeta «Menor cumplimiento», que no existe hoy en la app. Usa el endpoint de leaderboard ya disponible; el ranking completo sigue en Equipo.
 
@@ -70,15 +74,15 @@ Se revisaron todas las pantallas en las cuatro direcciones con los hallazgos de 
 
 | Pantalla | Base | Pista | Pulso |
 |---|---|---|---|
-| **Inicio** | Próxima sesión, resumen de equipos y cuotas | La hora en grande y la agenda del día | Línea de siete días |
-| **Calendario** | Mes con resumen y próximos entrenamientos | Mes con el día elegido al lado | Días teñidos según su carga |
-| **Equipo** | Tabla | Agrupado por estado de la cuota | Ordenado por cumplimiento |
-| **Rendimiento** | Seis KPIs y grilla de gráficos | Cumplimiento primero y semanas en carriles | KPIs en una fila y la evolución a todo el ancho |
-| **Historial** | Tabla | Agrupado por sesión (entrenador) o semana (corredor) | Barra de series completas por registro |
+| **Inicio** | Próxima sesión, resumen de equipos y cuotas | La hora en grande y la agenda del día | Ahora y después en un panel, la semana y lo pendiente |
+| **Calendario** | Mes con resumen y próximos entrenamientos | Mes con el día elegido al lado | El día de hoy en una banda y el mes debajo |
+| **Equipo** | Tabla | Agrupado por estado de la cuota | Para mirar y vienen bien, lado a lado |
+| **Rendimiento** | Seis KPIs y grilla de gráficos | Cumplimiento primero y semanas en carriles | KPIs en una fila, evolución y menor cumplimiento lado a lado |
+| **Historial** | Tabla | Agrupado por sesión (entrenador) o semana (corredor) | Un bloque por día, con barra de series por registro |
 | **Asistencia** | Tabla y QR al costado | Sesiones a la izquierda y dos columnas de corredores | Conteo grande y una ficha por persona |
-| **Finanzas** | Listado, vencimientos y gráfico al final | El mes en una banda, después vencimientos | Lo cobrado en grande y el gráfico arriba |
+| **Finanzas** | Listado, vencimientos y gráfico al final | El mes en una banda, después vencimientos | Lo cobrado en grande, gráfico y cobros a la izquierda, lo que falta a la derecha |
 | **Catálogo** | Lista y plan lado a lado | Un casillero por día; ejercicios por tipo | Ordenado por uso, con lo que no se usa aparte |
-| **Perfil** | Pagos a la izquierda, datos a la derecha | Bandas, la membresía primero | Las cifras del mes primero |
+| **Perfil** | Pagos a la izquierda, datos a la derecha | Bandas, la membresía primero | Datos a la izquierda, membresía y mes a la derecha |
 | **Sesión en vivo** | Todo en una card | El reloj ocupa la pantalla | Anillo de progreso |
 
 **Segunda pasada: botones, color y distinciones.** Vale para las cuatro direcciones y se compara en la pantalla **Sistema visual** (grupo Referencia):
@@ -89,6 +93,15 @@ Se revisaron todas las pantallas en las cuatro direcciones con los hallazgos de 
 - **Lo normal sin fondo.** El color queda para lo que pide atención: ámbar para pagos, decisiones y cumplimiento bajo; rojo para cancelar, rechazar y borrar.
 - **Pestañas subrayadas**, para no confundirlas con botones.
 - **Sesión, comparación y detalle rehechos**, con filas planas en lugar de cards dentro de cards.
+
+**Tercera pasada: Pulso y Paceron.** Las dos direcciones que siguen en carrera se rehicieron casi por completo:
+
+- **Una pregunta por pantalla**, contestada en el bloque de color de arriba. Es el único de la vista.
+- **Lo que espera respuesta, junto.** En Inicio de Pulso, la cuota, la solicitud y el cruce de horario van en un solo bloque.
+- **Sin cajas dentro de cajas** ni íconos que repiten el título.
+- **Filtros siempre cerrados**, con el conteo y lo aplicado en un renglón.
+- **Lo vencido en ámbar** en las cuatro direcciones; el rojo queda para lo rechazado o cancelado.
+- **Teléfono con orden propio:** primero lo que se cobra o se paga, después las listas.
 
 ## Cobertura
 

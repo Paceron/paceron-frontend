@@ -153,7 +153,7 @@ html[data-theme='dark'] .tm-board > div:first-child > b:first-child { background
 .tm-group h2 { font-size: 18px; font-weight: 750; }
 .tm-group .head small { color: var(--muted); font-size: 12.5px; }
 .tm-gavg { display: flex; align-items: center; gap: 12px; }
-.tm-gavg b { font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+.tm-gavg b { white-space: nowrap; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
 .tm-gavg span { max-width: 170px; color: var(--muted); font-size: 12px; line-height: 1.35; }
 .tm-dots { display: flex; align-items: flex-end; gap: 4px; height: 56px; margin-left: auto; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 20% / 100% 1px no-repeat; }
 .tm-dots i { width: 12px; border-radius: 4px 4px 0 0; background: var(--chart-line); }

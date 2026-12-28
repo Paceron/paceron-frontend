@@ -65,7 +65,7 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 }
 
 /* Por cobrar este mes */
-.fi-due-card, .fi-pista-due, .fi-pulso-due { display: grid; gap: 12px; }
+.fi-due-card, .fi-pista-due { display: grid; gap: 12px; }
 .fi-due-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .fi-due-col {
   padding: 14px; border-radius: 12px;
@@ -236,7 +236,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-debt-row span { color: var(--text); font-size: 12.5px; font-weight: 650; }
 .fi-debt-row span small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
 .fi-debt-row b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fi-block-head .fi-select, .fi-hero-debt-head .fi-select { margin-left: auto; }
+.fi-block-head .fi-select { margin-left: auto; }
 
 .fi-pista-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pista-top + .fi-pista-due { margin-top: 0; }
@@ -265,38 +265,11 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-hero-main { min-width: 0; }
 .fi-hero-value { margin-top: 6px; font-size: clamp(34px, 4.2vw, 46px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-hero-meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
-.fi-hero-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 12px; }
-.fi-trend {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--accent-deep); font-size: 12px; font-weight: 800;
-}
-.fi-trend .icon { width: 15px; height: 15px; }
-.fi-hero-delta b { font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.fi-hero-delta small { color: var(--muted); font-size: 11.5px; }
-.fi-hero-debt { display: grid; align-content: start; min-width: 0; }
-.fi-hero-debt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
-.fi-pulso-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.fi-pulso-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-
-.card.fi-prows { padding: 0 16px 6px; }
-.fi-prow { display: grid; grid-template-columns: 38px minmax(0, 1fr) 132px 100px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-.fi-prow-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
-.fi-prow-head span { text-align: left; }
-.fi-prow-head .right { text-align: right; }
 .fi-pmark {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--surface-2); color: var(--accent-deep);
 }
-.fi-pwho { min-width: 0; }
-.fi-pwho b { display: block; font-size: 13px; font-weight: 750; }
-.fi-pwho small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
-.fi-pmoney { text-align: right; }
-.fi-pmoney b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.fi-pmoney small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
-.fi-pmoney .fi-receipt { justify-content: flex-end; margin-top: 2px; }
-.fi-pstate { text-align: right; }
 
 .fi-next {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
@@ -327,7 +300,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 
 @media (max-width: 1100px) {
   .fi-hero { grid-template-columns: minmax(0, 1fr); }
-  .fi-hero-debt { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
   .fi-pista-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .fi-pista .split > aside { order: -1; }
 }
@@ -343,7 +315,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-lane { grid-template-columns: 48px minmax(0, 1fr) 120px 92px; }
   .fi-d-full { display: none; }
   .fi-d-short { display: inline; }
-  .fi-prow { grid-template-columns: 38px minmax(0, 1fr) 120px 92px; }
 }
 
 @media (max-width: 760px) {
@@ -356,12 +327,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-lane > .fi-money { grid-area: money; }
   .fi-lane > .fi-state { grid-area: state; text-align: right; }
   .fi-lane-head { display: none; }
-  .fi-prow { grid-template-columns: 34px minmax(0, 1fr) 108px; grid-template-areas: "mark who money" "mark who state"; row-gap: 4px; }
-  .fi-prow > .avatar, .fi-prow > .fi-pmark { grid-area: mark; }
-  .fi-prow > .fi-pwho { grid-area: who; }
-  .fi-prow > .fi-pmoney { grid-area: money; }
-  .fi-prow > .fi-pstate { grid-area: state; text-align: right; }
-  .fi-prow-head { display: none; }
   .fi-next { align-items: stretch; }
   .fi-next-end { justify-content: space-between; }
 }
@@ -370,11 +335,8 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-chart { height: 148px; }
   .fi-col:not(.is-current) .fi-val { display: none; }
   .fi-val.is-pending { display: none; }
-  .card.fi-lanes, .card.fi-prows { padding: 0 12px 4px; }
+  .card.fi-lanes { padding: 0 12px 4px; }
   .fi-lane { grid-template-columns: 44px minmax(0, 1fr) 96px; }
-  .fi-prow { grid-template-columns: 30px minmax(0, 1fr) 98px; gap: 10px; }
-  .fi-prow > .avatar { width: 30px; height: 30px; font-size: 11px; }
-  .fi-prow > .fi-pmark { width: 30px; height: 30px; }
   .fi-tile .v { font-size: 20px; }
   .fi-states span:last-child { max-width: none; }
 }

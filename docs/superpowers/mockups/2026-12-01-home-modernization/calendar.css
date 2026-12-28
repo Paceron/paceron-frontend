@@ -191,9 +191,6 @@ html[data-theme='dark'] .cal-alert { background: color-mix(in srgb, #fbbf24 13%,
 .cal-actions .end-group { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 
 /* Próximos entrenamientos */
-.cal-upcoming { margin-top: 0; }
-.cal-upcoming .list { margin-top: 8px; }
-.cal-upcoming .row { padding: 10px 0; }
 
 @media (max-width: 760px) {
   .cal-context { align-items: stretch; }
