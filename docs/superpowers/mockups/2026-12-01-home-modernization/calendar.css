@@ -89,12 +89,6 @@ html[data-theme='dark'] .cal-seg a[aria-current='true'] { background: color-mix(
 
 /* Tratamiento: Pulso (deportivo) */
 .cal-pulso .cm-cell { position: relative; }
-/* Carga del día: una marca por sesión arriba a la derecha, sin teñir la celda. */
-.cal-pulso .cm-cell[data-load]:not([data-load='0'])::after { content: ''; position: absolute; top: 15px; right: 9px; height: 6px; background: repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 9px); }
-.cal-pulso .cm-cell[data-load='1']::after { width: 6px; }
-.cal-pulso .cm-cell[data-load='2']::after { width: 15px; }
-.cal-pulso .cm-cell[data-load='3']::after { width: 24px; }
-.cal-pulso .cm-collision { right: 40px; }
 .cal-pulso .cm-cell.is-today { background: var(--surface-2); }
 .cal-pulso .cm-cell.is-today .cm-num { background: var(--deep); color: var(--primary); }
 html[data-theme='dark'] .cal-pulso .cm-cell.is-today .cm-num { background: var(--primary); color: var(--primary-ink); }
@@ -259,7 +253,6 @@ html[data-theme='dark'] .cal-alert { background: color-mix(in srgb, #fbbf24 13%,
 .cal-groupchip[aria-pressed='true'] { border-color: transparent; background: var(--tonal); color: var(--on-tonal); }
 .b-cal-sum-tile.is-warn, .cal-pista .cal-summary .is-warn { background: var(--warn-tint); }
 .b-cal-sum-tile.is-warn :is(b, small, .icon), .cal-pista .cal-summary .is-warn > * { color: var(--warn); }
-.cal-pulso .cal-summary .is-warn .v { color: #fbbf24; }
 .cal-pista .cal-summary { background: var(--surface); }
 .cal-base .cd-event .num { white-space: nowrap; }
 @media (max-width: 700px) { .cal-groupchip { min-height: 44px; } }

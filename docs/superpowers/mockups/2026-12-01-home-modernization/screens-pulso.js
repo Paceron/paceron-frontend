@@ -1,184 +1,97 @@
+// Inicio — dirección Pulso: el panel de tinta dice qué se corre ahora y qué
+// sigue; debajo, la carga de la semana y lo que espera una decisión.
 (function () {
   const P = window.PACERON;
+  const C = window.CAL;
+  const ic = (n) => P.icon(n, 'icon-sm');
+  const link = (label, to) => `<a class="u-link" href="${to}">${label}${ic('chevron')}</a>`;
+  const panel = (title, body, action = '', cls = '') => `<section class="u-panel ${cls}"><header><h2>${title}</h2>${action}</header>${body}</section>`;
+  const select = (label) => `<button class="u-select" data-noop>${label}${ic('chevron-down')}</button>`;
 
-  const heroAction = (role) => (role === 'trainer'
-    ? `<a class="btn btn-primary ss-web" href="${P.href('attendance', 'registro')}">${P.icon('qr', 'icon-sm')}Tomar asistencia</a>
-       <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`
-    : `<a class="btn btn-primary ss-web" href="${P.href('calendar', 'day')}">Ver entrenamiento</a>
-       <a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${P.icon('play', 'icon-sm')}Iniciar entrenamiento</a>`);
-
-  // Carga de la semana: un bloque por sesión, con el color del grupo y el
-  // relleno de la modalidad. Una línea entre días sueltos no diría nada.
-  const load = (role, label) => `
-    <section class="u-load">
-      <header><h2>${label}</h2>${window.CAL.key()}</header>
-      <div class="u-load-days">${window.CAL.days[role].slice(0, 7).map((day) => {
-    const items = day.items.filter((a) => !a.cancelled);
-    return `<a class="${day.today ? 'is-today' : ''}" href="${P.href('calendar', 'day')}" aria-label="${day.long} ${day.n}: ${items.length} sesiones">
-        <span class="stack-col">${items.map((a) => `<i${window.CAL.tag(a)}></i>`).join('')}</span>
-        <b class="num">${items.length || '–'}</b><span>${day.dow} <span class="num">${day.n}</span></span></a>`;
-  }).join('')}</div>
-    </section>`;
-
-  const hero = (d, role) => `
-    <section class="u-hero">
-      <div class="u-hour">
-        <small>Hoy</small>
-        <strong>${d.next.time}</strong>
-        <span>hasta las ${d.next.end}</span>
-      </div>
-      <div class="u-hero-copy">
+  const now = (d, role) => {
+    const action = role === 'trainer'
+      ? `<a class="btn btn-primary ss-web" href="${P.href('attendance', 'registro')}">${ic('qr')}Tomar asistencia</a>`
+      : `<a class="btn btn-primary ss-web" href="${P.href('calendar', 'day')}">Ver entrenamiento</a>`;
+    const later = C[role].upcoming.slice(1, role === 'trainer' ? 4 : 3);
+    return `<section class="u-now" aria-label="Entrenamientos de hoy">
+      <div class="u-now-main">
+        <p class="u-clock"><b class="num">${d.next.time}</b><span>hoy, hasta las <span class="num">${d.next.end}</span></span></p>
         <h2>${d.next.title}</h2>
-        <p>${d.next.group} · ${d.next.type} · ${d.next.place}</p>
+        <p class="u-where">${C.grp(d.next.group)}${C.mode(d.next.type)}<span>${d.next.place}</span></p>
+        <div class="u-now-act">${action}<a class="btn btn-primary ss-app" href="${P.href('session', 'prestart')}">${ic('play')}Iniciar entrenamiento</a>
+          ${role === 'trainer' ? `<a class="btn btn-quiet" href="${P.href('calendar', 'day')}">Ver detalle</a>` : ''}</div>
       </div>
-      <div class="u-hero-action">
-        ${heroAction(role)}
-      </div>
-    </section>`;
-
-  const picker = (label, value) => `<span class="u-picker"><span>${label}</span>${value}${P.icon('chevron-down', 'icon-sm')}</span>`;
-
-  const dueCard = (role, d) => {
-    const item = role === 'trainer'
-      ? { title: 'Suscripción Premium', sub: 'Cuota 9 · vence el 05/12', amount: '$ 12.000' }
-      : { title: d.team.name, sub: `Cuota mensual · ${d.payments.upcoming[0].due}`, amount: d.payments.upcoming[0].amount };
-    return `<section class="u-due">
-      <div class="u-due-head">${P.icon('alert', 'icon-sm')} Cuotas por vencer<span class="pill pill-amber">1 cuota</span></div>
-      <div class="u-due-row">
-        <b>${item.title}</b>
-        <span class="amount num">${item.amount}</span>
-        <small>${item.sub}</small>
-      </div>
-      <button class="btn btn-on-warn btn-sm">Pagar</button>
+      <div class="u-next"><h3>Después</h3>${later.map((a) => `<a href="${P.href('calendar', 'day')}">
+        <span class="when">${a.time === 'sin hora' ? `<b>${a.when}</b><small>sin horario</small>` : `<b class="num">${a.time}</b><small>${a.when}</small>`}</span>
+        <span class="what"><b>${a.title}</b><small>${role === 'trainer' ? `${C.grp(a.group)} · ` : ''}${a.kind}</small></span>${ic('chevron')}</a>`).join('')}</div>
     </section>`;
   };
 
-  const trainerSummary = (d) => {
-    const kpis = [
-      ['Sesiones realizadas', '12<small>de 18</small>', P.part(12, 18)],
-      ['Presenciales realizadas', '9<small>de 14</small>', P.part(9, 14)],
-      ['Cobrado', '$ 179.550', 'Neto, comisión 5 %'],
-      ['Adeudado', '<span class="is-owed">$ 46.550</span>', '3 cuotas sin pagar'],
-    ];
-    return `<section class="u-card">
-      <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Resumen de tus equipos</h2><span class="right">Noviembre</span></header>
-      <div class="u-pickers">${picker('Período', 'Mes')}</div>
-      <div class="u-kpi-grid">
-        ${kpis.map(([k, v, s]) => `<div class="u-kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}
-      </div>
+  // Carga de la semana: un bloque por sesión, con el color del grupo, el
+  // relleno de la modalidad y su hora de inicio.
+  const load = (role) => panel('Esta semana', `<div class="u-load">${C.days[role].slice(0, 7).map((day) => {
+    const items = day.items.filter((a) => !a.cancelled);
+    return `<a class="${day.today ? 'is-today' : ''}" href="${P.href('calendar', 'day')}" aria-label="${day.long} ${day.n}: ${C.plural(items.length, 'sesión', 'sesiones')}">
+        <span class="col">${items.length ? items.map((a) => `<i class="num"${C.tag(a)}>${a.time || P.icon('run', 'icon-sm')}</i>`).join('') : '<em>–</em>'}</span>
+        <span class="day">${day.dow} <b class="num">${day.n}</b></span></a>`;
+  }).join('')}</div>`, C.key());
+
+  const figures = (rows) => `<dl class="u-figs">${rows.map(([k, v, s]) => `<div><dt>${k}</dt><dd class="num">${v}</dd>${s || ''}</div>`).join('')}</dl>`;
+
+  const trainerFigures = () => panel('Noviembre', figures([
+    ['Sesiones realizadas', '12<small>de 18</small>', P.part(12, 18)],
+    ['Presenciales realizadas', '9<small>de 14</small>', P.part(9, 14)],
+    ['Cobrado, neto', '$ 179.550', '<small>12 cuotas</small>'],
+    ['Adeudado', '<span class="is-owed">$ 46.550</span>', '<small>3 cuotas sin pagar</small>'],
+  ]), select('Mes'));
+
+  const runnerFigures = (d) => {
+    const labels = ['Distancia recorrida', 'Mayor distancia en un día', 'Mejor velocidad', 'Velocidad promedio'];
+    return panel('Tus números', figures(labels.map((l, i) => [l, `${d.kpis[i].value}<small>${d.kpis[i].unit}</small>`])), `<span class="u-selects">${select('Este mes')}${select('Generales')}</span>`);
+  };
+
+  // Todo lo que espera una decisión, en un solo bloque ámbar: la cuota propia,
+  // las solicitudes de ingreso y los horarios que se superponen.
+  const waiting = (rows) => `<section class="u-wait" aria-label="Pendientes"><h2>${ic('alert')}${rows.length === 1 ? 'Cuota por vencer' : `${rows.length} pendientes`}</h2>
+    ${rows.map(([title, sub, act]) => `<div><p><b>${title}</b><small>${sub}</small></p>${act}</div>`).join('')}</section>`;
+  const pay = '<button class="btn btn-on-warn btn-sm" data-noop>Pagar</button>';
+  const see = (to, what) => `<a class="btn btn-quiet btn-sm" href="${to}" aria-label="Ver ${what}">Ver</a>`;
+
+  const trainerWaiting = () => waiting([
+    ['Suscripción Premium, $ 12.000', 'Cuota 9, vence el 05/12', pay],
+    [`${window.TEAM.trainer.requests[0].name} quiere entrar`, 'Runners Mendoza, hace 2 h', see(P.href('team', 'roster'), 'la solicitud')],
+    ...C.clashes().map((c) => [`${c.day}: horarios superpuestos`, 'Dos presenciales a la vez', see(P.href('calendar', 'month'), 'el cruce')]),
+  ]);
+
+  const runnerSide = (d) => {
+    const u = d.payments.upcoming[0];
+    return `${waiting([[`${d.team.name}, ${u.amount}`, `Cuota mensual, ${u.due.toLowerCase()}`, pay]])}
+      ${panel('Racha y logros', `<p class="u-streak"><b class="num">${d.streak.days}</b><span>días seguidos entrenando</span></p>
+        <div class="u-goal"><p><b>${d.achievement.name}</b><span class="num">${d.achievement.value} %</span></p>
+        <div class="bar" role="img" aria-label="${d.achievement.value} % completado"><span style="width:${d.achievement.value}%"></span></div><small>${d.achievement.hint}</small></div>`)}
+      ${panel('Competencias', `<div class="u-rows">${d.competitions.map((c) => `<a href="${P.href('team', 'competitions')}"><p><b>${c.name}</b><small>${c.state === 'Activa' ? `Cierra en ${c.days} días` : `Pendiente, empieza en ${c.days} días`}</small></p>${ic('chevron')}</a>`).join('')}</div>`)}`;
+  };
+
+  const recent = (d) => panel('Entrenamientos recientes', `<div class="u-rows is-log">${d.recent.slice(1).map((r) => {
+    const [km, time] = r.meta.split(' · ');
+    return `<a href="${P.href('history')}"><p><b>${r.title}</b><small>${r.date}</small></p><b class="num">${km}</b><span class="num">${time}</span>${ic('chevron')}</a>`;
+  }).join('')}</div>`, link('Historial', P.href('history')));
+
+  const page = (ctx, sub, main, side) => `<section class="page u-home">
+      <header class="page-head"><div><h1>Hola, ${ctx.d.user.name}</h1><p class="sub">${sub}</p></div></header>
+      ${now(ctx.d, ctx.role)}
+      <div class="u-cols"><div class="stack">${main}</div><aside class="stack">${side}</aside></div>
     </section>`;
-  };
 
-  const runnerSummary = (d) => {
-    const kpis = [
-      ['Distancia recorrida', `${d.kpis[0].value}<small>${d.kpis[0].unit}</small>`],
-      ['Mayor distancia en un día', `${d.kpis[1].value}<small>${d.kpis[1].unit}</small>`],
-      ['Mejor velocidad', `${d.kpis[2].value}<small>${d.kpis[2].unit}</small>`],
-      ['Velocidad promedio', `${d.kpis[3].value}<small>${d.kpis[3].unit}</small>`],
-    ];
-    return `<section class="u-card">
-      <header class="u-card-head">${P.icon('chart', 'icon-sm')}<h2>Tus números</h2><span class="right">Este mes</span></header>
-      <div class="u-pickers">${picker('Período', 'Mes')}${picker('Tipo', 'Números generales')}</div>
-      <div class="u-kpi-grid">
-        ${kpis.map(([k, v]) => `<div class="u-kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
-      </div>
-    </section>`;
-  };
-
-  const trainerTeamStructure = () => `<section class="u-card">
-    <header class="u-card-head">${P.icon('users', 'icon-sm')}<h2>Tu estructura actual</h2></header>
-    <div class="u-kpi-grid">
-      <div class="u-kpi"><div class="k">Equipos activos</div><div class="v">2</div></div>
-      <div class="u-kpi"><div class="k">Corredores activos</div><div class="v">17</div></div>
-    </div>
-  </section>`;
-
-  const trainer = (ctx) => {
-    const { d } = ctx;
-    return `
-      <section class="page u-home">
-        <header class="u-head">
-          <div>
-            <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Martes 1 de diciembre · ${d.team.name}, 2 grupos</p>
-          </div>
-        </header>
-
-        ${hero(d, 'trainer')}
-        ${load('trainer', 'Esta semana')}
-
-        <div class="u-grid">
-          <div class="stack">${trainerSummary(d)}</div>
-          <aside class="u-side">
-            ${dueCard('trainer', d)}
-            ${trainerTeamStructure()}
-          </aside>
-        </div>
-      </section>`;
-  };
-
-  const competitions = (d) => `<section class="u-card">
-    <header class="u-card-head">${P.icon('trophy', 'icon-sm')}<h2>Tus competencias</h2><a class="right" href="${P.href('team', 'competitions')}">Ver todas</a></header>
-    <div class="u-list">
-      ${d.competitions.map((c) => `<a class="u-list-row" href="${P.href('team', 'competitions')}">
-        <div class="copy"><b>${c.name}</b><small>${c.state === 'Activa' ? `Cierra en ${c.days} días` : `Empieza en ${c.days} días`}</small></div>
-        <span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span>
-        ${P.icon('chevron', 'icon-sm')}
-      </a>`).join('')}
-    </div>
-  </section>`;
-
-  const recent = (d) => `<section class="u-card">
-    <header class="u-card-head">${P.icon('activity', 'icon-sm')}<h2>Entrenamientos recientes</h2><a class="right" href="${P.href('history')}">Ver historial</a></header>
-    <div class="u-list">
-      ${d.recent.slice(1).map((r) => `<div class="u-list-row">
-        <div class="copy"><b>${r.title}</b><small>${r.date} · ${r.meta}</small></div>
-        ${P.icon('check', 'icon-sm')}
-      </div>`).join('')}
-    </div>
-  </section>`;
-
-  const streakBlock = (d) => `<section class="u-block">
-    <p class="label">Estado de racha</p>
-    <p class="value">${d.streak.days}<small>días</small></p>
-    <p class="note">Días consecutivos entrenando</p>
-  </section>`;
-
-  const achievementBlock = (d) => `<section class="u-block">
-    <p class="label">Logro más cercano</p>
-    <p class="value">${d.achievement.value}<small>%</small></p>
-    <p class="note">${d.achievement.name} · ${d.achievement.hint}</p>
-    <div class="bar"><span style="width:${d.achievement.value}%"></span></div>
-  </section>`;
-
-  const runner = (ctx) => {
-    const { d } = ctx;
-    return `
-      <section class="page u-home">
-        <header class="u-head">
-          <div>
-            <h1>Hola, ${d.user.name}</h1>
-            <p class="who">Martes 1 de diciembre · ${d.team.name}</p>
-          </div>
-        </header>
-
-        ${hero(d, 'runner')}
-        ${load('runner', 'Tu semana')}
-
-        <div class="u-grid">
-          <div class="stack">${runnerSummary(d)}${achievementBlock(d)}</div>
-          <aside class="u-side">
-            ${dueCard('runner', d)}
-            ${streakBlock(d)}
-            ${competitions(d)}
-          </aside>
-        </div>
-        ${recent(d)}
-      </section>`;
-  };
+  // La misma tira de carga elige el día en el calendario.
+  window.PULSO = { load, select, panel, link };
 
   window.SCREENS = window.SCREENS || {};
   window.SCREENS.pulso = {
-    home(ctx) { return ctx.role === 'trainer' ? trainer(ctx) : runner(ctx); },
+    home(ctx) {
+      return ctx.role === 'trainer'
+        ? page(ctx, 'Martes 1 de diciembre · 2 equipos, 17 corredores activos', `${load('trainer')}${trainerFigures()}`, trainerWaiting())
+        : page(ctx, `Martes 1 de diciembre · ${ctx.d.team.name}`, `${load('runner')}${runnerFigures(ctx.d)}${recent(ctx.d)}`, runnerSide(ctx.d));
+    },
   };
 })();

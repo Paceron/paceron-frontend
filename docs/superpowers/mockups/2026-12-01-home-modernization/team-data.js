@@ -57,8 +57,8 @@
     runnerMeta: { team: 'Atletas del Río', initials: 'AR', location: 'Mendoza, Argentina', groups: 1, members: 6, group: 'General' },
     status: {
       activo: { label: 'Activo', tone: 'ok', icon: 'check-circle' },
-      vencido: { label: 'Vencido', tone: 'rose', icon: 'alert' },
-      prueba: { label: 'En prueba', tone: 'amber', icon: 'clock' },
+      vencido: { label: 'Vencido', tone: 'amber', icon: 'alert' },
+      prueba: { label: 'En prueba', tone: 'quiet', icon: 'clock' },
     },
     trainer: {
       requests: [{ name: 'Julián Acosta', initials: 'JA', email: 'julian@correo.com', when: 'hace 2 h' }],

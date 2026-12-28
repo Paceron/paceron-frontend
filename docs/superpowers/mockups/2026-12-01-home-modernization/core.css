@@ -161,7 +161,7 @@ html[data-dir='pista'] .topbar, .band, .p-time, .pc-hero, html[data-dir='paceron
   --danger: #fecdd3; --danger-soft: rgba(251, 113, 133, .22);
   background: var(--deep, #10352a); color: var(--text);
 }
-html[data-dir='pulso'] .topbar, .u-hero, .fi-pulso .fi-hero, .pru-hero, .at-pulso .at-hero, .tm-pulso .tm-head, .pf-pulso .pf-kpis, .hs-pulso .hs-hero-band, .cal-pulso .cal-summary {
+html[data-dir='pulso'] .topbar, .u-hero, .fi-pulso .fi-hero, .pru-hero, .at-pulso .at-hero, .tm-pulso .tm-head, .pf-pulso .pf-kpis, .hs-pulso .hs-hero-band, .u-now {
   --surface: #1a2438; --surface-2: #232f47; --surface-3: #33415c;
   --text: #f8fafc; --muted: #a3b1c6; --muted-strong: #cbd5e1;
   --line: rgba(203, 213, 225, .15); --line-strong: rgba(203, 213, 225, .28); --control-line: rgba(203, 213, 225, .4);

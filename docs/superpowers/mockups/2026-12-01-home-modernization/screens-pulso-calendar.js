@@ -1,127 +1,89 @@
-// Calendario — dirección Pulso: la carga de la semana y el día como señal deportiva.
+// Calendario — dirección Pulso: el día de hoy en el panel de tinta y el mes a
+// todo el ancho, con el nombre de cada sesión a la vista.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
-  const icon = (n, c) => window.PACERON.icon(n, c);
-  const href = (v) => window.PACERON.href('calendar', v);
+  const C = window.CAL;
+  const icon = (n, c = 'icon-sm') => window.PACERON.icon(n, c);
+  const go = (s, v) => window.PACERON.href(s, v);
+  const href = (v) => go('calendar', v);
+  const U = window.PULSO;
 
-  function bar(ctx, view) {
-    const trainer = ctx.role === 'trainer';
-    const seg = ['month', 'week', 'day']
-      .map((v) => `<a href="${href(v)}" ${v === view ? 'aria-current="true"' : ''}>${v === 'month' ? 'Mes' : v === 'week' ? 'Semana' : 'Día'}</a>`)
-      .join('');
-    return `<div class="cal-bar">
-      <div class="cal-nav">
-        <button class="icon-btn" data-noop aria-label="Período anterior">${icon('chevron-left')}</button>
-        <span class="cal-period">${view === 'week' ? window.CAL.weekLabel : view === 'day' ? 'Martes 1 dic' : window.CAL.monthLabel}</span>
-        <button class="icon-btn" data-noop aria-label="Período siguiente">${icon('chevron')}</button>
-        <button class="btn btn-quiet btn-sm" data-noop>Hoy</button>
-      </div>
-      <div class="page-actions">
-        <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-        ${trainer ? `<a class="btn btn-primary btn-sm" href="${window.PACERON.href('team', 'groups')}">${icon('calendar', 'icon-sm')} Abrir grupo</a>` : ''}
-      </div>
-    </div>`;
+  function head(ctx, view) {
+    const label = { week: C.weekLabel, day: 'Martes 1 de diciembre' }[view] || C.monthLabel;
+    return `<header class="u-calhead">
+      <h1>${ctx.role === 'trainer' ? 'Entrenamientos' : 'Mis entrenamientos'}</h1>
+      <div class="nav-dates"><button class="icon-btn" data-noop aria-label="Período anterior">${icon('chevron-left', '')}</button><b>${label}</b><button class="icon-btn" data-noop aria-label="Período siguiente">${icon('chevron', '')}</button>${view === 'month' || view === 'detail' ? '' : '<button class="btn btn-quiet btn-sm" data-noop>Hoy</button>'}</div>
+      <nav class="cal-seg" aria-label="Vista del calendario">${[['month', 'Mes'], ['week', 'Semana'], ['day', 'Día']].map(([v, l]) => `<a href="${href(v)}"${v === view ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</nav>
+      ${ctx.role === 'trainer' ? `<div class="u-filters">${U.select('Todos los equipos')}${U.select('Todos los grupos')}<a class="btn btn-tonal btn-sm" href="${go('team', 'groups')}" aria-label="Abrir el calendario de un grupo">${icon('calendar')}<span>Abrir grupo</span></a></div>` : ''}
+    </header>`;
   }
 
-  function context(ctx) {
-    const f = window.CAL[ctx.role].filters;
-    const trainer = ctx.role === 'trainer';
-    return `<div class="cal-context">
-      <div class="cal-select ${trainer ? '' : 'is-readonly'}"><span class="k">Equipo</span><b>${f.team}</b>${trainer ? icon('chevron-down', 'icon-sm') : ''}</div>
-      <div class="cal-select ${trainer ? '' : 'is-readonly'}"><span class="k">Grupo</span><b>${f.group}</b>${trainer ? icon('chevron-down', 'icon-sm') : ''}</div>
-    </div>`;
-  }
+  // Aviso del mes: solo dos presenciales a la misma hora chocan.
+  const clash = (role) => (role === 'trainer' ? C.clashes().map((c) => `<p class="u-clash">${icon('alert')}<span><b>${c.day}</b>: ${c.names} se superponen.</span><a class="btn btn-quiet btn-sm" href="${href('day')}">Ver el día</a></p>`).join('') : '');
 
-  function summary(ctx) {
-    if (ctx.role !== 'trainer') return '';
-    const t = window.CAL.trainer.totals;
-    const rows = [['Hoy', t.today, 'sesiones'], ['Próximos 7 días', t.week, 'sesiones'], ['En el mes', t.sessions, 'sesiones'], ['Conflictos', t.conflicts, t.conflicts === 1 ? 'día' : 'días']];
-    return `<section class="cal-summary">
-      ${rows.map(([k, v, s]) => `<div${k === 'Conflictos' && v ? ' class="is-warn"' : ''}><span class="k">${k}</span><span class="v">${v}<small>${s}</small></span></div>`).join('')}
-    </section>
-    <div class="cal-summary-foot">
-      <a class="btn btn-quiet btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('history', 'icon-sm')} Historial</a>
-      <a class="btn btn-tonal btn-sm" href="${window.PACERON.href('attendance')}">${icon('qr', 'icon-sm')} Asistencia</a>
-      <a class="btn btn-quiet btn-sm" href="${window.PACERON.href('catalog', 'sessions')}">${icon('book', 'icon-sm')} Sesiones</a>
-    </div>`;
+  // Hoy: una columna por sesión. En el día lleva además la línea de horas.
+  const FROM = 6;
+  const TO = 21;
+  const at = (t) => { const [h, m] = t.split(':').map(Number); return ((h + m / 60 - FROM) / (TO - FROM)) * 100; };
+  const track = (items) => `<div class="u-track" aria-hidden="true"><div class="lane">${items.filter((a) => a.time).map((a) => `<i${C.tag(a)} style="left:${at(a.time).toFixed(2)}%;width:${(at(a.end) - at(a.time)).toFixed(2)}%"></i>`).join('')}</div>
+      <div class="hours">${[6, 9, 12, 15, 18, 21].map((h) => `<span class="num" style="left:${((h - FROM) / (TO - FROM)) * 100}%">${String(h).padStart(2, '0')}</span>`).join('')}</div></div>`;
+
+  function today(role, withTrack) {
+    const { items } = C.days[role][1];
+    const trainer = role === 'trainer';
+    // Una sola lima: la sesión que está por empezar.
+    const action = (a, i) => {
+      if (!trainer) return `<a class="btn btn-primary btn-sm" href="${go('session', 'prestart')}">Ver entrenamiento</a>`;
+      return a.inPerson
+        ? `<a class="btn ${i ? 'btn-tonal' : 'btn-primary'} btn-sm" href="${go('attendance', 'registro')}">${icon('qr')}Asistencia</a>`
+        : '<button class="btn btn-quiet btn-sm" data-noop>Abrir en el grupo</button>';
+    };
+    return `<section class="u-now is-day" aria-label="Sesiones de hoy">
+      <header><h2>Hoy, martes 1</h2><span>${C.plural(items.length, 'sesión', 'sesiones')}</span></header>
+      ${withTrack ? track(items) : ''}
+      <div class="u-today">${items.map((a, i) => `<article>
+        <p class="u-clock">${a.time ? `<b class="num">${a.time}</b><span>hasta las <span class="num">${a.end}</span></span>` : '<b class="is-text">Sin horario</b>'}</p>
+        <h3>${a.title}</h3>
+        <p class="u-where">${trainer ? C.grp(a.group) : ''}${C.mode(a.inPerson ? 'Presencial' : 'Asíncrona')}${a.place ? `<span>${a.place}</span>` : ''}</p>
+        ${action(a, i)}</article>`).join('')}</div>
+    </section>`;
   }
 
   function month(ctx) {
-    const cal = window.CAL[ctx.role];
-    const cells = cal.cells.map((cell) => {
+    const cells = C[ctx.role].cells.map((cell) => {
       if (!cell) return '<div class="cm-cell is-empty"></div>';
-      const today = cell.today;
       const evs = cell.events;
-      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>${ev.t ? `<i>${ev.t}</i>` : ''}<span>${ev.title}</span></div>`).join('');
-      const more = evs.length > 2 ? `<span class="cm-more">+${evs.length - 2} más</span>` : '';
-      const count = evs.length ? `<span class="cm-count">${evs.length}</span>` : '';
-      const collision = evs.some((e) => e.collision) ? `<span class="cm-collision" title="Dos presenciales a la misma hora">${icon('alert')}</span>` : '';
-      const closed = evs.length && evs.every((e) => e.cancelled);
-      return `<div class="cm-cell ${today ? 'is-today' : ''} ${closed ? 'is-cancelled' : ''} " data-load="${Math.min(evs.length, 3)}">
-        ${collision}
+      const shown = evs.slice(0, 2).map((ev) => `<div class="cm-ev ${ev.cancelled ? 'is-cancelled' : ''}"${C.tag(ev)}>${ev.t ? `<i>${ev.t}</i>` : ''}<span>${ev.title}</span></div>`).join('');
+      return `<div class="cm-cell${cell.today ? ' is-today' : ''}">
+        ${evs.some((e) => e.collision) ? `<span class="cm-collision" title="Dos presenciales a la misma hora">${icon('alert', '')}</span>` : ''}
         <span class="cm-num">${cell.day}</span>
-        <div class="cm-events">${shown}${more}</div>
-        ${count}
+        <div class="cm-events">${shown}${evs.length > 2 ? `<span class="cm-more">+${evs.length - 2} más</span>` : ''}</div>
+        ${evs.length ? `<span class="cm-count">${evs.length}</span>` : ''}
       </div>`;
     }).join('');
-    return `<div class="card flush cal-month">
-      <div class="cm-head"><b>${window.CAL.monthLabel}</b>${window.CAL.key()}</div>
-      <div class="cm-weekdays">${window.CAL.dow.map((d) => `<span>${d}</span>`).join('')}</div>
+    return `<div class="card flush cal-month" aria-label="${C.monthLabel}">
+      <div class="cm-weekdays">${C.dow.map((d) => `<span>${d}</span>`).join('')}</div>
       <div class="cm-grid">${cells}</div>
+      <footer>${C.key()}</footer>
     </div>`;
   }
 
-  function upcoming(ctx) {
-    const list = window.CAL[ctx.role].upcoming || [];
-    return `<div class="card cal-upcoming">
-      <div class="section-head"><h3 class="card-title">Próximos entrenamientos</h3><a class="small" href="${href('month')}">Ver calendario</a></div>
-      <div class="list">${list.map((u) => `<a class="row" href="${window.PACERON.href('session', 'prestart')}">
-        <div class="row-main"><b>${u.title}</b><small>${u.when} · ${u.time} · ${u.group}</small></div>
-        <div class="row-end"><span class="pill">${u.kind}</span>${icon('chevron')}</div>
-      </a>`).join('')}</div>
-    </div>`;
-  }
+  // En el teléfono la grilla solo cuenta: los nombres van en esta lista.
+  const upcoming = (role) => `<div class="u-only-narrow">${U.panel('Próximos días', `<div class="u-rows">${C[role].upcoming.filter((u) => u.when !== 'Hoy').map((u) => `<a href="${href('day')}"><p><b>${u.title}</b><small>${u.when}, ${u.time}${role === 'trainer' ? ` · ${C.grp(u.group)}` : ''}</small></p>${icon('chevron')}</a>`).join('')}</div>`)}</div>`;
 
   function week(ctx) {
-    const cal = window.CAL[ctx.role];
-    const cols = cal.week.map((day) => {
-      const evs = day.events;
-      const today = day.today;
-      const head = `<div class="cw-head"><b>${window.CAL.dow[day.dow]}</b><span>${day.day}</span></div>`;
-      const body = evs.length
-        ? evs.map((ev) => `<div class="cw-ev ${ev.collision ? 'is-clash' : ''} ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
-            <span class="cw-time">${window.CAL.when(ev)}</span><b>${ev.title}</b>
-            <small>${window.CAL.meta(ev, ctx.role)}</small>
-          </div>`).join('')
-        : `<div class="cw-rest">Sin sesiones</div>`;
-      return `<div class="cw-col ${today ? 'is-today' : ''}">${head}<div class="cw-body">${body}</div></div>`;
-    }).join('');
-    return `<div class="cal-week">${cols}</div>`;
-  }
-
-  function day(ctx) {
-    const evs = window.CAL[ctx.role].day;
-    // Solo las horas con algo: sin renglones vacíos entre medio.
-    const rows = evs.map((ev) => `<div class="cd-row has-ev">
-        <span class="cd-hour">${window.CAL.when(ev)}</span>
-        <div class="cd-slot has"><div class="cd-event ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
-          <div><b>${ev.title}</b><small>${window.CAL.meta(ev, ctx.role)}${ev.e ? ` · hasta las ${ev.e}` : ''}</small>${ev.location ? `<small>${ev.location}</small>` : ''}</div>
-          ${ev.state === 'next' ? '<span class="pill pill-accent cd-state">Ahora</span>' : ''}</div></div>
-      </div>`).join('');
-    return `<div class="cal-day">
-      <div class="card cd-rail">
-        <div class="section-head"><h3 class="card-title">Martes 1</h3><span class="pill pill-accent">Hoy</span></div>
-        ${rows}
-      </div>
-    </div>`;
+    return `<div class="cal-week">${C[ctx.role].week.map((day) => `<div class="cw-col${day.today ? ' is-today' : ''}"><div class="cw-head"><b>${C.dow[day.dow]}</b><span>${day.day}</span></div>
+      <div class="cw-body">${day.events.length ? day.events.map((ev) => `<div class="cw-ev${ev.collision ? ' is-clash' : ''}${ev.cancelled ? ' is-cancelled' : ''}"${C.tag(ev)}>
+        <span class="cw-time">${C.when(ev)}</span><b>${ev.title}</b><small>${ev.cancelled ? C.meta(ev, ctx.role) : ev.location || ev.kind}</small></div>`).join('') : '<div class="cw-rest">Sin sesiones</div>'}</div></div>`).join('')}</div>
+      ${C.key()}`;
   }
 
   function detail(ctx) {
     const isT = ctx.role === 'trainer';
     const evs = window.CAL[ctx.role].day;
     const main = evs[0];
-    const rows = evs.map((ev, i) => `<div class="cal-assign-row ${i === 0 ? 'is-on' : ''} ${ev.cancelled ? 'is-cancelled' : ''}"${window.CAL.tag(ev)}>
-      <time>${window.CAL.when(ev)}</time>
+    const rows = evs.map((ev, i) => `<div class="cal-assign-row ${i === 0 ? 'is-on' : ''} ${ev.cancelled ? 'is-cancelled' : ''}"${C.tag(ev)}>
+      <time>${C.when(ev)}</time>
       <div><b>${ev.title}</b><small>${ev.group}${ev.cancelled ? ` · ${ev.reason}` : ''}</small></div>
       <div class="end">${ev.collision ? '<span class="pill pill-amber">Cruce</span>' : ''}<span class="pill cal-status ${ev.state === 'next' ? 'pill-accent' : ev.cancelled ? 'pill-rose' : ''}">${ev.state === 'next' ? 'Ahora' : ev.cancelled ? 'Cancelada' : ev.kind}</span>${icon('chevron')}</div>
     </div>`).join('');
@@ -138,7 +100,7 @@
         <div class="cal-modal-veil"></div>
         <div class="cal-modal-card">
           <div class="cal-modal-head">
-            <div><span class="k">Martes · Día 1</span><h2 id="cal-detail-title">1 de diciembre</h2><p class="small muted">${window.CAL.plural(evs.length, 'sesión', 'sesiones')}</p></div>
+            <div><span class="k">Martes · Día 1</span><h2 id="cal-detail-title">1 de diciembre</h2><p class="small muted">${C.plural(evs.length, 'sesión', 'sesiones')}</p></div>
             ${isT ? `<button class="btn btn-quiet is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Vaciar día</button>` : ''}<button class="icon-btn" data-noop aria-label="Cerrar detalle">${icon('close')}</button>
           </div>
           <div class="cal-assign-list">${rows}</div>
@@ -155,13 +117,13 @@
   S.pulso = S.pulso || {};
   S.pulso.calendar = (ctx) => {
     const view = ctx.view || 'month';
-    return `<section class="page cal cal-pulso">
-      <div class="page-head">
-        <div><h1>Entrenamientos</h1><p class="sub">${ctx.d.team.name} · ${ctx.role === 'trainer' ? '2 grupos' : 'Plan de diciembre'}</p></div>
-        ${bar(ctx, view)}
-      </div>
-      ${context(ctx)}
-      ${view === 'detail' ? detail(ctx) : `${summary(ctx)}${view === 'week' ? week(ctx) : view === 'day' ? day(ctx) : month(ctx)}${view === 'month' ? upcoming(ctx) : ''}`}
-    </section>`;
+    const { role } = ctx;
+    const body = {
+      month: () => `${today(role)}${clash(role)}${month(ctx)}${upcoming(role)}`,
+      week: () => `${clash(role)}${week(ctx)}`,
+      day: () => `${U.load(role)}${today(role, true)}`,
+      detail: () => detail(ctx),
+    }[view];
+    return `<section class="page cal cal-pulso is-${view}">${head(ctx, view)}${body()}</section>`;
   };
 })();

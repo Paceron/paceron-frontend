@@ -63,39 +63,59 @@
   };
   const compTabs = (list) => `<div class="cal-seg tm-comp-tabs" role="group" aria-label="Estado"><a href="#" data-noop aria-current="true">Activas: ${list.filter((c) => c.state === 'active').length}</a><a href="#" data-noop>Pendientes: ${list.filter((c) => c.state === 'pending').length}</a><a href="#" data-noop>Finalizadas</a></div>`;
   const newComp = () => `<button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>`;
-  const pickers = () => `<div class="tm-fields"><div class="tm-field"><span class="k">Métrica</span><span class="box">Distancia${icon('chevron-down', 'icon-sm')}</span></div><div class="tm-field"><span class="k">Período</span><span class="box">Este mes${icon('chevron-down', 'icon-sm')}</span></div></div>`;
+  const U = window.PULSO;
 
+  // Una cuota al día no se marca: el pie dice cuántas son.
+  const person = (r) => `<div><span class="avatar">${r.initials}</span>
+      <p class="who"><span class="name"><b>${r.name}</b>${r.sub === 'activo' ? '' : T.pill(r.sub)}</span><small>${window.CAL.grp(r.group)} · ${r.sessions == null ? 'sin actividad' : `${r.sessions} sesiones<span class="km"> · ${r.km} km</span>`}</small></p>
+      ${r.rate == null ? '' : `<span class="meter"><b class="num">${r.rate} %</b><span class="bar" aria-hidden="true"><span${T.low(r.rate)} style="width:${r.rate}%"></span></span></span>`}${menu(r)}</div>`;
+
+  // El plantel se lee en dos tandas: a quién mirar y quién viene bien. La barra
+  // de arriba reparte a todos y sirve de filtro.
   function roster(ctx) {
     if (ctx.role !== 'trainer') return mates();
-    const rows = [...T.trainer.roster].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-    return `${requests()}<div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('sort', 'icon-sm')} Cumplimiento</button><button class="tm-chip" data-noop>${icon('alert', 'icon-sm')} Cuota vencida: ${T.owed}</button><span class="count">Últimos 30 días</span></div>
-      <div class="card tm-pulse-list">${rows.map((r) => `<div><span class="avatar">${r.initials}</span>
-        <p class="who"><b>${r.name}</b><small>${window.CAL.grp(r.group)}${r.sessions == null ? '' : ` · ${r.sessions} sesiones · ${r.km} km`}</small></p>
-        <span class="meter"><span class="bar" aria-hidden="true"><span${T.low(r.rate)} style="width:${r.rate ?? 0}%"></span></span><b class="num">${r.rate == null ? 'Sin datos' : `${r.rate} %`}</b></span>
-        <span class="sub">${T.pill(r.sub)}</span>${menu(r)}</div>`).join('')}</div>`;
+    const all = T.trainer.roster;
+    const low = all.filter((r) => r.rate != null && r.rate < 80).sort((a, b) => a.rate - b.rate);
+    const none = all.filter((r) => r.rate == null);
+    const ok = all.filter((r) => r.rate >= 80).sort((a, b) => b.rate - a.rate);
+    const seg = (cls, n, label) => `<button class="${cls}" style="flex-grow:${n}" data-noop aria-pressed="false"><i></i><b class="num">${n}</b><span>${label}</span></button>`;
+    const col = (title, sub, list) => `<section class="card tm-half"><header><h2>${title}</h2><span>${sub}</span></header>${list.map(person).join('')}</section>`;
+    return `${requests()}
+      <div class="tm-split" role="group" aria-label="Filtrar por cumplimiento">${seg('is-low', low.length, 'bajo 80 %')}${seg('is-ok', ok.length, '80 % o más')}${seg('is-none', none.length, 'sin datos')}</div>
+      <div class="tm-tools">${search()}${U.select('Todos los grupos')}<button class="tm-chip" data-noop>${icon('alert', 'icon-sm')} Cuota vencida: ${T.owed}</button><span class="count">Últimos 30 días</span></div>
+      <div class="tm-halves">${col('Para mirar', 'cumplimiento más bajo primero', [...low, ...none])}${col('Vienen bien', 'cumplimiento más alto primero', ok)}</div>
+      <p class="tm-foot">${all.filter((r) => r.sub === 'activo').length} corredores con la cuota al día. La cuota mensual es de $ 15.000.</p>`;
   }
 
   function groups() {
-    return `<div class="tm-bar"><h2 class="tm-h2">2 grupos</h2><button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button></div>
-      <div class="tm-groups">${T.trainer.groups.map((g) => {
+    return `<div class="tm-groups">${T.trainer.groups.map((g) => {
         const list = T.trainer.roster.filter((r) => r.group === g.name);
         const rated = list.filter((r) => r.rate != null);
+        const low = rated.filter((r) => r.rate < 80).sort((a, b) => a.rate - b.rate);
         const avg = Math.round(rated.reduce((n, r) => n + r.rate, 0) / rated.length);
-        return `<div class="card tm-group"${window.CAL.groupAttr(g.name)}><div class="head"><div><h2>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</h2><small>${g.members} corredores</small></div>
-          <div class="page-actions"><button class="icon-btn" data-noop aria-label="Calendario de ${g.name}">${icon('calendar', 'icon-sm')}</button><button class="icon-btn" data-noop aria-label="Editar ${g.name}">${icon('edit', 'icon-sm')}</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></div>
-          <div class="tm-gavg"><b class="num">${avg} %</b><span>cumplimiento promedio de quienes tienen datos</span></div>
-          <span class="bar" aria-hidden="true"><span${T.low(avg)} style="width:${avg}%"></span></span>
-          <div class="next">${icon('clock', 'icon-sm')}<span>${g.next}</span></div>
-          <div class="tm-faces">${list.map((r) => `<span class="avatar" title="${r.name}">${r.initials}</span>`).join('')}</div></div>`;
-      }).join('')}</div>`;
+        const [when, what] = g.next.split(', ');
+        return `<section class="card tm-group"${window.CAL.groupAttr(g.name)}><header class="head"><div><h2>${g.name}</h2><small>${g.members} corredores${g.default ? ', grupo principal' : ''}</small></div>
+          <div class="page-actions"><button class="icon-btn" data-noop aria-label="Editar ${g.name}">${icon('edit', 'icon-sm')}</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></header>
+          <div class="tm-gavg"><b class="num">${avg} %</b><span>cumplimiento promedio, últimos 30 días</span>
+            <div class="tm-dots" role="img" aria-label="${rated.length - low.length} de ${rated.length} corredores llegan al 80 %">${rated.sort((a, b) => a.rate - b.rate).map((r) => `<i${T.low(r.rate)} style="height:${r.rate}%"></i>`).join('')}</div></div>
+          <div><h3>Bajo 80 %: <span class="num">${low.length}</span></h3><ul class="tm-lows">${low.slice(0, 3).map((r) => `<li><span class="avatar">${r.initials}</span>${r.name}<b class="num">${r.rate} %</b></li>`).join('')}</ul>
+            <a class="u-link" href="${href('roster')}">Ver los ${g.members} corredores${icon('chevron', 'icon-sm')}</a></div>
+          <footer><p><small>Próxima sesión</small><b>${what}, ${when.toLowerCase()}</b></p><button class="btn btn-tonal btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button></footer></section>`;
+      }).join('')}</div>
+      <div><button class="btn btn-ghost" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button></div>`;
   }
 
+  // El ranking como carrera: cada corredor en su carril, a la distancia que
+  // lleva. A la derecha, lo que le falta para alcanzar al de adelante.
   function leaderboard(ctx) {
     const rows = mine(ctx).leaderboard;
-    const order = [rows[1], rows[0], rows[2]];
-    return `<div class="card">${pickers()}
-        <div class="tm-podium">${order.map((r) => `<div data-pos="${r.pos}"${r.you ? ' class="is-you"' : ''}><span class="avatar lg">${r.initials}</span><b>${r.name}${r.you ? ' (vos)' : ''}</b><span class="step"><b class="num">${r.pos}</b><small class="num">${r.value}</small></span></div>`).join('')}</div>
-        <div class="tm-board">${rows.slice(3).map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who"><b>${r.name}</b><small>${T.groupOf(r.name)}</small></span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div></div>`;
+    const km = (r) => parseFloat(r.value.replace(',', '.'));
+    const gap = (i) => (i ? `a ${(km(rows[i - 1]) - km(rows[i])).toFixed(1).replace('.', ',')} km del ${i}.º` : 'va primero');
+    return `<section class="card tm-race"><header><h2>Quién corrió más</h2><div class="u-selects">${U.select('Distancia')}${U.select('Este mes')}</div></header>
+      <ol>${rows.map((r, i) => `<li class="${r.you ? 'is-you' : ''}${i ? '' : ' is-first'}"><b class="pos num">${r.pos}</b>
+        <p class="who"><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${T.groupOf(r.name)}</small></p>
+        <div class="lane"><span style="width:${r.pct}%"><span class="avatar">${r.initials}</span></span></div>
+        <p class="val"><b class="num">${r.value}</b><small class="num">${gap(i)}</small></p></li>`).join('')}</ol></section>`;
   }
 
   function competitions(ctx) {
