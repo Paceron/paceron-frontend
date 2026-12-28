@@ -43,11 +43,11 @@
   }
 
   // Lista ordenada por uso, con lo que no se usa aparte.
-  function ranked(items, usedIn, row) {
+  function ranked(items, usedIn, row, cls = '') {
     const sorted = [...items].sort((a, b) => b[usedIn].length - a[usedIn].length);
     const idle = sorted.filter((x) => !x[usedIn].length);
-    return `<div class="card cg-lanes">${sorted.filter((x) => x[usedIn].length).map(row).join('')}</div>
-      ${idle.length ? `<section><h2 class="cg-sectitle">Sin usar</h2><div class="card cg-lanes">${idle.map(row).join('')}</div></section>` : ''}`;
+    return `<div class="card cg-lanes${cls}">${sorted.filter((x) => x[usedIn].length).map(row).join('')}</div>
+      ${idle.length ? `<section><h2 class="cg-sectitle">Sin usar</h2><div class="card cg-lanes${cls}">${idle.map(row).join('')}</div></section>` : ''}`;
   }
   const use = (n, max, one, many) => `<div class="cg-uses"><b>${n}</b><small>${n === 1 ? one : many}</small><div class="cg-use-bar"><span style="width:${Math.round((n / max) * 100)}%"></span></div></div>`;
 
@@ -62,7 +62,7 @@
   const exercises = () => `${K.bulkBar()}<div class="stack">${ranked(C.exercises, 'usedInSessions', (e) => `<div class="cg-lane${K.isSelected(e.name) ? ' is-selected' : ''}">
       ${use(e.usedInSessions.length, C.sessions.length, 'sesión', 'sesiones')}
       <div class="cg-who"><b>${e.name}</b><small>${e.detail}</small></div><div class="cg-lane-end">${K.kindChip(e.name)}${K.checkbox(e.name)}</div>
-    </div>`)}</div>`;
+    </div>`, ' is-two')}</div>`;
 
   S.pulso = Object.assign(S.pulso || {}, { catalog: K.screen('pulso', { head, views: { plans, sessions, exercises }, plan: PLAN_PRESET, session: SESSION_PRESET, exercise: EXERCISE_PRESET }) });
 })();

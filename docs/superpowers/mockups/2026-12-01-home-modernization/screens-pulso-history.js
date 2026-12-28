@@ -9,66 +9,47 @@
 
   const { badge } = H;
 
-  function head(view, role) {
-    const sub = view === 'list'
-      ? (role === 'trainer' ? 'El equipo, sesión por sesión' : 'Tu período, sesión por sesión')
-      : view === 'comparison'
-        ? 'Tu período contra lo planificado'
-        : 'Una sesión, serie por serie';
-    return `<div class="page-head">
-      <div>
+  function head(view) {
+    const title = view === 'list' ? 'Historial' : view === 'comparison' ? 'Comparación' : 'Detalle de la sesión';
+    return `<div class="page-head"><div>
         ${view === 'list' ? '' : `<a class="hs-backlink" href="${href(view === 'comparison' ? 'list' : 'comparison')}">${icon('chevron-left', 'icon-sm')} ${view === 'comparison' ? 'Historial' : 'Comparación'}</a>`}
-        <h1>${view === 'list' ? 'Historial' : view === 'comparison' ? 'Comparación' : 'Detalle de la sesión'}</h1>
-        <p class="sub">${view === 'detail' ? '26 nov 2026' : H.period} · ${sub}</p>
-      </div>
-    </div>`;
+        <h1>${title}</h1></div></div>`;
   }
 
-  function field(label, value, ic) {
-    return `<label class="hs-field"><span class="k">${label}</span><span class="box"><span class="val">${value}</span>${icon(ic || 'chevron-down', 'icon-sm')}</span></label>`;
-  }
-
+  // Los filtros arrancan cerrados: el renglón dice qué se está mirando.
   function panel(role, compare) {
-    const f = role === 'trainer' ? H.filters.trainer : H.filters.runner;
-    const fields = compare
-      ? [field('Desde', H.comparison.filters.from, 'calendar'), field('Hasta', H.comparison.filters.to, 'calendar'), field('Tipo', H.comparison.filters.kind), field('Equipo', H.comparison.filters.team)]
-      : role === 'trainer'
-        ? [field('Equipo', f.team), field('Grupo', f.group), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise), field('Corredor', f.athlete)]
-        : [field('Equipo', f.team), field('Desde', f.from, 'calendar'), field('Hasta', f.to, 'calendar'), field('Ejercicio', f.exercise)];
-    const layout = compare || role === 'runner' ? 'hs-filters hs-filters-4' : 'hs-filters';
-    const summary = compare
-      ? `${H.comparison.filters.from} – ${H.comparison.filters.to}`
-      : `${f.team} · ${f.from.slice(0, 5)} – ${f.to.slice(0, 5)}`;
-    return window.PACERON.fold(compare ? 2 : f.active, summary, `<div class="${layout}">${fields.join('')}</div>
-      <div class="hs-panel-foot">
-        ${compare ? '' : `<button class="hs-order" data-noop>${icon('sort', 'icon-sm')} ${f.order}</button>`}
-        <button class="hs-clear" data-noop>${icon('close', 'icon-sm')} Limpiar</button>
-      </div>`, 'hs-panel');
+    const f = H.filters[role];
+    const C = H.comparison.filters;
+    const now = compare ? [`${C.from.slice(0, 5)} al ${C.to.slice(0, 5)}`, C.team] : [`${f.from.slice(0, 5)} al ${f.to.slice(0, 5)}`, f.team];
+    return `<div class="u-filters hs-bar"><button class="u-select" data-noop aria-expanded="false">${icon('filter', 'icon-sm')}Filtros: <b class="num">${compare ? 2 : f.active}</b>${icon('chevron-down', 'icon-sm')}</button>
+      <span class="u-scope">${now.join(' · ')}</span>
+      ${compare ? '' : `<button class="u-select" data-noop>${icon('sort', 'icon-sm')}<span class="long">${f.order}</span></button>`}
+      ${!compare && role === 'runner' ? `<a class="btn btn-primary" href="${href('comparison')}">${icon('chart', 'icon-sm')} Comparar entrenamientos</a>` : ''}</div>`;
   }
 
-  function meter(row) {
-    const tone = H.seriesTone(row);
-    const pct = Math.round((row.done / row.total) * 100);
-    return `<div class="hs-lane-meter"><div class="hs-meter" data-tone="${tone}"><span style="width:${pct}%"></span></div></div>`;
-  }
-
-  function actions() {
-    return `<div class="hs-lane-acts">
-      <button class="hs-icon-btn" data-noop aria-label="Más opciones">${icon('more')}</button>
-    </div>`;
+  // Un bloque por día: la fecha se dice una vez.
+  function days(rows, role) {
+    const groups = [];
+    rows.forEach((r) => {
+      const last = groups[groups.length - 1];
+      if (last && last.date === r.date) last.rows.push(r); else groups.push({ date: r.date, rows: [r] });
+    });
+    return groups.map((g) => {
+      const [d, m] = g.date.split(' ');
+      return `<section class="u-day"><h2><b class="num">${d}</b> ${m}</h2><div>${g.rows.map((r) => lane(r, role)).join('')}</div></section>`;
+    }).join('');
   }
 
   function lane(row, role) {
-    const name = row.session ?? 'Sesión eliminada';
-    const who = role === 'trainer' ? `${row.athlete} · ${window.CAL.grp(row.group)}` : row.group;
-    const metricsText = [row.mode, row.duration, row.distance].filter(Boolean).join(' · ');
-    const pct = Math.round((row.done / row.total) * 100);
-    return `<div class="hs-lane">
-      <span class="hs-date">${row.date}</span>
-      <div class="hs-lane-who"><a href="${window.PACERON.href('session', 'review')}"><b class="${row.session ? '' : 'is-missing'}">${name}</b></a><small>${who}${metricsText ? ` · ${metricsText}` : ''}</small></div>
-      ${meter(row)}
-      <div class="hs-lane-stat"${H.seriesTone(row) === 'none' ? ' data-none="true"' : ''}><b>${row.done}/${row.total}</b><small>series</small></div>
-      ${actions()}
+    const tone = H.seriesTone(row);
+    const who = role === 'trainer' ? `${row.athlete} ${window.CAL.grp(row.group)}` : `${row.team}, ${row.group}`;
+    return `<div class="u-log">
+      <a href="${window.PACERON.href('session', 'review')}"><b class="${row.session ? '' : 'is-missing'}">${row.session ?? 'Sesión eliminada'}</b><small>${who}</small></a>
+      <span class="mode">${row.mode}</span>
+      <span class="num">${row.duration ?? '—'}</span>
+      <span class="num">${row.distance ?? '—'}</span>
+      <span class="sets"${tone === 'none' ? ' data-none="true"' : ''}><b class="num">${row.done}/${row.total}</b> series<i class="hs-meter" data-tone="${tone}"><span style="width:${Math.round((row.done / row.total) * 100)}%"></span></i></span>
+      <button class="hs-icon-btn" data-noop aria-label="Más opciones">${icon('more')}</button>
     </div>`;
   }
 
@@ -94,12 +75,6 @@
     </div>`;
   }
 
-  function compareCta() {
-    return `<div class="hs-compare-cta">
-      <a class="btn btn-primary" href="${href('comparison')}">${icon('chart', 'icon-sm')} Comparar entrenamientos</a>
-    </div>`;
-  }
-
   function states(role) {
     return `<div class="hs-states" data-doc>
       <span><b>Cargando</b> ${H.states.loading}</span>
@@ -116,13 +91,10 @@
     const data = role === 'trainer' ? H.trainer : H.runner;
     return `<section class="stack">
       ${panel(role, false)}
-      ${role === 'runner' ? compareCta() : ''}
-      <div class="card">
-        <div class="section-head"><h2 class="card-title">Sesiones</h2><span class="hs-kicker">${H.period}</span></div>
-        <div style="margin-top:10px">${data.rows.map((r) => lane(r, role)).join('')}</div>
+      <div class="u-panel u-days">${days(data.rows, role)}
         <div class="hs-loadmore">
-          <span class="count">Mostrando ${data.shown} de ${data.total} sesiones</span>
-          <button class="btn btn-quiet btn-sm" data-noop>${icon('refresh', 'icon-sm')} Cargar más</button>
+          <span class="count">${data.shown} de ${data.total} sesiones</span>
+          <button class="btn btn-quiet btn-sm" data-noop>Cargar más</button>
         </div>
       </div>
       <div class="hs-demo-grid" data-doc>${selection()}${menuDemo(role)}</div>
@@ -201,7 +173,7 @@
       const role = ctx.role;
       const view = role === 'runner' ? (ctx.view || 'list') : 'list';
       return `<section class="page hs hs-pulso">
-        ${head(view, role)}
+        ${head(view)}
         ${view === 'detail' ? detail() : view === 'comparison' ? comparison() : list(role)}
       </section>`;
     },

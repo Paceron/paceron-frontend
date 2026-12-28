@@ -234,7 +234,7 @@ html[data-theme='dark'] .tm-board > div:first-child > b:first-child { background
   .tm-split span { font-size: 12px; }
   .tm-race li { grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 4px; }
   .tm-race .lane { grid-column: 1 / -1; grid-row: 2; height: 30px; }
-  .tm-race .lane .avatar { width: 22px; height: 22px; font-size: 0; }
+  .tm-race .lane .avatar { display: none; }
   .tm-race .val b { font-size: 16px; }
 }
 
