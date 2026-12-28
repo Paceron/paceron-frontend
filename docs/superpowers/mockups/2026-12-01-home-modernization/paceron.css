@@ -67,7 +67,8 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
 .pc-figures dt { color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.35; }
 .pc-figures dd { margin-top: 4px; font-size: 22px; font-weight: 750; line-height: 1.15; letter-spacing: -.025em; }
 .pc-figures dd small { margin-left: 5px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
-.pc-figures > div { display: flex; flex-direction: column; justify-content: space-between; }
+.pc-figures > div { display: flex; flex-direction: column; }
+.pc-card-head > div { display: flex; align-items: center; gap: 8px; }
 
 .pc-due { display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--warn-line); border-radius: 16px; background: var(--warn-tint); }
 .pc-due > div { display: flex; align-items: center; gap: 7px; color: var(--warn); font-size: 13px; }
@@ -122,13 +123,37 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
 .pc-mates b { font-size: 13.5px; }
 .pc-mates small { color: var(--muted); font-size: 12px; }
 
+.pc-group h2 { display: flex; align-items: center; gap: 10px; }
+.pc-group h2 .grp { font-size: 17px; font-weight: 750; }
+.pc-group h2 small { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.pc-group .icon-btn.is-danger { color: var(--danger); }
+.pc-members { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); list-style: none; }
+.pc-members li { display: flex; align-items: center; gap: 10px; min-height: 46px; font-size: 13px; }
+.pc-members li > span:nth-child(2) { flex: 1; min-width: 0; }
+.pc-members b { font-size: 13px; white-space: nowrap; }
+.pc-board { list-style: none; }
+.pc-board li { display: grid; grid-template-columns: 34px 40px minmax(0, 190px) minmax(0, 1fr) 104px; align-items: center; gap: 14px; min-height: 68px; border-top: 1px solid var(--line); }
+.pc-board li:first-child { border-top: 0; }
+.pc-board .pos { color: var(--muted); font-size: 22px; font-weight: 800; letter-spacing: -.04em; }
+.pc-board .is-first .pos { color: var(--text); font-size: 34px; }
+.pc-board p b, .pc-board p small { display: block; }
+.pc-board p b { font-size: 14px; }
+.pc-board p small { color: var(--muted); font-size: 12px; }
+.pc-board .bar { height: 10px; }
+.pc-board .val { text-align: right; }
+.pc-board .val b { font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.pc-board .is-you { margin: 0 -12px; padding: 0 12px; border-radius: 12px; background: var(--primary-tint-subtle); }
+
 /* ---------- rendimiento ---------- */
 .pc-perf-bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; }
 .pc-perf-tools { display: flex; gap: 8px; }
 .pc-scope { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
 .pc-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .pc-kpis > div { justify-content: flex-start; padding: 15px 16px; border-left: 1px solid var(--line); }
-.pc-kpis > div:first-child { border-left: 0; }
+.pc-kpis { overflow: hidden; }
+.pc-kpis > div:first-child { border-left: 0; background: var(--deep); color: #f3faf5; }
+.pc-kpis > div:first-child :is(dt, dd small, p) { color: #cfe3d6; }
+.pc-kpis > div:first-child dd { font-size: 28px; }
 .pc-kpis p { margin-top: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 .pc .pf-plot, .pc .pf-axis-row { max-width: none; }
 .pc .pf-legend-inline { margin: 0 0 8px; font-size: 12px; }
@@ -163,6 +188,7 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
   .pc-kpis > div:nth-child(n + 4) { border-top: 1px solid var(--line); }
   .pc-roster .table :is(th, td):is(:nth-child(5), :nth-child(7)) { display: none; }
   .pc-tools-note { width: 100%; margin-left: 0; }
+  .pc-members { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---------- 390 ---------- */
@@ -209,7 +235,12 @@ html[data-theme='dark'] .pc-day.is-today .pc-day-head b { background: var(--prim
   .pc-people .icon-btn { width: 44px; height: 44px; margin-left: -6px; }
   .pc-member { flex-wrap: wrap; }
   .pc-member .btn { width: 100%; }
-  .pc-mates { grid-template-columns: minmax(0, 1fr); }
+  .pc-mates, .pc-members { grid-template-columns: minmax(0, 1fr); }
+  .pc-group .btn span { display: none; }
+  .pc-group .btn { min-height: 44px; }
+  .pc-board li { grid-template-columns: 26px 34px minmax(0, 1fr) auto; gap: 4px 10px; padding: 12px 0; }
+  .pc-board .bar { grid-column: 1 / -1; grid-row: 2; height: 6px; }
+  .pc-board .is-first .pos { font-size: 26px; }
   .pc-perf-bar { grid-template-columns: minmax(0, 1fr); }
   .pc-perf-tools .pc-select { flex: 1; justify-content: center; padding: 0 8px; }
   .pc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -68,6 +68,8 @@
 
   const select = (label) => `<button class="pc-select" data-noop>${label}${icon('chevron-down')}</button>`;
 
+  window.PC = { card, link, select };
+
   function trainerHome(ctx) {
     return `${hero(ctx)}
       <div class="pc-cols">
@@ -159,6 +161,37 @@
       <p class="pc-foot">${rows.length} corredores. La cuota mensual es de $ 15.000.</p>`;
   }
 
+  // Un grupo por tarjeta, a lo ancho: cómo viene y quiénes son, del que menos
+  // cumple al que más.
+  function groups() {
+    const all = window.TEAM.trainer.roster;
+    return `${window.TEAM.trainer.groups.map((g) => {
+      const list = all.filter((r) => r.group === g.name).sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101));
+      const rated = list.filter((r) => r.rate != null);
+      const avg = Math.round(rated.reduce((sum, r) => sum + r.rate, 0) / rated.length);
+      const km = list.reduce((sum, r) => sum + (r.km ? parseFloat(r.km.replace(',', '.')) : 0), 0);
+      const [when, session] = g.next.split(', ');
+      return `<section class="card pc-card pc-group"${window.CAL.groupAttr(g.name)}>
+        <header class="pc-card-head"><h2>${window.CAL.grp(g.name)}${g.default ? '<small>Grupo principal</small>' : ''}</h2>
+          <div><a class="btn btn-tonal" href="${href('calendar')}">${icon('calendar')}<span>Calendario</span></a><button class="btn btn-quiet" data-noop>Editar</button>${g.default ? '' : `<button class="icon-btn is-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash')}</button>`}</div></header>
+        ${figures([{ label: 'Corredores', value: g.members }, { label: 'Cumplimiento promedio', value: `${avg} %` }, { label: 'Distancia, 30 días', value: Math.round(km), unit: 'km' }, { label: `Próxima: ${session}`, value: when }])}
+        <ul class="pc-members">${list.map((r) => `<li><span class="avatar">${r.initials}</span><span>${r.name}</span><b class="num${r.rate != null && r.rate < 80 ? ' is-owed' : ''}">${r.rate == null ? 'Sin datos' : `${r.rate} %`}</b></li>`).join('')}</ul>
+      </section>`;
+    }).join('')}
+      <div><button class="btn btn-ghost" data-noop>${icon('plus')}Agregar grupo</button></div>`;
+  }
+
+  // La tabla del mes: posición, quién y cuánto le falta para el de arriba.
+  function leaderboard(ctx) {
+    const rows = window.TEAM[ctx.role].leaderboard;
+    const n = (r) => parseFloat(r.value.replace(',', '.'));
+    return `<section class="card pc-card"><header class="pc-card-head"><h2>Top 5</h2><div>${select('Distancia')}${select('Este mes')}</div></header>
+      <ol class="pc-board">${rows.map((r, i) => `<li class="${r.pos === 1 ? 'is-first' : ''}${r.you ? ' is-you' : ''}"><b class="num pos">${r.pos}</b><span class="avatar">${r.initials}</span>
+        <p><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${ctx.role === 'trainer' ? window.TEAM.groupOf(r.name) : ''}</small></p>
+        <span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span>
+        <p class="val"><b class="num">${r.value}</b><small class="num">${i ? `a ${P.decimals(n(rows[i - 1]) - n(r))} km` : 'Va primero'}</small></p></li>`).join('')}</ol></section>`;
+  }
+
   function runnerRoster() {
     const s = window.TEAM.runner.subscription;
     return `<section class="pc-member">
@@ -208,7 +241,7 @@
         <aside class="stack">
           ${trainer ? card('Menor cumplimiento', `<div class="list">${d.lowest.map((r) => `<a class="row pc-next" href="${href('team', 'roster')}">
             <span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num${parseFloat(r.rate) < 80 ? ' is-owed' : ''}">${r.rate}</b></a>`).join('')}</div>`, { action: link('Todos', href('team', 'roster')) }) : ''}
-          ${card(trainer ? 'Perfil del equipo' : 'Tu perfil', `${P.radarSVG(d.radar)}${P.axisBars(d.radar)}`)}
+          ${card(trainer ? 'Perfil del equipo' : 'Tu perfil', `${P.axisBars(d.radar)}<p data-doc class="pc-foot">Los cinco ejes van como barras con su dato crudo: el radar repetía los mismos números y ocupaba media columna.</p>`)}
         </aside>
       </div>
     </section>`;
@@ -275,7 +308,7 @@
         ${ctx.role === 'trainer' ? trainerHome(ctx) : runnerHome(ctx)}</section>`;
     },
     team(ctx) {
-      if (ctx.view && ctx.view !== 'roster') return `<section class="page pc tm tm-base">${teamHead(ctx, ctx.view)}${window.TEAM.baseViews[ctx.view](ctx)}</section>`;
+      if (ctx.view && ctx.view !== 'roster') return `<section class="page pc tm tm-base">${teamHead(ctx, ctx.view)}${ctx.view === 'groups' ? groups() : ctx.view === 'leaderboard' ? leaderboard(ctx) : window.TEAM.baseViews[ctx.view](ctx)}</section>`;
       return `<section class="page pc">${teamHead(ctx)}${ctx.role === 'trainer' ? trainerRoster() : runnerRoster()}</section>`;
     },
     performance(ctx) { return ctx.view === 'comparison' ? base.performance(ctx) : performance(ctx); },

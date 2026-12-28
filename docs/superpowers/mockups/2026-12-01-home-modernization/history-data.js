@@ -53,7 +53,7 @@ window.HIST = (function () {
       shown: 8,
       rows: [
         { date: '01 dic', iso: '2026-12-01', session: 'Fondo suave', athlete: 'Lucía Fernández', initials: 'LF', group: 'General', mode: 'Presencial', done: 3, total: 4, skipped: 1, duration: '52:10', distance: '8,4 km' },
-        { date: '01 dic', iso: '2026-12-01', session: 'Fondo suave', athlete: 'Martín Gómez', initials: 'MG', group: 'General', mode: 'Presencial', done: 4, total: 4, skipped: 0, duration: '58:40', distance: '9,1 km' },
+        { date: '01 dic', iso: '2026-12-01', session: 'Fondo suave', athlete: 'Joaquín Peralta', initials: 'JP', group: 'General', mode: 'Presencial', done: 4, total: 4, skipped: 0, duration: '58:40', distance: '9,1 km' },
         { date: '01 dic', iso: '2026-12-01', session: 'Fondo suave', athlete: 'Sofía Rodríguez', initials: 'SR', group: 'General', mode: 'Presencial', done: 0, total: 4, skipped: 0, duration: null, distance: null },
         { date: '29 nov', iso: '2026-11-29', session: 'Rodaje largo', athlete: 'Valentina Díaz', initials: 'VD', group: 'General', mode: 'Asíncrona', done: 4, total: 4, skipped: 0, duration: '1:08:45', distance: '12,2 km' },
         { date: '29 nov', iso: '2026-11-29', session: 'Rodaje largo', athlete: 'Tomás Martínez', initials: 'TM', group: 'General', mode: 'Asíncrona', done: 2, total: 4, skipped: 0, duration: '54:20', distance: '9,8 km' },

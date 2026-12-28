@@ -36,8 +36,8 @@
       <h1>${role === 'trainer' ? 'Entrenamientos' : 'Mis entrenamientos'}</h1>
       <div class="cd-nav"><button class="icon-btn" data-noop aria-label="Anterior">${icon('chevron-left', '')}</button><b>${label}</b><button class="icon-btn" data-noop aria-label="Siguiente">${icon('chevron', '')}</button><button class="pc-select" data-noop>Hoy</button></div>
       <nav class="cal-seg" aria-label="Vista del calendario">${[['month', 'Mes'], ['week', 'Semana'], ['day', 'Día']].map(([v, l]) => `<a href="${href('calendar', v)}"${v === view ? ' aria-current="true"' : ''}>${l}</a>`).join('')}</nav>
-    </header>
-    <div class="cd-tools">${select('Todos los equipos')}${role === 'trainer' ? `${select('Todos los grupos')}<button class="btn btn-primary" data-noop aria-label="Abrir el calendario de un grupo">${icon('calendar')}<span>Abrir grupo</span></button>` : ''}</div>`;
+      <div class="cd-tools">${select(role === 'trainer' ? 'Equipos' : 'Todos los equipos')}${role === 'trainer' ? `${select('Grupos')}<button class="btn btn-primary" data-noop>${icon('calendar')}<span>Abrir grupo</span></button>` : ''}</div>
+    </header>`;
 
   const chip = (a) => `<span class="cd-chip${a.cancelled ? ' is-off' : ''}"${window.CAL.tag(a)}>${a.time ? `<i class="num">${a.time}</i> ` : ''}${a.title}</span>`;
 
@@ -58,16 +58,20 @@
       ${dayPanel(today, role)}</div>`;
   };
 
-  const week = (days, role) => `<div class="cd-week">${days.slice(0, 7).map((day) => `<section class="cd-col${day.today ? ' is-today' : ''}">
+  const week = (days, role) => `<section class="card flush cd-weekcard"><div class="cd-week">${days.slice(0, 7).map((day) => `<section class="cd-col${day.today ? ' is-today' : ''}">
       <h2><span>${day.dow}</span> <b class="num">${day.n}</b>${day.clash ? `<em>${icon('alert')}<span class="pc-sr">Horarios superpuestos</span></em>` : ''}</h2>
       ${day.items.length ? day.items.map((a) => `<a class="cd-block${a.cancelled ? ' is-off' : ''}"${window.CAL.tag(a)} href="${href('calendar', 'day')}"><span class="num">${when(a)}</span><b>${a.title}</b><small>${a.cancelled ? 'Cancelada' : role === 'trainer' ? a.group : a.inPerson ? 'Presencial' : 'Asíncrona'}</small></a>`).join('') : '<p>Sin sesiones</p>'}
-    </section>`).join('')}</div>`;
+    </section>`).join('')}</div><footer class="cd-key">${window.CAL.key()}</footer></section>`;
+
+  // Al lado del día, lo que viene: para no volver al mes a cada rato.
+  const nextDays = (days, role) => `<section class="card pc-card"><header class="pc-card-head"><h2>Lo que sigue</h2><a class="pc-link" href="${href('calendar', 'week')}">Semana${icon('chevron')}</a></header>
+      <div class="list">${days.slice(2, 6).flatMap((day) => day.items.filter((a) => !a.cancelled).map((a) => `<a class="row pc-next" href="${href('calendar', 'day')}"><span class="time">${day.dow} ${day.n}</span><span class="row-main"><b>${a.title}</b><small>${role === 'trainer' ? `${window.CAL.grp(a.group)} ` : ''}${a.time ?? 'Sin horario'}</small></span>${icon('chevron')}</a>`)).join('')}</div></section>`;
 
   function calendar(ctx) {
     const days = X.calendar[ctx.role];
     const view = ['month', 'week', 'day'].includes(ctx.view) ? ctx.view : 'month';
     const label = { month: 'Diciembre 2026', week: '30 nov al 6 dic', day: 'Martes 1 de diciembre' }[view];
-    const body = view === 'month' ? month(days, ctx.role) : view === 'week' ? week(days, ctx.role) : `<div class="cd-day">${dayPanel(days[1], ctx.role)}</div>`;
+    const body = view === 'month' ? month(days, ctx.role) : view === 'week' ? week(days, ctx.role) : `<div class="cd-day pc-cols">${dayPanel(days[1], ctx.role)}<aside class="stack">${nextDays(days, ctx.role)}</aside></div>`;
     return `<section class="pc page cd">${calHead(view, ctx.role, label)}${body}</section>`;
   }
 
@@ -76,21 +80,19 @@
   const now = { title: 'Fondo suave', sub: 'Runners Mendoza · General', time: '07:00', end: '08:00' };
 
   function pick() {
-    const past = A.sessions.filter((s) => s.day !== 'Hoy');
-    const later = X.calendar.trainer[1].items.filter((a) => a.inPerson && a.time !== '07:00');
+    const others = A.sessions.filter((s) => !s.current);
+    const row = (s) => `<a href="${href('attendance', 'registro')}"><span class="time num">${s.day === 'Hoy' ? s.time : s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${window.CAL.grp(s.group)}${s.day === 'Hoy' ? '' : ` ${s.time}`}</small></span>
+        <span class="bar" aria-hidden="true"><span${window.TEAM.low((s.attended / s.total) * 100)} style="width:${Math.round((s.attended / s.total) * 100)}%"></span></span><b class="num">${s.attended ? `${s.attended} de ${s.total}` : `${s.total} esperados`}</b>${icon('chevron')}</a>`;
     return `<section class="pc page"><header class="page-head"><h1>Asistencia</h1></header>
       <section class="pc-hero" aria-label="Sesión de ahora">
         <div class="pc-hero-time"><span>Hoy</span><b class="num">${now.time}</b><small class="num">hasta las ${now.end}</small></div>
-        <div class="pc-hero-copy"><h2>${now.title}</h2><p>${now.sub}</p><p>${A.done.length} corredores ya asistieron</p></div>
+        <div class="pc-hero-copy"><h2>${now.title}</h2><p>${now.sub}</p><p>${A.done.length} de ${A.rows.length} ya asistieron</p></div>
         <div class="pc-hero-actions"><div><a class="btn btn-primary" href="${href('attendance', 'registro')}">${icon('check')}Tomar asistencia</a></div></div>
       </section>
-      <div class="pc-cols">
-        <section class="card pc-card"><header class="pc-card-head"><h2>Otras sesiones</h2></header>
-          <div class="pc-tools at-filters">${select('Runners Mendoza')}${select('Todos los grupos')}</div>
-          <div class="list">${past.map((s) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${s.dateShort}</span><span class="row-main"><b>${s.name}</b><small>${window.CAL.grp(s.group)} · ${s.time}</small></span><span class="num small">${s.attended} de ${s.total}</span>${icon('chevron')}</a>`).join('')}</div></section>
-        <aside class="stack"><section class="card pc-card"><header class="pc-card-head"><h2>Más tarde hoy</h2></header>
-          <div class="list">${later.map((a) => `<a class="row pc-next" href="${href('attendance', 'registro')}"><span class="time num">${a.time}</span><span class="row-main"><b>${a.title}</b><small>${window.CAL.grp(a.group)}</small></span>${icon('chevron')}</a>`).join('')}</div></section></aside>
-      </div></section>`;
+      <section class="card pc-card at-others"><header class="pc-card-head"><h2>Otras sesiones</h2><div>${select('Runners Mendoza')}${select('Todos los grupos')}</div></header>
+        <h3>Hoy</h3>${others.filter((s) => s.day === 'Hoy').map(row).join('')}
+        <h3>Anteriores</h3>${others.filter((s) => s.day !== 'Hoy').map(row).join('')}</section>
+    </section>`;
   }
 
   function register() {
