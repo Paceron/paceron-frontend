@@ -197,7 +197,7 @@ En la sesión en vivo la escala cambia: cronómetro cerca de 72 px y distancia c
 
 ## Layout
 
-El ancho máximo es 1280 px, con márgenes de 16 px. El corte entre shell angosto y ancho es 1024 px (`BREAKPOINTS.lg`), decidido en JS con `useIsNarrowWeb()`.
+El ancho máximo del contenido es 1280 px, con márgenes de 16 px. El corte entre shell angosto y ancho es 1024 px (`BREAKPOINTS.lg`), decidido en JS con `useIsNarrowWeb()`.
 
 | Ancho | Distribución |
 |---|---|
@@ -207,16 +207,16 @@ El ancho máximo es 1280 px, con márgenes de 16 px. El corte entre shell angost
 
 **Patrones por tipo de pantalla**
 
-- **Inicio:** próxima sesión con hora y acción, el resto del día al costado, resumen debajo. La cuota sube arriba solo si vence.
+- **Inicio:** próxima sesión con hora y acción, el resto del día al costado, resumen debajo. Entre ambos, un solo bloque ámbar con lo que espera un pago o una respuesta (lo adeudado, la cuota, solicitudes, cruces); sin pendientes, no aparece. Racha, logros y competencias van al final.
 - **Calendario:** el detalle del día acompaña al mes en 1280 y va debajo en angosto, sin modal. Una cancelada queda visible y tachada.
 - **Registro** (asistencia): primero lo que falta, y los cambios sin guardar en una barra fija al pie con su botón.
 - **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho. Si varias filas comparten fecha, se escribe una sola vez.
 - **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo.
 - **Grupos:** una card a lo ancho por grupo, con cuatro datos y sus corredores ordenados del que menos cumple al que más.
 - **Perfil:** pagos y plan en una franja, datos por tema y las bajas al final, en renglones.
-- **Lista y detalle** (planes, sesiones): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla.
+- **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión se reconoce por el color de su ejercicio principal.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
-- **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en barras con su dato crudo, sin radar.
+- **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en un radar, para ver la forma, y en barras con su dato crudo.
 - **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.
 - **Módulo con muchas secciones** (administración): menú lateral agrupado en ancho y selector en angosto. Más de seis pestañas no van en una barra.
 - **Sesión en vivo** (solo app nativa): una pantalla sin scroll, controles de 72 px al alcance del pulgar, mapa y series en hojas.
@@ -291,7 +291,13 @@ Alto de 48 px, radio de 12 px, foco con anillo. En filtros densos de web, 32 px.
 Encabezado en Label, texto a la izquierda, cifras a la derecha y tabulares. Con listas largas, encabezado fijo y virtualización.
 
 ### Navigation
-Barra superior en ancho y menú lateral en angosto. Lo que existe en una tiene que ser alcanzable en la otra.
+Barra lateral verde oscura (`#0b2619`, más oscura que el bloque verde de la pantalla):
+
+- **1200 px o más:** ancha (228 px) o compacta (76 px), a elección. La elección se recuerda.
+- **700 a 1199 px:** compacta. El botón de arriba abre el menú completo por encima.
+- **Hasta 699 px:** barra superior y menú desplegable.
+
+Compacta, cada ícono muestra su nombre con el mouse o el teclado. Notificaciones, tema, perfil y cambio de rol van abajo. Lo que existe en una versión tiene que ser alcanzable en la otra. Las pantallas se adaptan al ancho del contenido, no al de la ventana, porque la barra lo cambia.
 
 ### Estados
 Toda vista con datos define cuatro: cargando (`Skeleton`), vacío (con la acción que lo resuelve), error (`ErrorState`, con reintento) y con datos.

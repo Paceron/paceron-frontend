@@ -41,12 +41,14 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 
 | Pantalla | Qué cambia |
 |---|---|
-| **Inicio** | La próxima sesión y su acción primero, la semana completa y lo secundario al costado. La acción depende de dónde se usa: en web, asistencia; en la app, iniciar. |
+| **Navegación** | Barra lateral. Desde 1200 px, ancha o compacta con el botón de arriba, y se recuerda; entre 700 y 1199, compacta; en el teléfono, menú desplegable. |
+| **Inicio** | La próxima sesión y su acción primero. Debajo, los pendientes: lo adeudado, la cuota, solicitudes y cruces de horario. Racha y resumen, al final. La acción depende de dónde se usa: en web, asistencia; en la app, iniciar. |
 | **Calendario** | Mes con el detalle del día al lado, sin modal. Lo que no entra se cuenta y se avisa cuando dos presenciales se superponen. |
 | **Asistencia** | La sesión de ahora a un toque, primero quienes faltan confirmar y el QR a la vista en desktop. Solo «Asistió» y «Sin confirmar», como en la app. |
 | **Corredores** | Tabla con cuota, sesiones, distancia y cumplimiento, y vencidos arriba. El corredor ve solo nombre, antigüedad y grupo. |
 | **Grupos y Leaderboard** | Cada grupo a lo ancho, con sus corredores del que menos cumple al que más. En el ranking, cuánto falta para alcanzar al de arriba. |
-| **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. El perfil va en barras, sin radar. |
+| **Rendimiento** | KPIs y gráficos en una sola vista, con los filtros cerrados. El perfil suma radar y barras. |
+| **Catálogo** | Las tres pestañas con la misma estructura: lista y, al lado, lo elegido con sus acciones. El plan por semanas, la sesión por partes y el ejercicio con sus valores. |
 | **Finanzas** | Cobrado, adeudado y rechazado en un bloque; tabla de cobros y, al costado, lo que falta cobrar. |
 | **Historial** | Tabla con la fecha una vez por día y las series como barra. |
 | **Perfil** | Pagos y plan en una franja, datos en tres columnas y las bajas al final. |
@@ -59,7 +61,7 @@ La cuarta dirección aplica [`DESIGN.md`](../../../../DESIGN.md), que salió de 
 | **Asistente IA** | Sobre la rama `feature/ai-assistant-chat`. Suma tiempo de espera, cancelar y reintentar, que la rama no tiene. |
 | **Administración** | Al 27/12, Panel, Usuarios, Accesos, Planes, Supervisión y Finanzas ya están en la app; Términos tiene solo backend y Soporte todavía nada ([plan](../../plans/2026-12-19-system-admin-module.md)). La propuesta reordena lo existente: menú agrupado en lugar de 8 pestañas, y selector en pantallas angostas. |
 
-Catálogo y Sesión también tienen composición propia. Competencias y la comparación A/B de Rendimiento parten de Base, con los botones y colores de la propuesta. Las notas del tablero lo indican en cada pantalla.
+Sesión también tiene composición propia. Competencias y la comparación A/B de Rendimiento parten de Base, con los botones y colores de la propuesta. Las notas del tablero lo indican en cada pantalla.
 
 **Decidido (2026-12-24):** se unen KPIs y Gráficos en una vista, y entra la tarjeta «Menor cumplimiento», que no existe hoy en la app. Usa el endpoint de leaderboard ya disponible; el ranking completo sigue en Equipo.
 
@@ -125,7 +127,8 @@ Los datos son de ejemplo: Runners Mendoza (entrenador) y Atletas del Río (corre
 - `paceron-data.js`, `screens-paceron.js`, `paceron.css` — la propuesta; carga Base y reemplaza lo que rediseña.
 - `screens-paceron-daily.js`, `paceron-daily.css` — Calendario y Asistencia de la propuesta.
 - `screens-paceron-assistant.js`, `screens-paceron-admin.js`, `paceron-modules.css` — Asistente IA y Administración.
-- `screens-paceron-catalog.js` — Catálogo de la propuesta.
+- `screens-paceron-catalog.js`, `paceron-catalog.css` — Catálogo de la propuesta. La selección viaja en la dirección (`item`, `day`).
+- `paceron-side.css` — barra lateral de la propuesta. `side=mini` en la dirección la fuerza compacta.
 - `system.js`, `system.css` — Sistema visual: botones con sus estados, etiquetas y colores.
 - `core.css` — tokens, shell, topbar, drawer y primitivas compartidas.
 - `shell.js` — navegación, roles, temas y registro de pantallas.

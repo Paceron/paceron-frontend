@@ -22,6 +22,7 @@
 
   const ICONS = {
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
     arrow: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
@@ -110,6 +111,7 @@
     const targetMeta = (window.SCREENS_META || []).find((m) => m.id === target);
     const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter(visibleView);
     if (notes) p.set('notes', '1');
+    if (q.get('side')) p.set('side', q.get('side'));
     if (nextView) p.set('view', nextView);
     else if (targetViews.length) p.set('view', targetViews[0].id);
     return `?${p.toString()}`;
@@ -171,6 +173,42 @@
       </div>
     </header>`;
 
+  // Paceron: barra lateral. Ancha o compacta desde 1200 px (se recuerda);
+  // siempre compacta entre 700 y 1199, y en el teléfono, el menú desplegable.
+  const sideWide = window.matchMedia('(min-width: 1200px)');
+  const readSide = () => {
+    if (q.get('side')) return q.get('side');
+    try { return localStorage.getItem('paceron-side') || 'wide'; } catch { return 'wide'; }
+  };
+  let sidePref = readSide();
+  const applySide = () => {
+    const wide = sideWide.matches && sidePref !== 'mini';
+    document.documentElement.dataset.side = wide ? 'wide' : 'mini';
+    document.querySelectorAll('[data-side-toggle]').forEach((el) => {
+      el.setAttribute('aria-expanded', String(wide));
+      el.setAttribute('aria-label', wide ? 'Contraer el menú' : 'Expandir el menú');
+      el.dataset.tip = wide ? 'Contraer' : 'Expandir';
+    });
+  };
+  const sideLink = (item) => `<a class="side-item" href="${item.href}" aria-label="${item.label}" data-tip="${item.label}"${item.on ? ' aria-current="page"' : ''}>${PACERON.icon(item.icon, '')}<span>${item.label}</span>${item.dot ? '<i class="side-dot"></i>' : ''}</a>`;
+  const otherRole = role === 'trainer' ? 'corredor' : 'entrenador';
+  const sideHtml = dir === 'paceron' ? `<aside class="side" aria-label="Menú principal">
+      <div class="side-top">
+        <a class="brand" href="${PACERON.href('home')}" aria-label="Paceron, ir a Inicio"><img src="assets/paceron-symbol-transparent.png" alt=""><span>Paceron</span></a>
+        <button class="side-item side-toggle" data-side-toggle>${PACERON.icon('panel', '')}</button>
+      </div>
+      <nav class="side-nav" aria-label="Principal">${NAV.map((item) => sideLink({ ...item, href: PACERON.href(item.id), on: item.id === activeId })).join('')}</nav>
+      ${modules ? `<nav class="side-nav is-more" aria-label="Herramientas">${sideLink({ label: 'Asistente IA', icon: 'spark', href: PACERON.href('assistant'), on: screen === 'assistant' })}${sideLink({ label: 'Administración', icon: 'shield', href: PACERON.href('admin'), on: screen === 'admin' })}</nav>` : ''}
+      <div class="side-foot">
+        <button class="side-item" data-noop aria-label="Notificaciones, hay sin leer" data-tip="Notificaciones">${PACERON.icon('bell', '')}<span>Notificaciones</span><i class="side-dot"></i></button>
+        ${sideLink({ label: `Tema ${theme === 'dark' ? 'claro' : 'oscuro'}`, icon: theme === 'dark' ? 'sun' : 'moon', href: `?${new URLSearchParams({ screen, view, role, theme: theme === 'dark' ? 'light' : 'dark' })}` })}
+        <div class="side-user">
+          <a href="${PACERON.href('profile')}" aria-label="Mi perfil" data-tip="Mi perfil"${screen === 'profile' ? ' aria-current="page"' : ''}><span class="avatar">${d.user.initials}</span><span class="meta"><b>${d.user.name}</b><small>${d.user.role}</small></span></a>
+          <a class="side-role" href="?${new URLSearchParams({ screen: 'home', role: role === 'trainer' ? 'runner' : 'trainer', theme })}" aria-label="Cambiar a ${otherRole}" data-tip="Cambiar a ${otherRole}">${PACERON.icon('switch', '')}</a>
+        </div>
+      </div>
+    </aside>` : '';
+
   const renderer = (window.SCREENS[dir] || {})[screen];
   const ctx = { dir, role, theme, screen, view, d, meta };
   const content = typeof renderer === 'function'
@@ -183,7 +221,12 @@
       </section>`;
 
   const app = document.getElementById('app');
-  app.innerHTML = `${sprite}${drawerHtml}${headerHtml}<main class="main">${content}</main>`;
+  app.innerHTML = `${sprite}${drawerHtml}${sideHtml}${headerHtml}<main class="main">${content}</main>`;
+
+  if (sideHtml) {
+    applySide();
+    sideWide.addEventListener('change', applySide);
+  }
 
   // El avatar toma el color del grupo de esa persona (vista del entrenador).
   if (role === 'trainer' && window.TEAM) {
@@ -205,6 +248,15 @@
   }
 
   app.addEventListener('click', (event) => {
+    if (event.target.closest('[data-side-toggle]')) {
+      // En tablet no hay lugar para la versión ancha: se abre por encima.
+      if (!sideWide.matches) { body.dataset.menu = 'open'; return; }
+      sidePref = document.documentElement.dataset.side === 'wide' ? 'mini' : 'wide';
+      try { localStorage.setItem('paceron-side', sidePref); } catch { /* sin almacenamiento, dura lo que la página */ }
+      document.documentElement.dataset.sideAnim = '1';
+      applySide();
+      return;
+    }
     if (event.target.closest('[data-menu-open]')) {
       body.dataset.menu = 'open';
       return;

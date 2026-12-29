@@ -1,0 +1,71 @@
+/* Paceron — barra lateral. Más oscura que el bloque verde de cada pantalla,
+   para que ese bloque siga siendo lo primero que se lee.
+     1200 o más   ancha o compacta, a elección
+     700 a 1199   compacta; el botón de arriba abre el menú completo
+     hasta 699    barra superior y menú desplegable */
+.side { display: none; }
+html[data-dir='paceron'] { --side-w: 0px; }
+html[data-dir='paceron'] #app { overflow-x: clip; }
+html[data-dir='paceron'] :is(.side, .drawer) { --deep: #0b2619; }
+html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: #081c13; }
+.main { container: main / inline-size; }
+
+.side-item, .side-user a {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; color: var(--muted-strong); font-size: 13.5px; font-weight: 650; text-align: left; white-space: nowrap;
+}
+.side-item .icon { flex-shrink: 0; width: 20px; height: 20px; }
+.side-item:hover, .side-user a:hover { background: var(--soft); color: var(--text); }
+.side-item:active, .side-user a:active { background: var(--soft-hover); }
+.side-item[aria-current='page'] { background: var(--surface-2); color: var(--text); font-weight: 750; }
+.side-item[aria-current='page'] .icon { color: var(--primary); }
+.side-user a[aria-current='page'] { background: var(--surface-2); }
+.side-dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: var(--primary); }
+
+@media (min-width: 700px) {
+  html[data-dir='paceron'] .topbar { display: none; }
+  html[data-dir='paceron'] #app { padding-left: var(--side-w); }
+  html[data-dir='paceron'] { --side-w: 76px; }
+  html[data-dir='paceron'][data-side='wide'] { --side-w: 228px; }
+  .side {
+    position: fixed; inset: 0 auto 0 0; z-index: 40; display: flex; flex-direction: column; gap: 4px;
+    width: var(--side-w); padding: 16px 14px 14px;
+  }
+  /* Solo se anima al tocar el botón, no al cargar la página. */
+  html[data-side-anim] #app { transition: padding-left .18s ease-out; }
+  html[data-side-anim] .side { transition: width .18s ease-out; }
+  .side-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 14px; padding-left: 8px; }
+  .side-top .brand img { width: 30px; height: 30px; }
+  .side-toggle { width: 44px; padding: 0; justify-content: center; }
+  .side-nav { display: grid; gap: 2px; }
+  .side-nav.is-more { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .side-foot { display: grid; gap: 2px; margin-top: auto; }
+  .side-user { display: flex; align-items: center; gap: 2px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .side-user a { min-height: 48px; padding: 0 8px; gap: 10px; }
+  .side-user .avatar { flex-shrink: 0; width: 34px; height: 34px; background: var(--surface-3); color: var(--text); }
+  .side-user .meta b, .side-user .meta small { display: block; line-height: 1.3; }
+  .side-user .meta b { color: var(--text); font-size: 13px; }
+  .side-user .meta small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+  .side-user .side-role { flex: 0 0 44px; justify-content: center; padding: 0; }
+  .side-role .icon { width: 19px; height: 19px; }
+
+  html[data-side='mini'] .side-top { flex-direction: column; gap: 8px; margin-bottom: 10px; padding: 0; }
+  html[data-side='mini'] :is(.side .brand span, .side-item > span, .side-user .meta) { display: none; }
+  html[data-side='mini'] :is(.side-item, .side-user a) { justify-content: center; padding: 0; }
+  html[data-side='mini'] .side-dot { position: absolute; top: 10px; right: 11px; margin: 0; box-shadow: 0 0 0 2px var(--deep); }
+  html[data-side='mini'] .side-user { flex-direction: column-reverse; }
+  html[data-side='mini'] .side-user .side-role { flex: none; width: 100%; min-height: 44px; }
+  /* Compacta, el nombre aparece al costado con el mouse o con el teclado. */
+  html[data-side='mini'] .side [data-tip]:is(:hover, :focus-visible)::after {
+    content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; z-index: 5; transform: translateY(-50%);
+    padding: 6px 10px; border-radius: 8px; background: var(--surface-3); color: var(--text); font-size: 12.5px; font-weight: 650; box-shadow: var(--shadow-lg); pointer-events: none;
+  }
+  .pc-roster .table th { top: 0; }
+  html[data-dir='paceron'] .ai:not(.is-history) { height: calc(100dvh - 40px); }
+}
+@media (min-width: 700px) and (max-height: 700px) {
+  .side { gap: 0; padding-block: 8px; }
+  :is(.side-item, .side-user a) { min-height: 38px; }
+  .side-top { margin-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-side-anim] :is(.side, #app) { transition: none; } }

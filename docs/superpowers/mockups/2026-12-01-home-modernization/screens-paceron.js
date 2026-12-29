@@ -37,13 +37,21 @@
     </section>`;
   }
 
-  const due = (role) => {
+  // Lo que espera una respuesta o un pago va pegado a la próxima sesión, antes
+  // que cualquier resumen. Sin pendientes, el bloque no aparece.
+  const pay = '<button class="btn btn-on-warn btn-sm" data-noop>Pagar</button>';
+  const see = (to, what) => `<a class="btn btn-quiet btn-sm" href="${to}" aria-label="Ver ${what}">Ver</a>`;
+  const owed = X.trainerKpis.find((k) => k.owed);
+  const waiting = (role) => {
     const d = X.due[role];
-    return `<section class="pc-due">
-      <div>${icon('alert')}<b>Cuota por vencer</b></div>
-      <p><b>${d.title}</b><span>${d.sub}</span></p>
-      <footer><b class="num">${d.amount}</b><button class="btn btn-on-warn" data-noop>Pagar</button></footer>
-    </section>`;
+    const rows = role === 'runner' ? [[`Cuota de ${d.title}, ${d.amount}`, d.sub.replace(' · ', ', '), pay]] : [
+      [`Te deben ${owed.value}`, `${owed.unit} de corredores sin pagar`, see(href('finances', 'received'), 'lo adeudado')],
+      [`${d.title}, ${d.amount}`, d.sub.replace(' · ', ', '), pay],
+      [`${window.TEAM.trainer.requests[0].name} quiere entrar`, 'Runners Mendoza, hace 2 h', see(href('team', 'roster'), 'la solicitud')],
+      ...window.CAL.clashes().map((c) => [`${c.day}: horarios superpuestos`, 'Dos presenciales a la vez', see(href('calendar', 'month'), 'el cruce')]),
+    ];
+    return `<section class="pc-wait${rows.length === 1 ? ' is-single' : ''}" aria-label="Pendientes"><h2>${icon('alert')}${rows.length === 1 ? '1 pendiente' : `${rows.length} pendientes`}</h2>
+      <div>${rows.map(([title, sub, act]) => `<div><p><b>${title}</b><small>${sub}</small></p>${act}</div>`).join('')}</div></section>`;
   };
 
   const after = (role) => card('Después', `<div class="list">${X.after[role].map((r) => `<a class="row pc-next" href="${href('calendar', 'day')}">
@@ -72,13 +80,12 @@
 
   function trainerHome(ctx) {
     return `${hero(ctx)}
+      ${waiting('trainer')}
       <div class="pc-cols">
-        <div class="stack">
-          ${week('trainer')}
-          ${card('Resumen de noviembre', `${figures(X.trainerKpis)}<p class="pc-foot">Hoy tenés 2 equipos y 17 corredores activos.</p>`, { action: select('Mes') })}
-        </div>
-        <aside class="stack">${after('trainer')}${due('trainer')}</aside>
-      </div>`;
+        <div class="stack">${week('trainer')}</div>
+        <aside class="stack">${after('trainer')}</aside>
+      </div>
+      ${card('Resumen de noviembre', `${figures(X.trainerKpis)}<p class="pc-foot">Hoy tenés 2 equipos y 17 corredores activos.</p>`, { action: select('Mes') })}`;
   }
 
   function runnerHome(ctx) {
@@ -91,6 +98,7 @@
     </a>`).slice(1).join('');
     const comp = d.competitions[0];
     return `${hero(ctx)}
+      ${waiting('runner')}
       <div class="pc-cols">
         <div class="stack">
           ${card('Tus números', figures(d.kpis.map((k, i) => ({ ...k, label: labels[i] }))), { action: select('Este mes') })}
@@ -102,7 +110,6 @@
             <div class="pc-goal"><p><b>${d.achievement.name}</b><span>${d.achievement.hint}</span></p>
             <div class="bar" role="img" aria-label="${d.achievement.value} % completado"><span style="width:${d.achievement.value}%"></span></div></div>`)}
           ${card('Competencia activa', `<p class="pc-comp"><b>${comp.name}</b><span>Cierra en ${comp.days} días</span></p>`, { action: link('Ver', href('team', 'competitions')) })}
-          ${due('runner')}
         </aside>
       </div>`;
   }
@@ -220,7 +227,7 @@
             <div><p class="pc-big"><b class="num">${pct} %</b><span>${d.bands.met} de ${targeted} series cumplidas</span></p>
               <div class="pf-legend">${P.BANDS.map((b) => `<div class="pf-legend-row"><i data-band="${b.id}"></i>${b.label}<b>${d.bands[b.id]}</b></div>`).join('')}</div></div>
           </div>`);
-    const profile = card(trainer ? 'Perfil del equipo' : 'Tu perfil', `${P.axisBars(d.radar)}<p data-doc class="pc-foot">Los cinco ejes van como barras con su dato crudo: el radar repetía los mismos números y ocupaba media columna.</p>`);
+    const profile = card(trainer ? 'Perfil del equipo' : 'Tu perfil', `<div class="pc-profile"><div>${P.radarSVG(d.radar, 230)}</div><div>${P.axisBars(d.radar)}</div></div>`);
     const lowest = () => card('Menor cumplimiento', `<div class="list">${d.lowest.map((r) => `<a class="row pc-next" href="${href('team', 'roster')}">
             <span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num${parseFloat(r.rate) < 80 ? ' is-owed' : ''}">${r.rate}</b></a>`).join('')}</div>`, { action: link('Todos', href('team', 'roster')) });
     return `<section class="page pc pf">
@@ -238,9 +245,8 @@
       <p class="pc-scope">${scope}</p>
       <dl class="pc-figures pc-kpis">${[k[3], k[0], k[1], k[2], k[4], k[5]].map((x) => `<div><dt>${x.label}</dt>
         <dd class="num">${x.value}${x.unit ? `<small>${x.unit}</small>` : ''}</dd><p>${x.note}</p></div>`).join('')}</dl>
-      ${trainer
-    ? `<div class="pc-cols"><div class="stack">${evolution}${bands}</div><aside class="stack">${lowest()}${profile}</aside></div>`
-    : `${evolution}<div class="pc-cols"><div class="stack">${bands}</div><aside class="stack">${profile}</aside></div>`}
+      ${trainer ? `<div class="pc-cols is-even"><div class="stack">${evolution}</div><aside class="stack">${lowest()}</aside></div>` : evolution}
+      <div class="pc-pair">${bands}${profile}</div>
     </section>`;
   }
 

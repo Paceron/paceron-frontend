@@ -91,7 +91,13 @@ label.at-row:hover b { text-decoration: underline; }
 .at-save span { color: var(--muted); font-size: 12px; }
 .at-runner .pc-hero-actions p { max-width: 150px; font-size: 13px; }
 
-@media (max-width: 1100px) {
+/* Con la barra lateral ancha, la cabecera usa dos renglones completos. */
+@container main (max-width: 1080px) {
+  .cd-tools:has(.btn) { width: 100%; }
+  .cd-tools .btn { margin-left: auto; }
+  .cd-month-layout .cd-panel .btn { padding-inline: 11px; }
+}
+@container main (max-width: 960px) {
   .cd-month-layout { grid-template-columns: minmax(0, 1fr); }
   .cd-cell { min-height: 92px; }
   .cd-week { grid-template-columns: minmax(0, 1fr); }
