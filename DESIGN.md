@@ -291,7 +291,7 @@ Alto de 48 px, radio de 12 px, foco con anillo. En filtros densos de web, 32 px.
 Encabezado en Label, texto a la izquierda, cifras a la derecha y tabulares. Con listas largas, encabezado fijo y virtualización.
 
 ### Navigation
-Barra lateral en el verde de la dirección (`#12402b`, el mismo del bloque de cada pantalla; `#0f3524` en tema oscuro). La sección activa lleva tinte lima, con su ícono y texto en lima claro:
+Barra lateral oscura en los dos temas: en claro, el verde de la dirección (`#12402b`, el mismo del bloque de cada pantalla); en oscuro, la superficie de las tarjetas (`#0f172a`) con un borde fino, sin verde. La sección activa lleva tinte lima, con su ícono y texto en lima claro:
 
 - **1200 px o más:** ancha (228 px) o compacta (76 px), a elección. La elección se recuerda.
 - **700 a 1199 px:** compacta. El botón de arriba abre el menú completo por encima.

@@ -1,4 +1,5 @@
-/* Paceron — barra lateral, en el mismo verde que el bloque de cada pantalla.
+/* Paceron — barra lateral. En claro, el verde del bloque de cada pantalla; en
+   oscuro, la superficie de las tarjetas, así el único verde es ese bloque.
    Lo activo se marca con el tinte lima de la marca.
      1200 o más   ancha o compacta, a elección
      700 a 1199   compacta; el botón de arriba abre el menú completo
@@ -7,7 +8,7 @@
 html[data-dir='paceron'] { --side-w: 0px; }
 html[data-dir='paceron'] #app { overflow-x: clip; }
 html[data-dir='paceron'] :is(.side, .drawer) { --deep: #12402b; }
-html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: #0f3524; }
+html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: var(--surface); border-right: 1px solid var(--line); background: var(--surface); }
 .main { container: main / inline-size; }
 
 .side-item, .side-user a {

@@ -150,7 +150,7 @@ svg { display: block; }
 
 /* Superficies oscuras dentro de cualquier tema: redefinen los tokens, así todo
    lo que va adentro (botones, pestañas, texto) se adapta solo. */
-html[data-dir='pista'] .topbar, .band, .p-time, .pc-hero, .ct-hero, .side, html[data-dir='paceron'] .drawer, html[data-dir='paceron'] .fi-kpis > :first-child, html[data-dir='paceron'] .prb-hero {
+html[data-dir='pista'] .topbar, .band, .p-time, .pc-hero, .ct-hero, html[data-dir='paceron'][data-theme='light'] :is(.side, .drawer), html[data-dir='paceron'] .fi-kpis > :first-child, html[data-dir='paceron'] .prb-hero {
   --surface: #17432e; --surface-2: #1f5239; --surface-3: #286447;
   --text: #f3faf5; --muted: #b3ccbd; --muted-strong: #d3e3d9;
   --line: rgba(243, 250, 245, .15); --line-strong: rgba(243, 250, 245, .28); --control-line: rgba(243, 250, 245, .42);
