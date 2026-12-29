@@ -1,13 +1,13 @@
-/* Paceron — barra lateral. Más oscura que el bloque verde de cada pantalla,
-   para que ese bloque siga siendo lo primero que se lee.
+/* Paceron — barra lateral, en el mismo verde que el bloque de cada pantalla.
+   Lo activo se marca con el tinte lima de la marca.
      1200 o más   ancha o compacta, a elección
      700 a 1199   compacta; el botón de arriba abre el menú completo
      hasta 699    barra superior y menú desplegable */
 .side { display: none; }
 html[data-dir='paceron'] { --side-w: 0px; }
 html[data-dir='paceron'] #app { overflow-x: clip; }
-html[data-dir='paceron'] :is(.side, .drawer) { --deep: #0b2619; }
-html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: #081c13; }
+html[data-dir='paceron'] :is(.side, .drawer) { --deep: #12402b; }
+html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: #0f3524; }
 .main { container: main / inline-size; }
 
 .side-item, .side-user a {
@@ -17,9 +17,9 @@ html[data-dir='paceron'][data-theme='dark'] :is(.side, .drawer) { --deep: #081c1
 .side-item .icon { flex-shrink: 0; width: 20px; height: 20px; }
 .side-item:hover, .side-user a:hover { background: var(--soft); color: var(--text); }
 .side-item:active, .side-user a:active { background: var(--soft-hover); }
-.side-item[aria-current='page'] { background: var(--surface-2); color: var(--text); font-weight: 750; }
+.side-item[aria-current='page'], html[data-dir='paceron'] .drawer nav a[aria-current='page'] { background: var(--primary-tint); color: var(--on-primary-tint); font-weight: 750; }
 .side-item[aria-current='page'] .icon { color: var(--primary); }
-.side-user a[aria-current='page'] { background: var(--surface-2); }
+.side-user a[aria-current='page'] { background: var(--primary-tint); }
 .side-dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: var(--primary); }
 
 @media (min-width: 700px) {
