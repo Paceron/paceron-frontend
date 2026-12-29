@@ -237,6 +237,12 @@
     });
   }
 
+  // Pestañas que no entran: la activa queda a la vista.
+  app.querySelectorAll('main .tabs').forEach((tabs) => {
+    const on = tabs.querySelector('[aria-current]');
+    if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 24;
+  });
+
   // Pista: título y pestañas viven en una banda verde continua con la barra.
   const pageEl = app.querySelector('.main > .page');
   if (dir === 'pista' && pageEl) {

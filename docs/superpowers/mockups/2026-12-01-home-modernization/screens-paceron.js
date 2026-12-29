@@ -109,7 +109,7 @@
           ${card('Racha y logros', `<p class="pc-streak">${icon('flame', '')}<b class="num">${d.streak.days}</b><span>días seguidos<br>Mejor racha: 9 días</span></p>
             <div class="pc-goal"><p><b>${d.achievement.name}</b><span>${d.achievement.hint}</span></p>
             <div class="bar" role="img" aria-label="${d.achievement.value} % completado"><span style="width:${d.achievement.value}%"></span></div></div>`)}
-          ${card('Competencia activa', `<p class="pc-comp"><b>${comp.name}</b><span>Cierra en ${comp.days} días</span></p>`, { action: link('Ver', href('team', 'competitions')) })}
+          ${card('Competencia activa', `<p class="pc-comp"><b>${comp.name}</b><span>Vas 3.º, cierra en ${comp.days} días</span></p>`, { action: link('Ver', href('team', 'competitions')) })}
         </aside>
       </div>`;
   }
@@ -311,7 +311,8 @@
         ${ctx.role === 'trainer' ? trainerHome(ctx) : runnerHome(ctx)}</section>`;
     },
     team(ctx) {
-      if (ctx.view && ctx.view !== 'roster') return `<section class="page pc tm tm-base">${teamHead(ctx, ctx.view)}${ctx.view === 'groups' ? groups() : ctx.view === 'leaderboard' ? leaderboard(ctx) : window.TEAM.baseViews[ctx.view](ctx)}</section>`;
+      if (ctx.view === 'new-competition') return window.PC.newCompetition(ctx);
+      if (ctx.view && ctx.view !== 'roster') return `<section class="page pc tm tm-base">${teamHead(ctx, ctx.view)}${ctx.view === 'groups' ? groups() : ctx.view === 'leaderboard' ? leaderboard(ctx) : window.PC.competitions(ctx)}</section>`;
       return `<section class="page pc">${teamHead(ctx)}${ctx.role === 'trainer' ? trainerRoster() : runnerRoster()}</section>`;
     },
     performance(ctx) { return ctx.view === 'comparison' ? base.performance(ctx) : performance(ctx); },

@@ -121,10 +121,9 @@
   function competitions(ctx) {
     const trainer = ctx.role === 'trainer';
     const list = mine(ctx).competitions;
-    const progress = { 'Desafío de diciembre': 5, 'Vuelta al parque': 10 };
     return `<div class="tm-bar">${compTabs(list)}${newComp()}</div>
       ${T.pendingRows(list, trainer)}
-      <div class="grid-2">${list.filter((c) => c.state === 'active').map((c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><small>${c.left}</small></div><div class="bar" role="img" aria-label="Avance del plazo"><span style="width:${progress[c.name]}%"></span></div>
+      <div class="grid-2">${list.filter((c) => c.state === 'active').map((c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><small>${c.left}</small></div>${c.days ? `<div class="bar" role="img" aria-label="Día ${c.day} de ${c.days}"><span style="width:${(c.day / c.days) * 100}%"></span></div>` : ''}
         <div class="tm-lead"><small>Va primero</small><b>${c.leader}</b></div><div class="meta">${c.kind} · ${c.detail} · ${c.participants} participantes</div><div class="page-actions">${compActions(c, trainer)}</div></div>`).join('')}</div>`;
   }
 

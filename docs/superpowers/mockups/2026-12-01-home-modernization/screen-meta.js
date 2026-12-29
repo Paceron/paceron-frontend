@@ -7,6 +7,7 @@ window.SCREENS_META = [
       { id: 'groups', label: 'Grupos', roles: ['trainer'] },
       { id: 'leaderboard', label: 'Leaderboard' },
       { id: 'competitions', label: 'Competencias' },
+      { id: 'new-competition', label: 'Nueva competencia', hideIn: ['base', 'pista', 'pulso'] },
     ],
   },
   {

@@ -213,6 +213,7 @@ El ancho máximo del contenido es 1280 px, con márgenes de 16 px. El corte entr
 - **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho. Si varias filas comparten fecha, se escribe una sola vez.
 - **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo.
 - **Grupos:** una card a lo ancho por grupo, con cuatro datos y sus corredores ordenados del que menos cumple al que más.
+- **Competencias:** la estructura de lista y detalle. El corredor ve primero su puesto y cuánto le falta para el de arriba; el entrenador, el avance del plazo o el trazado. Participantes, ranking e intentos van en una sola lista.
 - **Perfil:** pagos y plan en una franja, datos por tema y las bajas al final, en renglones.
 - **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión se reconoce por el color de su ejercicio principal.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
@@ -291,7 +292,7 @@ Alto de 48 px, radio de 12 px, foco con anillo. En filtros densos de web, 32 px.
 Encabezado en Label, texto a la izquierda, cifras a la derecha y tabulares. Con listas largas, encabezado fijo y virtualización.
 
 ### Navigation
-Barra lateral oscura en los dos temas: en claro, el verde de la dirección (`#12402b`, el mismo del bloque de cada pantalla); en oscuro, la superficie de las tarjetas (`#0f172a`) con un borde fino, sin verde. La sección activa lleva tinte lima, con su ícono y texto en lima claro:
+Barra lateral oscura en los dos temas: en claro, el verde de la dirección un tono más bajo (`#0f3524`; el bloque de cada pantalla es `#12402b`); en oscuro, la superficie de las tarjetas (`#0f172a`) con un borde fino, sin verde. La sección activa lleva tinte lima, con su ícono y texto en lima claro:
 
 - **1200 px o más:** ancha (228 px) o compacta (76 px), a elección. La elección se recuerda.
 - **700 a 1199 px:** compacta. El botón de arriba abre el menú completo por encima.
