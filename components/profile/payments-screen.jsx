@@ -221,7 +221,7 @@ function PaymentsScreenContent() {
 
   const handleUpcomingCheckoutError = (error) => {
     setCheckoutData(null);
-    Toast.show({ type: 'error', text1: 'Error en el checkout', text2: error?.message });
+    Toast.show({ type: 'error', text1: 'No pudimos completar el pago', text2: error?.message });
   };
 
   const handleUpcomingCheckoutCancel = () => setCheckoutData(null);

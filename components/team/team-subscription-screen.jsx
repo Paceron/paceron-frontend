@@ -159,7 +159,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
 
   const handleCheckoutError = (error) => {
     setCheckoutData(null);
-    Toast.show({ type: 'error', text1: 'Error en el checkout', text2: error?.message });
+    Toast.show({ type: 'error', text1: 'No pudimos completar el pago', text2: error?.message });
   };
 
   // Que hoy no cobre no borra lo que ya se debía: eso se sigue pudiendo pagar.
