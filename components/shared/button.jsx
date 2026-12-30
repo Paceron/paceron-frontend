@@ -9,6 +9,7 @@ import { useThemeMode } from '../../providers/theme-provider.jsx';
 //   tonal        importante pero no principal: agregar, abrir, aceptar
 //   outline      alternativa junto a otra acción
 //   quiet        salida o utilidad: cancelar, exportar, ver más
+//   onHero       secundario dentro del bloque verde
 //   warn         pagar o decidir, solo dentro de un aviso ámbar
 //   dangerQuiet  abre la confirmación de algo destructivo
 //   danger       confirma lo destructivo; nombra la acción
@@ -33,6 +34,8 @@ const LEVEL = {
     text: 'text-on-light dark:text-slate-100',
     icon: ['#1d211b', '#f1f5f9'],
   },
+  // Secundario dentro del bloque verde, igual en los dos temas.
+  onHero: { box: 'bg-[rgba(243,250,245,0.13)] hover:bg-[rgba(243,250,245,0.2)] active:bg-[rgba(243,250,245,0.28)]', text: 'text-on-hero', icon: ['#f3faf5', '#f3faf5'] },
   warn: { box: 'bg-amber-800 hover:bg-amber-900 active:bg-amber-950 dark:bg-amber-400 dark:hover:bg-amber-300 dark:active:bg-amber-200', text: 'text-white dark:text-amber-950', icon: ['#ffffff', '#451a03'] },
   dangerQuiet: {
     box: 'bg-[rgba(40,48,36,0.08)] hover:bg-rose-100 active:bg-rose-200 dark:bg-[rgba(203,213,225,0.12)] dark:hover:bg-rose-950 dark:active:bg-rose-900',

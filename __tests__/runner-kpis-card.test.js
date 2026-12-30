@@ -120,7 +120,7 @@ describe('RunnerKpisCard — cards de métricas', () => {
     expect(__mockPush).toHaveBeenCalledWith('/teams');
   });
 
-  test('la grilla pone 4 cards en 2×2 y 3 cards en una línea', () => {
+  test('la grilla pone las cifras en una línea en ancho y de a dos en angosto', () => {
     useRunnerKpis.mockImplementation(({ tab }) => ({
       data: { ...DATA, tab },
       loading: false,
@@ -132,13 +132,13 @@ describe('RunnerKpisCard — cards de métricas', () => {
     const { getByTestId } = render(<RunnerKpisCard />);
 
     // general tiene 4: dos columnas también en desktop, sin card huérfana.
-    expect(getByTestId('runner-kpis-total_distance_m-cell').props.className).toBe('w-1/2 p-1');
-    expect(getByTestId('runner-kpis-average_speed_kph-cell').props.className).toBe('w-1/2 p-1');
+    expect(getByTestId('runner-kpis-total_distance_m-cell').props.className).toBe('w-1/2 lg:w-1/4');
+    expect(getByTestId('runner-kpis-average_speed_kph-cell').props.className).toBe('w-1/2 lg:w-1/4');
 
     fireEvent.press(getByTestId('mock-inline-picker-runner-kpis-type-option-velocidad_tiempo'));
 
     // velocidad_tiempo tiene 3: las tres en la misma línea en desktop.
-    expect(getByTestId('runner-kpis-best_time_ms-cell').props.className).toBe('w-1/2 p-1 lg:w-1/3');
+    expect(getByTestId('runner-kpis-best_time_ms-cell').props.className).toBe('w-1/2 lg:w-1/3');
   });
 
   test('el label corto del promedio deja el alcance en el tooltip', () => {

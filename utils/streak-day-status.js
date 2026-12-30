@@ -15,7 +15,7 @@ const STREAK_DAY_VISUALS = {
   completed: { color: '#8cc63e', textColor: '#ffffff', label: 'Completado' },
   failed: { color: '#f43f5e', textColor: '#ffffff', label: 'Fallido' },
   skipped: { color: '#64748b', textColor: '#ffffff', label: 'Sin entrenamiento asignado' },
-  pending: { color: '#cbd5e1', textColor: '#475569', label: 'Pendiente' },
+  pending: { color: '#a3a99c', textColor: '#1d211b', label: 'Pendiente' },
 };
 
 export function streakDayVisual(status) {

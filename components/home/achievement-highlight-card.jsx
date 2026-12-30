@@ -14,7 +14,7 @@ import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 // `paired`: `flex-1` para igualar la altura de StreakBanner en la fila 50/50
 // del Home. Sin pareja, `flex-1` colapsaría a 0 dentro de un padre sin altura
 // propia (ver CLAUDE.md).
-const CARD_CLASS = 'mb-3 min-h-[96px] rounded-2xl bg-surface-light p-4 dark:bg-surface';
+const CARD_CLASS = 'min-h-[96px] rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface';
 
 export function AchievementHighlightCard({ paired = false }) {
   const router = useRouter();
@@ -74,7 +74,7 @@ export function AchievementHighlightCard({ paired = false }) {
         {/* Kicker "Logro" -- sin esto se confundía con la card de Racha
             justo arriba (mismo estilo blanco/ícono+texto+barra), pedido
             real 2026-10-14. */}
-        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-kicker" testID="achievement-highlight-card-kicker">
+        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="achievement-highlight-card-kicker" testID="achievement-highlight-card-kicker">
           Logro más cercano
         </Text>
         <View className="flex-row items-center gap-3" nativeID="achievement-highlight-card-header" testID="achievement-highlight-card-header">

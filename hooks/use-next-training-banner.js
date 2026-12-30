@@ -103,6 +103,8 @@ export function useNextTrainingBanner(role, userId) {
   // sesión lo resuelve el banner con su propio spinner (ver
   // authenticated-home-screen.jsx).
   return {
+    // Todo el rango pedido (90 días), para la agenda del Inicio.
+    days,
     nextTraining,
     nextTrainings,
     cancelledSessions,

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { InlinePicker } from '../forms/fields.jsx';
-import { useThemeMode } from '../../providers/theme-provider.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
 import { KpiTile } from '../dashboard/kpi-tile.jsx';
 import { KpiTooltip } from '../dashboard/kpi-tooltip.jsx';
@@ -48,7 +48,7 @@ function todayISODate() {
 const OPEN_TOOLTIP_CARD_Z_INDEX = 10;
 
 export function RunnerKpisCard() {
-  const { colorScheme } = useThemeMode();
+  const colors = useThemeColors();
   const [referenceDate] = useState(todayISODate);
   const [period, setPeriod] = useState('month');
   const [tab, setTab] = useState('general');
@@ -104,7 +104,7 @@ export function RunnerKpisCard() {
   // una segunda fila), 3 van en una línea y 5/6 quedan 3+2/3. En mobile siempre
   // son 2 columnas: con 3, los valores como "10,8 km/h" no entran.
   const desktopColumns = rows.length === 4 ? 2 : 3;
-  const cellClass = desktopColumns === 2 ? 'w-1/2 p-1' : 'w-1/2 p-1 lg:w-1/3';
+  const cellClass = desktopColumns === 2 ? 'w-1/2 lg:w-1/4' : 'w-1/2 lg:w-1/3';
   const metrics = data?.metrics ?? null;
   const emptyPeriod = Boolean(data) && data.has_data === false;
   const resolvedError = failed ? resolveDashboardError(error) : null;
@@ -135,7 +135,7 @@ export function RunnerKpisCard() {
   // `rounded-2xl` (ver `DashboardLoadingOverlay`).
   return (
     <View
-      className="relative mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface"
+      className="relative rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface"
       nativeID="runner-kpis-card"
       style={{
         zIndex: openTooltip || infoTooltipOpen ? OPEN_TOOLTIP_CARD_Z_INDEX : 0,
@@ -186,10 +186,10 @@ export function RunnerKpisCard() {
               scope="runner-kpis-period"
               textClassName="text-xs font-semibold"
               tooltipLabel="Período"
-              chevronColor={colorScheme === 'dark' ? '#f0fdf4' : '#052e16'}
-              triggerClassName="border-green-300 bg-green-200 hover:bg-green-300 dark:border-green-700 dark:bg-green-800 dark:hover:bg-green-700"
+              chevronColor={colors.onSurfaceVariant}
+              triggerClassName="border-line-strong-light bg-surface-light hover:bg-surface-light-2 dark:border-slate-600 dark:bg-surface dark:hover:bg-surface-2"
               value={period}
-              valueClassName="text-green-950 dark:text-green-50"
+              valueClassName="text-on-light dark:text-white"
               widthClass="w-[96px]"
             />
           </View>
@@ -202,10 +202,10 @@ export function RunnerKpisCard() {
               scope="runner-kpis-type"
               textClassName="text-xs font-semibold"
               tooltipLabel="Tipo de ejercicio"
-              chevronColor={colorScheme === 'dark' ? '#f0fdf4' : '#052e16'}
-              triggerClassName="border-green-300 bg-green-200 hover:bg-green-300 dark:border-green-700 dark:bg-green-800 dark:hover:bg-green-700"
+              chevronColor={colors.onSurfaceVariant}
+              triggerClassName="border-line-strong-light bg-surface-light hover:bg-surface-light-2 dark:border-slate-600 dark:bg-surface dark:hover:bg-surface-2"
               value={tab}
-              valueClassName="text-green-950 dark:text-green-50"
+              valueClassName="text-on-light dark:text-white"
               widthClass="w-[184px]"
             />
           </View>
@@ -257,7 +257,7 @@ export function RunnerKpisCard() {
           </View>
         ) : (
           <View
-            className="-mx-1 -my-1 mt-2 flex-row flex-wrap"
+            className="-mx-3 flex-row flex-wrap"
             nativeID="runner-kpis-cards"
             style={{ position: 'relative', zIndex: openTooltip ? 1 : 0 }}
             testID="runner-kpis-cards"

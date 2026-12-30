@@ -128,15 +128,15 @@ describe('NextTrainingBanner carousel', () => {
     expect(StyleSheet.flatten(getByTestId('next-training-banner-hero-2-text').props.style)?.minHeight).toBe(170);
   });
 
-  it('renders both carousel arrows with a stable touch lane and narrow glyphs', () => {
+  it('renders both carousel arrows with a stable touch lane and a label', () => {
     const { getByTestId } = render(<NextTrainingBanner />);
 
     const previous = getByTestId('next-training-banner-hero-1-previous');
     const next = getByTestId('next-training-banner-hero-1-next');
     expect(StyleSheet.flatten(previous.props.style)?.width).toBe(28);
     expect(StyleSheet.flatten(next.props.style)?.width).toBe(28);
-    expect(getByTestId('next-training-banner-hero-1-previous-glyph').props.children).toBe('<');
-    expect(getByTestId('next-training-banner-hero-1-next-glyph').props.children).toBe('>');
+    expect(previous.props.accessibilityLabel).toBe('Entrenamiento anterior');
+    expect(next.props.accessibilityLabel).toBe('Siguiente entrenamiento');
   });
 
   it('changes the selected session and starts that session', () => {
@@ -145,7 +145,7 @@ describe('NextTrainingBanner carousel', () => {
     expect(getByTestId('next-training-banner-hero-1-title').props.children).toBe('Fondo');
     fireEvent.press(getByTestId('next-training-banner-hero-1-next'));
     expect(getByTestId('next-training-banner-hero-2-title').props.children).toBe('Intervalos');
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
     expect(getByTestId('next-training-banner-hero-2-previous')).toBeTruthy();
     expect(getByTestId('next-training-banner-hero-2-next')).toBeTruthy();
     expect(getByTestId('next-training-banner-hero-2-autoplay-track')).toBeTruthy();
@@ -167,7 +167,7 @@ describe('NextTrainingBanner carousel', () => {
       nativeEvent: { contentOffset: { x: 320, y: 0 } },
     });
 
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
     expect(getByTestId('next-training-banner-hero-2-title').props.children).toBe('Intervalos');
   });
 
@@ -181,12 +181,12 @@ describe('NextTrainingBanner carousel', () => {
     act(() => {
       jest.advanceTimersByTime(20000);
     });
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
 
     act(() => {
       jest.advanceTimersByTime(20000);
     });
-    expect(getByTestId('next-training-banner-hero-1-position').props.children).toBe('(1/2)');
+    expect(getByTestId('next-training-banner-hero-1-position').props.children).toBe('1 de 2');
 
     unmount();
     jest.useRealTimers();
@@ -225,12 +225,12 @@ describe('NextTrainingBanner autoplay transitions', () => {
     act(() => {
       jest.advanceTimersByTime(20000);
     });
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
 
     fireEvent.scroll(getByTestId('next-training-banner-carousel-pages'), {
       nativeEvent: { contentOffset: { x: 0, y: 0 } },
     });
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
     expect(getByTestId('next-training-banner-hero-2-autoplay-track')).toBeTruthy();
 
     unmount();
@@ -245,7 +245,7 @@ describe('NextTrainingBanner autoplay transitions', () => {
     });
 
     fireEvent.press(getByTestId('next-training-banner-hero-1-next'));
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
 
     act(() => {
       jest.advanceTimersByTime(800);
@@ -254,7 +254,7 @@ describe('NextTrainingBanner autoplay transitions', () => {
       nativeEvent: { contentOffset: { x: 80, y: 0 } },
     });
 
-    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('(2/2)');
+    expect(getByTestId('next-training-banner-hero-2-position').props.children).toBe('2 de 2');
     expect(getByTestId('next-training-banner-hero-2-autoplay-track')).toBeTruthy();
     expect(queryByTestId('next-training-banner-hero-1-autoplay-track')).toBeNull();
 

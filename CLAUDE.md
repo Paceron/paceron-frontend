@@ -146,13 +146,20 @@ Specs viven en `docs/superpowers/specs/YYYY-MM-DD-<tema>-design.md`, planes en `
 
 ## Dirección visual (`DESIGN.md`)
 
-**Antes de diseñar o rediseñar una pantalla, leer `DESIGN.md` (raíz).** Define tokens, distribución por ancho (390/768/1280), patrones por tipo de pantalla y qué falta migrar. Es la dirección de destino: base actual + composición de Pista + orden de Pulso, resultado de `docs/superpowers/reviews/2026-12-24-design-directions/`. Reemplaza a `docs/STYLE_CONTRACT.md`. Se migra de a una pantalla por PR.
+**Antes de diseñar o rediseñar una pantalla, leer `DESIGN.md` (raíz).** Define tokens, distribución por ancho (390/768/1280), patrones por tipo de pantalla y qué falta migrar. Resultado de `docs/superpowers/reviews/2026-12-24-design-directions/`; reemplaza a `docs/STYLE_CONTRACT.md`. La migración completa va en `feature/paceron-redesign` (plan: `docs/superpowers/plans/2026-12-30-paceron-redesign.md`).
 
 ## Theming (claro/oscuro)
 
-Los estilos de tema se definen **inline por componente**, vía clases NativeWind con el modificador `dark:` (ej. `bg-white dark:bg-surface`) — es el patrón estándar/recomendado para NativeWind + React Native (no hay un sistema de custom properties CSS real cross-platform, RN no lo soporta nativamente). No se planea migrar a un sistema de tokens centralizado — no encaja con el modelo nativo y sería mucho esfuerzo por poco beneficio real.
+Los estilos de tema se definen **inline por componente**, con clases NativeWind y el modificador `dark:` — es el patrón recomendado para NativeWind + React Native, y no se planea un sistema de variables CSS.
 
-Lo que sí conviene mantener: cuando un par claro/oscuro se repite en más de un lugar (una card, un badge, un wrapper de página), extraerlo a un componente compartido en vez de duplicar el string de clases — ver `components/forms/section-card.jsx`, `components/shell/role-badge.jsx` como ejemplos ya hechos así. Los tokens de color (paleta base) viven en `tailwind.config.js` (`theme.extend.colors`) — antes de agregar un color nuevo, revisar si ya existe algo cercano ahí.
+**Los colores salen de tokens (2026-12-30, rediseño Paceron).** `tailwind.config.js` tiene los de `DESIGN.md`, y `theme/colors.js` es su espejo para lo que no acepta clases (íconos, SVG, spinners):
+
+- **En claro** no van `bg-white` ni la escala `slate`: `bg-surface-light`, `-2` y `-3`; `text-on-light` y `text-muted-light`; `border-line-light` y `border-line-strong-light`. En oscuro sigue la escala `slate` y `surface*`.
+- **`colors.primary` es solo relleno.** Para íconos y trazos, `colors.accent` (verde profundo en claro, lima en oscuro): la lima sobre claro da 2,05:1.
+- **Botones: `components/shared/button.jsx`**, con sus niveles. No armar un `Pressable` con `bg-primary` a mano. Elegir entre opciones del mismo dato: `segmented-control.jsx`. Moverse entre secciones: `tab-bar.jsx`.
+- **`ScreenCard` ya no dibuja una tarjeta**, solo fija el ancho: el fondo es la página y las secciones son las tarjetas.
+
+Cuando un par claro/oscuro se repite, extraerlo a un componente compartido en vez de duplicar las clases.
 
 ## Responsive web
 
@@ -162,33 +169,26 @@ ancho de viewport desde el día uno — no es un caso aparte a resolver
 después. Mismo nivel de obligatoriedad que la regla de `nativeID`/`testID`
 (ver sección "Identificadores de componentes").
 
-La web (`isWeb`) se adapta a cualquier ancho de viewport — no hay una
-versión "solo desktop". El breakpoint (`BREAKPOINTS.lg` en
-`theme/tokens.js`, hoy 1024px — único lugar donde se define el valor,
-`useIsNarrowWeb()` en `hooks/use-is-narrow-web.js` lo importa en vez de
-hardcodearlo) decide en JS (`useWindowDimensions()`, no clases
-`sm:`/`md:`/`lg:` de NativeWind — esas son CSS-only, no sirven para
-decidir qué estructura montar) entre el shell/landing anchos
-(`AppWebShell`, `HomeLandingScreen`) y sus variantes angostas
-(`AppWebShellNarrow`, `HomeWebNarrowScreen`). Ver
-`docs/superpowers/specs/2026-07-23-responsive-web-shell-design.md` para
-el detalle completo de la decisión.
+La web se adapta a cualquier ancho. Hay **dos cortes distintos** (`BREAKPOINTS` en
+`theme/tokens.js`), decididos en JS con `useWindowDimensions()` y no con clases
+`sm:`/`md:`/`lg:`, que no sirven para decidir qué estructura montar:
 
-La app nativa compilada (`AppMobileShell`, `HomeMobileScreen`,
-`Platform.OS !== 'web'`) es independiente de todo esto — el diferencial
-entre nativo y web es funcional (GPS, cámara, sensores — ver
-`utils/platform.js`), no de interfaz.
+- **Navegación (`side`, 700 px):** desde ahí, barra lateral (`AppWebShell` +
+  `app-side-nav.jsx`): compacta hasta 1199 px y, desde 1200 (`sideWide`), ancha o compacta a
+  elección (`hooks/use-side-nav.js`, se recuerda). Debajo de 700 px, `AppWebShellNarrow`.
+- **Contenido (`lg`, 1024 px):** una o dos columnas. `useContentIsWide()` para código nuevo
+  (vale también en una tablet nativa); `useIsNarrowWeb()` sigue donde ya estaba.
 
-**Drawer de navegación cerrado (2026-12-04):** el panel de `AppWebShellNarrow`
-y `AppMobileShell` vive fuera de pantalla por `translateX(-width)`, pero sigue
-montado. Sin nada más, en web sus links quedaban en el orden de tabulación y
-en nativo se podían enfocar con lectores de pantalla. El panel lleva
-`aria-hidden` + `accessibilityElementsHidden`/`importantForAccessibility` +
-`pointerEvents="none"` cuando está cerrado, y en web además `visibility: hidden`
-recién al terminar la animación de cierre (`renderedOnWeb`, 280 ms) para no
-perder el deslizamiento. El ancho sale de `useWindowDimensions()`, nunca de un
-`Dimensions.get()` a nivel de módulo (no sigue rotaciones). En web, Esc cierra
-el drawer. Mismo patrón para cualquier panel/overlay persistente nuevo.
+**Un solo origen para la navegación (2026-12-30).** Los tres shells (barra lateral, web
+angosta y `AppMobileShell`) leen `hooks/use-shell-context.js`: rutas, rol, avisos sin leer,
+logros y segundo factor de administración. La web angosta y la app nativa comparten
+`app-top-bar.jsx` y `navigation-drawer.jsx`; antes eran dos copias que se desincronizaban
+(la web angosta no tenía Administración). Algo nuevo en el menú va ahí, no en un shell.
+
+**Menú cerrado:** sigue montado fuera de pantalla, así que lleva `aria-hidden` +
+`accessibilityElementsHidden`/`importantForAccessibility` + `pointerEvents="none"`, y en web
+`visibility: hidden` recién al terminar la animación (280 ms). Cierra con Esc, con el botón
+atrás de Android o tocando afuera. Mismo patrón para cualquier panel persistente nuevo.
 
 **Formularios — aprovechar el ancho en desktop, apilar en mobile:** todo
 formulario nuevo con 2+ campos relacionados (ej. contraseña +
@@ -458,8 +458,9 @@ activo, por `payments-summary-card.jsx`. Consume `GET /payments/history`,
   `statusTileContent`). Pasar el mouse o tocar un mes del gráfico muestra cobrado con sus
   cuotas, comisión, neto y pendiente (`monthTooltipContent`), con el mismo mecanismo de
   hotspots `Pressable` que `line-chart-tooltip.jsx` del dashboard de rendimiento.
-- **Cuotas por vencer en el Home y "Pagar" directo (2026-11-03).** `HomePaymentsDueCard`
-  (`components/home/`) reusa `PaymentsUpcomingCard` con las cuotas vencidas o que vencen
+- **Cuotas por vencer en el Home y "Pagar" directo (2026-11-03).** Desde 2026-12-30 van en
+  el bloque de pendientes (`home-pending-card.jsx`, orden en `utils/home-pending.js`) junto con
+  lo adeudado, las solicitudes y las invitaciones. Incluye las cuotas vencidas o que vencen
   en los próximos `HOME_DUE_WINDOW_DAYS` (10) días, para los dos roles; sin nada que avisar,
   y mientras carga o si falla, no ocupa lugar. Cada fila (también en Pagos) tiene "Pagar",
   que navega con `?pay=1` (`utils/payment-due.js#payRouteFor`): la cuota de equipo va a

@@ -11,7 +11,8 @@ const HOVER_CLOSE_DELAY_MS = 250;
 
 // Mismo verde que los íconos de `KpiTile`, para que el "i" se lea como parte de
 // la tarjeta y no como un control ajeno.
-const INFO_ICON_COLOR = '#166534';
+// Un gris que da más de 3:1 sobre las tarjetas de los dos temas.
+const INFO_ICON_COLOR = '#7a8274';
 
 // Cómo cerrarse, una por tooltip abierto. El registro vive en el módulo y no en
 // un contexto porque el tooltip se usa en pantallas que no comparten árbol
@@ -276,7 +277,7 @@ export function KpiTooltip({
           // El fondo va TAMBIEN inline y opaco: `bg-slate-800` solo dejo pasar
           // el fondo en oscuro en su momento, y este color no depende del tema,
           // asi que fijarlo en `style` no tiene contraindicaciones.
-          className={`absolute left-0 right-0 top-full mt-1.5 rounded-lg border-2 border-green-500 bg-green-800 p-3 shadow-2xl ${bubbleClassName}`}
+          className={`absolute left-0 right-0 top-full mt-1.5 rounded-xl bg-on-light p-3 shadow-2xl dark:border dark:border-slate-600 dark:bg-surface-3 ${bubbleClassName}`}
           // `zIndex` aca solo ordena el bubble dentro de su celda. En web NO
           // alcanza para salir de ella: react-native-web le pone `position:
           // relative; z-index: 0` a TODO `View`, asi que cada una es su propio
@@ -292,7 +293,7 @@ export function KpiTooltip({
           {resolvedDefinition ? (
             <View nativeID={`${id}-bubble-definition-block`} testID={`${id}-bubble-definition-block`}>
               <Text
-                className="text-[11px] font-semibold text-green-200"
+                className="text-[11px] font-semibold text-white"
                 nativeID={`${id}-bubble-definition-label`}
                 testID={`${id}-bubble-definition-label`}
               >
@@ -306,7 +307,7 @@ export function KpiTooltip({
           {formula ? (
             <View className={resolvedDefinition ? 'mt-2' : ''} nativeID={`${id}-bubble-formula-block`} testID={`${id}-bubble-formula-block`}>
               <Text
-                className="text-[11px] font-semibold text-green-200"
+                className="text-[11px] font-semibold text-white"
                 nativeID={`${id}-bubble-formula-label`}
                 testID={`${id}-bubble-formula-label`}
               >
@@ -354,7 +355,7 @@ export function KpiTooltip({
               testID={`${id}-bubble-help`}
             >
               <Text
-                className="text-[11px] font-semibold leading-4 text-green-200 underline"
+                className="text-[11px] font-semibold leading-4 text-white underline"
                 nativeID={`${id}-bubble-help-label`}
                 testID={`${id}-bubble-help-label`}
               >

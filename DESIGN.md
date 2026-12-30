@@ -327,15 +327,10 @@ De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-
 
 | Tema | Hoy en la app | Destino |
 |---|---|---|
-| Fondo claro | `paper: #cbd5e1`; el texto secundario (`slate-500`) da 3,21:1 | `#eaece6` con `muted-light`: 5,73:1 |
-| Botones | píldora, dos niveles y estados por opacidad | 12 px, siete niveles y estados por tono |
-| Pestañas | caja con tinte | subrayado |
+| Botones | cada pantalla arma el suyo, ya con forma y tonos nuevos | `Button` compartido |
 | Grupos | sin color propio | color fijo por grupo |
-| Neutros claros | `white` y escala `slate` | `surface-light*`, `text-light`, `muted-light` |
-| Íconos lima en claro | `colors.primary` en cards, tiles y pestañas | `accent-deep` |
-| Textos chicos | `text-[10px]` y `text-[9px]` en más de 70 usos | 11 px o más |
-| Sombras | en contenido que no flota | solo en lo que flota |
+| Composición | columna angosta en casi todas las pantallas | la de cada patrón de arriba |
 | Cifras tabulares | casi sin uso | KPIs, montos, tiempos y tablas |
 | Contrato de estilos | `docs/STYLE_CONTRACT.md` con hex viejos | reemplazado por este documento |
 
-Orden sugerido: tokens, Inicio, corredores, rendimiento, sesión en vivo y el resto. Una pantalla por PR.
+Estado por etapa: [plan](docs/superpowers/plans/2026-12-30-paceron-redesign.md).

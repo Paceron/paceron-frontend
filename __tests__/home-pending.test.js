@@ -1,0 +1,31 @@
+import { buildHomePending } from '../utils/home-pending.js';
+
+const NOW = new Date('2026-12-30T12:00:00-03:00');
+const pay = (over) => ({ key: 'trainer_payment-4', type: 'trainer_payment', teamId: 4, title: 'Fondistas', amount: 12000, installmentNumber: 3, dueDate: '2027-01-02T00:00:00-03:00', overdue: false, overdueCount: 0, ...over });
+
+test('sin nada que avisar devuelve una lista vacía', () => {
+  expect(buildHomePending({}, NOW)).toEqual([]);
+  expect(buildHomePending({ isTrainer: true, owed: { pendingAmount: 0, pendingCount: 0 } }, NOW)).toEqual([]);
+});
+
+test('ordena lo vencido, lo adeudado, lo que vence y lo que espera respuesta', () => {
+  const items = buildHomePending({
+    invitationsCount: 1,
+    isTrainer: true,
+    owed: { pendingAmount: 46550, pendingCount: 3 },
+    payments: [pay(), pay({ key: 'trainer_payment-5', teamId: 5, overdue: true, overdueCount: 2, dueDate: '2026-11-15T00:00:00-03:00' })],
+    requestsCount: 2,
+  }, NOW);
+  expect(items.map((i) => i.key)).toEqual(['pay-trainer_payment-5', 'owed', 'pay-trainer_payment-4', 'requests', 'invitations']);
+  expect(items[1].detail).toBe('3 cuotas de corredores sin pagar');
+});
+
+test('un corredor no ve lo adeudado ni las solicitudes', () => {
+  const items = buildHomePending({ owed: { pendingAmount: 46550, pendingCount: 3 }, requestsCount: 2, invitationsCount: 1 }, NOW);
+  expect(items.map((i) => i.key)).toEqual(['invitations']);
+});
+
+test('pagar abre el checkout de esa cuota', () => {
+  const [item] = buildHomePending({ payments: [pay()] }, NOW);
+  expect(item).toMatchObject({ pay: true, action: 'Pagar', route: { params: { teamId: '4', pay: '1' } } });
+});

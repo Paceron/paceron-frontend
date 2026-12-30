@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,14 +10,15 @@ import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { canStartSession } from '../../utils/session-start-window.js';
 import { isWeb } from '../../utils/platform.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
-import { useThemeMode } from '../../providers/theme-provider.jsx';
-import { useArrowBounce } from '../../hooks/use-arrow-bounce.js';
+import { BREAKPOINTS } from '../../theme/tokens.js';
+import { toISODate } from '../../utils/home-week.js';
+import { Button } from '../shared/button.jsx';
 import { HomeReveal } from './home-reveal.jsx';
 
 const CAROUSEL_AUTOPLAY_MS = 20000;
 const CAROUSEL_BODY_VERTICAL_PADDING = 32;
 
-function CarouselProgressBar({ active, colorScheme, idPrefix }) {
+function CarouselProgressBar({ active, idPrefix }) {
   const progress = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.value }] }));
 
@@ -30,10 +31,10 @@ function CarouselProgressBar({ active, colorScheme, idPrefix }) {
   if (!active) return null;
 
   return (
-    <View className="absolute bottom-0 left-0 right-0 h-0.5 overflow-hidden bg-green-900/10 dark:bg-white/10" nativeID={`${idPrefix}-autoplay-track`} pointerEvents="none" testID={`${idPrefix}-autoplay-track`}>
+    <View className="absolute bottom-0 left-0 right-0 h-0.5 overflow-hidden bg-hero-2" nativeID={`${idPrefix}-autoplay-track`} pointerEvents="none" testID={`${idPrefix}-autoplay-track`}>
       <Animated.View
         nativeID={`${idPrefix}-autoplay-progress`}
-        style={[{ backgroundColor: colorScheme === 'dark' ? '#dcfce7' : '#14532d', height: '100%', transformOrigin: 'left center', width: '100%' }, animatedStyle]}
+        style={[{ backgroundColor: '#8cc63e', height: '100%', transformOrigin: 'left center', width: '100%' }, animatedStyle]}
         testID={`${idPrefix}-autoplay-progress`}
       />
     </View>
@@ -42,32 +43,26 @@ function CarouselProgressBar({ active, colorScheme, idPrefix }) {
 
 function CancelledCard({ session, onPress }) {
   const idPrefix = `next-training-banner-cancelled-${session.id}`;
+  const colors = useThemeColors();
 
   return (
     <Pressable
-      className="relative flex-row items-center overflow-hidden rounded-2xl bg-red-600 p-4 hover:opacity-90 active:opacity-90 dark:bg-rose-800"
+      accessibilityRole="button"
+      className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 hover:bg-rose-100 active:bg-rose-100 dark:border-[#4c1d24] dark:bg-[#24111a] dark:hover:bg-rose-950 dark:active:bg-rose-950"
       nativeID={idPrefix}
       onPress={onPress}
       testID={idPrefix}
     >
-      <View className="absolute -bottom-4 -right-4" nativeID={`${idPrefix}-watermark`} pointerEvents="none" testID={`${idPrefix}-watermark`}>
-        <MaterialCommunityIcons color="#ffffff" name="calendar-remove-outline" size={80} style={{ opacity: 0.15 }} />
-      </View>
-
-      <View className="flex-1 pr-3" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
-        <Text className="text-xs font-semibold text-white/80" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-          Cancelado · {formatDisplayDate(session.date)}
+      <MaterialCommunityIcons color={colors.error} name="calendar-remove-outline" size={20} />
+      <View className="min-w-0 flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
+          {session.sessionInstance?.name ?? 'Entrenamiento'}, cancelado
         </Text>
-        <Text className="mt-0.5 text-sm font-bold text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
-          {session.sessionInstance?.name ?? 'Entrenamiento'}
+        <Text className="mt-0.5 text-xs text-on-light dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+          {formatWeekdayLabel(session.date, { short: true })} {formatDisplayDate(session.date)}
         </Text>
       </View>
-
-      <View className="w-12 items-center justify-center" nativeID={`${idPrefix}-icon-rail`} testID={`${idPrefix}-icon-rail`}>
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-white/15" nativeID={`${idPrefix}-icon-badge`} testID={`${idPrefix}-icon-badge`}>
-          <MaterialCommunityIcons color="#ffffff" name="calendar-remove-outline" size={20} />
-        </View>
-      </View>
+      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
     </Pressable>
   );
 }
@@ -115,7 +110,7 @@ export function NextTrainingBannerView({ state }) {
   };
 
   return (
-    <View className="mb-3" nativeID="next-training-banner-root" testID="next-training-banner-root">
+    <View nativeID="next-training-banner-root" testID="next-training-banner-root">
       {/* Sin label de sección arriba -- el contenido de la card ya se
           explica solo (fecha/nombre/equipo o el aviso de "no hay nada
           programado"). Loading/vacío usan el mismo estilo que las cards de
@@ -148,6 +143,10 @@ export function NextTrainingBannerView({ state }) {
             cancelledSessions={cancelledSessions}
             isFetching={isFetching}
             nextTrainings={nextTrainings}
+            onAttendancePress={(session) => router.push({
+              pathname: '/attendance',
+              params: { team_id: String(session.teamId), session_instance_id: String(session.sessionInstance?.id ?? '') },
+            })}
             onCancelledPress={goToCalendarDay}
             onHeroPress={(session) => {
               if (canStartSession(session) && !isWeb) {
@@ -168,8 +167,7 @@ export function NextTrainingBannerView({ state }) {
   );
 }
 
-function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, onHeroPress, onCancelledPress }) {
-  const { colorScheme } = useThemeMode();
+function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, onAttendancePress, onHeroPress, onCancelledPress }) {
   // El carrusel rota solo cada 20s. Con `prefers-reduced-motion` no debe
   // moverse sin que el usuario lo pida, y con el mouse encima / el foco de
   // teclado adentro / un arrastre en curso tampoco: el contenido cambia justo
@@ -194,7 +192,6 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
   const programmaticTargetIndexRef = useRef(null);
   // 4 vueltas (~3.6s) y se queda quieto -- no infinito, ver el comentario
   // de useArrowBounce sobre el lag real reportado en el Home de corredor.
-  const bounceStyle = useArrowBounce(4);
   const carouselKey = nextTrainings
     .map((session) => `${session.groupId ?? ''}:${session.date}:${session.sessionInstance?.id ?? ''}`)
     .join('|');
@@ -307,7 +304,6 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
     <NextTrainingHeroCard
       key={key}
       activeIndex={currentIndex}
-      bounceStyle={bounceStyle}
       carousel={isCarousel ? {
         canNext: currentIndex < nextTrainings.length - 1,
         canPrev: currentIndex > 0,
@@ -317,13 +313,13 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
         onPrev: () => scrollToIndex(currentIndex - 1),
         total: nextTrainings.length,
       } : null}
-      colorScheme={colorScheme}
       idPrefix={idPrefix}
       isCarousel={isCarousel}
       isFetching={isFetching}
       autoplayPaused={isCarousel ? autoplayPaused : false}
       onMeasureCardContentHeight={isCarousel ? measureContentCardHeight : undefined}
       onMeasureContentHeight={isCarousel ? measureCardContentHeight : undefined}
+      onAttendancePress={() => onAttendancePress(session)}
       onPress={() => onHeroPress(session)}
       session={session}
       uniformContentHeight={isCarousel ? uniformContentHeight : 0}
@@ -393,16 +389,14 @@ function NextTrainingCardGroup({ nextTrainings, cancelledSessions, isFetching, o
   );
 }
 
-function CarouselArrow({ colorScheme, direction, disabled, idPrefix, onPress }) {
+function CarouselArrow({ direction, disabled, idPrefix, onPress }) {
   const isPrevious = direction === 'previous';
-  const color = colorScheme === 'dark' ? '#ffffff' : '#14532d';
-
   return (
     <Pressable
       accessibilityLabel={isPrevious ? 'Entrenamiento anterior' : 'Siguiente entrenamiento'}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      className="items-center justify-center active:opacity-60"
+      className="items-center justify-center rounded-lg hover:bg-[rgba(243,250,245,0.13)] active:bg-[rgba(243,250,245,0.2)]"
       disabled={disabled}
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       nativeID={`${idPrefix}-${direction}`}
@@ -410,23 +404,25 @@ function CarouselArrow({ colorScheme, direction, disabled, idPrefix, onPress }) 
         event?.stopPropagation?.();
         onPress();
       }}
-      style={{ alignSelf: 'stretch', opacity: disabled ? 0.3 : 1, width: 28 }}
+      style={{ height: 28, opacity: disabled ? 0.35 : 1, width: 28 }}
       testID={`${idPrefix}-${direction}`}
     >
-      <Text
-        nativeID={`${idPrefix}-${direction}-glyph`}
-        style={{ color, fontSize: 32, fontWeight: '400', includeFontPadding: false, lineHeight: 34 }}
-        testID={`${idPrefix}-${direction}-glyph`}
-      >
-        {isPrevious ? '<' : '>'}
-      </Text>
+      <MaterialCommunityIcons color="#f3faf5" name={isPrevious ? 'chevron-left' : 'chevron-right'} size={22} />
     </Pressable>
   );
 }
 
-function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFetching, idPrefix, isCarousel, autoplayPaused = false, carousel, activeIndex, uniformHeight, uniformContentHeight, onMeasureContentHeight, onMeasureCardContentHeight }) {
-  const heroIcon = session.isPresencial ? 'map-marker-radius' : 'run-fast';
+// El bloque verde del Inicio: la hora manda, al lado qué es y dónde, y a la
+// derecha la acción. Toda la tarjeta lleva al detalle.
+function NextTrainingHeroCard({ session, onPress, onAttendancePress, isFetching, idPrefix, isCarousel, autoplayPaused = false, carousel, activeIndex, uniformHeight, uniformContentHeight, onMeasureContentHeight, onMeasureCardContentHeight }) {
+  const role = useAuthStore((s) => s.activeRole);
+  const { width } = useWindowDimensions();
+  const inRow = width >= BREAKPOINTS.side;
   const isActive = isCarousel ? Boolean(carousel?.isActive) : true;
+  const isToday = session.date === toISODate(new Date());
+  const canStart = canStartSession(session) && !isWeb;
+  const canTakeAttendance = role === 'trainer' && session.isPresencial && isToday;
+  const dayLabel = isToday ? 'Hoy' : `${formatWeekdayLabel(session.date, { short: true })} ${formatDisplayDate(session.date).slice(0, 5).replace('-', '/')}`;
   const reveal = useSharedValue(1);
   const revealStyle = useAnimatedStyle(() => ({
     opacity: reveal.value,
@@ -439,110 +435,87 @@ function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFe
     reveal.value = withTiming(1, { duration: 240, easing: Easing.out(Easing.cubic) });
   }, [activeIndex, isActive, isCarousel, reveal]);
 
+  // Los botones viven dentro de la tarjeta, que también es presionable.
+  const stop = (action) => (event) => {
+    event?.stopPropagation?.();
+    action();
+  };
+
   return (
     <Pressable
-      className="relative overflow-hidden rounded-2xl bg-green-200 hover:opacity-90 active:opacity-90 dark:bg-green-800"
+      className="relative overflow-hidden rounded-2xl bg-hero"
       nativeID={idPrefix}
       onPress={onPress}
       style={isCarousel && uniformHeight > 0 ? { height: uniformHeight } : undefined}
       testID={idPrefix}
     >
-      <View className="absolute -bottom-8 -right-8" nativeID={`${idPrefix}-watermark`} pointerEvents="none" testID={`${idPrefix}-watermark`}>
-        <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name={heroIcon} size={130} style={{ opacity: 0.12 }} />
-      </View>
-
-      <View className={isCarousel ? 'relative flex-1 flex-row' : 'relative p-4'} nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
-        {isCarousel ? (
-          <CarouselArrow
-            colorScheme={colorScheme}
-            direction="previous"
-            disabled={!carousel.canPrev}
-            idPrefix={idPrefix}
-            onPress={carousel.onPrev}
-          />
-        ) : null}
-
-        <View className={isCarousel ? 'flex-1 px-1 py-4' : ''} nativeID={`${idPrefix}-content-wrapper`} testID={`${idPrefix}-content-wrapper`}>
+      <View className={isCarousel ? 'relative flex-1' : 'relative'} nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
+        <View className="px-5 py-4" nativeID={`${idPrefix}-content-wrapper`} testID={`${idPrefix}-content-wrapper`}>
           <Animated.View
             nativeID={`${idPrefix}-reveal`}
             onLayout={isCarousel ? (event) => onMeasureContentHeight?.(event.nativeEvent.layout.height) : undefined}
             style={revealStyle}
             testID={`${idPrefix}-reveal`}
           >
-            <View className="mb-1 flex-row items-center gap-1" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
-              <Text className="text-[11px] font-semibold text-on-light dark:text-slate-300" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
-                Siguiente entrenamiento
-              </Text>
+            <View className="min-h-[28px] flex-row items-center justify-between" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
+              <Text className="text-sm font-bold text-on-hero" nativeID={`${idPrefix}-day`} testID={`${idPrefix}-day`}>{dayLabel}</Text>
               {isCarousel ? (
-                <Text className="text-[11px] font-bold text-green-900 dark:text-green-100" nativeID={`${idPrefix}-position`} testID={`${idPrefix}-position`}>
-                  {`(${carousel.currentIndex + 1}/${carousel.total})`}
-                </Text>
+                <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-carousel-controls`} testID={`${idPrefix}-carousel-controls`}>
+                  <CarouselArrow direction="previous" disabled={!carousel.canPrev} idPrefix={idPrefix} onPress={carousel.onPrev} />
+                  <Text className="text-xs font-bold text-muted-hero" nativeID={`${idPrefix}-position`} testID={`${idPrefix}-position`}>{`${carousel.currentIndex + 1} de ${carousel.total}`}</Text>
+                  <CarouselArrow direction="next" disabled={!carousel.canNext} idPrefix={idPrefix} onPress={carousel.onNext} />
+                </View>
               ) : null}
             </View>
 
-            <View className="flex-row items-center" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
-              <View className="flex-1 rounded-2xl bg-green-50/70 p-4 dark:bg-green-700/70" nativeID={`${idPrefix}-text`} onLayout={isCarousel ? (event) => onMeasureCardContentHeight?.(event.nativeEvent.layout.height) : undefined} style={isCarousel && uniformContentHeight > 0 ? { minHeight: uniformContentHeight } : undefined} testID={`${idPrefix}-text`}>
-                <View className="min-w-0 flex-row items-center" nativeID={`${idPrefix}-date-name`} testID={`${idPrefix}-date-name`}>
-                  <Animated.View nativeID={`${idPrefix}-icon`} style={[{ marginRight: 6 }, bounceStyle]} testID={`${idPrefix}-icon`}>
-                    <View className="h-6 w-6 items-center justify-center rounded-full border border-green-400 bg-green-300 dark:border-green-500 dark:bg-green-600" nativeID={`${idPrefix}-icon-badge`} testID={`${idPrefix}-icon-badge`}>
-                      <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name={heroIcon} size={14} />
-                    </View>
-                  </Animated.View>
-                  <View className="min-w-0 flex-1" nativeID={`${idPrefix}-title-block`} testID={`${idPrefix}-title-block`}>
-                    <Text className="text-xl font-bold text-green-950 dark:text-green-50" nativeID={`${idPrefix}-title`} numberOfLines={1} testID={`${idPrefix}-title`}>
-                      {session.sessionInstance?.name ?? 'Entrenamiento'}
-                    </Text>
-                    <Text className="mt-0.5 text-xs font-semibold text-green-900 dark:text-green-100" nativeID={`${idPrefix}-date`} numberOfLines={1} testID={`${idPrefix}-date`}>
-                      {formatWeekdayLabel(session.date, { short: true })}, {formatDisplayDate(session.date)}
-                    </Text>
-                  </View>
-                </View>
-
-                <View className="mt-2 flex-row flex-wrap items-center gap-x-3 gap-y-1" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
-                  <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-team`} testID={`${idPrefix}-team`}>
-                    <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name="shield-account-outline" size={14} />
-                    <Text className="text-xs font-semibold text-green-950 dark:text-green-50" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
-                      {session.teamName}
-                    </Text>
-                  </View>
-                  <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
-                    <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name="account-multiple-outline" size={14} />
-                    <Text className="text-xs font-semibold text-green-950 dark:text-green-50" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
-                      {session.groupName}
-                    </Text>
-                  </View>
-                </View>
-
-                {session.isPresencial && (
-                  <View className="mt-2 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
-                    <MaterialCommunityIcons color={colorScheme === 'dark' ? '#ffffff' : '#111518'} name="map-marker-outline" size={14} />
-                    <Text className="text-xs text-green-950 dark:text-green-50" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-                      {session.timeFrom}–{session.timeTo}
-                      {session.location?.label ? ` · ${session.location.label}` : ''}
-                    </Text>
-                  </View>
+            <View
+              className={inRow ? 'flex-row items-center gap-7' : 'gap-3.5'}
+              nativeID={`${idPrefix}-text`}
+              onLayout={isCarousel ? (event) => onMeasureCardContentHeight?.(event.nativeEvent.layout.height) : undefined}
+              style={isCarousel && uniformContentHeight > 0 ? { minHeight: uniformContentHeight } : undefined}
+              testID={`${idPrefix}-text`}
+            >
+              <View className={inRow ? 'border-r border-line-hero pr-7' : 'flex-row items-baseline gap-2.5 border-b border-line-hero pb-3'} nativeID={`${idPrefix}-time`} testID={`${idPrefix}-time`}>
+                {session.timeFrom ? (
+                  <>
+                    <Text className="text-[54px] font-extrabold leading-[58px] text-on-hero" nativeID={`${idPrefix}-time-from`} style={{ fontVariant: ['tabular-nums'], letterSpacing: -2 }} testID={`${idPrefix}-time-from`}>{session.timeFrom}</Text>
+                    {session.timeTo ? <Text className="text-[13px] text-on-hero" nativeID={`${idPrefix}-time-to`} testID={`${idPrefix}-time-to`}>hasta las {session.timeTo}</Text> : null}
+                  </>
+                ) : (
+                  <Text className="text-2xl font-extrabold text-on-hero" nativeID={`${idPrefix}-no-time`} testID={`${idPrefix}-no-time`}>Sin horario</Text>
                 )}
+              </View>
+
+              <View className="min-w-0 flex-1 gap-1" nativeID={`${idPrefix}-copy`} testID={`${idPrefix}-copy`}>
+                <Text className="text-[22px] font-bold leading-7 text-on-hero" nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
+                  {session.sessionInstance?.name ?? 'Entrenamiento'}
+                </Text>
+                <Text className="text-sm text-on-hero" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
+                  {[session.teamName, session.groupName, session.isPresencial ? 'Presencial' : 'Asíncrona'].filter(Boolean).join(' · ')}
+                </Text>
+                {session.location?.label ? (
+                  <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-place`} testID={`${idPrefix}-place`}>
+                    <MaterialCommunityIcons color="#f3faf5" name="map-marker-outline" size={16} />
+                    <Text className="shrink text-sm text-on-hero" nativeID={`${idPrefix}-place-label`} testID={`${idPrefix}-place-label`}>{session.location.label}</Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View className={inRow ? 'w-[190px] gap-2' : 'gap-2'} nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
+                {canStart ? <Button icon="play" idPrefix={`${idPrefix}-start`} label="Iniciar entrenamiento" level="primary" onPress={stop(onPress)} /> : null}
+                {canTakeAttendance ? <Button icon="clipboard-check-outline" idPrefix={`${idPrefix}-attendance`} label="Tomar asistencia" level={canStart ? 'onHero' : 'primary'} onPress={stop(onAttendancePress)} /> : null}
+                {canStart ? null : <Button idPrefix={`${idPrefix}-detail`} label="Ver detalle" level={canTakeAttendance ? 'onHero' : 'primary'} onPress={stop(onPress)} />}
               </View>
             </View>
           </Animated.View>
         </View>
 
-        {isCarousel ? (
-          <CarouselArrow
-            colorScheme={colorScheme}
-            direction="next"
-            disabled={!carousel.canNext}
-            idPrefix={idPrefix}
-            onPress={carousel.onNext}
-          />
-        ) : null}
-
-        <CarouselProgressBar active={isCarousel && isActive && !autoplayPaused} colorScheme={colorScheme} idPrefix={idPrefix} />
+        <CarouselProgressBar active={isCarousel && isActive && !autoplayPaused} idPrefix={idPrefix} />
       </View>
 
       {isFetching && (
-        <View className="absolute inset-0 items-center justify-center rounded-2xl bg-primary/70" nativeID={`${idPrefix}-fetching-overlay`} testID={`${idPrefix}-fetching-overlay`}>
-          <ActivityIndicator color={colorScheme === 'dark' ? '#ffffff' : '#111518'} nativeID={`${idPrefix}-fetching-indicator`} testID={`${idPrefix}-fetching-indicator`} />
+        <View className="absolute right-4 top-4" nativeID={`${idPrefix}-fetching-overlay`} testID={`${idPrefix}-fetching-overlay`}>
+          <ActivityIndicator color="#f3faf5" nativeID={`${idPrefix}-fetching-indicator`} size="small" testID={`${idPrefix}-fetching-indicator`} />
         </View>
       )}
     </Pressable>

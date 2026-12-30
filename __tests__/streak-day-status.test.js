@@ -6,7 +6,7 @@ describe('streakDayVisual', () => {
   });
 
   test('pending -> texto oscuro (fondo claro)', () => {
-    expect(streakDayVisual('pending').textColor).toBe('#475569');
+    expect(streakDayVisual('pending').textColor).toBe('#1d211b');
   });
 
   test('failed -> rojo', () => {
@@ -18,7 +18,7 @@ describe('streakDayVisual', () => {
   });
 
   test('pending -> neutro', () => {
-    expect(streakDayVisual('pending').color).toBe('#cbd5e1');
+    expect(streakDayVisual('pending').color).toBe('#a3a99c');
   });
 
   test('estado desconocido cae a pending', () => {

@@ -4,13 +4,14 @@
 
 Cada etapa termina con tests, lint, capturas y push.
 
-- [ ] **1. Bases.** Tokens, `colors.accent`, reemplazo de clases, `Button`, `IconButton`, pestañas,
+- [x] **1. Bases.** Tokens, `colors.accent`, reemplazo de clases, `Button`, `IconButton`, pestañas,
   segmentado, `SectionCard`, `StatTile`, campos, selects, modales, avisos, esqueletos y estados.
-- [ ] **2. Navegación.** Barra lateral ancha y compacta, barra superior y menú en angosto y nativo.
-- [ ] **3. Inicio.** Entrenador, corredor y portada pública. Bloque de pendientes.
+- [x] **2. Navegación.** Barra lateral ancha y compacta, barra superior y menú en angosto y nativo.
+- [ ] **3. Inicio.** Entrenador, corredor y bloque de pendientes: listo. Falta la portada pública y sumar los
+  cruces de horario a los pendientes.
 - [ ] **4. Equipos.** Listado, búsqueda, alta, edición, corredores, grupos, leaderboard,
   solicitudes, invitaciones y cuota.
-- [ ] **5. Competencias.** Nombre, lista y detalle, ranking con intentos, alta en pantalla propia.
+- [ ] **5. Competencias.** Nombre (backend listo en `feature/competition-name`), lista y detalle, ranking con intentos, alta en pantalla propia.
 - [ ] **6. Catálogo.** Planes, sesiones, ejercicios y sus altas.
 - [ ] **7. Calendario y asistencia.** Mes, semana, día, calendario de grupo, registro y QR.
 - [ ] **8. Finanzas y perfil.** Cobros, pagos, perfil, edición, activación, tier y ajustes.

@@ -11,6 +11,7 @@ import { formatMeters } from '../../utils/distance.js';
 import { pad2 } from '../../utils/calendar-month-range.js';
 import { ComplianceBadge } from '../comparison/compliance-badge.jsx';
 import { useThemeColors } from '../../theme/colors.js';
+import { HomeCard } from './home-card.jsx';
 import { HomeReveal } from './home-reveal.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
@@ -71,7 +72,6 @@ export function RecentTrainingsCard() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
   const setCalendarTab = useCalendarTabStore((s) => s.setActiveTab);
-  const colors = useThemeColors();
 
   const now = new Date();
   const windowStart = new Date(now);
@@ -83,8 +83,8 @@ export function RecentTrainingsCard() {
 
   if (loading) {
     return (
-      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card-loading" testID="recent-trainings-card-loading">
-        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-loading-kicker" testID="recent-trainings-card-loading-kicker">
+      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card-loading" testID="recent-trainings-card-loading">
+        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-loading-kicker" testID="recent-trainings-card-loading-kicker">
           Tus entrenamientos recientes
         </Text>
         <SkeletonPulse idPrefix="recent-trainings-card-loading-skeleton" nativeID="recent-trainings-card-loading-skeleton" testID="recent-trainings-card-loading-skeleton">
@@ -100,8 +100,8 @@ export function RecentTrainingsCard() {
 
   if (error) {
     return (
-      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
-        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
+      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
+        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
           Tus entrenamientos recientes
         </Text>
         <ErrorState
@@ -116,8 +116,8 @@ export function RecentTrainingsCard() {
   const trainings = selectRecentFinishedTrainings(list?.sessions);
   if (trainings.length === 0) {
     return (
-      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
-        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
+      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
+        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
           Tus entrenamientos recientes
         </Text>
         <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-empty-label" testID="recent-trainings-card-empty-label">
@@ -134,33 +134,17 @@ export function RecentTrainingsCard() {
 
   return (
     <HomeReveal delay={140} idPrefix="recent-trainings-card-reveal">
-      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
-      <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
-        Tus entrenamientos recientes
-      </Text>
-      <View className="gap-2" nativeID="recent-trainings-card-list" testID="recent-trainings-card-list">
-        {trainings.map((training) => (
-          <RecentTrainingRow
-            key={training.sessionInstanceId}
-            onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${training.sessionInstanceId}`)}
-            training={training}
-          />
-        ))}
-      </View>
-      <Pressable
-        accessibilityLabel="Ver historial de entrenamientos"
-        accessibilityRole="button"
-        className="mt-2 flex-row items-center justify-center border border-line-strong-light dark:border-slate-700 gap-1 rounded-full p-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="recent-trainings-card-view-history"
-        onPress={goToHistory}
-        testID="recent-trainings-card-view-history"
-      >
-        <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="recent-trainings-card-view-history-label" testID="recent-trainings-card-view-history-label">
-          Ver historial
-        </Text>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={14} />
-      </Pressable>
-      </View>
+      <HomeCard actionLabel="Historial" idPrefix="recent-trainings-card" onAction={goToHistory} title="Entrenamientos recientes">
+        <View className="gap-2" nativeID="recent-trainings-card-list" testID="recent-trainings-card-list">
+          {trainings.map((training) => (
+            <RecentTrainingRow
+              key={training.sessionInstanceId}
+              onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${training.sessionInstanceId}`)}
+              training={training}
+            />
+          ))}
+        </View>
+      </HomeCard>
     </HomeReveal>
   );
 }

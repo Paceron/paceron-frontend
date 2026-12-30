@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InlinePicker } from '../forms/fields.jsx';
-import { useThemeMode } from '../../providers/theme-provider.jsx';
+import { useThemeColors } from '../../theme/colors.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
 import { KpiTile } from '../dashboard/kpi-tile.jsx';
 import { KpiTooltip } from '../dashboard/kpi-tooltip.jsx';
@@ -27,7 +27,8 @@ function todayISODate() {
 }
 
 export function TrainerHomeKpisCard() {
-  const { colorScheme } = useThemeMode();
+  const colors = useThemeColors();
+  const wide = useContentIsWide();
   const [referenceDate] = useState(todayISODate);
   const [period, setPeriod] = useState('month');
   const [openTooltip, setOpenTooltip] = useState(null);
@@ -49,7 +50,7 @@ export function TrainerHomeKpisCard() {
 
     return (
       <View
-        className="w-1/2 p-1"
+        className={wide ? 'w-1/4' : 'w-1/2'}
         key={field}
         nativeID={`${cardId}-cell`}
         style={{ zIndex: openTooltip === field ? OPEN_TOOLTIP_CELL_Z_INDEX : 0 }}
@@ -85,44 +86,39 @@ export function TrainerHomeKpisCard() {
 
   return (
     <View
-      className="relative mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface"
+      className="relative rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface"
       nativeID="trainer-home-kpis-card"
       style={{ position: 'relative', zIndex: openTooltip ? OPEN_TOOLTIP_CARD_Z_INDEX : 0 }}
       testID="trainer-home-kpis-card"
     >
-      <View className="mb-2 flex-row items-center gap-2" nativeID="trainer-home-kpis-header" testID="trainer-home-kpis-header">
-        <MaterialCommunityIcons color="#8cc63e" name="chart-box-outline" size={18} />
-        <Text className="flex-1 text-base font-bold text-on-light dark:text-white" nativeID="trainer-home-kpis-heading" testID="trainer-home-kpis-heading">
-          Resumen de tus equipos
-        </Text>
-        {refreshing && data ? (
-          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID="trainer-home-kpis-refreshing" testID="trainer-home-kpis-refreshing">
-            Actualizando…
+      <View className="mb-1 flex-row items-start justify-between gap-3" nativeID="trainer-home-kpis-header" testID="trainer-home-kpis-header">
+        <View className="min-w-0 flex-1" nativeID="trainer-home-kpis-header-text" testID="trainer-home-kpis-header-text">
+          <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID="trainer-home-kpis-heading" testID="trainer-home-kpis-heading">
+            Resumen de tus equipos
           </Text>
-        ) : null}
-      </View>
-
-      <Text className="mb-2 text-sm font-semibold text-on-light dark:text-white" nativeID="trainer-home-kpis-period-title" testID="trainer-home-kpis-period-title">
-        {title}
-      </Text>
-      <View className="mb-2 self-start" nativeID="trainer-home-kpis-period-selector" testID="trainer-home-kpis-period-selector">
-        <InlinePicker
-          compact
-          onChange={(nextPeriod) => {
-            if (nextPeriod === period) refetch();
-            else setPeriod(nextPeriod);
-          }}
-          options={periodOptions}
-          showPlaceholderOption={false}
-          scope="trainer-home-kpis-period"
-          textClassName="text-xs font-semibold"
-          tooltipLabel="Período"
-          chevronColor={colorScheme === 'dark' ? '#f0fdf4' : '#052e16'}
-          triggerClassName="border-green-300 bg-green-200 hover:bg-green-300 dark:border-green-700 dark:bg-green-800 dark:hover:bg-green-700"
-          value={period}
-          valueClassName="text-green-950 dark:text-green-50"
-          widthClass="w-[108px]"
-        />
+          <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID="trainer-home-kpis-period-title" testID="trainer-home-kpis-period-title">
+            {refreshing && data ? 'Actualizando…' : title}
+          </Text>
+        </View>
+        <View nativeID="trainer-home-kpis-period-selector" testID="trainer-home-kpis-period-selector">
+          <InlinePicker
+            compact
+            onChange={(nextPeriod) => {
+              if (nextPeriod === period) refetch();
+              else setPeriod(nextPeriod);
+            }}
+            options={periodOptions}
+            showPlaceholderOption={false}
+            scope="trainer-home-kpis-period"
+            textClassName="text-xs font-semibold"
+            tooltipLabel="Período"
+            chevronColor={colors.onSurfaceVariant}
+            triggerClassName="border-line-strong-light bg-surface-light hover:bg-surface-light-2 dark:border-slate-600 dark:bg-surface dark:hover:bg-surface-2"
+            value={period}
+            valueClassName="text-on-light dark:text-white"
+            widthClass="w-[108px]"
+          />
+        </View>
       </View>
 
       {resolvedError ? (
@@ -142,7 +138,7 @@ export function TrainerHomeKpisCard() {
       ) : (
         <>
           <View
-            className="-mx-1 -my-1 mt-2 flex-row flex-wrap"
+            className="-mx-3 flex-row flex-wrap"
             nativeID="trainer-home-kpis-period-metrics"
             style={{
               position: 'relative',
@@ -154,13 +150,12 @@ export function TrainerHomeKpisCard() {
           </View>
 
           <View className="mb-1 mt-4 flex-row items-center gap-2" nativeID="trainer-home-kpis-structure-heading-row" testID="trainer-home-kpis-structure-heading-row">
-            <MaterialCommunityIcons color="#8cc63e" name="account-multiple-outline" size={15} />
             <Text className="text-xs font-bold text-muted-light dark:text-slate-400" nativeID="trainer-home-kpis-structure-heading" testID="trainer-home-kpis-structure-heading">
               Tu estructura actual
             </Text>
           </View>
           <View
-            className="-mx-1 -my-1 flex-row flex-wrap"
+            className="-mx-3 flex-row flex-wrap"
             nativeID="trainer-home-kpis-structure-metrics"
             style={{
               position: 'relative',

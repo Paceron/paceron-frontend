@@ -36,7 +36,7 @@ export function HomeLayoutSkeleton({ visible, idPrefix = 'home-loading' }) {
     >
       <View className="absolute inset-0 bg-paper dark:bg-ink" nativeID={`${idPrefix}-skeleton-background`} testID={`${idPrefix}-skeleton-background`} />
       <View
-        className={`w-full self-center px-4 py-6 ${isWeb ? 'max-w-3xl' : ''}`}
+        className={`w-full self-center px-4 py-6 ${isWeb ? 'max-w-[1280px]' : ''}`}
         nativeID={`${idPrefix}-skeleton-content`}
         testID={`${idPrefix}-skeleton-content`}
       >
