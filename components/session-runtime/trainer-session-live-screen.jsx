@@ -1,5 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { IconButton } from '../shared/icon-button.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,13 +43,13 @@ import { Button } from '../shared/button.jsx';
 // serie-a-serie: el entrenador es supervisor, ve el avance de otros.
 
 const STATUS_META = {
-  [PARTICIPANT_STATUS.NOT_JOINED]: { label: 'Sin unirse', bg: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-200' },
-  [PARTICIPANT_STATUS.CONNECTED]: { label: 'En vivo', bg: 'bg-sky-200 dark:bg-sky-900', text: 'text-sky-800 dark:text-sky-200' },
-  [PARTICIPANT_STATUS.IN_PROGRESS]: { label: 'En curso', bg: 'bg-primary', text: 'text-on-primary' },
-  [PARTICIPANT_STATUS.PAUSED]: { label: 'Pausado', bg: 'bg-amber-300', text: 'text-amber-950' },
-  [PARTICIPANT_STATUS.COMPLETED]: { label: 'Completado', bg: 'bg-emerald-500', text: 'text-white' },
-  [PARTICIPANT_STATUS.DISCONNECTED]: { label: 'Desconectado', bg: 'bg-surface-light-3 dark:bg-slate-600', text: 'text-on-light dark:text-slate-200' },
-  [PARTICIPANT_STATUS.INTERRUPTED]: { label: 'Interrumpido', bg: 'bg-red-500', text: 'text-white' },
+  [PARTICIPANT_STATUS.NOT_JOINED]: { label: 'Sin unirse', tone: 'neutral' },
+  [PARTICIPANT_STATUS.CONNECTED]: { label: 'Conectado', tone: 'ok' },
+  [PARTICIPANT_STATUS.IN_PROGRESS]: { label: 'En curso', tone: 'accent' },
+  [PARTICIPANT_STATUS.PAUSED]: { label: 'En pausa', tone: 'neutral' },
+  [PARTICIPANT_STATUS.COMPLETED]: { label: 'Terminó', tone: 'ok' },
+  [PARTICIPANT_STATUS.DISCONNECTED]: { label: 'Sin conexión', tone: 'warn' },
+  [PARTICIPANT_STATUS.INTERRUPTED]: { label: 'Interrumpió', tone: 'warn' },
 };
 
 // `fitBounds(bounds, options)` -- el comentario de ejemplo de la librería
@@ -74,7 +78,7 @@ function currentActivityLabel(participant) {
 }
 
 const CONNECTION_META = {
-  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-emerald-700 dark:text-emerald-400' },
+  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   closed: { label: 'Sin conexión', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
@@ -190,32 +194,6 @@ function SelfMarker({ position, name, photoUrl }) {
   );
 }
 
-const DRAG_VARIANTS = {
-  finish: {
-    // trackBg: antes el track no tenía fondo propio, solo el borde -- en
-    // modo claro, con el root en bg-paper (casi blanco), un thumb
-    // semitransparente (/70) sobre esa misma base casi blanca quedaba
-    // lavado y el ícono blanco adentro casi no se veía (bug real
-    // reportado, 2026-10-08, "fondo transparente queda mal y poco
-    // legible"). En oscuro el contraste con bg-ink ya alcanzaba, por eso
-    // no se había notado antes.
-    trackBorder: 'border-emerald-300 dark:border-emerald-800/70',
-    // Tono suave (no blanco/surface plano) -- pedido real 2026-10-20:
-    // mismo criterio que el resto de los sliders, el track en reposo
-    // necesita su propia pista de color, no depender solo del fill
-    // semitransparente mientras se arrastra. El thumb sigue opaco (no
-    // /70, ver comentario de abajo) así que esto no reabre el problema
-    // de contraste de 2026-10-08.
-    trackBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    fill: 'bg-emerald-500/45',
-    // Thumb opaco (no /70) -- mismo motivo, necesita contraste sólido
-    // contra el ícono blanco sin depender de qué haya detrás.
-    thumb: 'bg-emerald-500 border border-emerald-600/60',
-    iconColor: '#ffffff',
-    label: 'text-emerald-700 dark:text-emerald-400',
-  },
-};
-
 // Copiado casi verbatim de training-session-live-screen.jsx (spec 1) -- mismo
 // mecanismo de gesto ya probado en dispositivo, no reinventado. Más chico que
 // el original (THUMB_SIZE 64→48, track h-20→h-14) a pedido del usuario: acá
@@ -308,7 +286,7 @@ const DragToFinishButton = forwardRef(function DragToFinishButton({ onTrigger, i
         <View className="absolute inset-0 items-center justify-center px-14" nativeID={`${idPrefix}-drag-content`} pointerEvents="none" testID={`${idPrefix}-drag-content`}>
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-drag-label-row`} testID={`${idPrefix}-drag-label-row`}>
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
-              <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={14} />
+              <MaterialCommunityIcons color={colors.hintColor} name="chevron-double-right" size={14} />
             </Animated.View>
             <Text className={`text-center text-xs font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
           </View>
@@ -330,82 +308,53 @@ function ParticipantsListModal({ visible, onClose, participants, onSelectPartici
   const colors = useThemeColors();
   const idPrefix = 'trainer-session-live-participants-modal';
   const [query, setQuery] = useState('');
-  // filterByName (misma util del pre-start) preserva el orden del array de
-  // entrada por substring-filter -- como `participants` ya llega ordenado
-  // alfabéticamente desde el padre, filtrar acá no lo desordena.
   const visibleParticipants = filterByName(participants, query);
 
+  // Fondo y panel son hermanos: si el panel cuelga del fondo, en Android le gana
+  // el toque a la lista y no se puede desplazar (ver CLAUDE.md, "Modales").
   return (
-    <Modal animationType="fade" nativeID={`${idPrefix}`} onRequestClose={onClose} testID={`${idPrefix}`} transparent visible={visible}>
-      <Pressable className="flex-1 items-end bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className="h-full w-full max-w-lg bg-surface-light dark:bg-surface" nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
-          <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
-            <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Participantes</Text>
-              <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-              </Pressable>
-            </View>
-            <TextInput
-              className="mb-2 h-10 rounded-full border border-line-light bg-surface-light px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              nativeID={`${idPrefix}-search`}
-              onChangeText={setQuery}
-              placeholder="Buscar participante"
-              placeholderTextColor={colors.onSurfaceVariant}
-              testID={`${idPrefix}-search`}
-              value={query}
-            />
-            {trainerName && (
-              <View className="mb-3" nativeID={`${idPrefix}-trainer-container`} testID={`${idPrefix}-trainer-container`}>
-                <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-trainer-label`} testID={`${idPrefix}-trainer-label`}>
-                  Entrenador
-                </Text>
-                <TrainerCard idPrefix={`${idPrefix}-trainer-card`} name={trainerName} photoUrl={trainerPhotoUrl} />
-              </View>
-            )}
-            <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-list-label`} testID={`${idPrefix}-list-label`}>
-              Participantes
-            </Text>
-            <ScrollView className="mt-1" nativeID={`${idPrefix}-list`} testID={`${idPrefix}-list`}>
-              {visibleParticipants.map((participant) => {
-                const activity = currentActivityLabel(participant);
+    <Modal animationType="fade" nativeID={idPrefix} onRequestClose={onClose} testID={idPrefix} transparent visible={visible}>
+      <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`} />
+      <View className="absolute bottom-0 right-0 top-0 w-full max-w-lg bg-paper dark:bg-ink" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+        <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
+          <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+            <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Participantes: {participants.length}</Text>
+            <IconButton icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} size={44} variant="ghost" />
+          </View>
+          <TextInput
+            accessibilityLabel="Buscar participante"
+            className="mb-3 h-12 rounded-xl border border-line-strong-light bg-surface-light px-3 text-sm text-on-light dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            nativeID={`${idPrefix}-search`}
+            onChangeText={setQuery}
+            placeholder="Buscar participante"
+            placeholderTextColor={colors.onSurfaceVariant}
+            testID={`${idPrefix}-search`}
+            value={query}
+          />
+          <ScrollView keyboardShouldPersistTaps="handled" nativeID={`${idPrefix}-list`} testID={`${idPrefix}-list`}>
+            <View className="rounded-2xl border border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface" nativeID={`${idPrefix}-rows`} testID={`${idPrefix}-rows`}>
+              {trainerName && !query ? <TrainerCard idPrefix={`${idPrefix}-trainer-card`} name={trainerName} photoUrl={trainerPhotoUrl} /> : null}
+              {visibleParticipants.map((participant, index) => {
+                const meta = STATUS_META[displayStatus(participant)];
+                const id = `${idPrefix}-list-${participant.userId}`;
                 return (
-                  <Pressable
-                    className="flex-row items-center justify-between gap-2 border-b border-line-light p-3 active:opacity-70 dark:border-slate-800"
+                  <ListRow
+                    detail={currentActivityLabel(participant)}
+                    extra={<View className="mt-1 flex-row" nativeID={`${id}-status-row`} testID={`${id}-status-row`}><StatusTag idPrefix={`${id}-status`} label={meta.label} tone={meta.tone} /></View>}
+                    first={index === 0 && !(trainerName && !query)}
+                    idPrefix={id}
                     key={participant.userId}
-                    nativeID={`${idPrefix}-list-${participant.userId}`}
+                    leading={<ParticipantAvatar color={colorForUserId(participant.userId)} idPrefix={`${id}-avatar`} name={participant.name} photoUrl={participant.photoUrl} size={36} />}
                     onPress={() => onSelectParticipant(participant.userId)}
-                    testID={`${idPrefix}-list-${participant.userId}`}
-                  >
-                    <View className="flex-1 flex-row items-center gap-2" nativeID={`${idPrefix}-list-${participant.userId}-identity`} testID={`${idPrefix}-list-${participant.userId}-identity`}>
-                      <View
-                        className="h-2.5 w-2.5 rounded-full"
-                        nativeID={`${idPrefix}-list-${participant.userId}-dot`}
-                        style={{ backgroundColor: colorForUserId(participant.userId) }}
-                        testID={`${idPrefix}-list-${participant.userId}-dot`}
-                      />
-                      <View className="flex-1" nativeID={`${idPrefix}-list-${participant.userId}-text`} testID={`${idPrefix}-list-${participant.userId}-text`}>
-                        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-list-${participant.userId}-name`} numberOfLines={1} testID={`${idPrefix}-list-${participant.userId}-name`}>{participant.name}</Text>
-                        {activity && (
-                          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-list-${participant.userId}-activity`} numberOfLines={1} testID={`${idPrefix}-list-${participant.userId}-activity`}>{activity}</Text>
-                        )}
-                      </View>
-                    </View>
-                    <View className={`rounded-full px-2.5 py-1 ${STATUS_META[displayStatus(participant)].bg}`} nativeID={`${idPrefix}-list-${participant.userId}-status`} testID={`${idPrefix}-list-${participant.userId}-status`}>
-                      <Text className={`text-[11px] font-semibold ${STATUS_META[displayStatus(participant)].text}`} nativeID={`${idPrefix}-list-${participant.userId}-status-label`} testID={`${idPrefix}-list-${participant.userId}-status-label`}>{STATUS_META[displayStatus(participant)].label}</Text>
-                    </View>
-                  </Pressable>
+                    title={participant.name}
+                  />
                 );
               })}
-              {visibleParticipants.length === 0 && (
-                <Text className="p-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
-                  Sin coincidencias.
-                </Text>
-              )}
-            </ScrollView>
-          </SafeAreaView>
-        </Pressable>
-      </Pressable>
+              {visibleParticipants.length === 0 ? <Text className="py-5 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>{query ? 'Nadie coincide con la búsqueda.' : 'Todavía no hay corredores en este grupo.'}</Text> : null}
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </View>
     </Modal>
   );
 }
@@ -431,55 +380,32 @@ function ParticipantDetailModal({ participant, onClose, exercises, feed }) {
   const idPrefix = 'trainer-session-live-participant-detail';
   const activity = participant ? activityOrNextLabel(participant, exercises) : null;
   const ownRecords = participant ? filterFeedByAthlete(feed, participant.userId) : [];
+  const meta = participant ? STATUS_META[displayStatus(participant)] : null;
 
   return (
     <Modal animationType="fade" nativeID={`${idPrefix}-modal`} onRequestClose={onClose} testID={`${idPrefix}-modal`} transparent visible={Boolean(participant)}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className="max-h-[80%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
-          {participant && (
+      <View className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-layer`} testID={`${idPrefix}-layer`}>
+        <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`} />
+        <View className="max-h-[80%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+          {participant ? (
             <>
-              <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
-                <View
-                  className="h-2.5 w-2.5 rounded-full"
-                  nativeID={`${idPrefix}-dot`}
-                  style={{ backgroundColor: colorForUserId(participant.userId) }}
-                  testID={`${idPrefix}-dot`}
-                />
-                <Text className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{participant.name}</Text>
+              <View className="flex-row items-center gap-3" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
+                <ParticipantAvatar color={colorForUserId(participant.userId)} idPrefix={`${idPrefix}-avatar`} name={participant.name} photoUrl={participant.photoUrl} size={44} />
+                <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{participant.name}</Text>
+                <StatusTag idPrefix={`${idPrefix}-status`} label={meta.label} tone={meta.tone} />
               </View>
-              <View className="mt-3 flex-row items-center gap-2" nativeID={`${idPrefix}-status`} testID={`${idPrefix}-status`}>
-                <View className={`rounded-full px-3 py-1 ${STATUS_META[displayStatus(participant)].bg}`} nativeID={`${idPrefix}-status-chip`} testID={`${idPrefix}-status-chip`}>
-                  <Text className={`text-xs font-semibold ${STATUS_META[displayStatus(participant)].text}`} nativeID={`${idPrefix}-status-label`} testID={`${idPrefix}-status-label`}>{STATUS_META[displayStatus(participant)].label}</Text>
-                </View>
-                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-sets`} testID={`${idPrefix}-sets`}>{participant.resolvedSetCount} serie(s) resueltas</Text>
-              </View>
-              {activity && (
-                <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-activity`} testID={`${idPrefix}-activity`}>
-                  {activity.prefix}: {activity.label}
-                </Text>
-              )}
+              {activity ? <Text className="mt-3 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-activity`} testID={`${idPrefix}-activity`}>{activity.prefix}: {activity.label}</Text> : null}
 
-              <Text className="mb-2 mt-4 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-records-label`} testID={`${idPrefix}-records-label`}>
-                Registros
-              </Text>
-              <ScrollView className="max-h-48" nativeID={`${idPrefix}-records-list`} testID={`${idPrefix}-records-list`}>
-                {ownRecords.map((event) => (
-                  <View className="border-b border-line-light py-2 dark:border-slate-800" key={event.id} nativeID={`${idPrefix}-records-item-${event.id}`} testID={`${idPrefix}-records-item-${event.id}`}>
-                    <Text className="text-sm text-on-light dark:text-white" nativeID={`${idPrefix}-records-item-${event.id}-text`} testID={`${idPrefix}-records-item-${event.id}-text`}>
-                      {event.exerciseName} · Serie {event.setNumber} · {event.status === 'skipped' ? 'Salteada' : 'Completada'}
-                    </Text>
-                  </View>
-                ))}
-                {ownRecords.length === 0 && (
-                  <Text className="py-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-records-empty`} testID={`${idPrefix}-records-empty`}>
-                    Sin registros todavía.
-                  </Text>
-                )}
+              <Text className="mb-1 mt-4 text-base font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-records-label`} testID={`${idPrefix}-records-label`}>Series registradas: {participant.resolvedSetCount}</Text>
+              <ScrollView nativeID={`${idPrefix}-records-list`} style={{ flexGrow: 0, flexShrink: 1 }} testID={`${idPrefix}-records-list`}>
+                {ownRecords.map((event, index) => <ListRow detail={event.status === 'skipped' ? 'Salteada' : 'Completada'} first={index === 0} idPrefix={`${idPrefix}-records-item-${event.id}`} key={event.id} title={`${event.exerciseName}, serie ${event.setNumber}`} />)}
+                {ownRecords.length === 0 ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-records-empty`} testID={`${idPrefix}-records-empty`}>Todavía no registró ninguna serie.</Text> : null}
               </ScrollView>
+              <Button className="mt-4" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} />
             </>
-          )}
-        </Pressable>
-      </Pressable>
+          ) : null}
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -616,7 +542,9 @@ function TrainerSessionLiveScreenContent() {
         </Map>
         <View className="absolute right-3 top-3 gap-2" nativeID="trainer-session-live-map-buttons" testID="trainer-session-live-map-buttons">
           <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
+            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
+            accessibilityLabel={fullscreenMap ? 'Achicar mapa' : 'Agrandar mapa'}
+            accessibilityRole="button"
             nativeID="trainer-session-live-fullscreen-button"
             onPress={() => setFullscreenMap((v) => !v)}
             testID="trainer-session-live-fullscreen-button"
@@ -624,7 +552,9 @@ function TrainerSessionLiveScreenContent() {
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name={fullscreenMap ? 'fullscreen-exit' : 'fullscreen'} size={22} />
           </Pressable>
           <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
+            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
+            accessibilityLabel="Ir al punto de encuentro"
+            accessibilityRole="button"
             nativeID="trainer-session-live-recenter-button"
             onPress={() => cameraRef.current?.flyTo({ center: initialCameraCenter, duration: 500 })}
             testID="trainer-session-live-recenter-button"
@@ -632,7 +562,9 @@ function TrainerSessionLiveScreenContent() {
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-radius-outline" size={22} />
           </Pressable>
           <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
+            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
+            accessibilityLabel="Ver a todos"
+            accessibilityRole="button"
             nativeID="trainer-session-live-fit-all-button"
             onPress={() => { if (bounds) cameraRef.current?.fitBounds(bounds, FIT_BOUNDS_OPTIONS); }}
             testID="trainer-session-live-fit-all-button"

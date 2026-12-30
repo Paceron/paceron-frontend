@@ -228,7 +228,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
               testID="attendance-qr-modal-download"
             >
               {busyAction === 'download' ? (
-                <ActivityIndicator color="#111518" size="small" />
+                <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
                 <>
                   <MaterialCommunityIcons color={busyAction || !qrDataUri ? '#111518' : '#ffffff'} name="file-download-outline" size={18} />

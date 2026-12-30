@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Panel del menú contextual de un día del calendario — ver
 // docs/superpowers/specs/2026-09-21-calendar-day-menu-design.md §2 para
@@ -14,6 +15,7 @@ import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx'
 // por eso Estampar quedó al final en vez de entre Seleccionar y Desplazar
 // como antes: reorder deliberado para agrupar las 4 filas compartidas.
 export function CalendarDayMenu({ hasContent, closed, isTraining, onAssignOrEdit, onClear, onCancel, onSelect, onStamp, onShift }) {
+  const colors = useThemeColors();
   return (
     <View
       className="w-52 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-lg dark:border-slate-700 dark:bg-surface-2"
@@ -26,7 +28,7 @@ export function CalendarDayMenu({ hasContent, closed, isTraining, onAssignOrEdit
         onPress={onAssignOrEdit}
         testID="calendar-day-menu-assign-or-edit"
       >
-        <MaterialCommunityIcons color="#64748b" name="pencil-outline" size={16} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
         <Text
           className="text-sm text-on-light dark:text-slate-200"
           nativeID="calendar-day-menu-assign-or-edit-label"
@@ -45,7 +47,7 @@ export function CalendarDayMenu({ hasContent, closed, isTraining, onAssignOrEdit
           onPress={onStamp}
           testID="calendar-day-menu-stamp"
         >
-          <MaterialCommunityIcons color="#64748b" name="stamper" size={16} />
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="stamper" size={16} />
           <Text className="text-sm text-on-light dark:text-slate-200" nativeID="calendar-day-menu-stamp-label" testID="calendar-day-menu-stamp-label">
             Estampar plan
           </Text>

@@ -3,11 +3,13 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Mismo patrón que DeleteTeamModal — confirmación de una acción
 // destructiva (saca al corredor del equipo entero, DELETE
 // /teams/{id}/users/{user_id}, no solo del grupo actual).
 export function ExpelRunnerModal({ visible, runnerName, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function ExpelRunnerModal({ visible, runnerName, onCancel, onConfirm }) {
       <Pressable nativeID="expel-runner-modal-backdrop" onPress={handleCancel} testID="expel-runner-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable nativeID="expel-runner-modal-card" onPress={() => {}} testID="expel-runner-modal-card" className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface">
           <View nativeID="expel-runner-modal-header" testID="expel-runner-modal-header" className="mb-3 flex-row items-center gap-2">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text nativeID="expel-runner-modal-title" testID="expel-runner-modal-title" className="text-lg font-bold text-rose-700 dark:text-rose-400">Sacar del equipo</Text>
           </View>
 

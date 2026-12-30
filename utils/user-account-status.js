@@ -15,3 +15,9 @@ export const USER_STATUS_OPTIONS = Object.entries(USER_STATUS_META).map(([id, me
 export function userStatusMeta(status) {
   return USER_STATUS_META[status] ?? { label: status, tone: 'neutral' };
 }
+
+const ROLE_NAMES = { corredor: 'Corredor', entrenador: 'Entrenador', admin: 'Administrador' };
+
+export function roleNames(roles) {
+  return roles.length ? roles.map((role) => ROLE_NAMES[role] ?? role).join(', ') : 'Sin rol';
+}

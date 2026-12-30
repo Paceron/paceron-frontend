@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { hasInsufficientData, isLegacyNote } from '../../utils/dashboard-format.js';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Bloque `data_quality` de la API.
 //
@@ -37,6 +38,7 @@ const DEFECTS = [
 ];
 
 export function QualityBanner({ id = 'dashboard-quality', quality }) {
+  const colors = useThemeColors();
   if (!quality) return null;
   const active = DEFECTS.filter((defect) => Number(quality[defect.key]) > 0);
   const insufficient = hasInsufficientData(quality);
@@ -62,7 +64,7 @@ export function QualityBanner({ id = 'dashboard-quality', quality }) {
         <View nativeID={`${id}-defects`} testID={`${id}-defects`}>
           {active.map((defect) => (
             <View className="mb-2 flex-row items-start gap-2" key={defect.key} nativeID={`${id}-defect-${defect.key}`} testID={`${id}-defect-${defect.key}`}>
-              <MaterialCommunityIcons color="#f59e0b" name="alert-circle-outline" size={15} style={{ marginTop: 1 }} />
+              <MaterialCommunityIcons color={colors.warn} name="alert-circle-outline" size={15} style={{ marginTop: 1 }} />
               <View className="flex-1" nativeID={`${id}-defect-${defect.key}-body`} testID={`${id}-defect-${defect.key}-body`}>
                 <Text className="text-xs font-semibold text-amber-900 dark:text-amber-200" nativeID={`${id}-defect-${defect.key}-label`} testID={`${id}-defect-${defect.key}-label`}>
                   {`${defect.label}: ${quality[defect.key]}`}
@@ -78,7 +80,7 @@ export function QualityBanner({ id = 'dashboard-quality', quality }) {
 
       {isLegacyNote(quality) ? (
         <View className="mt-1 flex-row items-start gap-2" nativeID={`${id}-legacy`} testID={`${id}-legacy`}>
-          <MaterialCommunityIcons color="#6b7280" name="information-outline" size={15} style={{ marginTop: 1 }} />
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={15} style={{ marginTop: 1 }} />
           <Text className="flex-1 text-[11px] leading-4 text-muted-light dark:text-slate-400" nativeID={`${id}-legacy-text`} testID={`${id}-legacy-text`}>
             {`${quality.legacy_sessions} ${quality.legacy_sessions === 1 ? 'serie' : 'series'} sin registro en la sesión del corredor: se incluyen igual en los indicadores de arriba.`}
           </Text>

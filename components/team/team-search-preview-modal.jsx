@@ -21,7 +21,7 @@ function InfoPill({ colors, icon, label, value, tone = 'neutral', idPrefix }) {
   const toneClass = tone === 'warning'
     ? 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20'
     : tone === 'success'
-      ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/20'
+      ? 'border-accent-deep/40 bg-primary-tint dark:border-primary/40 dark:bg-primary/15'
       : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
   const iconColor = tone === 'warning' ? '#d97706' : tone === 'success' ? '#059669' : colors.onSurfaceVariant;
   return (
@@ -40,10 +40,11 @@ function InfoPill({ colors, icon, label, value, tone = 'neutral', idPrefix }) {
 }
 
 function DetailSection({ children, icon, idPrefix, title }) {
+  const colors = useThemeColors();
   return (
     <View className="mt-4" nativeID={idPrefix} testID={idPrefix}>
       <View className="mb-1.5 flex-row items-center gap-1.5" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <MaterialCommunityIcons color="#64748b" name={icon} size={15} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={15} />
         <Text className="text-xs font-bold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
           {title}
         </Text>
@@ -107,8 +108,8 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                   </Text>
                 </View>
                 {data?.isPublic ? (
-                  <View className="rounded-full bg-emerald-50 px-2 py-0.5 dark:bg-emerald-900/20" nativeID={`${ID_PREFIX}-public-badge`} testID={`${ID_PREFIX}-public-badge`}>
-                    <Text className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300" nativeID={`${ID_PREFIX}-public-label`} testID={`${ID_PREFIX}-public-label`}>
+                  <View className="rounded-full bg-primary-tint px-2 py-0.5 dark:bg-primary/15" nativeID={`${ID_PREFIX}-public-badge`} testID={`${ID_PREFIX}-public-badge`}>
+                    <Text className="text-[11px] font-semibold text-on-primary-tint dark:text-primary" nativeID={`${ID_PREFIX}-public-label`} testID={`${ID_PREFIX}-public-label`}>
                       Acepta solicitudes
                     </Text>
                   </View>

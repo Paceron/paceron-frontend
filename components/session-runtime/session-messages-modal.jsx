@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Keyboard, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { IconButton } from '../shared/icon-button.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -17,16 +18,16 @@ import { Button } from '../shared/button.jsx';
 
 const TYPE_META = {
   info: {
-    label: 'Info', icon: 'information-outline', iconColor: '#0284c7',
-    bg: 'bg-sky-100 dark:bg-sky-900/30', border: 'border-sky-400 dark:border-sky-600', text: 'text-sky-700 dark:text-sky-300',
+    label: 'Mensaje', icon: 'message-text-outline', color: 'onSurfaceVariant',
+    bg: 'bg-surface-light-2 dark:bg-surface-2', border: 'border-accent-deep dark:border-primary', text: 'text-on-light dark:text-white',
   },
   aviso: {
-    label: 'Aviso', icon: 'alert-outline', iconColor: '#d97706',
-    bg: 'bg-amber-100 dark:bg-amber-900/30', border: 'border-amber-400 dark:border-amber-600', text: 'text-amber-700 dark:text-amber-400',
+    label: 'Aviso', icon: 'alert-outline', color: 'warn',
+    bg: 'bg-amber-100 dark:bg-amber-900/30', border: 'border-amber-400 dark:border-amber-600', text: 'text-amber-800 dark:text-amber-400',
   },
   alerta: {
-    label: 'Alerta', icon: 'alert-decagram-outline', iconColor: '#dc2626',
-    bg: 'bg-rose-100 dark:bg-rose-900/30', border: 'border-rose-400 dark:border-rose-700', text: 'text-rose-700 dark:text-rose-400',
+    label: 'Alerta', icon: 'alert-decagram-outline', color: 'error',
+    bg: 'bg-rose-100 dark:bg-rose-900/30', border: 'border-rose-400 dark:border-rose-700', text: 'text-rose-800 dark:text-rose-400',
   },
 };
 
@@ -36,7 +37,7 @@ function formatTime(iso) {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleTimeString('es-AR', { hour: '2-digit', hour12: false, minute: '2-digit' });
 }
 
 function senderLabel(message, { myUserId, rosterMembers, trainerName }) {
@@ -57,6 +58,7 @@ function recipientSummary(message, { myUserId, rosterMembers, trainerName }) {
 }
 
 function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
+  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   const [replyText, setReplyText] = useState('');
 
@@ -69,7 +71,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
         onPress={() => setOpen(true)}
         testID={`${idPrefix}-reply-toggle`}
       >
-        <MaterialCommunityIcons color="#64748b" name="reply-outline" size={18} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="reply-outline" size={18} />
         <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-reply-toggle-label`} testID={`${idPrefix}-reply-toggle-label`}>
           Responder
         </Text>
@@ -82,7 +84,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
       <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-reply-card-header`} testID={`${idPrefix}-reply-card-header`}>
         <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-reply-card-title`} testID={`${idPrefix}-reply-card-title`}>Responder</Text>
         <Pressable nativeID={`${idPrefix}-reply-collapse-button`} onPress={() => setOpen(false)} testID={`${idPrefix}-reply-collapse-button`}>
-          <MaterialCommunityIcons color="#64748b" name="chevron-up" size={20} />
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-up" size={20} />
         </Pressable>
       </View>
       <View className="flex-row flex-wrap gap-2" nativeID={`${idPrefix}-reply-chips`} testID={`${idPrefix}-reply-chips`}>
@@ -92,7 +94,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
       </View>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-reply-input-row`} testID={`${idPrefix}-reply-input-row`}>
         <TextInput
-          className="h-12 flex-1 rounded-full border border-line-light bg-surface-light px-4 text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          className="h-12 flex-1 rounded-xl border border-line-strong-light bg-surface-light px-3 text-base text-on-light dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           editable={!replyDisabled}
           nativeID={`${idPrefix}-reply-input`}
           onChangeText={setReplyText}
@@ -100,21 +102,14 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
           testID={`${idPrefix}-reply-input`}
           value={replyText}
         />
-        <Pressable
-          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:bg-primary-press disabled:opacity-40"
-          disabled={replyDisabled || !replyText.trim()}
-          nativeID={`${idPrefix}-reply-send-button`}
-          onPress={() => { onReply(replyText.trim(), message); setReplyText(''); setOpen(false); }}
-          testID={`${idPrefix}-reply-send-button`}
-        >
-          <MaterialCommunityIcons color="#111518" name="send" size={20} />
-        </Pressable>
+        <Button accessibilityLabel="Enviar respuesta" disabled={replyDisabled || !replyText.trim()} icon="send" idPrefix={`${idPrefix}-reply-send-button`} level="primary" onPress={() => { onReply(replyText.trim(), message); setReplyText(''); setOpen(false); }} size="lg" />
       </View>
     </View>
   );
 }
 
 function MessageRow({ message, idPrefix, myUserId, rosterMembers, trainerName, onReply, replyDisabled }) {
+  const colors = useThemeColors();
   const meta = TYPE_META[message.type] ?? TYPE_META.info;
   const isMine = message.senderUserId === String(myUserId);
 
@@ -123,7 +118,7 @@ function MessageRow({ message, idPrefix, myUserId, rosterMembers, trainerName, o
       <View className={`rounded-xl p-3 ${meta.bg}`} nativeID={`${idPrefix}-bubble`} testID={`${idPrefix}-bubble`}>
         <View className="mb-1 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
           <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
-            <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
+            <MaterialCommunityIcons color={colors[meta.color]} name={meta.icon} size={16} />
             <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-sender`} testID={`${idPrefix}-sender`}>
               {senderLabel(message, { myUserId, rosterMembers, trainerName })}
             </Text>
@@ -152,6 +147,7 @@ function MessageRow({ message, idPrefix, myUserId, rosterMembers, trainerName, o
 // un mensaje (Gap 27 sin delete), así que esto es solo una preferencia de
 // vista, no se pierde información.
 function CollapsedThreadRow({ thread, idPrefix, onToggle }) {
+  const colors = useThemeColors();
   return (
     <Pressable
       className="mb-3 flex-row items-center justify-between rounded-xl border border-line-light bg-surface-light-2 p-3 active:opacity-70 dark:border-slate-800 dark:bg-slate-900/40"
@@ -163,7 +159,7 @@ function CollapsedThreadRow({ thread, idPrefix, onToggle }) {
         {thread.messages.length} mensaje{thread.messages.length === 1 ? '' : 's'} oculto{thread.messages.length === 1 ? '' : 's'}
       </Text>
       <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-thread-${thread.rootId}-show-button`} testID={`${idPrefix}-thread-${thread.rootId}-show-button`}>
-        <MaterialCommunityIcons color="#64748b" name="eye-outline" size={16} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="eye-outline" size={16} />
         <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-show-label`} testID={`${idPrefix}-thread-${thread.rootId}-show-label`}>
           Mostrar
         </Text>
@@ -173,6 +169,7 @@ function CollapsedThreadRow({ thread, idPrefix, onToggle }) {
 }
 
 function ThreadCard({ thread, idPrefix, myUserId, rosterMembers, trainerName, onReply, replyDisabled, hidden, onToggleHidden }) {
+  const colors = useThemeColors();
   if (hidden) {
     return <CollapsedThreadRow idPrefix={idPrefix} onToggle={onToggleHidden} thread={thread} />;
   }
@@ -184,7 +181,7 @@ function ThreadCard({ thread, idPrefix, myUserId, rosterMembers, trainerName, on
         onPress={onToggleHidden}
         testID={`${idPrefix}-thread-${thread.rootId}-hide-button`}
       >
-        <MaterialCommunityIcons color="#94a3b8" name="eye-off-outline" size={16} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="eye-off-outline" size={16} />
         <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-hide-label`} testID={`${idPrefix}-thread-${thread.rootId}-hide-label`}>
           Ocultar
         </Text>
@@ -226,7 +223,7 @@ function TrainerRecipientPicker({ idPrefix, rosterMembers, allSelected, setAllSe
   return (
     <View className="gap-2" nativeID={`${idPrefix}-trainer-picker`} testID={`${idPrefix}-trainer-picker`}>
       <TextInput
-        className="h-12 rounded-full border border-line-light bg-surface-light px-4 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        className="h-12 rounded-xl border border-line-strong-light bg-surface-light px-3 text-base text-on-light dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         nativeID={`${idPrefix}-trainer-picker-search`}
         onChangeText={setQuery}
         placeholder="Buscar participante"
@@ -406,7 +403,7 @@ export function SessionMessagesModal({
     : body.trim().length > 0 && (runnerRecipientId !== 'trainer' || Boolean(trainerUserId));
 
   const recipientSummaryLabel = role === 'trainer'
-    ? (allSelected ? 'Todos' : `${selectedUserIds.size} seleccionado(s)`)
+    ? (allSelected ? 'Todos' : `${selectedUserIds.size} ${selectedUserIds.size === 1 ? 'corredor' : 'corredores'}`)
     : (runnerRecipientId === 'trainer' ? (trainerName ?? 'Entrenador') : rosterMembers.find((m) => String(m.userId) === runnerRecipientId)?.name ?? 'Elegí destinatario');
 
   const threads = groupMessagesByThread(messages);
@@ -443,9 +440,7 @@ export function SessionMessagesModal({
           <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} style={{ paddingBottom: keyboardHeight }} testID={`${idPrefix}-card-safe-area`}>
               <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
                 <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Mensajes</Text>
-                <Pressable className="h-10 w-10 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={24} />
-                </Pressable>
+                <IconButton icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} size={44} variant="ghost" />
               </View>
 
               {pickerOpen ? (
@@ -511,7 +506,7 @@ export function SessionMessagesModal({
                           onPress={() => setType(key)}
                           testID={`${idPrefix}-compose-type-${key}`}
                         >
-                          <MaterialCommunityIcons color={type === key ? meta.iconColor : colors.onSurfaceVariant} name={meta.icon} size={20} />
+                          <MaterialCommunityIcons color={type === key ? colors[meta.color] : colors.onSurfaceVariant} name={meta.icon} size={20} />
                           <Text className={`text-sm font-semibold ${type === key ? meta.text : 'text-muted-light dark:text-slate-300'}`} nativeID={`${idPrefix}-compose-type-${key}-label`} testID={`${idPrefix}-compose-type-${key}-label`}>
                             {meta.label}
                           </Text>
@@ -533,7 +528,7 @@ export function SessionMessagesModal({
 
                     <View className="flex-row items-end gap-2.5" nativeID={`${idPrefix}-compose-input-row`} testID={`${idPrefix}-compose-input-row`}>
                       <TextInput
-                        className="min-h-14 flex-1 rounded-2xl border border-line-light bg-surface-light px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        className="min-h-14 flex-1 rounded-xl border border-line-strong-light bg-surface-light px-3 py-3 text-base text-on-light dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                         multiline
                         nativeID={`${idPrefix}-compose-input`}
                         onChangeText={setBody}
@@ -542,15 +537,7 @@ export function SessionMessagesModal({
                         testID={`${idPrefix}-compose-input`}
                         value={body}
                       />
-                      <Pressable
-                        className="h-12 w-12 items-center justify-center rounded-full bg-primary active:bg-primary-press disabled:opacity-40"
-                        disabled={!canSendCompose || isSending}
-                        nativeID={`${idPrefix}-compose-send-button`}
-                        onPress={handleSendCompose}
-                        testID={`${idPrefix}-compose-send-button`}
-                      >
-                        <MaterialCommunityIcons color="#111518" name="send" size={24} />
-                      </Pressable>
+                      <Button accessibilityLabel="Enviar" disabled={!canSendCompose} icon="send" idPrefix={`${idPrefix}-compose-send-button`} level="primary" loading={isSending} onPress={handleSendCompose} size="lg" />
                     </View>
                   </View>
                 </>
@@ -563,31 +550,30 @@ export function SessionMessagesModal({
 }
 
 const SEVERITY_META = {
-  aviso: { border: 'border-amber-300 dark:border-amber-700/60', icon: 'alert-outline', iconColor: '#d97706', title: 'text-amber-700 dark:text-amber-400', button: 'bg-amber-500' },
-  alerta: { border: 'border-rose-300 dark:border-rose-900/50', icon: 'alert-decagram', iconColor: '#dc2626', title: 'text-rose-700 dark:text-rose-400', button: 'bg-red-600' },
+  aviso: { icon: 'alert-outline', color: 'warn', label: 'Aviso', level: 'warn' },
+  alerta: { icon: 'alert-decagram-outline', color: 'error', label: 'Alerta', level: 'danger' },
 };
 
 // Modal bloqueante para "aviso"/"alerta" (Gap 27) -- estilo según severidad
 // (borde/ícono/botón ámbar para aviso, rojo para alerta), compartido entre
 // las dos pantallas en vivo (entrenador/corredor) que lo montan igual.
 export function DeliverySeverityModal({ visible, message, onClose, idPrefix }) {
+  const colors = useThemeColors();
   const meta = SEVERITY_META[message?.type] ?? SEVERITY_META.aviso;
   return (
     <Modal animationType="fade" nativeID={idPrefix} onRequestClose={onClose} testID={idPrefix} transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className={`w-full max-w-md rounded-2xl border bg-surface-light p-6 shadow-xl dark:bg-surface ${meta.border}`} nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
+        <Pressable className={`w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface`} nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
           <View className="mb-3 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-            <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={22} />
-            <Text className={`text-lg font-bold ${meta.title}`} nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
-              {message?.type === 'alerta' ? 'Alerta' : 'Aviso'}
+            <MaterialCommunityIcons color={colors[meta.color]} name={meta.icon} size={22} />
+            <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
+              {meta.label}
             </Text>
           </View>
-          <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
+          <Text className="text-base leading-6 text-on-light dark:text-slate-100" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
             {message?.body}
           </Text>
-          <Pressable className={`mt-5 h-11 items-center justify-center rounded-xl active:opacity-80 ${meta.button}`} nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
-            <Text className="text-sm font-semibold text-white" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>Cerrar</Text>
-          </Pressable>
+          <Button className="mt-5" idPrefix={`${idPrefix}-close-button`} label="Entendido" level={meta.level} onPress={onClose} size="lg" />
         </Pressable>
       </Pressable>
     </Modal>

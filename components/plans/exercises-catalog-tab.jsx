@@ -84,7 +84,7 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
         onPress={() => onDelete(exercise)}
         testID="exercise-catalog-menu-delete"
       >
-        <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
+        <MaterialCommunityIcons color={colors.error} name="trash-can-outline" size={16} />
         <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="exercise-catalog-menu-delete-label" testID="exercise-catalog-menu-delete-label">Eliminar</Text>
       </Pressable>
     </View>

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { isWeb, isMobile } from '../../utils/platform.js';
+import { isMobile } from '../../utils/platform.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { buildReviewSlotNavParams, reviewSlotFromNavParams } from '../../utils/review-slot-nav.js';
@@ -25,28 +25,30 @@ import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
-import { formatClock, formatDurationInput, formatStopwatch, parseClockToMs } from '../../utils/time.js';
+import { formatClock, formatDurationInput, parseClockToMs } from '../../utils/time.js';
 import { formatMeters } from '../../utils/distance.js';
-import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { composeDateTime, deriveDurationMs, mirrorEndIfEmpty, splitDateTime } from '../../utils/datetime-parts.js';
-import { DateField, DurationField, InputField, TimeField } from '../forms/fields.jsx';
+import { Col, DateField, DurationField, InputField, TimeField, Row } from '../forms/fields.jsx';
 import { SeriesTrajectoryMap } from './series-trajectory-map.jsx';
 import { VoiceAnnotationControls } from './voice-annotation-controls.jsx';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { SectionCard } from '../forms/section-card.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { SessionHero, sessionDayLabel } from './session-hero.jsx';
 import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
 
 const ROW_STATUS = {
-  completed: { label: 'Completada', color: 'text-emerald-700 dark:text-emerald-400', icon: 'check-circle' },
-  skipped: { label: 'Saltada', color: 'text-muted-light dark:text-slate-400', icon: 'skip-next-circle-outline' },
-  unregistered: { label: 'Sin registro', color: 'text-muted-light dark:text-slate-400', icon: 'circle-outline' },
+  completed: { label: 'Completada', icon: 'check-circle-outline', color: 'accent' },
+  skipped: { label: 'Salteada', icon: 'skip-next-circle-outline', color: 'onSurfaceVariant' },
+  unregistered: { label: 'Sin registro', icon: 'circle-outline', color: 'onSurfaceVariant' },
 };
 
-const DASH = '—';
+const DASH = 'Sin dato';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -60,7 +62,6 @@ const formatDayTime = (iso) => {
 // --- Guardado por ejercicio: una tanda de valores → varias series ---
 
 function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
-  const colors = useThemeColors();
   const sessionInstanceId = slot.sessionInstanceId ?? slot.sessionInstance?.id;
   const { mutate: saveExercise, isPending } = useSaveExerciseMutation({ sessionInstanceId, athleteUserId: slot.athleteUserId, ensureRunnerSession });
 
@@ -114,40 +115,20 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
   };
 
   return (
-    <View className="mt-2 rounded-xl border border-primary/40 bg-surface-light-2 p-3 dark:bg-slate-900/50" key={targetIds} nativeID={boxId} testID={boxId}>
-      <Text className="mb-2 text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${boxId}-label`} testID={`${boxId}-label`}>
-        Guardar {targets.length} serie{targets.length === 1 ? '' : 's'} de {exercise.exerciseName} con los mismos valores
+    <View className="mb-3 mt-1 rounded-xl bg-surface-light-2 p-4 dark:bg-surface-2" key={targetIds} nativeID={boxId} testID={boxId}>
+      <Text className="mb-3 text-[13px] leading-[18px] text-muted-light dark:text-slate-300" nativeID={`${boxId}-label`} testID={`${boxId}-label`}>
+        Se guardan los mismos valores en las {targets.length} series de {exercise.exerciseName}. Lo que dejes vacío no se cambia.
       </Text>
-
-      <View className="flex-row gap-3" nativeID={`${boxId}-times`} testID={`${boxId}-times`}>
-        <DurationField className="mb-0 flex-1" hideErrorRow hideLabel label="Tiempo total" onChange={setDurationText} placeholder="330 → 3:30" value={durationText} />
-        <DurationField className="mb-0 flex-1" hideErrorRow hideLabel label="Tiempo activo" onChange={setActiveText} placeholder="320 → 3:20" value={activeText} />
-      </View>
-      <InputField dense keyboardType="number-pad" label="Distancia (metros)" onChange={setDistanceText} placeholder="Ej. 1200" value={distanceText} />
-
-      <View className="max-h-28" nativeID={`${boxId}-annotations-box`} testID={`${boxId}-annotations-box`}>
-        <ScrollView nestedScrollEnabled nativeID={`${boxId}-annotations-scroll`} testID={`${boxId}-annotations-scroll`}>
-          <InputField dense hideLabel label="Anotaciones" multiline numberOfLines={3} onChange={setAnnotations} placeholder="Anotaciones para estas series…" value={annotations} />
-        </ScrollView>
-      </View>
-
-      {error && (
-        <Text className="mb-2 text-xs text-rose-700 dark:text-rose-400" nativeID={`${boxId}-error`} testID={`${boxId}-error`}>{error}</Text>
-      )}
-
-      <View className="mt-2 flex-row gap-2" nativeID={`${boxId}-actions`} testID={`${boxId}-actions`}>
-        <Button
-          className="flex-1"
-          icon="content-save-outline"
-          idPrefix={`${boxId}-save`}
-          label="Guardar ejercicio"
-          level="primary"
-          loading={isPending}
-          onPress={handleSave}
-        />
-        <Pressable className="h-11 w-11 items-center justify-center rounded-full border border-line-strong-light active:opacity-70 dark:border-slate-600" nativeID={`${boxId}-cancel`} onPress={onClose} testID={`${boxId}-cancel`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
-        </Pressable>
+      <Row>
+        <Col><DurationField label="Duración" onChange={setDurationText} placeholder="mm:ss" value={durationText} /></Col>
+        <Col><DurationField label="Tiempo activo" onChange={setActiveText} placeholder="mm:ss" value={activeText} /></Col>
+        <Col><InputField keyboardType="number-pad" label="Distancia en metros" onChange={setDistanceText} placeholder="Ej. 1200" value={distanceText} /></Col>
+      </Row>
+      <InputField label="Anotaciones (opcional)" multiline numberOfLines={3} onChange={setAnnotations} value={annotations} />
+      {error ? <Text className="mb-3 text-[13px] text-rose-700 dark:text-rose-400" nativeID={`${boxId}-error`} testID={`${boxId}-error`}>{error}</Text> : null}
+      <View className="flex-row justify-end gap-2" nativeID={`${boxId}-actions`} testID={`${boxId}-actions`}>
+        <Button disabled={isPending} idPrefix={`${boxId}-cancel`} label="Cancelar" onPress={onClose} />
+        <Button idPrefix={`${boxId}-save`} label={`Guardar ${targets.length} series`} level="primary" loading={isPending} onPress={handleSave} />
       </View>
     </View>
   );
@@ -173,6 +154,10 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
   // no solo texto -- un label suelto se perdía en el espacio vacío de la
   // fila (feedback real, 2026-10-05).
   const { user: athleteUser } = useUser(slot.role === 'trainer' ? slot.athleteUserId : null);
+  const rows = reviewModel.flatMap((exercise) => exercise.rows);
+  const done = rows.filter((row) => row.status === 'completed').length;
+  const skipped = rows.filter((row) => row.status === 'skipped').length;
+  const missing = rows.length - done - skipped;
   const athleteFullName = athleteUser ? `${athleteUser.name ?? ''} ${athleteUser.surname ?? ''}`.trim() : null;
 
   return (
@@ -184,201 +169,88 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
           (`flex-1` solo) y el límite de ancho se aplica adentro, en el
           content container (`items-center` centra al hijo) + este wrapper
           (`max-w-3xl`) -- pedido real 2026-10-30. */}
-      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
+      <ScrollView className="flex-1" contentContainerClassName="px-4 py-6" nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
       <ScreenCard nativeID="session-review-screen-content" testID="session-review-screen-content">
-        <View className="flex-row items-center justify-between" nativeID="session-review-screen-top-row" testID="session-review-screen-top-row">
-          <ScreenBackButton idPrefix="session-review-screen-back" onPress={() => router.back()} />
-          {/* Siempre visible, sin importar el estado de la sesión (manual/
-              review/completada) -- /training-comparison/session ya maneja
-              cualquier status con gracia, no hay razón para esconderlo acá. */}
-          <Pressable
-            accessibilityLabel="Ver comparación con lo planificado"
-            className="h-9 flex-row items-center gap-1.5 self-start rounded-xl py-1 pl-2 active:opacity-70"
-            nativeID="session-review-screen-comparison-button"
-            onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${slot.sessionInstanceId ?? slot.sessionInstance?.id}`)}
-            testID="session-review-screen-comparison-button"
-          >
-            <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID="session-review-screen-comparison-label" testID="session-review-screen-comparison-label">
-              Ver comparación
-            </Text>
-            <MaterialCommunityIcons color={colors.accent} name="chart-line" size={18} />
-          </Pressable>
-        </View>
+        <ScreenHeader
+          actions={<Button icon="chart-line" idPrefix="session-review-screen-comparison-button" label="Ver comparación" level="tonal" onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${slot.sessionInstanceId ?? slot.sessionInstance?.id}`)} />}
+          backLabel="Volver"
+          idPrefix="session-review-screen"
+          onBack={() => router.back()}
+          title="Registro de sesión"
+        />
+        <SessionHero
+          figure={`${done}/${rows.length}`}
+          figureDetail={[skipped ? `${skipped} ${skipped === 1 ? 'salteada' : 'salteadas'}` : null, missing ? `${missing} sin registro` : null].filter(Boolean).join(', ') || 'Todas registradas'}
+          idPrefix="session-review-screen"
+          label="Series registradas"
+          name={slot.sessionName ?? slot.sessionInstance?.name ?? 'Sesión'}
+          note={completing ? 'Completando la sesión…' : null}
+          scope={[sessionDayLabel(slot.date), slot.teamName, slot.groupName]}
+          status={showBadge ? <StatusTag icon={isInterrupted ? 'alert-circle-outline' : 'check'} idPrefix="session-review-screen-completed-badge" label={isInterrupted ? 'Sesión interrumpida' : 'Sesión completada'} tone={isInterrupted ? 'warn' : 'accent'} /> : null}
+        />
 
-        <View className="mb-5 mt-4" nativeID="session-review-screen-header" testID="session-review-screen-header">
-          <Text className="text-base text-muted-light dark:text-slate-400" nativeID="session-review-screen-date" testID="session-review-screen-date">
-            {formatWeekdayLabel(slot.date)}, {formatDisplayDate(slot.date)}
-          </Text>
-          <View className="mt-1 flex-row flex-wrap items-center gap-2" nativeID="session-review-screen-title-row" testID="session-review-screen-title-row">
-            <Text className="flex-shrink text-2xl text-on-light dark:text-white" nativeID="session-review-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-screen-title">
-              {slot.sessionName ?? slot.sessionInstance?.name ?? 'Registro de Sesión'}
-            </Text>
-            {showBadge && isInterrupted && (
-              <View className="flex-row items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 dark:bg-rose-900/20" nativeID="session-review-screen-completed-badge" testID="session-review-screen-completed-badge">
-                <MaterialCommunityIcons color="#dc2626" name="alert-decagram" size={14} />
-                <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID="session-review-screen-completed-badge-label" testID="session-review-screen-completed-badge-label">
-                  Sesión interrumpida
-                </Text>
-              </View>
-            )}
-            {showBadge && !isInterrupted && (
-              <View className="flex-row items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 dark:bg-emerald-900/20" nativeID="session-review-screen-completed-badge" testID="session-review-screen-completed-badge">
-                <MaterialCommunityIcons color="#16a34a" name="check-decagram" size={14} />
-                <Text className="text-xs font-semibold text-emerald-700 dark:text-emerald-400" nativeID="session-review-screen-completed-badge-label" testID="session-review-screen-completed-badge-label">
-                  Sesión completada
-                </Text>
-              </View>
-            )}
-          </View>
-          <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="session-review-screen-mode-hint" testID="session-review-screen-mode-hint">
-            {slot.mode === 'manual' ? 'Ingreso manual — cargá las series que faltan.' : 'Revisión — tocá una serie para ver y editar sus datos.'}
-            {slot.teamName ? ` · ${slot.teamName}${slot.groupName ? ` · ${slot.groupName}` : ''}` : ''}
-          </Text>
-          {completing && (
-            <View className="mt-2 flex-row items-center gap-2" nativeID="session-review-screen-completing" testID="session-review-screen-completing">
-              <ActivityIndicator color={colors.accent} size="small" />
-              <Text className="text-xs font-medium text-emerald-600 dark:text-emerald-400" nativeID="session-review-screen-completing-label" testID="session-review-screen-completing-label">
-                Completando la sesión…
-              </Text>
-            </View>
-          )}
-        </View>
-
-        {/* Entrenador-only (athleteFullName solo resuelve con slot.role ===
-            'trainer') -- antes flotaba como pill arriba a la derecha del
-            botón de volver, sin nada más en esa fila; pedido real, movida al
-            cuerpo como una fila más, mismo patrón que route-attempt-detail-
-            screen.jsx (`-athlete-row`: avatar + nombre + meta con ícono). */}
-        {athleteFullName && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-screen-athlete-row" testID="session-review-screen-athlete-row">
-            <ParticipantAvatar color={colorForUserId(slot.athleteUserId)} idPrefix="session-review-screen-athlete" name={athleteFullName} photoUrl={athleteUser.photoUrl} size={40} />
-            <View className="flex-1 gap-0.5" nativeID="session-review-screen-athlete-info" testID="session-review-screen-athlete-info">
-              <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="session-review-screen-athlete-name" numberOfLines={1} testID="session-review-screen-athlete-name">
-                {athleteFullName}
-              </Text>
-              {slot.teamName && (
-                <View className="flex-row items-center gap-1" nativeID="session-review-screen-athlete-team" testID="session-review-screen-athlete-team">
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={14} />
-                  <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-screen-athlete-team-label" numberOfLines={1} testID="session-review-screen-athlete-team-label">
-                    {slot.teamName}{slot.groupName ? ` · ${slot.groupName}` : ''}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        )}
+        {/* Solo el entrenador ve de quién es el registro. */}
+        {athleteFullName ? (
+          <SectionCard scope="session-review-screen-athlete" title="Corredor">
+            <ListRow first idPrefix="session-review-screen-athlete-row" leading={<ParticipantAvatar color={colorForUserId(slot.athleteUserId)} idPrefix="session-review-screen-athlete" name={athleteFullName} photoUrl={athleteUser.photoUrl} size={40} />} title={athleteFullName} />
+          </SectionCard>
+        ) : null}
 
         {loading && reviewModel.length === 0 ? (
           <View className="items-center justify-center py-12" nativeID="session-review-screen-loading" testID="session-review-screen-loading">
             <ActivityIndicator color={colors.accent} />
           </View>
-        ) : (
-          <View className="gap-3" nativeID="session-review-screen-exercise-list" testID="session-review-screen-exercise-list">
-            {reviewModel.map((exercise) => {
-              const exerciseId = `session-review-exercise-${exercise.exerciseId}`;
-              // Mismo criterio que `editable` del detalle: "sin registro" entra
-              // también en revisión, así que el guardado por ejercicio las cubre.
-              const editableRows = exercise.rows.filter((row) => row.status === 'completed' || row.status === 'unregistered');
-              const canBulkSave = editableRows.length > 1;
-              return (
-              <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" key={exercise.exerciseId} nativeID={exerciseId} testID={exerciseId}>
-                <View className="mb-1 flex-row items-center justify-between gap-2" nativeID={`${exerciseId}-header`} testID={`${exerciseId}-header`}>
-                  <Text className="flex-1 text-sm font-bold text-on-light dark:text-white" nativeID={`${exerciseId}-name`} testID={`${exerciseId}-name`}>
-                    {exercise.exerciseName}
-                  </Text>
-                  {canBulkSave && (
-                    <Pressable
-                      className="h-8 flex-row items-center gap-1 rounded-xl border border-line-light px-2.5 active:opacity-70 dark:border-slate-700"
-                      nativeID={`${exerciseId}-bulk-toggle`}
-                      onPress={() => setBulkExerciseId((v) => (v === exercise.exerciseId ? null : exercise.exerciseId))}
-                      testID={`${exerciseId}-bulk-toggle`}
-                    >
-                      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="playlist-edit" size={14} />
-                      <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`${exerciseId}-bulk-toggle-label`} testID={`${exerciseId}-bulk-toggle-label`}>
-                        Guardar todo
-                      </Text>
-                    </Pressable>
-                  )}
-                </View>
-                <View className="gap-1.5" nativeID={`${exerciseId}-rows`} testID={`${exerciseId}-rows`}>
-                  {exercise.rows.map((row) => {
-                    const meta = ROW_STATUS[row.status] ?? ROW_STATUS.unregistered;
-                    const summary = row.feedback
-                      ? [row.feedback.durationMs != null ? formatStopwatch(row.feedback.durationMs) : null, row.feedback.distanceMeters != null ? formatMeters(row.feedback.distanceMeters) : null].filter(Boolean).join(' · ')
-                      : '';
-                    const rowId = `${exerciseId}-set-${row.setNumber}`;
-                    return (
-                      <Pressable className="flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 py-2.5 active:opacity-70 dark:border-surface-2 dark:bg-surface" key={row.setNumber} nativeID={rowId} onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })} testID={rowId}>
-                        <MaterialCommunityIcons color={colors.accent} name={meta.icon} size={18} />
-                        <View className="flex-1" nativeID={`${rowId}-text`} testID={`${rowId}-text`}>
-                          <Text className="text-sm font-semibold text-on-light dark:text-slate-100" nativeID={`${rowId}-label`} testID={`${rowId}-label`}>
-                            Serie {row.setNumber}
-                          </Text>
-                          {summary ? (
-                            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${rowId}-summary`} testID={`${rowId}-summary`}>
-                              {summary}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <Text className={`text-xs font-bold ${meta.color}`} nativeID={`${rowId}-status`} testID={`${rowId}-status`}>
-                          {meta.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                {bulkExerciseId === exercise.exerciseId && (
-                  <ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={exercise} onClose={() => setBulkExerciseId(null)} slot={slot} />
-                )}
-              </View>
-              );
-            })}
-          </View>
-        )}
+        ) : reviewModel.map((exercise) => {
+          const exerciseId = `session-review-exercise-${exercise.exerciseId}`;
+          const canBulkSave = exercise.rows.filter((row) => row.status === 'completed' || row.status === 'unregistered').length > 1;
+          const bulkOpen = bulkExerciseId === exercise.exerciseId;
+          return (
+            <SectionCard
+              action={canBulkSave && !bulkOpen ? <Button idPrefix={`${exerciseId}-bulk-toggle`} label="Cargar todas juntas" onPress={() => setBulkExerciseId(exercise.exerciseId)} size="sm" /> : null}
+              key={exercise.exerciseId}
+              scope={exerciseId}
+              title={exercise.exerciseName}
+            >
+              {bulkOpen ? <ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={exercise} onClose={() => setBulkExerciseId(null)} slot={slot} /> : null}
+              {exercise.rows.map((row, index) => {
+                const meta = ROW_STATUS[row.status] ?? ROW_STATUS.unregistered;
+                const rowId = `${exerciseId}-set-${row.setNumber}`;
+                const { durationMs, distanceMeters } = row.feedback ?? {};
+                const figures = [durationMs != null ? formatClock(durationMs) : null, distanceMeters != null ? formatMeters(distanceMeters) : null].filter(Boolean);
+                return (
+                  <ListRow
+                    accessibilityLabel={`Serie ${row.setNumber}, ${meta.label}`}
+                    detail={figures.length ? figures.join(', ') : meta.label}
+                    first={index === 0}
+                    idPrefix={rowId}
+                    key={row.setNumber}
+                    leading={<MaterialCommunityIcons color={colors[meta.color]} name={meta.icon} size={20} />}
+                    onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })}
+                    title={`Serie ${row.setNumber}`}
+                  />
+                );
+              })}
+            </SectionCard>
+          );
+        })}
       </ScreenCard>
       </ScrollView>
     </View>
   );
 }
 
-// --- Fila de dato: read-only hasta que se aprieta el lapiz ---
-
-function DataField({ editable, editing, id, label, hint, children, onToggleEdit }) {
+// Un dato ya guardado, para leer.
+function Datum({ id, label, value, first = false }) {
   return (
-    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={id} testID={id}>
-      <View className="flex-row items-center justify-between gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
-          {label}
-        </Text>
-        {editable && (
-          <Pressable
-            className="h-6 w-6 items-center justify-center rounded-full active:opacity-70"
-            hitSlop={8}
-            nativeID={`${id}-edit-button`}
-            onPress={onToggleEdit}
-            testID={`${id}-edit-button`}
-          >
-            <MaterialCommunityIcons color={editing ? '#16a34a' : '#94a3b8'} name={editing ? 'check' : 'pencil-outline'} size={15} />
-          </Pressable>
-        )}
-      </View>
-      <View className="mt-1" nativeID={`${id}-value`} testID={`${id}-value`}>
-        {editing ? children : <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${id}-readonly-text`} testID={`${id}-readonly-text`}>{children}</Text>}
-      </View>
-      {hint ? (
-        <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-hint`} testID={`${id}-hint`}>
-          {hint}
-        </Text>
-      ) : null}
+    <View className={`flex-row justify-between gap-4 border-line-light py-3 dark:border-slate-800 ${first ? '' : 'border-t'}`} nativeID={id} testID={id}>
+      <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+      <Text className="min-w-0 shrink text-right text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
     </View>
   );
 }
 
-// --- Vista B: detalle a pantalla completa + edición ---
-
 function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSaved, ensureRunnerSession }) {
-  const colors = useThemeColors();
-  const isNarrowWeb = useIsNarrowWeb();
+  const wide = useContentIsWide();
   const feedback = row.feedback;
   // Mismo workaround que create-competition-screen.jsx/RouteDrawPicker para
   // el mapa dentro de un ScrollView (ver CLAUDE.md, sección maplibre-react-
@@ -394,7 +266,8 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
   // (POST, no PATCH) vía buildManualSetPayload; ver useSaveSetMutation.
   const editable = row.status === 'completed' || row.status === 'unregistered';
 
-  const [editing, setEditing] = useState(false);
+  // Sin registro no hay nada para leer: se abre directo para cargar.
+  const [editing, setEditing] = useState(row.status === 'unregistered');
   const [durationText, setDurationText] = useState(feedback?.durationMs != null ? formatDurationInput(String(feedback.durationMs)) : '');
   const [activeText, setActiveText] = useState(feedback?.activeDurationMs != null ? formatDurationInput(String(feedback.activeDurationMs)) : '');
   const [distanceText, setDistanceText] = useState(feedback?.distanceMeters != null ? String(Math.round(feedback.distanceMeters)) : '');
@@ -550,280 +423,71 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
   // El input muestra mm:ss pero lo que se guarda (y lo que el backend llama
   // duration_ms) son milisegundos. Mostrar el equivalente abajo del valor
   // evita la confusión de un label que decía "ms" sobre un campo "mm:ss".
-  const durationHint = (() => {
-    const ms = parseClockToMs(durationText);
-    if (ms == null) return feedback?.durationMs != null ? `Se guarda como ${Math.round(feedback.durationMs)} ms` : 'Se guarda en milisegundos';
-    return `${Math.round(ms)} ms`;
-  })();
 
   const meta = ROW_STATUS[row.status] ?? ROW_STATUS.unregistered;
   const fieldId = `session-review-detail-field-${row.setNumber}`;
 
   return (
     <View className="flex-1 bg-paper dark:bg-ink" nativeID="session-review-detail-root" testID="session-review-detail-root">
-      {/* Mismo motivo que session-review-screen-scroll (arriba en este
-          archivo): el límite de ancho se mueve del ScrollView (que así
-          queda angosto e inset del borde real) a un wrapper adentro del
-          content container.
-          No usa <ScreenCard> acá a propósito: esta vista necesita
-          `max-w-5xl` en web ancho (columna de datos + mapa/metadatos lado
-          a lado), más ancho que el `max-w-3xl` fijo que ScreenCard trae
-          hardcodeado -- anidarlo igual lo haría ganar como constraint más
-          interno y angostaría la pantalla en desktop (regresión de layout
-          real, fuera de alcance de este lavado de cara). Se replica a mano
-          el mismo tratamiento visual (bg/borde/redondeo) que ScreenCard
-          aplica, para que la pantalla quede consistente con el resto sin
-          sacrificar el ancho que esta vista en particular necesita. */}
-      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
-      <View className={`w-full self-center rounded-2xl bg-surface-light dark:border dark:border-surface-2 dark:bg-surface p-4 ${!isWeb ? '' : isNarrowWeb ? 'max-w-3xl' : 'max-w-5xl'}`} nativeID="session-review-detail-content" testID="session-review-detail-content">
-        <ScreenBackButton idPrefix="session-review-detail-back" onPress={handleBack} />
+      <ScrollView className="flex-1" contentContainerClassName="px-4 py-6" nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
+      <ScreenCard maxWidthClassName="max-w-[1100px]" nativeID="session-review-detail-card" testID="session-review-detail-card">
+        <ScreenHeader
+          actions={editable && !editing ? <Button icon="pencil-outline" idPrefix="session-review-detail-edit-button" label="Editar" level="tonal" onPress={() => setEditing(true)} /> : null}
+          backLabel="Registro de sesión"
+          idPrefix="session-review-detail"
+          onBack={handleBack}
+          subtitle={`${exerciseName}, ${meta.label.toLowerCase()}`}
+          title={`Serie ${row.setNumber}`}
+        />
 
-        <View className="mb-5 mt-4" nativeID="session-review-detail-header" testID="session-review-detail-header">
-          <View className="flex-row flex-wrap items-center gap-2" nativeID="session-review-detail-title-row" testID="session-review-detail-title-row">
-            <Text className="flex-shrink text-xl text-on-light dark:text-white" nativeID="session-review-detail-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-detail-title">
-              Serie {row.setNumber} · {exerciseName}
-            </Text>
-            <Text className={`text-xs font-bold ${meta.color}`} nativeID="session-review-detail-status" testID="session-review-detail-status">
-              {meta.label}
-            </Text>
+        <View className={feedback && wide ? 'flex-row items-start gap-5' : ''} nativeID="session-review-detail-columns" testID="session-review-detail-columns">
+          <View className={feedback && wide ? 'min-w-0 flex-1' : ''} nativeID="session-review-detail-data" testID="session-review-detail-data">
+            <SectionCard scope="session-review-detail-fields" title={editing ? 'Datos de la serie' : 'Lo que quedó registrado'}>
+              {row.status === 'skipped' ? (
+                <Text className="text-sm leading-5 text-muted-light dark:text-slate-400" nativeID="session-review-detail-skipped-note" testID="session-review-detail-skipped-note">Esta serie se salteó, así que no tiene datos para editar.</Text>
+              ) : editing ? (
+                <>
+                  <Row>
+                    <Col><DateField disableFutureLimit label="Fecha de inicio" onChange={handleStartDateChange} value={startedDate} /></Col>
+                    <Col><TimeField label="Hora de inicio" onChange={handleStartTimeChange} value={startedTime} /></Col>
+                  </Row>
+                  <Row>
+                    <Col><DateField disableFutureLimit label="Fecha de fin" onChange={handleEndDateChange} value={endedDate} /></Col>
+                    <Col><TimeField label="Hora de fin" onChange={handleEndTimeChange} value={endedTime} /></Col>
+                  </Row>
+                  <Row>
+                    <Col><DurationField label="Duración" onChange={setDurationText} placeholder="mm:ss" value={durationText} /></Col>
+                    <Col><DurationField label="Tiempo activo" onChange={setActiveText} placeholder="mm:ss" value={activeText} /></Col>
+                  </Row>
+                  <InputField keyboardType="number-pad" label="Distancia en metros" onChange={setDistanceText} placeholder="Ej. 1200" value={distanceText} />
+                  <InputField hideErrorRow label="Anotaciones (opcional)" multiline numberOfLines={4} onChange={setAnnotations} value={annotations} />
+                  <VoiceAnnotationControls onAppendText={setAnnotations} text={annotations} />
+                  {error ? <Text accessibilityLiveRegion="polite" className="mt-3 text-[13px] text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text> : null}
+                  <SubmitButton className="mt-4" idPrefix="session-review-detail-save-button" label="Guardar serie" loading={saving} onPress={handleSave} />
+                </>
+              ) : (
+                <>
+                  <Datum first id={`${fieldId}-duration`} label="Duración" value={displayDuration(feedback?.durationMs)} />
+                  <Datum id={`${fieldId}-active`} label="Tiempo activo" value={displayDuration(feedback?.activeDurationMs)} />
+                  <Datum id={`${fieldId}-distance`} label="Distancia" value={feedback?.distanceMeters != null ? formatMeters(feedback.distanceMeters) : DASH} />
+                  <Datum id={`${fieldId}-started`} label="Inicio" value={formatDayTime(feedback?.startedAt)} />
+                  <Datum id={`${fieldId}-ended`} label="Fin" value={formatDayTime(feedback?.endedAt)} />
+                  {feedback?.reportSource ? <Datum id={`${fieldId}-source`} label="Cargado por" value={feedback.reportSource === 'entrenador' ? 'El entrenador' : 'El corredor'} /> : null}
+                  {feedback?.annotations ? <Datum id={`${fieldId}-annotations`} label="Anotaciones" value={feedback.annotations} /> : null}
+                </>
+              )}
+            </SectionCard>
           </View>
-        </View>
 
-        {row.status === 'skipped' && (
-          <View className="mb-4 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-skipped-note" testID="session-review-detail-skipped-note">
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-skipped-note-label" testID="session-review-detail-skipped-note-label">
-              Esta serie fue salteada — no tiene valores para editar en esta versión.
-            </Text>
-          </View>
-        )}
-
-        {row.status === 'unregistered' && (
-          <View className="mb-4 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-unregistered-note" testID="session-review-detail-unregistered-note">
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-unregistered-note-label" testID="session-review-detail-unregistered-note-label">
-              Esta serie no tiene registro todavía — cargá los datos y se guardan.
-            </Text>
-          </View>
-        )}
-
-        <View className={isNarrowWeb ? 'gap-4' : 'flex-row gap-4'} nativeID="session-review-detail-columns" testID="session-review-detail-columns">
-          <View className={isNarrowWeb ? '' : 'flex-1'} nativeID="session-review-detail-columns-data" testID="session-review-detail-columns-data">
-            <View className="mb-4 gap-2.5" nativeID="session-review-detail-fields" testID="session-review-detail-fields">
-              <DataField
-                editable={editable}
-                editing={editing}
-                id={`${fieldId}-started`}
-                label="Inicio (started_at)"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <View className="gap-2" nativeID={`${fieldId}-started-editor`} testID={`${fieldId}-started-editor`}>
-                    <DateField
-                      disableFutureLimit
-                      label="Fecha de inicio"
-                      onChange={handleStartDateChange}
-                      value={startedDate}
-                    />
-                    <TimeField
-                      className="mb-0"
-                      hideErrorRow
-                      label="Hora de inicio"
-                      onChange={handleStartTimeChange}
-                      value={startedTime}
-                    />
-                  </View>
-                ) : (
-                  formatDayTime(feedback?.startedAt)
-                )}
-              </DataField>
-
-              <DataField
-                editable={editable}
-                editing={editing}
-                id={`${fieldId}-ended`}
-                label="Fin (ended_at)"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <View className="gap-2" nativeID={`${fieldId}-ended-editor`} testID={`${fieldId}-ended-editor`}>
-                    <DateField
-                      disableFutureLimit
-                      label="Fecha de fin"
-                      onChange={handleEndDateChange}
-                      value={endedDate}
-                    />
-                    <TimeField
-                      className="mb-0"
-                      hideErrorRow
-                      label="Hora de fin"
-                      onChange={handleEndTimeChange}
-                      value={endedTime}
-                    />
-                  </View>
-                ) : (
-                  formatDayTime(feedback?.endedAt)
-                )}
-              </DataField>
-
-              <DataField
-                editable={editable}
-                editing={editing}
-                hint={durationHint}
-                id={`${fieldId}-duration`}
-                label="Duración"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <DurationField
-                    className="mb-0"
-                    hideErrorRow
-                    hideLabel
-                    label="Duración"
-                    onChange={setDurationText}
-                    placeholder="330 → 3:30"
-                    value={durationText}
-                  />
-                ) : (
-                  displayDuration(feedback?.durationMs)
-                )}
-              </DataField>
-
-              <DataField
-                editable={editable}
-                editing={editing}
-                id={`${fieldId}-active`}
-                label="Tiempo activo (active_duration_ms)"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <DurationField
-                    className="mb-0"
-                    hideErrorRow
-                    hideLabel
-                    label="Tiempo activo"
-                    onChange={setActiveText}
-                    placeholder="320 → 3:20"
-                    value={activeText}
-                  />
-                ) : (
-                  displayDuration(feedback?.activeDurationMs)
-                )}
-              </DataField>
-
-              <DataField
-                editable={editable}
-                editing={editing}
-                id={`${fieldId}-distance`}
-                label="Distancia (m)"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <InputField dense hideLabel keyboardType="number-pad" label="Distancia (metros)" onChange={setDistanceText} placeholder="Ej. 1200" value={distanceText} />
-                ) : (
-                  feedback?.distanceMeters != null ? formatMeters(feedback.distanceMeters) : DASH
-                )}
-              </DataField>
-
-              <DataField
-                editable={editable}
-                editing={editing}
-                id={`${fieldId}-annotations`}
-                label="Anotaciones"
-                onToggleEdit={() => setEditing((v) => !v)}
-              >
-                {editing ? (
-                  <View className="gap-2" nativeID={`${fieldId}-annotations-editor`} testID={`${fieldId}-annotations-editor`}>
-                    <View className="max-h-40" nativeID={`${fieldId}-annotations-scroll-box`} testID={`${fieldId}-annotations-scroll-box`}>
-                      <ScrollView nestedScrollEnabled nativeID={`${fieldId}-annotations-scroll`} testID={`${fieldId}-annotations-scroll`}>
-                        <InputField dense hideLabel label="Anotaciones" multiline numberOfLines={4} onChange={setAnnotations} placeholder="Notas sobre esta serie…" value={annotations} />
-                      </ScrollView>
-                    </View>
-                    <VoiceAnnotationControls onAppendText={setAnnotations} text={annotations} />
-                  </View>
-                ) : feedback?.annotations ? (
-                  <ScrollView nestedScrollEnabled className="max-h-32" nativeID={`${fieldId}-annotations-readonly-scroll`} testID={`${fieldId}-annotations-readonly-scroll`}>
-                    <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${fieldId}-annotations-readonly-text`} testID={`${fieldId}-annotations-readonly-text`}>
-                      {feedback.annotations}
-                    </Text>
-                  </ScrollView>
-                ) : (
-                  DASH
-                )}
-              </DataField>
+          {feedback ? (
+            <View className={wide ? 'w-[440px]' : ''} nativeID="session-review-detail-map" testID="session-review-detail-map">
+              <SectionCard action={<Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="session-review-detail-points" testID="session-review-detail-points">{feedback.pointsCount > 0 ? `${feedback.pointsCount} puntos de GPS` : 'Sin GPS'}</Text>} scope="session-review-detail-trajectory" title="Trayectoria">
+                <SeriesTrajectoryMap feedbackId={feedback.id} onMapTouchEnd={() => setMapInteracting(false)} onMapTouchStart={() => setMapInteracting(true)} pointsCount={feedback.pointsCount} />
+              </SectionCard>
             </View>
-          </View>
-
-          {/* Metadatos vive acá, no en la columna de datos -- antes la
-              columna del mapa (más corta, un solo card) quedaba estirada por
-              el flex-row contra la de datos (6 DataFields), dejando un hueco
-              en blanco debajo de la Trayectoria (pedido real). Ahora la
-              columna del mapa tiene dos cards reales, más pareja con su
-              vecina. */}
-          {feedback && (
-            <View className={isNarrowWeb ? 'mt-4' : 'flex-1'} nativeID="session-review-detail-columns-map" testID="session-review-detail-columns-map">
-              <View className="gap-3" nativeID="session-review-detail-map-stack" testID="session-review-detail-map-stack">
-                <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-trajectory-card" testID="session-review-detail-trajectory-card">
-                  <View className="flex-row items-center gap-1.5" nativeID="session-review-detail-trajectory-card-header" testID="session-review-detail-trajectory-card-header">
-                    <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-path" size={14} />
-                    <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="session-review-detail-trajectory-card-label" testID="session-review-detail-trajectory-card-label">
-                      Trayectoria
-                    </Text>
-                  </View>
-                  <Animated.View entering={FadeIn.duration(220)} nativeID="session-review-detail-trajectory-card-anim" testID="session-review-detail-trajectory-card-anim">
-                    <SeriesTrajectoryMap feedbackId={feedback.id} onMapTouchEnd={() => setMapInteracting(false)} onMapTouchStart={() => setMapInteracting(true)} pointsCount={feedback.pointsCount} />
-                  </Animated.View>
-                </View>
-
-                <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-persisted" testID="session-review-detail-persisted">
-                  <View className="mb-2 flex-row items-center gap-1.5" nativeID="session-review-detail-persisted-header" testID="session-review-detail-persisted-header">
-                    <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={14} />
-                    <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-label" testID="session-review-detail-persisted-label">
-                      Metadatos
-                    </Text>
-                  </View>
-                  <View className="gap-1.5" nativeID="session-review-detail-persisted-values" testID="session-review-detail-persisted-values">
-                    <View className="flex-row items-center justify-between" nativeID="session-review-detail-persisted-gps" testID="session-review-detail-persisted-gps">
-                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-gps-label" testID="session-review-detail-persisted-gps-label">Puntos GPS</Text>
-                      <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID="session-review-detail-persisted-gps-value" testID="session-review-detail-persisted-gps-value">
-                        {feedback.pointsCount > 0 ? `${feedback.pointsCount} punto(s)` : 'Sin puntos'}
-                      </Text>
-                    </View>
-                    <View className="flex-row items-center justify-between" nativeID="session-review-detail-persisted-source" testID="session-review-detail-persisted-source">
-                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-source-label" testID="session-review-detail-persisted-source-label">Origen</Text>
-                      <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID="session-review-detail-persisted-source-value" testID="session-review-detail-persisted-source-value">
-                        {feedback.reportSource ?? DASH}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-            </View>
-          )}
+          ) : null}
         </View>
-
-        {editable && (
-          <View className="mt-4 gap-2" nativeID="session-review-detail-actions" testID="session-review-detail-actions">
-            {error && (
-              <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text>
-            )}
-
-            <SubmitButton
-              disabled={!editing}
-              idPrefix="session-review-detail-save-button"
-              label="Guardar serie"
-              loading={saving}
-              onPress={handleSave}
-            />
-
-            {!editing && (
-              <Text className="text-center text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-edit-hint" testID="session-review-detail-edit-hint">
-                Tocá el ícono de lápiz para editar los valores.
-              </Text>
-            )}
-          </View>
-        )}
-
-        <View className="h-8" nativeID="session-review-detail-spacer" testID="session-review-detail-spacer" />
-      </View>
+      </ScreenCard>
       </ScrollView>
 
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
+import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -99,39 +100,6 @@ function CountdownOverlay({ value, onCancelCountdown }) {
 // copia deliberada, no se consolida en este sub-proyecto (ver spec, sección
 // Arquitectura). Fondo sólido desde el día uno (a diferencia de las otras 3,
 // que lo tenían transparente hasta Task 5 de este plan).
-const DRAG_VARIANTS = {
-  finish: {
-    trackBorder: 'border-emerald-300 dark:border-emerald-800/70',
-    // trackBg: tono suave del color de la variante en reposo -- pedido
-    // real 2026-10-20: con el track en bg-white/surface fijo, la única
-    // pista de color era el `fill` semitransparente creciendo con el
-    // drag, casi invisible en tema claro ("los veo con relleno blanco").
-    trackBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    fill: 'bg-emerald-500/45',
-    thumb: 'bg-emerald-500/70 border border-emerald-600/60',
-    iconColor: '#ffffff',
-    label: 'text-emerald-700 dark:text-emerald-400',
-  },
-  neutral: {
-    trackBorder: 'border-line-light dark:border-slate-700/60',
-    trackBg: 'bg-surface-light-2 dark:bg-slate-800/40',
-    fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300/80 border border-line-strong-light',
-    iconColor: '#ffffff',
-    label: 'text-muted-light dark:text-slate-400',
-  },
-  // Reanudar -- mismo verde-lima que el botón "Reanudar" original
-  // (bg-primary) que este slider reemplaza, no el verde esmeralda de
-  // "finish" (los dos comparten fila y necesitan distinguirse por color).
-  resume: {
-    trackBorder: 'border-primary/50 dark:border-primary/40',
-    trackBg: 'bg-primary-tint-subtle dark:bg-primary/10',
-    fill: 'bg-primary/45',
-    thumb: 'bg-primary border border-accent-deep',
-    iconColor: '#111518',
-    label: 'text-primary',
-  },
-};
 
 function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag-checkered', variant = 'finish' }) {
   const THUMB_SIZE = 64;
@@ -225,7 +193,7 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
               espacio con el texto -- lo precede nomás. */}
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-drag-label-row`} testID={`${idPrefix}-drag-label-row`}>
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
-              <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={16} />
+              <MaterialCommunityIcons color={colors.hintColor} name="chevron-double-right" size={16} />
             </Animated.View>
             <Text className={`text-center text-base font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
           </View>
@@ -281,18 +249,19 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
     >
       {holding && (
         <View className="h-1.5 w-12 overflow-hidden rounded-full bg-rose-200 dark:bg-rose-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
-          <View className="h-full rounded-full bg-red-600" nativeID={`${idPrefix}-cancel-progress`} style={{ width: `${Math.round(progress * 100)}%` }} testID={`${idPrefix}-cancel-progress`} />
+          <View className="h-full rounded-full bg-rose-700" nativeID={`${idPrefix}-cancel-progress`} style={{ width: `${Math.round(progress * 100)}%` }} testID={`${idPrefix}-cancel-progress`} />
         </View>
       )}
       <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={16} />
       <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
-        {holding ? 'Soltá para cancelar' : 'Mantené para cancelar'}
+        {holding ? 'Seguí presionando' : 'Mantené para cancelar'}
       </Text>
     </Pressable>
   );
 }
 
 function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => { if (visible) notifyWarning(); }, [visible]);
@@ -314,7 +283,7 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="route-attempt-live-cancel-modal-backdrop" onPress={handleCancel} testID="route-attempt-live-cancel-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="route-attempt-live-cancel-modal-card" onPress={() => {}} testID="route-attempt-live-cancel-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="route-attempt-live-cancel-modal-header" testID="route-attempt-live-cancel-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="stop-circle-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={20} />
             <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="route-attempt-live-cancel-modal-title" testID="route-attempt-live-cancel-modal-title">Cancelar intento</Text>
           </View>
           <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="route-attempt-live-cancel-modal-description" testID="route-attempt-live-cancel-modal-description">
@@ -822,32 +791,16 @@ function RouteAttemptLiveScreenContent() {
         />
       </View>
 
-      <View className="items-center gap-1 px-4 py-2" nativeID="route-attempt-live-screen-stats-row" testID="route-attempt-live-screen-stats-row">
-        <Text className="text-4xl text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-screen-timer" testID="route-attempt-live-screen-timer">
-          {showTimer ? formatStopwatch(stopwatch.wallMs) : '00:00:00'}
-        </Text>
-        {/* Siempre montado (no condicionado a `distance != null`) -- bug
-            real reportado 2026-10-20: cuando el primer fix de GPS llegaba,
-            este Text aparecía de la nada y le robaba esa altura al mapa de
-            arriba (`flex-1`, se achica cuando cualquier hermano no-flex
-            crece) -- se sentía como que "el mapa se contrae de repente".
-            Mostrar 0 m desde el arranque reserva la altura siempre. */}
-        <Text className="text-sm font-semibold text-emerald-700 dark:text-emerald-400" nativeID="route-attempt-live-screen-distance" testID="route-attempt-live-screen-distance">
-          {formatMeters(distance ?? 0)}
-        </Text>
+      {/* La distancia va siempre, aunque sea 0: si apareciera con el primer
+          punto de GPS, le quitaría alto al mapa de golpe. */}
+      <View className="mx-4 my-3 flex-row items-end justify-between gap-4 rounded-2xl bg-hero px-5 py-4" nativeID="route-attempt-live-screen-stats-row" testID="route-attempt-live-screen-stats-row">
+        <Text adjustsFontSizeToFit className="shrink text-[42px] font-extrabold leading-[48px] text-on-hero" nativeID="route-attempt-live-screen-timer" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }} testID="route-attempt-live-screen-timer">{showTimer ? formatStopwatch(stopwatch.wallMs) : '00:00:00'}</Text>
+        <Text className="text-2xl font-bold leading-8 text-on-hero" nativeID="route-attempt-live-screen-distance" style={{ fontVariant: ['tabular-nums'] }} testID="route-attempt-live-screen-distance">{formatMeters(distance ?? 0)}</Text>
       </View>
 
       <View className="gap-3 px-4 pb-3" nativeID="route-attempt-live-screen-controls" testID="route-attempt-live-screen-controls">
         {phase === 'ready' && (
-          <Pressable
-            className="h-16 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-            nativeID="route-attempt-live-screen-play-button"
-            onPress={handlePlay}
-            testID="route-attempt-live-screen-play-button"
-          >
-            <MaterialCommunityIcons color={colors.onPrimary} name="play" size={28} />
-            <Text className="text-sm font-semibold text-on-primary" nativeID="route-attempt-live-screen-play-label" testID="route-attempt-live-screen-play-label">Arrancar</Text>
-          </Pressable>
+          <Button icon="play" idPrefix="route-attempt-live-screen-play-button" label="Arrancar" level="primary" onPress={handlePlay} size="lg" />
         )}
         {/* Reanudar+Finalizar en la misma fila -- pedido real 2026-10-21:
             mantener pausa/finalizar siempre en línea, también al pausar

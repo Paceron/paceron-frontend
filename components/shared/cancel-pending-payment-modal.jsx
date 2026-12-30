@@ -3,12 +3,14 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from './button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Confirmación de cancelar un cambio de tier con pago pendiente
 // (sub first_payment_pending). Mismo patrón visual que
 // DiscardChangesModal (paleta ámbar: perdés el cambio en curso), con
 // `loading` porque dispara una request de cancelación al backend.
 export function CancelPendingPaymentModal({ visible, tierName, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function CancelPendingPaymentModal({ visible, tierName, onCancel, onConfi
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="cancel-pending-payment-modal-backdrop" onPress={handleClose} testID="cancel-pending-payment-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-amber-300 bg-surface-light p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface" nativeID="cancel-pending-payment-modal-card" onPress={() => {}} testID="cancel-pending-payment-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="cancel-pending-payment-modal-header" testID="cancel-pending-payment-modal-header">
-            <MaterialCommunityIcons color="#d97706" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.warn} name="alert-outline" size={20} />
             <Text className="text-lg font-bold text-amber-700 dark:text-amber-400" nativeID="cancel-pending-payment-modal-title" testID="cancel-pending-payment-modal-title">
               Cancelar cambio de tier
             </Text>

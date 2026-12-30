@@ -36,7 +36,7 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
       <Pressable nativeID="deactivate-account-modal-backdrop" onPress={handleCancel} testID="deactivate-account-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable nativeID="deactivate-account-modal-card" onPress={() => {}} testID="deactivate-account-modal-card" className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface">
           <View nativeID="deactivate-account-modal-header" testID="deactivate-account-modal-header" className="mb-3 flex-row items-center gap-2">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text nativeID="deactivate-account-modal-title" testID="deactivate-account-modal-title" className="text-lg font-bold text-rose-700 dark:text-rose-400">Confirmar baja de cuenta</Text>
           </View>
 
@@ -65,7 +65,7 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
             <Pressable
               nativeID="deactivate-account-modal-confirm-button"
               testID="deactivate-account-modal-confirm-button"
-              className={`h-11 flex-1 items-center justify-center rounded-xl ${matches ? 'bg-red-600 hover:opacity-90' : 'bg-surface-light-3 dark:bg-slate-800'} active:opacity-80`}
+              className={`h-11 flex-1 items-center justify-center rounded-xl ${matches ? 'bg-rose-700 hover:opacity-90' : 'bg-surface-light-3 dark:bg-slate-800'} active:opacity-80`}
               disabled={!matches || loading}
               onPress={handleConfirm}
             >

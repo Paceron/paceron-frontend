@@ -4,7 +4,6 @@ import { useRouter } from 'expo-router';
 import { useStreaks } from '../../hooks/use-streaks.js';
 import { streakDayVisual } from '../../utils/streak-day-status.js';
 import { getWeekDates, canGoOlder } from '../../utils/streak-week.js';
-import { useThemeColors } from '../../theme/colors.js';
 import { Button } from '../shared/button.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';

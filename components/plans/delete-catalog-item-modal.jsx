@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Modal de borrado reusado por el catálogo de ejercicios y el de
 // sesiones — ver docs/superpowers/specs/2026-09-03-exercises-sessions-catalog-design.md.
@@ -13,6 +14,7 @@ import { Button } from '../shared/button.jsx';
 // del usuario, para que el entrenador no borre algo referenciado sin
 // darse cuenta de qué rompe.
 export function DeleteCatalogItemModal({ visible, itemKind, itemName, usageLabel, usedIn, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
   const [understood, setUnderstood] = useState(false);
   const hasUsage = usedIn.length > 0;
@@ -43,7 +45,7 @@ export function DeleteCatalogItemModal({ visible, itemKind, itemName, usageLabel
         <Pressable className="absolute inset-0" nativeID="delete-catalog-item-modal-backdrop" onPress={handleCancel} testID="delete-catalog-item-modal-backdrop" />
         <View className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="delete-catalog-item-modal-card" testID="delete-catalog-item-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="delete-catalog-item-modal-header" testID="delete-catalog-item-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text className="text-lg font-bold capitalize text-rose-700 dark:text-rose-400" nativeID="delete-catalog-item-modal-title" testID="delete-catalog-item-modal-title">
               Eliminar {itemKind}
             </Text>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { InputField } from '../forms/fields.jsx';
@@ -49,14 +49,13 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="edit-tier-modal-backdrop" onPress={onCancel} testID="edit-tier-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="edit-tier-modal-card" onPress={() => {}} testID="edit-tier-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-tier-modal-header" testID="edit-tier-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="tag-outline" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="edit-tier-modal-title" testID="edit-tier-modal-title">
               Editar plan
             </Text>
           </View>
 
-          <InputField dense error={nameError} label="Nombre" onBlur={() => setTouched(true)} onChange={setName} placeholder="Ej. Premium" value={name} />
-          <InputField dense label="Descripción (opcional)" multiline numberOfLines={3} onChange={setDescription} placeholder="Qué incluye este plan" value={description} />
+          <InputField error={nameError} label="Nombre" onBlur={() => setTouched(true)} onChange={setName} placeholder="Ej. Premium" value={name} />
+          <InputField label="Descripción (opcional)" multiline numberOfLines={3} onChange={setDescription} placeholder="Qué incluye este plan" value={description} />
 
           <Pressable
             accessibilityLabel="Requiere pago"
@@ -81,7 +80,7 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
           </Pressable>
 
           {paymentRequired && (
-            <InputField dense error={amountError} keyboardType="number-pad" label="Monto" onBlur={() => setTouched(true)} onChange={setTierAmount} placeholder="Ej. 15000" value={tierAmount} />
+            <InputField error={amountError} keyboardType="number-pad" label="Monto" onBlur={() => setTouched(true)} onChange={setTierAmount} placeholder="Ej. 15000" value={tierAmount} />
           )}
 
           <View className="mb-2 flex-row items-center justify-between" nativeID="edit-tier-modal-hierarchy-row" testID="edit-tier-modal-hierarchy-row">
@@ -89,31 +88,13 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
               Orden jerárquico
             </Text>
             <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="edit-tier-modal-hierarchy-value" testID="edit-tier-modal-hierarchy-value">
-              {tier.hierarchy} (no editable acá)
+              {tier.hierarchy}, no se cambia desde acá
             </Text>
           </View>
 
           <View className="mt-3 flex-row gap-3" nativeID="edit-tier-modal-actions" testID="edit-tier-modal-actions">
             <Button className="flex-1" disabled={loading} idPrefix="edit-tier-modal-cancel-button" label="Cancelar" onPress={onCancel} />
-            <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-              disabled={loading}
-              nativeID="edit-tier-modal-confirm-button"
-              onPress={handleSubmit}
-              testID="edit-tier-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#111518" size="small" />
-              ) : (
-                <Text
-                  className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
-                  nativeID="edit-tier-modal-confirm-label"
-                  testID="edit-tier-modal-confirm-label"
-                >
-                  Guardar
-                </Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" idPrefix="edit-tier-modal-confirm-button" label="Guardar" level="primary" loading={loading} onPress={handleSubmit} />
           </View>
         </Pressable>
       </Pressable>

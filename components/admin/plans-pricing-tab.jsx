@@ -1,47 +1,16 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAdminRoles, useAdminTiers, useAdminAccessMutations } from '../../hooks/use-admin-access.js';
+import { formatTierName } from '../../utils/tier-name.js';
+import { roleNames } from '../../utils/user-account-status.js';
+import { Button } from '../shared/button.jsx';
+import { ListRow } from '../shared/list-row.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { isProtectedTierRole } from '../../utils/protected-tier.js';
 import { EditTierModal } from './edit-tier-modal.jsx';
-
-function TierPlanCard({ tier, onEdit }) {
-  const colors = useThemeColors();
-  const protectedTier = isProtectedTierRole(tier.roleName);
-  const priceLabel = formatMonthlyFee(tier.tierAmount);
-  const id = `admin-plans-tier-card-${tier.id}`;
-
-  return (
-    <View className="flex-row items-center justify-between gap-3 border-b border-line-light py-3 last:border-b-0 dark:border-slate-800/60" nativeID={id} testID={id}>
-      <View className="flex-1" nativeID={`${id}-info`} testID={`${id}-info`}>
-        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
-          {tier.name}
-        </Text>
-        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
-          {priceLabel} · jerarquía {tier.hierarchy}
-        </Text>
-      </View>
-      <Pressable
-        accessibilityHint={protectedTier ? 'El rol corredor no admite edición de precio' : 'Editar este plan'}
-        className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
-        disabled={protectedTier}
-        nativeID={`${id}-edit-button`}
-        onPress={onEdit}
-        testID={`${id}-edit-button`}
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-        <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-edit-label`} testID={`${id}-edit-label`}>
-          Editar
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
 
 // Precios y alcances de planes (submódulo 3, comparte entidad `tiers` con
 // Accesos y permisos pero es un tab aparte, a pedido explícito de la
@@ -69,35 +38,32 @@ export function PlansPricingTab() {
   };
 
   return (
-    <SectionCard icon="tag-outline" scope="admin-plans" title="Precios y alcances de planes">
-      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-description" testID="admin-plans-description">
-        Nombre, descripción y precio de cada plan. El rol corredor no admite edición de precio.
-      </Text>
-
-      {loading ? (
-        <View className="gap-2" nativeID="admin-plans-loading" testID="admin-plans-loading">
-          {[0, 1, 2].map((i) => (
-            <SkeletonBlock key={i} height={48} nativeID={`admin-plans-skeleton-${i}`} rounded="rounded-lg" testID={`admin-plans-skeleton-${i}`} />
-          ))}
-        </View>
-      ) : !roleGroups.length ? (
-        <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-empty" testID="admin-plans-empty">
-          No hay planes cargados todavía.
-        </Text>
-      ) : (
-        roleGroups.map((group) => (
-          <View key={group.role.id} className="mb-4" nativeID={`admin-plans-role-group-${group.role.id}`} testID={`admin-plans-role-group-${group.role.id}`}>
-            <Text className="mb-1 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`admin-plans-role-group-${group.role.id}-label`} testID={`admin-plans-role-group-${group.role.id}-label`}>
-              {group.role.name}
-            </Text>
-            {group.tiers.map((tier) => (
-              <TierPlanCard key={tier.id} onEdit={() => setEditingTier(tier)} tier={tier} />
-            ))}
-          </View>
-        ))
-      )}
-
+    <View nativeID="admin-plans" testID="admin-plans">
+      {loading ? <SkeletonBlock height={240} nativeID="admin-plans-loading" rounded="rounded-2xl" testID="admin-plans-loading" width="100%" />
+        : !roleGroups.length ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-empty" testID="admin-plans-empty">Todavía no hay planes cargados.</Text>
+          : roleGroups.map(({ role, tiers: roleTiers }) => {
+            const locked = isProtectedTierRole(role.name);
+            return (
+              <SectionCard key={role.id} scope={`admin-plans-role-${role.id}`} title={`Planes de ${roleNames([role.name]).toLowerCase()}`}>
+                {locked ? <Text className="-mt-2 mb-1 text-[13px] text-muted-light dark:text-slate-400" nativeID={`admin-plans-role-${role.id}-note`} testID={`admin-plans-role-${role.id}-note`}>Este rol no admite cambios de precio.</Text> : null}
+                {roleTiers.map((tier, index) => {
+                  const id = `admin-plans-tier-${tier.id}`;
+                  return (
+                    <ListRow
+                      actions={locked ? null : <Button accessibilityLabel={`Editar ${formatTierName(tier.name)}`} icon="pencil-outline" idPrefix={`${id}-edit-button`} label="Editar" onPress={() => setEditingTier(tier)} size="sm" />}
+                      detail={tier.description || null}
+                      extra={<Text className="mt-1 text-sm font-semibold text-on-light dark:text-slate-100" nativeID={`${id}-price`} testID={`${id}-price`}>{formatMonthlyFee(tier.tierAmount)}{tier.tierAmount > 0 ? ' por mes' : ''}</Text>}
+                      first={index === 0}
+                      idPrefix={id}
+                      key={tier.id}
+                      title={formatTierName(tier.name)}
+                    />
+                  );
+                })}
+              </SectionCard>
+            );
+          })}
       <EditTierModal loading={update.isPending} onCancel={() => setEditingTier(null)} onSave={handleSave} tier={editingTier} visible={Boolean(editingTier)} />
-    </SectionCard>
+    </View>
   );
 }

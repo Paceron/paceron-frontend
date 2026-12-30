@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 export function BulkDeleteFeedbackModal({ visible, count, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   const handleConfirm = async () => {
@@ -26,7 +28,7 @@ export function BulkDeleteFeedbackModal({ visible, count, onCancel, onConfirm })
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="bulk-delete-feedback-modal-backdrop" onPress={handleCancel} testID="bulk-delete-feedback-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="bulk-delete-feedback-modal-card" onPress={() => {}} testID="bulk-delete-feedback-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="bulk-delete-feedback-modal-header" testID="bulk-delete-feedback-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="bulk-delete-feedback-modal-title" testID="bulk-delete-feedback-modal-title">
               Eliminar {count} sesión{count === 1 ? '' : 'es'}
             </Text>

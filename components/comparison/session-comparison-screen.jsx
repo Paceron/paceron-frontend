@@ -158,7 +158,7 @@ function SessionComparisonContent() {
           </SkeletonPulse>
         ) : error ? (
           <View className="items-center rounded-2xl border border-rose-200 bg-surface-light p-6 dark:border-rose-900/50 dark:bg-surface" nativeID="session-comparison-error" testID="session-comparison-error">
-            <MaterialCommunityIcons color="#f43f5e" name="alert-circle-outline" size={28} />
+            <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={28} />
             <Text className="mt-2 text-center text-sm font-semibold text-on-light dark:text-slate-100" nativeID="session-comparison-error-title" testID="session-comparison-error-title">
               {notFound ? 'No encontramos esta sesión' : 'No pudimos armar la comparación'}
             </Text>

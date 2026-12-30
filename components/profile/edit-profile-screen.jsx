@@ -389,7 +389,7 @@ function EditProfileForm({ user }) {
           onPress={handleSubmit}
         >
           {loading ? (
-            <ActivityIndicator color="#111518" size="small" />
+            <ActivityIndicator color={colors.onPrimary} size="small" />
           ) : (
             <>
               <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="content-save" size={18} />
@@ -515,7 +515,7 @@ function ChangePasswordSection({ userId }) {
         onPress={handleSubmit}
       >
         {loading ? (
-          <ActivityIndicator color="#111518" size="small" />
+          <ActivityIndicator color={colors.onPrimary} size="small" />
         ) : (
           <>
             <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="lock-reset" size={18} />
@@ -558,7 +558,7 @@ function TotpSection({ userId }) {
       {!loading && !reconfiguring && active && (
         <View nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-profile-screen-totp-status-badge-row" testID="edit-profile-screen-totp-status-badge-row">
-            <MaterialCommunityIcons color="#16a34a" name="shield-check" size={18} />
+            <MaterialCommunityIcons color={colors.accent} name="shield-check" size={18} />
             <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
               Activada
             </Text>

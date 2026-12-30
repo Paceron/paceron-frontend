@@ -33,7 +33,7 @@ function DetailField({ icon, iconColor, label, value, idPrefix }) {
 
 function InfoBadge({ colors, icon, label, idPrefix, tone = 'neutral' }) {
   const toneClass = tone === 'success'
-    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300'
+    ? 'bg-primary-tint text-on-primary-tint dark:bg-primary/15 dark:text-primary'
     : 'bg-surface-light-2 text-on-light dark:bg-slate-800 dark:text-slate-200';
   return (
     <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${toneClass}`} nativeID={idPrefix} testID={idPrefix}>

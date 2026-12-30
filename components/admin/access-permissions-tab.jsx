@@ -2,6 +2,8 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAdminRoles, useAdminTiers, useAdminPermissionsCatalog, useTierPermissionsMatrix, useAdminAccessMutations } from '../../hooks/use-admin-access.js';
+import { formatTierName } from '../../utils/tier-name.js';
+import { roleNames } from '../../utils/user-account-status.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { isProtectedTierRole } from '../../utils/protected-tier.js';
@@ -18,8 +20,11 @@ function PermissionToggle({ assigned, disabled, loading, onPress, id }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      accessibilityHint={disabled ? 'El rol corredor no admite permisos por tier' : (assigned ? 'Quitar este permiso del tier' : 'Asignar este permiso al tier')}
-      className="h-8 w-8 items-center justify-center rounded-lg hover:bg-surface-light-3 disabled:opacity-30 dark:hover:bg-slate-800"
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: assigned, disabled }}
+      aria-checked={assigned}
+      accessibilityHint={disabled ? 'El rol corredor no admite permisos por tier' : (assigned ? 'Quitar este permiso' : 'Asignar este permiso al tier')}
+      className={`h-11 w-11 items-center justify-center rounded-xl hover:bg-surface-light-3 dark:hover:bg-slate-800 ${disabled ? 'opacity-40' : ''}`}
       disabled={disabled || loading}
       nativeID={id}
       onPress={onPress}
@@ -29,7 +34,7 @@ function PermissionToggle({ assigned, disabled, loading, onPress, id }) {
         <ActivityIndicator color={colors.accent} size="small" />
       ) : (
         <MaterialCommunityIcons
-          color={assigned ? '#16a34a' : colors.onSurfaceVariant}
+          color={assigned ? colors.accent : colors.onSurfaceVariant}
           name={assigned ? 'check-circle' : 'circle-outline'}
           size={20}
         />
@@ -76,9 +81,9 @@ export function AccessPermissionsTab() {
   };
 
   return (
-    <SectionCard icon="shield-key-outline" scope="admin-access" title="Accesos y permisos por rol/plan">
+    <SectionCard scope="admin-access" title="Qué puede hacer cada plan">
       <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-access-description" testID="admin-access-description">
-        Qué puede hacer cada plan. El rol corredor no admite permisos por tier — sus columnas aparecen bloqueadas.
+        Tocá una celda para dar o quitar el permiso. Los planes de corredor no admiten cambios.
       </Text>
 
       {loading ? (
@@ -89,7 +94,7 @@ export function AccessPermissionsTab() {
         </View>
       ) : !orderedTiers.length || !permissions.length ? (
         <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-access-empty" testID="admin-access-empty">
-          No hay tiers o permisos cargados todavía.
+          Todavía no hay planes o permisos cargados.
         </Text>
       ) : (
         <ScrollView horizontal nativeID="admin-access-scroll" showsHorizontalScrollIndicator testID="admin-access-scroll">
@@ -105,8 +110,8 @@ export function AccessPermissionsTab() {
                   style={{ width: group.tiers.length * TIER_COLUMN_WIDTH }}
                   testID={`admin-access-role-header-${group.role.id}`}
                 >
-                  <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`admin-access-role-header-${group.role.id}-label`} testID={`admin-access-role-header-${group.role.id}-label`}>
-                    {group.role.name}
+                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`admin-access-role-header-${group.role.id}-label`} testID={`admin-access-role-header-${group.role.id}-label`}>
+                    {roleNames([group.role.name])}
                   </Text>
                 </View>
               ))}
@@ -115,14 +120,14 @@ export function AccessPermissionsTab() {
             {/* Fila 2: nombre de cada tier */}
             <View className="flex-row border-b border-line-light dark:border-slate-800" nativeID="admin-access-tier-header-row" testID="admin-access-tier-header-row">
               <View className="justify-end pb-2" nativeID="admin-access-permission-column-header" style={{ width: LABEL_COLUMN_WIDTH }} testID="admin-access-permission-column-header">
-                <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="admin-access-permission-column-label" testID="admin-access-permission-column-label">
+                <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="admin-access-permission-column-label" testID="admin-access-permission-column-label">
                   Permiso
                 </Text>
               </View>
               {orderedTiers.map((tier) => (
                 <View key={tier.id} className="items-center border-l border-line-light py-2 dark:border-slate-800" nativeID={`admin-access-tier-header-${tier.id}`} style={{ width: TIER_COLUMN_WIDTH }} testID={`admin-access-tier-header-${tier.id}`}>
                   <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`admin-access-tier-header-${tier.id}-label`} numberOfLines={1} testID={`admin-access-tier-header-${tier.id}-label`}>
-                    {tier.name}
+                    {formatTierName(tier.name)}
                   </Text>
                 </View>
               ))}

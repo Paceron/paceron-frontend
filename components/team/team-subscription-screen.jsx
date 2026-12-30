@@ -39,7 +39,7 @@ function StatusBadge({ status, hasDebt }) {
   const meta = hasDebt
     ? { label: 'Cuota vencida', icon: 'alert-circle', className: 'border-rose-200 bg-rose-50 dark:border-rose-900/40 dark:bg-rose-900/20', textClassName: 'text-rose-700 dark:text-rose-400', color: '#e11d48' }
     : status === 'active'
-      ? { label: 'Membresía activa', icon: 'check-circle', className: 'border-emerald-200 bg-emerald-50 dark:border-emerald-900/40 dark:bg-emerald-900/20', textClassName: 'text-emerald-700 dark:text-emerald-400', color: '#059669' }
+      ? { label: 'Membresía activa', icon: 'check-circle', className: 'border-accent-deep/40 bg-primary-tint dark:border-primary/40 dark:bg-primary/15', textClassName: 'text-on-primary-tint dark:text-primary', color: '#059669' }
       : { label: 'Pago pendiente', icon: 'clock-outline', className: 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/20', textClassName: 'text-amber-700 dark:text-amber-400', color: '#d97706' };
 
   return (

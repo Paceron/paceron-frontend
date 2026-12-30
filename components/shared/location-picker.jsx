@@ -221,7 +221,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 <Camera initialViewState={{ center: initialCenter, zoom: picker.pin ? 15 : 12 }} ref={cameraRef} />
                 {picker.pin && (
                   <Marker anchor="bottom" lngLat={[picker.pin.lng, picker.pin.lat]}>
-                    <MaterialCommunityIcons color="#ef4444" name="map-marker" size={32} />
+                    <MaterialCommunityIcons color={colors.error} name="map-marker" size={32} />
                   </Marker>
                 )}
               </Map>

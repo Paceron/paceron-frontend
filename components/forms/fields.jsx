@@ -513,7 +513,7 @@ export function DurationField({ label, value, onChange, error, touched, disabled
   return (
     <View className={className ?? (dense ? 'mb-3' : 'mb-5')} nativeID={`duration-field-${slug}`} testID={`duration-field-${slug}`}>
       {!hideLabel && <Text className={FIELD_LABEL} nativeID={`duration-field-${slug}-label`} testID={`duration-field-${slug}-label`}>{label}</Text>}
-      <View className={`min-h-12 flex-row items-center rounded-xl border px-4 ${borderColor}`} nativeID={`duration-field-${slug}-box`} testID={`duration-field-${slug}-box`}>
+      <View className={`min-h-12 flex-row items-center rounded-xl border ${borderColor}`} nativeID={`duration-field-${slug}-box`} testID={`duration-field-${slug}-box`}>
         <TextInput
           accessibilityLabel={label}
           aria-describedby={!hideErrorRow && error ? `duration-field-${slug}-error` : undefined}
@@ -683,7 +683,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
               nativeID={`input-field-${slug}-stepper-plus`}
               testID={`input-field-${slug}-stepper-plus`}
             >
-              <MaterialCommunityIcons color="#111518" name="plus" size={16} />
+              <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={16} />
             </Pressable>
           </View>
         )}

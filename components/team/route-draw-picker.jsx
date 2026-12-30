@@ -215,7 +215,7 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
 
           {picker.confirmed && (
             <View className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full bg-primary px-2.5 py-1" nativeID="route-draw-picker-confirmed-badge" testID="route-draw-picker-confirmed-badge">
-              <MaterialCommunityIcons color="#111518" name="check" size={14} />
+              <MaterialCommunityIcons color={colors.onPrimary} name="check" size={14} />
               <Text className="text-xs font-semibold text-on-primary" nativeID="route-draw-picker-confirmed-badge-label" testID="route-draw-picker-confirmed-badge-label">Ruta confirmada</Text>
             </View>
           )}

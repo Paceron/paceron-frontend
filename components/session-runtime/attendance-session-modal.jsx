@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { IconButton } from '../shared/icon-button.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useSessionAttendance, useSaveAttendance, useDeleteAttendance } from '../../hooks/use-attendance.js';
 import { AttendanceGrid } from '../attendance/attendance-grid.jsx';
@@ -20,7 +19,6 @@ import { Button } from '../shared/button.jsx';
 // pendingSession. Un solo componente, usado desde el pre-start y la pantalla
 // en vivo del entrenador.
 export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sessionInstanceId, teamName, sessionName, sessionDate, realtimeSynced = false }) {
-  const colors = useThemeColors();
   const idPrefix = 'attendance-session-modal';
 
   // Polling liviano SOLO mientras el modal está abierto -- ver el comentario
@@ -124,9 +122,7 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
               </Text>
               <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
                 <Button icon="qrcode" idPrefix={`${idPrefix}-qr-button`} label="Mostrar QR" onPress={() => setQrModalVisible(true)} size="sm" />
-                <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={handleRequestClose} testID={`${idPrefix}-close-button`}>
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-                </Pressable>
+                <IconButton icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={handleRequestClose} size={44} variant="ghost" />
               </View>
             </View>
 

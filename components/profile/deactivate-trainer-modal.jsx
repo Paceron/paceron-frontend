@@ -3,11 +3,13 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Confirmación liviana (a diferencia de DeactivateAccountModal, que exige
 // tipear el email porque borra la cuenta entera) — esto es reversible y no
 // pierde datos personales, un click alcanza.
 export function DeactivateTrainerModal({ visible, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function DeactivateTrainerModal({ visible, onCancel, onConfirm }) {
       <Pressable nativeID="deactivate-trainer-modal-backdrop" onPress={handleCancel} testID="deactivate-trainer-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable nativeID="deactivate-trainer-modal-card" onPress={() => {}} testID="deactivate-trainer-modal-card" className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface">
           <View nativeID="deactivate-trainer-modal-header" testID="deactivate-trainer-modal-header" className="mb-3 flex-row items-center gap-2">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text nativeID="deactivate-trainer-modal-title" testID="deactivate-trainer-modal-title" className="text-lg font-bold text-rose-700 dark:text-rose-400">Dar de baja perfil de entrenador</Text>
           </View>
 

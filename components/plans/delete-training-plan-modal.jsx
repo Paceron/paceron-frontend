@@ -3,11 +3,13 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Mismo patrón que DeleteTeamModal — confirmación de una acción
 // destructiva e irreversible, un click alcanza porque ya está detrás de
 // un botón que solo ve el dueño del plan.
 export function DeleteTrainingPlanModal({ visible, planName, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function DeleteTrainingPlanModal({ visible, planName, onCancel, onConfirm
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="delete-training-plan-modal-backdrop" onPress={handleCancel} testID="delete-training-plan-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="delete-training-plan-modal-card" onPress={() => {}} testID="delete-training-plan-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="delete-training-plan-modal-header" testID="delete-training-plan-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="delete-training-plan-modal-title" testID="delete-training-plan-modal-title">Eliminar plan</Text>
           </View>
 

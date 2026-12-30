@@ -20,6 +20,7 @@ import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 const SESSION_ROLE_OPTIONS = SESSION_ROLE_ORDER.map((role) => ({ id: role, name: SESSION_ROLE_META[role].label }));
 
 function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibilityLabel, fallback = 0 }) {
+  const colors = useThemeColors();
   const [draft, setDraft] = useState(String(value ?? ''));
   const focusedRef = useRef(false);
 
@@ -43,7 +44,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
 
   return (
     <View className="h-10 flex-row items-center gap-1 rounded-xl border border-line-light bg-surface-light px-2.5 dark:border-slate-700 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
-      <MaterialCommunityIcons color="#94a3b8" name={icon} size={14} />
+      <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={14} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
         className="w-8 text-center text-xs text-on-light outline-none dark:text-white"

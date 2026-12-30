@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { SeriesReadout, SetsOverview } from './live-parts.jsx';
+import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,7 +44,7 @@ import { Button } from '../shared/button.jsx';
 // transmitir cada transición en vivo -- ver ese hook para el detalle.
 
 const CONNECTION_META = {
-  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-emerald-700 dark:text-emerald-400' },
+  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   closed: { label: 'Sin conexión — guardando localmente', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
@@ -66,44 +68,6 @@ function ConnectionBanner({ status }) {
 // y destinationForOutcome en utils/checkin-outcome.js (sin `returnTo`, un
 // escaneo exitoso sacaba al corredor de la sesión en curso -- bug real,
 // 2026-10-01).
-function AttendanceQuickAccessButton({ router, idPrefix }) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityLabel="Registrar asistencia"
-      className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-      nativeID={`${idPrefix}-attendance-button`}
-      onPress={() => router.push({ pathname: '/attendance/register', params: { returnTo: '/training-session-live' } })}
-      testID={`${idPrefix}-attendance-button`}
-    >
-      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="qrcode-scan" size={20} />
-    </Pressable>
-  );
-}
-
-const STATUS_META = {
-  pending: { bg: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-200', label: 'Pendiente' },
-  started: { bg: 'bg-amber-400', text: 'text-amber-950', label: 'En curso' },
-  paused: { bg: 'bg-amber-300', text: 'text-amber-950', label: 'Pausada' },
-  skipped: { bg: 'bg-slate-400 dark:bg-slate-600', text: 'text-white', label: 'Salteada' },
-  finished: { bg: 'bg-primary', text: 'text-on-primary', label: 'Completada' },
-  interrupted: { bg: 'bg-rose-400', text: 'text-rose-950', label: 'Interrumpida' },
-};
-
-function SetStatusChip({ set, isActive, phase, idPrefix }) {
-  const metaKey = isActive && phase === 'paused' ? 'paused' : set.status;
-  const meta = STATUS_META[metaKey] ?? STATUS_META.pending;
-  return (
-    <View className="items-center" nativeID={`${idPrefix}-set-${set.id}`} testID={`${idPrefix}-set-${set.id}`}>
-      <View className={`h-6 w-6 items-center justify-center rounded-full ${meta.bg}`} nativeID={`${idPrefix}-set-${set.id}-badge`} testID={`${idPrefix}-set-${set.id}-badge`}>
-        <Text className={`text-[11px] font-bold ${meta.text}`} nativeID={`${idPrefix}-set-${set.id}-number`} testID={`${idPrefix}-set-${set.id}-number`}>
-          {set.set_number + 1}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
 const HOLD_MS = 3000;
 
 function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
@@ -158,53 +122,16 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
     >
       {holding && (
         <View className="h-1.5 w-16 overflow-hidden rounded-full bg-rose-200 dark:bg-rose-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
-          <View className="h-full rounded-full bg-red-600" style={{ width: `${Math.round(progress * 100)}%` }} nativeID={`${idPrefix}-cancel-progress`} testID={`${idPrefix}-cancel-progress`} />
+          <View className="h-full rounded-full bg-rose-700" style={{ width: `${Math.round(progress * 100)}%` }} nativeID={`${idPrefix}-cancel-progress`} testID={`${idPrefix}-cancel-progress`} />
         </View>
       )}
       <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={18} />
       <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
-        {holding ? 'Soltá para cancelar' : isWeb ? 'Cancelar sesión' : 'Mantené para cancelar'}
+        {holding ? 'Seguí presionando' : isWeb ? 'Cancelar sesión' : 'Mantené para cancelar'}
       </Text>
     </Pressable>
   );
 }
-
-const DRAG_VARIANTS = {
-  finish: {
-    trackBorder: 'border-emerald-300 dark:border-emerald-800/70',
-    // trackBg: tono suave del color de la variante en reposo -- pedido
-    // real 2026-10-20: con el track en bg-white/surface fijo, la única
-    // pista de color era el `fill` semitransparente creciendo con el
-    // drag, casi invisible en tema claro ("los veo con relleno blanco").
-    trackBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    fill: 'bg-emerald-500/45',
-    thumb: 'bg-emerald-500/70 border border-emerald-600/60',
-    iconColor: '#ffffff',
-    label: 'text-emerald-700 dark:text-emerald-400',
-  },
-  neutral: {
-    trackBorder: 'border-line-light dark:border-slate-700/60',
-    trackBg: 'bg-surface-light-2 dark:bg-slate-800/40',
-    fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300/80 border border-line-strong-light',
-    iconColor: '#ffffff',
-    label: 'text-muted-light dark:text-slate-400',
-  },
-  // Reanudar -- mismo verde-lima que el botón "Reanudar" original
-  // (bg-primary) que este slider reemplaza, no el verde esmeralda de
-  // "finish" (los dos comparten fila y necesitan distinguirse por color,
-  // no solo por ícono/label). Label = mismo `text-primary` que el resto
-  // del slider (thumb/fill/borde) -- pedido real 2026-10-20: un verde
-  // oscuro aparte quedaba desentonado con el resto del control.
-  resume: {
-    trackBorder: 'border-primary/50 dark:border-primary/40',
-    trackBg: 'bg-primary-tint-subtle dark:bg-primary/10',
-    fill: 'bg-primary/45',
-    thumb: 'bg-primary border border-accent-deep',
-    iconColor: '#111518',
-    label: 'text-primary',
-  },
-};
 
 function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag-checkered', variant = 'finish' }) {
   const THUMB_SIZE = 56;
@@ -282,7 +209,7 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
               encima del label al estar absolute aparte). */}
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-drag-label-row`} testID={`${idPrefix}-drag-label-row`}>
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
-              <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={16} />
+              <MaterialCommunityIcons color={colors.hintColor} name="chevron-double-right" size={16} />
             </Animated.View>
             <Text className={`text-center text-base font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>
               {label}
@@ -307,6 +234,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
 }
 
 function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => { if (visible) notifyWarning(); }, [visible]);
@@ -328,11 +256,11 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-cancel-modal-backdrop" onPress={handleCancel} testID="training-session-live-cancel-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="training-session-live-cancel-modal-card" onPress={() => {}} testID="training-session-live-cancel-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="training-session-live-cancel-modal-header" testID="training-session-live-cancel-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="stop-circle-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={20} />
             <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="training-session-live-cancel-modal-title" testID="training-session-live-cancel-modal-title">Cancelar sesión</Text>
           </View>
           <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="training-session-live-cancel-modal-description" testID="training-session-live-cancel-modal-description">
-            Vas a cancelar toda la sesión. Las series ya completadas o salteadas se van a sincronizar y quedan guardadas; la serie que esté en curso se descarta.
+            Vas a cancelar toda la sesión. Las series completadas o salteadas quedan guardadas; la que esté en curso se descarta.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="training-session-live-cancel-modal-actions" testID="training-session-live-cancel-modal-actions">
             <Button
@@ -364,8 +292,8 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
           <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
           <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
-            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltar esta serie" onPress={onSkipSeries} />
-            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltar todo el ejercicio" level="warn" onPress={onSkipExercise} />
+            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltear esta serie" onPress={onSkipSeries} />
+            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" onPress={onSkipExercise} />
           </View>
         </Pressable>
       </Pressable>
@@ -413,104 +341,15 @@ function FinishSummaryModal({ summary, onClose, visible }) {
   );
 }
 
-function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCancel, onOpenMessages, router }) {
-  const colors = useThemeColors();
+function LiveOverviewView({ sets, run, activeSetId, onOpenSet, onCancel, onOpenMessages, router }) {
   const [cancelVisible, setCancelVisible] = useState(false);
-
-  const groups = [];
-  const byExercise = new Map();
-  for (const set of sets) {
-    const key = set.exercise_instance_id;
-    if (!byExercise.has(key)) {
-      const group = { exerciseName: set.exercise_name, exerciseInstanceId: key, sets: [] };
-      byExercise.set(key, group);
-      groups.push(group);
-    }
-    byExercise.get(key).sets.push(set);
-  }
-
-  const nextSet = sets.find((s) => s.status === 'pending');
-  const finishedCount = sets.filter((s) => s.status === 'finished').length;
-  const skippedCount = sets.filter((s) => s.status === 'skipped').length;
-  const pendingCount = sets.filter((s) => s.status === 'pending').length;
-
   return (
     <View className="flex-1" nativeID="training-session-live-overview-container" testID="training-session-live-overview-container">
-      <View className="flex-row items-center justify-between px-4 pt-2" nativeID="training-session-live-overview-header-row" testID="training-session-live-overview-header-row">
-        <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="training-session-live-overview-header-label" testID="training-session-live-overview-header-label">
-          Sesión presencial
-        </Text>
-        <View className="flex-row items-center gap-1" nativeID="training-session-live-overview-header-actions" testID="training-session-live-overview-header-actions">
-          <Pressable
-            className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-            nativeID="training-session-live-overview-messages-button"
-            onPress={onOpenMessages}
-            testID="training-session-live-overview-messages-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="message-text-outline" size={20} />
-          </Pressable>
-          <AttendanceQuickAccessButton idPrefix="training-session-live-overview" router={router} />
-        </View>
-      </View>
       <ScrollView contentContainerClassName="p-4" nativeID="training-session-live-overview-scroll" testID="training-session-live-overview-scroll">
-        <View className="mb-3" nativeID="training-session-live-overview-title-block" testID="training-session-live-overview-title-block">
-          <Text className="text-xl font-bold text-on-light dark:text-white" nativeID="training-session-live-overview-title" testID="training-session-live-overview-title">{run.session_name}</Text>
-          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-overview-date" testID="training-session-live-overview-date">{run.session_date}</Text>
-        </View>
-
-        <View className="mb-4 flex-row flex-wrap gap-2" nativeID="training-session-live-overview-counts" testID="training-session-live-overview-counts">
-          <View className="flex-row items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 dark:bg-emerald-900/20" nativeID="training-session-live-overview-finished-count" testID="training-session-live-overview-finished-count">
-            <View className="h-2 w-2 rounded-full bg-primary" nativeID="training-session-live-overview-finished-dot" testID="training-session-live-overview-finished-dot" />
-            <Text className="text-xs font-semibold text-emerald-700 dark:text-emerald-400" nativeID="training-session-live-overview-finished-count-label" testID="training-session-live-overview-finished-count-label">{finishedCount} completadas</Text>
-          </View>
-          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-skipped-count" testID="training-session-live-overview-skipped-count">
-            <View className="h-2 w-2 rounded-full bg-slate-400" nativeID="training-session-live-overview-skipped-dot" testID="training-session-live-overview-skipped-dot" />
-            <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="training-session-live-overview-skipped-count-label" testID="training-session-live-overview-skipped-count-label">{skippedCount} salteadas</Text>
-          </View>
-          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-pending-count" testID="training-session-live-overview-pending-count">
-            <View className="h-2 w-2 rounded-full bg-amber-400" nativeID="training-session-live-overview-pending-dot" testID="training-session-live-overview-pending-dot" />
-            <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="training-session-live-overview-pending-count-label" testID="training-session-live-overview-pending-count-label">{pendingCount} pendientes</Text>
-          </View>
-        </View>
-
-        <View className="gap-3" nativeID="training-session-live-overview-exercises" testID="training-session-live-overview-exercises">
-          {groups.map((group) => {
-            const isNext = nextSet != null && String(group.exerciseInstanceId) === String(nextSet.exercise_instance_id);
-            const isActiveGroup = group.sets.some((s) => s.id === activeSetId);
-            // Ya resuelto (todas sus series completadas/salteadas, ninguna
-            // pending) -- no es "el próximo" pero tampoco está bloqueado por
-            // nada, así que no debería mostrar el aviso de "se habilita
-            // cuando completes las anteriores" (bug real, 2026-09-30: se
-            // mostraba en cualquier ejercicio que no fuera el actual, incluidos
-            // los ya pasados).
-            const isResolved = group.sets.every((s) => s.status !== 'pending');
-            const hiddenPrefix = `training-session-live-overview-exercise-${group.exerciseInstanceId}`;
-            return (
-              <Pressable
-                className={`rounded-2xl border p-3 active:opacity-80 ${isNext || isActiveGroup ? 'border-accent-deep dark:border-primary bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'}`}
-                disabled={!isNext && !isActiveGroup}
-                key={group.exerciseInstanceId}
-                nativeID={`${hiddenPrefix}-card`}
-                onPress={() => onOpenSet(group.sets.find((s) => s.id === activeSetId) ?? group.sets.find((s) => s.status === 'pending'))}
-                testID={`${hiddenPrefix}-card`}
-              >
-                <View className="flex-row items-center justify-between" nativeID={`${hiddenPrefix}-header`} testID={`${hiddenPrefix}-header`}>
-                  <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${hiddenPrefix}-name`} testID={`${hiddenPrefix}-name`}>{group.exerciseName}</Text>
-                  {(isNext || isActiveGroup) && <MaterialCommunityIcons color={colors.accent} name="play-circle-outline" size={20} />}
-                </View>
-                <View className="mt-2.5 flex-row items-center gap-2" nativeID={`${hiddenPrefix}-chips`} testID={`${hiddenPrefix}-chips`}>
-                  {group.sets.map((set) => (
-                    <SetStatusChip idPrefix={hiddenPrefix} isActive={set.id === activeSetId} key={set.id} phase={activePhase} set={set} />
-                  ))}
-                </View>
-                {!isNext && !isActiveGroup && !isResolved && (
-                  <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${hiddenPrefix}-locked-note`} testID={`${hiddenPrefix}-locked-note`}>
-                    Se habilita cuando completes las anteriores
-                  </Text>
-                )}
-              </Pressable>
-            );
-          })}
+        <SetsOverview activeSetId={activeSetId} idPrefix="training-session-live-overview" onOpenSet={onOpenSet} run={run} sets={sets} />
+        <View className="mt-4 flex-row flex-wrap gap-2" nativeID="training-session-live-overview-actions" testID="training-session-live-overview-actions">
+          <Button className="flex-1" icon="message-text-outline" idPrefix="training-session-live-overview-messages-button" label="Mensajes" onPress={onOpenMessages} />
+          <Button className="flex-1" icon="qrcode-scan" idPrefix="training-session-live-overview-attendance-button" label="Asistencia" onPress={() => router.push({ pathname: '/attendance/register', params: { returnTo: '/training-session-live' } })} />
         </View>
       </ScrollView>
 
@@ -539,7 +378,6 @@ function LiveSeriesView({
   onAdvance,
   onCancelConfirmed,
 }) {
-  const colors = useThemeColors();
   const [countdown, setCountdown] = useState(null); // null = sin countdown corriendo
   const [skipVisible, setSkipVisible] = useState(false);
   const [summary, setSummary] = useState(null);
@@ -656,69 +494,32 @@ function LiveSeriesView({
   const showSkip = set.status === 'pending' || paused;
   const showTimer = running || paused;
   const idPrefix = `training-session-live-series-${set.id}`;
-  const phaseLabel = running ? 'En curso' : paused ? 'En pausa' : countdown != null ? 'Preparando…' : 'Listo para iniciar';
+  const phaseLabel = running ? 'En curso' : paused ? 'En pausa' : countdown != null ? 'Preparando…' : 'Lista para iniciar';
 
   return (
     <View className="flex-1 p-4" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-      <View className="flex-1 rounded-3xl border border-line-light bg-surface-light p-5 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
-        <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          <ScreenBackButton
-            className={running || paused ? 'opacity-40' : ''}
-            idPrefix={`${idPrefix}-back`}
-            onPress={() => { if (!running && !paused) onBack(); }}
-          />
-          <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
-            <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID={`${idPrefix}-phase-pill`} testID={`${idPrefix}-phase-pill`}>
-              <View className={`h-2 w-2 rounded-full ${running ? 'bg-primary' : 'bg-amber-400'}`} nativeID={`${idPrefix}-phase-dot`} testID={`${idPrefix}-phase-dot`} />
-              <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phaseLabel}</Text>
-            </View>
-            {showSkip ? (
-              <Pressable
-                className="h-8 flex-row items-center justify-center gap-1 rounded-xl border border-line-light bg-surface-light-2 px-2.5 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
-                disabled={busy}
-                nativeID={`${idPrefix}-skip-button`}
-                onPress={() => setSkipVisible(true)}
-                testID={`${idPrefix}-skip-button`}
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="debug-step-over" size={16} />
-                <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
-              </Pressable>
-            ) : null}
-          </View>
+      <View className="flex-1" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+        <View className="mb-3 min-h-[44px] flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+          {/* Con la serie corriendo o en pausa no se puede salir: hay que
+              terminarla, saltearla o cancelar. */}
+          {running || paused ? <View nativeID={`${idPrefix}-back-placeholder`} testID={`${idPrefix}-back-placeholder`} /> : <ScreenBackButton idPrefix={`${idPrefix}-back`} label="Ejercicios" onPress={onBack} />}
+          {showSkip ? <Button disabled={busy} icon="debug-step-over" idPrefix={`${idPrefix}-skip-button`} label="Saltear" onPress={() => setSkipVisible(true)} size="sm" /> : null}
         </View>
 
-        <View className="mt-3 flex-row items-center justify-center gap-2" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>
-          <Text className="min-w-0 shrink text-center text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-exercise-name`} numberOfLines={1} testID={`${idPrefix}-exercise-name`}>{set.exercise_name}</Text>
-          <View className="shrink-0 rounded-full bg-surface-light-2 px-2.5 py-0.5 dark:bg-slate-800" nativeID={`${idPrefix}-series-count-pill`} testID={`${idPrefix}-series-count-pill`}>
-            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>
-              Serie {set.set_number + 1} de {totalSeriesForExercise}
-            </Text>
-          </View>
-        </View>
+        <SeriesReadout
+          distance={distance}
+          exerciseName={set.exercise_name}
+          hint={set.status === 'pending' ? 'Al iniciar hay una cuenta de 3 segundos.' : null}
+          idPrefix={idPrefix}
+          number={set.set_number + 1}
+          phase={phaseLabel}
+          timer={showTimer ? formatStopwatch(wallMs) : '00:00:00'}
+          total={totalSeriesForExercise}
+        />
 
-        <View className="flex-1 items-center justify-center" nativeID={`${idPrefix}-timer-area`} testID={`${idPrefix}-timer-area`}>
-          {distance != null && (
-            <View className="mb-4 flex-row items-center gap-2 rounded-full bg-emerald-50 px-5 py-2 dark:bg-emerald-900/20" nativeID={`${idPrefix}-gps-pill`} testID={`${idPrefix}-gps-pill`}>
-              <MaterialCommunityIcons color="#16a34a" name="crosshairs-gps" size={24} />
-              <Text className="text-4xl font-bold text-emerald-700 dark:text-emerald-400" nativeID={`${idPrefix}-gps-label`} testID={`${idPrefix}-gps-label`}>
-                {formatMeters(distance)}
-              </Text>
-            </View>
-          )}
-          <Text className="text-4xl text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID={`${idPrefix}-timer`} testID={`${idPrefix}-timer`}>
-            {showTimer ? formatStopwatch(wallMs) : '00:00:00'}
-          </Text>
-          <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-timer-hint`} testID={`${idPrefix}-timer-hint`}>
-            {set.status === 'pending' ? 'Toque Play para arrancar — se arma en 3 segundos' : ''}
-          </Text>
-        </View>
-
-        <View className="gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
+        <View className="mt-4 gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
           {set.status === 'pending' && countdown == null && (
-            <Pressable className="h-16 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press" nativeID={`${idPrefix}-play-button`} onPress={handlePlay} testID={`${idPrefix}-play-button`}>
-              <MaterialCommunityIcons color={colors.onPrimary} name="play" size={28} />
-              <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-play-label`} numberOfLines={1} testID={`${idPrefix}-play-label`}>Iniciar serie</Text>
-            </Pressable>
+            <Button icon="play" idPrefix={`${idPrefix}-play-button`} label="Iniciar serie" level="primary" onPress={handlePlay} size="lg" />
           )}
 
           {paused && (
@@ -1040,7 +841,7 @@ function TrainingSessionLiveScreenContent() {
             testID="training-session-live-complete-modal-backdrop"
           >
             <Pressable className="w-full max-w-md items-center rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-complete-modal-card" onPress={() => {}} testID="training-session-live-complete-modal-card">
-              <MaterialCommunityIcons color="#16a34a" name="check-decagram" size={40} />
+              <MaterialCommunityIcons color={colors.accent} name="check-decagram" size={40} />
               <Text className="mt-2 text-xl font-bold text-on-light dark:text-white" nativeID="training-session-live-complete-modal-title" testID="training-session-live-complete-modal-title">¡Sesión completada!</Text>
               <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-complete-modal-subtitle" testID="training-session-live-complete-modal-subtitle">
                 Completaste todos los ejercicios de la sesión.
@@ -1053,18 +854,7 @@ function TrainingSessionLiveScreenContent() {
                   </Text>
                 </View>
               )}
-              <Pressable
-                className="mt-5 h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-accent-deep dark:border-primary bg-primary-tint active:opacity-80 dark:bg-primary/15"
-                disabled={openingComparison}
-                nativeID="training-session-live-complete-modal-compare-button"
-                onPress={handleOpenComparison}
-                testID="training-session-live-complete-modal-compare-button"
-              >
-                {openingComparison ? <ActivityIndicator color={colors.accent} size="small" /> : <MaterialCommunityIcons color={colors.accent} name="scale-balance" size={18} />}
-                <Text className="text-sm font-semibold text-on-primary-tint dark:text-primary" nativeID="training-session-live-complete-modal-compare-label" testID="training-session-live-complete-modal-compare-label">
-                  Ver comparación con lo planificado
-                </Text>
-              </Pressable>
+              <Button className="mt-5 w-full" icon="scale-balance" idPrefix="training-session-live-complete-modal-compare-button" label="Comparar con lo planificado" level="tonal" loading={openingComparison} onPress={handleOpenComparison} />
               <Button
                 className="mt-3 w-full"
                 idPrefix="training-session-live-complete-modal-close-button"

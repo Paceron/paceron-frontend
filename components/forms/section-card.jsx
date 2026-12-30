@@ -24,7 +24,8 @@ const VARIANT = {
 // children (usado por RegisterScreen). variant='amber' da el tratamiento
 // especial usado para datos de entrenador (local-only, no persistido en
 // backend todavía).
-export function SectionCard({ title, icon, children, collapsible = false, collapsed = false, onToggle, variant = 'default', headerRight = null, scope = 'section-card' }) {
+// `headerRight` va pegado al título (una ayuda, un dato); `action`, a la derecha.
+export function SectionCard({ title, icon, children, collapsible = false, collapsed = false, onToggle, variant = 'default', headerRight = null, action = null, scope = 'section-card' }) {
   const colors = useThemeColors();
   const rotateAnim = useSharedValue(collapsed ? 1 : 0);
   const style = VARIANT[variant] ?? VARIANT.default;
@@ -56,9 +57,10 @@ export function SectionCard({ title, icon, children, collapsible = false, collap
             </Animated.View>
           )}
           {icon ? <MaterialCommunityIcons color={style.icon ? colors[style.icon] : colors.onSurfaceVariant} name={icon} size={18} /> : null}
-          <Text className={`text-base font-bold ${style.title}`} nativeID={`${scope}-title`} testID={`${scope}-title`}>{title}</Text>
+          <Text className={`shrink text-base font-bold ${style.title}`} nativeID={`${scope}-title`} testID={`${scope}-title`}>{title}</Text>
           {headerRight}
         </Header>
+        {action}
       </View>
       {collapsible ? (
         <Collapsible expanded={!collapsed} idPrefix={`${scope}-content`}>

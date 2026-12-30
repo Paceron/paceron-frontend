@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { USER_STATUS_OPTIONS } from '../../utils/user-account-status.js';
 import { Button } from '../shared/button.jsx';
@@ -25,7 +24,6 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="change-user-status-modal-backdrop" onPress={onCancel} testID="change-user-status-modal-backdrop">
         <Pressable className="w-full max-w-sm rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="change-user-status-modal-card" onPress={() => {}} testID="change-user-status-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="change-user-status-modal-header" testID="change-user-status-modal-header">
-            <MaterialCommunityIcons color="#d97706" name="account-cog-outline" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="change-user-status-modal-title" testID="change-user-status-modal-title">
               Cambiar estado de cuenta
             </Text>
@@ -35,29 +33,11 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
             {user.name} {user.surname} ({user.email})
           </Text>
 
-          <ResponsiveSelectField dense hideErrorRow label="Nuevo estado" onChange={setStatus} options={USER_STATUS_OPTIONS} value={status} />
+          <ResponsiveSelectField hideErrorRow label="Nuevo estado" onChange={setStatus} options={USER_STATUS_OPTIONS} value={status} />
 
           <View className="mt-2 flex-row gap-3" nativeID="change-user-status-modal-actions" testID="change-user-status-modal-actions">
             <Button className="flex-1" disabled={loading} idPrefix="change-user-status-modal-cancel-button" label="Cancelar" onPress={onCancel} />
-            <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-xl ${!unchanged ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-              disabled={loading || unchanged}
-              nativeID="change-user-status-modal-confirm-button"
-              onPress={() => onConfirm(status)}
-              testID="change-user-status-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#111518" size="small" />
-              ) : (
-                <Text
-                  className={`text-sm font-semibold ${!unchanged ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
-                  nativeID="change-user-status-modal-confirm-label"
-                  testID="change-user-status-modal-confirm-label"
-                >
-                  Guardar
-                </Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" disabled={unchanged} idPrefix="change-user-status-modal-confirm-button" label="Guardar" level="primary" loading={loading} onPress={() => onConfirm(status)} />
           </View>
         </Pressable>
       </Pressable>

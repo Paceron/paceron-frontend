@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Borrado en bloque de N ejercicios seleccionados — mismo criterio que
 // DeleteCatalogItemModal (individual): si alguno está en uso en
@@ -12,6 +13,7 @@ import { Button } from '../shared/button.jsx';
 // seleccionados (para el conteo/nombres); `withUsage` = el subconjunto
 // que exercisesWithUsage() marcó como en uso.
 export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
   const [understood, setUnderstood] = useState(false);
   const hasUsage = withUsage.length > 0;
@@ -38,7 +40,7 @@ export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, 
         <Pressable className="absolute inset-0" nativeID="bulk-delete-exercises-modal-backdrop" onPress={handleCancel} testID="bulk-delete-exercises-modal-backdrop" />
         <View className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="bulk-delete-exercises-modal-card" testID="bulk-delete-exercises-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="bulk-delete-exercises-modal-header" testID="bulk-delete-exercises-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
+            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
             <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="bulk-delete-exercises-modal-title" testID="bulk-delete-exercises-modal-title">
               Eliminar {items.length} ejercicio{items.length === 1 ? '' : 's'}
             </Text>

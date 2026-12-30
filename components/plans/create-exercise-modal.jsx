@@ -104,9 +104,10 @@ function KindIconPicker({ idPrefix, value, onChange }) {
 // informativo, no una acción pendiente: azul/slate, no ámbar (en este repo ámbar
 // significa "te falta hacer algo", ver team-subscription-pending-banner.jsx).
 function ExerciseInfoBox({ idPrefix, onDismiss, onNeverShow }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-1 flex-row items-start gap-2 rounded-xl border border-sky-200 bg-sky-50 p-3 dark:border-sky-900/50 dark:bg-sky-950/30" nativeID={`${idPrefix}-info-box`} testID={`${idPrefix}-info-box`}>
-      <MaterialCommunityIcons color="#0284c7" name="information-outline" size={18} />
+      <MaterialCommunityIcons color={colors.accent} name="information-outline" size={18} />
       <View className="flex-1" nativeID={`${idPrefix}-info-box-body`} testID={`${idPrefix}-info-box-body`}>
         <Text className="text-xs leading-4 text-sky-900 dark:text-sky-200" nativeID={`${idPrefix}-info-box-text`} testID={`${idPrefix}-info-box-text`}>
           Completá Tiempo Objetivo y Distancia Objetivo con precisión. Estos datos se usan para calcular

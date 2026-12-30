@@ -147,7 +147,7 @@ function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
     <Pressable
       accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
       accessibilityRole="button"
-      className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-red-600 dark:border-red-500' : ''}`}
+      className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-rose-700 dark:border-rose-700' : ''}`}
       disabled={!onSelectAssignment}
       nativeID={idPrefix}
       onPress={() => onSelectAssignment?.(assignment)}
@@ -180,7 +180,7 @@ function UntimedStrip({ untimed, aggregated, onSelectAssignment }) {
           <Pressable
             accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
             accessibilityRole="button"
-            className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-solid border-red-600 dark:border-red-500' : ''}`}
+            className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-solid border-rose-700 dark:border-rose-700' : ''}`}
             disabled={!onSelectAssignment}
             key={assignment.id}
             nativeID={idPrefix}

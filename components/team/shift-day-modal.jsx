@@ -9,6 +9,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Desplaza TODO lo que sigue desde `fromDate` (inclusive) N días adelante
 // — no es "mover este día puntual", el backend corre todas las filas con
@@ -16,6 +17,7 @@ import { Button } from '../shared/button.jsx';
 // stepper +/- reusa el mismo patrón visual que la cantidad de días de un
 // plan (components/plans/training-plan-form-fields.jsx).
 export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDates = [] }) {
+  const colors = useThemeColors();
   const { shiftCalendar, isShifting } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
@@ -81,7 +83,7 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
                 onPress={() => setDays((d) => Math.max(1, d - 1))}
                 testID="shift-day-modal-decrement-button"
               >
-                <MaterialCommunityIcons color="#94a3b8" name="minus" size={18} />
+                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="minus" size={18} />
               </Pressable>
             </IconTooltip>
             <Text className="w-16 text-center text-2xl font-bold text-on-light dark:text-white" nativeID="shift-day-modal-days-value" testID="shift-day-modal-days-value">
@@ -95,7 +97,7 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
                 onPress={() => setDays((d) => d + 1)}
                 testID="shift-day-modal-increment-button"
               >
-                <MaterialCommunityIcons color="#94a3b8" name="plus" size={18} />
+                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={18} />
               </Pressable>
             </IconTooltip>
           </View>

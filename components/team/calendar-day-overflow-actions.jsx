@@ -1,6 +1,7 @@
 import { Pressable, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 const MENU_CLASS = 'flex-row items-center gap-2 px-3 min-h-[44px] py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800';
 // Pill: mismo lenguaje visual que Editar/Estampar en GroupDayContentModal
@@ -18,6 +19,7 @@ const MENU_CLASS = 'flex-row items-center gap-2 px-3 min-h-[44px] py-2 hover:bg-
 // se montan los dos variants a la vez, así que comparten ids sin
 // pisarse -- cada caller pasa su propio `idPrefix`.
 export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onClear, onCancel, onSelect, onShift, idPrefix, variant = 'menu' }) {
+  const colors = useThemeColors();
   const isPill = variant === 'pill';
   const rowClass = MENU_CLASS;
   const textClass = 'text-sm';
@@ -42,7 +44,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
           onPress={onClear}
           testID={`${idPrefix}-clear`}
         >
-          <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
+          <MaterialCommunityIcons color={colors.error} name="trash-can-outline" size={16} />
           <Text className={`${textClass} text-rose-700 dark:text-rose-400`} nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>
             Vaciar día
           </Text>
@@ -56,7 +58,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
           onPress={onCancel}
           testID={`${idPrefix}-cancel`}
         >
-          <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={16} />
+          <MaterialCommunityIcons color={colors.warn} name="calendar-remove-outline" size={16} />
           <Text className={`${textClass} text-amber-700 dark:text-amber-400`} nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
             Cancelar sesión
           </Text>
@@ -69,7 +71,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
         onPress={onSelect}
         testID={`${idPrefix}-select`}
       >
-        <MaterialCommunityIcons color="#64748b" name="checkbox-marked-outline" size={16} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="checkbox-marked-outline" size={16} />
         <Text className={`${textClass} text-on-light dark:text-slate-200`} nativeID={`${idPrefix}-select-label`} testID={`${idPrefix}-select-label`}>
           Elegir varios días
         </Text>
@@ -81,7 +83,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
         onPress={onShift}
         testID={`${idPrefix}-shift`}
       >
-        <MaterialCommunityIcons color="#64748b" name="arrow-right-bold-outline" size={16} />
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-right-bold-outline" size={16} />
         <Text className={`${textClass} text-on-light dark:text-slate-200`} nativeID={`${idPrefix}-shift-label`} testID={`${idPrefix}-shift-label`}>
           Correr días desde acá
         </Text>

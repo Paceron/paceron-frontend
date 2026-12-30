@@ -1,11 +1,13 @@
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Checkbox con label presionable y error opcional debajo.
 // El label se pasa como children para permitir texto enriquecido (ej. un
 // link inline que abre un modal); un Pressable anidado maneja su propio
 // toque sin togglear el checkbox.
 export function CheckboxField({ checked, onChange, error, idPrefix, children }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-2" nativeID={idPrefix} testID={idPrefix}>
       <Pressable
@@ -29,7 +31,7 @@ export function CheckboxField({ checked, onChange, error, idPrefix, children }) 
           testID={`${idPrefix}-box`}
         >
           {checked ? (
-            <MaterialCommunityIcons color="#111518" name="check-bold" size={14} />
+            <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />
           ) : null}
         </View>
 
