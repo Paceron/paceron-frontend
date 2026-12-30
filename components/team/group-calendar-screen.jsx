@@ -1,14 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Calendar } from 'react-native-calendars';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import '../../config/calendarLocale.js';
 import { computeTodayIso } from '../../utils/calendar-today.js';
 import { useThemeColors } from '../../theme/colors.js';
-import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useGroups } from '../../hooks/use-groups.js';
@@ -17,203 +14,34 @@ import { useGroupCalendar, useGroupCalendarMutations, usePrefetchAdjacentGroupCa
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { canAddToSelection } from '../../utils/calendar-selection.js';
-import { KIND_DOT_COLORS } from '../../utils/calendar-kind-colors.js';
-import { buildDayTooltipLabel } from '../../utils/calendar-day-tooltip.js';
 import { hasAssignments } from '../../utils/calendar-day-content.js';
-import { pickRepresentativeAssignment } from '../../utils/calendar-representative-assignment.js';
-import { summarizeMonthAssignments } from '../../utils/calendar-month-summary.js';
-import { monthRange, pad2 } from '../../utils/calendar-month-range.js';
-import { useCalendarActivityStore, useCalendarDateActivity } from '../../store/calendar-activity-store.js';
-import { CalendarAssignmentDots } from '../calendar/calendar-assignment-dots.jsx';
-import { CalendarKindLegend } from '../calendar/calendar-kind-legend.jsx';
+import { monthRange } from '../../utils/calendar-month-range.js';
+import { isCalendarDatePending, useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 import { StampPlanModal } from './stamp-plan-modal.jsx';
 import { ShiftDayModal } from './shift-day-modal.jsx';
 import { CalendarDayMenu } from './calendar-day-menu.jsx';
 import { GroupDayContentModal } from './group-day-content-modal.jsx';
 import { BulkEditDaysModal } from './bulk-edit-days-modal.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { CalendarMonthYearHeader } from '../calendar/calendar-month-year-header.jsx';
-import { CalendarFadeIn } from '../calendar/calendar-fade-in.jsx';
-import { CalendarLoadingSkeleton } from '../calendar/calendar-loading-skeleton.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { CalendarToolbar } from '../calendar/calendar-toolbar.jsx';
+import { MonthBoard } from '../calendar/calendar-boards.jsx';
+import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 
-// Mismos ids/iconos que TABS en training-plans-screen.jsx -- ahí es donde
-// `?tab=` termina resolviendo.
-const CATALOG_QUICK_LINKS = [
-  { id: 'planes', label: 'Planes', icon: 'clipboard-text-outline' },
-  { id: 'sesiones', label: 'Sesiones', icon: 'clipboard-plus-outline' },
-  { id: 'ejercicios', label: 'Ejercicios', icon: 'dumbbell' },
-];
-
-const EMPTY_ASSIGNMENTS = [];
-
-// Celda rellena (hay asignaciones, día ni hoy ni seleccionado ni con el
-// menú abierto -- esos tres ya tienen su propio tratamiento, sin tocar) --
-// color sólido alusivo al kind de la asignación representativa, borde más
-// claro que el relleno para marcar que está ocupada (pedido real
-// 2026-11-09). Vacía sigue igual que siempre (border-slate-200/bg-slate-100,
-// en el branch default de abajo).
-const KIND_FILLED_CLASS = {
-  training: 'border-green-300 bg-green-200 dark:border-green-700 dark:bg-green-800',
-  other: 'border-amber-300 bg-amber-200 dark:border-amber-700 dark:bg-amber-800',
-  cancelled: 'border-rose-300 bg-rose-200 dark:border-rose-700 dark:bg-rose-800',
-};
-
-function CalendarDayCell({ date, state, isToday, isPast, assignments, containerRef, groupId, onOpenMenu, onOpenContent, isMenuOpen, selectionActive, selectionClosedClass, selected, onToggleSelect, canManage }) {
-  const colors = useThemeColors();
-  const { themeMode } = useThemeMode();
-  const isDark = themeMode === 'dark';
-  const cellRef = useRef(null);
-  const isOtherMonth = state === 'disabled';
-  const pending = useCalendarDateActivity(groupId, date.dateString);
-  const hasContent = hasAssignments(assignments);
-  // La asignación "representativa" del día decide el color de fondo
-  // relleno (KIND_FILLED_CLASS más abajo, un solo color por celda) cuando
-  // hay varias con distinto kind -- ver pickRepresentativeAssignment para
-  // la prioridad y por qué es una sola función compartida.
-  const representative = pickRepresentativeAssignment(assignments);
-  // Único cómputo de "cerrado" de la celda (el otro, local y redundante,
-  // se sacó 2026-11-12: comparaba marking contra isCalendarDayClosed con
-  // el mismo bug de abajo, y su único consumo -- la opacidad del punto de
-  // marca -- ya había quedado sin uso). isCalendarDayClosed ya resuelve
-  // bien un día sin contenido (solo compara la fecha contra "hoy" en
-  // Argentina, Ruling C de la Tarea 6: el segundo argumento era
-  // vestigial) -- un día vacío del mes pasado igual cuenta como "cerrado"
-  // a los fines de no mezclarlo con una selección de días futuros.
-  const closedForSelection = isCalendarDayClosed(date.dateString);
-  const canSelect = !selectionActive || selected || canAddToSelection(selectionClosedClass, closedForSelection);
-  // Mismo tratamiento que el resto de los estados especiales (today/
-  // selected/menú abierto): ninguno de esos se toca, solo el día "plano"
-  // (sin ningún estado especial) se parte en vacío/relleno. Antes
-  // excluía 'rest' a propósito (un día de descanso no contaba como
-  // "contenido" y caía en el estilo vacío) -- con el change
-  // multi-assignment-per-day un `rest` ya es contenido como cualquier
-  // otro kind (Ruling A del brief de la Tarea 6), así que el único
-  // criterio que queda es "hay alguna asignación".
-  const isPlainFilledDay = hasContent && !isOtherMonth && !selected && !isMenuOpen && !isToday;
-  const tooltipLabel = buildDayTooltipLabel(assignments);
-  // Difuminado de días pasados (2026-11-11) -- para que los días futuros
-  // "brillen" más por contraste. Solo en el día "plano" (mismo criterio
-  // que isPlainFilledDay más arriba): today/selected/menú abierto ya
-  // tienen su propio tratamiento visual y no se les toca nada acá.
-  const cellOpacity = selectionActive && !canSelect
-    ? 0.35
-    : isPast && !isOtherMonth && !selected && !isMenuOpen && !isToday
-      ? 0.55
-      : 1;
-
-  const handlePress = () => {
-    if (pending || !canManage || isOtherMonth) return;
-    if (selectionActive) {
-      if (!canSelect) return;
-      onToggleSelect(date.dateString);
-      return;
-    }
-    if (hasContent) {
-      onOpenContent(date.dateString);
-      return;
-    }
-    if (!containerRef.current || !cellRef.current) return;
-    containerRef.current.measureInWindow((containerX, containerY) => {
-      cellRef.current?.measureInWindow((x, y, width, height) => {
-        onOpenMenu(date.dateString, { x: x - containerX, y: y - containerY, width, height });
-      });
-    });
-  };
-
-  // `hoverFx` fijo en los 5 casos (presente/ausente siempre igual, mismo
-  // orden) y cada rama declara SIEMPRE bg-* (nunca lo omite) -- antes
-  // `selected`/`isOtherMonth` no declaraban ningún `bg-*` mientras las
-  // otras tres sí, y `hover:`/`transition-all` aparecían solo en algunas
-  // ramas. Con ~30-40 celdas montadas a la vez y `selected`/`isMenuOpen`
-  // cambiando en vivo por toque, eso es el mismo bug de remount nativo que
-  // `role-switch-toggle.jsx` (ver CLAUDE.md) pero multiplicado por celda.
-  // `hover:animate-pulse` sacado (2026-11-10): mismo bug que
-  // role-switch-toggle.jsx#Segment -- en touch el `:hover` queda pegado sin
-  // `mouseleave`, y con ~30-40 celdas montadas la celda recién tocada
-  // quedaba pulsando para siempre. `hover:bg-opacity-60`/`border-4` se
-  // mantienen (un estado pegado sin loop no se nota tanto).
-  const hoverFx = 'transition-all hover:border-4 hover:bg-opacity-60';
-  const borderClass = isOtherMonth
-    ? `${hoverFx} border-2 border-transparent bg-transparent`
-    : selected
-      ? `${hoverFx} border-4 border-accent-deep dark:border-primary bg-transparent`
-      : isMenuOpen
-        ? `${hoverFx} border-4 border-blue-200 bg-blue-100 dark:border-blue-600 dark:bg-blue-500`
-        : isToday
-          ? `${hoverFx} border-2 border-dashed border-accent-deep dark:border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
-          : isPlainFilledDay
-            ? `${hoverFx} border-2 ${KIND_FILLED_CLASS[representative.kind] ?? KIND_FILLED_CLASS.other} dark:hover:bg-opacity-60`
-            : `${hoverFx} border-2 border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
-
-  const cell = (
-    <Pressable
-      ref={cellRef}
-      className={`h-14 w-full items-center justify-center flex-row py-1.5 px-1 gap-1 rounded-xl ${borderClass}`}
-      disabled={pending}
-      nativeID={`group-calendar-day-${date.dateString}`}
-      onPress={handlePress}
-      style={{ opacity: pending ? 1 : cellOpacity }}
-      testID={`group-calendar-day-${date.dateString}`}
-    >
-      <Text
-        className={`text-base font-bold ${isOtherMonth ? 'text-faint-light dark:text-slate-600' : isToday ? 'font-bold text-green-900 dark:text-primary' : 'text-on-light dark:text-slate-200'}`}
-        nativeID={`group-calendar-day-${date.dateString}-label`}
-        testID={`group-calendar-day-${date.dateString}-label`}
-      >
-        {date.day}
-      </Text>
-      {pending && (
-        <ActivityIndicator color={colors.accent} nativeID={`group-calendar-day-${date.dateString}-pending`} size="small" testID={`group-calendar-day-${date.dateString}-pending`} />
-      )}
-      {!pending && hasContent && (
-        <CalendarAssignmentDots
-          assignments={assignments}
-          // Blanco/verde oscuro solo para el punto/ícono del MISMO kind que
-          // el fondo relleno (representative.kind, KIND_FILLED_CLASS más
-          // arriba) -- un punto saturado de ese kind sobre su propio pastel
-          // perdía contraste; uno de otro kind ya se distingue bien por el
-          // cambio de color, no hace falta forzarlo también a blanco.
-          dotColorFor={(a) => (isPlainFilledDay && a.kind === representative?.kind ? (isDark ? '#f0fff0' : '#006400') : (KIND_DOT_COLORS[a.kind] ?? KIND_DOT_COLORS.other))}
-          dotSize={12}
-          idPrefix={`group-calendar-day-${date.dateString}`}
-          iconSize={16}
-          presencialIconColor={isPlainFilledDay ? (isDark ? '#f0fff0' : '#006400') : colors.accent}
-        />
-      )}
-      {!pending && closedForSelection && !isOtherMonth && (
-        <View
-          className="absolute right-1 top-1"
-          nativeID={`group-calendar-day-${date.dateString}-closed-badge`}
-          style={{ opacity: 0.85 }}
-          testID={`group-calendar-day-${date.dateString}-closed-badge`}
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={12} />
-        </View>
-      )}
-    </Pressable>
-  );
-
-  if (!tooltipLabel) return cell;
-
-  return (
-    <IconTooltip idPrefix={`group-calendar-day-${date.dateString}-tooltip`} label={tooltipLabel} wrapperClassName="h-14 w-full">
-      {cell}
-    </IconTooltip>
-  );
-}
+// Alto del menú de un día vacío. En la última semana no entra hacia abajo, así
+// que se abre hacia arriba.
+const DAY_MENU_HEIGHT = 192;
 
 function GroupCalendarScreenContent({ teamId, groupId }) {
   const router = useRouter();
   const colors = useThemeColors();
   const queryClient = useQueryClient();
-  const { colorScheme } = useThemeMode();
   // userId sale directo del auth store (sincrónico) en vez de esperar
   // useUser(userId) — evita una vuelta de red extra antes de poder
   // arrancar el fetch de grupos, mismo valor (ver store/auth-store.js).
@@ -242,9 +70,15 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const { assignments, loading: loadingDays } = useGroupCalendar(groupId, from, to);
   usePrefetchAdjacentGroupCalendar(groupId, visibleYear, visibleMonth);
   const { clearDay, bulkClear, isBulkClearing } = useGroupCalendarMutations(groupId);
+  const activityByScope = useCalendarActivityStore((state) => state.activityByScope);
+  const wide = useContentIsWide();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const goToMonth = (year, month) => {
+    setVisibleYear(year);
+    setVisibleMonth(month);
+  };
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
-  const currentMonthISO = `${visibleYear}-${pad2(visibleMonth)}-01`;
   const screenRootRef = useRef(null);
   const [openDayMenu, setOpenDayMenu] = useState(null);
   const [openDayContent, setOpenDayContent] = useState(null);
@@ -260,24 +94,46 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   // Hermes que corre en nativo, y esta pantalla también renderiza ahí.
   const assignmentsByDate = useMemo(
     () => assignments.reduce((acc, a) => {
-      (acc[a.date] ??= []).push(a);
+      (acc[a.date] ??= []).push({ ...a, groupId });
       return acc;
     }, {}),
     [assignments],
   );
-  const monthCounts = useMemo(() => summarizeMonthAssignments(assignments), [assignments]);
   const shiftActivityDates = useMemo(() => {
     if (!shiftTargetDate) return [];
     return [...new Set(assignments.filter((a) => a.date >= shiftTargetDate).map((a) => a.date))];
   }, [assignments, shiftTargetDate]);
 
-  const handleOpenDayMenu = (dateString, anchor) => {
-    setOpenDayMenu({ date: dateString, anchor });
+  // Los días pasados van atenuados y con candado. Mientras se eligen varios, los
+  // que no se pueden sumar a la selección también se atenúan.
+  const cellState = (date) => {
+    const closed = isCalendarDayClosed(date);
+    const selected = selectedDates.has(date);
+    return {
+      dimmed: selectionActive ? !selected && !canAddToSelection(selectionClosedClass, closed) : date < todayIso,
+      locked: closed,
+      pending: isCalendarDatePending(activityByScope, groupId, date),
+      selected: selected || openDayMenu?.date === date,
+    };
+  };
+
+  const handleDayPress = (date, node) => {
+    if (!canManage) return;
+    if (selectionActive) {
+      if (selectedDates.has(date) || canAddToSelection(selectionClosedClass, isCalendarDayClosed(date))) handleToggleDaySelection(date);
+      return;
+    }
+    if (hasAssignments(assignmentsByDate[date])) {
+      setOpenDayContent(date);
+      return;
+    }
+    screenRootRef.current?.measureInWindow((containerX, containerY) => {
+      node?.measureInWindow((x, y, width, height) => setOpenDayMenu({ date, anchor: { x: x - containerX, y: y - containerY, width, height } }));
+    });
   };
 
   const handleCloseDayMenu = () => setOpenDayMenu(null);
 
-  const handleOpenDayContent = (dateString) => setOpenDayContent(dateString);
   const handleCloseDayContent = () => setOpenDayContent(null);
 
   // Parametrizados por `date` (en vez de leer openDayMenu.date del
@@ -422,164 +278,59 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
       >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="group-calendar-screen-container" testID="group-calendar-screen-container">
         <ScreenHeader
-          actions={<>{selectionActive ? (
-            <View className="ml-auto flex-row items-center gap-2" nativeID="group-calendar-screen-selection-bar" testID="group-calendar-screen-selection-bar">
-              <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">
-                {selectedDates.size} seleccionado{selectedDates.size === 1 ? '' : 's'}
-              </Text>
-              <IconTooltip idPrefix="group-calendar-screen-bulk-clear-button-tooltip" label="Vaciar en lote">
-                <Pressable
-                  accessibilityLabel="Vaciar en lote"
-                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
-                  disabled={selectionClosedClass === true || isBulkClearing}
-                  nativeID="group-calendar-screen-bulk-clear-button"
-                  onPress={handleBulkClear}
-                  testID="group-calendar-screen-bulk-clear-button"
-                >
-                  <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                </Pressable>
-              </IconTooltip>
-              <IconTooltip idPrefix="group-calendar-screen-bulk-edit-button-tooltip" label="Editar en lote">
-                <Pressable
-                  accessibilityLabel="Editar en lote"
-                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
-                  disabled={selectionClosedClass === true}
-                  nativeID="group-calendar-screen-bulk-edit-button"
-                  onPress={() => setBulkEditModalVisible(true)}
-                  testID="group-calendar-screen-bulk-edit-button"
-                >
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={18} />
-                </Pressable>
-              </IconTooltip>
-              <IconTooltip idPrefix="group-calendar-screen-selection-exit-button-tooltip" label="Salir de selección">
-                <Pressable
-                  accessibilityLabel="Salir de selección"
-                  className="h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800"
-                  nativeID="group-calendar-screen-selection-exit-button"
-                  onPress={handleExitSelection}
-                  testID="group-calendar-screen-selection-exit-button"
-                >
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
-                </Pressable>
-              </IconTooltip>
-            </View>
-          ) : null}</>}
+          actions={canManage ? <Button icon="clipboard-text-outline" idPrefix="group-calendar-catalog-link" label="Catálogo" onPress={() => router.push('/training-plans')} /> : null}
           backLabel="Equipo"
           idPrefix="group-calendar-screen"
           onBack={() => router.back()}
-          title={`Calendario de ${group?.name ?? '...'}`}
+          subtitle={canManage ? 'Tocá un día para asignarle algo o ver lo que tiene.' : null}
+          title={group?.name ?? 'Calendario'}
         />
 
-        {/* Accesos directos al catálogo -- la pantalla solo tenía el
-            calendario y sus operaciones, sin salida hacia dónde se define
-            lo que un día termina mostrando (planes/sesiones/ejercicios).
-            Solo para quien administra: un corredor no tiene la ruta
-            /training-plans en su navegación (routes/catalog.js, role:
-            'trainer'). `?tab=` deep-linkea directo a la pestaña, en vez de
-            abrir siempre en "Planes" y obligar a un segundo click. */}
-        {canManage && (
-          <View className="mb-4 flex-row flex-wrap gap-2" nativeID="group-calendar-catalog-links" testID="group-calendar-catalog-links">
-            {CATALOG_QUICK_LINKS.map((link) => (
-              <Pressable
-                className="flex-row items-center gap-1.5 rounded-xl border border-line-light bg-surface-light px-3 py-1.5 hover:bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-surface dark:hover:bg-slate-800"
-                key={link.id}
-                nativeID={`group-calendar-catalog-link-${link.id}`}
-                onPress={() => router.push(`/training-plans?tab=${link.id}`)}
-                testID={`group-calendar-catalog-link-${link.id}`}
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name={link.icon} size={14} />
-                <Text className="text-xs font-medium text-muted-light dark:text-slate-300" nativeID={`group-calendar-catalog-link-${link.id}-label`} testID={`group-calendar-catalog-link-${link.id}-label`}>
-                  {link.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
-
-        <CalendarKindLegend counts={monthCounts} idPrefix="group-calendar-kind-legend" />
-
-        <View
-          className="relative mt-4 rounded-2xl border border-line-light bg-surface-light-2 p-2 dark:border-transparent dark:bg-surface"
-          nativeID="group-calendar-month-view"
-          testID="group-calendar-month-view"
+        <CalendarToolbar
+          idPrefix="group-calendar"
+          month={visibleMonth}
+          onMonthChange={goToMonth}
+          onShift={(amount) => {
+            const next = new Date(visibleYear, visibleMonth - 1 + amount, 1);
+            goToMonth(next.getFullYear(), next.getMonth() + 1);
+          }}
+          onToday={() => goToMonth(today.getFullYear(), today.getMonth() + 1)}
+          year={visibleYear}
         >
-          <CalendarFadeIn key={`${visibleYear}-${visibleMonth}-${colorScheme}`} nativeID="group-calendar-month-view-fade" testID="group-calendar-month-view-fade">
-            <Calendar
-              current={currentMonthISO}
-              customHeaderTitle={
-                <CalendarMonthYearHeader
-                  idPrefix="group-calendar"
-                  month={visibleMonth}
-                  onChange={(year, month) => { setVisibleYear(year); setVisibleMonth(month); }}
-                  year={visibleYear}
-                />
-              }
-              dayComponent={({ date, state }) => (
-                <CalendarDayCell
-                  assignments={assignmentsByDate[date.dateString] ?? EMPTY_ASSIGNMENTS}
-                  canManage={canManage}
-                  containerRef={screenRootRef}
-                  date={date}
-                  groupId={groupId}
-                  isMenuOpen={openDayMenu?.date === date.dateString}
-                  isToday={date.dateString === todayIso}
-                  isPast={date.dateString < todayIso}
-                  onOpenContent={handleOpenDayContent}
-                  onOpenMenu={handleOpenDayMenu}
-                  onToggleSelect={handleToggleDaySelection}
-                  selected={selectedDates.has(date.dateString)}
-                  selectionActive={selectionActive}
-                  selectionClosedClass={selectionClosedClass}
-                  state={state}
-                />
-              )}
-              firstDay={1}
-              onMonthChange={(month) => { setVisibleYear(month.year); setVisibleMonth(month.month); }}
-              theme={{
-                backgroundColor: 'transparent',
-                calendarBackground: 'transparent',
-                textSectionTitleColor: colors.onSurfaceVariant,
-                monthTextColor: colors.onSurface,
-                arrowColor: colors.accent,
-                todayTextColor: colors.accent,
-                textDisabledColor: colors.onSurfaceVariant,
-                textMonthFontFamily: 'Orbitron_700Bold',
-              }}
-            />
-          </CalendarFadeIn>
-          {loadingDays && <CalendarLoadingSkeleton idPrefix="group-calendar-month" surfaceClassName="bg-surface-light-2 dark:bg-surface" />}
-        </View>
-
-        {groups.length > 1 && (
-          <View className="mt-4" nativeID="group-calendar-switch-group-section" testID="group-calendar-switch-group-section">
-            <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="group-calendar-switch-group-label" testID="group-calendar-switch-group-label">
-              Cambiar de grupo
-            </Text>
-            <View className="flex-row flex-wrap gap-2" nativeID="group-calendar-switch-group-list" testID="group-calendar-switch-group-list">
-              {groups.filter((item) => item.id !== groupId).map((item) => (
-                <Pressable
-                  accessibilityRole="button"
-                  className="flex-row items-center gap-1.5 rounded-xl border border-line-light bg-surface-light px-3 py-1.5 active:opacity-70 dark:border-slate-700 dark:bg-surface"
-                  key={item.id}
-                  nativeID={`group-calendar-switch-group-${item.id}`}
-                  onPress={() => router.push(`/teams/${teamId}/groups/${item.id}/calendar`)}
-                  testID={`group-calendar-switch-group-${item.id}`}
-                >
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={14} />
-                  <Text className="text-xs font-medium text-on-light dark:text-slate-200" nativeID={`group-calendar-switch-group-${item.id}-label`} testID={`group-calendar-switch-group-${item.id}-label`}>
-                    {item.name}
-                  </Text>
-                </Pressable>
-              ))}
+          {groups.length > 1 ? (
+            <View className={wide ? 'ml-auto w-60' : 'w-full'} nativeID="group-calendar-switch-group" testID="group-calendar-switch-group">
+              <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Grupo" onChange={(id) => router.replace(`/teams/${teamId}/groups/${id}/calendar`)} options={groups.map((g) => ({ id: g.id, name: g.name }))} required value={groupId} />
             </View>
+          ) : null}
+        </CalendarToolbar>
+
+        {selectionActive ? (
+          <View className="mb-4 flex-row flex-wrap items-center gap-2 rounded-2xl border border-line-light bg-surface-light px-4 py-2.5 dark:border-slate-800 dark:bg-surface" nativeID="group-calendar-screen-selection-bar" testID="group-calendar-screen-selection-bar">
+            <Text className="mr-auto text-sm font-bold text-on-light dark:text-white" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">{selectedDates.size === 1 ? '1 día elegido' : `${selectedDates.size} días elegidos`}</Text>
+            <Button disabled={selectionClosedClass === true} icon="pencil-outline" idPrefix="group-calendar-screen-bulk-edit-button" label="Editar" level="tonal" onPress={() => setBulkEditModalVisible(true)} />
+            <Button disabled={selectionClosedClass === true} icon="trash-can-outline" idPrefix="group-calendar-screen-bulk-clear-button" label="Vaciar" level="dangerQuiet" loading={isBulkClearing} onPress={handleBulkClear} />
+            <Button idPrefix="group-calendar-screen-selection-exit-button" label="Cancelar" onPress={handleExitSelection} />
           </View>
-        )}
+        ) : null}
+
+        <MonthBoard
+          cellState={cellState}
+          daysByDate={assignmentsByDate}
+          groups={groups}
+          loading={loadingDays}
+          month={visibleMonth}
+          onDayPress={handleDayPress}
+          selectedDate={null}
+          showGroups={false}
+          todayIso={todayIso}
+          year={visibleYear}
+        />
       </ScreenCard>
       </ScrollView>
       </PageReveal>
 
       <AnimatedDropdown
-        anchorStyle={openDayMenu ? { left: openDayMenu.anchor.x, top: openDayMenu.anchor.y + openDayMenu.anchor.height + 4 } : {}}
+        anchorStyle={openDayMenu ? { left: Math.max(8, Math.min(openDayMenu.anchor.x, windowWidth - 260)), top: openDayMenu.anchor.y + openDayMenu.anchor.height + DAY_MENU_HEIGHT > windowHeight - 80 ? openDayMenu.anchor.y - DAY_MENU_HEIGHT : openDayMenu.anchor.y + openDayMenu.anchor.height + 4 } : {}}
         onClose={handleCloseDayMenu}
         open={Boolean(openDayMenu)}
       >

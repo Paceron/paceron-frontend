@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useThemeColors } from '../../theme/colors.js';
@@ -9,24 +9,15 @@ import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useMemberCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
 import { useCalendarPeriod } from '../../hooks/use-calendar-period.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { addDays, startOfWeek } from '../../utils/calendar-view-range.js';
 import { computeTodayIso } from '../../utils/calendar-today.js';
-import { formatDisplayDate, formatShortDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
-import { FIELD_LABEL } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SectionTabBar } from '../shared/section-tab-bar.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
+import { TrainingsCalendar } from './trainings-calendar.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { AggregatedMonthView } from './aggregated-month-view.jsx';
-import { AggregatedWeekView } from './aggregated-week-view.jsx';
-import { AggregatedDayView } from './aggregated-day-view.jsx';
-import { CalendarPeriodNav } from './calendar-period-nav.jsx';
-import { CalendarViewToggle } from './calendar-view-toggle.jsx';
-import { AssignmentDetailModal, DayDetailModal } from './day-detail-modal.jsx';
-import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
@@ -43,44 +34,13 @@ function MyCalendarScreenContent() {
   const userId = useAuthStore((s) => s.userId);
 
   const todayIso = useMemo(() => computeTodayIso(), []);
-  const {
-    view,
-    changeView,
-    anchorDate,
-    setAnchorDate,
-    visibleYear,
-    visibleMonth,
-    currentMonthISO,
-    from,
-    to,
-    goToMonth,
-    shiftPeriod,
-    goToToday,
-  } = useCalendarPeriod(todayIso);
+  const period = useCalendarPeriod(todayIso);
+  const { view, changeView, setAnchorDate, visibleYear, visibleMonth, from, to } = period;
   const [filterTeamId, setFilterTeamId] = useState('');
-  const [openDate, setOpenDate] = useState(null);
-  const [focusAssignmentId, setFocusAssignmentId] = useState(null);
-  const [selectedAssignmentId, setSelectedAssignmentId] = useState(null);
-  const [dayModalVisible, setDayModalVisible] = useState(false);
   const activeTab = useCalendarTabStore((s) => s.activeTab);
   const setActiveTab = useCalendarTabStore((s) => s.setActiveTab);
   const appliedDeepLinkRef = useRef(false);
   const normalizedDeepLinkDate = normalizeCalendarDateParam(deepLinkDate);
-
-  // useCallback -- AggregatedMonthView está memoizado (React.memo) para no
-  // re-renderizar el grid de ~35-40 celdas al abrir/cerrar el modal de día,
-  // pero eso no sirve de nada si esta función (pasada como `onDayPress`)
-  // cambia de referencia en cada render: rompe la comparación shallow del
-  // memo igual. Mismo motivo para handleMonthChange más abajo.
-  const openDayModal = useCallback((date) => {
-    setOpenDate(date);
-    setFocusAssignmentId(null);
-    setDayModalVisible(true);
-  }, []);
-
-  const handleMonthChange = useCallback((year, month) => {
-    goToMonth(year, month);
-  }, [goToMonth]);
 
   useEffect(() => {
     if (!normalizedDeepLinkDate || appliedDeepLinkRef.current) return;
@@ -88,8 +48,7 @@ function MyCalendarScreenContent() {
     changeView('month');
     setAnchorDate(normalizedDeepLinkDate);
     setActiveTab('calendario');
-    openDayModal(normalizedDeepLinkDate);
-  }, [changeView, normalizedDeepLinkDate, openDayModal, setActiveTab, setAnchorDate]);
+  }, [changeView, normalizedDeepLinkDate, setActiveTab, setAnchorDate]);
 
   const { days, loading } = useMemberCalendar(userId, from, to);
   usePrefetchAdjacentCalendars('member', userId, visibleYear, visibleMonth, { enabled: view === 'month' });
@@ -110,8 +69,6 @@ function MyCalendarScreenContent() {
     }
     return Array.from(map.values());
   }, [days]);
-  const selectedTeam = teamOptions.find((t) => t.teamId === filterTeamId) ?? null;
-
   const filteredDays = useMemo(
     () => (filterTeamId ? days.filter((d) => d.teamId === filterTeamId) : days),
     [days, filterTeamId],
@@ -121,47 +78,6 @@ function MyCalendarScreenContent() {
     () => (filterTeamId ? upcomingTrainings.filter((t) => t.teamId === filterTeamId) : upcomingTrainings),
     [upcomingTrainings, filterTeamId],
   );
-
-  const daysByDate = useMemo(() => {
-    const map = {};
-    for (const day of filteredDays) {
-      map[day.date] = [...(map[day.date] ?? []), day];
-    }
-    return map;
-  }, [filteredDays]);
-
-  const weekStart = startOfWeek(anchorDate);
-  const weekLabel = `${formatShortDate(weekStart)} – ${formatShortDate(addDays(weekStart, 6))}`;
-  const dayLabel = `${formatWeekdayLabel(anchorDate)}, ${formatDisplayDate(anchorDate)}`;
-
-  const handleWeekDayPress = (date) => {
-    setAnchorDate(date);
-    changeView('day');
-  };
-
-  // La vista Día ya muestra la grilla del día -- tocar una box abre el
-  // detalle de ESA asignación sola (AssignmentDetailModal), no el modal con
-  // la grilla otra vez + el panel apilado encima.
-  const handleDayViewSelect = (assignment) => {
-    setSelectedAssignmentId(assignment.id);
-  };
-
-  // Al cambiar de día o de vista el detalle se cierra: sin esto, volver al
-  // día de una asignación abierta antes (ej. navegar día siguiente → día
-  // anterior) la reabriría sola.
-  useEffect(() => {
-    setSelectedAssignmentId(null);
-  }, [anchorDate, view]);
-
-  const openAssignments = openDate ? daysByDate[openDate] ?? [] : [];
-  const dayViewAssignments = daysByDate[anchorDate] ?? [];
-  // Se resuelve por id contra los datos del día (no se guarda el objeto) así
-  // el panel sigue mostrando datos frescos tras una invalidación; y solo
-  // mientras la vista Día está activa, para no dejarlo abierto al cambiar
-  // de vista.
-  const selectedDayAssignment = view === 'day'
-    ? dayViewAssignments.find((assignment) => String(assignment.id) === String(selectedAssignmentId)) ?? null
-    : null;
 
   const { refreshing, onRefresh } = usePullToRefresh(() => (
     queryClient.invalidateQueries({ queryKey: ['member-calendar', userId] })
@@ -187,122 +103,31 @@ function MyCalendarScreenContent() {
         <SectionTabBar active={activeTab} idPrefix="my-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
 
         {activeTab === 'calendario' && (
-          <>
-            <FilterPanel hasActiveFilters={Boolean(filterTeamId)} idPrefix="my-calendar-screen-filter" onClear={() => setFilterTeamId('')}>
-              <View className="flex-1" nativeID="my-calendar-screen-filter-team-wrapper" testID="my-calendar-screen-filter-team-wrapper">
-                <ResponsiveSelectField
-                  dense
-                  disabled={teamOptions.length === 0}
-                  hideErrorRow
-                  label="Equipo"
-                  onChange={setFilterTeamId}
-                  options={teamOptions.map((t) => ({ id: t.teamId, name: t.teamName }))}
-                  placeholder="Todos los equipos"
-                  value={filterTeamId}
-                />
-              </View>
-              <View className="flex-1" nativeID="my-calendar-screen-filter-group-wrapper" testID="my-calendar-screen-filter-group-wrapper">
-                <Text className={FIELD_LABEL} nativeID="my-calendar-screen-filter-group-field-label" testID="my-calendar-screen-filter-group-field-label">
-                  Grupo
-                </Text>
-                <View
-                  className={`min-h-12 justify-center rounded-xl border px-4 py-2 ${
-                    selectedTeam ? 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900' : 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900/40'
-                  }`}
-                  nativeID="my-calendar-screen-filter-group-value"
-                  testID="my-calendar-screen-filter-group-value"
-                >
-                  <Text
-                    className={`text-sm ${selectedTeam ? 'font-medium text-on-light dark:text-white' : 'text-muted-light dark:text-slate-600'}`}
-                    nativeID="my-calendar-screen-filter-group-value-label"
-                    testID="my-calendar-screen-filter-group-value-label"
-                  >
-                    {selectedTeam ? selectedTeam.groupName : 'Elegí un equipo'}
-                  </Text>
+          <TrainingsCalendar
+            days={filteredDays}
+            filters={teamOptions.length > 1 || filterTeamId ? (
+              <FilterPanel count={filterTeamId ? 1 : 0} idPrefix="my-calendar-screen-filter" onClear={() => setFilterTeamId('')}>
+                <View className="min-w-[200px] flex-1" nativeID="my-calendar-screen-filter-team-wrapper" testID="my-calendar-screen-filter-team-wrapper">
+                  <ResponsiveSelectField className="mb-0" hideErrorRow label="Equipo" onChange={setFilterTeamId} options={teamOptions.map((t) => ({ id: t.teamId, name: `${t.teamName}, grupo ${t.groupName}` }))} placeholder="Todos los equipos" value={filterTeamId} />
                 </View>
-              </View>
-            </FilterPanel>
-
-            <View className="mb-2 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-calendar-header" testID="my-calendar-screen-calendar-header">
-              <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="my-calendar-screen-calendar-section-title" testID="my-calendar-screen-calendar-section-title">
-                Calendario
-              </Text>
-              <View className="flex-1" nativeID="my-calendar-screen-calendar-header-spacer" testID="my-calendar-screen-calendar-header-spacer" />
-              <CalendarViewToggle idPrefix="my-calendar-view-toggle" onChange={changeView} value={view} />
-            </View>
-
-            {view === 'month' ? (
-              <AggregatedMonthView
-                currentMonthISO={currentMonthISO}
-                daysByDate={daysByDate}
-                loading={loading}
-                month={visibleMonth}
-                onDayPress={openDayModal}
-                onMonthChange={handleMonthChange}
-                showCollisions={false}
-                year={visibleYear}
-              />
+              </FilterPanel>
             ) : null}
-
-            {view === 'week' ? (
-              <>
-                <CalendarPeriodNav
-                  idPrefix="my-calendar-week"
-                  label={weekLabel}
-                  onNext={() => shiftPeriod(1)}
-                  onPrev={() => shiftPeriod(-1)}
-                  onToday={goToToday}
-                />
-                <AggregatedWeekView daysByDate={daysByDate} loading={loading} onDayPress={handleWeekDayPress} weekStart={weekStart} />
-              </>
-            ) : null}
-
-            {view === 'day' ? (
-              <>
-                <CalendarPeriodNav
-                  idPrefix="my-calendar-day"
-                  label={dayLabel}
-                  onNext={() => shiftPeriod(1)}
-                  onPrev={() => shiftPeriod(-1)}
-                  onToday={goToToday}
-                />
-                <AggregatedDayView
-                  assignments={dayViewAssignments}
-                  loading={loading}
-                  onSelectAssignment={handleDayViewSelect}
-                />
-              </>
-            ) : null}
-
-            <UpcomingTrainingsGrid aggregated isFetching={upcomingIsFetching} loading={upcomingLoading} role="runner" trainings={filteredUpcomingTrainings} userId={userId} />
-          </>
+            focusDate={normalizedDeepLinkDate}
+            loading={loading}
+            period={period}
+            role="runner"
+            todayIso={todayIso}
+            upcoming={filteredUpcomingTrainings}
+            upcomingFetching={upcomingIsFetching}
+            upcomingLoading={upcomingLoading}
+            userId={userId}
+          />
         )}
 
         {activeTab === 'historial' && <TrainingsHistoryTab role="runner" />}
       </ScreenCard>
       </ScrollView>
       </PageReveal>
-
-      <DayDetailModal
-        aggregated
-        assignments={openAssignments}
-        date={openDate ?? ''}
-        initialAssignmentId={focusAssignmentId}
-        loading={loading}
-        onClose={() => {
-          setDayModalVisible(false);
-          setFocusAssignmentId(null);
-        }}
-        role="runner"
-        visible={dayModalVisible}
-      />
-
-      <AssignmentDetailModal
-        aggregated
-        assignment={selectedDayAssignment}
-        onClose={() => setSelectedAssignmentId(null)}
-        role="runner"
-      />
     </View>
   );
 }

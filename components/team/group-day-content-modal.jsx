@@ -16,7 +16,6 @@ import { AssignmentDetailOverlay } from '../calendar/assignment-detail-overlay.j
 import { Button } from '../shared/button.jsx';
 
 const idPrefix = 'group-day-content-modal';
-const PILL_TEXT_CLASS = 'text-xs font-semibold text-on-light dark:text-slate-200';
 
 // Mismo lookup que day-grid.jsx/day-detail-modal.jsx -- `rest` sigue
 // siendo un kind vivo (ver CLAUDE.md §7.3) y esta función había perdido
@@ -81,7 +80,7 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
             icon="calendar-remove-outline"
             idPrefix={`${panelId}-cancel`}
             label="Cancelar sesión"
-            level="warn"
+            level="dangerQuiet"
             onPress={() => onCancel(assignment)}
             size="sm"
           />
@@ -105,8 +104,6 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
   const router = useRouter();
   const isNarrowWeb = useIsNarrowWeb();
   const isWideLayout = isWeb && !isNarrowWeb;
-  const pillWidthClass = isWideLayout ? 'w-[48%]' : 'w-full';
-  const pillClass = `${pillWidthClass} h-9 flex-row items-center justify-center gap-1.5 rounded-full border border-line-light px-2 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800`;
   const [selected, setSelected] = useState(null);
 
   const list = assignments ?? [];
@@ -160,26 +157,14 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
           testID={`${idPrefix}-card`}
         >
           <ScrollView contentContainerClassName="gap-2 p-4" nativeID={`${idPrefix}-scroll`} testID={`${idPrefix}-scroll`}>
-            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
-              {formatWeekdayLabel(date, { short: true })}, {formatDisplayDate(date)}
+            <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
+              {formatWeekdayLabel(date)} {formatDisplayDate(date)}
             </Text>
 
             <DayGrid assignments={list} onSelectAssignment={setSelected} />
 
             <View className={`mt-2 gap-2 ${isWideLayout ? 'flex-row flex-wrap' : ''}`} nativeID={`${idPrefix}-actions-grid`} testID={`${idPrefix}-actions-grid`}>
-              {!closed && (
-                <Pressable
-                  className={pillClass}
-                  nativeID={`${idPrefix}-stamp`}
-                  onPress={handleStamp}
-                  testID={`${idPrefix}-stamp`}
-                >
-                  <MaterialCommunityIcons color="#64748b" name="stamper" size={14} />
-                  <Text className={PILL_TEXT_CLASS} nativeID={`${idPrefix}-stamp-label`} numberOfLines={1} testID={`${idPrefix}-stamp-label`}>
-                    Estampar plan
-                  </Text>
-                </Pressable>
-              )}
+              {!closed ? <Button icon="stamper" idPrefix={`${idPrefix}-stamp`} label="Estampar plan" level="tonal" onPress={handleStamp} /> : null}
               <CalendarDayOverflowActions
                 closed={closed}
                 hasContent={hasAssignments(list)}
@@ -189,7 +174,6 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
                 onClear={() => handleSecondaryAction(onClear)}
                 onSelect={() => handleSecondaryAction(onSelect)}
                 onShift={() => handleSecondaryAction(onShift)}
-                pillWidthClass={pillWidthClass}
                 variant="pill"
               />
             </View>

@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { canStartSession, isPastSessionDate } from '../../utils/session-start-window.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -12,17 +9,17 @@ import { useRunnerSession } from '../../hooks/use-runner-session.js';
 import { getRunnerSession } from '../../services/runnerSession.js';
 import { buildPendingSessionNavParams } from '../../utils/pending-session-nav.js';
 import { buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
+import { Button } from '../shared/button.jsx';
 import { AthletePickerModal } from '../team/athlete-picker-modal.jsx';
 
-// Punto de entrada del "Registro de Sesión" (spec 2026-09-24):
+// Punto de entrada del "Registro de sesión" (spec 2026-09-24):
 // - Sesión de hoy en ventana → comportamiento previo (Play / aviso web).
-// - Sesión de fecha pasada con instancia → "Registro de Sesión":
+// - Sesión de fecha pasada con instancia → "Registro de sesión":
 //   corredor mobile entra al pre-start (que ramifica según estado runner_session);
 //   corredor web entra directo a la revisión (el modo se decide por estado);
 //   entrenador (web) abre el selector de corredor antes de entrar.
 function RunnerReviewWebButton({ assignment, userId, fill }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
   const { runnerSession, loading } = useRunnerSession(assignment.sessionInstance?.id, userId);
 
@@ -50,24 +47,12 @@ function RunnerReviewWebButton({ assignment, userId, fill }) {
   };
 
   return (
-    <Pressable className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`} nativeID={`start-session-button-${assignment.id}-registro`} onPress={loading ? undefined : handlePress} testID={`start-session-button-${assignment.id}-registro`}>
-      {loading ? (
-        <ActivityIndicator color={colors.onPrimary} size="small" />
-      ) : (
-        <>
-          <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-outline" size={14} />
-          <Text className="text-xs font-semibold text-on-primary" nativeID={`start-session-button-${assignment.id}-registro-label`} testID={`start-session-button-${assignment.id}-registro-label`}>
-            Registro de Sesión
-          </Text>
-        </>
-      )}
-    </Pressable>
+    <Button className={fill ? 'flex-1' : ''} icon="clipboard-text-outline" idPrefix={`start-session-button-${assignment.id}-registro`} label="Registro de sesión" level="tonal" loading={loading} onPress={loading ? undefined : handlePress} size="sm" />
   );
 }
 
 function TrainerReviewButton({ assignment, teamId, fill }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -103,17 +88,7 @@ function TrainerReviewButton({ assignment, teamId, fill }) {
 
   return (
     <>
-      <Pressable
-        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
-        nativeID={`start-session-button-${assignment.id}-ver-registros`}
-        onPress={() => setPickerVisible(true)}
-        testID={`start-session-button-${assignment.id}-ver-registros`}
-      >
-        <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={14} />
-        <Text className="text-xs font-semibold text-on-primary" nativeID={`start-session-button-${assignment.id}-ver-registros-label`} testID={`start-session-button-${assignment.id}-ver-registros-label`}>
-          Ver registros
-        </Text>
-      </Pressable>
+      <Button className={fill ? 'flex-1' : ''} icon="clipboard-text-multiple-outline" idPrefix={`start-session-button-${assignment.id}-ver-registros`} label="Ver registros" level="tonal" onPress={() => setPickerVisible(true)} size="sm" />
       <AthletePickerModal
         excludeUserId={userId}
         onClose={() => setPickerVisible(false)}
@@ -128,7 +103,6 @@ function TrainerReviewButton({ assignment, teamId, fill }) {
 
 export function StartSessionButton({ assignment, role, teamId, fill }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
 
@@ -142,7 +116,7 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
 
   // El estado runner_session del usuario actual manda por encima de la fecha,
   // igual que en el pre-start: una sesión de HOY que ya terminó tiene que
-  // mostrar "Registro de Sesión"/"Ver sesión", no el Play. El entrenador
+  // mostrar "Registro de sesión"/"Ver sesión", no el Play. El entrenador
   // también tiene su propio runner_session (se crea con su Play, se cierra
   // con su finalize -- ver use-trainer-session-runtime.js) así que esta
   // consulta aplica igual para los dos roles -- antes solo corría para
@@ -172,17 +146,7 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
           router.push({ pathname: '/trainer-session-review', params: buildPendingSessionNavParams(assignment) });
         };
         return (
-          <Pressable
-            className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
-            nativeID={`${idPrefix}-ver-sesion`}
-            onPress={handleOpenSummary}
-            testID={`${idPrefix}-ver-sesion`}
-          >
-            <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={14} />
-            <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-ver-sesion-label`} testID={`${idPrefix}-ver-sesion-label`}>
-              Ver sesión
-            </Text>
-          </Pressable>
+          <Button className={fill ? 'flex-1' : ''} icon="clipboard-text-multiple-outline" idPrefix={`${idPrefix}-ver-sesion`} label="Ver sesión" level="tonal" onPress={handleOpenSummary} size="sm" />
         );
       }
       // Async: sin concepto de sesión en vivo del entrenador -- mobile sigue
@@ -198,17 +162,7 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
       router.push('/training-session');
     };
     return (
-      <Pressable
-        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
-        nativeID={`${idPrefix}-registro`}
-        onPress={handleReviewFromNative}
-        testID={`${idPrefix}-registro`}
-      >
-        <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-outline" size={14} />
-        <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-registro-label`} testID={`${idPrefix}-registro-label`}>
-          Registro de Sesión
-        </Text>
-      </Pressable>
+      <Button className={fill ? 'flex-1' : ''} icon="clipboard-text-outline" idPrefix={`${idPrefix}-registro`} label="Registro de sesión" level="tonal" onPress={handleReviewFromNative} size="sm" />
     );
   }
 
@@ -232,16 +186,6 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
   };
 
   return (
-    <Pressable
-      className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
-      nativeID={idPrefix}
-      onPress={handlePress}
-      testID={idPrefix}
-    >
-      <MaterialCommunityIcons color={colors.onPrimary} name="play" size={14} />
-      <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        Ir a entrenamiento
-      </Text>
-    </Pressable>
+    <Button className={fill ? 'flex-1' : ''} icon="play" idPrefix={idPrefix} label="Ir a entrenamiento" level="tonal" onPress={handlePress} size="sm" />
   );
 }

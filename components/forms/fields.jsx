@@ -47,7 +47,7 @@ const SELECT_CLASS_DENSE = 'h-10 flex-1 px-3 py-1 text-sm text-on-light dark:tex
 // `bg-white dark:bg-surface` (en vez de `dark:bg-slate-900`) para que
 // combine con el fondo de la card que lo contiene en vez de un gris
 // genérico.
-const SELECT_CLASS_PLAIN = 'bg-surface-light dark:bg-surface border-0 pl-0 pr-4 py-1 text-sm font-semibold text-on-light dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
+const SELECT_CLASS_PLAIN = 'bg-paper dark:bg-ink border-0 pl-0 pr-4 py-1 text-sm font-semibold text-on-light dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
 // Variante `outline` -- select chico, con borde+fondo propios (a
 // diferencia de SELECT_CLASS_PLAIN) y SIN flechita propia (ni la nativa
 // del navegador, ya cubierta por `appearance-none`, ni una manual

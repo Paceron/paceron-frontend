@@ -20,7 +20,7 @@ export const KIND_ORDER = ['training', 'other', 'cancelled'];
 // 56px): acá hay texto largo encima (GroupDayContentModal,
 // day-detail-modal.jsx).
 export const KIND_CARD_CLASS = {
-  training: 'border-green-200 bg-green-50 dark:border-green-700 dark:bg-green-900/30',
-  other: 'border-amber-200 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/30',
-  cancelled: 'border-rose-200 bg-rose-50 dark:border-rose-700 dark:bg-rose-900/30',
+  training: 'border-transparent bg-tonal dark:bg-tonal-dark',
+  other: 'border-line-strong-light bg-surface-light-2 dark:border-slate-600 dark:bg-surface-2',
+  cancelled: 'border-line-light bg-surface-light-3 dark:border-slate-700 dark:bg-surface-3',
 };
