@@ -46,7 +46,7 @@ function HeaderPanel({ user, fullName, roleLine, onEdit, photo }) {
   const status = user.status && user.status !== 'active' ? (STATUS_LABEL[user.status] ?? user.status) : null;
   return (
     <View className={`mb-4 gap-4 rounded-2xl bg-hero p-5 ${wide ? 'flex-row items-center' : ''}`} nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
-      <View className="min-w-0 flex-1 flex-row items-center gap-4" nativeID="profile-screen-identity" testID="profile-screen-identity">
+      <View className={`flex-row items-center gap-4 ${wide ? 'min-w-0 flex-1' : ''}`} nativeID="profile-screen-identity" testID="profile-screen-identity">
         <AvatarPicker accessibilityLabel="Foto de perfil" fallbackIcon="account" idPrefix="profile-screen-avatar" initials={getUserInitials(user)} error={photo.error} loading={photo.busy} onPick={photo.pick} onRemove={photo.clear} previewUri={photo.preview} size={72} uri={user.photoUrl} />
         <View className="min-w-0 flex-1" nativeID="profile-screen-identity-text" testID="profile-screen-identity-text">
           <Text className="text-[22px] font-bold leading-7 text-on-hero" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>

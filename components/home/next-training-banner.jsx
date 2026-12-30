@@ -7,6 +7,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useNextTrainingBanner } from '../../hooks/use-next-training-banner.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
+import { displayName } from '../../utils/display-name.js';
 import { canStartSession } from '../../utils/session-start-window.js';
 import { isWeb } from '../../utils/platform.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
@@ -492,9 +493,9 @@ function NextTrainingHeroCard({ session, onPress, onAttendancePress, isFetching,
                 )}
               </View>
 
-              <View className="min-w-0 flex-1 gap-1" nativeID={`${idPrefix}-copy`} testID={`${idPrefix}-copy`}>
+              <View className={`gap-1 ${inRow ? 'min-w-0 flex-1' : ''}`} nativeID={`${idPrefix}-copy`} testID={`${idPrefix}-copy`}>
                 <Text className="text-[22px] font-bold leading-7 text-on-hero" nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
-                  {session.sessionInstance?.name ?? 'Entrenamiento'}
+                  {displayName(session.sessionInstance?.name) || 'Entrenamiento'}
                 </Text>
                 <Text className="text-sm text-on-hero" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
                   {[session.teamName, session.groupName, session.isPresencial ? 'Presencial' : 'Asíncrona'].filter(Boolean).join(' · ')}

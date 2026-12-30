@@ -39,7 +39,7 @@ function Hero({ wide, width, height, ...actions }) {
       <View className={`flex-1 px-5 ${wide ? 'pb-12 pt-5' : 'pb-9 pt-3'}`} nativeID={`${id}-content`} style={WRAP} testID={`${id}-content`}>
         <View className="flex-row items-center justify-between" nativeID={`${id}-bar`} testID={`${id}-bar`}>
           <PaceronBrand onDark size={wide ? 24 : 20} />
-          <ThemeToggle />
+          <ThemeToggle tone="side" />
         </View>
         <View className={wide ? 'flex-1 flex-row items-center justify-between gap-10' : 'mt-9'} nativeID={`${id}-body`} testID={`${id}-body`}>
           <View className={wide ? 'w-[560px]' : ''} nativeID={`${id}-copy`} testID={`${id}-copy`}>

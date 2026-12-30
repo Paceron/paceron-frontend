@@ -8,6 +8,9 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { Button } from '../shared/button.jsx';
+import { RoleSwitchToggle } from '../profile/role-switch-toggle.jsx';
+import { ThemeToggle } from '../theme/theme-toggle.jsx';
+import { afterNextPaint } from '../../utils/after-next-paint.js';
 import { isWeb } from '../../utils/platform.js';
 
 const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
@@ -20,33 +23,34 @@ const TONE = {
 // colores que la barra lateral (app-side-nav.jsx): lo que existe en uno tiene
 // que ser alcanzable en el otro.
 //
-// Cerrado queda montado fuera de pantalla; por eso se saca del árbol de
-// accesibilidad, y en web además se oculta de verdad (ver CLAUDE.md, "Drawer de
-// navegación cerrado").
-export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, user, userInitials, roleLabel, otherRoleLabel, onSwitchRole, hasUnread, showAchievements, hasUnseenAchievements, showAdmin, onOpenAdmin }) {
+// Cerrado no existe: se desmonta al terminar la animación, así no se vuelve a
+// dibujar con cada cambio de pantalla. Mientras se cierra sale del árbol de
+// accesibilidad.
+export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, user, userInitials, roleLabel, hasUnread, showAchievements, hasUnseenAchievements, showAdmin, onOpenAdmin }) {
   const router = useRouter();
   const { width: windowWidth } = useWindowDimensions();
-  const { colorScheme, toggleThemeMode } = useThemeMode();
+  const { colorScheme } = useThemeMode();
   const isDark = colorScheme === 'dark';
   const tone = TONE[isDark ? 'dark' : 'light'];
   const logout = useAuthStore((s) => s.logout);
   const [loggingOut, setLoggingOut] = useState(false);
   const width = Math.min(320, Math.round(windowWidth * 0.88));
   const progress = useSharedValue(open ? 1 : 0);
-  const [renderedOnWeb, setRenderedOnWeb] = useState(open);
+  const [mounted, setMounted] = useState(open);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (open && !mounted) return; // espera a que el panel exista para entrar deslizando
     progress.value = reducedMotion ? (open ? 1 : 0) : withTiming(open ? 1 : 0, ANIMATION_CONFIG);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [mounted, open]);
 
   useEffect(() => {
     if (open) {
-      setRenderedOnWeb(true);
+      setMounted(true);
       return undefined;
     }
-    const timer = setTimeout(() => setRenderedOnWeb(false), ANIMATION_CONFIG.duration);
+    const timer = setTimeout(() => setMounted(false), ANIMATION_CONFIG.duration);
     return () => clearTimeout(timer);
   }, [open]);
 
@@ -69,9 +73,11 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
   const panelStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (progress.value - 1) * width }] }), [width]);
   const veilStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
 
+  // Primero se cierra el menú y después se abre la pantalla: montarla en el mismo
+  // cuadro trababa la animación y el toque parecía no responder.
   const goTo = (href) => () => {
-    router.push(href);
     onClose();
+    afterNextPaint(() => router.push(href));
   };
 
   // logout() revoca el refresh token en el backend antes de limpiar el estado:
@@ -113,6 +119,7 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
   };
   const divider = (key) => <View className="my-2 h-px bg-[rgba(243,250,245,0.15)] dark:bg-slate-800" key={key} nativeID={`${idPrefix}-drawer-${key}`} testID={`${idPrefix}-drawer-${key}`} />;
 
+  if (!mounted) return null;
   return (
     <View
       accessibilityElementsHidden={!open}
@@ -120,7 +127,7 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
       importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}
       nativeID={`${idPrefix}-drawer-layer`}
       pointerEvents={open ? 'auto' : 'none'}
-      style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 60 }, isWeb && !renderedOnWeb ? { visibility: 'hidden' } : null]}
+      style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 60 }, null]}
       testID={`${idPrefix}-drawer-layer`}
     >
       <Animated.View nativeID={`${idPrefix}-drawer-veil`} style={[{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(2, 6, 23, 0.5)' }, veilStyle]} testID={`${idPrefix}-drawer-veil`}>
@@ -143,6 +150,7 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
                 <Button idPrefix={`${idPrefix}-drawer-login-button`} label="Ingresar" level="primary" onPress={goTo('/login')} />
               </View>
             )}
+            {user ? <View className="px-3 pt-2" nativeID={`${idPrefix}-drawer-role`} testID={`${idPrefix}-drawer-role`}><RoleSwitchToggle idPrefix={`${idPrefix}-drawer-role-switch`} onClose={onClose} tone="side" /></View> : null}
             <ScrollView className="flex-1" contentContainerClassName="px-3 pb-3" nativeID={`${idPrefix}-drawer-scroll`} showsVerticalScrollIndicator={false} testID={`${idPrefix}-drawer-scroll`}>
               {user ? (
                 <>
@@ -152,13 +160,14 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
                   {showAdmin ? row({ key: 'admin', icon: 'shield-crown-outline', label: 'Administración', onPress: () => { onClose(); onOpenAdmin(); } }) : null}
                   {divider('divider-account')}
                   {row({ key: 'notifications', icon: 'bell-outline', label: 'Notificaciones', onPress: goTo('/notifications'), dot: hasUnread, active: pathname === '/notifications' })}
-                  {otherRoleLabel ? row({ key: 'switch-role', icon: 'swap-horizontal', label: `Cambiar a ${otherRoleLabel}`, onPress: () => { onClose(); onSwitchRole(); } }) : null}
                   {row({ key: 'settings', icon: 'cog-outline', label: 'Ajustes', onPress: goTo('/settings'), active: pathname === '/settings' })}
                 </>
               ) : null}
-              {row({ key: 'theme', icon: isDark ? 'weather-sunny' : 'weather-night', label: isDark ? 'Tema claro' : 'Tema oscuro', onPress: toggleThemeMode })}
-              {user ? row({ key: 'logout', icon: 'logout', label: loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión', onPress: handleLogout, danger: true, busy: loggingOut }) : null}
             </ScrollView>
+            <View className="gap-2 border-t border-[rgba(243,250,245,0.15)] px-3 pb-2 pt-3 dark:border-slate-800" nativeID={`${idPrefix}-drawer-foot`} testID={`${idPrefix}-drawer-foot`}>
+              <ThemeToggle iconOnly={false} idPrefix={`${idPrefix}-drawer-theme`} stretch tone="side" />
+              {user ? row({ key: 'logout', icon: 'logout', label: loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión', onPress: handleLogout, danger: true, busy: loggingOut }) : null}
+            </View>
           </SafeAreaView>
         </View>
       </Animated.View>

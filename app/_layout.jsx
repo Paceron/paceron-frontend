@@ -12,6 +12,7 @@ import { AppProviders } from '../providers/app-providers.jsx';
 import { toastConfig } from '../components/feedback/paceron-toast.jsx';
 import { useThemeMode } from '../providers/theme-provider.jsx';
 import { darkColors, lightColors } from '../theme/colors.js';
+import { PermissionPrompt } from '../components/permissions/permission-prompt.jsx';
 import { RoleSwitchOverlay } from '../components/shell/role-switch-overlay.jsx';
 import { usePushNotifications } from '../hooks/use-push-notifications.js';
 import { isWeb } from '../utils/platform.js';
@@ -79,6 +80,7 @@ export default function RootLayout() {
           <AppProviders>
             <StackNavigator />
             <RoleSwitchOverlay />
+            <PermissionPrompt />
             <Toast config={toastConfig} topOffset={56} />
           </AppProviders>
         </SafeAreaProvider>

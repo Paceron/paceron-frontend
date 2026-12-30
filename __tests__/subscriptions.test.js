@@ -1,4 +1,4 @@
-import { runnerSubscription, sortSubscriptions, teamSubscribers } from '../utils/subscriptions.js';
+import { runnerSubscription, runnerSummary, sortSubscriptions, teamSubscribers } from '../utils/subscriptions.js';
 
 const now = new Date('2026-12-30T15:00:00Z');
 const team = { id: '4', name: 'Fondistas', membershipFee: 5000 };
@@ -28,4 +28,12 @@ test('resumen de un equipo del entrenador', () => {
   expect(teamSubscribers(members, 10)).toEqual({ total: 3, debt: 1, first: 1, ok: 1, max: 10, fill: 0.3, full: false });
   expect(teamSubscribers(members, 3).full).toBe(true);
   expect(teamSubscribers(undefined, null)).toMatchObject({ total: 0, max: null, fill: null, full: false });
+});
+
+test('el encabezado suma lo que hay que pagar, o dice qué sigue', () => {
+  const due = (name, amount, tone, detail, dueAt) => ({ name, amount, tone, detail, dueAt, label: 'Vencida' });
+  expect(runnerSummary([due('A', 5000, 'warn', 'Venció ayer'), due('B', 2000, 'ok', 'Vence en 20 días')])).toEqual({ ok: false, title: 5000, detail: 'A: venció ayer' });
+  expect(runnerSummary([due('A', 5000, 'warn', ''), due('B', 2000, 'warn', '')])).toMatchObject({ title: 7000, detail: 'Una cuota de cada uno de 2 equipos' });
+  expect(runnerSummary([due('A', 1, 'ok', 'Vence en 25 días', 9), due('B', 1, 'ok', 'Vence en 20 días', 3)]).detail).toBe('Lo próximo es B: vence en 20 días.');
+  expect(runnerSummary([due('A', 0, 'ok', '')]).detail).toBe('No tenés cuotas por pagar.');
 });

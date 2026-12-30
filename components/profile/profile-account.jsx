@@ -3,10 +3,11 @@ import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useMpConnectStatus } from '../../hooks/use-mp-connect.js';
-import { useReceivedPaymentsSummary } from '../../hooks/use-payment-history.js';
+import { useReceivedPaymentsSummary, useUpcomingPayments } from '../../hooks/use-payment-history.js';
 import { formatArs } from '../../utils/currency.js';
 import { mpConnectionState } from '../../utils/mp-connect-status.js';
-import { formatDueDate, formatInstallmentCount, formatMonthLong, monthTileContent, selectCurrentAndPrevious } from '../../utils/payments-summary.js';
+import { formatInstallmentCount, formatMonthLong, monthTileContent, selectCurrentAndPrevious } from '../../utils/payments-summary.js';
+import { dueTone, dueWhen } from '../../utils/payment-due.js';
 import { formatTierName } from '../../utils/tier-name.js';
 // Sin extensión: Metro elige la variante web o nativa.
 import { Button } from '../shared/button.jsx';
@@ -15,16 +16,19 @@ import { ConfirmModal } from '../shared/confirm-modal.jsx';
 
 const CARD = 'mb-5 rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface';
 
+// En ancho, una columna por dato. En el teléfono, un renglón con su botón al lado.
 function Cell({ id, label, value, detail, warn = false, action = null, loading = false, index, wide }) {
   const nid = `profile-account-${id}`;
   return (
-    <View className={`gap-1 border-line-light p-4 dark:border-slate-800 ${wide ? 'min-w-0 flex-1' : ''} ${index === 0 ? '' : wide ? 'border-l' : 'border-t'}`} nativeID={nid} testID={nid}>
-      <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${nid}-label`} testID={`${nid}-label`}>{label}</Text>
-      {loading ? <SkeletonBlock height={24} nativeID={`${nid}-loading`} rounded="rounded-md" testID={`${nid}-loading`} width={110} /> : (
-        <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${nid}-value`} style={{ fontVariant: ['tabular-nums'] }} testID={`${nid}-value`}>{value}</Text>
-      )}
-      {detail && !loading ? <Text className={`text-xs leading-4 ${warn ? 'font-semibold text-amber-800 dark:text-amber-400' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${nid}-detail`} testID={`${nid}-detail`}>{detail}</Text> : null}
-      {action ? <View className="mt-auto flex-row pt-2" nativeID={`${nid}-action`} testID={`${nid}-action`}>{action}</View> : null}
+    <View className={`border-line-light dark:border-slate-800 ${wide ? 'min-w-0 flex-1 gap-1 p-4' : 'flex-row items-center gap-3 px-4 py-3.5'} ${index === 0 ? '' : wide ? 'border-l' : 'border-t'}`} nativeID={nid} testID={nid}>
+      <View className={wide ? 'gap-1' : 'min-w-0 flex-1'} nativeID={`${nid}-text`} testID={`${nid}-text`}>
+        <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${nid}-label`} testID={`${nid}-label`}>{label}</Text>
+        {loading ? <SkeletonBlock height={24} nativeID={`${nid}-loading`} rounded="rounded-md" testID={`${nid}-loading`} width={110} /> : (
+          <Text className={`${wide ? 'text-xl' : 'text-lg'} font-bold text-on-light dark:text-white`} nativeID={`${nid}-value`} style={{ fontVariant: ['tabular-nums'] }} testID={`${nid}-value`}>{value}</Text>
+        )}
+        {detail && !loading ? <Text className={`text-xs leading-4 ${warn ? 'font-semibold text-amber-800 dark:text-amber-400' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${nid}-detail`} testID={`${nid}-detail`}>{detail}</Text> : null}
+      </View>
+      {action ? <View className={wide ? 'mt-auto flex-row pt-2' : 'shrink-0'} nativeID={`${nid}-action`} testID={`${nid}-action`}>{action}</View> : null}
     </View>
   );
 }
@@ -37,6 +41,8 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
   const mpStatus = useMpConnectStatus();
   const mp = mpConnectionState(mpStatus);
   const { summary, loading: summaryLoading, failed, refetch: refetchSummary } = useReceivedPaymentsSummary();
+  // La misma cuenta que el Inicio y Finanzas, para que la fecha sea una sola.
+  const planDue = useUpcomingPayments().items.find((item) => item.tierRoleName === 'entrenador') ?? null;
   const [confirmTier, setConfirmTier] = useState(false);
   const { current } = selectCurrentAndPrevious(summary?.monthly);
   const collected = monthTileContent(current, 'net');
@@ -52,7 +58,8 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
       id: 'renewal',
       label: `Suscripción, cuota ${renewal.installmentNumber}`,
       value: formatArs(renewal.installmentAmount),
-      detail: renewal.nextDueDate ? `Vence el ${formatDueDate(renewal.nextDueDate)}` : null,
+      detail: planDue ? dueWhen(planDue) : null,
+      warn: Boolean(planDue) && dueTone(planDue) !== 'normal',
       action: <Button disabled={confirming} idPrefix="profile-screen-pay-renewal-button" label={confirming ? 'Confirmando…' : 'Pagar cuota'} level="tonal" loading={paying} onPress={() => onPay(renewal)} size="sm" />,
     },
     {

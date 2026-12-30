@@ -62,7 +62,7 @@ function SessionRow({ session, isWide, onPress, first }) {
       onPress={onPress}
       testID={id}
     >
-      <View className="min-w-0 flex-1 flex-row items-center gap-3" nativeID={`${id}-main`} testID={`${id}-main`}>
+      <View className={`flex-row items-center gap-3 ${isWide ? 'min-w-0 flex-1' : ''}`} nativeID={`${id}-main`} testID={`${id}-main`}>
         <View className="min-w-0 flex-1" nativeID={`${id}-text`} testID={`${id}-text`}>
           <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>{formatComparisonDate(session.date)}, {sessionStatusLabel(session.status).toLowerCase()}</Text>
           <Text className="mt-0.5 text-[15px] font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>{session.sessionName}</Text>

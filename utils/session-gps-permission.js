@@ -1,5 +1,7 @@
 import * as Location from 'expo-location';
+import { usePermissionPromptStore } from '../store/permission-prompt-store.js';
 import { logDebug } from './debug-log.js';
+import { openAppSettings } from './open-app-settings.js';
 
 // Pide el permiso de ubicación foreground, con el mismo logging/guard de
 // error en los dos callers reales de hoy (session-pre-start-screen.jsx y
@@ -10,7 +12,12 @@ import { logDebug } from './debug-log.js';
 export async function requestSessionGpsPermission(logPrefix = '[pre-start]') {
   const startedAt = Date.now();
   try {
-    const permission = await Location.requestForegroundPermissionsAsync();
+    const current = await Location.getForegroundPermissionsAsync();
+    if (current.granted) return true;
+    const blocked = !current.canAskAgain;
+    if (!(await usePermissionPromptStore.getState().ask('location', { blocked }))) return false;
+    if (blocked) await openAppSettings();
+    const permission = blocked ? await Location.getForegroundPermissionsAsync() : await Location.requestForegroundPermissionsAsync();
     logDebug(`${logPrefix} permiso GPS resuelto (${Date.now() - startedAt}ms) granted=${permission.granted}`);
     return Boolean(permission.granted);
   } catch (error) {

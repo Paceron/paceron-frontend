@@ -4,12 +4,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { displayName } from '../../utils/display-name.js';
 import { formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { toISODate } from '../../utils/home-week.js';
 import { HomeCard } from './home-card.jsx';
 
 const MAX_CHIPS = 2;
-const nameOf = (item) => item.sessionInstance?.name ?? item.otherName ?? 'Entrenamiento';
+const nameOf = (item) => displayName(item.sessionInstance?.name ?? item.otherName) || 'Entrenamiento';
 const CHIP = {
   presencial: 'bg-tonal dark:bg-tonal-dark',
   async: 'border border-dashed border-accent-deep dark:border-primary',
@@ -32,7 +33,7 @@ export function HomeWeekCard({ week }) {
   const busy = week.some((day) => day.items.length > 0);
 
   return (
-    <HomeCard className="flex-1" idPrefix="home-week" title="Próximos 7 días">
+    <HomeCard className={wide ? 'flex-1' : ''} idPrefix="home-week" title="Próximos 7 días">
       <View className="-mx-1.5 flex-row" nativeID="home-week-days" testID="home-week-days">
         {week.map((day) => {
           const id = `home-week-${day.date}`;
@@ -82,11 +83,12 @@ export function HomeWeekCard({ week }) {
 export function HomeAfterCard({ items }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const wide = useContentIsWide();
   const calendar = useCalendarRoute();
   const today = toISODate(new Date());
 
   return (
-    <HomeCard actionLabel="Calendario" className="flex-1" idPrefix="home-after" onAction={() => router.push(calendar)} title="Después">
+    <HomeCard actionLabel="Calendario" className={wide ? 'flex-1' : ''} idPrefix="home-after" onAction={() => router.push(calendar)} title="Después">
       {items.length === 0 ? (
         <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="home-after-empty" testID="home-after-empty">No hay más entrenamientos programados.</Text>
       ) : items.map((item, index) => {

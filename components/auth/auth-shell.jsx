@@ -86,7 +86,7 @@ export function AuthShell({ title, subtitle, aside, maxWidth = 420, onBack, chil
             <TrackField height={250} id="auth-shell-track" rotate={-14} style={{ left: 40, top: -46 }} width={560} />
             <View className="flex-row items-center justify-between px-5 pt-3" nativeID="auth-shell-bar" testID="auth-shell-bar">
               <PaceronBrand onDark size={20} />
-              <ThemeToggle />
+              <ThemeToggle tone="side" />
             </View>
           </View>
           <View className="-mt-6 flex-1 overflow-hidden rounded-t-[24px] bg-paper dark:bg-ink" nativeID="auth-shell-main" testID="auth-shell-main">{form}</View>

@@ -38,14 +38,14 @@ function Chip({ id, label, onRemove }) {
   );
 }
 
-function RangePair({ id, title, unit, suggestions, from, to, errors, onFrom, onTo }) {
+function RangePair({ id, title, unit, suggestions, from, to, errors, onFrom, onTo, stacked }) {
   const field = (side, value, onChange, error) => (
     <View className="min-w-0 flex-1" nativeID={`${id}-${side}-slot`} testID={`${id}-${side}-slot`}>
       <NumberFieldWithSuggestions accessibilityLabel={`${title} ${side === 'from' ? 'desde' : 'hasta'}`} className="mb-0" dense error={error} idPrefix={`${id}-${side}`} label={side === 'from' ? 'Desde' : 'Hasta'} labelClassName="mb-1 text-[11px] text-muted-light dark:text-slate-400" onChange={onChange} suggestions={suggestions} unit={unit} value={value} />
     </View>
   );
   return (
-    <View className="min-w-0 flex-1" nativeID={id} testID={id}>
+    <View className={stacked ? '' : 'min-w-0 flex-1'} nativeID={id} testID={id}>
       <Text className="mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-title`} testID={`${id}-title`}>{title}</Text>
       <View className="flex-row gap-3" nativeID={`${id}-fields`} testID={`${id}-fields`}>
         {field('from', from, onFrom, errors.from)}
@@ -121,8 +121,8 @@ export function FilterToolbar({ applied, dateRange, groups = [], athletes = [], 
 
   const rangeFields = (
     <View className={isNarrow ? 'gap-3' : 'flex-row gap-6'} nativeID={`${ID}-ranges`} testID={`${ID}-ranges`}>
-      <RangePair errors={{ from: rangeErrors.distanceFrom, to: rangeErrors.distanceTo }} from={ranges.distanceFrom} id={`${ID}-distance`} onFrom={(v) => setRanges((r) => ({ ...r, distanceFrom: v }))} onTo={(v) => setRanges((r) => ({ ...r, distanceTo: v }))} suggestions={DISTANCE_SUGGESTIONS_KM} title="Distancia de la serie" to={ranges.distanceTo} unit="km" />
-      <RangePair errors={{ from: rangeErrors.timeFrom, to: rangeErrors.timeTo }} from={ranges.timeFrom} id={`${ID}-time`} onFrom={(v) => setRanges((r) => ({ ...r, timeFrom: v }))} onTo={(v) => setRanges((r) => ({ ...r, timeTo: v }))} suggestions={TIME_SUGGESTIONS_MIN} title="Tiempo de la serie" to={ranges.timeTo} unit="min" />
+      <RangePair stacked={isNarrow} errors={{ from: rangeErrors.distanceFrom, to: rangeErrors.distanceTo }} from={ranges.distanceFrom} id={`${ID}-distance`} onFrom={(v) => setRanges((r) => ({ ...r, distanceFrom: v }))} onTo={(v) => setRanges((r) => ({ ...r, distanceTo: v }))} suggestions={DISTANCE_SUGGESTIONS_KM} title="Distancia de la serie" to={ranges.distanceTo} unit="km" />
+      <RangePair stacked={isNarrow} errors={{ from: rangeErrors.timeFrom, to: rangeErrors.timeTo }} from={ranges.timeFrom} id={`${ID}-time`} onFrom={(v) => setRanges((r) => ({ ...r, timeFrom: v }))} onTo={(v) => setRanges((r) => ({ ...r, timeTo: v }))} suggestions={TIME_SUGGESTIONS_MIN} title="Tiempo de la serie" to={ranges.timeTo} unit="min" />
     </View>
   );
   const dateFields = (

@@ -61,7 +61,7 @@ function SetRow({ set, planned, isWide, idPrefix, hideCompliance }) {
           Planificado: {set.extra ? 'fuera del plan' : planned}
         </Text>
       </View>
-      <View className="min-w-0 flex-1" nativeID={`${id}-actual`} testID={`${id}-actual`}>
+      <View className={isWide ? 'min-w-0 flex-1' : ''} nativeID={`${id}-actual`} testID={`${id}-actual`}>
         <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${id}-actual-text`} testID={`${id}-actual-text`}>
           Realizado: {setActualLabel(set)}{pace ? ` · ${pace}` : ''}{set.rpe != null ? ` · RPE ${set.rpe}` : ''}
         </Text>

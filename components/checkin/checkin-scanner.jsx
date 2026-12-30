@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useCheckinStore } from '../../store/checkin-store.js';
 import { useSaveCheckin } from '../../hooks/use-checkin.js';
@@ -11,11 +10,11 @@ import { parseCheckinQrPayload } from '../../utils/checkin-qr-url.js';
 import { destinationForOutcome, toOutcome } from '../../utils/checkin-outcome.js';
 import { MIN_WAITING_MS, waitMinimum } from '../../utils/checkin-waiting.js';
 import { notifyError, notifySuccess } from '../../utils/haptics.js';
+import { openAppSettings } from '../../utils/open-app-settings.js';
 import { goBackOr } from '../../utils/go-back.js';
-import { ScreenCard } from '../shared/screen-card.jsx';
 import { CheckinWaitingOverlay } from './checkin-waiting-overlay.jsx';
 import { CheckinResult } from './checkin-result.jsx';
-import { Button } from '../shared/button.jsx';
+import { PermissionScreen } from '../permissions/permission-screen.jsx';
 
 // Máquina de fases (D8): `scanning` → `submitting` → `result`. El overlay
 // aparece en `submitting` y el resultado en `result`. No hay polling ni estado
@@ -35,7 +34,13 @@ export function CheckinScanner() {
 
   const [phase, setPhase] = useState(PHASE.SCANNING);
   const [outcome, setOutcome] = useState(null);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, readPermission] = useCameraPermissions();
+  // Al volver de los ajustes, la cámara tiene que abrir sola.
+  const askCamera = async () => {
+    if (permission.canAskAgain) return requestPermission();
+    await openAppSettings();
+    return readPermission();
+  };
 
   const { saveCheckin } = useSaveCheckin();
 
@@ -124,7 +129,7 @@ export function CheckinScanner() {
   }
 
   if (!permission.granted) {
-    return <CameraPermissionNotice canAsk={permission.canAskAgain} onRequest={requestPermission} />;
+    return <PermissionScreen blocked={!permission.canAskAgain} idPrefix="checkin-permission" kind="camera" onAccept={askCamera} onSkip={() => goBackOr(router)} skipLabel="Volver" />;
   }
 
   const showCamera = phase === PHASE.SCANNING || phase === PHASE.SUBMITTING;
@@ -163,7 +168,7 @@ export function CheckinScanner() {
               testID="checkin-scanner-brand-plate"
             >
               <Image
-                contentFit="contain"
+                resizeMode="contain"
                 nativeID="checkin-scanner-logo"
                 source={require('../../assets/paceron-symbol-transparent.png')}
                 style={{ height: 44, width: 48 }}
@@ -234,39 +239,6 @@ function ScanFrame() {
       <View className={`${bracket} rounded-tr-lg border-r-4 border-t-4`} style={{ left: side + size - arm, top, width: arm, height: arm }} nativeID="checkin-scanner-corner-tr" testID="checkin-scanner-corner-tr" />
       <View className={`${bracket} rounded-bl-lg border-b-4 border-l-4`} style={{ left: side, top: top + size - arm, width: arm, height: arm }} nativeID="checkin-scanner-corner-bl" testID="checkin-scanner-corner-bl" />
       <View className={`${bracket} rounded-br-lg border-b-4 border-r-4`} style={{ left: side + size - arm, top: top + size - arm, width: arm, height: arm }} nativeID="checkin-scanner-corner-br" testID="checkin-scanner-corner-br" />
-    </View>
-  );
-}
-
-// Sin cámara no hay nada que hacer. Mientras el sistema deje pedir el permiso,
-// se pide acá; cuando ya no, queda habilitarlo desde los ajustes.
-function CameraPermissionNotice({ canAsk, onRequest }) {
-  const colors = useThemeColors();
-
-  return (
-    <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="checkin-permission-root" testID="checkin-permission-root">
-      <ScreenCard nativeID="checkin-permission-container" testID="checkin-permission-container">
-        <View className="items-center" nativeID="checkin-permission-content" testID="checkin-permission-content">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="camera-off" size={40} />
-          <Text className="mt-4 text-center text-base font-bold text-on-light dark:text-white" nativeID="checkin-permission-title" testID="checkin-permission-title">
-            Necesitamos la cámara
-          </Text>
-          <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkin-permission-hint" testID="checkin-permission-hint">
-            {canAsk
-              ? 'Para leer el QR de la sesión.'
-              : 'Para leer el QR de la sesión. El permiso está denegado: habilitalo desde los ajustes del sistema.'}
-          </Text>
-
-          {canAsk ? (
-            <Button className="mt-6" idPrefix="checkin-permission-retry-button" label="Permitir cámara" level="primary" onPress={onRequest} size="lg" />
-          ) : (
-            <>
-              <Button accessibilityLabel="Abrir los ajustes del sistema" className="mt-6" idPrefix="checkin-permission-settings-button" label="Abrir ajustes" level="primary" onPress={() => Linking.openSettings()} size="lg" />
-              <Button accessibilityLabel="Volver a pedir el permiso" className="mt-3" idPrefix="checkin-permission-retry-button" label="Volver a pedir" onPress={onRequest} />
-            </>
-          )}
-        </View>
-      </ScreenCard>
     </View>
   );
 }

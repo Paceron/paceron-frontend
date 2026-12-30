@@ -5,6 +5,7 @@ import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { PaceronBrand } from '../brand/paceron-brand.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { ThemeToggle } from '../theme/theme-toggle.jsx';
 import { LAYOUT } from '../../theme/tokens.js';
 
 // Barra lateral de la web (DESIGN.md, "Navigation"). Es oscura en los dos temas:
@@ -104,7 +105,7 @@ export function AppSideNav({ routes, pathname, wide, canToggle, onToggle, user, 
 
       <View className="gap-0.5 px-3.5 pb-3.5" nativeID="side-nav-foot" testID="side-nav-foot">
         <SideItem active={isActive('/notifications')} dot={hasUnread} icon="bell-outline" id="side-nav-item-notifications" label="Notificaciones" onPress={go('/notifications')} wide={wide} />
-        <SideItem icon={isDark ? 'weather-sunny' : 'weather-night'} id="side-nav-item-theme" label={isDark ? 'Tema claro' : 'Tema oscuro'} onPress={toggleThemeMode} role="button" wide={wide} />
+        {wide ? <ThemeToggle className="my-1" iconOnly={false} idPrefix="side-nav-theme" stretch tone="side" /> : <SideItem icon={isDark ? 'white-balance-sunny' : 'weather-night'} id="side-nav-item-theme" label={isDark ? 'Tema claro' : 'Tema oscuro'} onPress={toggleThemeMode} role="button" wide={false} />}
         <Divider id="side-nav-divider-user" />
         <Pressable
           accessibilityLabel={user?.name ? `Menú de ${user.name}` : 'Menú de usuario'}

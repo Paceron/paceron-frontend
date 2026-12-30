@@ -50,7 +50,7 @@ function DropdownMenu({ user, roleLabel, onClose }) {
 
         {hasTrainerRole && (
           <>
-            <View className="items-center px-3 py-3" nativeID="web-shell-dropdown-role-switch-row" testID="web-shell-dropdown-role-switch-row">
+            <View className="px-3 py-3" nativeID="web-shell-dropdown-role-switch-row" testID="web-shell-dropdown-role-switch-row">
               <RoleSwitchToggle idPrefix="web-shell-dropdown-role-switch-toggle" onClose={onClose} />
             </View>
             <View className="mx-4 border-t border-line-light dark:border-slate-800" nativeID="web-shell-dropdown-divider-role" testID="web-shell-dropdown-divider-role" />

@@ -152,7 +152,7 @@ export function RunnerKpisCard() {
         testID="runner-kpis-header"
       >
         <View
-          className="min-w-0 flex-1"
+          className="min-w-0"
           nativeID="runner-kpis-header-text"
           style={{ zIndex: infoTooltipOpen ? 1 : 0 }}
           testID="runner-kpis-header-text"

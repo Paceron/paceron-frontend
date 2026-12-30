@@ -82,7 +82,7 @@ function TierCard({ tier, isCurrent, loading, disabled, onUpgrade, currentTierNa
       nativeID={idPrefix}
       testID={idPrefix}
     >
-      <View className="flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
+      <View className="grow" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
         <Text className="text-lg font-bold capitalize text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{formatTierDisplayName(tier.name)}</Text>
         <View className="mt-1 flex-row items-baseline gap-1" nativeID={`${idPrefix}-price-row`} testID={`${idPrefix}-price-row`}>
           <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-price`} testID={`${idPrefix}-price`}>{formatTierPrice(tier.tierAmount, tier.paymentRequired)}</Text>

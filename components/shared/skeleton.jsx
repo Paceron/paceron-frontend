@@ -1,19 +1,27 @@
-import { useEffect } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, Easing } from 'react-native-reanimated';
 
-function useShimmer() {
+// Dentro de un SkeletonPulse late el grupo entero: un reloj en vez de uno por
+// silueta, que en un teléfono se nota.
+const InsidePulse = createContext(false);
+
+function useShimmer(still = false) {
   const opacity = useSharedValue(0.35);
   // Con movimiento reducido queda quieta: la forma y el color ya dicen "cargando".
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (still) {
+      opacity.value = 1;
+      return;
+    }
     if (reducedMotion) {
       opacity.value = 0.6;
       return;
     }
     opacity.value = withRepeat(withTiming(0.85, { duration: 800, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [opacity, reducedMotion]);
+  }, [opacity, reducedMotion, still]);
 
   return useAnimatedStyle(() => ({ opacity: opacity.value }));
 }
@@ -22,7 +30,7 @@ function useShimmer() {
 // adentro, nunca en el animado: `Animated.*` las ignora, y por eso la silueta
 // estuvo invisible en casi todas las pantallas.
 export function SkeletonBlock({ width, height, rounded = 'rounded-lg', className = '', nativeID, style, testID }) {
-  const shimmerStyle = useShimmer();
+  const shimmerStyle = useShimmer(useContext(InsidePulse));
   return (
     <View className={className} nativeID={nativeID} style={[{ height, width }, style]} testID={testID}>
       <Animated.View nativeID={nativeID ? `${nativeID}-pulse` : undefined} style={[{ height: '100%', width: '100%' }, shimmerStyle]} testID={testID ? `${testID}-pulse` : undefined}>
@@ -41,7 +49,7 @@ export function SkeletonPulse({ children, className = '', nativeID, testID }) {
   return (
     <Animated.View nativeID={`${nativeID}-animated`} style={shimmerStyle} testID={`${testID}-animated`}>
       <View className={className} nativeID={nativeID} testID={testID}>
-        {children}
+        <InsidePulse.Provider value>{children}</InsidePulse.Provider>
       </View>
     </Animated.View>
   );

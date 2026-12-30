@@ -41,7 +41,6 @@ export function CheckinWaitingOverlay({ visible }) {
         <Image
           accessibilityIgnoresInvertColors
           accessibilityLabel="Animación de un corredor corriendo"
-          contentFit="contain"
           nativeID="checkin-waiting-overlay-animation"
           resizeMode="contain"
           source={require('../../assets/paceron-runner-waiting.gif')}

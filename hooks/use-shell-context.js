@@ -14,11 +14,9 @@ export function useShellContext() {
   const userId = useAuthStore((s) => s.userId);
   // activeRole y no el rol asignado: el menú sigue al rol que se está viendo.
   const activeRole = useAuthStore((s) => s.activeRole);
-  const switchRole = useAuthStore((s) => s.switchRole);
   const { user } = useUser(userId);
   const { roles } = usePermissions(userId);
   const isTrainer = activeRole === 'trainer';
-  const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const showAdmin = roles.some((r) => r.name === 'admin');
   const { invitations } = useMyInvitations(user?.userId, user?.email);
   const pendingRequests = usePendingRequestsCount(isTrainer);
@@ -33,8 +31,6 @@ export function useShellContext() {
     user,
     userInitials: user ? getUserInitials(user) : '',
     roleLabel: isTrainer ? 'Entrenador' : 'Corredor',
-    otherRoleLabel: hasTrainerRole ? (isTrainer ? 'corredor' : 'entrenador') : null,
-    onSwitchRole: switchRole,
     // Notificaciones no va en la lista: tiene su lugar fijo.
     routes: getRoutesByRole(activeRole).filter((route) => route.name !== 'notifications'),
     // Cuenta los dos roles: lo que espera en el otro también se tiene que ver.

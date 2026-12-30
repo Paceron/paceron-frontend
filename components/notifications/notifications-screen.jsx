@@ -232,7 +232,7 @@ function NotificationsScreenContent() {
             className="mb-5"
             idPrefix="notifications-screen-role"
             onChange={setRole}
-            options={[{ id: 'runner', label: 'Como corredor', count: unread.runner || null }, { id: 'trainer', label: 'Como entrenador', count: unread.trainer || null }]}
+            options={[{ id: 'runner', label: 'Corredor', count: unread.runner || null }, { id: 'trainer', label: 'Entrenador', count: unread.trainer || null }]}
             value={role}
           />
         ) : null}
