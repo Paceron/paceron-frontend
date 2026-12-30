@@ -26,9 +26,9 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
     : 'Dejalo vacío si el equipo es gratis. Para cobrar necesitás tu cuenta de Mercado Pago conectada.';
   return (
     <>
-      <InputField autoFocus={autoFocusName} dense error={form.errors.name} label="Nombre del equipo" onChange={form.setName} placeholder="Ej. Corredores del Sur" value={form.name} />
+      <InputField autoFocus={autoFocusName} className="mb-3" error={form.errors.name} label="Nombre del equipo" onChange={form.setName} placeholder="Ej. Corredores del Sur" value={form.name} />
 
-      <InputField dense label="Descripción del equipo (opcional)" multiline numberOfLines={3} onChange={form.setDescription} placeholder="Contales a los corredores de qué se trata este equipo." value={form.description} />
+      <InputField className="mb-3" label="Descripción del equipo (opcional)" multiline numberOfLines={3} onChange={form.setDescription} placeholder="Contales a los corredores de qué se trata este equipo." value={form.description} />
 
       <View className="mb-5 mt-2" nativeID="team-general-info-fields-location-section" testID="team-general-info-fields-location-section">
         <Text className={FIELD_LABEL} nativeID="team-general-info-fields-location-label" testID="team-general-info-fields-location-label">Ubicación del equipo</Text>
@@ -45,7 +45,7 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
           <ResponsiveSelectField error={form.errors.level} label="Nivel del equipo" onChange={form.setLevel} options={LEVEL_OPTIONS} placeholder="Elegir nivel" value={form.level} />
         </Col>
         <Col>
-          <InputField dense error={form.errors.maxMembers} hint={`Tu plan permite hasta ${maxAllowed}.`} keyboardType="number-pad" label="Máx. de integrantes" onChange={form.setMaxMembers} placeholder={String(maxAllowed)} value={form.maxMembers} />
+          <InputField className="mb-3" error={form.errors.maxMembers} hint={`Tu plan permite hasta ${maxAllowed}.`} keyboardType="number-pad" label="Máx. de integrantes" onChange={form.setMaxMembers} placeholder={String(maxAllowed)} value={form.maxMembers} />
         </Col>
       </Row>
 
@@ -59,7 +59,7 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
         value={form.membershipFee}
       />
 
-      <InputField dense label="Requerimientos de entrada al equipo" multiline numberOfLines={3} onChange={form.setRequirements} placeholder="Ej. Ritmo promedio, disponibilidad horaria, experiencia previa." value={form.requirements} />
+      <InputField className="mb-3" label="Requerimientos de entrada al equipo" multiline numberOfLines={3} onChange={form.setRequirements} placeholder="Ej. Ritmo promedio, disponibilidad horaria, experiencia previa." value={form.requirements} />
     </>
   );
 }

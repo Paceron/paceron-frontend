@@ -104,8 +104,10 @@ function AssignmentCardContent({ assignment, aggregated, idPrefix, compact, text
             </Text>
           ) : (
             <Text className="text-[11px]" nativeID={`${idPrefix}-meta`} numberOfLines={1} style={textStyle} testID={`${idPrefix}-meta`}>
-              {assignment.timeFrom && assignment.timeTo ? `${assignment.timeFrom}–${assignment.timeTo}` : kindLabel(assignment)}
-              {aggregated && assignment.groupName ? ` · ${assignment.groupName}` : ''}
+              {[
+                assignment.timeFrom && assignment.timeTo ? `${assignment.timeFrom} a ${assignment.timeTo}` : assignment.kind === 'other' ? null : kindLabel(assignment),
+                aggregated ? assignment.groupName : null,
+              ].filter(Boolean).join(' · ')}
             </Text>
           )}
           {collision && (

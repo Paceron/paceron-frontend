@@ -81,8 +81,8 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
             </View>
 
             <View className="gap-3" nativeID="create-group-modal-fields" testID="create-group-modal-fields">
-              <InputField autoFocus={!isWeb && visible} className="mb-0" dense error={error} label="Nombre del grupo" onChange={(text) => { setName(text); if (error) setError(null); }} placeholder="Ej. Grupo avanzado" value={name} />
-              <InputField className="mb-0" dense hideErrorRow label="Descripción (opcional)" multiline numberOfLines={3} onChange={setDescription} placeholder="Ej. Corredores con mayor volumen y ritmo." value={description} />
+              <InputField autoFocus={!isWeb && visible} className="mb-0" error={error} label="Nombre del grupo" onChange={(text) => { setName(text); if (error) setError(null); }} placeholder="Ej. Grupo avanzado" value={name} />
+              <InputField className="mb-0" hideErrorRow label="Descripción (opcional)" multiline numberOfLines={3} onChange={setDescription} placeholder="Ej. Corredores con mayor volumen y ritmo." value={description} />
             </View>
 
             <View className="mt-3 flex-row gap-3" nativeID="create-group-modal-actions" testID="create-group-modal-actions">
