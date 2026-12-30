@@ -122,14 +122,6 @@ export function monthOverMonthTileContent(current, previous, mode = 'gross') {
   return { value, hint: joinHint(pct, counts), direction };
 }
 
-// Tiles "Cuotas pendientes" / "Cuotas rechazadas" (`group` 'pending' |
-// 'rejected'): el monto de esas cuotas en el modo elegido y cuántas son.
-export function statusTileContent(summary, group, mode) {
-  const prefix = group === 'rejected' ? 'rejected' : 'pending';
-  const amount = mode === 'net' ? summary?.[`${prefix}NetAmount`] : summary?.[`${prefix}Amount`];
-  return { value: formatArs(amount ?? 0), hint: formatInstallmentCount(summary?.[`${prefix}Count`]) };
-}
-
 // Períodos del selector compartido por los KPIs de pendientes y rechazadas.
 // "Todas" son las cuotas vencidas más las del mes en curso; no proyecta meses
 // futuros.
@@ -205,14 +197,6 @@ export function canGoBack(monthly, earliestMonth) {
   return first > earliestMonth;
 }
 
-// True si en toda la ventana no hubo ni un cobro ni un intento pendiente o
-// rechazado: la tarjeta muestra el estado vacío.
-export function isSummaryEmpty(summary) {
-  if (!summary) return true;
-  const anyGross = (summary.monthly ?? []).some((m) => m.grossAmount > 0);
-  return !anyGross && !summary.pendingCount && !summary.rejectedCount && !(summary.byTeam ?? []).length;
-}
-
 // Vencimiento como DD/MM/AAAA en hora argentina: el backend lo manda en UTC y
 // corta los días en Argentina, así que un vencimiento del 6/11 a las 23:37 llega
 // como 7/11 02:37Z. Con la zona del dispositivo se vería el día equivocado.
@@ -222,12 +206,6 @@ export function formatDueDate(iso) {
   if (Number.isNaN(d.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
-}
-
-// "comisión 5%" (o "comisión 2,5%"). Sin porcentaje no hay texto.
-export function formatFeeLabel(feePercent) {
-  if (feePercent === null || feePercent === undefined) return '';
-  return `comisión ${String(Math.round(feePercent * 100) / 100).replace('.', ',')}%`;
 }
 
 // "vencida" o "3 cuotas vencidas" para la próxima cuota de un equipo o tier.

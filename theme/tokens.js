@@ -49,22 +49,6 @@ export const Z_INDEX = {
   sidebar: 20,
 };
 
-// --- Animation ---
-export const ANIMATION = {
-  drawerDuration: 280,
-  fast: 200,
-  normal: 350,
-  slow: 500,
-  easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-};
-
-// --- Input ---
-export const INPUT = {
-  height: 48,
-  borderRadius: RADIUS.lg,
-  paddingX: SPACING.lg,
-};
-
 // --- Breakpoints (px) ---
 export const BREAKPOINTS = {
   sm: 640,

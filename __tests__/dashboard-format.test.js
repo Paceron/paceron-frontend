@@ -10,11 +10,8 @@ import {
   formatDelta,
   formatKind,
   formatMetric,
-  formatTimeQuality,
   formatVerdict,
-  hasInsufficientData,
   hasMetric,
-  isLegacyNote,
   normalizeBestTimeMs,
   resolveTolerance,
   verdictIcon,
@@ -202,12 +199,7 @@ describe('enums del contrato traducidos para pantalla', () => {
     expect(verdictIcon('nope')).toBe('help-circle-outline');
   });
 
-  test('la calidad del tiempo también se traduce', () => {
-    expect(formatTimeQuality('alta')).toBe('Alta');
-    expect(formatTimeQuality('degraded')).toBe('Degradada');
-    expect(formatTimeQuality(undefined)).toBe('Sin dato');
-  });
-
+  
   test('los cinco tipos vigentes tienen etiqueta en español', () => {
     expect(Object.keys(KIND_LABELS).sort()).toEqual(
       ['elongacion', 'liviano', 'ritmo_continuo', 'velocidad_distancia', 'velocidad_tiempo'],
@@ -249,16 +241,3 @@ describe('formatBestTimeMetSource', () => {
   });
 });
 
-describe('calidad de los datos', () => {
-  test('insufficient_data ordena ocultar las tendencias', () => {
-    expect(hasInsufficientData({ insufficient_data: true })).toBe(true);
-    expect(hasInsufficientData({ insufficient_data: false })).toBe(false);
-    expect(hasInsufficientData(null)).toBe(false);
-  });
-
-  test('legacy_sessions es una nota informativa, no un defecto', () => {
-    expect(isLegacyNote({ legacy_sessions: 3 })).toBe(true);
-    expect(isLegacyNote({ legacy_sessions: 0 })).toBe(false);
-    expect(isLegacyNote(undefined)).toBe(false);
-  });
-});

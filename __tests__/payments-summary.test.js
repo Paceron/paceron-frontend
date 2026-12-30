@@ -5,7 +5,6 @@ import {
   computeMonthOverMonth,
   formatMonthOverMonth,
   formatNetLabel,
-  isSummaryEmpty,
   shiftMonth,
   windowRange,
   canGoBack,
@@ -13,12 +12,10 @@ import {
   toChartPoints,
   monthTileContent,
   monthOverMonthTileContent,
-  statusTileContent,
   monthTooltipContent,
   formatInstallmentCount,
   pendingFor,
   formatDueDate,
-  formatFeeLabel,
   overdueLabel,
   periodTileContent,
   periodLabel,
@@ -89,18 +86,6 @@ describe('formatNetLabel', () => {
 
   test('sin cobros aprobados no dice nada', () => {
     expect(formatNetLabel({ netAmount: null, netKnownCount: 0, approvedCount: 0 })).toBe('');
-  });
-});
-
-describe('isSummaryEmpty', () => {
-  test('vacío sin cobros ni intentos', () => {
-    expect(isSummaryEmpty({ monthly: [{ grossAmount: 0 }], byTeam: [], pendingCount: 0, rejectedCount: 0 })).toBe(true);
-    expect(isSummaryEmpty(null)).toBe(true);
-  });
-
-  test('no vacío con cobros o con intentos pendientes', () => {
-    expect(isSummaryEmpty({ monthly: [{ grossAmount: 100 }], byTeam: [{}], pendingCount: 0, rejectedCount: 0 })).toBe(false);
-    expect(isSummaryEmpty({ monthly: [{ grossAmount: 0 }], byTeam: [{}], pendingCount: 1, rejectedCount: 0 })).toBe(false);
   });
 });
 
@@ -190,15 +175,7 @@ describe('bruto o neto', () => {
     expect(monthOverMonthTileContent(month({ netAmount: null, netKnownCount: 0 }), month(), 'net').hint).toBe('Sin datos de neto');
   });
 
-  test('statusTileContent: monto de las cuotas pendientes o rechazadas', () => {
-    const summary = { pendingCount: 1, pendingAmount: 15000, pendingNetAmount: 14250, rejectedCount: 2, rejectedAmount: 30000, rejectedNetAmount: 28500 };
-    expect(plain(statusTileContent(summary, 'pending', 'gross').value)).toBe('$ 15.000');
-    expect(statusTileContent(summary, 'pending', 'gross').hint).toBe('1 cuota');
-    expect(plain(statusTileContent(summary, 'rejected', 'net').value)).toBe('$ 28.500');
-    expect(statusTileContent(summary, 'rejected', 'net').hint).toBe('2 cuotas');
-    expect(plain(statusTileContent({}, 'pending', 'gross').value)).toBe('$ 0');
-  });
-
+  
   test('monthTooltipContent: lo cobrado, la comisión, el neto y lo pendiente', () => {
     const t = monthTooltipContent(month({ month: '2026-10', pendingAmount: 24000, pendingNetAmount: 22800, pendingCount: 2 }), 'gross');
     expect(t.title).toBe('Octubre 2026');
@@ -240,12 +217,7 @@ describe('vencimientos y comisión', () => {
     expect(formatDueDate('no-es-fecha')).toBe('');
   });
 
-  test('formatFeeLabel', () => {
-    expect(formatFeeLabel(5)).toBe('comisión 5%');
-    expect(formatFeeLabel(2.5)).toBe('comisión 2,5%');
-    expect(formatFeeLabel(null)).toBe('');
-  });
-
+  
   test('overdueLabel', () => {
     expect(overdueLabel({ overdue: false, overdueCount: 0 })).toBe('');
     expect(overdueLabel({ overdue: true, overdueCount: 1 })).toBe('vencida');

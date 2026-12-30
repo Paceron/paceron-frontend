@@ -1,4 +1,4 @@
-const { computeTodayIso, isTodayDateString } = require('../utils/calendar-today.js');
+const { computeTodayIso } = require('../utils/calendar-today.js');
 
 describe('computeTodayIso', () => {
   test('pads single-digit month and day', () => {
@@ -17,19 +17,3 @@ describe('computeTodayIso', () => {
   });
 });
 
-describe('isTodayDateString', () => {
-  test('true when the date string matches today, regardless of hour', () => {
-    const now = new Date(2026, 10, 2, 23, 45, 0);
-    expect(isTodayDateString('2026-11-02', now)).toBe(true);
-  });
-
-  test('false for tomorrow, even at 23:45 today', () => {
-    const now = new Date(2026, 10, 2, 23, 45, 0);
-    expect(isTodayDateString('2026-11-03', now)).toBe(false);
-  });
-
-  test('false for yesterday', () => {
-    const now = new Date(2026, 10, 2, 0, 5, 0);
-    expect(isTodayDateString('2026-11-01', now)).toBe(false);
-  });
-});

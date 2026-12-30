@@ -1,4 +1,4 @@
-import { calculateSpeedKph, formatSpeedInput } from '../utils/exercise-speed';
+import { calculateSpeedKph } from '../utils/exercise-speed';
 
 describe('calculateSpeedKph', () => {
   describe('casos canónicos', () => {
@@ -118,22 +118,3 @@ describe('calculateSpeedKph', () => {
   });
 });
 
-describe('formatSpeedInput', () => {
-  it('devuelve string vacío cuando no hay velocidad', () => {
-    expect(formatSpeedInput(null)).toBe('');
-    expect(formatSpeedInput(undefined)).toBe('');
-  });
-
-  it('no muestra ceros de más (10 y no 10.0)', () => {
-    expect(formatSpeedInput(10)).toBe('10');
-  });
-
-  it('muestra el decimal cuando existe', () => {
-    expect(formatSpeedInput(10.5)).toBe('10.5');
-    expect(formatSpeedInput(8.6)).toBe('8.6');
-  });
-
-  it('el valor ya redondeado a 1 decimal se muestra tal cual', () => {
-    expect(formatSpeedInput(calculateSpeedKph(1234, 7))).toBe('10.6');
-  });
-});

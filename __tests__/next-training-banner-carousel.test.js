@@ -24,7 +24,6 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('../theme/colors.js', () => ({ useThemeColors: () => ({ primary: '#168a52' }) }));
 jest.mock('../providers/theme-provider.jsx', () => ({ useThemeMode: () => ({ colorScheme: 'light' }) }));
-jest.mock('../hooks/use-arrow-bounce.js', () => ({ useArrowBounce: () => ({}) }));
 jest.mock('../utils/format-date-display.js', () => ({
   formatDisplayDate: (date) => date,
   formatWeekdayLabel: () => 'Vie',

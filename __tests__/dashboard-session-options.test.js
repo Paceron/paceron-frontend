@@ -7,7 +7,6 @@ import {
   differenceBetween,
   leanScale,
   reconcileDashboardSessionId,
-  updateDashboardSessionSide,
 } from '../utils/dashboard-session-options.js';
 
 describe('dashboard session options', () => {
@@ -48,17 +47,7 @@ describe('dashboard session options', () => {
     expect(dashboardSessionExercises(exercises).map((exercise) => exercise.id)).toEqual([1, 2, 3]);
   });
 
-  test('cambiar grupo/corredor/ejercicio limpia la sesión previa', () => {
-    const selected = { groupId: '41', athleteUserId: '101', exerciseId: '5', sessionInstanceId: '7101' };
-    ['groupId', 'athleteUserId', 'exerciseId'].forEach((key) => {
-      expect(updateDashboardSessionSide(selected, key, 'next').sessionInstanceId).toBe('');
-    });
-    expect(updateDashboardSessionSide(selected, 'sessionInstanceId', 7102)).toEqual({
-      ...selected,
-      sessionInstanceId: '7102',
-    });
-  });
-
+  
   test('al recargar opciones conserva solo una sesión que siga en el scope', () => {
     const options = [{ id: 7101 }, { id: 7102 }];
     expect(reconcileDashboardSessionId(options, '7102')).toBe('7102');

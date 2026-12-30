@@ -50,16 +50,6 @@ export function dashboardSessionExercises(exercises = []) {
   return (Array.isArray(exercises) ? exercises : []).filter((exercise) => COMPARABLE_KINDS.has(exercise?.kind));
 }
 
-// Cambiar cualquiera de los campos que define la ejecución invalida la sesión
-// seleccionada; cambiar la sesión no debe borrar los otros tres filtros.
-export function updateDashboardSessionSide(current = {}, key, value) {
-  return {
-    ...current,
-    [key]: value == null ? '' : String(value),
-    ...(key === 'sessionInstanceId' ? {} : { sessionInstanceId: '' }),
-  };
-}
-
 export function reconcileDashboardSessionId(options = [], sessionInstanceId) {
   if (sessionInstanceId === null || sessionInstanceId === undefined || sessionInstanceId === '') return '';
   return (options ?? []).some((option) => String(option.id) === String(sessionInstanceId))

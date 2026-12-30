@@ -33,15 +33,6 @@ export function dueTone(item, now = new Date(), days = HOME_DUE_WINDOW_DAYS) {
   return Number.isFinite(due) && due <= now.getTime() + days * DAY_MS ? 'soon' : 'normal';
 }
 
-// Variante de SectionCard para la tarjeta que lista esas cuotas: roja si hay
-// alguna vencida, ámbar (`warning`) si alguna vence pronto, normal si no.
-export function dueCardVariant(items, now = new Date(), days = HOME_DUE_WINDOW_DAYS) {
-  const tones = (items ?? []).map((item) => dueTone(item, now, days));
-  if (tones.includes('overdue')) return 'rose';
-  if (tones.includes('soon')) return 'warning';
-  return 'default';
-}
-
 // Las vencidas siempre; las demás, si vencen dentro de la ventana. Mantiene el
 // orden que trae el backend (por vencimiento).
 export function homeDuePayments(items, now = new Date(), days = HOME_DUE_WINDOW_DAYS) {

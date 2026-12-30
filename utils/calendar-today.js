@@ -14,6 +14,3 @@ export function computeTodayIso(now = new Date()) {
   return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
 }
 
-export function isTodayDateString(dateString, now = new Date()) {
-  return dateString === computeTodayIso(now);
-}

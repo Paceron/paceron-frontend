@@ -58,6 +58,3 @@ export function stopSpeaking() {
   speakingHandle = null;
 }
 
-export function isSpeaking() {
-  return speakingHandle != null;
-}

@@ -1,4 +1,4 @@
-import { HOME_DUE_WINDOW_DAYS, dueCardVariant, dueTone, dueWhen, homeDuePayments, isPayableUpcoming, owedSummary, payRouteFor, paymentProfileForRole, paymentsByYear } from '../utils/payment-due.js';
+import { HOME_DUE_WINDOW_DAYS, dueTone, dueWhen, homeDuePayments, isPayableUpcoming, owedSummary, payRouteFor, paymentProfileForRole, paymentsByYear } from '../utils/payment-due.js';
 
 const NOW = new Date('2026-11-03T15:00:00Z');
 const item = (over) => ({ key: 'k', type: 'trainer_payment', teamId: 7, dueDate: '2026-11-20T00:00:00Z', overdue: false, ...over });
@@ -36,13 +36,7 @@ describe('dueTone y dueCardVariant', () => {
     expect(dueTone(item({ dueDate: null }), NOW)).toBe('normal');
   });
 
-  test('la tarjeta toma el tono más urgente de sus filas', () => {
-    expect(dueCardVariant([far, soon, late], NOW)).toBe('rose');
-    expect(dueCardVariant([far, soon], NOW)).toBe('warning');
-    expect(dueCardVariant([far], NOW)).toBe('default');
-    expect(dueCardVariant(undefined, NOW)).toBe('default');
   });
-});
 
 describe('payRouteFor', () => {
   test('cuota de equipo va a la suscripción del equipo con el pago iniciado', () => {
