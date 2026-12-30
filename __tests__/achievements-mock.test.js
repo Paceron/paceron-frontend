@@ -1,27 +1,11 @@
-import { mockGetAchievementsCatalog, mockGetUserAchievements, mockGetStamps } from '../services/__mocks__/achievements-mock.js';
+import { mockGetAchievementsCatalog, mockGetUserAchievements } from '../services/__mocks__/achievements-mock.js';
 
-describe('achievements-mock', () => {
-  test('el catálogo tiene al menos un ítem de cada familia', async () => {
-    const catalog = await mockGetAchievementsCatalog();
-    const families = catalog.map((item) => item.family);
-    expect(families).toContain('once');
-    expect(families).toContain('leveled');
-    expect(families).toContain('counter');
-  });
-
-  test('el progreso referencia solo ids que existen en el catálogo', async () => {
-    const catalog = await mockGetAchievementsCatalog();
-    const progress = await mockGetUserAchievements();
-    const catalogIds = catalog.map((item) => item.id);
-    for (const entry of progress) {
-      expect(catalogIds).toContain(entry.achievement_id);
-    }
-  });
-
-  test('las estampas incluyen al menos un `achievement_counter` y un `competition`', async () => {
-    const stamps = await mockGetStamps();
-    const types = stamps.map((s) => s.type);
-    expect(types).toContain('achievement_counter');
-    expect(types).toContain('competition');
+test('el mock respeta el contrato: metas con unidad y progreso en todas', async () => {
+  const catalog = await mockGetAchievementsCatalog();
+  const progress = await mockGetUserAchievements();
+  expect(progress.map((p) => p.achievement_id)).toEqual(catalog.map((c) => c.id));
+  catalog.forEach((entry, index) => {
+    expect(entry.threshold).toBeGreaterThan(0);
+    expect(Boolean(progress[index].unlocked_at)).toBe(progress[index].count >= entry.threshold);
   });
 });

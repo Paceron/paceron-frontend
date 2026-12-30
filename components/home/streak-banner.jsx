@@ -33,14 +33,8 @@ function useFirePulse() {
   return useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 }
 
-// `daysCount` (Home, 2026-11-09): 7 cuando se empareja con el logro
-// destacado (fila 50/50, menos ancho por card), 14 cuando Rachas queda
-// sola y usa el ancho completo (ver authenticated-home-screen.jsx, que
-// decide cuál de los dos casos aplica ANTES de montar esta card, con
-// `pickAchievementHighlight`). `paired` agrega `flex-1` para igualar la
-// altura visible con AchievementHighlightCard -- mismo criterio de
-// seguridad que esa card (ver su comentario): solo se aplica cuando hay un
-// hermano en la misma fila que fija la altura del slot.
+// La racha en el Inicio; el detalle está en Mi progreso. `paired` iguala la altura
+// con la tarjeta de al lado.
 export function StreakBanner({ daysCount = 7, paired = false }) {
   const router = useRouter();
   const colors = useThemeColors();
@@ -49,10 +43,8 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
   const pulseStyle = useFirePulse();
   const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
 
-  // Tocar la card va directo a la pestaña Rachas del hub -- pedido
-  // 2026-10-15, mismo criterio que el logro destacado (abajo).
-  const goToStreaksTab = () => {
-    setActiveTab('streaks');
+  const goToProgress = () => {
+    setActiveTab('progress');
     router.push('/achievements');
   };
 
@@ -87,8 +79,7 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
 
   return (
     <HomeReveal delay={60} fill={paired} idPrefix="streak-banner-reveal">
-      {/* La principal es la racha flexible: la estricta está en la pestaña Rachas. */}
-      <HomeCard className={paired ? 'flex-1' : ''} idPrefix="streak-banner-root" onPress={goToStreaksTab} title="Estado de racha" titleId="streak-banner-kicker">
+      <HomeCard className={paired ? 'flex-1' : ''} idPrefix="streak-banner-root" onPress={goToProgress} title="Estado de racha" titleId="streak-banner-kicker">
       <View className="flex-row items-center gap-2" nativeID="streak-banner-current-row" testID="streak-banner-current-row">
         <Animated.View nativeID="streak-banner-fire-icon" style={pulseStyle} testID="streak-banner-fire-icon">
           <MaterialCommunityIcons color={colors.accent} name="fire" size={20} />

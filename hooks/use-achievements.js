@@ -4,7 +4,6 @@ import Toast from 'react-native-toast-message';
 import { useAuthStore } from '../store/auth-store.js';
 import { getAchievementsCatalog, getUserAchievements } from '../services/achievements.js';
 import { toAchievementCatalogItemModel, toUserAchievementModel } from '../services/normalizers.js';
-import { computeLevelProgress } from '../utils/achievement-progress.js';
 import { buildAchievementUnlockMessage } from '../utils/achievement-unlock-message.js';
 import { notifySuccess } from '../utils/haptics.js';
 import { visibleQueryError } from '../utils/query-state.js';
@@ -12,34 +11,8 @@ import { visibleQueryError } from '../utils/query-state.js';
 function joinAchievements(catalog, progressList) {
   const progressById = new Map(progressList.map((p) => [p.achievementId, p]));
   return catalog.map((item) => {
-    const progress = progressById.get(item.id) ?? null;
-    const levelProgress = computeLevelProgress(item, progress);
-    const currentLevel = progress?.currentLevel ?? 0;
-    const currentLevelDef = currentLevel ? item.levels?.find((l) => l.level === currentLevel) : null;
-
-    return {
-      id: item.id,
-      family: item.family,
-      name: item.name,
-      description: item.description,
-      iconKey: item.iconKey,
-      iconName: item.iconName,
-      threshold: item.threshold,
-      unit: item.unit,
-      counterTrophyEvery: item.counterTrophyEvery,
-      // `levels` completo (no solo el nivel actual) -- lo necesita la
-      // escala de puntitos (LevelPips) y el modal de detalle, para mostrar
-      // "nivel 2 de 5" aunque el usuario todavía no llegó a ninguno.
-      levels: item.levels,
-      count: progress?.count ?? null,
-      currentLevel,
-      levelName: currentLevelDef?.name ?? null,
-      nextLevelName: levelProgress?.nextLevelName ?? null,
-      progressPercent: levelProgress?.percent ?? null,
-      unlockedAt: progress?.unlockedAt ?? null,
-      lastUnlockedAt: progress?.lastUnlockedAt ?? null,
-      hasUnseen: Boolean(progress?.hasUnseen),
-    };
+    const progress = progressById.get(item.id);
+    return { ...item, count: progress?.count ?? null, hasUnseen: Boolean(progress?.hasUnseen), unlockedAt: progress?.unlockedAt ?? null };
   });
 }
 

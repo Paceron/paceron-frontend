@@ -1,117 +1,83 @@
-import { useState } from 'react';
-import { Pressable, View, Text } from 'react-native';
-import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Button } from '../shared/button.jsx';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { useAchievements } from '../../hooks/use-achievements.js';
-import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
-import { isAchievementUnlocked } from '../../utils/achievement-status.js';
-import { formatDisplayDate } from '../../utils/format-date-display.js';
-import { ProgressBar } from '../shared/progress-bar.jsx';
-import { LevelPips } from './level-pips.jsx';
-import { AchievementDetailModal } from './achievement-detail-modal.jsx';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
-import { isWeb } from '../../utils/platform.js';
-import { useThemeColors } from '../../theme/colors.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { buildTracks, isUnlocked, nearestTrack, tierFor, withUnit } from '../../utils/achievement-tracks.js';
 import { ErrorState } from '../shared/error-state.jsx';
-import { AchievementsGridSkeleton } from './gamification-skeletons.jsx';
+import { ProgressBar } from '../shared/progress-bar.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
+import { AchievementDetailModal } from './achievement-detail-modal.jsx';
+import { Medal } from './medal.jsx';
 
-// Tocar la card abre el detalle (descripción + progreso) -- pedido
-// 2026-10-14, sirve igual para logros bloqueados (qué falta) y
-// desbloqueados (progreso actual).
-function AchievementCard({ achievement, columnClass }) {
-  const colors = useThemeColors();
-  const idPrefix = `achievements-tab-card-${achievement.id}`;
-  const [detailVisible, setDetailVisible] = useState(false);
-  const unlocked = isAchievementUnlocked(achievement);
-  const cardClass = 'border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface';
-  const iconColor = unlocked ? colors.accent : colors.onSurfaceVariant;
+const ID = 'achievements-tab';
 
+// Un recorrido: la medida, cuánto se lleva y sus medallas en fila. La línea entre
+// medallas se llena hasta donde se llegó.
+function TrackCard({ track, order, onOpen }) {
+  const id = `${ID}-track-${track.id}`;
   return (
-    <>
-      <Pressable className={`${columnClass} rounded-2xl border p-4 transition-colors duration-150 hover:opacity-90 active:opacity-80 ${cardClass}`} nativeID={idPrefix} onPress={() => setDetailVisible(true)} testID={idPrefix}>
-        {/* `achievement.iconName` (del catálogo, Gap 31) identifica AL LOGRO
-            en sí (medalla, llama, estrella, según cada uno) -- antes se
-            mostraba el ícono del NIVEL (meta.icon, genérico por nivel 1-5),
-            así que todos los logros "leveled" se veían iguales entre sí. El
-            color de nivel se mantiene, tiñe el ícono propio del logro en vez
-            de reemplazarlo (bug/pedido real, 2026-10-14). `iconKey` (la
-            clave semántica, ej. "streak_7") nunca fue un nombre de ícono
-            real -- `resolveAchievementIconName` valida `iconName` contra el
-            glyphMap real y cae a un fallback si falta o no existe
-            (2026-11-13). */}
-        <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          <View style={unlocked ? undefined : { opacity: 0.5 }} nativeID={`${idPrefix}-icon-wrap`} testID={`${idPrefix}-icon-wrap`}>
-            <MaterialCommunityIcons color={iconColor} name={resolveAchievementIconName(achievement.iconName)} size={22} />
-          </View>
-          <Text className="flex-1 text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
-            {achievement.name}
-          </Text>
-        </View>
-        {achievement.levelName && (
-          <Text className="mt-1 text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-level`} testID={`${idPrefix}-level`}>
-            {achievement.levelName}
-          </Text>
-        )}
-        {achievement.family === 'leveled' && (
-          <View className="mt-1.5" nativeID={`${idPrefix}-pips-wrap`} testID={`${idPrefix}-pips-wrap`}>
-            <LevelPips currentLevel={achievement.currentLevel} idPrefix={`${idPrefix}-pips`} levels={achievement.levels} />
-          </View>
-        )}
-        {achievement.progressPercent != null && (
-          <View className="mt-2" nativeID={`${idPrefix}-progress`} testID={`${idPrefix}-progress`}>
-            <ProgressBar tone="accent" nativeID={`${idPrefix}-progress-bar`} percent={achievement.progressPercent} testID={`${idPrefix}-progress-bar`} />
-            <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-next-level`} testID={`${idPrefix}-next-level`}>
-              Próximo: {achievement.nextLevelName}
-            </Text>
-          </View>
-        )}
-        {achievement.family === 'counter' && (
-          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-count`} testID={`${idPrefix}-count`}>
-            {achievement.count ?? 0} {achievement.count === 1 ? 'vez' : 'veces'}
-          </Text>
-        )}
-        {achievement.unlockedAt && (
-          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-unlocked`} testID={`${idPrefix}-unlocked`}>
-            Desbloqueado el {formatDisplayDate(achievement.unlockedAt.slice(0, 10))}
-          </Text>
-        )}
-      </Pressable>
-      <AchievementDetailModal achievement={achievement} onClose={() => setDetailVisible(false)} visible={detailVisible} />
-    </>
+    <View className="rounded-2xl border border-line-light bg-surface-light p-5 dark:border-slate-800 dark:bg-surface" nativeID={id} testID={id}>
+      <View className="flex-row items-baseline justify-between gap-3" nativeID={`${id}-head`} testID={`${id}-head`}>
+        <Text accessibilityRole="header" className="min-w-0 flex-1 text-base font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>{track.title}</Text>
+        {track.value !== null ? <Text className="text-[17px] font-extrabold text-on-light dark:text-white" nativeID={`${id}-value`} style={{ fontVariant: ['tabular-nums'] }} testID={`${id}-value`}>{withUnit(track.value, track.unit)}</Text> : null}
+      </View>
+      <View className="mt-4 flex-row flex-wrap gap-x-2 gap-y-3" nativeID={`${id}-steps`} testID={`${id}-steps`}>
+        {track.steps.map((step, index) => {
+          const unlocked = isUnlocked(step);
+          const stepId = `${id}-step-${step.id}`;
+          return (
+            <Pressable accessibilityLabel={`${step.name}. ${unlocked ? 'Ganada' : 'Sin ganar'}`} accessibilityRole="button" className="w-[68px] items-center hover:opacity-85 active:opacity-70" key={step.id} nativeID={stepId} onPress={() => onOpen(track, step)} testID={stepId}>
+              <Medal delay={Math.min(order * 60 + index * 50, 500)} icon={step.iconName} id={`${stepId}-medal`} locked={!unlocked} percent={step === track.next ? track.percent : 0} size={58} tier={tierFor(track, step)} />
+              <Text className={`mt-1.5 text-center text-xs ${unlocked ? 'font-bold text-on-light dark:text-white' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${stepId}-threshold`} testID={`${stepId}-threshold`}>{withUnit(step.threshold, step.unit)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View className="mt-4" nativeID={`${id}-progress`} testID={`${id}-progress`}>
+        <ProgressBar nativeID={`${id}-bar`} percent={track.percent} testID={`${id}-bar`} tone="accent" />
+        <Text className="mt-1.5 text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-next`} testID={`${id}-next`}>
+          {track.next ? (track.missing ? `Te ${track.missing} para "${track.next.name}".` : `Próxima: ${track.next.name}.`) : 'Recorrido completo.'}
+        </Text>
+      </View>
+    </View>
   );
 }
 
 export function AchievementsTab() {
   const { achievements, loading, error, refetch } = useAchievements();
-  const isNarrowWeb = useIsNarrowWeb();
-  const router = useRouter();
-  const columnClass = !isWeb || isNarrowWeb ? 'w-[48%]' : 'w-[31%]';
+  const wide = useContentIsWide();
+  const tracks = useMemo(() => buildTracks(achievements), [achievements]);
+  const [open, setOpen] = useState(null);
 
   if (loading) {
-    return <AchievementsGridSkeleton columnClass={columnClass} />;
-  }
-
-  if (error) {
-    return <ErrorState idPrefix="achievements-tab-error" message="No pudimos cargar tus logros." onRetry={refetch} />;
-  }
-
-  if (!achievements.length) {
     return (
-      <View className="items-center gap-3 py-6" nativeID="achievements-tab-empty" testID="achievements-tab-empty">
-        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="achievements-tab-empty-label" testID="achievements-tab-empty-label">
-          Todavía no hay logros disponibles. Se suman a medida que entrenás.
-        </Text>
-        <Button icon="calendar-month-outline" idPrefix="achievements-tab-empty-calendar-button" label="Ver mi calendario" level="primary" onPress={() => router.push('/calendar')} />
+      <View className="gap-5" nativeID={`${ID}-loading`} testID={`${ID}-loading`}>
+        {[120, 210, 210, 210].map((height, index) => <SkeletonBlock height={height} key={index} nativeID={`${ID}-loading-${index}`} rounded="rounded-2xl" testID={`${ID}-loading-${index}`} width="100%" />)}
       </View>
     );
   }
+  if (error) return <ErrorState idPrefix={`${ID}-error`} message="No pudimos cargar tus medallas." onRetry={refetch} />;
 
+  const earned = achievements.filter(isUnlocked).length;
+  const nearest = nearestTrack(tracks);
+  const columns = wide ? [tracks.filter((_, index) => index % 2 === 0), tracks.filter((_, index) => index % 2)] : [tracks];
   return (
-    <View className="flex-row flex-wrap gap-3" nativeID="achievements-tab-root" testID="achievements-tab-root">
-      {achievements.map((achievement) => (
-        <AchievementCard achievement={achievement} columnClass={columnClass} key={achievement.id} />
-      ))}
+    <View nativeID={ID} testID={ID}>
+      <View className="mb-5 flex-row items-center gap-5 rounded-2xl bg-hero p-5" nativeID={`${ID}-hero`} testID={`${ID}-hero`}>
+        <View nativeID={`${ID}-hero-figure`} testID={`${ID}-hero-figure`}>
+          <Text className="text-sm text-on-hero" nativeID={`${ID}-hero-label`} testID={`${ID}-hero-label`}>Medallas ganadas</Text>
+          <Text className="text-[40px] font-extrabold leading-[48px] text-on-hero" nativeID={`${ID}-hero-value`} style={{ fontVariant: ['tabular-nums'], letterSpacing: -1 }} testID={`${ID}-hero-value`}>{earned}<Text className="text-xl font-bold text-muted-hero" nativeID={`${ID}-hero-total`} testID={`${ID}-hero-total`}> de {achievements.length}</Text></Text>
+        </View>
+        {nearest ? <Text className="min-w-0 flex-1 border-l border-line-hero pl-5 text-sm leading-5 text-on-hero" nativeID={`${ID}-hero-next`} testID={`${ID}-hero-next`}>{nearest.missing ? `Te ${nearest.missing} para la próxima: ${nearest.next.name}.` : `La próxima es ${nearest.next.name}.`}</Text> : null}
+      </View>
+      <View className={wide ? 'flex-row items-start gap-5' : ''} nativeID={`${ID}-columns`} testID={`${ID}-columns`}>
+        {columns.map((list, column) => (
+          <View className={`gap-5 ${wide ? 'min-w-0 flex-1' : ''}`} key={column} nativeID={`${ID}-column-${column}`} testID={`${ID}-column-${column}`}>
+            {list.map((track) => <TrackCard key={track.id} onOpen={(from, step) => setOpen({ step, track: from })} order={tracks.indexOf(track)} track={track} />)}
+          </View>
+        ))}
+      </View>
+      <AchievementDetailModal onClose={() => setOpen(null)} step={open?.step} track={open?.track} visible={Boolean(open)} />
     </View>
   );
 }

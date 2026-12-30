@@ -95,7 +95,7 @@ export function AppSideNav({ routes, pathname, wide, canToggle, onToggle, user, 
         ))}
         {showAchievements || showAdmin ? <Divider id="side-nav-divider-more" /> : null}
         {showAchievements ? (
-          <SideItem active={isActive('/achievements')} dot={hasUnseenAchievements} icon="trophy-outline" id="side-nav-item-achievements" label="Logros" onPress={go('/achievements')} wide={wide} />
+          <SideItem active={isActive('/achievements')} dot={hasUnseenAchievements} icon="trophy-outline" id="side-nav-item-achievements" label="Mi progreso" onPress={go('/achievements')} wide={wide} />
         ) : null}
         {showAdmin ? (
           <SideItem active={isActive('/admin')} icon="shield-crown-outline" id="side-nav-item-admin" label="Administración" onPress={onOpenAdmin} wide={wide} />

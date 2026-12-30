@@ -1,11 +1,8 @@
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAchievements } from '../../hooks/use-achievements.js';
-import { levelMeta } from '../../utils/achievement-level-meta.js';
-import { pickAchievementHighlight } from '../../utils/achievement-highlight.js';
-import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
-import { ProgressBar } from '../shared/progress-bar.jsx';
+import { buildTracks, lastUnlocked, nearestTrack, tierFor, withUnit } from '../../utils/achievement-tracks.js';
+import { Medal } from '../achievements/medal.jsx';
 import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
 import { HomeReveal } from './home-reveal.jsx';
 import { HomeCard } from './home-card.jsx';
@@ -19,7 +16,6 @@ export function AchievementHighlightCard({ paired = false }) {
   const { achievements, loading, error, refetch } = useAchievements();
   const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
   const shellClass = paired ? 'flex-1' : '';
-  // Va directo a la pestaña Logros del hub; el detalle se abre desde ahí.
   const goToAchievementsTab = () => {
     setActiveTab('achievements');
     router.push('/achievements');
@@ -27,7 +23,7 @@ export function AchievementHighlightCard({ paired = false }) {
 
   if (loading) {
     return (
-      <HomeCard className={shellClass} idPrefix="achievement-highlight-card-loading" title="Logros">
+      <HomeCard className={shellClass} idPrefix="achievement-highlight-card-loading" title="Medallas">
         <SkeletonPulse idPrefix="achievement-highlight-card-loading-skeleton" nativeID="achievement-highlight-card-loading-skeleton" testID="achievement-highlight-card-loading-skeleton">
           <View className="gap-2" nativeID="achievement-highlight-card-loading-body" testID="achievement-highlight-card-loading-body">
             <SkeletonBlock height={24} nativeID="achievement-highlight-card-loading-title-block" testID="achievement-highlight-card-loading-title-block" width="70%" />
@@ -38,17 +34,20 @@ export function AchievementHighlightCard({ paired = false }) {
     );
   }
 
-  const highlight = pickAchievementHighlight(achievements);
+  const tracks = buildTracks(achievements);
+  const track = nearestTrack(tracks);
+  const last = lastUnlocked(achievements);
+  const highlight = track?.next ?? last;
 
   if (!highlight) {
     return (
       <HomeReveal delay={80} fill={paired} idPrefix="achievement-highlight-card-reveal">
-        <HomeCard actionLabel="Ver logros" className={shellClass} idPrefix="achievement-highlight-card-empty" onAction={goToAchievementsTab} title="Logros">
+        <HomeCard actionLabel="Ver medallas" className={shellClass} idPrefix="achievement-highlight-card-empty" onAction={goToAchievementsTab} title="Medallas">
           {error ? (
-            <ErrorState idPrefix="achievement-highlight-card-error" message="No pudimos cargar tus logros." onRetry={refetch} />
+            <ErrorState idPrefix="achievement-highlight-card-error" message="No pudimos cargar tus medallas." onRetry={refetch} />
           ) : (
             <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-empty-label" testID="achievement-highlight-card-empty-label">
-              {achievements.length ? 'Tu primer logro llega con el próximo entrenamiento.' : 'Todavía no hay logros disponibles.'}
+              {achievements.length ? 'La primera llega con el próximo entrenamiento.' : 'Todavía no hay medallas disponibles.'}
             </Text>
           )}
         </HomeCard>
@@ -56,35 +55,17 @@ export function AchievementHighlightCard({ paired = false }) {
     );
   }
 
-  const meta = levelMeta(highlight.currentLevel || 1);
-
+  const lastTrack = last ? tracks.find((item) => item.steps.includes(last)) : null;
   return (
     <HomeReveal delay={80} fill={paired} idPrefix="achievement-highlight-card-reveal">
-      <HomeCard
-        className={shellClass}
-        idPrefix="achievement-highlight-card-root"
-        onPress={goToAchievementsTab}
-        title={highlight.progressPercent != null ? 'Logro más cercano' : 'Último logro'}
-        titleId="achievement-highlight-card-kicker"
-      >
-        <View className="flex-row items-center gap-3" nativeID="achievement-highlight-card-header" testID="achievement-highlight-card-header">
-          <MaterialCommunityIcons color={meta.color} name={resolveAchievementIconName(highlight.iconName)} size={26} />
-          <Text className="flex-1 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="achievement-highlight-card-name" testID="achievement-highlight-card-name">
-            {highlight.name}
-          </Text>
-        </View>
-        {highlight.progressPercent != null ? (
-          <View className="mt-3" nativeID="achievement-highlight-card-progress" testID="achievement-highlight-card-progress">
-            <ProgressBar nativeID="achievement-highlight-card-progress-bar" percent={highlight.progressPercent} testID="achievement-highlight-card-progress-bar" />
-            <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-next-level" testID="achievement-highlight-card-next-level">
-              Próximo: {highlight.nextLevelName}
-            </Text>
+      <HomeCard className={shellClass} idPrefix="achievement-highlight-card-root" onPress={goToAchievementsTab} title={track ? 'Tu próxima medalla' : 'Tu última medalla'} titleId="achievement-highlight-card-kicker">
+        <View className="flex-row items-center gap-3.5" nativeID="achievement-highlight-card-header" testID="achievement-highlight-card-header">
+          {track ? <Medal icon={highlight.iconName} id="achievement-highlight-card-medal" locked percent={track.percent} size={54} /> : <Medal icon={highlight.iconName} id="achievement-highlight-card-medal" size={54} tier={lastTrack ? tierFor(lastTrack, highlight) : 'gold'} />}
+          <View className="min-w-0 flex-1" nativeID="achievement-highlight-card-text" testID="achievement-highlight-card-text">
+            <Text className="text-[15px] font-bold text-on-light dark:text-white" nativeID="achievement-highlight-card-name" testID="achievement-highlight-card-name">{highlight.name}</Text>
+            <Text className="mt-0.5 text-[13px] text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-detail" testID="achievement-highlight-card-detail">{track ? (track.missing ? `Te ${track.missing}` : `La meta es ${withUnit(highlight.threshold, highlight.unit)}`) : 'Ya las tenés todas.'}</Text>
           </View>
-        ) : (
-          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-unlocked" testID="achievement-highlight-card-unlocked">
-            Desbloqueado
-          </Text>
-        )}
+        </View>
       </HomeCard>
     </HomeReveal>
   );

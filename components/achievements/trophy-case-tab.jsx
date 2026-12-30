@@ -1,84 +1,97 @@
-import { View, Text } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useMemo, useState } from 'react';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useAchievements } from '../../hooks/use-achievements.js';
 import { useStamps } from '../../hooks/use-stamps.js';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
-import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
+import { buildTracks, isUnlocked, tierFor } from '../../utils/achievement-tracks.js';
+import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { Button } from '../shared/button.jsx';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
-import { isWeb } from '../../utils/platform.js';
 import { ErrorState } from '../shared/error-state.jsx';
-import { TrophyCaseTabSkeleton } from './gamification-skeletons.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
+import { AchievementDetailModal } from './achievement-detail-modal.jsx';
+import { Medal } from './medal.jsx';
 
-function StampGrid({ items, idPrefix, columnClass, emptyMessage, actionLabel, onAction, large = false }) {
-  const colors = useThemeColors();
+const ID = 'trophy-case-tab';
 
-  if (!items.length) {
-    return (
-      <View className="items-start gap-2" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
-        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty-label`} testID={`${idPrefix}-empty-label`}>{emptyMessage}</Text>
-        <Button idPrefix={`${idPrefix}-empty-action`} label={actionLabel} level="tonal" onPress={onAction} size="sm" />
+// Estantes: las piezas apoyadas, de a tantas por fila como entren, y la tabla debajo.
+function Shelves({ id, items, perShelf, renderItem }) {
+  const rows = [];
+  for (let index = 0; index < items.length; index += perShelf) rows.push(items.slice(index, index + perShelf));
+  return rows.map((row, index) => (
+    <View className="mt-5" key={index} nativeID={`${id}-shelf-${index}`} testID={`${id}-shelf-${index}`}>
+      <View className="flex-row items-end" nativeID={`${id}-shelf-${index}-items`} testID={`${id}-shelf-${index}-items`}>
+        {row.map((item, position) => <View className="items-center px-1" key={item.key} nativeID={`${id}-item-${item.key}`} style={{ width: `${100 / perShelf}%` }} testID={`${id}-item-${item.key}`}>{renderItem(item, index * perShelf + position)}</View>)}
       </View>
-    );
-  }
-
-  return (
-    <View className="flex-row flex-wrap gap-3" nativeID={idPrefix} testID={idPrefix}>
-      {items.map((stamp) => {
-        const itemPrefix = `${idPrefix}-item-${stamp.id}`;
-        return (
-          <View className={`${columnClass} relative items-center rounded-2xl border border-line-light bg-surface-light p-3 dark:border-slate-800 dark:bg-surface ${large ? 'py-5' : ''}`} key={stamp.id} nativeID={itemPrefix} testID={itemPrefix}>
-            {/* Burbuja de contador en la esquina -- antes era un texto suelto
-                debajo del nombre, se confundía con el resto de la estampa
-                (pedido real, 2026-10-14: "no es tan claro que es un contador
-                de repeticiones"). Mismo patrón de badge que
-                components/shared/avatar-picker.jsx. El borde del "cutout"
-                sigue el mismo tono que el fondo de esta card (bg-slate-50/
-                dark:bg-surface-2) para que la burbuja se lea recortada sobre
-                la superficie, no sobre un blanco/surface que ya no es el
-                fondo real. */}
-            {stamp.count > 1 && (
-              <View className="absolute -right-1.5 -top-1.5 h-6 min-w-6 items-center justify-center rounded-full border-2 border-line-light bg-primary px-1 dark:border-surface-2" nativeID={`${itemPrefix}-count`} testID={`${itemPrefix}-count`}>
-                <Text className="text-xs font-bold text-on-primary" nativeID={`${itemPrefix}-count-label`} testID={`${itemPrefix}-count-label`}>
-                  x{stamp.count}
-                </Text>
-              </View>
-            )}
-            <MaterialCommunityIcons color={colors.accent} name={resolveAchievementIconName(stamp.iconKey)} size={large ? 32 : 22} />
-            <Text className="mt-1 text-center text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${itemPrefix}-name`} numberOfLines={2} testID={`${itemPrefix}-name`}>
-              {stamp.sourceName}
-            </Text>
+      <View className="h-2 rounded-sm bg-hero-3" nativeID={`${id}-shelf-${index}-board`} testID={`${id}-shelf-${index}-board`} />
+      <View className="h-1.5 bg-[rgba(0,0,0,0.22)]" nativeID={`${id}-shelf-${index}-shadow`} testID={`${id}-shelf-${index}-shadow`} />
+      <View className="mt-2 flex-row items-start" nativeID={`${id}-shelf-${index}-labels`} testID={`${id}-shelf-${index}-labels`}>
+        {row.map((item) => (
+          <View className="items-center px-1" key={item.key} nativeID={`${id}-label-${item.key}`} style={{ width: `${100 / perShelf}%` }} testID={`${id}-label-${item.key}`}>
+            <Text className="text-center text-[13px] font-semibold leading-[17px] text-on-hero" nativeID={`${id}-label-${item.key}-name`} numberOfLines={2} testID={`${id}-label-${item.key}-name`}>{item.name}</Text>
+            <Text className="text-center text-xs text-muted-hero" nativeID={`${id}-label-${item.key}-date`} testID={`${id}-label-${item.key}-date`}>{item.date}</Text>
           </View>
-        );
-      })}
+        ))}
+      </View>
+    </View>
+  ));
+}
+
+function EmptyShelf({ id, text, actionLabel, onAction }) {
+  return (
+    <View className="mt-4 items-start gap-3" nativeID={id} testID={id}>
+      <Text className="text-sm leading-5 text-muted-hero" nativeID={`${id}-text`} testID={`${id}-text`}>{text}</Text>
+      <Button idPrefix={`${id}-action`} label={actionLabel} level="onHero" onPress={onAction} size="sm" />
     </View>
   );
 }
 
+const Heading = ({ id, title, count }) => (
+  <View className="flex-row items-baseline justify-between gap-3" nativeID={`${id}-head`} testID={`${id}-head`}>
+    <Text accessibilityRole="header" className="text-lg font-bold text-on-hero" nativeID={`${id}-title`} testID={`${id}-title`}>{title}</Text>
+    {count ? <Text className="text-[13px] text-muted-hero" nativeID={`${id}-count`} testID={`${id}-count`}>{count}</Text> : null}
+  </View>
+);
+
+// Lo ganado, para mirarlo: copas de competencias arriba y medallas abajo, de la más
+// nueva a la más vieja.
 export function TrophyCaseTab() {
-  const { counters, competitions, loading, error, refetch } = useStamps();
-  const isNarrowWeb = useIsNarrowWeb();
-  const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
-  const columnClass = !isWeb || isNarrowWeb ? 'w-[30%]' : 'w-[22%]';
+  const { width } = useWindowDimensions();
+  const setActiveTab = useAchievementsTabStore((state) => state.setActiveTab);
+  const stamps = useStamps();
+  const { achievements, loading, error, refetch } = useAchievements();
+  const [open, setOpen] = useState(null);
+  const tracks = useMemo(() => buildTracks(achievements), [achievements]);
+  const medals = tracks.flatMap((track) => track.steps.filter(isUnlocked).map((step) => ({ date: formatDisplayDate(step.unlockedAt.slice(0, 10)), key: step.id, name: step.name, step, track })))
+    .sort((a, b) => b.step.unlockedAt.localeCompare(a.step.unlockedAt));
+  const cups = stamps.competitions.map((stamp) => ({ date: stamp.grantedAt ? formatDisplayDate(stamp.grantedAt.slice(0, 10)) : '', key: String(stamp.id), name: stamp.sourceName }));
+  const size = width >= 700 ? 84 : 68;
 
-  if (loading) {
-    return <TrophyCaseTabSkeleton columnClass={columnClass} />;
-  }
-
-  if (error) {
-    return <ErrorState idPrefix="trophy-case-tab-error" message="No pudimos cargar tu vitrina." onRetry={refetch} />;
-  }
+  if (loading || stamps.loading) return <SkeletonBlock height={420} nativeID={`${ID}-loading`} rounded="rounded-2xl" testID={`${ID}-loading`} width="100%" />;
+  if (error || stamps.error) return <ErrorState idPrefix={`${ID}-error`} message="No pudimos cargar tu vitrina." onRetry={() => Promise.all([refetch(), stamps.refetch()])} />;
 
   return (
-    <View nativeID="trophy-case-tab-root" testID="trophy-case-tab-root">
-      <Text className="mb-3 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-counters-title" testID="trophy-case-tab-counters-title">
-        Estampas
-      </Text>
-      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-counters" items={counters} actionLabel="Ver logros" emptyMessage="Todavía no tenés estampas. Se ganan al repetir un logro." onAction={() => setActiveTab('achievements')} />
-      <Text className="mb-3 mt-6 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-competitions-title" testID="trophy-case-tab-competitions-title">
-        Trofeos de competencias
-      </Text>
-      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-competitions" items={competitions} actionLabel="Ver competencias" emptyMessage="Todavía no tenés trofeos. Se ganan en las competencias." large onAction={() => setActiveTab('competitions')} />
+    <View className="gap-5" nativeID={ID} testID={ID}>
+      <View className="rounded-2xl bg-hero p-5" nativeID={`${ID}-cups`} testID={`${ID}-cups`}>
+        <Heading count={cups.length ? `${cups.length} ${cups.length === 1 ? 'ganada' : 'ganadas'}` : null} id={`${ID}-cups`} title="Copas de competencias" />
+        {cups.length ? <Shelves id={`${ID}-cups`} items={cups} perShelf={width >= 1024 ? 5 : width >= 700 ? 4 : 3} renderItem={(item, index) => <Medal delay={index * 70} icon="trophy" id={`${ID}-cup-${item.key}`} size={size + 12} tier="gold" />} />
+          : <EmptyShelf actionLabel="Ver competencias" id={`${ID}-cups-empty`} onAction={() => setActiveTab('competitions')} text="Este estante espera tu primera victoria." />}
+      </View>
+      <View className="rounded-2xl bg-hero p-5" nativeID={`${ID}-medals`} testID={`${ID}-medals`}>
+        <Heading count={`${medals.length} de ${achievements.length}`} id={`${ID}-medals`} title="Medallas" />
+        {medals.length ? (
+          <Shelves
+            id={`${ID}-medals`}
+            items={medals}
+            perShelf={width >= 1024 ? 6 : width >= 700 ? 5 : 3}
+            renderItem={(item, index) => (
+              <Pressable accessibilityLabel={`Ver ${item.name}`} accessibilityRole="button" className="hover:opacity-85 active:opacity-70" nativeID={`${ID}-medal-${item.key}`} onPress={() => setOpen(item)} testID={`${ID}-medal-${item.key}`}>
+                <Medal delay={Math.min(index * 60, 600)} icon={item.step.iconName} id={`${ID}-medal-${item.key}-shape`} ribbon size={size} tier={tierFor(item.track, item.step)} />
+              </Pressable>
+            )}
+          />
+        ) : <EmptyShelf actionLabel="Ver medallas" id={`${ID}-medals-empty`} onAction={() => setActiveTab('achievements')} text="La primera llega al terminar un entrenamiento." />}
+      </View>
+      <AchievementDetailModal onClose={() => setOpen(null)} step={open?.step} track={open?.track} visible={Boolean(open)} />
     </View>
   );
 }

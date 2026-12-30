@@ -9,13 +9,13 @@ describe('streakDayVisual', () => {
     expect(streakDayVisual('pending').textColor).toBe('#1d211b');
   });
 
-  test('failed -> rojo', () => {
-    expect(streakDayVisual('failed').color).toBe('#be123c');
+  test('failed -> ámbar, no rojo: es cumplimiento', () => {
+    expect(streakDayVisual('failed').color).toBe('#e3a83b');
   });
 
   test('skipped -> el gris más tenue de cada tema', () => {
     expect(streakDayVisual('skipped').color).toBe('#dcdfd8');
-    expect(streakDayVisual('skipped', true)).toMatchObject({ color: '#27334a', label: 'Sin entrenamiento asignado' });
+    expect(streakDayVisual('skipped', true)).toMatchObject({ color: '#27334a', label: 'Sin entrenamiento' });
     expect(streakDayVisual('completed', true)).toEqual(streakDayVisual('completed'));
   });
 

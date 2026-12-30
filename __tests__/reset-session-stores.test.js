@@ -42,7 +42,7 @@ describe('resetSessionStores', () => {
     expect(useCalendarActivityStore.getState().activityByScope).toEqual({});
     expect(useTeamSearchStore.getState()).toMatchObject({ name: '', level: '', searched: false });
     expect(useTrainingsHistoryFiltersStore.getState()).toMatchObject({ teamId: '', groupId: '', order: 'desc' });
-    expect(useAchievementsTabStore.getState().activeTab).toBe('streaks');
+    expect(useAchievementsTabStore.getState().activeTab).toBe('progress');
     expect(useCalendarTabStore.getState().activeTab).toBe('calendario');
   });
 });

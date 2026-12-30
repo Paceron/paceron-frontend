@@ -1,101 +1,51 @@
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
-import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
-import { ProgressBar } from '../shared/progress-bar.jsx';
-import { LevelPips } from './level-pips.jsx';
-import { IconButton } from '../shared/icon-button.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { isUnlocked, tierFor, withUnit } from '../../utils/achievement-tracks.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
-import { isAchievementUnlocked } from '../../utils/achievement-status.js';
+import { Button } from '../shared/button.jsx';
+import { ProgressBar } from '../shared/progress-bar.jsx';
+import { Medal } from './medal.jsx';
 
-// Detalle de un logro al tocarlo (pedido 2026-10-14) -- sirve igual para
-// bloqueados (qué falta para desbloquearlo) y desbloqueados (progreso
-// actual). Sin guard de cambios sin guardar: es de solo lectura, no hay
-// nada que escribir. Compartido entre achievements-tab.jsx y
-// achievement-highlight-card.jsx (Home) -- mismo patrón de modal
-// autocontenido que reject-competition-modal.jsx.
-export function AchievementDetailModal({ achievement, visible, onClose }) {
-  const colors = useThemeColors();
-  if (!achievement) return null;
+const ID = 'achievement-detail-modal';
 
-  const unlocked = isAchievementUnlocked(achievement);
-  const isMaxLevel = achievement.family === 'leveled' && achievement.currentLevel === achievement.levels?.[achievement.levels.length - 1]?.level;
+// Una medalla en grande: qué hay que hacer para ganarla y cuándo se ganó, o cuánto
+// falta. Conserva lo último que mostró para no vaciarse mientras se cierra.
+export function AchievementDetailModal({ track, step, visible, onClose }) {
+  const [shown, setShown] = useState(null);
+  useEffect(() => {
+    if (track && step) setShown({ step, track });
+  }, [step, track]);
+  const current = track && step ? { step, track } : shown;
+  const unlocked = isUnlocked(current?.step);
+  const count = current?.step.count ?? null;
+  const percent = count === null ? 0 : Math.min(100, Math.round((count / current.step.threshold) * 100));
 
   return (
-    <Modal animationType="fade" nativeID="achievement-detail-modal" onRequestClose={onClose} testID="achievement-detail-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="achievement-detail-modal-backdrop" onPress={onClose} testID="achievement-detail-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="achievement-detail-modal-card" onPress={() => {}} testID="achievement-detail-modal-card">
-          <View className="flex-row items-center gap-3" nativeID="achievement-detail-modal-header" testID="achievement-detail-modal-header">
-            <MaterialCommunityIcons color={unlocked ? colors.accent : colors.onSurfaceVariant} name={resolveAchievementIconName(achievement.iconName)} size={32} />
-            <Text className="flex-1 text-lg font-bold text-on-light dark:text-white" nativeID="achievement-detail-modal-title" testID="achievement-detail-modal-title">
-              {achievement.name}
-            </Text>
-            <IconTooltip idPrefix="achievement-detail-modal-close-button-tooltip" label="Cerrar" position="bottom">
-              <IconButton icon="close" idPrefix="achievement-detail-modal-close-button" label="Cerrar" onPress={onClose} size={44} />
-            </IconTooltip>
-          </View>
-
-          <Text className="mt-3 text-sm text-muted-light dark:text-slate-300" nativeID="achievement-detail-modal-description" testID="achievement-detail-modal-description">
-            {achievement.description}
-          </Text>
-
-          <View className={`mt-3 flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1 ${unlocked ? 'bg-primary-tint-subtle dark:bg-primary/15' : 'bg-surface-light-2 dark:bg-slate-800'}`} nativeID="achievement-detail-modal-status" testID="achievement-detail-modal-status">
-            <MaterialCommunityIcons color={unlocked ? colors.accent : colors.onSurfaceVariant} name={unlocked ? 'trophy' : 'lock-outline'} size={14} />
-            <Text className={`text-xs font-semibold ${unlocked ? 'text-accent-deep dark:text-primary' : 'text-muted-light dark:text-slate-300'}`} nativeID="achievement-detail-modal-status-label" testID="achievement-detail-modal-status-label">
-              {unlocked ? 'Desbloqueado' : 'Bloqueado'}
-            </Text>
-          </View>
-
-          {achievement.family === 'leveled' && (
-            <View className="mt-4" nativeID="achievement-detail-modal-leveled" testID="achievement-detail-modal-leveled">
-              <LevelPips currentLevel={achievement.currentLevel} idPrefix="achievement-detail-modal-pips" levels={achievement.levels} />
-              <Text className="mt-2 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="achievement-detail-modal-level-name" testID="achievement-detail-modal-level-name">
-                {achievement.levelName ?? 'Todavía sin nivel'}
-              </Text>
-              {achievement.progressPercent != null && (
-                <View className="mt-2" nativeID="achievement-detail-modal-progress" testID="achievement-detail-modal-progress">
-                  <ProgressBar nativeID="achievement-detail-modal-progress-bar" percent={achievement.progressPercent} testID="achievement-detail-modal-progress-bar" />
-                  <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-next-level" testID="achievement-detail-modal-next-level">
-                    Próximo: {achievement.nextLevelName}
-                  </Text>
+    <Modal animationType="fade" nativeID={ID} onRequestClose={onClose} testID={ID} transparent visible={visible}>
+      <Pressable accessibilityLabel="Cerrar" className="flex-1 items-center justify-center bg-black/60 px-4" nativeID={`${ID}-backdrop`} onPress={onClose} testID={`${ID}-backdrop`}>
+        <Pressable className="w-full max-w-sm overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface" nativeID={`${ID}-card`} onPress={() => {}} testID={`${ID}-card`}>
+          {current ? (
+            <>
+              <View className="items-center bg-hero px-5 pb-5 pt-7" nativeID={`${ID}-stage`} testID={`${ID}-stage`}>
+                <Medal icon={current.step.iconName} id={`${ID}-medal`} key={current.step.id} locked={!unlocked} percent={percent} ribbon size={124} tier={tierFor(current.track, current.step)} />
+              </View>
+              <View className="gap-3 p-5" nativeID={`${ID}-body`} testID={`${ID}-body`}>
+                <View nativeID={`${ID}-text`} testID={`${ID}-text`}>
+                  <Text accessibilityRole="header" className="text-center text-xl font-extrabold text-on-light dark:text-white" nativeID={`${ID}-title`} testID={`${ID}-title`}>{current.step.name}</Text>
+                  <Text className="mt-1 text-center text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${ID}-description`} testID={`${ID}-description`}>{current.step.description}</Text>
                 </View>
-              )}
-              {isMaxLevel && (
-                <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-max-level" testID="achievement-detail-modal-max-level">
-                  Nivel máximo alcanzado.
-                </Text>
-              )}
-            </View>
-          )}
-
-          {achievement.family === 'counter' && (
-            <View className="mt-4" nativeID="achievement-detail-modal-counter" testID="achievement-detail-modal-counter">
-              <Text className="text-2xl font-bold text-on-light dark:text-white" nativeID="achievement-detail-modal-counter-count" testID="achievement-detail-modal-counter-count">
-                {achievement.count ?? 0} {achievement.count === 1 ? 'vez' : 'veces'}
-              </Text>
-              {achievement.counterTrophyEvery != null && (
-                <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-counter-every" testID="achievement-detail-modal-counter-every">
-                  {achievement.counterTrophyEvery === 1 ? 'Ganás una estampa nueva cada vez.' : `Ganás una estampa nueva cada ${achievement.counterTrophyEvery} veces.`}
-                </Text>
-              )}
-            </View>
-          )}
-
-          {achievement.family === 'once' && (
-            <View className="mt-4" nativeID="achievement-detail-modal-once" testID="achievement-detail-modal-once">
-              {achievement.unlockedAt ? (
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="achievement-detail-modal-once-unlocked" testID="achievement-detail-modal-once-unlocked">
-                  Desbloqueado el {formatDisplayDate(achievement.unlockedAt.slice(0, 10))}
-                </Text>
-              ) : (
-                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-once-locked" testID="achievement-detail-modal-once-locked">
-                  Todavía no lo desbloqueaste
-                  {achievement.threshold != null ? `: llevás ${achievement.count ?? 0} de ${achievement.threshold}.` : '.'}
-                </Text>
-              )}
-            </View>
-          )}
+                {unlocked ? (
+                  <Text className="text-center text-sm font-bold text-accent-deep dark:text-primary" nativeID={`${ID}-unlocked`} testID={`${ID}-unlocked`}>Ganada el {formatDisplayDate(current.step.unlockedAt.slice(0, 10))}</Text>
+                ) : count === null ? null : (
+                  <View nativeID={`${ID}-progress`} testID={`${ID}-progress`}>
+                    <ProgressBar nativeID={`${ID}-progress-bar`} percent={percent} testID={`${ID}-progress-bar`} tone="accent" />
+                    <Text className="mt-1.5 text-center text-[13px] text-on-light dark:text-slate-200" nativeID={`${ID}-progress-text`} testID={`${ID}-progress-text`}>{withUnit(count, current.step.unit)} de {withUnit(current.step.threshold, current.step.unit)}</Text>
+                  </View>
+                )}
+                <Button className="mt-1" idPrefix={`${ID}-close-button`} label="Cerrar" onPress={onClose} />
+              </View>
+            </>
+          ) : null}
         </Pressable>
       </Pressable>
     </Modal>

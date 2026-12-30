@@ -148,7 +148,7 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
                 <>
                   {divider('divider-routes')}
                   {routes.map((route) => row({ key: `route-${route.name}`, icon: route.icon, label: route.label, onPress: goTo(route.href), active: route.href === '/' ? pathname === '/' : pathname === route.href || pathname.startsWith(`${route.href}/`) }))}
-                  {showAchievements ? row({ key: 'achievements', icon: 'trophy-outline', label: 'Logros', onPress: goTo('/achievements'), dot: hasUnseenAchievements, active: pathname === '/achievements' }) : null}
+                  {showAchievements ? row({ key: 'achievements', icon: 'trophy-outline', label: 'Mi progreso', onPress: goTo('/achievements'), dot: hasUnseenAchievements, active: pathname === '/achievements' }) : null}
                   {showAdmin ? row({ key: 'admin', icon: 'shield-crown-outline', label: 'Administración', onPress: () => { onClose(); onOpenAdmin(); } }) : null}
                   {divider('divider-account')}
                   {row({ key: 'notifications', icon: 'bell-outline', label: 'Notificaciones', onPress: goTo('/notifications'), dot: hasUnread, active: pathname === '/notifications' })}
