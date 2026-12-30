@@ -41,10 +41,12 @@ export const WARMCOOL_KINDS = ['liviano', 'elongacion'];
 // que se hayan cargado/agregado los ejercicios.
 export const SESSION_ROLE_ORDER = ['warmup', 'main', 'cooldown'];
 
+// El color de la etapa: cálido al entrar en calor, el verde de la marca en lo
+// principal y frío al bajar. `iconColor` es para lo que no acepta clases.
 export const SESSION_ROLE_META = {
-  warmup: { label: 'Entrada en calor', icon: 'fire', iconColor: '#e11d48', bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400' },
-  main: { label: 'Ejercicio principal', icon: 'weight-lifter', iconColor: '#4f46e5', bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-400' },
-  cooldown: { label: 'Vuelta a la calma', icon: 'snowflake', iconColor: '#0891b2', bg: 'bg-cyan-100 dark:bg-cyan-900/30', text: 'text-cyan-700 dark:text-cyan-400' },
+  warmup: { label: 'Entrada en calor', iconColor: '#c2410c', iconColorDark: '#fdba74', bg: 'bg-orange-100 dark:bg-orange-500/20', text: 'text-orange-800 dark:text-orange-300' },
+  main: { label: 'Ejercicio principal', iconColor: '#28480b', iconColorDark: '#d3eeae', bg: 'bg-tonal dark:bg-tonal-dark', text: 'text-on-tonal dark:text-on-tonal-dark' },
+  cooldown: { label: 'Vuelta a la calma', iconColor: '#0369a1', iconColorDark: '#7dd3fc', bg: 'bg-sky-100 dark:bg-sky-500/20', text: 'text-sky-800 dark:text-sky-300' },
 };
 
 // Labels de grupo muscular — duplica a propósito los ids de

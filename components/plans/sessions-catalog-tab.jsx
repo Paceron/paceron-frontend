@@ -17,26 +17,25 @@ import { STICKY_DETAIL } from './sticky-detail.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { DeleteCatalogItemModal } from './delete-catalog-item-modal.jsx';
-import { orderedEntries } from './exercise-line.jsx';
-import { EXERCISE_KIND_META } from './exercise-kind-meta.js';
+import { RoleGlyph, RoleLegend, orderedEntries } from './exercise-line.jsx';
+import { SESSION_ROLE_META, SESSION_ROLE_ORDER } from './exercise-kind-meta.js';
 import { SessionDetailPanel } from './session-detail-panel.jsx';
 
-// La sesión de un vistazo: sus ejercicios en orden, con el color de su tipo. El
-// principal se lleva el ancho y el nombre; entrada en calor y vuelta a la calma
-// van con el ícono solo.
+// La sesión de un vistazo, un bloque por etapa con su color. La principal se lleva
+// el ancho y nombra sus ejercicios; las otras dos van con el ícono.
 function SessionBar({ session, exercisesById, idPrefix }) {
   const entries = orderedEntries(session).map((entry) => ({ entry, exercise: exercisesById.get(entry.exerciseId) })).filter((x) => x.exercise);
-  const single = entries.length === 1;
+  const stages = SESSION_ROLE_ORDER.map((role) => ({ role, items: entries.filter((x) => x.entry.role === role) })).filter((stage) => stage.items.length);
   return (
     <View accessibilityElementsHidden aria-hidden className="flex-row gap-1" importantForAccessibility="no-hide-descendants" nativeID={idPrefix} testID={idPrefix}>
-      {entries.map(({ entry, exercise }) => {
-        const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
-        const named = entry.role === 'main' || single;
-        const id = `${idPrefix}-${entry.localKey}`;
+      {stages.map(({ role, items }) => {
+        const meta = SESSION_ROLE_META[role];
+        const named = role === 'main' || stages.length === 1;
+        const id = `${idPrefix}-${role}`;
         return (
-          <View className={`h-9 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-2.5 ${meta.bg} ${named ? 'min-w-0 flex-1' : ''}`} key={entry.localKey} nativeID={id} testID={id}>
-            <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={15} />
-            {named ? <Text className={`min-w-0 flex-1 text-xs font-bold ${meta.text}`} nativeID={`${id}-label`} numberOfLines={1} testID={`${id}-label`}>{entry.repeatCount > 1 ? `${entry.repeatCount} × ` : ''}{exercise.name}</Text> : null}
+          <View className={`h-9 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-2.5 ${meta.bg} ${named ? 'min-w-0 flex-1' : ''}`} key={role} nativeID={id} testID={id}>
+            {(named ? items.slice(0, 1) : items).map(({ entry, exercise }) => <RoleGlyph key={entry.localKey} kind={exercise.kind} role={role} />)}
+            {named ? <Text className={`min-w-0 flex-1 text-xs font-bold ${meta.text}`} nativeID={`${id}-label`} numberOfLines={1} testID={`${id}-label`}>{items.map(({ entry, exercise }) => `${entry.repeatCount > 1 ? `${entry.repeatCount} × ` : ''}${exercise.name}`).join(', ')}</Text> : null}
           </View>
         );
       })}
@@ -134,6 +133,7 @@ export function SessionsCatalogTab() {
   );
   const list = (
     <View className="rounded-2xl border border-line-light bg-surface-light p-1.5 dark:border-slate-800 dark:bg-surface" nativeID="sessions-catalog-list" testID="sessions-catalog-list">
+      <RoleLegend className="px-3 pb-2 pt-2" idPrefix="sessions-catalog-legend" />
       {sessions.map((session) => (
         <SessionRow exercisesById={exercisesById} key={session.id} onPress={() => { setSelectedId(session.id); setDetailOpen(true); }} selected={wide && session.id === selected.id} session={session} usedIn={plansUsingSession(session.id, plans)} wide={wide} />
       ))}

@@ -1,10 +1,12 @@
 import { Linking, Text, View } from 'react-native';
 import { intensityLabel, planDistance, planSections, planTotals, targetText } from '../../utils/session-plan.js';
+import { SESSION_ROLE_META } from '../plans/exercise-kind-meta.js';
 import { Button } from '../shared/button.jsx';
 
 const TABULAR = { fontVariant: ['tabular-nums'] };
 
 function Exercise({ id, exercise, last, compact }) {
+  const role = SESSION_ROLE_META[exercise.role] ?? SESSION_ROLE_META.main;
   const repeat = exercise.repeatCount ?? 1;
   const target = targetText(exercise);
   const intensity = intensityLabel(exercise.intensity);
@@ -14,8 +16,8 @@ function Exercise({ id, exercise, last, compact }) {
   return (
     <View className="flex-row gap-3" nativeID={id} testID={id}>
       <View className="items-center" nativeID={`${id}-rail`} testID={`${id}-rail`}>
-        <View className="h-11 w-11 items-center justify-center rounded-xl bg-tonal dark:bg-tonal-dark" nativeID={`${id}-count`} testID={`${id}-count`}>
-          <Text accessibilityLabel={`${repeat} ${repeat === 1 ? 'serie' : 'series'}`} className="text-[15px] font-extrabold text-on-tonal dark:text-on-tonal-dark" nativeID={`${id}-count-value`} style={TABULAR} testID={`${id}-count-value`}>{repeat}×</Text>
+        <View className={`h-11 w-11 items-center justify-center rounded-xl ${role.bg}`} nativeID={`${id}-count`} testID={`${id}-count`}>
+          <Text accessibilityLabel={`${repeat} ${repeat === 1 ? 'serie' : 'series'}`} className={`text-[15px] font-extrabold ${role.text}`} nativeID={`${id}-count-value`} style={TABULAR} testID={`${id}-count-value`}>{repeat}×</Text>
         </View>
         {last ? null : <View className="w-0.5 flex-1 bg-line-light dark:bg-slate-700" nativeID={`${id}-line`} testID={`${id}-line`} />}
       </View>
@@ -56,7 +58,7 @@ export function SessionPlan({ idPrefix, exercises, compact = false }) {
         const sectionId = `${id}-section-${index}`;
         return (
           <View className={compact ? '' : 'rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface'} key={sectionId} nativeID={sectionId} testID={sectionId}>
-            <Text className="mb-3 text-[13px] font-bold text-muted-light dark:text-slate-400" nativeID={`${sectionId}-title`} testID={`${sectionId}-title`}>{section.title}</Text>
+            <Text className={`mb-3 text-[13px] font-bold ${(SESSION_ROLE_META[section.role] ?? SESSION_ROLE_META.main).text}`} nativeID={`${sectionId}-title`} testID={`${sectionId}-title`}>{section.title}</Text>
             {section.exercises.map((exercise, position) => <Exercise compact={compact} exercise={exercise} id={`${id}-exercise-${exercise.id}`} key={exercise.id} last={position === section.exercises.length - 1} />)}
           </View>
         );

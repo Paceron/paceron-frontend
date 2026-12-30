@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '../shared/button.jsx';
 import { DetailBody, DetailHero } from '../shared/detail-hero.jsx';
-import { ExerciseLine, orderedEntries } from './exercise-line.jsx';
+import { SessionStages, orderedEntries } from './exercise-line.jsx';
 
 const ID = 'session-detail';
 
@@ -28,9 +28,7 @@ export function SessionDetailPanel({ session, exercisesById, usedIn, cloning, on
         <Text className="mb-3 text-[13px] font-bold text-on-light dark:text-white" nativeID={`${ID}-count`} testID={`${ID}-count`}>
           {`${entries.length} ${entries.length === 1 ? 'ejercicio' : 'ejercicios'}, ${series} ${series === 1 ? 'serie' : 'series'}`}
         </Text>
-        <View className="gap-4" nativeID={`${ID}-exercises`} testID={`${ID}-exercises`}>
-          {entries.map((entry) => <ExerciseLine entry={entry} exercise={exercisesById.get(entry.exerciseId)} idPrefix={`${ID}-${entry.localKey}`} key={entry.localKey} />)}
-        </View>
+        <SessionStages exercisesById={exercisesById} idPrefix={`${ID}-exercises`} session={session} />
         <Text className="mb-2 mt-5 text-[13px] font-bold text-on-light dark:text-white" nativeID={`${ID}-usage`} testID={`${ID}-usage`}>
           {usedIn.length ? `Se usa en ${usedIn.length} ${usedIn.length === 1 ? 'plan' : 'planes'}` : 'No se usa en ningún plan'}
         </Text>
