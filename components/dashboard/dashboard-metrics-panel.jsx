@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { PaletteSwitch } from './palette-switch.jsx';
 import { ProfileRadarCard } from './profile-radar-card.jsx';
+import { QualityNote } from './quality-note.jsx';
 import { StateError } from './state-error.jsx';
 
 export function DashboardMetricsPanel({
@@ -15,6 +16,7 @@ export function DashboardMetricsPanel({
   seriesPoints,
   radarTitle,
   aside = null,
+  quality = null,
   renderRanking = null,
   reportMode = false,
   capturePageRefFor,
@@ -92,6 +94,7 @@ export function DashboardMetricsPanel({
   return (
     <View nativeID={id} testID={id}>
       <PaletteSwitch {...paletteProps} section="kpis" />
+      <QualityNote counted={summary?.series_count ?? 0} id={`${id}-quality`} quality={quality} />
       {chartsError && !timeseries ? (
         <StateError error={chartsError} id={`${id}-charts-error`} onRetry={onRetryCharts} title="No pudimos cargar los gráficos" />
       ) : chartsLoading || !timeseries ? (

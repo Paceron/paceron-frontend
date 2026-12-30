@@ -1,7 +1,11 @@
 import {
   buildDashboardSessionOptions,
   buildDashboardComparisonChartPoints,
+  comparisonHeadline,
   dashboardSessionExercises,
+  defaultSessionPair,
+  differenceBetween,
+  leanScale,
   reconcileDashboardSessionId,
   updateDashboardSessionSide,
 } from '../utils/dashboard-session-options.js';
@@ -16,9 +20,9 @@ describe('dashboard session options', () => {
     ]);
 
     expect(options).toEqual([
-      { id: 503, date: '2026-09-03', name: '03/09/2026 · sesión 503', seriesCount: 1 },
-      { id: 501, date: '2026-09-01', name: '01/09/2026 · sesión 501', seriesCount: 2 },
-      { id: 502, date: '2026-09-01', name: '01/09/2026 · sesión 502', seriesCount: 1 },
+      { id: 503, date: '2026-09-03', name: '03/09/2026', seriesCount: 1 },
+      { id: 501, date: '2026-09-01', name: '01/09/2026, sesión 1', seriesCount: 2 },
+      { id: 502, date: '2026-09-01', name: '01/09/2026, sesión 2', seriesCount: 1 },
     ]);
   });
 
@@ -69,5 +73,30 @@ describe('dashboard session options', () => {
       { side: 'a', index: 0, point: aPoint, x: 1, y: 12.4 },
       { side: 'b', index: 0, point: bPoint, x: 1, y: null },
     ]);
+  });
+});
+
+describe('resultado de la comparación', () => {
+  const side = (id, name, date, extra) => ({ athlete_user_id: id, athlete_name: name, session_date: date, exercise_name: 'Pasadas', ...extra });
+  test('abre con las dos últimas del mismo corredor o la última de cada uno', () => {
+    const options = [{ id: 3 }, { id: 2 }, { id: 1 }];
+    expect(defaultSessionPair({ same: true, optionsA: options, optionsB: options })).toEqual({ a: '2', b: '3' });
+    expect(defaultSessionPair({ same: false, optionsA: options, optionsB: [{ id: 9 }] })).toEqual({ a: '3', b: '9' });
+    expect(defaultSessionPair({ same: true, optionsA: [{ id: 3 }], optionsB: [] })).toEqual({ a: '', b: '3' });
+  });
+  test('la frase dice quién fue más rápido', () => {
+    const a = side(1, 'Ana', '2026-09-01');
+    const b = side(1, 'Ana', '2026-09-08');
+    expect(comparisonHeadline({ a, b, delta: { speed_delta_kph: 1.24 } }).title).toBe('El 08/09/2026 fue 1,2 km/h más rápido que el 01/09/2026');
+    expect(comparisonHeadline({ a, b, delta: { speed_delta_kph: 0.04 } }).title).toContain('al mismo ritmo');
+    expect(comparisonHeadline({ a, b: side(2, 'Leo', '2026-09-08'), delta: { speed_delta_kph: -2 } }).title).toBe('Leo fue 2,0 km/h más lento que Ana');
+    expect(comparisonHeadline({ a, b }).title).toBe('El 08/09/2026 contra el 01/09/2026');
+  });
+  test('la diferencia se mide contra A y la escala no exagera lo chico', () => {
+    expect(differenceBetween(10, 11)).toBeCloseTo(10);
+    expect(differenceBetween(null, 11)).toBeNull();
+    expect(differenceBetween(0, 0)).toBe(0);
+    expect(leanScale([1, null, -2])).toBe(10);
+    expect(leanScale([1, -40])).toBe(40);
   });
 });

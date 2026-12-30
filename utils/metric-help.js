@@ -240,7 +240,7 @@ export const METRIC_HELP = {
 
   cv: {
     id: 'cv',
-    title: 'Variación de Velocidad (Consistencia)',
+    title: 'Variación entre series',
     summary: 'Cuán parejas fueron tus velocidades entre series. Cuanto más bajo el porcentaje, más regular fuiste.',
     sections: [
       {

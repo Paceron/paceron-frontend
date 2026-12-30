@@ -28,22 +28,31 @@ function captureBackgroundColor() {
   return document.documentElement.classList.contains('dark') ? '#020617' : '#ffffff';
 }
 
+// html2canvas mide la línea de base del texto con un `<img>` suelto en el body, y
+// Tailwind pone las imágenes en bloque: la medida salía corrida y todo el texto
+// se dibujaba más abajo, encimado o cortado. Se corrige mientras dura la captura.
+function withInlineMeasure(capture) {
+  const style = document.createElement('style');
+  style.textContent = 'body > div > img { display: inline !important; }';
+  document.head.appendChild(style);
+  return capture().finally(() => style.remove());
+}
+
 export async function captureDashboardView(viewRef) {
   const target = viewRef?.current ?? viewRef;
   // En RN Web `ref.current` es el elemento DOM; si todavía no montó, no hay
   // nada que capturar.
   if (!target || typeof target.getBoundingClientRect !== 'function') return null;
 
-  const canvas = await html2canvas(target, {
+  const canvas = await withInlineMeasure(() => html2canvas(target, {
     // El fondo del tema evita que las superficies translúcidas se aplanen
     // contra el blanco del documento (ver captureBackgroundColor).
     backgroundColor: captureBackgroundColor(),
-    // El dashboard puede medir ~900px de ancho; a 3x en un celular/tablet el
-    // PNG se vuelve innecesariamente grande para una hoja A4.
-    scale: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2),
+    // El doble alcanza para que el texto salga nítido en una hoja A4.
+    scale: 2,
     logging: false,
     useCORS: true,
-  });
+  }));
 
   return canvas.toDataURL('image/png');
 }

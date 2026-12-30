@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { barPath, dotPoints, linePath } from '../../utils/dashboard-chart.js';
-import { formatDelta, formatMetric } from '../../utils/dashboard-format.js';
+import { dotPoints, linePath } from '../../utils/dashboard-chart.js';
+import { formatMetric } from '../../utils/dashboard-format.js';
 import { buildDashboardComparisonChartPoints } from '../../utils/dashboard-session-options.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useThemeColors } from '../../theme/colors.js';
@@ -17,13 +16,12 @@ export function useSessionSideColors() {
   return SIDE_COLORS[colorScheme === 'dark' ? 'dark' : 'light'];
 }
 
-export function SessionComparisonChart({ id = 'dashboard-session-comparison-chart', a, b, distanceDeltaM, units }) {
+export function SessionComparisonChart({ id = 'dashboard-session-comparison-chart', a, b, units }) {
   const colors = useThemeColors();
   const sideColors = useSessionSideColors();
   const [selectedKey, setSelectedKey] = useState(null);
   const [hoveredKey, setHoveredKey] = useState(null);
   const points = useMemo(() => buildDashboardComparisonChartPoints(a, b), [a, b]);
-  const series = points;
   const hasSpeed = points.some((point) => typeof point.y === 'number' && Number.isFinite(point.y));
 
   useEffect(() => {
@@ -37,18 +35,16 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
         description="Cada punto representa la velocidad calculada de una serie, unida por una línea del mismo color que su sesión. El eje horizontal es el número de serie; A y B usan la misma escala."
         id={`${id}-speed-card`}
         title="Velocidad por serie"
-        icon="chart-line"
-        subtitle="Misma escala para A y B"
       >
         {hasSpeed ? (
           <ChartSurface height={204} id={`${id}-speed`} label="Velocidad por número de serie para A y B">
             {(width) => {
-              const left = 34;
+              const left = 58;
               const bottom = 24;
               const plotWidth = Math.max(1, width - left - 8);
               const plotHeight = 156;
               const chart = dotPoints(points, { width: plotWidth, height: plotHeight, minimumRange: 1 });
-              const xTicks = chart.xDomain ? [chart.xDomain[0], chart.xDomain[1]] : [];
+              const xTicks = [...new Set(points.map((point) => point.x))].filter(Number.isFinite).sort((one, other) => one - other);
               const yTicks = chart.yDomain ? [chart.yDomain[0], chart.yDomain[1]] : [];
               const activeKey = hoveredKey ?? selectedKey;
               const activeDot = chart.points.find((dot) => `${dot.item.side}-${dot.item.index}` === activeKey);
@@ -81,13 +77,13 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
                       return (
                         <SvgText
                           fill={colors.onSurfaceVariant}
-                          fontSize={9}
+                          fontSize={11}
                           key={`speed-y-${index}`}
                           nativeID={`${id}-speed-y-${index}`}
                           testID={`${id}-speed-y-${index}`}
                           textAnchor="end"
                           x={left - 5}
-                          y={(position ?? 0) + 3}
+                          y={Math.max(10, (position ?? 0) + 3)}
                         >
                           {formatMetric(value, units?.speed ?? 'km/h')}
                         </SvgText>
@@ -98,15 +94,15 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
                       return (
                         <SvgText
                           fill={colors.onSurfaceVariant}
-                          fontSize={9}
+                          fontSize={11}
                           key={`speed-x-${index}`}
                           nativeID={`${id}-speed-x-${index}`}
                           testID={`${id}-speed-x-${index}`}
-                          textAnchor={index === 0 ? 'start' : 'end'}
+                          textAnchor="middle"
                           x={left + (position ?? 0)}
                           y={plotHeight + 15}
                         >
-                          {formatMetric(value, '')}
+                          {xTicks.length <= 6 ? `Serie ${value}` : value}
                         </SvgText>
                       );
                     })}
@@ -220,31 +216,7 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
           <LegendItem id={`${id}-legend-a`} color={sideColors.a} label="A" marker="circle" />
           <LegendItem id={`${id}-legend-b`} color={sideColors.b} label="B" marker="square" />
         </View>
-        <View className="mt-2 flex-row flex-wrap gap-2" nativeID={`${id}-point-controls`} testID={`${id}-point-controls`}>
-          {series.map((entry) => {
-            const key = `${entry.side}-${entry.index}`;
-            return (
-              <Pressable
-                accessibilityLabel={`Ver detalle ${entry.side.toUpperCase()}, serie ${entry.point.set_number}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: selectedKey === key }}
-                aria-pressed={selectedKey === key}
-                className={`rounded-lg border px-2.5 py-1.5 ${selectedKey === key ? 'border-line-strong-light dark:border-slate-500' : 'border-line-light dark:border-slate-700'}`}
-                key={key}
-                nativeID={`${id}-select-${key}`}
-                onPress={() => setSelectedKey((current) => (current === key ? null : key))}
-                testID={`${id}-select-${key}`}
-              >
-                <Text className="text-xs text-on-light dark:text-slate-200" nativeID={`${id}-select-${key}-label`} testID={`${id}-select-${key}-label`}>
-                  {entry.side.toUpperCase()} · {entry.point.set_number}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
       </ChartCard>
-
-      <DistanceComparisonCard delta={distanceDeltaM} id={`${id}-distance`} a={a} b={b} units={units} />
     </View>
   );
 }
@@ -297,79 +269,3 @@ function SpeedPointTooltip({ id, entry, point, side, units }) {
   );
 }
 
-function DistanceComparisonCard({ id, a, b, delta, units }) {
-  const colors = useThemeColors();
-  const [selectedSide, setSelectedSide] = useState(null);
-  const [hoveredSide, setHoveredSide] = useState(null);
-  const sideColors = useSessionSideColors();
-  const values = [a?.total_distance_m ?? null, b?.total_distance_m ?? null];
-  const activeSide = hoveredSide ?? selectedSide;
-  const activeValue = activeSide === 'a' ? values[0] : activeSide === 'b' ? values[1] : null;
-
-  return (
-    <ChartCard
-      description="Distancia total de las series válidas de cada sesión."
-      icon="map-marker-distance"
-      id={`${id}-card`}
-      title="Distancia total"
-    >
-      <ChartSurface height={82} id={`${id}-bars`} label="Distancia total recorrida en las sesiones A y B">
-        {(width) => {
-          const rects = barPath(values, { width: Math.max(1, width - 112), height: 64, gap: 8, horizontal: true });
-          return (
-            <View className="gap-1" nativeID={`${id}-rows`} testID={`${id}-rows`}>
-              {rects.map((rect, index) => {
-                const letter = index === 0 ? 'A' : 'B';
-                const color = index === 0 ? sideColors.a : sideColors.b;
-                const shown = values[index];
-                return (
-                  <Pressable
-                    accessibilityHint="Muestra la distancia total y la diferencia entre A y B"
-                    accessibilityLabel={`Sesión ${letter}: ${formatMetric(shown, units?.distance ?? 'm')}`}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: activeSide === letter.toLowerCase() }}
-                    className="h-7 flex-row items-center gap-2"
-                    key={letter}
-                    nativeID={`${id}-row-${letter.toLowerCase()}`}
-                    onHoverIn={isWeb ? () => setHoveredSide(letter.toLowerCase()) : undefined}
-                    onHoverOut={isWeb ? () => setHoveredSide((current) => (current === letter.toLowerCase() ? null : current)) : undefined}
-                    onPress={() => setSelectedSide((current) => (current === letter.toLowerCase() ? null : letter.toLowerCase()))}
-                    testID={`${id}-row-${letter.toLowerCase()}`}
-                  >
-                    <Text className="w-4 text-xs font-bold text-on-light dark:text-slate-200" nativeID={`${id}-label-${letter.toLowerCase()}`} testID={`${id}-label-${letter.toLowerCase()}`}>
-                      {letter}
-                    </Text>
-                    <View className="h-3 flex-1 overflow-hidden rounded-full bg-surface-light-2 dark:bg-slate-800" nativeID={`${id}-track-${letter.toLowerCase()}`} testID={`${id}-track-${letter.toLowerCase()}`}>
-                      {rect.missing ? null : (
-                        <View className="h-full rounded-full" nativeID={`${id}-bar-${letter.toLowerCase()}`} style={{ backgroundColor: color, width: rect.width }} testID={`${id}-bar-${letter.toLowerCase()}`} />
-                      )}
-                    </View>
-                    <Text className="w-20 text-right text-xs text-on-light dark:text-slate-200" nativeID={`${id}-value-${letter.toLowerCase()}`} testID={`${id}-value-${letter.toLowerCase()}`}>
-                      {formatMetric(shown, units?.distance ?? 'm')}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          );
-        }}
-      </ChartSurface>
-      {activeSide && activeValue !== null ? (
-        <View className="mt-2 rounded-lg border border-line-light bg-surface-light-2 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-tooltip`} testID={`${id}-tooltip`}>
-          <Text className="text-xs font-semibold text-on-light dark:text-white" nativeID={`${id}-tooltip-title`} testID={`${id}-tooltip-title`}>
-            Sesión {activeSide.toUpperCase()} · {formatMetric(activeValue, units?.distance ?? 'm')}
-          </Text>
-          <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-300" nativeID={`${id}-tooltip-delta`} testID={`${id}-tooltip-delta`}>
-            Diferencia B − A: {formatDelta(delta, units?.distance ?? 'm')}
-          </Text>
-        </View>
-      ) : null}
-      <View className="mt-2 flex-row items-center gap-2" nativeID={`${id}-delta`} testID={`${id}-delta`}>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="swap-horizontal" size={14} />
-        <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-delta-label`} testID={`${id}-delta-label`}>
-          Diferencia B − A: {formatDelta(delta, units?.distance ?? 'm')}
-        </Text>
-      </View>
-    </ChartCard>
-  );
-}

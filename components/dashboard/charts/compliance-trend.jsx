@@ -37,7 +37,11 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
   const colors = useThemeColors();
   const bandColors = useBandColors();
   const [activeIndex, setActiveIndex] = useState(null);
-  const shares = buckets.map((bucket) => bandShares(bucket?.counts));
+  // Un período en el que no se pudo evaluar ninguna serie no es un 0 %: se corta.
+  const shares = buckets.map((bucket) => {
+    const counts = bucket?.counts ?? {};
+    return bandShares(counts.met || counts.near || counts.missed ? counts : null);
+  });
   // Bordes de la pila: `met` = techo de "cumplió", `nearTop` = techo de "cerca"
   // (`met + near`), `missedTop` = techo de "no cumplió" (`+ missed`). El cuarto
   // techo es el 100 fijo del eje, arriba de todo.

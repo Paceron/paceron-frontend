@@ -28,7 +28,7 @@ describe('normalizeRadarAxes', () => {
     // El nombre completo se usa en el KPI y en las barras; el radar usa la
     // versión corta para que no se pise con los ejes vecinos.
     expect(axisById(axes, 'consistency')).toMatchObject({
-      label: 'Variación de Velocidad (Consistencia)',
+      label: 'Variación entre series',
       shortLabel: 'Variación',
     });
   });

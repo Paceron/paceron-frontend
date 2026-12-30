@@ -65,16 +65,6 @@ describe('SessionComparisonChart tooltips', () => {
     expect(getByText(/Tiempo:/)).toBeTruthy();
   });
 
-  test('muestra distancia y delta al tocar una barra de A o B', () => {
-    const { getByTestId, getByText } = renderChart();
-
-    fireEvent.press(getByTestId('dashboard-session-comparison-chart-distance-row-b'));
-
-    expect(getByTestId('dashboard-session-comparison-chart-distance-tooltip')).toBeTruthy();
-    expect(getByText(/Sesión B/)).toBeTruthy();
-    expect(getByTestId('dashboard-session-comparison-chart-distance-tooltip-delta')).toBeTruthy();
-  });
-
   test('une las series de cada sesión con una línea propia', () => {
     const { getByTestId } = render(
       <SessionComparisonChart

@@ -1,35 +1,19 @@
 import { DashboardState, StateAction } from './state-shell.jsx';
 
-// Estado vacío: hay scope pero ninguna serie en el período. El CTA amplía el
-// rango de fechas, que es la causa más común —el equipo entrena pero el período
-// elegido no lo cubre— y por eso el texto explica qué revisar en vez de quedarse
-// en "no hay datos".
-//
-// El sujeto cambia por rol: el scope de un corredor ya viene recortado a SUS
-// series, así que "el equipo no tiene series" ahí sería falso (el equipo puede
-// tener miles; las que no hay son las suyas).
-export function StateEmpty({ id = 'dashboard-state-empty', isTrainer = true, onWidenRange, canWidenRange = true }) {
+// Estado vacío: hay sesiones, pero ninguna serie pasa por lo que se eligió. La
+// salida es la misma en los dos casos (volver a todo), pero el texto dice qué
+// revisar. El sujeto cambia por rol: el corredor ve solo sus series.
+export function StateEmpty({ id = 'dashboard-state-empty', isTrainer = true, filtered = false, onReset }) {
+  const who = isTrainer ? 'El equipo no tiene' : 'No tenés';
   return (
     <DashboardState
-      icon="chart-box-outline"
+      icon={filtered ? 'filter-remove-outline' : 'chart-box-outline'}
       id={id}
-      message={
-        isTrainer
-          ? 'El equipo todavía no tiene series registradas en el período elegido. Probá ampliando el rango de fechas.'
-          : 'Todavía no tenés series registradas en el período elegido. Probá ampliando el rango de fechas.'
-      }
-      title="No hay estadísticas disponibles aún"
+      message={filtered ? `${who} series con los filtros que elegiste.` : `${who} series completas para calcular el rendimiento todavía.`}
+      title={filtered ? 'Nada coincide con los filtros' : 'Todavía no hay estadísticas'}
       tone="info"
     >
-      {canWidenRange && onWidenRange ? (
-        <StateAction
-          icon="calendar-range"
-          id={`${id}-widen-range`}
-          label="Ampliar el rango de fechas"
-          onPress={onWidenRange}
-          primary
-        />
-      ) : null}
+      {filtered && onReset ? <StateAction icon="broom" id={`${id}-reset`} label="Quitar filtros" onPress={onReset} primary /> : null}
     </DashboardState>
   );
 }

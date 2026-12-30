@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
 import { SegmentedControl } from '../shared/segmented-control.jsx';
@@ -11,14 +11,13 @@ import { useDashboardSummary } from '../../hooks/use-dashboard-summary.js';
 import { useDashboardTimeseries } from '../../hooks/use-dashboard-timeseries.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import {
-  DASHBOARD_GRANULARITIES,
   DASHBOARD_LEADERBOARD_SORTS,
   DASHBOARD_MAX_PAGE_SIZE,
   DASHBOARD_ORDERS,
 } from '../../services/dashboard.js';
 // SIN extensión: en web tiene que cargar `dashboard-capture.web.js`.
 import { captureDashboardView } from '../../services/dashboard-capture';
-import { canCompareSessions, canReadPeriodComparison, canReadTeamRanking } from '../../utils/dashboard-capabilities.js';
+import { PERIOD_COMPARISON_ENABLED, canCompareSessions, canReadPeriodComparison, canReadTeamRanking } from '../../utils/dashboard-capabilities.js';
 import { resolveDashboardError } from '../../utils/dashboard-error-codes.js';
 import {
   DEFAULT_TOLERANCE,
@@ -27,24 +26,19 @@ import {
   formatBestTimeMetSource,
   formatKind,
   formatMetric,
-  hasInsufficientData,
-  isLegacyNote,
   normalizeBestTimeMs,
 } from '../../utils/dashboard-format.js';
-import { defaultDashboardDateRange, resolveDashboardDateRange } from '../../utils/date-field-format.js';
-import { availableMetricKinds, exercisesForKind, reconcileExercise } from '../../utils/dashboard-filter-cascade.js';
+import { defaultDashboardDateRange } from '../../utils/date-field-format.js';
+import { defaultGranularity, rangeText } from '../../utils/dashboard-filter-bar.js';
+import { availableMetricKinds } from '../../utils/dashboard-filter-cascade.js';
 import { resolveDashboardRange } from '../../utils/dashboard-range.js';
 import { ComparisonStrip } from './comparison-strip.jsx';
 import { DashboardBody } from './dashboard-body.jsx';
-import { DashboardFiltersSheet } from './dashboard-filters-sheet.jsx';
 import { LowComplianceCard } from './low-compliance-card.jsx';
 import { DashboardMetricsPanel } from './dashboard-metrics-panel.jsx';
-import { DashboardUtilityPanel } from './dashboard-utility-panel.jsx';
-import { DashboardLoadingOverlay } from './dashboard-loading-overlay.jsx';
 import { ExportActions } from './export-actions.jsx';
-import { FiltersActions, FiltersBar } from './filters-bar.jsx';
+import { FilterToolbar } from './filter-toolbar.jsx';
 import { LeaderboardTable } from './leaderboard-table.jsx';
-import { QualityBanner } from './quality-banner.jsx';
 import { SessionExerciseComparison } from './session-exercise-comparison.jsx';
 import { StateEmpty } from './state-empty.jsx';
 import { StateError } from './state-error.jsx';
@@ -53,6 +47,7 @@ import { StateInvalidRequest } from './state-invalid-request.jsx';
 import { StateNotFound } from './state-not-found.jsx';
 import { StateOnboarding } from './state-onboarding.jsx';
 import { StateSkeleton } from './state-skeleton.jsx';
+import { UpdatingRegion } from './updating-region.jsx';
 
 // Valor de los filtros sin nada puesto. Se usa para el estado "aplicado" (el
 // que alimenta las queries) y como base del reset; las fechas las completa el
@@ -89,12 +84,8 @@ export function DashboardScreen({ teamId }) {
   // panel porque decide qué queries se habilitan: los KPIs se cargan al entrar,
   // el timeseries de Gráficos recién al abrir esa pestaña (ver más abajo).
   const [pdfReportMode, setPdfReportMode] = useState(false);
-  const [comparisonLoading, setComparisonLoading] = useState(false);
-  const [periodComparisonLoading, setPeriodComparisonLoading] = useState(false);
   useEffect(() => {
     setActiveDashboardTab('metrics');
-    setComparisonLoading(false);
-    setPeriodComparisonLoading(false);
   }, [teamId, activeRole]);
   // Región que se rasteriza para el PDF (ver DashboardBody).
   const comparisonCaptureRef = useRef(null);
@@ -103,22 +94,9 @@ export function DashboardScreen({ teamId }) {
   const rankingReadyResolver = useRef(null);
   const rankingIsReady = useRef(false);
 
-  // Los campos del form son "borrador": escribir no dispara ninguna query. El
-  // request sale del estado APLICADO, que solo cambia al presionar "Filtrar"
-  // (o "Limpiar", que además resetea). Sin esta separación cada tecla de un
-  // rango cambiaba la query key y disparaba las cinco consultas de métricas.
-  const [groupId, setGroupId] = useState('');
-  const [athleteUserId, setAthleteUserId] = useState('');
-  const [exerciseId, setExerciseId] = useState('');
-  const [kind, setKind] = useState('');
-  const [distanceFrom, setDistanceFrom] = useState('');
-  const [distanceTo, setDistanceTo] = useState('');
-  const [timeFrom, setTimeFrom] = useState('');
-  const [timeTo, setTimeTo] = useState('');
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  // Los filtros que se están viendo. Lo que se escribe a medias (rangos, fechas)
+  // vive en FilterToolbar y llega acá recién al aplicarlo.
   const [applied, setApplied] = useState(EMPTY_FILTERS);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const dashboardTabs = [
     { id: 'metrics', label: 'Métricas' },
     ...(canCompareSessions(activeRole) ? [{ id: 'comparison', label: 'Comparación' }] : []),
@@ -126,9 +104,10 @@ export function DashboardScreen({ teamId }) {
   const currentDashboardTab = dashboardTabs.some((tab) => tab.id === activeDashboardTab)
     ? activeDashboardTab
     : 'metrics';
-  // `granularidad`, `sort` y `order` NO son filtros: reconfiguran gráficos que
-  // ya están filtrados, así que se aplican al toque (el panel no los muestra).
-  const [granularity, setGranularity] = useState(DASHBOARD_GRANULARITIES[0]);
+  // `granularity`, `sort` y `order` no son filtros: reconfiguran gráficos ya
+  // filtrados. Sin elegir, la granularidad sale de cuánto abarca el rango.
+  const [chosenGranularity, setChosenGranularity] = useState(null);
+  const granularity = chosenGranularity ?? defaultGranularity(applied);
   const [sort, setSort] = useState(DASHBOARD_LEADERBOARD_SORTS[0]);
   const [order, setOrder] = useState(DASHBOARD_ORDERS[0]);
   // El rango se siembra con el `date_range` REAL que devuelve /dashboard/filters,
@@ -145,54 +124,17 @@ export function DashboardScreen({ teamId }) {
     const range = filtersData?.date_range;
     if (!range?.min) return;
     rangeSeeded.current = true;
-    const seeded = { ...EMPTY_FILTERS, ...defaultDashboardDateRange(range) };
-    setFrom(seeded.from);
-    setTo(seeded.to);
-    setApplied(seeded);
+    setApplied({ ...EMPTY_FILTERS, ...defaultDashboardDateRange(range) });
   }, [filtersData]);
 
-  // Los rangos se escriben en km y minutos, que es lo que se muestra; lo que
-  // viaja al request queda en metros y minutos enteros. Un valor escrito a mano
-  // que no se puede interpretar, o un rango invertido, NO se aplica: el error
-  // va en el campo y el backend nunca llega a responder 400 (spec, rangos).
-  // `draftRange` es solo para los errores en vivo; `appliedRange` es lo que
-  // efectivamente viaja en el scope de las queries.
-  const draftRange = useMemo(
-    () => resolveDashboardRange({ distanceFrom, distanceTo, timeFrom, timeTo }),
-    [distanceFrom, distanceTo, timeFrom, timeTo],
-  );
-  const draftDateRange = useMemo(
-    () => resolveDashboardDateRange({ from, to }),
-    [from, to],
-  );
-  const hasRangeErrors = Object.values(draftRange.errors).some(Boolean);
-  // "Desde" es obligatorio (sin él el backend responde MISSING_FROM), así que un
-  // borrador con la fecha incompleta no se aplica: se deshabilita el botón en vez
-  // de entrar al estado de "request inválida".
-  const applyDisabled = hasRangeErrors || !draftDateRange.valid;
+  // Los rangos se eligen en km y minutos; lo que viaja va en metros y minutos.
   const appliedRange = useMemo(() => resolveDashboardRange(applied), [applied]);
 
-  const exerciseOptions = useMemo(() => exercisesForKind(exercises, kind), [exercises, kind]);
-  // Un tipo sin ejercicios en el catálogo del equipo no se ofrece: el backend
-  // responde 404 para un `kind` que no resuelve a ningún ejercicio del owner.
-  const availableKinds = useMemo(() => availableMetricKinds(exercises), [exercises]);
-
+  // Un tipo que se quedó sin ejercicios en el catálogo haría responder 404.
   useEffect(() => {
-    if (!filtersData || !kind) return;
-    if (availableKinds.includes(kind)) return;
-    setKind('');
-    setExerciseId(reconcileExercise(exercises, '', exerciseId) ?? '');
-  }, [filtersData, availableKinds, exercises, kind, exerciseId]);
-
-  const changeKind = useCallback((nextKind) => {
-    const value = nextKind ?? '';
-    setKind(value);
-    // El ejercicio se deselecciona si deja de estar en la lista del tipo nuevo:
-    // dejarlo puesto es un estado imposible visible (un filtro de distancia de
-    // un tipo con un ejercicio del otro arriba). El id viaja como lo dejó la
-    // lista de `/dashboard/filters`, no como el string del select.
-    setExerciseId(reconcileExercise(exercises, value, exerciseId) ?? '');
-  }, [exercises, exerciseId]);
+    if (!filtersData || !applied.kind || availableMetricKinds(exercises).includes(applied.kind)) return;
+    setApplied((current) => ({ ...current, kind: '' }));
+  }, [applied.kind, exercises, filtersData]);
 
   const scope = useMemo(
     () => ({
@@ -237,50 +179,10 @@ export function DashboardScreen({ teamId }) {
   const metricsError = summaryQuery.failed ? summaryQuery.error : null;
   const chartsError = timeseriesQuery.failed ? timeseriesQuery.error : null;
 
-  // Feedback al aplicar: las cinco consultas heredan el resultado anterior
-  // (`keepPreviousData`), así que sin esto "Filtrar" no se siente como que hizo
-  // algo. La capa aparece solo cuando hay un fetch real en curso (no en el
-  // sondeo de 90 s) y se queda un mínimo de 450 ms para que el cambio se
-  // registre aunque el backend local responda al instante.
-  const [applying, setApplying] = useState(false);
-  const applyStartedRef = useRef(false);
-  const applyMinUntilRef = useRef(0);
-  const metricsFetching = summaryQuery.refreshing || timeseriesQuery.refreshing;
-
-  useEffect(() => {
-    if (!applying) return undefined;
-    applyStartedRef.current = false;
-    // Un click que no cambió el scope no dispara ninguna request: se apaga solo.
-    const bail = setTimeout(() => {
-      if (!applyStartedRef.current) setApplying(false);
-    }, 600);
-    return () => clearTimeout(bail);
-  }, [applying]);
-
-  useEffect(() => {
-    if (!applying) return undefined;
-    if (metricsFetching) {
-      applyStartedRef.current = true;
-      return undefined;
-    }
-    // Solo se apaga si el fetch llegó a arrancar: el primer render después del
-    // click todavía no lo ve, y apagarlo ahí haría que la capa no aparezca nunca.
-    if (!applyStartedRef.current) return undefined;
-    const remaining = Math.max(0, applyMinUntilRef.current - Date.now());
-    const hide = setTimeout(() => setApplying(false), remaining);
-    return () => clearTimeout(hide);
-  }, [applying, metricsFetching]);
-
-  useEffect(() => {
-    if (!applying) return undefined;
-    // Red de seguridad: una request que nunca resuelve no puede dejar la capa
-    // bloqueando la pantalla para siempre.
-    const safety = setTimeout(() => setApplying(false), 15000);
-    return () => clearTimeout(safety);
-  }, [applying]);
-  // Lo que muestra el header/PDF y lo que describe el scope sale de lo APLICADO,
-  // no del borrador: si alguien está editando el form sin confirmar, la pantalla
-  // sigue describiendo lo que se está viendo.
+  // Mientras llega lo del filtro nuevo se sigue viendo lo anterior, atenuado. El
+  // sondeo de 90 s no cuenta: ahí los datos en pantalla son los correctos.
+  const updating = summaryQuery.stale || timeseriesQuery.stale;
+  // Lo que muestra el header/PDF y lo que describe el scope sale de lo aplicado.
   const selectedExercise = exercises.find((exercise) => String(exercise.id) === String(applied.exerciseId));
   const effectiveKind = applied.kind || selectedExercise?.kind || null;
 
@@ -351,26 +253,19 @@ export function DashboardScreen({ teamId }) {
     // un "Grupo: Todo el equipo" en "Filtros aplicados" no filtra nada y hace
     // dudar de si hay un filtro activo o no. El período sí va siempre (es
     // obligatorio) porque el PDF circula solo y tiene que decir su alcance.
-    const rangeFilter = (fromValue, toValue, unit) => {
-      const suffix = unit ? ` ${unit}` : '';
-      if (fromValue && toValue) return `${fromValue} – ${toValue}${suffix}`;
-      if (fromValue) return `desde ${fromValue}${suffix}`;
-      if (toValue) return `hasta ${toValue}${suffix}`;
-      return '';
-    };
     const filters = [
       athlete ? { label: 'Corredor', value: `${athlete.name} ${athlete.surname ?? ''}`.trim() } : null,
       applied.groupId ? { label: 'Grupo', value: groupLabel } : null,
       selectedExercise ? { label: 'Ejercicio', value: selectedExercise.name } : null,
       !selectedExercise && effectiveKind ? { label: 'Tipo', value: formatKind(effectiveKind) } : null,
       applied.distanceFrom || applied.distanceTo
-        ? { label: 'Distancia', value: rangeFilter(applied.distanceFrom, applied.distanceTo, 'km') }
+        ? { label: 'Distancia', value: rangeText(applied.distanceFrom, applied.distanceTo, 'km') }
         : null,
       applied.timeFrom || applied.timeTo
-        ? { label: 'Duración', value: rangeFilter(applied.timeFrom, applied.timeTo, 'min') }
+        ? { label: 'Duración', value: rangeText(applied.timeFrom, applied.timeTo, 'min') }
         : null,
       applied.from || applied.to
-        ? { label: 'Período', value: rangeFilter(applied.from, applied.to, '') }
+        ? { label: 'Período', value: `${applied.from} a ${applied.to}` }
         : null,
     ].filter(Boolean);
 
@@ -395,7 +290,7 @@ export function DashboardScreen({ teamId }) {
         { label: 'Velocidad esperada', value: formatMetric(totals.target_speed_kph, units.speed) },
         { label: 'Delta contra objetivo', value: formatDelta(totals.delta_pct, units.delta) },
         { label: 'Cumplimiento', value: formatMetric(totals.compliance_rate, units.compliance) },
-        { label: 'Variación de Velocidad (Consistencia)', value: formatMetric(consistencyPercent(summary.consistency?.cv), '%') },
+        { label: 'Variación entre series', value: formatMetric(consistencyPercent(summary.consistency?.cv), '%') },
         // Con objetivo (gap 43, 2026-11-12): el PDF reporta la MISMA cifra
         // que la paleta que de verdad se mostró para este scope -- cumplido
         // con objetivo, cualquier serie válida sin él (mismo criterio que
@@ -486,61 +381,16 @@ export function DashboardScreen({ teamId }) {
     }
   }, [activeRole, currentDashboardTab, hasRange, timeseries, refetchTimeseries]);
 
-  // "Ver todo el período" y "Limpiar" son acciones, no borradores: aplican en el
-  // mismo click. Vuelven el rango al `date_range` real del scope y dejan el resto
-  // de los filtros vacío.
-  const widenRange = useCallback(() => {
+  const defaultRange = useMemo(() => defaultDashboardDateRange(filtersData?.date_range), [filtersData]);
+  const applyFilters = useCallback((patch) => setApplied((current) => ({ ...current, ...patch })), []);
+
+  // Todo sin filtrar, con el rango real de los datos.
+  const resetFilters = useCallback(() => {
     const range = filtersData?.date_range;
     if (!range?.min || !range?.max) return;
-    const cleared = { ...EMPTY_FILTERS, ...defaultDashboardDateRange(range) };
-    setFrom(cleared.from);
-    setTo(cleared.to);
-    applyMinUntilRef.current = Date.now() + 450;
-    setApplying(true);
-    setApplied(cleared);
+    setChosenGranularity(null);
+    setApplied({ ...EMPTY_FILTERS, ...defaultDashboardDateRange(range) });
   }, [filtersData]);
-
-  const applyFilters = useCallback(() => {
-    // Un rango con error no se aplica (el botón queda deshabilitado): se evita
-    // mandar la request con un filtro a medias y que el error "desaparezca" del
-    // form sin que el usuario entienda por qué.
-    if (hasRangeErrors || !draftDateRange.valid) return;
-    const draft = { groupId, athleteUserId, exerciseId, kind, distanceFrom, distanceTo, timeFrom, timeTo, from, to };
-    // Sin cambios no hay request nueva: no se muestra la capa de espera.
-    const unchanged = Object.keys(EMPTY_FILTERS).every(
-      (key) => String(draft[key] ?? '') === String(applied[key] ?? ''),
-    );
-    if (unchanged) return;
-    applyMinUntilRef.current = Date.now() + 450;
-    setApplying(true);
-    setApplied(draft);
-  }, [
-    hasRangeErrors, draftDateRange.valid, groupId, athleteUserId, exerciseId, kind,
-    distanceFrom, distanceTo, timeFrom, timeTo, from, to, applied,
-  ]);
-
-  // Cuántos filtros están APLICADOS: el badge del panel colapsado. `granularity`
-  // y `sort` NO cuentan: no son filtros, reconfiguran gráficos que ya están
-  // filtrados, y el panel de filtros no los muestra.
-  const defaultRange = filtersData?.date_range?.min && filtersData.date_range.max ? defaultDashboardDateRange(filtersData.date_range) : null;
-  const activeFilterCount = [
-    applied.groupId, applied.athleteUserId, applied.kind, applied.exerciseId,
-    applied.distanceFrom, applied.distanceTo, applied.timeFrom, applied.timeTo,
-    // El rango con el que abre la pantalla no lo eligió nadie: cuenta recién al cambiarlo.
-    defaultRange && (applied.from !== defaultRange.from || applied.to !== defaultRange.to) ? 'range' : null,
-  ].filter((value) => value !== '' && value !== null && value !== undefined).length;
-
-  const resetFilters = useCallback(() => {
-    setGroupId('');
-    setAthleteUserId('');
-    setExerciseId('');
-    setKind('');
-    setDistanceFrom('');
-    setDistanceTo('');
-    setTimeFrom('');
-    setTimeTo('');
-    widenRange();
-  }, [widenRange]);
 
   const toggleSort = useCallback((column) => {
     if (column === sort) {
@@ -554,57 +404,11 @@ export function DashboardScreen({ teamId }) {
     setOrder(column === 'mean_speed_kph' || column === 'total_distance_m' ? 'desc' : 'asc');
   }, [sort]);
 
-  const applyFiltersAndCloseSheet = useCallback(() => {
-    applyFilters();
-    setMobileFiltersOpen(false);
-  }, [applyFilters]);
-  const resetFiltersAndCloseSheet = useCallback(() => {
-    resetFilters();
-    setMobileFiltersOpen(false);
-  }, [resetFilters]);
-  const filtersContent = (
-    <FiltersBar
-      athleteUserId={athleteUserId}
-      athletes={filtersData?.athletes ?? []}
-      distanceFrom={distanceFrom}
-      distanceTo={distanceTo}
-      exerciseId={exerciseId}
-      exercises={exerciseOptions}
-      from={from}
-      groupId={groupId}
-      groups={filtersData?.groups ?? []}
-      hasActiveFilters={activeFilterCount > 0}
-      hideActions={isNarrow}
-      kind={kind}
-      kinds={availableKinds}
-      loading={filtersQuery.loading}
-      onChangeAthlete={setAthleteUserId}
-      onChangeDistanceFrom={setDistanceFrom}
-      onChangeDistanceTo={setDistanceTo}
-      onChangeExercise={(value) => setExerciseId(value ?? '')}
-      onChangeFrom={setFrom}
-      onChangeGroup={(value) => setGroupId(value ?? '')}
-      onChangeKind={changeKind}
-      onChangeTimeFrom={setTimeFrom}
-      onChangeTimeTo={setTimeTo}
-      onChangeTo={setTo}
-      onApply={isNarrow ? applyFiltersAndCloseSheet : applyFilters}
-      onClear={isNarrow ? resetFiltersAndCloseSheet : resetFilters}
-      applyDisabled={applyDisabled}
-      rangeErrors={draftRange.errors}
-      dateErrors={draftDateRange.errors}
-      showAthlete={isTrainer}
-      timeFrom={timeFrom}
-      timeTo={timeTo}
-      to={to}
-    />
-  );
-
   // Exportar vive en el header del SectionCard (headerRight) y no en el panel
   // de filtros: son acciones sobre TODO lo que se ve, no un filtro más.
   // Aparecen recién con datos cargados (un botón que exporta un esqueleto no
   // existe).
-  const exportActions = (summary || currentDashboardTab === 'comparison') ? (
+  const exportActions = (summary?.series_count || currentDashboardTab === 'comparison') ? (
     <ExportActions
       exerciseName={selectedExercise?.name ?? ''}
       from={applied.from}
@@ -643,16 +447,13 @@ export function DashboardScreen({ teamId }) {
         <SegmentedControl
           className="mb-4"
           idPrefix="dashboard-main-tabs"
-          onChange={(nextTab) => {
-            setActiveDashboardTab(nextTab);
-            setMobileFiltersOpen(false);
-          }}
+          onChange={setActiveDashboardTab}
           options={dashboardTabs}
           stretch={isNarrow}
           value={currentDashboardTab}
         />
         </View>
-        {exportActions ? <View className="mb-3" nativeID="dashboard-screen-export" testID="dashboard-screen-export">{exportActions}</View> : null}
+        {exportActions && !isNarrow ? <View className="mb-3" nativeID="dashboard-screen-export" testID="dashboard-screen-export">{exportActions}</View> : null}
         </View>
 
         <View
@@ -663,6 +464,20 @@ export function DashboardScreen({ teamId }) {
         >
           {currentDashboardTab === 'metrics' ? (
             <View nativeID="dashboard-metrics-tab-content" testID="dashboard-metrics-tab-content">
+              {hasRange ? (
+                <FilterToolbar
+                  applied={applied}
+                  athletes={filtersData?.athletes ?? []}
+                  dateRange={filtersData?.date_range ?? null}
+                  exercises={exercises}
+                  groups={filtersData?.groups ?? []}
+                  isNarrow={isNarrow}
+                  onApply={applyFilters}
+                  onClear={resetFilters}
+                  showAthlete={isTrainer}
+                />
+              ) : null}
+              <UpdatingRegion updating={updating}>
               <ScreenBody
                 error={filtersQuery.failed ? filtersQuery.error : null}
                 filtersLoading={filtersQuery.loading}
@@ -673,46 +488,13 @@ export function DashboardScreen({ teamId }) {
                 onRetry={filtersQuery.refetch}
                 onRetryMetrics={summaryQuery.refetch}
                 onResetFilters={resetFilters}
-                onWidenRange={widenRange}
+                filtered={Object.keys(EMPTY_FILTERS).some((key) => !['from', 'to'].includes(key) && applied[key]) || applied.from !== defaultRange.from || applied.to !== defaultRange.to}
                 seriesCount={summary?.series_count ?? null}
                 summary={summary}
               />
 
               {summary ? (
                 <View nativeID="dashboard-content" testID="dashboard-content">
-                  {/* Filtros y calidad comparten un panel con pestañas propias y
-                      arranca minimizado; cada contenido se arma acá. */}
-                  <DashboardUtilityPanel
-                    filterCount={activeFilterCount}
-                    filtersContent={filtersContent}
-                    id="dashboard-utility"
-                    onOpenFilters={() => setMobileFiltersOpen(true)}
-                    qualityAlert={needsAttention(summary.data_quality)}
-                    qualityBadge={qualityBadge(summary.data_quality)}
-                    qualityContent={hasQualityNotes(summary.data_quality) ? (
-                      <View
-                        className={needsAttention(summary.data_quality)
-                          ? 'rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20'
-                          : 'rounded-xl bg-surface-light-2 p-3 dark:bg-surface-2'}
-                        nativeID="dashboard-quality-callout"
-                        testID="dashboard-quality-callout"
-                      >
-                        <QualityBanner id="dashboard-quality-banner" quality={summary.data_quality} />
-                      </View>
-                    ) : (
-                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="dashboard-quality-empty" testID="dashboard-quality-empty">
-                        Sin avisos de calidad en el período.
-                      </Text>
-                    )}
-                  />
-                  <DashboardFiltersSheet
-                    footer={<FiltersActions applyDisabled={applyDisabled} hasActiveFilters={activeFilterCount > 0} onApply={applyFiltersAndCloseSheet} onClear={resetFiltersAndCloseSheet} />}
-                    onClose={() => setMobileFiltersOpen(false)}
-                    visible={mobileFiltersOpen}
-                  >
-                    {filtersContent}
-                  </DashboardFiltersSheet>
-
                   {/* Sin series no hay nada que medir: alcanza con los filtros y el vacío. */}
                   {summary.series_count ? <DashboardBody id={isTrainer ? 'dashboard-trainer' : 'dashboard-runner'}>
                     {/* El ranking del equipo NO va en la pantalla de métricas:
@@ -726,8 +508,9 @@ export function DashboardScreen({ teamId }) {
                       granularity={granularity}
                       id={isTrainer ? 'dashboard-trainer-metrics-panel' : 'dashboard-runner-metrics-panel'}
                       kind={effectiveKind}
-                      onGranularityChange={setGranularity}
+                      onGranularityChange={setChosenGranularity}
                       onRetryCharts={refetchTimeseries}
+                      quality={summary.data_quality}
                       radarTitle={isTrainer ? 'Perfil del equipo en cinco ejes' : 'Tu perfil en cinco ejes'}
                       seriesPoints={seriesPoints}
                       seriesSamples={seriesSamples}
@@ -737,6 +520,7 @@ export function DashboardScreen({ teamId }) {
                   </DashboardBody> : null}
                 </View>
               ) : null}
+              </UpdatingRegion>
             </View>
           ) : (
             <View nativeID="dashboard-comparison-tab-content" testID="dashboard-comparison-tab-content">
@@ -754,17 +538,18 @@ export function DashboardScreen({ teamId }) {
                     id={isTrainer ? 'dashboard-trainer-session-comparison' : 'dashboard-runner-session-comparison'}
                     isNarrow={isNarrow}
                     isTrainer={isTrainer}
-                    onLoadingChange={setComparisonLoading}
-                    periodComparison={canReadPeriodComparison(activeRole) ? (
-                      <PeriodComparisonSection from={applied.from} onLoadingChange={setPeriodComparisonLoading} scope={scope} to={applied.to} />
-                    ) : null}
                     teamId={teamId}
                   />
+                  {PERIOD_COMPARISON_ENABLED && canReadPeriodComparison(activeRole) ? (
+                    <PeriodComparisonSection from={applied.from} scope={scope} to={applied.to} />
+                  ) : null}
                 </View>
               ) : null}
             </View>
           )}
         </View>
+        {/* En angosto, exportar es lo último que se hace: no empuja las cifras. */}
+        {exportActions && isNarrow ? <View className="mt-2" nativeID="dashboard-screen-export" testID="dashboard-screen-export">{exportActions}</View> : null}
         {summary && pdfReportMode ? (
           <View
             collapsable={false}
@@ -778,7 +563,7 @@ export function DashboardScreen({ teamId }) {
               granularity={granularity}
               id="dashboard-report"
               kind={effectiveKind}
-              onGranularityChange={setGranularity}
+              onGranularityChange={setChosenGranularity}
               radarTitle={isTrainer ? 'Perfil del equipo en cinco ejes' : 'Tu perfil en cinco ejes'}
               renderRanking={canReadTeamRanking(activeRole) ? ({ reportMode = false, captureRef = null, onReportReady = null }) => (
                 <TeamRankingSection
@@ -802,14 +587,6 @@ export function DashboardScreen({ teamId }) {
           </View>
         ) : null}
       </View>
-      <DashboardLoadingOverlay
-        id="dashboard-screen-loading"
-        label={currentDashboardTab === 'comparison'
-          ? (periodComparisonLoading ? 'Comparando períodos…' : 'Cargando comparación…')
-          : 'Cargando métricas…'}
-        // La carga inicial la cubren los esqueletos; el velo es para "Filtrar" y "Comparar".
-        visible={currentDashboardTab === 'metrics' ? applying : comparisonLoading || periodComparisonLoading}
-      />
     </View>
   );
 }
@@ -827,7 +604,7 @@ function ScreenBody({
   onRetry,
   onRetryMetrics,
   onResetFilters,
-  onWidenRange,
+  filtered,
 }) {
   if (filtersLoading) return <StateSkeleton />;
   if (error) return <DashboardErrorState error={error} onRetry={onRetry} />;
@@ -840,7 +617,7 @@ function ScreenBody({
   // Sin series en el período el filtro es válido pero no hay nada que mostrar.
   // `series_count` es el de las series VÁLIDAS: un período con filas que no se
   // pueden calcular tampoco tiene indicadores que enseñar.
-  if (!seriesCount) return <StateEmpty isTrainer={isTrainer} onWidenRange={onWidenRange} />;
+  if (!seriesCount) return <StateEmpty filtered={filtered} isTrainer={isTrainer} onReset={onResetFilters} />;
   return null;
 }
 
@@ -869,7 +646,7 @@ function DashboardErrorState({ error, onRetry, onResetFilters }) {
 // Ranking del equipo. En su propio componente para que el hook —y con él el
 // request— exista solo cuando la capacidad lo habilita: no es un `enabled: false`
 // colgado de un hook que se llama igual.
-function TeamRankingSection({ scope, sort, order, toggleSort, summaryUnits, reportMode = false, captureRef = null, onReportReady = null, onLoadingChange = null }) {
+function TeamRankingSection({ scope, sort, order, toggleSort, summaryUnits, reportMode = false, captureRef = null, onReportReady = null }) {
   const leaderboard = useDashboardLeaderboard({ ...scope, sort, order });
   const {
     failed,
@@ -885,12 +662,6 @@ function TeamRankingSection({ scope, sort, order, toggleSort, summaryUnits, repo
   } = leaderboard;
   const units = leaderboardUnits ?? summaryUnits ?? {};
   const selfPosition = items.find((item) => item.is_self)?.position ?? null;
-
-  useEffect(() => {
-    if (reportMode) return undefined;
-    onLoadingChange?.(loading);
-    return () => onLoadingChange?.(false);
-  }, [loading, onLoadingChange, reportMode]);
 
   useEffect(() => {
     if (reportMode && hasMore && !loadingMore && !failed) {
@@ -925,13 +696,8 @@ function TeamRankingSection({ scope, sort, order, toggleSort, summaryUnits, repo
 // restringido a dueños del equipo: ver `MEMBER_PERIOD_COMPARISON_ENABLED` y
 // `docs/BACKEND_API_GAPS.md`. Cuando abra, se prende el flag y esta sección
 // aparece también para el corredor sin tocar nada más.
-function PeriodComparisonSection({ scope, from, to, onLoadingChange }) {
+function PeriodComparisonSection({ scope, from, to }) {
   const periods = useDashboardPeriodComparison({ ...scope, current: { from, to } });
-
-  useEffect(() => {
-    onLoadingChange?.(periods.loading);
-    return () => onLoadingChange?.(false);
-  }, [onLoadingChange, periods.loading]);
 
   return <ComparisonStrip data={periods.data} rangeLabel={rangeCaption(from, to)} />;
 }
@@ -954,37 +720,4 @@ function describeScope(isTrainer, selectedExercise, kind) {
 function rangeCaption(from, to) {
   if (!from || !to) return '';
   return `${from} → ${to} contra el período anterior de la misma longitud`;
-}
-
-// Los cuatro contadores que son defecto. `legacy_sessions` NO entra: es
-// informativo (histórico sin registro de sesión) y se muestra como nota al pie
-// del banner, no como advertencia.
-const DEFECT_KEYS = ['invalid_series', 'degraded_time', 'unknown_status', 'open_sessions'];
-
-function qualityDefects(quality) {
-  if (!quality) return 0;
-  return DEFECT_KEYS.reduce((sum, key) => sum + (Number(quality[key]) || 0), 0);
-}
-
-// Resumen de cada panel cuando está cerrado: al colapsarlo desaparece el
-// contenido, así que el dato que justificaba mirarlo tiene que quedar en el
-// badge del header. Cada panel dice lo suyo: el de calidad, cuántos avisos hay;
-// el de filtros, cuántos filtros están puestos.
-function qualityBadge(quality) {
-  const defects = qualityDefects(quality);
-  if (defects > 0) return `${defects} ${defects === 1 ? 'aviso' : 'avisos'}`;
-  const legacy = Number(quality?.legacy_sessions) || 0;
-  if (legacy > 0) return `${legacy} ${legacy === 1 ? 'histórica' : 'históricas'}`;
-  return null;
-}
-
-// Las sesiones históricas solas son una nota, no un aviso.
-function needsAttention(quality) {
-  return qualityDefects(quality) > 0 || Boolean(quality && hasInsufficientData(quality));
-}
-
-// ¿Hay algo que avisar? Un panel "Calidad de los datos" vacío es ruido: los
-// mismos tres casos que hacen que `QualityBanner` no renderice nada.
-function hasQualityNotes(quality) {
-  return Boolean(quality) && (qualityDefects(quality) > 0 || hasInsufficientData(quality) || isLegacyNote(quality));
 }

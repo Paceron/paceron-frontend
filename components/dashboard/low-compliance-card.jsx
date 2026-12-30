@@ -20,7 +20,7 @@ export function LowComplianceCard({ scope, teamId, className = '' }) {
   const { items, loading, failed, refetch } = useDashboardLeaderboard({ ...scope, sort: 'compliance_rate', order: 'asc', pageSize: SHOWN });
   const rows = items.filter((item) => hasMetric(item.compliance_rate)).slice(0, SHOWN);
   return (
-    <View className={className} nativeID={`${ID}-slot`} testID={`${ID}-slot`}>
+    <View className={`grow ${className}`} nativeID={`${ID}-slot`} testID={`${ID}-slot`}>
       <ChartCard action={<Button idPrefix={`${ID}-all`} label="Ver equipo" onPress={() => router.replace(`/teams/${teamId}?tab=corredores`)} size="sm" />} id={ID} title="Menor cumplimiento">
         {failed ? <ErrorState idPrefix={`${ID}-error`} message="No pudimos cargar el cumplimiento de tus corredores." onRetry={refetch} />
           : loading ? <SkeletonBlock height={150} nativeID={`${ID}-loading`} rounded="rounded-xl" testID={`${ID}-loading`} width="100%" />

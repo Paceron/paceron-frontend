@@ -515,7 +515,7 @@ export const RADAR_AXES = [
   },
   {
     id: 'consistency',
-    label: 'Variación de Velocidad (Consistencia)',
+    label: 'Variación entre series',
     // El radar dibuja los rótulos alrededor del círculo: el nombre completo no
     // entra y se pisa con los ejes vecinos. Las barras sí muestran el nombre
     // completo (`label`); el radar usa esta versión corta.

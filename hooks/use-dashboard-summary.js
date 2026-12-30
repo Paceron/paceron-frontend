@@ -42,6 +42,8 @@ export function useDashboardSummary({
     data: query.data ?? null,
     loading: query.isLoading,
     refreshing: query.isFetching && !query.isLoading,
+    // Lo que se ve es de otro filtro: el resultado nuevo todavía no llegó.
+    stale: query.isPlaceholderData,
     failed: query.isError,
     error: query.error ?? null,
     refetch: query.refetch,

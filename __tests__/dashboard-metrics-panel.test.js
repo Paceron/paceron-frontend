@@ -8,6 +8,7 @@ jest.mock('../components/dashboard/palette-switch.jsx', () => {
     PaletteSwitch: ({ section }) => ReactModule.createElement(NativeView, { testID: `palette-${section}` }),
   };
 });
+jest.mock('../components/dashboard/quality-note.jsx', () => ({ QualityNote: () => null }));
 jest.mock('../components/dashboard/profile-radar-card.jsx', () => ({ ProfileRadarCard: () => null }));
 jest.mock('../components/shared/skeleton.jsx', () => {
   const ReactModule = require('react');
