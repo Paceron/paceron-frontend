@@ -9,6 +9,7 @@ import { formatDurationInput } from '../../utils/time.js';
 import { CalendarDateField } from './calendar-date-field.jsx';
 import { BREAKPOINTS } from '../../theme/tokens.js';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Primitivos de formulario compartidos por register y edit de perfil.
 
@@ -107,7 +108,7 @@ export function Col({ children, flex = 1 }) {
   );
 }
 
-export function SelectField({ label, options, value, onChange, placeholder, disabled, error, dense, className, hideErrorRow, required, hideLabel, plain, outline, fixedWidth, showChevron = false }) {
+export function SelectField({ label, options, value, onChange, placeholder, disabled, error, dense, className, hideErrorRow, required, hideLabel, plain, outline, fixedWidth, showChevron = required || !value || disabled }) {
   const colors = useThemeColors();
   const slug = slugify(label);
 
@@ -203,7 +204,7 @@ function formatDDMMYYYY(date) {
   return `${dd}/${mm}/${date.getFullYear()}`;
 }
 
-export function DateField({ label, value, onChange, onBlur, error, touched, disabled, minimumDate, disableFutureLimit = false, hideLabel = false, hideErrorRow = false, className, dense = false, labelClassName = FIELD_LABEL }) {
+export function DateField({ label, value, onChange, onBlur, error, touched, disabled, minimumDate, disableFutureLimit = false, hideLabel = false, hideErrorRow = false, className, dense = false, required = false, labelClassName = FIELD_LABEL }) {
   const colors = useThemeColors();
   const { themeMode } = useThemeMode();
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -236,6 +237,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
         minimumDate={minimumDate}
         onBlur={onBlur}
         onChange={onChange}
+        required={required}
         touched={touched}
         value={value}
       />
@@ -259,7 +261,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
 
   return (
     <View className={className ?? 'mb-5'} nativeID={`date-field-${slug}`} testID={`date-field-${slug}`}>
-      {!hideLabel && <Text className={labelClassName} nativeID={`date-field-${slug}-label`} testID={`date-field-${slug}-label`}>{label}</Text>}
+      {!hideLabel && <Text className={labelClassName} nativeID={`date-field-${slug}-label`} testID={`date-field-${slug}-label`}>{label}{required ? ' *' : ''}</Text>}
       <Pressable
         accessibilityLabel={label}
         accessibilityRole="button"
@@ -327,20 +329,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
                 themeVariant={themeMode}
                 value={parseDDMMYYYY(value)}
               />
-              <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-                onPress={handleClose}
-                nativeID={`date-field-${slug}-modal-done-button`}
-                testID={`date-field-${slug}-modal-done-button`}
-              >
-                <Text
-                  className="text-sm font-semibold text-on-primary"
-                  nativeID={`date-field-${slug}-modal-done-label`}
-                  testID={`date-field-${slug}-modal-done-label`}
-                >
-                  Listo
-                </Text>
-              </Pressable>
+              <Button className="mt-2" idPrefix={`date-field-${slug}-modal-done-button`} label="Listo" level="primary" onPress={handleClose} />
             </Pressable>
           </Pressable>
         </Modal>
@@ -486,20 +475,7 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
                 themeVariant={themeMode}
                 value={parseHHmm(value)}
               />
-              <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-                onPress={handleClose}
-                nativeID={`time-field-${slug}-modal-done-button`}
-                testID={`time-field-${slug}-modal-done-button`}
-              >
-                <Text
-                  className="text-sm font-semibold text-on-primary"
-                  nativeID={`time-field-${slug}-modal-done-label`}
-                  testID={`time-field-${slug}-modal-done-label`}
-                >
-                  Listo
-                </Text>
-              </Pressable>
+              <Button className="mt-2" idPrefix={`time-field-${slug}-modal-done-button`} label="Listo" level="primary" onPress={handleClose} />
             </Pressable>
           </Pressable>
         </Modal>
@@ -524,7 +500,7 @@ export function DurationField({ label, value, onChange, error, touched, disabled
     ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched && !error
     ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
-    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
+    : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   // Solo dígitos, máximo 6 (HH:MM:SS). Cada tecla re-formatea el string completo
   // desde los dígitos underlying, así el cursor no salta: el usuario nunca
@@ -572,7 +548,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
     ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched && !error
     ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
-    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
+    : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   const rowSizeClass = multiline ? 'min-h-24 items-start py-3' : 'h-12 items-center';
 
@@ -757,7 +733,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
     ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : disabled
     ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
-    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
+    : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
   const triggerClass = outline
     ? 'h-8 flex-row items-center justify-center gap-1 rounded-lg border border-line-light bg-surface-light-2 px-2.5 dark:border-slate-700 dark:bg-slate-900'
     : plain

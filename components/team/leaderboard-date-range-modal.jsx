@@ -4,13 +4,14 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { DateField } from '../forms/fields.jsx';
 import { toISODate } from '../../utils/date-field-format.js';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from '../shared/button.jsx';
 
 // Rango personalizado del leaderboard (Gap 32) -- modal chico solo para
 // Desde/Hasta, vuelto a este alcance acotado 2026-10-24 (se había probado
 // un modal único período+rango, pero el usuario prefirió volver al select
 // plano de período con este modal aparte solo para el caso 'custom').
 // Estado local sembrado una vez por apertura (mismo patrón de
-// reset-on-reopen que create-competition-modal.jsx, pero gateado solo por
+// reset-on-reopen que create-competition-screen.jsx, pero gateado solo por
 // `visible` -- este modal no tiene concepto de "resetKey" porque no hay
 // distintos registros que editar, uno por vez).
 export function LeaderboardDateRangeModal({ visible, initialFrom, initialTo, onCancel, onConfirm }) {
@@ -54,16 +55,7 @@ export function LeaderboardDateRangeModal({ visible, initialFrom, initialTo, onC
           )}
 
           <View className="mt-2 flex-row gap-3" nativeID="leaderboard-date-range-modal-actions" testID="leaderboard-date-range-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              nativeID="leaderboard-date-range-modal-cancel-button"
-              onPress={onCancel}
-              testID="leaderboard-date-range-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="leaderboard-date-range-modal-cancel-label" testID="leaderboard-date-range-modal-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
+            <Button className="flex-1" idPrefix="leaderboard-date-range-modal-cancel-button" label="Cancelar" onPress={onCancel} />
             <Pressable
               className={`h-11 flex-1 items-center justify-center rounded-xl hover:bg-primary-hover active:bg-primary-press ${canApply ? 'bg-primary' : 'bg-surface-light-3 dark:bg-slate-700'}`}
               disabled={!canApply}

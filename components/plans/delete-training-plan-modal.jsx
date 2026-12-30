@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Mismo patrón que DeleteTeamModal — confirmación de una acción
 // destructiva e irreversible, un click alcanza porque ya está detrás de
@@ -39,28 +40,15 @@ export function DeleteTrainingPlanModal({ visible, planName, onCancel, onConfirm
           </Text>
 
           <View className="flex-row gap-3" nativeID="delete-training-plan-modal-actions" testID="delete-training-plan-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="delete-training-plan-modal-cancel-button"
-              onPress={handleCancel}
-              testID="delete-training-plan-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="delete-training-plan-modal-cancel-label" testID="delete-training-plan-modal-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80"
-              disabled={loading}
-              nativeID="delete-training-plan-modal-confirm-button"
+            <Button className="flex-1" disabled={loading} idPrefix="delete-training-plan-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              idPrefix="delete-training-plan-modal-confirm-button"
+              label="Eliminar"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="delete-training-plan-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-white" nativeID="delete-training-plan-modal-confirm-label" testID="delete-training-plan-modal-confirm-label">Eliminar</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

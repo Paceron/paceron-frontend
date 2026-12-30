@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { teamSubscriptionBannerContent } from '../../utils/team-subscription-banner.js';
+import { Button } from '../shared/button.jsx';
 
 // Aviso de la cuota del equipo, con acceso al pago. Se muestra siempre que el
 // corredor integra un equipo que cobra: vencida (rojo), pendiente (ámbar) o al
@@ -82,17 +83,7 @@ export function TeamSubscriptionPendingBanner({ hasDebt, isPendingFirstPayment, 
           {content.detail}
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        className="h-9 flex-row items-center justify-center rounded-xl bg-primary px-4"
-        nativeID="team-subscription-pending-banner-button"
-        onPress={onPay}
-        testID="team-subscription-pending-banner-button"
-      >
-        <Text className="text-xs font-semibold text-on-primary" nativeID="team-subscription-pending-banner-button-label" testID="team-subscription-pending-banner-button-label">
-          {content.buttonLabel}
-        </Text>
-      </Pressable>
+      <Button idPrefix="team-subscription-pending-banner-button" label={content.buttonLabel} level="primary" onPress={onPay} size="sm" />
     </View>
   );
 }

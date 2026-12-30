@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { InlinePicker } from '../forms/fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
@@ -19,6 +19,7 @@ import {
   buildPeriodTitle,
   formatRunnerKpiValue,
 } from '../../utils/runner-kpis.js';
+import { Button } from '../shared/button.jsx';
 
 // Fecha local del dispositivo en ISO. Se calcula una sola vez al montar: si el
 // Home cruza la medianoche, el período cambia recién en el próximo montaje o
@@ -238,21 +239,7 @@ export function RunnerKpisCard() {
               {resolvedError.message}
             </Text>
             {resolvedError.retryable ? (
-              <Pressable
-                accessibilityRole="button"
-                className="mt-3 h-11 flex-row items-center justify-center self-start rounded-xl bg-primary px-5 active:bg-primary-press"
-                nativeID="runner-kpis-retry"
-                onPress={() => refetch()}
-                testID="runner-kpis-retry"
-              >
-                <Text
-                  className="text-sm font-semibold text-on-primary"
-                  nativeID="runner-kpis-retry-label"
-                  testID="runner-kpis-retry-label"
-                >
-                  Reintentar
-                </Text>
-              </Pressable>
+              <Button className="mt-3 self-start" idPrefix="runner-kpis-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
             ) : null}
           </View>
         ) : (

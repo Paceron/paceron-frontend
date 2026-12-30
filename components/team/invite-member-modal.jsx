@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
@@ -8,6 +8,7 @@ import { INPUT_CLASS, UserSuggestionsList } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
 import { useEmailSuggestions } from '../../hooks/use-email-suggestions.js';
+import { Button } from '../shared/button.jsx';
 
 // Alta de invitación — modal compartido por 2 contextos: el paso 3 del
 // wizard de creación de equipo (create-team-screen.jsx, equipo todavía no
@@ -132,28 +133,15 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
           </View>
 
           <View className="mt-3 flex-row gap-3" nativeID="invite-member-modal-actions" testID="invite-member-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={submitting}
-              nativeID="invite-member-modal-cancel-button"
-              onPress={handleClose}
-              testID="invite-member-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="invite-member-modal-cancel-label" testID="invite-member-modal-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-              disabled={submitting}
-              nativeID="invite-member-modal-confirm-button"
+            <Button className="flex-1" disabled={submitting} idPrefix="invite-member-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+            <Button
+              className="flex-1"
+              idPrefix="invite-member-modal-confirm-button"
+              label="Agregar"
+              level="primary"
+              loading={submitting}
               onPress={handleSubmit}
-              testID="invite-member-modal-confirm-button"
-            >
-              {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="invite-member-modal-confirm-label" testID="invite-member-modal-confirm-label">
-                  Agregar
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
 
           <AnimatedDropdown

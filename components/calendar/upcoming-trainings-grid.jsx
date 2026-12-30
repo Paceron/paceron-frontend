@@ -6,6 +6,7 @@ import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-d
 import { StartSessionButton } from './start-session-button.jsx';
 import { DayDetailModal } from './day-detail-modal.jsx';
 import { useUpcomingTrainingsVisibility } from '../../hooks/use-upcoming-trainings-visibility.js';
+import { Button } from '../shared/button.jsx';
 
 const PREVIEW_COUNT = 5;
 
@@ -94,17 +95,14 @@ export function UpcomingTrainingsGrid({ trainings, aggregated, role, loading, is
       </View>
 
       {hasMore && (
-        <Pressable
-          className="mt-1 h-9 flex-row items-center justify-center gap-1.5 self-start rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
-          nativeID="upcoming-trainings-grid-see-all-button"
+        <Button
+          className="mt-1 self-start"
+          icon="dots-horizontal"
+          idPrefix="upcoming-trainings-grid-see-all-button"
+          label={`Ver todos (${visibleTrainings.length})`}
           onPress={() => setSeeAllVisible(true)}
-          testID="upcoming-trainings-grid-see-all-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="dots-horizontal" size={16} />
-          <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="upcoming-trainings-grid-see-all-button-label" testID="upcoming-trainings-grid-see-all-button-label">
-            Ver todos ({visibleTrainings.length})
-          </Text>
-        </Pressable>
+          size="sm"
+        />
       )}
 
       <Modal

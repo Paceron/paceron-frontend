@@ -1,4 +1,4 @@
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -29,6 +29,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
 import { ComparisonExportButtons } from './comparison-export-buttons.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Detalle "planificado vs realizado" de una sesión (Gap 35): cada ejercicio
 // con su objetivo y cada serie con lo hecho, la desviación y su cumplimiento.
@@ -165,9 +166,7 @@ function SessionComparisonContent() {
               {notFound ? 'Puede que se haya reasignado o borrado.' : error.message}
             </Text>
             {notFound ? null : (
-              <Pressable className="mt-4 rounded-xl bg-primary px-5 py-2 hover:bg-primary-hover active:bg-primary-press" nativeID="session-comparison-retry" onPress={() => refetch()} testID="session-comparison-retry">
-                <Text className="text-sm font-semibold text-on-primary" nativeID="session-comparison-retry-label" testID="session-comparison-retry-label">Reintentar</Text>
-              </Pressable>
+              <Button className="mt-4" idPrefix="session-comparison-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
             )}
           </View>
         ) : comparison ? (

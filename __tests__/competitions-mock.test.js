@@ -323,7 +323,7 @@ describe('mockGetCompetition -- progress de type=route (Gap 36)', () => {
 });
 
 describe('pipeline completo: form -> toCreateCompetitionPayload -> mockCreateCompetition -> toCompetitionModel', () => {
-  // Reproduce el camino real de create-competition-modal.jsx de punta a
+  // Reproduce el camino real de create-competition-screen.jsx de punta a
   // punta -- es exactamente la cadena donde el bug real de
   // 'ParticipantIDs'/route se escondía: cada pieza (normalizer de ida,
   // mock, normalizer de vuelta) tenía su propio test aislado y pasaba, pero

@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
@@ -23,6 +22,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
+import { Button } from '../shared/button.jsx';
 
 function EditSessionScreenContent({ sessionId }) {
   const router = useRouter();
@@ -38,16 +38,7 @@ function EditSessionScreenContent({ sessionId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-session-not-found-label" testID="edit-session-not-found-label">
           No encontramos esta sesión.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="edit-session-not-found-back-button"
-          onPress={() => router.back()}
-          testID="edit-session-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-session-not-found-back-button-label" testID="edit-session-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="edit-session-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -125,24 +116,16 @@ function EditSessionForm({ session }) {
               visible={false}
             />
 
-            <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-              disabled={submitting}
-              nativeID="edit-session-screen-save-button"
+            <Button
+              className="mb-4 mt-2"
+              icon="check"
+              idPrefix="edit-session-screen-save-button"
+              label="Guardar cambios"
+              level="primary"
+              loading={submitting}
               onPress={handleSubmit}
-              testID="edit-session-screen-save-button"
-            >
-              {submitting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="edit-session-screen-save-button-label" testID="edit-session-screen-save-button-label">
-                    Guardar cambios
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              size="lg"
+            />
           </ScreenCard>
         </View>
         </PageReveal>

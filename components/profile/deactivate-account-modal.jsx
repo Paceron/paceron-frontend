@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'reac
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Confirmación de baja: exige tipear el email exacto de la cuenta antes de habilitar
 // el botón destructivo. Evita bajas por click accidental.
@@ -60,15 +61,7 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
           />
 
           <View nativeID="deactivate-account-modal-actions" testID="deactivate-account-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="deactivate-account-modal-cancel-button"
-              testID="deactivate-account-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="deactivate-account-modal-cancel-label" testID="deactivate-account-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Cancelar</Text>
-            </Pressable>
+            <Button className="flex-1" disabled={loading} idPrefix="deactivate-account-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
             <Pressable
               nativeID="deactivate-account-modal-confirm-button"
               testID="deactivate-account-modal-confirm-button"

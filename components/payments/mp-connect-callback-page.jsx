@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { resolveMpConnectMessage } from '../../utils/mp-connect-messages.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Página de retorno del OAuth de Mercado Pago. El backend redirige acá (302)
 // después de procesar el callback, con ?status=success | ?status=error&reason=<slug>.
@@ -80,20 +81,13 @@ export function MpConnectCallbackPage() {
           >
             {result.detail}
           </Text>
-          <Pressable
-            className="mt-2 h-11 flex-row items-center justify-center rounded-xl bg-primary px-6 hover:bg-primary-hover active:bg-primary-press"
-            nativeID="mp-connect-callback-page-back-button"
+          <Button
+            className="mt-2"
+            idPrefix="mp-connect-callback-page-back-button"
+            label="Volver a Paceron"
+            level="primary"
             onPress={() => router.replace('/profile/activate-trainer')}
-            testID="mp-connect-callback-page-back-button"
-          >
-            <Text
-              className="text-sm font-semibold text-on-primary"
-              nativeID="mp-connect-callback-page-back-label"
-              testID="mp-connect-callback-page-back-label"
-            >
-              Volver a Paceron
-            </Text>
-          </Pressable>
+          />
         </View>
       </ScreenCard>
     </View>

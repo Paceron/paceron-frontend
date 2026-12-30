@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { InputField } from '../forms/fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Edición de un tier existente (Name/Description/PaymentRequired/TierAmount)
 // -- `Hierarchy` se muestra de solo lectura: UpdateTierRequest del backend
@@ -93,17 +94,7 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
           </View>
 
           <View className="mt-3 flex-row gap-3" nativeID="edit-tier-modal-actions" testID="edit-tier-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="edit-tier-modal-cancel-button"
-              onPress={onCancel}
-              testID="edit-tier-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="edit-tier-modal-cancel-label" testID="edit-tier-modal-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
+            <Button className="flex-1" disabled={loading} idPrefix="edit-tier-modal-cancel-button" label="Cancelar" onPress={onCancel} />
             <Pressable
               className={`h-11 flex-1 items-center justify-center rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
               disabled={loading}

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
@@ -7,6 +7,7 @@ import { InputField } from '../forms/fields.jsx';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Alta de grupo — modal compartido por 2 contextos: el wizard de creación
 // de equipo (create-team-screen.jsx, vía group-list-editor.jsx, donde el
@@ -89,28 +90,8 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
             </View>
 
             <View className="mt-3 flex-row gap-3" nativeID="create-group-modal-actions" testID="create-group-modal-actions">
-              <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                disabled={submitting}
-                nativeID="create-group-modal-cancel-button"
-                onPress={handleClose}
-                testID="create-group-modal-cancel-button"
-              >
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-group-modal-cancel-label" testID="create-group-modal-cancel-label">Cancelar</Text>
-              </Pressable>
-              <Pressable
-                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-                disabled={submitting}
-                nativeID="create-group-modal-confirm-button"
-                onPress={handleSubmit}
-                testID="create-group-modal-confirm-button"
-              >
-                {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-group-modal-confirm-label" testID="create-group-modal-confirm-label">
-                    Crear
-                  </Text>
-                )}
-              </Pressable>
+              <Button className="flex-1" disabled={submitting} idPrefix="create-group-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+              <Button className="flex-1" idPrefix="create-group-modal-confirm-button" label="Crear" level="primary" loading={submitting} onPress={handleSubmit} />
             </View>
           </Pressable>
         </Pressable>

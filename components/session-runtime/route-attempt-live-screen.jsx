@@ -44,6 +44,7 @@ import { useCompetitionDetail } from '../../hooks/use-competitions.js';
 import { logDebug } from '../../utils/debug-log.js';
 import { computeRouteTimeoutMs, distanceToRouteMeters, totalRouteMeters } from '../../utils/route-geometry.js';
 import { LiveTrajectoryMap } from './live-trajectory-map';
+import { Button } from '../shared/button.jsx';
 
 const COUNTDOWN_GIF_BG = '#979597';
 
@@ -320,26 +321,21 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
             Vas a cancelar tu intento de esta competencia. Lo recorrido hasta ahora queda guardado, pero no se puede reanudar después de confirmar.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="route-attempt-live-cancel-modal-actions" testID="route-attempt-live-cancel-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light active:opacity-70 dark:border-slate-700"
+            <Button
+              className="flex-1"
               disabled={loading}
-              nativeID="route-attempt-live-cancel-modal-cancel-button"
+              idPrefix="route-attempt-live-cancel-modal-cancel-button"
+              label="Seguir corriendo"
               onPress={handleCancel}
-              testID="route-attempt-live-cancel-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="route-attempt-live-cancel-modal-cancel-label" testID="route-attempt-live-cancel-modal-cancel-label">Seguir corriendo</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 active:opacity-80"
-              disabled={loading}
-              nativeID="route-attempt-live-cancel-modal-confirm-button"
+            />
+            <Button
+              className="flex-1"
+              idPrefix="route-attempt-live-cancel-modal-confirm-button"
+              label="Cancelar intento"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="route-attempt-live-cancel-modal-confirm-button"
-            >
-              {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold text-white" nativeID="route-attempt-live-cancel-modal-confirm-label" testID="route-attempt-live-cancel-modal-confirm-label">Cancelar intento</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -800,9 +796,7 @@ function RouteAttemptLiveScreenContent() {
         <Text className="text-center text-sm text-muted-light dark:text-slate-300" nativeID="route-attempt-live-screen-boot-error-label" testID="route-attempt-live-screen-boot-error-label">
           {bootError}
         </Text>
-        <Pressable className="h-11 items-center justify-center rounded-xl border border-line-strong-light px-6 dark:border-slate-600" nativeID="route-attempt-live-screen-boot-error-back" onPress={() => router.back()} testID="route-attempt-live-screen-boot-error-back">
-          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="route-attempt-live-screen-boot-error-back-label" testID="route-attempt-live-screen-boot-error-back-label">Volver</Text>
-        </Pressable>
+        <Button idPrefix="route-attempt-live-screen-boot-error-back" label="Volver" onPress={() => router.back()} />
       </SafeAreaView>
     );
   }

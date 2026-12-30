@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -30,6 +30,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // `membershipFee` puede venir null si el backend todavía no expone la cuota
 // en el DTO de búsqueda: en ese caso no se muestra precio. Mostrar "Gratis"
@@ -318,19 +319,7 @@ function TeamSearchScreenContent() {
                 ))}
               </View>
               {hasMore && (
-                <Pressable
-                  className="mt-4 h-10 flex-row items-center justify-center gap-2 self-center rounded-xl border border-line-light px-6 hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
-                  disabled={loading}
-                  nativeID="team-search-load-more-button"
-                  onPress={loadMore}
-                  testID="team-search-load-more-button"
-                >
-                  {loading ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-                    <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="team-search-load-more-button-label" testID="team-search-load-more-button-label">
-                      Cargar más
-                    </Text>
-                  )}
-                </Pressable>
+                <Button className="mt-4 self-center" idPrefix="team-search-load-more-button" label="Cargar más" loading={loading} onPress={loadMore} />
               )}
             </>
           )

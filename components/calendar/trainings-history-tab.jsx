@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,6 +23,7 @@ import { BulkDeleteFeedbackModal } from './bulk-delete-feedback-modal.jsx';
 import { TrainingsHistorySkeleton } from './trainings-history-skeleton.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Button } from '../shared/button.jsx';
 
 // El historial se navega por SESIÓN (ver trainings-history-grouping.js), así
 // que "ordenar por serie/ejercicio" dejó de tener sentido -- el único eje
@@ -223,17 +224,13 @@ export function TrainingsHistoryTab({ role }) {
           </>
         )}
         <View className="w-full" nativeID="trainings-history-tab-sort-section" testID="trainings-history-tab-sort-section">
-          <Pressable
-            className="h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="trainings-history-tab-order-toggle"
+          <Button
+            className="w-full"
+            icon={order === 'desc' ? 'sort-descending' : 'sort-ascending'}
+            idPrefix="trainings-history-tab-order-toggle"
+            label={order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'}
             onPress={toggleOrder}
-            testID="trainings-history-tab-order-toggle"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name={order === 'desc' ? 'sort-descending' : 'sort-ascending'} size={20} />
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainings-history-tab-order-toggle-label" testID="trainings-history-tab-order-toggle-label">
-              {order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'}
-            </Text>
-          </Pressable>
+          />
         </View>
       </FilterPanel>
 
@@ -320,19 +317,7 @@ export function TrainingsHistoryTab({ role }) {
             />
           ))}
           {hasMore && (
-            <Pressable
-              className="mt-2 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={isFetching}
-              nativeID="trainings-history-tab-load-more-button"
-              onPress={loadMore}
-              testID="trainings-history-tab-load-more-button"
-            >
-              {isFetching ? (
-                <ActivityIndicator color={colors.accent} size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainings-history-tab-load-more-label" testID="trainings-history-tab-load-more-label">Cargar más</Text>
-              )}
-            </Pressable>
+            <Button className="mt-2" idPrefix="trainings-history-tab-load-more-button" label="Cargar más" loading={isFetching} onPress={loadMore} />
           )}
         </View>
       )}

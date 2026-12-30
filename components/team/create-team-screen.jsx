@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -25,6 +25,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 const STEP_TITLES = { 1: 'Datos del equipo', 2: 'Grupos', 3: 'Invitar corredores' };
 const TOTAL_STEPS = 3;
@@ -34,42 +35,23 @@ const TOTAL_STEPS = 3;
 // `loading`/`disabled` solo tienen efecto real en el paso 3 (Crear, que
 // pega contra el backend) — los pasos 1/2 son navegación sync.
 function StepNav({ onBack, onNext, nextLabel, nextIcon = 'arrow-right', loading = false, disabled = false }) {
-  const colors = useThemeColors();
 
   return (
     <View className="mt-2 flex-row gap-3" nativeID="create-team-step-nav" testID="create-team-step-nav">
       {onBack && (
-        <Pressable
-          className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={loading}
-          nativeID="create-team-step-back-button"
-          onPress={onBack}
-          testID="create-team-step-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-team-step-back-button-label" testID="create-team-step-back-button-label">
-            Atrás
-          </Text>
-        </Pressable>
+        <Button className="flex-1" disabled={loading} icon="arrow-left" idPrefix="create-team-step-back-button" label="Atrás" onPress={onBack} size="lg" />
       )}
-      <Pressable
-        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${disabled || loading ? 'opacity-60' : ''}`}
-        disabled={disabled || loading}
-        nativeID="create-team-step-next-button"
+      <Button
+        className="flex-1"
+        disabled={disabled}
+        iconRight={nextIcon}
+        idPrefix="create-team-step-next-button"
+        label={nextLabel}
+        level="primary"
+        loading={loading}
         onPress={onNext}
-        testID="create-team-step-next-button"
-      >
-        {loading ? (
-          <ActivityIndicator color={colors.onPrimary} />
-        ) : (
-          <>
-            <Text className="text-sm font-semibold text-on-primary" nativeID="create-team-step-next-button-label" testID="create-team-step-next-button-label">
-              {nextLabel}
-            </Text>
-            <MaterialCommunityIcons color={colors.onPrimary} name={nextIcon} size={18} />
-          </>
-        )}
-      </Pressable>
+        size="lg"
+      />
     </View>
   );
 }

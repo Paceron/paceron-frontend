@@ -30,6 +30,7 @@ import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.j
 import { isWeb } from '../../utils/platform.js';
 import { logDebug } from '../../utils/debug-log.js';
 import { syncRun } from '../../services/session-sync.js';
+import { Button } from '../shared/button.jsx';
 
 // Runtime de la sesión PRESENCIAL -- calca a propósito la experiencia de
 // training-session-active-screen.jsx (asíncrona, sin tocar: overview con
@@ -334,14 +335,21 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
             Vas a cancelar toda la sesión. Las series ya completadas o salteadas se van a sincronizar y quedan guardadas; la serie que esté en curso se descarta.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="training-session-live-cancel-modal-actions" testID="training-session-live-cancel-modal-actions">
-            <Pressable className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light active:opacity-70 dark:border-slate-700" disabled={loading} nativeID="training-session-live-cancel-modal-cancel-button" onPress={handleCancel} testID="training-session-live-cancel-modal-cancel-button">
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="training-session-live-cancel-modal-cancel-label" testID="training-session-live-cancel-modal-cancel-label">Seguir entrenando</Text>
-            </Pressable>
-            <Pressable className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 active:opacity-80" disabled={loading} nativeID="training-session-live-cancel-modal-confirm-button" onPress={handleConfirm} testID="training-session-live-cancel-modal-confirm-button">
-              {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold text-white" nativeID="training-session-live-cancel-modal-confirm-label" testID="training-session-live-cancel-modal-confirm-label">Cancelar sesión</Text>
-              )}
-            </Pressable>
+            <Button
+              className="flex-1"
+              disabled={loading}
+              idPrefix="training-session-live-cancel-modal-cancel-button"
+              label="Seguir entrenando"
+              onPress={handleCancel}
+            />
+            <Button
+              className="flex-1"
+              idPrefix="training-session-live-cancel-modal-confirm-button"
+              label="Cancelar sesión"
+              level="danger"
+              loading={loading}
+              onPress={handleConfirm}
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -356,12 +364,8 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
           <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
           <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
-            <Pressable className="h-11 items-center justify-center rounded-xl border border-line-light px-4 active:opacity-70 dark:border-slate-700" nativeID="training-session-live-skip-modal-series-button" onPress={onSkipSeries} testID="training-session-live-skip-modal-series-button">
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="training-session-live-skip-modal-series-label" testID="training-session-live-skip-modal-series-label">Saltar esta serie</Text>
-            </Pressable>
-            <Pressable className="h-11 items-center justify-center rounded-xl bg-amber-500 px-4 active:opacity-80" nativeID="training-session-live-skip-modal-exercise-button" onPress={onSkipExercise} testID="training-session-live-skip-modal-exercise-button">
-              <Text className="text-sm font-semibold text-amber-950" nativeID="training-session-live-skip-modal-exercise-label" testID="training-session-live-skip-modal-exercise-label">Saltar todo el ejercicio</Text>
-            </Pressable>
+            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltar esta serie" onPress={onSkipSeries} />
+            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltar todo el ejercicio" level="warn" onPress={onSkipExercise} />
           </View>
         </Pressable>
       </Pressable>
@@ -395,9 +399,14 @@ function FinishSummaryModal({ summary, onClose, visible }) {
               </View>
             )}
           </View>
-          <Pressable className="mt-5 h-12 flex-row items-center justify-center gap-2 self-stretch rounded-xl bg-primary px-6 active:bg-primary-press" nativeID="training-session-live-finish-set-modal-next-button" onPress={onClose} testID="training-session-live-finish-set-modal-next-button">
-            <Text className="text-sm font-semibold text-on-primary" nativeID="training-session-live-finish-set-modal-next-label" numberOfLines={1} testID="training-session-live-finish-set-modal-next-label">Siguiente</Text>
-          </Pressable>
+          <Button
+            className="mt-5 self-stretch"
+            idPrefix="training-session-live-finish-set-modal-next-button"
+            label="Siguiente"
+            level="primary"
+            onPress={onClose}
+            size="lg"
+          />
         </Pressable>
       </Pressable>
     </Modal>
@@ -1056,14 +1065,14 @@ function TrainingSessionLiveScreenContent() {
                   Ver comparación con lo planificado
                 </Text>
               </Pressable>
-              <Pressable
-                className="mt-3 h-12 w-full items-center justify-center rounded-xl bg-primary active:bg-primary-press"
-                nativeID="training-session-live-complete-modal-close-button"
+              <Button
+                className="mt-3 w-full"
+                idPrefix="training-session-live-complete-modal-close-button"
+                label="Terminar"
+                level="primary"
                 onPress={handleFinishSession}
-                testID="training-session-live-complete-modal-close-button"
-              >
-                <Text className="text-sm font-semibold text-on-primary" nativeID="training-session-live-complete-modal-close-label" testID="training-session-live-complete-modal-close-label">Terminar</Text>
-              </Pressable>
+                size="lg"
+              />
             </Pressable>
           </Pressable>
         </Modal>

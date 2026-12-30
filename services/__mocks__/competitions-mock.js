@@ -102,10 +102,19 @@ const SEED = [
     approved_by_user_id: null, rejection_reason: null, winner_user_ids: [], finished_at: null,
     session_instance_id: 9100,
   },
+  // Seeds 9 a 13 -- equipo 4 (Runners Mendoza), donde la cuenta demo es la
+  // entrenadora: los cuatro estados y los dos tipos, con y sin nombre, para ver
+  // la pantalla completa sin crear nada a mano. `mock_progress` fija el valor de
+  // cada corredor; no viaja en la respuesta (ver toWireCompetition).
+  { id: 9, name: 'Desafío de diciembre', team_id: 4, group_id: null, type: 'metric', metric: 'distance', start_at: addDaysISO(TODAY_ISO, -15), end_at: addDaysISO(TODAY_ISO, 19), route: null, acceptance_radius_meters: null, max_attempts: null, participant_user_ids: [101, 102, 103, 104, 105, 106], mock_progress: { 101: 43300, 102: 55100, 103: 30100, 104: 8300, 105: 47200 }, created_by_user_id: 1, created_by_role: 'trainer', status: 'active', approved_by_user_id: null, rejection_reason: null, winner_user_ids: [], finished_at: null },
+  { id: 10, name: 'Vuelta al parque', team_id: 4, group_id: null, type: 'route', metric: null, start_at: addDaysISO(TODAY_ISO, -7), end_at: null, route: { type: 'LineString', coordinates: [[-68.876, -32.893], [-68.872, -32.888], [-68.864, -32.889], [-68.861, -32.895], [-68.867, -32.899], [-68.874, -32.897]] }, acceptance_radius_meters: 50, max_attempts: 3, participant_user_ids: [101, 102, 105], created_by_user_id: 1, created_by_role: 'trainer', status: 'active', approved_by_user_id: null, rejection_reason: null, winner_user_ids: [], finished_at: null, session_instance_id: 9200 },
+  { id: 11, name: 'Ruta larga de enero', team_id: 4, group_id: null, type: 'route', metric: null, start_at: addDaysISO(TODAY_ISO, 6), end_at: null, route: { type: 'LineString', coordinates: [[-68.884, -32.887], [-68.876, -32.891], [-68.869, -32.888], [-68.858, -32.894], [-68.851, -32.89]] }, acceptance_radius_meters: 50, max_attempts: null, participant_user_ids: [101, 102, 103, 106], created_by_user_id: 101, created_by_role: 'runner', status: 'pending_approval', approved_by_user_id: null, rejection_reason: null, winner_user_ids: [], finished_at: null, session_instance_id: 9300 },
+  { id: 12, team_id: 4, group_id: null, type: 'metric', metric: 'duration', start_at: addDaysISO(TODAY_ISO, -60), end_at: addDaysISO(TODAY_ISO, -30), route: null, acceptance_radius_meters: null, max_attempts: null, participant_user_ids: [101, 102, 105], mock_progress: { 101: 45360000, 102: 42840000, 105: 47520000 }, created_by_user_id: 1, created_by_role: 'trainer', status: 'finished', approved_by_user_id: null, rejection_reason: null, winner_user_ids: [105], finished_at: addDaysISO(TODAY_ISO, -29) },
+  { id: 13, name: 'Pasadas en la pista', team_id: 4, group_id: null, type: 'metric', metric: 'peak_speed', start_at: addDaysISO(TODAY_ISO, -20), end_at: addDaysISO(TODAY_ISO, -10), route: null, acceptance_radius_meters: null, max_attempts: null, participant_user_ids: [101, 103], created_by_user_id: 101, created_by_role: 'runner', status: 'rejected', approved_by_user_id: null, rejection_reason: 'La pista está cerrada por obras hasta febrero.', winner_user_ids: [], finished_at: null },
 ];
 
 let mockCompetitions = [];
-let nextId = 8;
+let nextId = SEED.length + 1;
 let nextSyntheticInstanceId = 9001;
 // Cantidad de intentos ya hechos por (competition_id, athlete_user_id) --
 // Gap 36, reemplaza el Set booleano de "ya intentó sí/no" de la v1
@@ -148,7 +157,8 @@ resetSeed();
 // normalizer (`toCompetitionModel`) funcione igual contra mock y backend
 // real.
 function toWireCompetition(c) {
-  return { ...c, route: c.route ? JSON.stringify(c.route) : null, participants: c.participant_user_ids };
+  const { mock_progress: _progress, ...wire } = c;
+  return { ...wire, name: c.name ?? null, route: c.route ? JSON.stringify(c.route) : null, participants: c.participant_user_ids };
 }
 
 export async function mockListCompetitions(teamId, { status, groupId } = {}) {
@@ -161,6 +171,7 @@ export async function mockListCompetitions(teamId, { status, groupId } = {}) {
 export async function mockCreateCompetition(teamId, payload, { isTrainerCreator = true } = {}) {
   const competition = {
     id: nextId++,
+    name: payload.name ?? null,
     team_id: Number(teamId),
     group_id: payload.group_id ?? null,
     type: payload.type,
@@ -375,7 +386,7 @@ export async function mockGetCompetition(id) {
     if (competition.type === 'route') {
       return { user_id: userId, value: null, ...computeRouteProgress(competition, userId) };
     }
-    return { user_id: userId, value: computeProgressValue(competition, userId) };
+    return { user_id: userId, value: competition.mock_progress ? (competition.mock_progress[userId] ?? null) : computeProgressValue(competition, userId) };
   });
   return { data: { ...toWireCompetition(competition), progress } };
 }

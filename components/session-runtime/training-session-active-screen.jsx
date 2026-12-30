@@ -47,6 +47,7 @@ import { getUserInitials } from '../../utils/user-initials.js';
 import { logDebug } from '../../utils/debug-log.js';
 import { DebugLogPanel } from './debug-log-panel.jsx';
 import { LiveSessionMapPanel } from './live-session-map-panel.jsx';
+import { Button } from '../shared/button.jsx';
 
 const HOLD_MS = 3000;
 
@@ -415,26 +416,15 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
             Vas a cancelar toda la sesión. Las series ya completadas o salteadas se van a sincronizar y quedan guardadas; la serie que esté en curso se descarta.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="cancel-session-modal-actions" testID="cancel-session-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="cancel-session-modal-cancel-button"
-              onPress={handleCancel}
-              testID="cancel-session-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="cancel-session-modal-cancel-label" testID="cancel-session-modal-cancel-label">Seguir entrenando</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80"
-              disabled={loading}
-              nativeID="cancel-session-modal-confirm-button"
+            <Button className="flex-1" disabled={loading} idPrefix="cancel-session-modal-cancel-button" label="Seguir entrenando" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              idPrefix="cancel-session-modal-confirm-button"
+              label="Cancelar sesión"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="cancel-session-modal-confirm-button"
-            >
-              {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold text-white" nativeID="cancel-session-modal-confirm-label" testID="cancel-session-modal-confirm-label">Cancelar sesión</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -452,24 +442,8 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, busy }
             La serie salteada se registra como omitida. Podés elegir saltar una sola serie o el ejercicio completo.
           </Text>
           <View className="mt-4 gap-3" nativeID="skip-set-modal-options" testID="skip-set-modal-options">
-            <Pressable
-              className="h-11 flex-row items-center justify-center rounded-xl border border-line-light px-4 active:opacity-70 dark:border-slate-700"
-              disabled={busy}
-              nativeID="skip-set-modal-series-button"
-              onPress={onSkipSeries}
-              testID="skip-set-modal-series-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="skip-set-modal-series-label" numberOfLines={1} testID="skip-set-modal-series-label">Saltar esta serie</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-row items-center justify-center rounded-xl bg-amber-500 px-4 hover:opacity-90 active:opacity-80"
-              disabled={busy}
-              nativeID="skip-set-modal-exercise-button"
-              onPress={onSkipExercise}
-              testID="skip-set-modal-exercise-button"
-            >
-              <Text className="text-sm font-semibold text-amber-950" nativeID="skip-set-modal-exercise-label" numberOfLines={1} testID="skip-set-modal-exercise-label">Saltar todo el ejercicio</Text>
-            </Pressable>
+            <Button disabled={busy} idPrefix="skip-set-modal-series-button" label="Saltar esta serie" onPress={onSkipSeries} />
+            <Button disabled={busy} idPrefix="skip-set-modal-exercise-button" label="Saltar todo el ejercicio" level="warn" onPress={onSkipExercise} />
           </View>
         </Pressable>
       </Pressable>
@@ -503,14 +477,7 @@ function FinishSummaryModal({ summary, onClose, visible }) {
               </View>
             )}
           </View>
-          <Pressable
-            className="mt-5 h-12 flex-row items-center justify-center gap-2 self-stretch rounded-xl bg-primary px-6 hover:bg-primary-hover active:bg-primary-press"
-            nativeID="finish-set-modal-next-button"
-            onPress={onClose}
-            testID="finish-set-modal-next-button"
-          >
-            <Text className="text-sm font-semibold text-on-primary" nativeID="finish-set-modal-next-label" numberOfLines={1} testID="finish-set-modal-next-label">Siguiente</Text>
-          </Pressable>
+          <Button className="mt-5 self-stretch" idPrefix="finish-set-modal-next-button" label="Siguiente" level="primary" onPress={onClose} size="lg" />
         </Pressable>
       </Pressable>
     </Modal>
@@ -610,26 +577,16 @@ function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClo
 
           <View className="mt-5 flex-row gap-3" nativeID="session-complete-modal-actions" testID="session-complete-modal-actions">
             {hasErrors && (
-              <Pressable
-                className="h-12 flex-1 items-center justify-center rounded-xl border border-amber-400 active:opacity-70 dark:border-amber-500/60"
-                disabled={syncing}
-                nativeID="session-complete-modal-retry-button"
-                onPress={runSync}
-                testID="session-complete-modal-retry-button"
-              >
-                <Text className="text-sm font-semibold text-amber-700 dark:text-amber-400" nativeID="session-complete-modal-retry-label" testID="session-complete-modal-retry-label">Reintentar</Text>
-              </Pressable>
+              <Button className="flex-1" disabled={syncing} idPrefix="session-complete-modal-retry-button" label="Reintentar" onPress={runSync} size="lg" />
             )}
-            <Pressable
-              className="h-12 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-              nativeID="session-complete-modal-close-button"
+            <Button
+              className="flex-1"
+              idPrefix="session-complete-modal-close-button"
+              label={hasErrors ? 'Salir igualmente' : 'Terminar'}
+              level="primary"
               onPress={onClose}
-              testID="session-complete-modal-close-button"
-            >
-              <Text className="text-sm font-semibold text-on-primary" nativeID="session-complete-modal-close-label" testID="session-complete-modal-close-label">
-                {hasErrors ? 'Salir igualmente' : 'Terminar'}
-              </Text>
-            </Pressable>
+              size="lg"
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -1009,9 +966,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
 
         {phase === 'ready' && (
           <View className="mb-4" nativeID={`${idPrefix}-skip-hint`} testID={`${idPrefix}-skip-hint`}>
-            <Pressable className="h-11 items-center justify-center rounded-xl border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40" disabled={busy} nativeID={`${idPrefix}-skip-button`} onPress={() => setSkipVisible(true)} testID={`${idPrefix}-skip-button`}>
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
-            </Pressable>
+            <Button disabled={busy} idPrefix={`${idPrefix}-skip-button`} label="Saltear" onPress={() => setSkipVisible(true)} />
           </View>
         )}
 
@@ -1034,15 +989,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
                   2026-10-20) -- Reanudar pasa a ser un slider más, en el
                   slot donde antes estaba el botón de saltear, mismo layout
                   de dos sliders lado a lado que ya usa `running`. */}
-              <Pressable
-                className="h-11 items-center justify-center rounded-xl border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
-                disabled={busy}
-                nativeID={`${idPrefix}-skip-button`}
-                onPress={() => setSkipVisible(true)}
-                testID={`${idPrefix}-skip-button`}
-              >
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
-              </Pressable>
+              <Button disabled={busy} idPrefix={`${idPrefix}-skip-button`} label="Saltear" onPress={() => setSkipVisible(true)} />
               <View className="flex-row gap-3" nativeID={`${idPrefix}-secondary-controls`} testID={`${idPrefix}-secondary-controls`}>
                 <DragToFinishButton icon="play" idPrefix={`${idPrefix}-resume`} label="Reanudar" onTrigger={handlePlay} variant="resume" />
                 <DragToFinishButton disabled={false} idPrefix={idPrefix} label="Finalizar" onTrigger={handleFinish} />
@@ -1327,9 +1274,7 @@ function TrainingSessionActiveScreenContent() {
             <Text className="text-center text-base text-rose-700 dark:text-rose-400" nativeID="training-session-active-screen-error-label" testID="training-session-active-screen-error-label">
               No pudimos preparar la sesión local. {bootError.message}
             </Text>
-            <Pressable className="mt-4 h-11 items-center justify-center rounded-xl border border-line-strong-light px-6 dark:border-slate-600" nativeID="training-session-active-screen-error-back" onPress={() => router.back()} testID="training-session-active-screen-error-back">
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="training-session-active-screen-error-back-label" testID="training-session-active-screen-error-back-label">Volver</Text>
-            </Pressable>
+            <Button className="mt-4" idPrefix="training-session-active-screen-error-back" label="Volver" onPress={() => router.back()} />
           </View>
         ) : (
           <>

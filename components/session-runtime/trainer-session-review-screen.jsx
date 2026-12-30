@@ -27,6 +27,7 @@ import { TrainerCard } from './trainer-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Resumen post-sesión del entrenador -- entra acá después de confirmar el
 // slide-to-finish (trainer-session-live-screen.jsx) o desde el calendario
@@ -155,17 +156,13 @@ function TrainerSessionReviewScreenContent() {
       <ScreenCard nativeID="trainer-session-review-screen-container" testID="trainer-session-review-screen-container">
         <View className="flex-row items-center justify-between" nativeID="trainer-session-review-screen-header-row" testID="trainer-session-review-screen-header-row">
           <ScreenBackButton idPrefix="trainer-session-review-screen-back" onPress={handleDone} />
-          <Pressable
-            className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
-            nativeID="trainer-session-review-screen-attendance-button"
+          <Button
+            icon="clipboard-check-outline"
+            idPrefix="trainer-session-review-screen-attendance-button"
+            label="Asistencia"
             onPress={() => setAttendanceVisible(true)}
-            testID="trainer-session-review-screen-attendance-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={18} />
-            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-review-screen-attendance-button-label" testID="trainer-session-review-screen-attendance-button-label">
-              Asistencia
-            </Text>
-          </Pressable>
+            size="sm"
+          />
         </View>
 
         <View className="mb-6 mt-4 items-center" nativeID="trainer-session-review-screen-title-block" testID="trainer-session-review-screen-title-block">
@@ -216,17 +213,14 @@ function TrainerSessionReviewScreenContent() {
           )}
         </View>
 
-        <Pressable
-          className="mb-4 flex-row items-center justify-center gap-2 rounded-xl bg-primary py-3 active:bg-primary-press"
-          nativeID="trainer-session-review-screen-feed-button"
+        <Button
+          className="mb-4"
+          icon="clipboard-text-multiple-outline"
+          idPrefix="trainer-session-review-screen-feed-button"
+          label={`Ver registros (${feed.length})`}
+          level="primary"
           onPress={() => setFeedVisible(true)}
-          testID="trainer-session-review-screen-feed-button"
-        >
-          <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={18} />
-          <Text className="text-sm font-bold text-on-primary" nativeID="trainer-session-review-screen-feed-button-label" testID="trainer-session-review-screen-feed-button-label">
-            Ver registros ({feed.length})
-          </Text>
-        </Pressable>
+        />
 
         {trainerUser && (
           <View className="mb-4" nativeID="trainer-session-review-screen-trainer-container" testID="trainer-session-review-screen-trainer-container">

@@ -1,22 +1,18 @@
 import { useRef, useState } from 'react';
 import { View, Text } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
-import { SectionCard } from '../forms/section-card.jsx';
-import { AvatarPicker } from '../shared/avatar-picker.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
-import { IconButton } from '../shared/icon-button.jsx';
 import { LeaderboardDateRangeModal } from './leaderboard-date-range-modal.jsx';
 import { useTeamLeaderboard } from '../../hooks/use-team-leaderboard.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser } from '../../hooks/use-user.js';
-import { useThemeColors } from '../../theme/colors.js';
 import { formatMetricValue } from '../../utils/leaderboard-metric-format.js';
-import { rankMeta } from '../../utils/leaderboard-rank-meta.js';
 import { toISODate } from '../../utils/date-field-format.js';
-import { getUserInitials } from '../../utils/user-initials.js';
 import { METRIC_OPTIONS } from '../../utils/gamification-metric-options.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { withLeaderboardGaps } from '../../utils/leaderboard-rows.js';
+import { Button } from '../shared/button.jsx';
+import { PersonAvatar } from '../shared/person-avatar.jsx';
+import { ProgressBar } from '../shared/progress-bar.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { visibleQueryError } from '../../utils/query-state.js';
@@ -29,55 +25,32 @@ const PERIOD_OPTIONS = [
   { id: 'all', name: 'Histórico' },
 ];
 
-function RankBadge({ rank }) {
-  const meta = rankMeta(rank);
-  const idPrefix = `leaderboard-tab-rank-badge-${rank}`;
-
-  if (meta) return <MaterialCommunityIcons color={meta.color} name={meta.icon} size={20} />;
-
+// `isRecord`: en Histórico, el puesto 1 es también el récord del equipo.
+function LeaderboardRow({ row, metric, idPrefix, first, isSelf = false, isRecord = false, wide }) {
+  const bar = <ProgressBar nativeID={`${idPrefix}-bar`} percent={row.share} testID={`${idPrefix}-bar`} tone="accent" />;
   return (
-    <View className="h-5 w-5 items-center justify-center rounded-full bg-surface-light-3 dark:bg-slate-700" nativeID={idPrefix} testID={idPrefix}>
-      <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        {rank}
-      </Text>
-    </View>
-  );
-}
-
-// `isRecord` (puesto 1 en modo Histórico) reusa el estilo ámbar que antes
-// vivía en una card aparte, debajo de las 5 filas -- mezclado acá para que
-// el puesto 1 sea LA MISMA fila que el récord, no dos números distintos
-// para la misma persona compitiendo por atención (pedido real, 2026-10-15).
-function LeaderboardRow({ row, metric, idPrefix, accent = false, isRecord = false }) {
-  const containerClass = isRecord
-    ? 'border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/10'
-    : accent
-    ? 'border-l-4 border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10'
-    : 'bg-surface-light dark:bg-surface';
-
-  return (
-    <View className={`flex-row items-center gap-3 rounded-xl p-2 ${containerClass}`} nativeID={idPrefix} testID={idPrefix}>
-      <RankBadge rank={row.rank} />
-      <AvatarPicker accessibilityLabel={`Foto de ${row.name}`} idPrefix={`${idPrefix}-avatar`} initials={getUserInitials(row.name)} size={32} uri={row.avatarUrl} viewable />
-      <View className="flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
-        {isRecord && (
-          <Text className="text-[11px] font-semibold text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-record-label`} testID={`${idPrefix}-record-label`}>
-            Récord del equipo
-          </Text>
-        )}
-        <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
-          {row.name}
-        </Text>
+    <View
+      className={`min-h-[60px] flex-row items-center gap-3 ${isSelf ? '-mx-2.5 rounded-xl bg-primary-tint-subtle px-2.5 dark:bg-primary/10' : ''} ${first || isSelf ? '' : 'border-t border-line-light dark:border-slate-800'}`}
+      nativeID={idPrefix}
+      testID={idPrefix}
+    >
+      <Text className={`w-8 font-extrabold ${row.rank === 1 ? 'text-[25px] text-on-light dark:text-white' : 'text-[17px] text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-rank`} testID={`${idPrefix}-rank`}>{row.rank}</Text>
+      <PersonAvatar idPrefix={`${idPrefix}-avatar`} name={row.name} size={36} uri={row.avatarUrl} />
+      <View className={wide ? 'w-52' : 'min-w-0 flex-1 gap-1.5'} nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>{row.name}{isSelf ? ' (vos)' : ''}</Text>
+        {isRecord ? <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID={`${idPrefix}-record-label`} testID={`${idPrefix}-record-label`}>Récord del equipo</Text> : null}
+        {wide ? null : bar}
       </View>
-      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
-        {formatMetricValue(metric, row.value)}
-      </Text>
+      {wide ? <View className="min-w-0 flex-1" nativeID={`${idPrefix}-bar-wrap`} testID={`${idPrefix}-bar-wrap`}>{bar}</View> : null}
+      <View className="min-w-[88px] items-end" nativeID={`${idPrefix}-result`} testID={`${idPrefix}-result`}>
+        <Text className="text-[15px] font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-value`} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-value`}>{formatMetricValue(metric, row.value)}</Text>
+        {row.gap ? <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-gap`} testID={`${idPrefix}-gap`}>{`a ${formatMetricValue(metric, row.gap)}`}</Text> : null}
+      </View>
     </View>
   );
 }
 
 export function LeaderboardTab({ teamId }) {
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const viewerName = `${user?.name ?? ''} ${user?.surname ?? ''}`.trim() || 'Vos';
@@ -122,25 +95,7 @@ export function LeaderboardTab({ teamId }) {
   const from = period === 'custom' && fromDate ? toISODate(fromDate) : undefined;
   const to = period === 'custom' && toDate ? toISODate(toDate) : undefined;
   const hasConfirmedRange = period === 'custom' && Boolean(fromDate) && Boolean(toDate);
-  // `useIsNarrowWeb` (ancho de viewport, no Platform.OS) -- a propósito,
-  // no `isWeb`: un navegador angosto (mobile real o ventana chica)
-  // necesita el mismo layout compacto que nativo, aunque siga siendo
-  // build web ("angosto" y "nativo" no son lo mismo). Ancho: label+select
-  // en la misma línea. Angosto (mobile real o web angosto): label arriba,
-  // select abajo. `items-center` en ambos centra el bloque dentro de su
-  // mitad de columna (el padre directo, `-metric-wrap`/`-period-wrap`, es
-  // quien tiene `flex-1` para el 50/50).
-  //
-  // `fixedWidth` SIEMPRE tiene un valor, ninguno de los dos es "sin
-  // ancho" -- bug real encontrado en preview: un `<select>` web sin ancho
-  // explícito igual se autoajusta al ancho de su opción MÁS LARGA
-  // ("Entrenamientos realizados"), no a la elegida, así que "angosto sin
-  // ancho fijo" desbordaba la columna de 375px igual. 130px en angosto
-  // trunca con "…" (ver overflow-hidden/text-ellipsis en
-  // SELECT_CLASS_OUTLINE, fields.jsx) en vez de desbordar.
-  const isNarrow = useIsNarrowWeb();
-  const fieldClassName = isNarrow ? 'items-center mb-0' : 'flex-row items-center gap-2';
-  const fieldFixedWidth = isNarrow ? 130 : 200;
+  const wide = useContentIsWide();
 
   const { leaderboard, loading, fetching, error, refetch } = useTeamLeaderboard(teamId, { metric: activeMetric, period, from, to });
   const visibleError = visibleQueryError(leaderboard, error);
@@ -160,95 +115,65 @@ export function LeaderboardTab({ teamId }) {
         ...(leaderboard?.rows ?? []).filter((row) => row.rank !== 1),
       ]
     : (leaderboard?.rows ?? []);
-  // Indicador de salto (pedido real 2026-10-24): el viewer fuera del top
-  // mostrado siempre se agrega como fila aparte (ver abajo) -- pero un
-  // salto de 1 posición (ej. top hasta el 5°, viewer 6°) es una
-  // continuación lógica, no un salto real. Recién a partir de 2+
-  // posiciones de diferencia (viewer 7° o peor) hay huecos genuinos entre
-  // lo mostrado y el viewer, y eso se refleja con un separador "⋯". Se
-  // compara contra el ÚLTIMO rank mostrado (no un 5 fijo) para que
-  // equipos con menos de 5 miembros sigan funcionando igual.
-  const lastShownRank = visibleRows[visibleRows.length - 1]?.rank ?? 0;
-  const showRankGap = Boolean(leaderboard?.viewerRank) && !viewerInTop && leaderboard.viewerRank.rank - lastShownRank > 1;
+  // La propia posición va al final si no está entre las que se muestran. Si
+  // además hay puestos en el medio, se dice cuántos, no se saltean en silencio.
+  const showViewer = Boolean(leaderboard?.viewerRank) && !viewerInTop;
+  const rows = withLeaderboardGaps(showViewer ? [...visibleRows, { ...leaderboard.viewerRank, name: viewerName }] : visibleRows, activeMetric);
+  const skipped = showViewer ? leaderboard.viewerRank.rank - (visibleRows[visibleRows.length - 1]?.rank ?? 0) - 1 : 0;
 
   return (
-    <SectionCard icon="podium-gold" scope="leaderboard-tab-root" title="Leaderboard" variant="nested">
-      <View className="mb-3 flex-row items-center gap-2 p-1 rounded-2xl bg-surface-light-2 dark:bg-slate-800" nativeID="leaderboard-tab-header" testID="leaderboard-tab-header">
-        <View className="flex-1 items-center" nativeID="leaderboard-tab-metric-wrap" testID="leaderboard-tab-metric-wrap">
-          <ResponsiveSelectField className={fieldClassName} fixedWidth={fieldFixedWidth} hideErrorRow label="Métrica" onChange={setActiveMetric} options={METRIC_OPTIONS} outline required value={activeMetric} />
+    <View className="gap-4" nativeID="leaderboard-tab-root" testID="leaderboard-tab-root">
+      <View className="flex-row items-end gap-3" nativeID="leaderboard-tab-header" testID="leaderboard-tab-header">
+        <View className={wide ? 'w-64' : 'min-w-0 flex-1'} nativeID="leaderboard-tab-metric-wrap" testID="leaderboard-tab-metric-wrap">
+          <ResponsiveSelectField className="mb-0" hideErrorRow label="Métrica" onChange={setActiveMetric} options={METRIC_OPTIONS} required value={activeMetric} />
         </View>
-        <View className="h-6 w-px bg-surface-light-3 dark:bg-slate-700" nativeID="leaderboard-tab-header-divider" testID="leaderboard-tab-header-divider" />
-        <View className="flex-1 items-center" nativeID="leaderboard-tab-period-wrap" testID="leaderboard-tab-period-wrap">
-          <ResponsiveSelectField className={fieldClassName} fixedWidth={fieldFixedWidth} hideErrorRow label="Período" onChange={handlePeriodChange} options={PERIOD_OPTIONS} outline required value={period} />
+        <View className={wide ? 'w-64' : 'min-w-0 flex-1'} nativeID="leaderboard-tab-period-wrap" testID="leaderboard-tab-period-wrap">
+          <ResponsiveSelectField className="mb-0" hideErrorRow label="Período" onChange={handlePeriodChange} options={PERIOD_OPTIONS} required value={period} />
         </View>
       </View>
 
-      {hasConfirmedRange && (
-        <View className="mb-3 flex-row items-center gap-2" nativeID="leaderboard-tab-range-chip" testID="leaderboard-tab-range-chip">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-range" size={14} />
-          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-range-chip-label" testID="leaderboard-tab-range-chip-label">
-            {fromDate} – {toDate}
-          </Text>
-          <IconTooltip idPrefix="leaderboard-tab-range-edit-tooltip" label="Editar rango" position="bottom">
-            <IconButton
-              icon="pencil-outline"
-              iconSize={14}
-              idPrefix="leaderboard-tab-range-edit-button"
-              label="Editar rango"
-              onPress={openRangeModal}
-              size={28}
-            />
-          </IconTooltip>
+      {hasConfirmedRange ? (
+        <View className="flex-row items-center gap-2" nativeID="leaderboard-tab-range-chip" testID="leaderboard-tab-range-chip">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-range-chip-label" testID="leaderboard-tab-range-chip-label">{`Del ${fromDate} al ${toDate}`}</Text>
+          <Button icon="pencil-outline" idPrefix="leaderboard-tab-range-edit-button" label="Cambiar" onPress={openRangeModal} size="sm" />
         </View>
-      )}
+      ) : null}
 
-      <View className="border-t border-line-light pt-3 dark:border-slate-800" nativeID="leaderboard-tab-body" testID="leaderboard-tab-body">
-        {showLoading && (
-          <SkeletonPulse className="gap-2" nativeID="leaderboard-tab-loading" testID="leaderboard-tab-loading">
+      <View className="rounded-2xl border border-line-light bg-surface-light px-5 py-2 dark:border-slate-800 dark:bg-surface" nativeID="leaderboard-tab-body" testID="leaderboard-tab-body">
+        {showLoading ? (
+          <SkeletonPulse className="gap-2 py-2" nativeID="leaderboard-tab-loading" testID="leaderboard-tab-loading">
             {[0, 1, 2, 3, 4].map((index) => (
-              <SkeletonBlock className="rounded-xl" height={56} key={index} nativeID={`leaderboard-tab-loading-row-${index}`} testID={`leaderboard-tab-loading-row-${index}`} width="100%" />
+              <SkeletonBlock className="rounded-xl" height={52} key={index} nativeID={`leaderboard-tab-loading-row-${index}`} testID={`leaderboard-tab-loading-row-${index}`} width="100%" />
             ))}
           </SkeletonPulse>
-        )}
-
-        {!showLoading && visibleError && (
-          <ErrorState idPrefix="leaderboard-tab-error" message="No pudimos cargar este leaderboard." onRetry={refetch} retrying={fetching} />
-        )}
-
-        {!showLoading && !visibleError && leaderboard && visibleRows.length === 0 && (
-          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-empty" testID="leaderboard-tab-empty">
+        ) : visibleError ? (
+          <ErrorState idPrefix="leaderboard-tab-error" message="No pudimos cargar el leaderboard." onRetry={refetch} retrying={fetching} />
+        ) : rows.length === 0 ? (
+          <Text className="py-8 text-center text-sm text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-empty" testID="leaderboard-tab-empty">
             Todavía no hay datos para esta métrica en este período.
           </Text>
-        )}
-
-        {!showLoading && !visibleError && leaderboard && visibleRows.length > 0 && (
-          <View className="gap-2" nativeID="leaderboard-tab-rows" testID="leaderboard-tab-rows">
-            {visibleRows.map((row) => (
-              <LeaderboardRow idPrefix={`leaderboard-tab-row-${row.userId}`} isRecord={isHistoric && row.rank === 1} key={row.userId} metric={activeMetric} row={row} />
-            ))}
-            {leaderboard.viewerRank && !viewerInTop && (
-              <>
-                {showRankGap && (
-                  <View className="items-center -m-2" nativeID="leaderboard-tab-rank-gap" testID="leaderboard-tab-rank-gap">
-                    <Text className="text-3xl leading-none text-faint-light dark:text-slate-600" nativeID="leaderboard-tab-rank-gap-label" testID="leaderboard-tab-rank-gap-label">
-                      ⋯
-                    </Text>
-                  </View>
-                )}
-                <LeaderboardRow accent idPrefix="leaderboard-tab-viewer-row" metric={activeMetric} row={{ ...leaderboard.viewerRank, name: viewerName }} />
-              </>
-            )}
-          </View>
-        )}
+        ) : rows.map((row, index) => {
+          const isViewerRow = showViewer && index === rows.length - 1;
+          return (
+            <View key={row.userId} nativeID={`leaderboard-tab-slot-${row.userId}`} testID={`leaderboard-tab-slot-${row.userId}`}>
+              {isViewerRow && skipped > 0 ? (
+                <Text className="border-t border-line-light py-2 pl-11 text-xs text-muted-light dark:border-slate-800 dark:text-slate-400" nativeID="leaderboard-tab-rank-gap" testID="leaderboard-tab-rank-gap">{skipped === 1 ? '1 puesto más' : `${skipped} puestos más`}</Text>
+              ) : null}
+              <LeaderboardRow
+                first={index === 0}
+                idPrefix={isViewerRow ? 'leaderboard-tab-viewer-row' : `leaderboard-tab-row-${row.userId}`}
+                isRecord={isHistoric && row.rank === 1}
+                isSelf={isViewerRow || String(row.userId) === String(leaderboard.viewerRank?.userId ?? userId)}
+                metric={activeMetric}
+                row={row}
+                wide={wide}
+              />
+            </View>
+          );
+        })}
       </View>
 
-      <LeaderboardDateRangeModal
-        initialFrom={fromDate}
-        initialTo={toDate}
-        onCancel={cancelRangeModal}
-        onConfirm={applyRangeModal}
-        visible={rangeModalVisible}
-      />
-    </SectionCard>
+      <LeaderboardDateRangeModal initialFrom={fromDate} initialTo={toDate} onCancel={cancelRangeModal} onConfirm={applyRangeModal} visible={rangeModalVisible} />
+    </View>
   );
 }

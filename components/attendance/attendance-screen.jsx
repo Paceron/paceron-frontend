@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
@@ -29,6 +29,7 @@ import { AttendanceQrModal } from './attendance-qr-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 
 import { AttendanceSelectionPanel, formatSessionDate } from './attendance-selection-panel.jsx';
+import { Button } from '../shared/button.jsx';
 
 const ID_PREFIX = 'attendance-screen';
 
@@ -645,18 +646,14 @@ function AttendanceCascade() {
                     acción. */}
 
                 <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${ID_PREFIX}-qr-tooltip`} label="Código QR para registrar asistencia de la sesión" wrap>
-                  <Pressable
+                  <Button
                     accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`}
-                    className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
-                    nativeID={`${ID_PREFIX}-qr-button`}
+                    icon="qrcode"
+                    idPrefix={`${ID_PREFIX}-qr-button`}
+                    label="Código QR"
+                    level="primary"
                     onPress={() => setQrModalVisible(true)}
-                    testID={`${ID_PREFIX}-qr-button`}
-                  >
-                  <MaterialCommunityIcons color="#ffffff" name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold text-on-primary" nativeID={`${ID_PREFIX}-qr-button-label`} testID={`${ID_PREFIX}-qr-button-label`}>
-                    Código QR
-                  </Text>
-                </Pressable>
+                  />
                 </IconTooltip>
               </View>
             </View>

@@ -37,6 +37,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 const ROW_STATUS = {
   completed: { label: 'Completada', color: 'text-emerald-700 dark:text-emerald-400', icon: 'check-circle' },
@@ -134,12 +135,15 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
       )}
 
       <View className="mt-2 flex-row gap-2" nativeID={`${boxId}-actions`} testID={`${boxId}-actions`}>
-        <Pressable className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press disabled:opacity-50" disabled={isPending} nativeID={`${boxId}-save`} onPress={handleSave} testID={`${boxId}-save`}>
-          {isPending ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <MaterialCommunityIcons color={colors.onPrimary} name="content-save-outline" size={16} />}
-          <Text className="text-xs font-semibold text-on-primary" nativeID={`${boxId}-save-label`} testID={`${boxId}-save-label`}>
-            Guardar ejercicio
-          </Text>
-        </Pressable>
+        <Button
+          className="flex-1"
+          icon="content-save-outline"
+          idPrefix={`${boxId}-save`}
+          label="Guardar ejercicio"
+          level="primary"
+          loading={isPending}
+          onPress={handleSave}
+        />
         <Pressable className="h-11 w-11 items-center justify-center rounded-full border border-line-strong-light active:opacity-70 dark:border-slate-600" nativeID={`${boxId}-cancel`} onPress={onClose} testID={`${boxId}-cancel`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
         </Pressable>
@@ -375,7 +379,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
   const colors = useThemeColors();
   const isNarrowWeb = useIsNarrowWeb();
   const feedback = row.feedback;
-  // Mismo workaround que create-competition-modal.jsx/RouteDrawPicker para
+  // Mismo workaround que create-competition-screen.jsx/RouteDrawPicker para
   // el mapa dentro de un ScrollView (ver CLAUDE.md, sección maplibre-react-
   // native): en nativo, un pan/pinch sobre el mapa queda atrapado por el
   // ScrollView ancestro sin esto -- apaga el scroll mientras el dedo está
@@ -801,24 +805,16 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
               <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text>
             )}
 
-            <Pressable
-              className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press ${saving || !editing ? 'opacity-50' : ''}`}
-              disabled={saving || !editing}
-              nativeID="session-review-detail-save-button"
+            <Button
+              disabled={!editing}
+              icon="content-save-outline"
+              idPrefix="session-review-detail-save-button"
+              label="Guardar serie"
+              level="primary"
+              loading={saving}
               onPress={handleSave}
-              testID="session-review-detail-save-button"
-            >
-              {saving ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="content-save-outline" size={18} />
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="session-review-detail-save-label" testID="session-review-detail-save-label">
-                    Guardar serie
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              size="lg"
+            />
 
             {!editing && (
               <Text className="text-center text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-edit-hint" testID="session-review-detail-edit-hint">
@@ -935,9 +931,7 @@ function ReviewFlow({ slot, initialExerciseId, initialSetNumber }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="session-review-empty-label" testID="session-review-empty-label">
           Esta sesión no tiene ejercicios para revisar.
         </Text>
-        <Pressable className="h-11 items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press" nativeID="session-review-empty-back-button" onPress={() => router.back()} testID="session-review-empty-back-button">
-          <Text className="text-sm font-semibold text-on-primary" nativeID="session-review-empty-back-label" testID="session-review-empty-back-label">Volver</Text>
-        </Pressable>
+        <Button idPrefix="session-review-empty-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }

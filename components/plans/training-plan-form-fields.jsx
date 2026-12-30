@@ -11,6 +11,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { DAY_KIND_META } from './exercise-kind-meta.js';
 import { SessionExercisesPreview } from './session-exercises-preview.jsx';
 import { CalendarDayFields } from '../team/calendar-day-fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Una actividad dentro de un slot de día — misma geometría de campos que
 // una asignación de calendario (CalendarDayFields, "contenido de un día
@@ -144,19 +145,7 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
             </View>
           )}
 
-          <Pressable
-            accessibilityLabel="Agregar actividad"
-            accessibilityRole="button"
-            className="flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong-light py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-600 dark:hover:bg-slate-800"
-            nativeID={`${idPrefix}-add-activity-button`}
-            onPress={onAddActivity}
-            testID={`${idPrefix}-add-activity-button`}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={16} />
-            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-add-activity-button-label`} testID={`${idPrefix}-add-activity-button-label`}>
-              Agregar actividad
-            </Text>
-          </Pressable>
+          <Button icon="plus" idPrefix={`${idPrefix}-add-activity-button`} label="Agregar actividad" onPress={onAddActivity} />
         </View>
       )}
     </View>

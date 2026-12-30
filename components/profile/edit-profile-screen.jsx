@@ -29,6 +29,7 @@ import { PasswordRequirementsList, StrengthBar } from '../forms/password-strengt
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { changePassword } from '../../services/user.js';
+import { Button } from '../shared/button.jsx';
 
 // Pestañas full-width — variante de TabBar de team-detail-screen.jsx (misma
 // paleta bg-primary-tint-subtle/text-primary cuando está activa), pero acá
@@ -563,17 +564,14 @@ function TotpSection({ userId }) {
             </Text>
           </View>
 
-          <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press hover:bg-primary-hover"
-            nativeID="edit-profile-screen-totp-reconfigure-button"
+          <Button
+            icon="qrcode"
+            idPrefix="edit-profile-screen-totp-reconfigure-button"
+            label="Reconfigurar"
+            level="primary"
             onPress={() => setReconfiguring(true)}
-            testID="edit-profile-screen-totp-reconfigure-button"
-          >
-            <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
-            <Text className="text-sm font-semibold text-on-primary" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
-              Reconfigurar
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         </View>
       )}
 

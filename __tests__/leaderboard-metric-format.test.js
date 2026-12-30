@@ -2,7 +2,7 @@ import { formatMetricValue } from '../utils/leaderboard-metric-format.js';
 
 describe('formatMetricValue', () => {
   test('distance -> usa formatMeters (km con 2 decimales sobre 1000m)', () => {
-    expect(formatMetricValue('distance', 1500)).toBe('1.50 km');
+    expect(formatMetricValue('distance', 1500)).toBe('1,50 km');
   });
 
   test('duration -> usa formatClock (mm:ss)', () => {
@@ -26,7 +26,7 @@ describe('formatMetricValue', () => {
   });
 
   test('peak_speed -> X.X km/h', () => {
-    expect(formatMetricValue('peak_speed', 14.33)).toBe('14.3 km/h');
+    expect(formatMetricValue('peak_speed', 14.33)).toBe('14,3 km/h');
   });
 
   test('sessions_count -> entero plano', () => {

@@ -9,6 +9,7 @@ import { useLocationPicker } from '../../hooks/use-location-picker.js';
 import { formatAddressLines, getAddressDetailRows } from '../../utils/location-address-format.js';
 import { IconTooltip } from './icon-tooltip.jsx';
 import { LocationDetailModal } from './location-detail-modal.jsx';
+import { Button } from './button.jsx';
 
 function MiniMap({ lat, lng }) {
   const containerRef = useRef(null);
@@ -193,23 +194,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
           )}
         </View>
       ) : (
-        <Pressable
-          className={isCard
-            ? 'h-36 items-center justify-center gap-2 rounded-xl border border-line-strong-light hover:bg-surface-light-2 dark:border-slate-600 dark:hover:bg-slate-800'
-            : 'h-12 flex-row items-center justify-center gap-2 rounded-xl border border-line-strong-light hover:bg-surface-light-2 dark:border-slate-600 dark:hover:bg-slate-800'}
-          nativeID="location-picker-open-button"
-          onPress={picker.open}
-          testID="location-picker-open-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={isCard ? 28 : 18} />
-          <Text
-            className="text-sm font-semibold text-on-light dark:text-slate-200"
-            nativeID="location-picker-open-button-label"
-            testID="location-picker-open-button-label"
-          >
-            Elegir ubicación
-          </Text>
-        </Pressable>
+        <Button icon="map-marker-outline" idPrefix="location-picker-open-button" label="Elegir ubicación" onPress={picker.open} size="lg" />
       )}
 
       <Modal animationType="fade" nativeID="location-picker-modal" onRequestClose={picker.close} testID="location-picker-modal" transparent visible={picker.visible}>
@@ -285,21 +270,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 value={picker.label}
               />
             )}
-            <Pressable
-              className={`h-12 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover ${!picker.pin ? 'opacity-40' : ''}`}
-              disabled={!picker.pin}
-              nativeID="location-picker-confirm-button"
-              onPress={picker.confirm}
-              testID="location-picker-confirm-button"
-            >
-              <Text
-                className="text-sm font-semibold text-on-primary"
-                nativeID="location-picker-confirm-button-label"
-                testID="location-picker-confirm-button-label"
-              >
-                Confirmar
-              </Text>
-            </Pressable>
+            <Button disabled={!picker.pin} idPrefix="location-picker-confirm-button" label="Confirmar" level="primary" onPress={picker.confirm} size="lg" />
           </Pressable>
         </Pressable>
       </Modal>

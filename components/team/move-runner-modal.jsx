@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Mover = DELETE /groups/{id}/users/{user_id} (grupo actual) + POST
 // /teams/{id}/groups/{group_id}/users (grupo nuevo) — 2 llamadas sin
@@ -51,28 +52,16 @@ export function MoveRunnerModal({ visible, runnerName, groups, currentGroupId, o
           </View>
 
           <View nativeID="move-runner-modal-actions" testID="move-runner-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="move-runner-modal-cancel-button"
-              testID="move-runner-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="move-runner-modal-cancel-label" testID="move-runner-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              nativeID="move-runner-modal-confirm-button"
-              testID="move-runner-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-50"
-              disabled={loading || !targetGroupId}
+            <Button className="flex-1" disabled={loading} idPrefix="move-runner-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              disabled={!targetGroupId}
+              idPrefix="move-runner-modal-confirm-button"
+              label="Mover"
+              level="primary"
+              loading={loading}
               onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color="#111518" size="small" />
-              ) : (
-                <Text nativeID="move-runner-modal-confirm-label" testID="move-runner-modal-confirm-label" className="text-sm font-semibold text-on-primary">Mover</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

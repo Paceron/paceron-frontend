@@ -11,6 +11,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { TypeFilter } from './type-filter.jsx';
 import { DashboardDateField } from './dashboard-date-field.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Rótulo de cada extremo de un rango: el título del grupo ya dice de qué es el
 // rango ("Distancia", "Tiempo", "Fecha"), así que acá va chico y en gris para
@@ -328,20 +329,16 @@ export function FiltersBar({
             </Text>
           </Pressable>
         ) : null}
-        <Pressable
+        <Button
           accessibilityLabel="Aplicar los filtros"
-          accessibilityState={{ disabled: applyDisabled }}
-          className={`h-9 flex-row items-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press ${applyDisabled ? 'opacity-50' : ''}`}
           disabled={applyDisabled}
-          nativeID={`${id}-apply`}
+          icon="filter-check"
+          idPrefix={`${id}-apply`}
+          label="Filtrar"
+          level="primary"
           onPress={onApply}
-          testID={`${id}-apply`}
-        >
-          <MaterialCommunityIcons color={colors.onPrimary} name="filter-check" size={16} />
-          <Text className="text-xs font-semibold text-on-primary" nativeID={`${id}-apply-label`} testID={`${id}-apply-label`}>
-            Filtrar
-          </Text>
-        </Pressable>
+          size="sm"
+        />
       </View>
     </View>
   );

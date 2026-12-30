@@ -15,6 +15,7 @@ import { goBackOr } from '../../utils/go-back.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { CheckinWaitingOverlay } from './checkin-waiting-overlay.jsx';
 import { CheckinResult } from './checkin-result.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Máquina de fases (D8): `scanning` → `submitting` → `result`. El overlay
 // aparece en `submitting` y el resultado en `result`. No hay polling ni estado
@@ -255,29 +256,23 @@ function CameraPermissionNotice({ onRequest }) {
             Para leer el QR de la sesión. El permiso se pide una sola vez por app instalada: si lo denegaste, hay que habilitarlo desde los ajustes del sistema.
           </Text>
 
-          <Pressable
+          <Button
             accessibilityLabel="Abrir los ajustes del sistema"
-            className="mt-6 h-12 items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press"
-            nativeID="checkin-permission-settings-button"
+            className="mt-6"
+            idPrefix="checkin-permission-settings-button"
+            label="Abrir ajustes"
+            level="primary"
             onPress={() => Linking.openSettings()}
-            testID="checkin-permission-settings-button"
-          >
-            <Text className="text-sm font-semibold text-on-primary" nativeID="checkin-permission-settings-label" testID="checkin-permission-settings-label">
-              Abrir ajustes
-            </Text>
-          </Pressable>
+            size="lg"
+          />
 
-          <Pressable
+          <Button
             accessibilityLabel="Volver a pedir el permiso"
-            className="mt-3 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="checkin-permission-retry-button"
+            className="mt-3"
+            idPrefix="checkin-permission-retry-button"
+            label="Volver a pedir"
             onPress={onRequest}
-            testID="checkin-permission-retry-button"
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-permission-retry-label" testID="checkin-permission-retry-label">
-              Volver a pedir
-            </Text>
-          </Pressable>
+          />
         </View>
       </ScreenCard>
     </View>

@@ -26,6 +26,7 @@ import { ParticipantAvatar } from './participant-avatar.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 const PARTICIPANTS_COLLAPSED_COUNT = 5;
 
@@ -159,17 +160,13 @@ function TrainerSessionPreStartScreenContent() {
       <ScreenCard nativeID="trainer-session-pre-start-screen-container" testID="trainer-session-pre-start-screen-container">
         <View className="flex-row items-center justify-between" nativeID="trainer-session-pre-start-screen-header-row" testID="trainer-session-pre-start-screen-header-row">
           <ScreenBackButton idPrefix="trainer-session-pre-start-screen-back" onPress={() => router.back()} />
-          <Pressable
-            className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
-            nativeID="trainer-session-pre-start-screen-attendance-button"
+          <Button
+            icon="clipboard-check-outline"
+            idPrefix="trainer-session-pre-start-screen-attendance-button"
+            label="Asistencia"
             onPress={() => setAttendanceVisible(true)}
-            testID="trainer-session-pre-start-screen-attendance-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={18} />
-            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-pre-start-screen-attendance-button-label" testID="trainer-session-pre-start-screen-attendance-button-label">
-              Asistencia
-            </Text>
-          </Pressable>
+            size="sm"
+          />
         </View>
 
         {isWeb && (

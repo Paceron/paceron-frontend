@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { InputField } from '../forms/fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Paso intermedio entre "completé el alias" y "mandar la activación" —
 // el backend ahora exige confirmar la contraseña actual
@@ -59,32 +60,16 @@ export function ActivateTrainerPasswordModal({ visible, onCancel, onConfirm }) {
           />
 
           <View nativeID="activate-trainer-password-modal-actions" testID="activate-trainer-password-modal-actions" className="mt-2 flex-row gap-3">
-            <Pressable
-              nativeID="activate-trainer-password-modal-cancel-button"
-              testID="activate-trainer-password-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="activate-trainer-password-modal-cancel-label" testID="activate-trainer-password-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              nativeID="activate-trainer-password-modal-confirm-button"
-              testID="activate-trainer-password-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
-              disabled={loading || !password}
+            <Button className="flex-1" disabled={loading} idPrefix="activate-trainer-password-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              disabled={!password}
+              idPrefix="activate-trainer-password-modal-confirm-button"
+              label="Confirmar"
+              level="primary"
+              loading={loading}
               onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <Text nativeID="activate-trainer-password-modal-confirm-label" testID="activate-trainer-password-modal-confirm-label" className="text-sm font-semibold text-on-primary">
-                  Confirmar
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

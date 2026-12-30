@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text } from 'react-native';
+import { Modal, Pressable, Text } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { useSessions } from '../../hooks/use-sessions.js';
 import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
@@ -10,6 +9,7 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { CalendarDayFields } from './calendar-day-fields.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { Button } from '../shared/button.jsx';
 
 // Modal de "editar en lote" — un solo kind/contenido aplicado a TODAS
 // las fechas seleccionadas de una (mapea directo al bulk-assign del
@@ -18,7 +18,6 @@ import { useCalendarActivityStore } from '../../store/calendar-activity-store.js
 // fecha del lote puede tener una sesión actual distinta o ninguna,
 // "mantener la actual" no tiene un significado único acá.
 export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerId, dates }) {
-  const colors = useThemeColors();
   const { sessions } = useSessions(ownerId);
   const { bulkAssign, isBulkAssigning } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
@@ -164,21 +163,14 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
               sessionOptions={sessionOptions}
             />
 
-            <Pressable
-              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${isBulkAssigning ? 'opacity-60' : ''}`}
-              disabled={isBulkAssigning}
-              nativeID="bulk-edit-days-modal-save-button"
+            <Button
+              className="mt-2"
+              idPrefix="bulk-edit-days-modal-save-button"
+              label="Guardar"
+              level="primary"
+              loading={isBulkAssigning}
               onPress={handleSubmit}
-              testID="bulk-edit-days-modal-save-button"
-            >
-              {isBulkAssigning ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="bulk-edit-days-modal-save-button-label" testID="bulk-edit-days-modal-save-button-label">
-                  Guardar
-                </Text>
-              )}
-            </Pressable>
+            />
 
             {isBulkAssigning && (
               <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-processing-hint" testID="bulk-edit-days-modal-processing-hint">

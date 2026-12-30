@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { InlinePicker } from '../forms/fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
@@ -16,6 +16,7 @@ import {
   formatTrainerHomeMetric,
   trainerHomePeriodTitle,
 } from '../../utils/trainer-home-kpis.js';
+import { Button } from '../shared/button.jsx';
 
 const OPEN_TOOLTIP_CELL_Z_INDEX = 10;
 const OPEN_TOOLTIP_SECTION_Z_INDEX = 100;
@@ -130,9 +131,7 @@ export function TrainerHomeKpisCard() {
             {resolvedError.message}
           </Text>
           {resolvedError.retryable ? (
-            <Pressable accessibilityRole="button" className="mt-3 h-11 items-center justify-center self-start rounded-xl bg-primary px-5 active:bg-primary-press" nativeID="trainer-home-kpis-retry" onPress={() => refetch()} testID="trainer-home-kpis-retry">
-              <Text className="text-sm font-semibold text-on-primary" nativeID="trainer-home-kpis-retry-label" testID="trainer-home-kpis-retry-label">Reintentar</Text>
-            </Pressable>
+            <Button className="mt-3 self-start" idPrefix="trainer-home-kpis-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
           ) : null}
         </View>
       ) : (

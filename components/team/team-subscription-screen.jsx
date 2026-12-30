@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -26,6 +26,7 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 // (.web.jsx antes que .jsx) cuando el specifier no trae extensión — ver quirk
 // en CLAUDE.md.
 import { CheckoutFlow } from '../payments/checkout-flow';
+import { Button } from '../shared/button.jsx';
 
 // Los timestamps del backend son ISO completos (2026-10-01T00:00:00Z) y
 // formatDisplayDate espera YYYY-MM-DD.
@@ -255,19 +256,15 @@ function TeamSubscriptionScreenContent({ teamId }) {
               )}
 
               {nextInstallment ? (
-                <Pressable
-                  className={`mt-5 h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${starting || confirming ? 'opacity-60' : ''}`}
-                  disabled={starting || confirming}
-                  nativeID="team-subscription-screen-pay-button"
+                <Button
+                  className="mt-5"
+                  disabled={confirming}
+                  idPrefix="team-subscription-screen-pay-button"
+                  label={isFirstPayment ? 'Completar primer pago' : 'Pagar cuota'}
+                  level="primary"
+                  loading={starting}
                   onPress={startCheckout}
-                  testID="team-subscription-screen-pay-button"
-                >
-                  {starting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                    <Text className="text-xs font-semibold text-on-primary" nativeID="team-subscription-screen-pay-button-label" testID="team-subscription-screen-pay-button-label">
-                      {isFirstPayment ? 'Completar primer pago' : 'Pagar cuota'}
-                    </Text>
-                  )}
-                </Pressable>
+                />
               ) : isActive ? (
                 <Text className="mt-4 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-nothing-due" testID="team-subscription-screen-nothing-due">
                   No tenés cuotas pendientes por ahora.

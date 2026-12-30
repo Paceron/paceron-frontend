@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { USER_STATUS_OPTIONS } from '../../utils/user-account-status.js';
+import { Button } from '../shared/button.jsx';
 
 // A diferencia de ConfirmDestructiveModal (título/descripción/confirmar fijo),
 // acá hace falta elegir el estado nuevo antes de confirmar -- select propio,
@@ -37,17 +38,7 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
           <ResponsiveSelectField dense hideErrorRow label="Nuevo estado" onChange={setStatus} options={USER_STATUS_OPTIONS} value={status} />
 
           <View className="mt-2 flex-row gap-3" nativeID="change-user-status-modal-actions" testID="change-user-status-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="change-user-status-modal-cancel-button"
-              onPress={onCancel}
-              testID="change-user-status-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="change-user-status-modal-cancel-label" testID="change-user-status-modal-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
+            <Button className="flex-1" disabled={loading} idPrefix="change-user-status-modal-cancel-button" label="Cancelar" onPress={onCancel} />
             <Pressable
               className={`h-11 flex-1 items-center justify-center rounded-xl ${!unchanged ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
               disabled={loading || unchanged}

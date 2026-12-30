@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Atajo para operaciones multi-día (estampar plan, seleccionar varios días)
 // desde el calendario general: el usuario elige equipo→grupo acá, y el
@@ -85,16 +86,7 @@ export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, on
           </View>
 
           <View className="mt-5 flex-row gap-3" nativeID="team-group-picker-modal-actions" testID="team-group-picker-modal-actions">
-            <Pressable
-              accessibilityLabel="Cancelar"
-              accessibilityRole="button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              nativeID="team-group-picker-modal-cancel-button"
-              onPress={handleClose}
-              testID="team-group-picker-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="team-group-picker-modal-cancel-label" testID="team-group-picker-modal-cancel-label">Cancelar</Text>
-            </Pressable>
+            <Button className="flex-1" idPrefix="team-group-picker-modal-cancel-button" label="Cancelar" onPress={handleClose} />
             <Pressable
               accessibilityLabel="Ir al calendario del grupo"
               accessibilityRole="button"

@@ -2,6 +2,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatDMY } from '../../utils/datetime-parts.js';
 import { userStatusMeta } from '../../utils/user-account-status.js';
+import { Button } from '../shared/button.jsx';
 
 // Detalle "ligero" (v1): solo los campos que ya trae GET /admin/users --
 // nombre, email, estado, roles, fecha de alta. La spec original también
@@ -41,16 +42,7 @@ export function AdminUserDetailModal({ visible, user, onClose }) {
           <DetailRow id="admin-user-detail-modal-roles" label="Roles" value={user.roles.length ? user.roles.join(', ') : 'Sin rol'} />
           <DetailRow id="admin-user-detail-modal-created-at" label="Fecha de alta" value={user.createdAt ? formatDMY(new Date(user.createdAt)) : '—'} />
 
-          <Pressable
-            className="mt-1 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="admin-user-detail-modal-close-button"
-            onPress={onClose}
-            testID="admin-user-detail-modal-close-button"
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="admin-user-detail-modal-close-label" testID="admin-user-detail-modal-close-label">
-              Cerrar
-            </Text>
-          </Pressable>
+          <Button className="mt-1" idPrefix="admin-user-detail-modal-close-button" label="Cerrar" onPress={onClose} />
         </Pressable>
       </Pressable>
     </Modal>

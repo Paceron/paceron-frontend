@@ -209,7 +209,7 @@ function RouteAttemptPreStartScreenContent() {
     if (!canPlay || starting) return;
     setStarting(true);
     // String(userId) -- bug real reportado 2026-10-25: competitions-tab.jsx
-    // y attempts-list-modal.jsx cachean/comparan athleteUserId como string
+    // y competition-ranking.jsx cachean/comparan athleteUserId como string
     // (roster normalizado, ver CLAUDE.md), pero `userId` acá viene de
     // auth-store.js sin coerción (número crudo del login). La invalidación
     // de ['competition-attempts', id, athleteUserId] en

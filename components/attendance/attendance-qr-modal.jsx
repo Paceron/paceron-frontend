@@ -9,6 +9,7 @@ import { buildAttendanceQrHtml } from '../../utils/attendance-qr-pdf.js';
 import { printAttendanceQr, resolveLogoDataUri } from '../../utils/attendance-qr-file.js';
 import { shareAttendanceQr, shareViaWhatsApp } from '../../utils/attendance-qr-share.js';
 import { notifyError, notifySuccess } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Modal del QR de una sesión: lo muestra, y desde ahí se descarga como PDF, se
 // comparte como archivo o se manda el aviso por WhatsApp.
@@ -239,33 +240,25 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
             </Pressable>
 
             <View className="flex-row gap-2" nativeID="attendance-qr-modal-actions-row" testID="attendance-qr-modal-actions-row">
-              <Pressable
+              <Button
                 accessibilityLabel="Compartir el QR como archivo"
-                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light active:opacity-70 dark:border-slate-700 ${busyAction || !qrDataUri ? 'opacity-50' : ''}`}
+                className="flex-1"
                 disabled={Boolean(busyAction) || !qrDataUri}
-                nativeID="attendance-qr-modal-share"
+                icon="share-variant-outline"
+                idPrefix="attendance-qr-modal-share"
+                label="Compartir"
                 onPress={handleShare}
-                testID="attendance-qr-modal-share"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="share-variant-outline" size={18} />
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="attendance-qr-modal-share-label" testID="attendance-qr-modal-share-label">
-                  Compartir
-                </Text>
-              </Pressable>
+              />
 
-              <Pressable
+              <Button
                 accessibilityLabel="Enviar un aviso por WhatsApp. Ojo: el PDF no va adjunto, los enlaces de WhatsApp no pueden mandar archivos"
-                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light active:opacity-70 dark:border-slate-700 ${busyAction ? 'opacity-50' : ''}`}
+                className="flex-1"
                 disabled={Boolean(busyAction)}
-                nativeID="attendance-qr-modal-whatsapp"
+                icon="whatsapp"
+                idPrefix="attendance-qr-modal-whatsapp"
+                label="WhatsApp"
                 onPress={handleWhatsApp}
-                testID="attendance-qr-modal-whatsapp"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whatsapp" size={18} />
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="attendance-qr-modal-whatsapp-label" testID="attendance-qr-modal-whatsapp-label">
-                  WhatsApp
-                </Text>
-              </Pressable>
+              />
             </View>
 
             {/* El atajo de WhatsApp abre una conversación con el aviso, no

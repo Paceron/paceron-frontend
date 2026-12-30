@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Mismo patrón que DeleteTeamModal — confirmación de una acción
 // destructiva (saca al corredor del equipo entero, DELETE
@@ -39,28 +40,8 @@ export function ExpelRunnerModal({ visible, runnerName, onCancel, onConfirm }) {
           </Text>
 
           <View nativeID="expel-runner-modal-actions" testID="expel-runner-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="expel-runner-modal-cancel-button"
-              testID="expel-runner-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="expel-runner-modal-cancel-label" testID="expel-runner-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              nativeID="expel-runner-modal-confirm-button"
-              testID="expel-runner-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80"
-              disabled={loading}
-              onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text nativeID="expel-runner-modal-confirm-label" testID="expel-runner-modal-confirm-label" className="text-sm font-semibold text-white">Sacar</Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" disabled={loading} idPrefix="expel-runner-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button className="flex-1" idPrefix="expel-runner-modal-confirm-button" label="Sacar" level="danger" loading={loading} onPress={handleConfirm} />
           </View>
         </Pressable>
       </Pressable>

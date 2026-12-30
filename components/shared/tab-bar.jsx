@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { BREAKPOINTS } from '../../theme/tokens.js';
 import { isWeb } from '../../utils/platform.js';
 
 // Barra de pestañas horizontal reusada por pantallas con secciones que
@@ -43,7 +44,7 @@ import { isWeb } from '../../utils/platform.js';
 // para navegación anidada dentro de una sección.
 const VARIANT = {
   default: {
-    wrapClassName: 'mb-5 flex-row flex-wrap border-b border-line-strong-light dark:border-slate-700',
+    wrapClassName: 'mb-5 flex-row border-b border-line-strong-light dark:border-slate-700',
     tabClassName: '-mb-px gap-2 border-b-[3px] px-3.5 min-h-[44px] hover:border-line-strong-light dark:hover:border-slate-500',
     iconSize: 17,
     gapClassName: '',
@@ -70,6 +71,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
   const style = VARIANT[variant] ?? VARIANT.default;
   const wrapClass = wrapClassName ?? style.wrapClassName;
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const refs = useRef({});
 
   const select = (index) => {
@@ -98,23 +100,19 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
     select((next + tabs.length) % tabs.length);
   };
 
-  // `flex-1` (ancho parejo, sin scroll) se probó y se descartó (pedido
-  // real 2026-10-15, "sin afectar a mobile" + "que se adapten al ancho de
-  // su contenido") -- volvió al ancho natural por contenido.
-  //
-  // `flex-wrap` es lo que hace que un listado largo (TeamDetailScreen con 6-7
-  // tabs) baje a una segunda fila en vez de encogerse hasta cortar el label con
-  // "…", que era el estado anterior: el shrink resolvía el desborde pero
-  // dejaba las tabs ilegibles (pedido real, 2026-10-17, "los botones del tope
-  // no entran en la pantalla"). El `shrink` + `numberOfLines={1}` se quedan
-  // como red de seguridad —solo entran en juego si UNA tab no cabe ni en su
-  // propia fila—; en desktop no cambia nada, las tabs cortas siguen en una
-  // sola línea.
-  //
-  // Mobile sigue con el ScrollView horizontal, sin cambios: ahí el scroll
-  // táctil ya resuelve el desborde, y cambiar a wrap tocaría el layout de las
-  // cuatro pantallas que usan la barra sin poder verificarse en device.
-  //
+  // En ancho entran todas. En un teléfono (web angosta o app) la barra scrollea
+  // en una sola fila: partirla en dos dejaba el subrayado flotando en el medio.
+  // Ahí van sin ícono, para que entren más y la última asome cortada; y la
+  // activa se trae a la vista, así nunca se está en una pestaña que no se ve.
+  const scrolls = !isWeb || width < BREAKPOINTS.side;
+  const scrollRef = useRef(null);
+  const offsets = useRef({});
+  const reveal = (id) => {
+    const x = offsets.current[id];
+    if (x != null) scrollRef.current?.scrollTo?.({ x: Math.max(0, x - 48), animated: false });
+  };
+  useEffect(() => { reveal(active); }, [active]);
+
   // Sin tooltip -- a diferencia de un botón solo-ícono, la tab YA tiene su
   // label visible; repetirlo en un tooltip no aporta nada (pedido real,
   // 2026-10-15, "no tienen sentido").
@@ -126,10 +124,14 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         accessibilityRole="tab"
         accessibilityState={{ selected: isActive }}
         aria-selected={isActive}
-        className={`flex-row items-center ${style.tabClassName} ${isWeb ? 'shrink' : ''} active:opacity-70 ${isActive ? style.activeClassName : style.inactiveClassName}`}
+        className={`flex-row items-center ${style.tabClassName} ${scrolls ? 'shrink-0' : 'shrink'} active:opacity-70 ${isActive ? style.activeClassName : style.inactiveClassName}`}
         focusable={isWeb}
         key={tab.id}
         nativeID={`${scope}-${tab.id}`}
+        onLayout={scrolls ? (event) => {
+          offsets.current[tab.id] = event.nativeEvent.layout.x;
+          if (isActive) reveal(tab.id);
+        } : undefined}
         // Pressable de react-native-web implementa onKeyDown (lo ve el
         // keyDownHandler de RNW); en nativo es no-op.
         onKeyDown={isWeb ? (event) => handleKeyDown(event, index) : undefined}
@@ -141,12 +143,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         tabIndex={isActive ? 0 : -1}
         testID={`${scope}-${tab.id}`}
       >
-        <View className="relative" nativeID={`${scope}-${tab.id}-icon-wrapper`} testID={`${scope}-${tab.id}-icon-wrapper`}>
-          <MaterialCommunityIcons name={tab.icon} size={style.iconSize} color={isActive ? colors.accent : colors.onSurfaceVariant} />
-          {badges[tab.id] && (
-            <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} />
-          )}
-        </View>
+        {scrolls ? null : <MaterialCommunityIcons color={isActive ? colors.accent : colors.onSurfaceVariant} name={tab.icon} size={style.iconSize} />}
         <Text
           className={`${style.labelClassName} ${isActive ? style.labelActiveClassName : style.labelInactiveClassName}`}
           nativeID={`${scope}-${tab.id}-label`}
@@ -155,11 +152,12 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         >
           {tab.label}
         </Text>
+        {badges[tab.id] ? <View accessibilityLabel="Hay novedades" className="h-2 w-2 rounded-full bg-accent-deep dark:bg-primary" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} /> : null}
       </Pressable>
     );
   };
 
-  if (!isWeb) {
+  if (scrolls) {
     return (
       <ScrollView
         accessibilityRole="tablist"
@@ -167,6 +165,8 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         contentContainerClassName={`flex-row ${style.gapClassName}`}
         horizontal
         nativeID={scope}
+        ref={scrollRef}
+        style={{ flexGrow: 0 }}
         showsHorizontalScrollIndicator={false}
         testID={scope}
       >

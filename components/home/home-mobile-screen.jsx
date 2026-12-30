@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { PaceronBrand } from '../brand/paceron-brand.jsx';
 import { HERO_CONTENT, FEATURES, AI_PANEL_CONTENT, AUDIENCE_CARDS } from './landing-content.js';
+import { Button } from '../shared/button.jsx';
 
 function FeatureItem({ icon, title, description, colors }) {
   return (
@@ -95,25 +96,14 @@ export function HomeMobileScreen() {
           nativeID="home-mobile-hero-actions"
           testID="home-mobile-hero-actions"
         >
-          <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-            nativeID="home-mobile-hero-primary-cta"
-            testID="home-mobile-hero-primary-cta"
+          <Button
+            iconRight="arrow-right"
+            idPrefix="home-mobile-hero-primary-cta"
+            label={HERO_CONTENT.primaryCta}
+            level="primary"
             onPress={() => router.push('/register')}
-          >
-            <Text
-              className="text-sm font-semibold text-on-primary"
-              nativeID="home-mobile-hero-primary-cta-label"
-              testID="home-mobile-hero-primary-cta-label"
-            >
-              {HERO_CONTENT.primaryCta}
-            </Text>
-            <MaterialCommunityIcons
-              color={colors.onPrimary}
-              name="arrow-right"
-              size={18}
-            />
-          </Pressable>
+            size="lg"
+          />
 
           <Pressable
             className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"

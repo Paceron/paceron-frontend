@@ -50,6 +50,7 @@ export function CalendarDateField({
   maximumDate,
   disableFutureLimit = true,
   hideLabel = false,
+  required = false,
   hideErrorRow = false,
   touched = false,
   labelClassName = 'mb-1 text-sm font-semibold text-on-light dark:text-slate-200',
@@ -114,6 +115,7 @@ export function CalendarDateField({
         {!hideLabel ? (
           <Text className={labelClassName} nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
             {label}
+            {required ? <Text accessibilityLabel=", obligatorio" className="text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-required`} testID={`${idPrefix}-required`}> *</Text> : null}
           </Text>
         ) : null}
         <View

@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { createPreference, getPayment } from '../../services/payments.js';
 import { toCreatePreferencePayload, toPreferenceResponseModel, toPaymentModel } from '../../services/normalizers.js';
@@ -14,6 +13,7 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 // Sin extensión a propósito: Metro solo aplica resolución por plataforma
 // (.web.jsx antes que .jsx) cuando el specifier NO trae extensión.
 import { CheckoutFlow } from './checkout-flow';
+import { Button } from '../shared/button.jsx';
 
 const CONCEPT_OPTIONS = [
   { id: 'order', name: 'order' },
@@ -28,7 +28,6 @@ const CONCEPT_OPTIONS = [
 // docs/superpowers/specs/2026-09-02-payments-fase0-frontend-design.md.
 function PaymentsTestbedScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
 
   const [itemTitle, setItemTitle] = useState('Item de prueba');
   const [amount, setAmount] = useState('1000');
@@ -100,19 +99,14 @@ function PaymentsTestbedScreenContent() {
           <InputField dense keyboardType="number-pad" label="Monto" onChange={setAmount} value={amount} />
           <ResponsiveSelectField dense label="Concept" onChange={setConcept} options={CONCEPT_OPTIONS} value={concept} />
 
-          <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${creating ? 'opacity-60' : ''}`}
-            disabled={creating}
-            nativeID="payments-testbed-create-preference-button"
+          <Button
+            idPrefix="payments-testbed-create-preference-button"
+            label="Crear preferencia"
+            level="primary"
+            loading={creating}
             onPress={handleCreatePreference}
-            testID="payments-testbed-create-preference-button"
-          >
-            {creating ? <ActivityIndicator color={colors.onPrimary} /> : (
-              <Text className="text-sm font-semibold text-on-primary" nativeID="payments-testbed-create-preference-button-label" testID="payments-testbed-create-preference-button-label">
-                Crear preferencia
-              </Text>
-            )}
-          </Pressable>
+            size="lg"
+          />
         </SectionCard>
 
         {preference && (

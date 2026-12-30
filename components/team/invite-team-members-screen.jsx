@@ -26,6 +26,7 @@ import { InviteMemberModal } from './invite-member-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Button } from '../shared/button.jsx';
 
 function PendingInviteRow({ groupName, invite }) {
   const slug = invite.email.replace(/[^a-z0-9]+/gi, '-');
@@ -87,16 +88,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="invite-team-not-found-label" testID="invite-team-not-found-label">
           No encontramos este equipo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="invite-team-not-found-back-button"
-          onPress={() => guardedClose(() => router.back())}
-          testID="invite-team-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-not-found-back-button-label" testID="invite-team-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="invite-team-not-found-back-button" label="Volver" level="primary" onPress={() => guardedClose(() => router.back())} />
       </View>
     );
   }

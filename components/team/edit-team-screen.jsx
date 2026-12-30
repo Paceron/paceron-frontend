@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -24,6 +24,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Edita solo los datos generales del equipo (mismos campos que el paso 1
 // del wizard de creación, vía el hook y los campos compartidos). Grupos se
@@ -51,16 +52,7 @@ function EditTeamScreenContent({ teamId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-team-not-found-label" testID="edit-team-not-found-label">
           No encontramos este equipo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="edit-team-not-found-back-button"
-          onPress={() => router.back()}
-          testID="edit-team-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-team-not-found-back-button-label" testID="edit-team-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="edit-team-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -217,24 +209,16 @@ function EditTeamForm({ team, teamId }) {
               </View>
             </Pressable>
 
-            <Pressable
-              className={`mt-5 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-              disabled={submitting}
-              nativeID="edit-team-save-button"
+            <Button
+              className="mt-5"
+              icon="check"
+              idPrefix="edit-team-save-button"
+              label="Guardar cambios"
+              level="primary"
+              loading={submitting}
               onPress={handleSubmit}
-              testID="edit-team-save-button"
-            >
-              {submitting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="edit-team-save-button-label" testID="edit-team-save-button-label">
-                    Guardar cambios
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              size="lg"
+            />
           </SectionCard>
         </ScreenCard>
       </ScrollView>

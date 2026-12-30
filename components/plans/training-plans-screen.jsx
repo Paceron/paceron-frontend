@@ -22,6 +22,7 @@ import { SessionsCatalogTab } from './sessions-catalog-tab.jsx';
 import { ExercisesCatalogTab } from './exercises-catalog-tab.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Planes / Sesiones / Ejercicios — a diferencia de TeamDetailScreen
 // (pestañas solo en web), acá van en ambas plataformas: cada pestaña es
@@ -95,18 +96,13 @@ function PlansTab() {
           <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-plans-empty" testID="training-plans-empty">
             Todavía no creaste ningún plan de entrenamiento.
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
-            nativeID="training-plans-empty-create-button"
+          <Button
+            icon="plus"
+            idPrefix="training-plans-empty-create-button"
+            label="Crear plan"
+            level="primary"
             onPress={() => router.push('/training-plans/create')}
-            testID="training-plans-empty-create-button"
-          >
-            <MaterialCommunityIcons color="#111518" name="plus" size={16} />
-            <Text className="text-xs font-semibold text-on-primary" nativeID="training-plans-empty-create-label" testID="training-plans-empty-create-label">
-              Crear plan
-            </Text>
-          </Pressable>
+          />
         </View>
       ) : (
         <View className="gap-2" nativeID="training-plans-list" testID="training-plans-list">

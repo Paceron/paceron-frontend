@@ -1,7 +1,8 @@
 import { Component } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text } from 'react-native';
 import * as Updates from 'expo-updates';
 import { isWeb } from '../../utils/platform.js';
+import { Button } from './button.jsx';
 
 async function reloadApp() {
   if (isWeb) {
@@ -50,20 +51,7 @@ export class ErrorBoundary extends Component {
         >
           Tuvimos un problema inesperado. Probá recargar la app.
         </Text>
-        <Pressable
-          nativeID="error-boundary-reload-button"
-          testID="error-boundary-reload-button"
-          onPress={reloadApp}
-          className="bg-primary px-6 py-3 rounded-xl"
-        >
-          <Text
-            nativeID="error-boundary-reload-button-text"
-            testID="error-boundary-reload-button-text"
-            className="text-white font-semibold"
-          >
-            Recargar
-          </Text>
-        </Pressable>
+        <Button idPrefix="error-boundary-reload-button" label="Recargar" level="primary" onPress={reloadApp} />
       </View>
     );
   }

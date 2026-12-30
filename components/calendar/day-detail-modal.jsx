@@ -16,6 +16,7 @@ import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx
 import { IconButton } from '../shared/icon-button.jsx';
 import { AssignmentDetailOverlay } from './assignment-detail-overlay.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { Button } from '../shared/button.jsx';
 
 // Mismo lookup que day-grid.jsx -- `rest` sigue siendo un kind vivo
 // (eliminarlo es tarea de otra etapa, ver CLAUDE.md §7.3) y esta función
@@ -129,10 +130,7 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
               </Pressable>
             )}
             {isTraining && (
-              <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 active:opacity-70 dark:bg-amber-900/20" nativeID={`${idPrefix}-cancel`} onPress={handleCancel} testID={`${idPrefix}-cancel`}>
-                <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={16} />
-                <Text className="text-sm text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>Cancelar sesión</Text>
-              </Pressable>
+              <Button icon="calendar-remove-outline" idPrefix={`${idPrefix}-cancel`} label="Cancelar sesión" level="warn" onPress={handleCancel} />
             )}
           </>
         )}

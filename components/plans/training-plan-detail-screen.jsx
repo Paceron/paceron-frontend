@@ -32,6 +32,7 @@ import { notifyError, notifySuccess } from '../../utils/haptics.js';
 // SIN extensión: con `.js` explícito Metro carga la rama nativa también en web
 // (no falla, exporta por el camino equivocado). Ver services/dashboard-pdf.web.js.
 import { saveTrainingPlanPdf } from '../../services/training-plan-pdf';
+import { Button } from '../shared/button.jsx';
 
 function PlanChip({ icon, idPrefix, label }) {
   const colors = useThemeColors();
@@ -479,16 +480,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-plan-detail-not-found-label" testID="training-plan-detail-not-found-label">
           No encontramos este plan.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="training-plan-detail-not-found-back-button"
-          onPress={() => router.back()}
-          testID="training-plan-detail-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="training-plan-detail-not-found-back-button-label" testID="training-plan-detail-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="training-plan-detail-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -645,16 +637,13 @@ function TrainingPlanDetailScreenContent({ planId }) {
         <View className="mb-5 flex-row flex-wrap gap-2" nativeID="training-plan-detail-actions" testID="training-plan-detail-actions">
           {canManage && (
             <>
-              <Pressable
-                accessibilityRole="button"
-                className="h-10 flex-row items-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
-                nativeID="training-plan-detail-edit-button"
+              <Button
+                icon="pencil-outline"
+                idPrefix="training-plan-detail-edit-button"
+                label="Editar"
+                level="primary"
                 onPress={() => router.push(`/training-plans/${planId}/edit`)}
-                testID="training-plan-detail-edit-button"
-              >
-                <MaterialCommunityIcons color={colors.onPrimary} name="pencil-outline" size={16} />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="training-plan-detail-edit-button-label" testID="training-plan-detail-edit-button-label">Editar</Text>
-              </Pressable>
+              />
               <Pressable
                 accessibilityRole="button"
                 className="h-10 flex-row items-center gap-1.5 rounded-xl bg-surface-light-2 px-4 active:opacity-80 disabled:opacity-60 dark:bg-slate-800"

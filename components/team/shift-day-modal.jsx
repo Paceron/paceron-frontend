@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { Button } from '../shared/button.jsx';
 
 // Desplaza TODO lo que sigue desde `fromDate` (inclusive) N días adelante
 // — no es "mover este día puntual", el backend corre todas las filas con
@@ -16,7 +16,6 @@ import { useCalendarActivityStore } from '../../store/calendar-activity-store.js
 // stepper +/- reusa el mismo patrón visual que la cantidad de días de un
 // plan (components/plans/training-plan-form-fields.jsx).
 export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDates = [] }) {
-  const colors = useThemeColors();
   const { shiftCalendar, isShifting } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
@@ -106,31 +105,8 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
           </Text>
 
           <View className="flex-row gap-3" nativeID="shift-day-modal-actions" testID="shift-day-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              nativeID="shift-day-modal-cancel-button"
-              onPress={onClose}
-              testID="shift-day-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="shift-day-modal-cancel-button-label" testID="shift-day-modal-cancel-button-label">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${isShifting ? 'opacity-60' : ''}`}
-              disabled={isShifting}
-              nativeID="shift-day-modal-confirm-button"
-              onPress={handleSubmit}
-              testID="shift-day-modal-confirm-button"
-            >
-              {isShifting ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="shift-day-modal-confirm-button-label" testID="shift-day-modal-confirm-button-label">
-                  Desplazar
-                </Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" idPrefix="shift-day-modal-cancel-button" label="Cancelar" onPress={onClose} />
+            <Button className="flex-1" idPrefix="shift-day-modal-confirm-button" label="Desplazar" level="primary" loading={isShifting} onPress={handleSubmit} />
           </View>
 
           {isShifting && (

@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { IconButton } from '../shared/icon-button.jsx';
 import { MarkdownView } from './markdown-view.jsx';
 import termsMarkdown from '../../data/legal/terms-and-conditions.md';
+import { Button } from '../shared/button.jsx';
 
 // Modal de solo lectura con el contrato. Cerrarlo no acepta nada: la
 // aceptación es siempre un acto explícito sobre el checkbox del registro.
@@ -72,21 +73,7 @@ export function TermsModal({ visible, onClose }) {
               nativeID="terms-modal-footer"
               testID="terms-modal-footer"
             >
-              <Pressable
-                className="h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                nativeID="terms-modal-close-button"
-                testID="terms-modal-close-button"
-                onPress={onClose}
-                accessibilityRole="button"
-              >
-                <Text
-                  className="text-sm font-semibold text-on-light dark:text-slate-200"
-                  nativeID="terms-modal-close-button-label"
-                  testID="terms-modal-close-button-label"
-                >
-                  Cerrar
-                </Text>
-              </Pressable>
+              <Button idPrefix="terms-modal-close-button" label="Cerrar" onPress={onClose} />
             </View>
           </View>
         </View>

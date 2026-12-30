@@ -1574,10 +1574,8 @@ export function toCompetitionModel(dto) {
   if (!dto) return null;
   return {
     id: String(dto.id),
-    // Todavía no existe en backend (confirmado 2026-10-14, decisión D8) --
-    // `?? null` deja que el caller decida el fallback (ver
-    // utils/competition-title.js#buildCompetitionTitle), no inventa nada
-    // acá.
+    // Opcional: las competencias anteriores al campo no lo tienen (ver
+    // utils/competition-title.js#buildCompetitionName).
     name: dto.name ?? null,
     teamId: String(dto.team_id),
     groupId: dto.group_id != null ? String(dto.group_id) : null,
@@ -1679,6 +1677,7 @@ export function toCompetitionAttemptListModel(list) {
 // request").
 export function toCreateCompetitionPayload(form) {
   const payload = {
+    name: form.name?.trim() || null,
     type: form.type,
     // `form.startAt`/`form.endAt` llegan 'YYYY-MM-DD' (toISODate, sin hora)
     // -- el backend tipa start_at/end_at como time.Time Go

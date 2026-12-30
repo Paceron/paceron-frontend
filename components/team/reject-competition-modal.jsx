@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { InputField } from '../forms/fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Rechazo de una propuesta de competencia (Gap 33) -- motivo opcional,
 // sin guard de cambios sin guardar (es un solo campo de texto corto, no
@@ -29,28 +30,15 @@ export function RejectCompetitionModal({ visible, onClose, onConfirm }) {
           </Text>
           <InputField className="mb-0" dense hideErrorRow label="Motivo (opcional)" multiline numberOfLines={3} onChange={setReason} placeholder="Ej. Se superpone con otra competencia." value={reason} />
           <View className="mt-4 flex-row gap-3" nativeID="reject-competition-modal-actions" testID="reject-competition-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={submitting}
-              nativeID="reject-competition-modal-cancel-button"
-              onPress={onClose}
-              testID="reject-competition-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="reject-competition-modal-cancel-label" testID="reject-competition-modal-cancel-label">Volver</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-red-600 active:opacity-80"
-              disabled={submitting}
-              nativeID="reject-competition-modal-confirm-button"
+            <Button className="flex-1" disabled={submitting} idPrefix="reject-competition-modal-cancel-button" label="Volver" onPress={onClose} />
+            <Button
+              className="flex-1"
+              idPrefix="reject-competition-modal-confirm-button"
+              label="Rechazar"
+              level="danger"
+              loading={submitting}
               onPress={handleConfirm}
-              testID="reject-competition-modal-confirm-button"
-            >
-              {submitting ? <ActivityIndicator color="#fff" size="small" /> : (
-                <Text className="text-sm font-semibold text-white" nativeID="reject-competition-modal-confirm-label" testID="reject-competition-modal-confirm-label">
-                  Rechazar
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -19,6 +19,7 @@ import { calculateSpeedKph } from '../../utils/exercise-speed.js';
 import { sanitizeNumericInput, stepNumeric, stepSpeed } from '../../utils/exercise-numeric.js';
 import { validateExerciseForm, hasErrors } from '../../utils/exercise-validators.js';
 import { readInfoBoxDismissed, writeInfoBoxDismissed } from '../../utils/exercise-info-box-preference.js';
+import { Button } from '../shared/button.jsx';
 
 const DEFAULT_KIND = 'liviano';
 
@@ -460,28 +461,15 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
           </ScrollView>
 
           <View className="mt-3 flex-row gap-3" nativeID="create-exercise-modal-actions" testID="create-exercise-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={submitting}
-              nativeID="create-exercise-modal-cancel-button"
-              onPress={handleClose}
-              testID="create-exercise-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-exercise-modal-cancel-label" testID="create-exercise-modal-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-              disabled={submitting}
-              nativeID="create-exercise-modal-confirm-button"
+            <Button className="flex-1" disabled={submitting} idPrefix="create-exercise-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+            <Button
+              className="flex-1"
+              idPrefix="create-exercise-modal-confirm-button"
+              label={isEditing ? 'Guardar cambios' : 'Crear'}
+              level="primary"
+              loading={submitting}
               onPress={handleSubmit}
-              testID="create-exercise-modal-confirm-button"
-            >
-              {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="create-exercise-modal-confirm-label" testID="create-exercise-modal-confirm-label">
-                  {isEditing ? 'Guardar cambios' : 'Crear'}
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
         </View>
       </View>

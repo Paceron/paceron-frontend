@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
 import { useSessionMutations } from '../../hooks/use-sessions.js';
@@ -19,10 +17,10 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
+import { Button } from '../shared/button.jsx';
 
 function CreateSessionScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { exercises: catalogExercises, loading: catalogLoading } = useExercises(userId);
   const { createSession } = useSessionMutations();
@@ -83,24 +81,16 @@ function CreateSessionScreenContent() {
               visible
             />
 
-            <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-              disabled={submitting}
-              nativeID="create-session-screen-save-button"
+            <Button
+              className="mb-4 mt-2"
+              icon="check"
+              idPrefix="create-session-screen-save-button"
+              label="Crear sesión"
+              level="primary"
+              loading={submitting}
               onPress={handleSubmit}
-              testID="create-session-screen-save-button"
-            >
-              {submitting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-session-screen-save-button-label" testID="create-session-screen-save-button-label">
-                    Crear sesión
-                  </Text>
-                </>
-              )}
-            </Pressable>
+              size="lg"
+            />
           </ScreenCard>
         </View>
         </PageReveal>

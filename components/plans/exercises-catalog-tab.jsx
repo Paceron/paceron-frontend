@@ -19,6 +19,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { visibleQueryError } from '../../utils/query-state.js';
+import { Button } from '../shared/button.jsx';
 
 // Sesiones (deduplicadas) que referencian este ejercicio en cualquiera
 // de sus ejercicios (lista libre, cualquier rol) — uso directo, no
@@ -384,18 +385,7 @@ export function ExercisesCatalogTab() {
             <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
               Todavía no creaste ningún ejercicio.
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
-              nativeID="exercises-catalog-empty-create-button"
-              onPress={() => setModalExercise(null)}
-              testID="exercises-catalog-empty-create-button"
-            >
-              <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={16} />
-              <Text className="text-xs font-semibold text-on-primary" nativeID="exercises-catalog-empty-create-label" testID="exercises-catalog-empty-create-label">
-                Crear ejercicio
-              </Text>
-            </Pressable>
+            <Button icon="plus" idPrefix="exercises-catalog-empty-create-button" label="Crear ejercicio" level="primary" onPress={() => setModalExercise(null)} />
           </View>
         ) : (
           <>

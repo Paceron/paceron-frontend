@@ -5,9 +5,8 @@ import { formatTierName } from './tier-name.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// Qué va en el bloque de pendientes del Inicio y en qué orden: primero lo que
-// ya venció, después lo que te deben, lo que está por vencer y lo que espera
-// una respuesta. Cada ítem trae su texto y a dónde lleva.
+// Qué va en los pendientes del Inicio y en qué orden: tus cuotas (primero lo
+// vencido), lo que te deben y lo que espera una respuesta. Cada ítem trae su texto y a dónde lleva.
 export function buildHomePending({ payments = [], owed = null, requestsCount = 0, invitationsCount = 0, isTrainer = false } = {}, now = new Date()) {
   const due = homeDuePayments(payments, now).map((item) => {
     const name = item.type === 'subscription' ? `Suscripción ${formatTierName(item.title, 'Tier')}` : item.title || 'Equipo';
@@ -52,9 +51,15 @@ export function buildHomePending({ payments = [], owed = null, requestsCount = 0
     },
   ].filter(Boolean);
 
-  const overdue = due.filter((item) => item.overdue);
-  const soon = due.filter((item) => !item.overdue);
-  const owedItem = others.filter((item) => item.key === 'owed');
-  const answers = others.filter((item) => item.key !== 'owed');
-  return [...overdue, ...owedItem, ...soon, ...answers];
+  return [...due.filter((item) => item.overdue), ...due.filter((item) => !item.overdue), ...others];
+}
+
+const KIND_ORDER = ['pay', 'owed', 'answer'];
+
+// Separados por qué hay que hacer: pagar, cobrar o responder.
+export function groupHomePending(items = []) {
+  const kindOf = (item) => (item.pay ? 'pay' : item.key === 'owed' ? 'owed' : 'answer');
+  return KIND_ORDER
+    .map((kind) => ({ kind, items: items.filter((item) => kindOf(item) === kind) }))
+    .filter((group) => group.items.length > 0);
 }

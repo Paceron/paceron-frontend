@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { HERO_CONTENT, FEATURES, AI_PANEL_CONTENT, AUDIENCE_CARDS } from './landing-content.js';
+import { Button } from '../shared/button.jsx';
 
 function FeatureCard({ icon, title, description, colors }) {
   return (
@@ -101,21 +102,14 @@ export function HomeLandingScreen() {
             nativeID="home-landing-screen-hero-actions"
             testID="home-landing-screen-hero-actions"
           >
-            <Pressable
-              className="h-12 flex-row items-center gap-2 rounded-xl bg-primary px-8 hover:bg-primary-hover active:bg-primary-press"
-              nativeID="home-landing-screen-hero-primary-cta"
-              testID="home-landing-screen-hero-primary-cta"
+            <Button
+              iconRight="arrow-right"
+              idPrefix="home-landing-screen-hero-primary-cta"
+              label={HERO_CONTENT.primaryCta}
+              level="primary"
               onPress={() => router.push('/register')}
-            >
-              <Text
-                className="text-sm font-semibold text-on-primary"
-                nativeID="home-landing-screen-hero-primary-cta-label"
-                testID="home-landing-screen-hero-primary-cta-label"
-              >
-                {HERO_CONTENT.primaryCta}
-              </Text>
-              <MaterialCommunityIcons color={colors.onPrimary} name="arrow-right" size={18} />
-            </Pressable>
+              size="lg"
+            />
             <Pressable
               className="h-12 flex-row items-center gap-2 rounded-xl px-8 bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
               nativeID="home-landing-screen-hero-secondary-cta"

@@ -38,6 +38,7 @@ import { StatTile } from '../shared/stat-tile.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
 import { ComplianceChart } from './compliance-chart.jsx';
 import { ComparisonExportButtons } from './comparison-export-buttons.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Resumen de "Comparar entrenamientos" (HU planificado vs realizado, Gap 35):
 // cumplimiento de cada sesión del rango, un gráfico y la exportación. Arranca
@@ -217,9 +218,7 @@ function TrainingComparisonContent() {
             <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-error-message" testID="training-comparison-error-message">
               {error.message}
             </Text>
-            <Pressable className="mt-4 rounded-xl bg-primary px-5 py-2 hover:bg-primary-hover active:bg-primary-press" nativeID="training-comparison-retry" onPress={() => refetch()} testID="training-comparison-retry">
-              <Text className="text-sm font-semibold text-on-primary" nativeID="training-comparison-retry-label" testID="training-comparison-retry-label">Reintentar</Text>
-            </Pressable>
+            <Button className="mt-4" idPrefix="training-comparison-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
           </View>
         ) : list && sessions.length === 0 ? (
           <View className="items-center rounded-2xl border border-line-light bg-surface-light-2 p-8 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-empty" testID="training-comparison-empty">

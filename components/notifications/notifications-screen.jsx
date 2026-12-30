@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useExitAction } from '../shared/use-exit-action.js';
 import { useRouter } from 'expo-router';
@@ -26,6 +26,7 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { useTeamFees } from '../../hooks/use-team-fees.js';
 import { TeamSearchPreviewModal } from '../team/team-search-preview-modal.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
+import { Button } from '../shared/button.jsx';
 
 function SectionErrorState({ idPrefix, message, onRetry }) {
   return (
@@ -33,17 +34,7 @@ function SectionErrorState({ idPrefix, message, onRetry }) {
       <Text className="text-sm text-rose-600 dark:text-rose-400" nativeID={`${idPrefix}-error-message`} testID={`${idPrefix}-error-message`}>
         {message}
       </Text>
-      <Pressable
-        accessibilityLabel="Reintentar"
-        className="h-9 self-start items-center justify-center rounded-xl border border-line-strong-light px-4 active:opacity-70 dark:border-slate-600"
-        nativeID={`${idPrefix}-retry-button`}
-        onPress={onRetry}
-        testID={`${idPrefix}-retry-button`}
-      >
-        <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-retry-label`} testID={`${idPrefix}-retry-label`}>
-          Reintentar
-        </Text>
-      </Pressable>
+      <Button className="self-start" idPrefix={`${idPrefix}-retry-button`} label="Reintentar" onPress={onRetry} size="sm" />
     </View>
   );
 }
@@ -99,38 +90,27 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
         <View className="mb-2" nativeID={`received-invitation-${slug}-fee-spacer`} testID={`received-invitation-${slug}-fee-spacer`} />
       )}
       <View className="flex-row gap-2" nativeID={`received-invitation-${slug}-actions`} testID={`received-invitation-${slug}-actions`}>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
+        <Button
+          className="flex-1"
           disabled={responding}
-          nativeID={`received-invitation-${slug}-accept-button`}
+          icon="check"
+          idPrefix={`received-invitation-${slug}-accept-button`}
+          label="Aceptar"
+          level="primary"
+          loading={respondingAction === 'accept'}
           onPress={() => runExit(onAccept)}
-          testID={`received-invitation-${slug}-accept-button`}
-        >
-          {respondingAction === 'accept' ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onPrimary} name="check" size={16} />
-              <Text className="text-xs font-semibold text-on-primary" nativeID={`received-invitation-${slug}-accept-button-label`} testID={`received-invitation-${slug}-accept-button-label`}>
-                Aceptar
-              </Text>
-            </>
-          )}
-        </Pressable>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
+          size="sm"
+        />
+        <Button
+          className="flex-1"
           disabled={responding}
-          nativeID={`received-invitation-${slug}-reject-button`}
+          icon="close"
+          idPrefix={`received-invitation-${slug}-reject-button`}
+          label="Rechazar"
+          loading={respondingAction === 'reject'}
           onPress={() => runExit(onReject)}
-          testID={`received-invitation-${slug}-reject-button`}
-        >
-          {respondingAction === 'reject' ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
-              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`received-invitation-${slug}-reject-button-label`} testID={`received-invitation-${slug}-reject-button-label`}>
-                Rechazar
-              </Text>
-            </>
-          )}
-        </Pressable>
+          size="sm"
+        />
       </View>
     </View>
     </Animated.View>
@@ -140,7 +120,6 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
 // Fila de "mis solicitudes enviadas" (corredor) — sin accept/reject (eso
 // lo resuelve el entrenador), solo estado + cancelar si sigue pending.
 function SentJoinRequestRow({ request, onCancel, cancelling }) {
-  const colors = useThemeColors();
   const STATUS_LABEL = { pending: 'Pendiente', accepted: 'Aceptada', rejected: 'Rechazada' };
   const { runExit, style: exitStyle } = useExitAction();
 
@@ -160,19 +139,13 @@ function SentJoinRequestRow({ request, onCancel, cancelling }) {
         </Text>
       </View>
       {request.status === 'pending' && (
-        <Pressable
-          className="h-9 flex-row items-center justify-center rounded-xl border border-line-light px-3 hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={cancelling}
-          nativeID={`sent-join-request-${request.id}-cancel-button`}
+        <Button
+          idPrefix={`sent-join-request-${request.id}-cancel-button`}
+          label="Cancelar"
+          loading={cancelling}
           onPress={() => runExit(onCancel)}
-          testID={`sent-join-request-${request.id}-cancel-button`}
-        >
-          {cancelling ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`sent-join-request-${request.id}-cancel-label`} testID={`sent-join-request-${request.id}-cancel-label`}>
-              Cancelar
-            </Text>
-          )}
-        </Pressable>
+          size="sm"
+        />
       )}
     </View>
     </Animated.View>

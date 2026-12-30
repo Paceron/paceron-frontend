@@ -1,10 +1,11 @@
 // components/shared/photo-viewer-modal.jsx
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useReducedMotion } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from './button.jsx';
 
 // Lightbox presentacional puro: muestra `uri` en grande, con una fila de
 // acciones opcional cuando `editable`. No tiene estado de negocio propio —
@@ -96,47 +97,28 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
 
           <View className="flex-row flex-wrap items-center justify-end gap-2 px-4 py-3" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
             {editable && (
-              <Pressable
-                accessibilityLabel="Cambiar foto"
-                className={`h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
+              <Button
                 disabled={loading}
-                nativeID={`${idPrefix}-change-button`}
+                icon="camera"
+                idPrefix={`${idPrefix}-change-button`}
+                label="Cambiar foto"
+                level="primary"
+                loading={loading && pendingAction === 'change'}
                 onPress={handleChange}
-                testID={`${idPrefix}-change-button`}
-              >
-                {loading && pendingAction === 'change' ? (
-                  <ActivityIndicator color={colors.onPrimary} size="small" />
-                ) : (
-                  <>
-                    <MaterialCommunityIcons color={colors.onPrimary} name="camera" size={18} />
-                    <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-change-label`} testID={`${idPrefix}-change-label`}>
-                      Cambiar foto
-                    </Text>
-                  </>
-                )}
-              </Pressable>
+              />
             )}
 
             {showRemove && (
-              <Pressable
+              <Button
                 accessibilityLabel="Quitar foto"
-                className={`h-11 flex-row items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 hover:bg-rose-100 active:opacity-80 dark:border-rose-900 dark:bg-rose-900/20 dark:hover:bg-rose-900/30 ${loading ? 'opacity-60' : ''}`}
                 disabled={loading}
-                nativeID={`${idPrefix}-remove-button`}
+                icon="trash-can-outline"
+                idPrefix={`${idPrefix}-remove-button`}
+                label="Quitar"
+                level="dangerQuiet"
+                loading={loading && pendingAction === 'remove'}
                 onPress={handleRemove}
-                testID={`${idPrefix}-remove-button`}
-              >
-                {loading && pendingAction === 'remove' ? (
-                  <ActivityIndicator color="#ef4444" size="small" />
-                ) : (
-                  <>
-                    <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                    <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-remove-label`} testID={`${idPrefix}-remove-label`}>
-                      Quitar
-                    </Text>
-                  </>
-                )}
-              </Pressable>
+              />
             )}
 
             <Pressable

@@ -41,6 +41,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Mismos ids/iconos que TABS en training-plans-screen.jsx -- ahí es donde
 // `?tab=` termina resolviendo.
@@ -403,16 +404,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="group-calendar-not-found-label" testID="group-calendar-not-found-label">
           No encontramos este grupo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="group-calendar-not-found-back-button"
-          onPress={() => router.back()}
-          testID="group-calendar-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-not-found-back-button-label" testID="group-calendar-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="group-calendar-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }

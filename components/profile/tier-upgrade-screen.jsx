@@ -29,6 +29,7 @@ import { CancelPendingPaymentModal } from '../shared/cancel-pending-payment-moda
 // plataforma (.web.jsx antes que .jsx) cuando el specifier no trae
 // extensión — ver quirk en CLAUDE.md.
 import { CheckoutFlow } from '../payments/checkout-flow';
+import { Button } from '../shared/button.jsx';
 
 const ROLE_LABEL = { corredor: 'Corredor', entrenador: 'Entrenador' };
 const TIER_CONTENT = {
@@ -117,23 +118,17 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
             </Text>
           </View>
         ) : (
-          <Pressable
-            className={`h-10 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
-            disabled={loading}
-            nativeID={`${idPrefix}-upgrade-button`}
+          <Button
+            idPrefix={`${idPrefix}-upgrade-button`}
+            label={isCurrentPremium ? 'Seleccionar' : (tier.paymentRequired ? 'Mejorar' : 'Seleccionar')}
+            level="primary"
+            loading={loading}
             onPress={() => {
               const downgrade = isCurrentPremium && !String(tier.name ?? '').toLowerCase().includes('premium');
               if (downgrade) setConfirmOpen(true);
               else onUpgrade(tier);
             }}
-            testID={`${idPrefix}-upgrade-button`}
-          >
-            {loading ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-              <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-upgrade-button-label`} testID={`${idPrefix}-upgrade-button-label`}>
-                {isCurrentPremium ? 'Seleccionar' : (tier.paymentRequired ? 'Mejorar' : 'Seleccionar')}
-              </Text>
-            )}
-          </Pressable>
+          />
         )}
       </View>
       <Modal animationType="fade" nativeID={`${idPrefix}-confirm-modal`} testID={`${idPrefix}-confirm-modal`} transparent visible={confirmOpen}>
@@ -146,9 +141,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
               <Pressable className="rounded-xl px-4 py-2" nativeID={`${idPrefix}-confirm-cancel`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-cancel`}>
                 <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-confirm-cancel-label`} testID={`${idPrefix}-confirm-cancel-label`}>Cancelar</Text>
               </Pressable>
-              <Pressable className="rounded-xl bg-primary px-4 py-2" nativeID={`${idPrefix}-confirm-continue`} onPress={() => { setConfirmOpen(false); onUpgrade(tier); }} testID={`${idPrefix}-confirm-continue`}>
-                <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-confirm-continue-label`} testID={`${idPrefix}-confirm-continue-label`}>Continuar</Text>
-              </Pressable>
+              <Button idPrefix={`${idPrefix}-confirm-continue`} label="Continuar" level="primary" onPress={() => { setConfirmOpen(false); onUpgrade(tier); }} />
             </View>
           </View>
         </View>
@@ -180,19 +173,7 @@ function RenewalBanner({ subscription, onPay, loading }) {
           {[formatTierPrice(subscription.installmentAmount, true), due ? `vence ${due}` : null].filter(Boolean).join(' · ')}
         </Text>
       </View>
-      <Pressable
-        className={`h-9 flex-row items-center justify-center rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
-        disabled={loading}
-        nativeID="tier-upgrade-renewal-banner-button"
-        onPress={onPay}
-        testID="tier-upgrade-renewal-banner-button"
-      >
-        {loading ? <ActivityIndicator color="#111518" size="small" /> : (
-          <Text className="text-xs font-semibold text-on-primary" nativeID="tier-upgrade-renewal-banner-button-label" testID="tier-upgrade-renewal-banner-button-label">
-            Pagar cuota
-          </Text>
-        )}
-      </Pressable>
+      <Button idPrefix="tier-upgrade-renewal-banner-button" label="Pagar cuota" level="primary" loading={loading} onPress={onPay} size="sm" />
     </View>
   );
 }
@@ -213,32 +194,8 @@ function PendingPaymentBanner({ subscription, onResume, onCancel, loading, cance
         </Text>
       </View>
       <View className="flex-col gap-2" nativeID="tier-upgrade-pending-banner-actions" testID="tier-upgrade-pending-banner-actions">
-        <Pressable
-          className={`h-9 flex-row items-center justify-center rounded-xl bg-amber-600 px-4 ${loading ? 'opacity-60' : ''}`}
-          disabled={loading}
-          nativeID="tier-upgrade-pending-banner-button"
-          onPress={onResume}
-          testID="tier-upgrade-pending-banner-button"
-        >
-          {loading ? <ActivityIndicator color="#fff" size="small" /> : (
-            <Text className="text-xs font-semibold text-white" nativeID="tier-upgrade-pending-banner-button-label" testID="tier-upgrade-pending-banner-button-label">
-              Completar pago
-            </Text>
-          )}
-        </Pressable>
-        <Pressable
-          className={`h-9 flex-row items-center justify-center rounded-xl border border-amber-600/60 px-4 ${cancelling ? 'opacity-60' : ''}`}
-          disabled={cancelling}
-          nativeID="tier-upgrade-pending-banner-cancel-button"
-          onPress={onCancel}
-          testID="tier-upgrade-pending-banner-cancel-button"
-        >
-          {cancelling ? <ActivityIndicator color="#b45309" size="small" /> : (
-            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-300" nativeID="tier-upgrade-pending-banner-cancel-label" testID="tier-upgrade-pending-banner-cancel-label">
-              Cancelar
-            </Text>
-          )}
-        </Pressable>
+        <Button idPrefix="tier-upgrade-pending-banner-button" label="Completar pago" level="warn" loading={loading} onPress={onResume} size="sm" />
+        <Button idPrefix="tier-upgrade-pending-banner-cancel-button" label="Cancelar" loading={cancelling} onPress={onCancel} size="sm" />
       </View>
     </View>
   );

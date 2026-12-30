@@ -34,6 +34,7 @@ import { RoleSwitchToggle } from './role-switch-toggle.jsx';
 import { PaymentsSummaryCard } from './payments-summary-card.jsx';
 import { PaymentsHistoryCard } from './payments-history-card.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
+import { Button } from '../shared/button.jsx';
 
 const DASH = '—';
 
@@ -306,17 +307,14 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
                     <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="profile-screen-renewal-confirming-label" testID="profile-screen-renewal-confirming-label">Confirmando pago…</Text>
                   </View>
                 ) : (
-                  <Pressable
-                    className={`h-9 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${paying ? 'opacity-60' : ''} ${isDesktopWeb ? '' : 'self-stretch'}`}
-                    disabled={paying}
-                    nativeID="profile-screen-pay-renewal-button"
+                  <Button
+                    idPrefix="profile-screen-pay-renewal-button"
+                    label="Pagar cuota"
+                    level="primary"
+                    loading={paying}
                     onPress={() => onPay?.(renewal)}
-                    testID="profile-screen-pay-renewal-button"
-                  >
-                    {paying ? <ActivityIndicator color="#111518" nativeID="profile-screen-pay-renewal-spinner" size="small" testID="profile-screen-pay-renewal-spinner" /> : (
-                      <Text className="text-xs font-semibold text-on-primary" nativeID="profile-screen-pay-renewal-label" testID="profile-screen-pay-renewal-label">Pagar cuota</Text>
-                    )}
-                  </Pressable>
+                    size="sm"
+                  />
                 )}
               </View>
             )}
@@ -333,9 +331,12 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
               <Pressable className="rounded-xl px-4 py-2" nativeID="profile-screen-tier-confirm-cancel" onPress={() => setConfirmOpen(false)} testID="profile-screen-tier-confirm-cancel">
                 <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID="profile-screen-tier-confirm-cancel-label" testID="profile-screen-tier-confirm-cancel-label">Cancelar</Text>
               </Pressable>
-              <Pressable className="rounded-xl bg-primary px-4 py-2" nativeID="profile-screen-tier-confirm-continue" onPress={() => { setConfirmOpen(false); onUpgradeTier?.(); }} testID="profile-screen-tier-confirm-continue">
-                <Text className="text-sm font-semibold text-on-primary" nativeID="profile-screen-tier-confirm-continue-label" testID="profile-screen-tier-confirm-continue-label">Continuar</Text>
-              </Pressable>
+              <Button
+                idPrefix="profile-screen-tier-confirm-continue"
+                label="Continuar"
+                level="primary"
+                onPress={() => { setConfirmOpen(false); onUpgradeTier?.(); }}
+              />
             </View>
           </View>
         </View>
@@ -357,30 +358,28 @@ function DangerZone({ onDelete, hasTrainerRole, onDeactivateTrainer }) {
           <Text className="mb-3 text-sm leading-5 text-rose-700/80 dark:text-rose-400/80" nativeID="profile-screen-deactivate-trainer-description" testID="profile-screen-deactivate-trainer-description">
             Dar de baja tu perfil de entrenador te vuelve a dejar solo con el perfil de corredor. Podés reactivarlo cuando quieras.
           </Text>
-          <Pressable
-            className="h-11 flex-row items-center justify-center gap-2 self-start rounded-xl border border-rose-400 px-6 transition-colors hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20"
-            nativeID="profile-screen-deactivate-trainer-button"
+          <Button
+            className="self-start"
+            icon="whistle-outline"
+            idPrefix="profile-screen-deactivate-trainer-button"
+            label="Dar de baja perfil de entrenador"
+            level="dangerQuiet"
             onPress={onDeactivateTrainer}
-            testID="profile-screen-deactivate-trainer-button"
-          >
-            <MaterialCommunityIcons color="#ef4444" name="whistle-outline" size={16} />
-            <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="profile-screen-deactivate-trainer-button-text" testID="profile-screen-deactivate-trainer-button-text">Dar de baja perfil de entrenador</Text>
-          </Pressable>
+          />
         </View>
       )}
 
       <Text className="mb-4 text-sm leading-5 text-rose-700/80 dark:text-rose-400/80" nativeID="profile-screen-danger-zone-description" testID="profile-screen-danger-zone-description">
         Dar de baja tu cuenta desactiva tu acceso a Paceron. Podrás solicitar reactivación más adelante.
       </Text>
-      <Pressable
-        className="h-11 flex-row items-center justify-center gap-2 self-start rounded-xl border border-rose-400 px-6 transition-colors hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20"
-        nativeID="profile-screen-delete-account-button"
+      <Button
+        className="self-start"
+        icon="account-off-outline"
+        idPrefix="profile-screen-delete-account-button"
+        label="Borrar cuenta"
+        level="dangerQuiet"
         onPress={onDelete}
-        testID="profile-screen-delete-account-button"
-      >
-        <MaterialCommunityIcons color="#ef4444" name="account-off-outline" size={16} />
-        <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="profile-screen-delete-account-button-text" testID="profile-screen-delete-account-button-text">Borrar cuenta</Text>
-      </Pressable>
+      />
     </View>
   );
 }

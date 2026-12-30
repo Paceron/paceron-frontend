@@ -7,6 +7,7 @@ import { filterByName } from '../../utils/attendance-filter.js';
 import { colorForUserId } from '../../utils/participant-color.js';
 import { deriveRecipients } from '../../utils/session-message-recipients.js';
 import { groupMessagesByThread } from '../../utils/session-message-threads.js';
+import { Button } from '../shared/button.jsx';
 
 // Mensajería de sesión en vivo (Gap 27) -- un solo componente para los dos
 // roles (prop `role`), compartiendo lista/compose/respuesta rápida. Solo el
@@ -86,18 +87,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
       </View>
       <View className="flex-row flex-wrap gap-2" nativeID={`${idPrefix}-reply-chips`} testID={`${idPrefix}-reply-chips`}>
         {QUICK_REPLIES.map((chip, index) => (
-          <Pressable
-            className="rounded-xl border border-line-light bg-surface-light px-3.5 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
-            disabled={replyDisabled}
-            key={chip}
-            nativeID={`${idPrefix}-reply-chip-${index}`}
-            onPress={() => onReply(chip, message)}
-            testID={`${idPrefix}-reply-chip-${index}`}
-          >
-            <Text className="text-sm font-medium text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-reply-chip-${index}-label`} testID={`${idPrefix}-reply-chip-${index}-label`}>
-              {chip}
-            </Text>
-          </Pressable>
+          <Button disabled={replyDisabled} idPrefix={`${idPrefix}-reply-chip-${index}`} key={chip} label={chip} onPress={() => onReply(chip, message)} />
         ))}
       </View>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-reply-input-row`} testID={`${idPrefix}-reply-input-row`}>
@@ -478,14 +468,7 @@ export function SessionMessagesModal({
                       trainerName={trainerName}
                     />
                   )}
-                  <Pressable
-                    className="mt-3 h-12 items-center justify-center rounded-xl bg-primary active:bg-primary-press"
-                    nativeID={`${idPrefix}-picker-done-button`}
-                    onPress={() => setPickerOpen(false)}
-                    testID={`${idPrefix}-picker-done-button`}
-                  >
-                    <Text className="text-base font-semibold text-on-primary" nativeID={`${idPrefix}-picker-done-label`} testID={`${idPrefix}-picker-done-label`}>Listo</Text>
-                  </Pressable>
+                  <Button className="mt-3" idPrefix={`${idPrefix}-picker-done-button`} label="Listo" level="primary" onPress={() => setPickerOpen(false)} size="lg" />
                 </View>
               ) : (
                 <>

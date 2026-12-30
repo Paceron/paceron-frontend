@@ -14,6 +14,7 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { FilterableSubtabs } from '../shared/filterable-subtabs.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { CompetitionsTabSkeleton } from './gamification-skeletons.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Mismo par de tonos fijo por color que el resto de la app (ver
 // docs/superpowers/specs/2026-10-31-visual-design-refresh-design.md,
@@ -125,18 +126,13 @@ export function MyCompetitionsTab() {
           <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
             {EMPTY_MESSAGE[subTab]}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
-            nativeID="my-competitions-tab-empty-teams-button"
+          <Button
+            icon="account-group-outline"
+            idPrefix="my-competitions-tab-empty-teams-button"
+            label="Ver mis equipos"
+            level="primary"
             onPress={() => router.push('/teams')}
-            testID="my-competitions-tab-empty-teams-button"
-          >
-            <MaterialCommunityIcons color="#111518" name="account-group-outline" size={16} />
-            <Text className="text-xs font-semibold text-on-primary" nativeID="my-competitions-tab-empty-teams-label" testID="my-competitions-tab-empty-teams-label">
-              Ver mis equipos
-            </Text>
-          </Pressable>
+          />
         </View>
       ) : (
         visibleList.map((competition) => (

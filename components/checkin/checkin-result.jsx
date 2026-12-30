@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Button } from '../shared/button.jsx';
 
 // Fondo del overlay: el mismo gris del asset, por el mismo motivo que en
 // checkin-waiting-overlay.jsx (D4). Acá importa más todavía: el ícono de
@@ -73,17 +74,15 @@ export function CheckinResult({ visible, outcome, onAccept }) {
             No navega ni recarga nada: el corredor suele estar escaneando en un
             grupo de veinte personas y cada una tiene que volver a empezar por su
             cuenta (D9). */}
-        <Pressable
+        <Button
           accessibilityLabel="Aceptar y volver a escanear"
-          className="mt-6 h-12 w-full items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="checkin-result-accept-button"
+          className="mt-6 w-full"
+          idPrefix="checkin-result-accept-button"
+          label="Aceptar"
+          level="primary"
           onPress={onAccept}
-          testID="checkin-result-accept-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="checkin-result-accept-label" testID="checkin-result-accept-label">
-            Aceptar
-          </Text>
-        </Pressable>
+          size="lg"
+        />
 
         <Text
           className="mt-3 px-1 text-center text-xs text-muted-light dark:text-slate-400"

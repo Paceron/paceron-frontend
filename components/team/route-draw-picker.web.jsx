@@ -11,6 +11,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { formatMeters } from '../../utils/distance.js';
 import { buildRadiusHaloWidthExpression } from '../../utils/map-radius-expression.js';
 import { FIELD_LABEL } from '../forms/fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 const DEFAULT_CENTER = { lat: -34.6037, lng: -58.3816 };
 const EMPTY_LINE = { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} };
@@ -138,7 +139,7 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters }) {
   }, [picker.points]);
 
   // El radio puede cambiar sin tocar los puntos (el campo vive aparte, en
-  // create-competition-modal.jsx) -- recalcular el ancho del halo también
+  // create-competition-screen.jsx) -- recalcular el ancho del halo también
   // acá, no solo cuando cambian los puntos.
   useEffect(() => {
     const map = mapRef.current;
@@ -218,17 +219,30 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters }) {
         </View>
 
         <View className="flex-row gap-2" nativeID="route-draw-picker-actions" testID="route-draw-picker-actions">
-          <Pressable className="h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800" disabled={picker.points.length === 0} nativeID="route-draw-picker-undo-button" onPress={picker.undoLast} testID="route-draw-picker-undo-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="undo" size={16} />
-            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="route-draw-picker-undo-label" testID="route-draw-picker-undo-label">Deshacer</Text>
-          </Pressable>
-          <Pressable className="h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800" disabled={picker.points.length === 0} nativeID="route-draw-picker-clear-button" onPress={picker.clear} testID="route-draw-picker-clear-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="trash-can-outline" size={16} />
-            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="route-draw-picker-clear-label" testID="route-draw-picker-clear-label">Limpiar</Text>
-          </Pressable>
-          <Pressable className={`h-10 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${!picker.canConfirm ? 'opacity-40' : ''}`} disabled={!picker.canConfirm} nativeID="route-draw-picker-confirm-button" onPress={picker.confirm} testID="route-draw-picker-confirm-button">
-            <Text className="text-xs font-semibold text-on-primary" nativeID="route-draw-picker-confirm-label" testID="route-draw-picker-confirm-label">Confirmar ruta</Text>
-          </Pressable>
+          <Button
+            className="flex-1"
+            disabled={picker.points.length === 0}
+            icon="undo"
+            idPrefix="route-draw-picker-undo-button"
+            label="Deshacer"
+            onPress={picker.undoLast}
+          />
+          <Button
+            className="flex-1"
+            disabled={picker.points.length === 0}
+            icon="trash-can-outline"
+            idPrefix="route-draw-picker-clear-button"
+            label="Limpiar"
+            onPress={picker.clear}
+          />
+          <Button
+            className="flex-1"
+            disabled={!picker.canConfirm}
+            idPrefix="route-draw-picker-confirm-button"
+            label="Confirmar ruta"
+            level="primary"
+            onPress={picker.confirm}
+          />
         </View>
       </View>
     </View>

@@ -1,20 +1,18 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useExitAction } from '../shared/use-exit-action.js';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { formatRelativeTime } from '../../utils/relative-time.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { useTeamJoinRequests, useJoinRequestMutations } from '../../hooks/use-join-requests.js';
+import { Button } from '../shared/button.jsx';
 
 // Solicitudes de ingreso, arriba de la lista de la pestaña Corredores y solo
 // para el entrenador dueño — aceptar/rechazar, tap directo sin modal de
 // confirmación (mismo patrón que received-invitations-screen.jsx/notifications-screen.jsx).
 function JoinRequestRow({ request, onAccept, onReject, responding, respondingAction }) {
-  const colors = useThemeColors();
   const { runExit, style: exitStyle } = useExitAction();
 
   return (
@@ -31,38 +29,27 @@ function JoinRequestRow({ request, onAccept, onReject, responding, respondingAct
         Pidió unirse {formatRelativeTime(request.createdAt).toLowerCase()}
       </Text>
       <View className="flex-row gap-2" nativeID={`team-request-${request.id}-actions`} testID={`team-request-${request.id}-actions`}>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
+        <Button
+          className="flex-1"
           disabled={responding}
-          nativeID={`team-request-${request.id}-accept-button`}
+          icon="check"
+          idPrefix={`team-request-${request.id}-accept-button`}
+          label="Aceptar"
+          level="primary"
+          loading={respondingAction === 'accept'}
           onPress={() => runExit(onAccept)}
-          testID={`team-request-${request.id}-accept-button`}
-        >
-          {respondingAction === 'accept' ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onPrimary} name="check" size={16} />
-              <Text className="text-xs font-semibold text-on-primary" nativeID={`team-request-${request.id}-accept-button-label`} testID={`team-request-${request.id}-accept-button-label`}>
-                Aceptar
-              </Text>
-            </>
-          )}
-        </Pressable>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
+          size="sm"
+        />
+        <Button
+          className="flex-1"
           disabled={responding}
-          nativeID={`team-request-${request.id}-reject-button`}
+          icon="close"
+          idPrefix={`team-request-${request.id}-reject-button`}
+          label="Rechazar"
+          loading={respondingAction === 'reject'}
           onPress={() => runExit(onReject)}
-          testID={`team-request-${request.id}-reject-button`}
-        >
-          {respondingAction === 'reject' ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
-              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`team-request-${request.id}-reject-button-label`} testID={`team-request-${request.id}-reject-button-label`}>
-                Rechazar
-              </Text>
-            </>
-          )}
-        </Pressable>
+          size="sm"
+        />
       </View>
     </View>
     </Animated.View>

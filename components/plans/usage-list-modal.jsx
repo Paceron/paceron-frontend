@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from '../shared/button.jsx';
 
 // Modal chico: "usado en N sesiones/planes" -> lista de nombres. Sin
 // navegación (ver "Fuera de alcance" de la spec) — solo visibilidad de
@@ -32,14 +33,7 @@ export function UsageListModal({ visible, title, items, onClose }) {
             ))}
           </ScrollView>
 
-          <Pressable
-            className="mt-4 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="usage-list-modal-close-button"
-            onPress={onClose}
-            testID="usage-list-modal-close-button"
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="usage-list-modal-close-label" testID="usage-list-modal-close-label">Cerrar</Text>
-          </Pressable>
+          <Button className="mt-4" idPrefix="usage-list-modal-close-button" label="Cerrar" onPress={onClose} />
         </View>
       </View>
     </Modal>

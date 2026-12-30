@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Confirmación liviana (a diferencia de DeactivateAccountModal, que exige
 // tipear el email porque borra la cuenta entera) — esto es reversible y no
@@ -39,28 +40,15 @@ export function DeactivateTrainerModal({ visible, onCancel, onConfirm }) {
           </Text>
 
           <View nativeID="deactivate-trainer-modal-actions" testID="deactivate-trainer-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="deactivate-trainer-modal-cancel-button"
-              testID="deactivate-trainer-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="deactivate-trainer-modal-cancel-label" testID="deactivate-trainer-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              nativeID="deactivate-trainer-modal-confirm-button"
-              testID="deactivate-trainer-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80"
-              disabled={loading}
+            <Button className="flex-1" disabled={loading} idPrefix="deactivate-trainer-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              idPrefix="deactivate-trainer-modal-confirm-button"
+              label="Dar de baja"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text nativeID="deactivate-trainer-modal-confirm-label" testID="deactivate-trainer-modal-confirm-label" className="text-sm font-semibold text-white">Dar de baja</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

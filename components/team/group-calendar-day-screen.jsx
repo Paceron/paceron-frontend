@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -27,6 +27,7 @@ import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-d
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
+import { Button } from '../shared/button.jsx';
 
 const EMPTY_FORM = {
   kind: 'training',
@@ -332,16 +333,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="group-calendar-day-not-found-label" testID="group-calendar-day-not-found-label">
           No encontramos este grupo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="group-calendar-day-not-found-back-button"
-          onPress={() => router.back()}
-          testID="group-calendar-day-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-day-not-found-back-button-label" testID="group-calendar-day-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="group-calendar-day-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -380,24 +372,15 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 </Text>
               </Pressable>
               {assignments.length > 0 && !closed && (
-                <Pressable
-                  className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-rose-300 hover:bg-rose-50 active:opacity-70 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isClearingDay ? 'opacity-60' : ''}`}
-                  disabled={isClearingDay}
-                  nativeID="group-calendar-day-clear-button"
+                <Button
+                  className="flex-1"
+                  icon="trash-can-outline"
+                  idPrefix="group-calendar-day-clear-button"
+                  label="Vaciar día"
+                  level="dangerQuiet"
+                  loading={isClearingDay}
                   onPress={handleClearDay}
-                  testID="group-calendar-day-clear-button"
-                >
-                  {isClearingDay ? (
-                    <ActivityIndicator color="#ef4444" size="small" />
-                  ) : (
-                    <>
-                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-                      <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
-                        Vaciar día
-                      </Text>
-                    </>
-                  )}
-                </Pressable>
+                />
               )}
             </View>
           </SectionCard>
@@ -483,58 +466,40 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 sessionOptions={sessionOptions}
               />
 
-              <Pressable
-                className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${isUpserting || closed ? 'opacity-60' : ''}`}
-                disabled={isUpserting || closed}
-                nativeID="group-calendar-day-save-button"
+              <Button
+                disabled={closed}
+                icon="check"
+                idPrefix="group-calendar-day-save-button"
+                label="Guardar"
+                level="primary"
+                loading={isUpserting}
                 onPress={handleSubmit}
-                testID="group-calendar-day-save-button"
-              >
-                {isUpserting ? (
-                  <ActivityIndicator color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                    <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
-                      Guardar
-                    </Text>
-                  </>
-                )}
-              </Pressable>
+                size="lg"
+              />
 
               {canCancelSession && (
-                <Pressable
-                  className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-xl border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
-                  nativeID="group-calendar-day-cancel-session-button"
+                <Button
+                  className="mt-3"
+                  icon="calendar-remove-outline"
+                  idPrefix="group-calendar-day-cancel-session-button"
+                  label="Cancelar esta sesión"
                   onPress={handleOpenCancelPrompt}
-                  testID="group-calendar-day-cancel-session-button"
-                >
-                  <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={18} />
-                  <Text className="text-sm font-semibold text-amber-700 dark:text-amber-400" nativeID="group-calendar-day-cancel-session-button-label" testID="group-calendar-day-cancel-session-button-label">
-                    Cancelar esta sesión
-                  </Text>
-                </Pressable>
+                  size="lg"
+                />
               )}
 
               {!isCreatingNew && (
-                <Pressable
-                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-xl border border-rose-300 hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
-                  disabled={isDeleting || closed}
-                  nativeID="group-calendar-day-delete-button"
+                <Button
+                  className="mt-3"
+                  disabled={closed}
+                  icon="trash-can-outline"
+                  idPrefix="group-calendar-day-delete-button"
+                  label="Borrar esta asignación"
+                  level="dangerQuiet"
+                  loading={isDeleting}
                   onPress={handleDeleteSelected}
-                  testID="group-calendar-day-delete-button"
-                >
-                  {isDeleting ? (
-                    <ActivityIndicator color="#ef4444" />
-                  ) : (
-                    <>
-                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                      <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-delete-button-label" testID="group-calendar-day-delete-button-label">
-                        Borrar esta asignación
-                      </Text>
-                    </>
-                  )}
-                </Pressable>
+                  size="lg"
+                />
               )}
             </SectionCard>
           </View>
@@ -567,31 +532,16 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
             </Text>
             <InputField dense label="Motivo" multiline numberOfLines={2} onChange={setCancelReason} placeholder="Ej. Lluvia" value={cancelReason} />
             <View className="flex-row gap-3" nativeID="group-calendar-day-cancel-prompt-actions" testID="group-calendar-day-cancel-prompt-actions">
-              <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                nativeID="group-calendar-day-cancel-prompt-cancel-button"
-                onPress={() => setCancelPromptVisible(false)}
-                testID="group-calendar-day-cancel-prompt-cancel-button"
-              >
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="group-calendar-day-cancel-prompt-cancel-label" testID="group-calendar-day-cancel-prompt-cancel-label">
-                  Volver
-                </Text>
-              </Pressable>
-              <Pressable
-                className={`h-11 flex-1 items-center justify-center rounded-xl bg-amber-600 hover:opacity-90 active:opacity-80 ${cancelling || !cancelReason.trim() ? 'opacity-60' : ''}`}
+              <Button className="flex-1" idPrefix="group-calendar-day-cancel-prompt-cancel-button" label="Volver" onPress={() => setCancelPromptVisible(false)} />
+              <Button
+                className="flex-1"
                 disabled={cancelling || !cancelReason.trim()}
-                nativeID="group-calendar-day-cancel-prompt-confirm-button"
+                idPrefix="group-calendar-day-cancel-prompt-confirm-button"
+                label="Confirmar"
+                level="warn"
+                loading={cancelling}
                 onPress={handleConfirmCancel}
-                testID="group-calendar-day-cancel-prompt-confirm-button"
-              >
-                {cancelling ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <Text className="text-sm font-semibold text-white" nativeID="group-calendar-day-cancel-prompt-confirm-label" testID="group-calendar-day-cancel-prompt-confirm-label">
-                    Confirmar
-                  </Text>
-                )}
-              </Pressable>
+              />
             </View>
           </Pressable>
         </Pressable>

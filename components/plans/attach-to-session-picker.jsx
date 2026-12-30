@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Elegir una sesión existente para adjuntarle los ejercicios
 // seleccionados del catálogo — append inmediato, sin abrir el modal de
@@ -50,28 +51,16 @@ export function AttachToSessionPicker({ visible, sessions, onClose, onConfirm })
           />
 
           <View className="mt-3 flex-row gap-3" nativeID="attach-to-session-picker-actions" testID="attach-to-session-picker-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={submitting}
-              nativeID="attach-to-session-picker-cancel-button"
-              onPress={handleClose}
-              testID="attach-to-session-picker-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="attach-to-session-picker-cancel-label" testID="attach-to-session-picker-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-50"
-              disabled={submitting || !sessionId}
-              nativeID="attach-to-session-picker-confirm-button"
+            <Button className="flex-1" disabled={submitting} idPrefix="attach-to-session-picker-cancel-button" label="Cancelar" onPress={handleClose} />
+            <Button
+              className="flex-1"
+              disabled={!sessionId}
+              idPrefix="attach-to-session-picker-confirm-button"
+              label="Adjuntar"
+              level="primary"
+              loading={submitting}
               onPress={handleConfirm}
-              testID="attach-to-session-picker-confirm-button"
-            >
-              {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="attach-to-session-picker-confirm-label" testID="attach-to-session-picker-confirm-label">
-                  Adjuntar
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

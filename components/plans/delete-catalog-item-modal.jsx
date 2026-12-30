@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Modal de borrado reusado por el catálogo de ejercicios y el de
 // sesiones — ver docs/superpowers/specs/2026-09-03-exercises-sessions-catalog-design.md.
@@ -73,28 +74,16 @@ export function DeleteCatalogItemModal({ visible, itemKind, itemName, usageLabel
           )}
 
           <View className="flex-row gap-3" nativeID="delete-catalog-item-modal-actions" testID="delete-catalog-item-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="delete-catalog-item-modal-cancel-button"
-              onPress={handleCancel}
-              testID="delete-catalog-item-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="delete-catalog-item-modal-cancel-label" testID="delete-catalog-item-modal-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80 disabled:opacity-50"
+            <Button className="flex-1" disabled={loading} idPrefix="delete-catalog-item-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
               disabled={loading || (hasUsage && !understood)}
-              nativeID="delete-catalog-item-modal-confirm-button"
+              idPrefix="delete-catalog-item-modal-confirm-button"
+              label="Eliminar"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="delete-catalog-item-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-white" nativeID="delete-catalog-item-modal-confirm-label" testID="delete-catalog-item-modal-confirm-label">Eliminar</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </View>
       </View>

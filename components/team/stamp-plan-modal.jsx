@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -17,6 +17,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { validateCalendarDayFieldsTimeWindow } from '../../utils/calendar-day-fields-validation.js';
+import { Button } from '../shared/button.jsx';
 
 // Resumen de la fila colapsada: con N actividades (E18.4 — antes mostraba
 // una sola, leída de un shape plano que ya no existe) se listan sus
@@ -129,7 +130,6 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
 // una — no hay paso "Continuar" separado, el selector de plan queda fijo
 // arriba y el preview aparece scrolleable debajo apenas hay un plan.
 export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }) {
-  const colors = useThemeColors();
   const { plans } = useTrainingPlans(ownerId);
   const { sessions } = useSessions(ownerId);
   const { clearDay, createAssignment, stampPlan, isStamping } = useGroupCalendarMutations(groupId);
@@ -399,31 +399,16 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                   </View>
                 </ScrollView>
                 <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
-                  <Pressable
-                    className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                    nativeID="stamp-plan-modal-cancel-button"
-                    onPress={handleClose}
-                    testID="stamp-plan-modal-cancel-button"
-                  >
-                    <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="stamp-plan-modal-cancel-button-label" testID="stamp-plan-modal-cancel-button-label">
-                      Cancelar
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${saving || isStamping ? 'opacity-60' : ''}`}
+                  <Button className="flex-1" idPrefix="stamp-plan-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+                  <Button
+                    className="flex-1"
                     disabled={saving || isStamping}
-                    nativeID="stamp-plan-modal-save-button"
+                    idPrefix="stamp-plan-modal-save-button"
+                    label="Guardar"
+                    level="primary"
+                    loading={saving || isStamping}
                     onPress={handleSave}
-                    testID="stamp-plan-modal-save-button"
-                  >
-                    {saving || isStamping ? (
-                      <ActivityIndicator color={colors.onPrimary} size="small" />
-                    ) : (
-                      <Text className="text-sm font-semibold text-on-primary" nativeID="stamp-plan-modal-save-button-label" testID="stamp-plan-modal-save-button-label">
-                        Guardar
-                      </Text>
-                    )}
-                  </Pressable>
+                  />
                 </View>
 
                 {(saving || isStamping) && (

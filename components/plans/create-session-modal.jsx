@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 // ScrollView de gesture-handler, alias aparte — solo para el contenedor
 // de ejercicios de la sesión en layout angosto (envuelve las
 // ReorderableRow, cada una con su propio GestureDetector). Un ScrollView
@@ -29,6 +29,7 @@ import {
 } from './session-drag-and-drop.jsx';
 import { SessionExercisePanel } from './session-exercise-panel.jsx';
 import { SessionExerciseRow, SessionFormBody, SessionRoleCoverage } from './session-form-body.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Cuerpo del modal en layout ancho — 2 columnas: datos de la sesión +
 // catálogo de origen del arrastre a la izquierda (angosta), lista de
@@ -410,28 +411,15 @@ export function CreateSessionModal({ visible, onClose, onCreated, session, usedI
               )}
 
             <View className="mt-2 flex-row gap-3" nativeID="create-session-modal-actions" testID="create-session-modal-actions">
-              <Pressable
-                className={`h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800 ${submitting ? 'opacity-60' : ''}`}
-                disabled={submitting}
-                nativeID="create-session-modal-cancel-button"
-                onPress={handleClose}
-                testID="create-session-modal-cancel-button"
-              >
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-session-modal-cancel-label" testID="create-session-modal-cancel-label">Cancelar</Text>
-              </Pressable>
-              <Pressable
-                className={`h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-                disabled={submitting}
-                nativeID="create-session-modal-confirm-button"
+              <Button className="flex-1" disabled={submitting} idPrefix="create-session-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+              <Button
+                className="flex-1"
+                idPrefix="create-session-modal-confirm-button"
+                label={isEditing ? 'Guardar cambios' : 'Crear'}
+                level="primary"
+                loading={submitting}
                 onPress={handleSubmit}
-                testID="create-session-modal-confirm-button"
-              >
-                {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-session-modal-confirm-label" testID="create-session-modal-confirm-label">
-                    {isEditing ? 'Guardar cambios' : 'Crear'}
-                  </Text>
-                )}
-              </Pressable>
+              />
             </View>
             </Pressable>
           </Pressable>

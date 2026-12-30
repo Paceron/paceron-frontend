@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button } from '../shared/button.jsx';
 
 export function BulkDeleteFeedbackModal({ visible, count, onCancel, onConfirm }) {
   const [loading, setLoading] = useState(false);
@@ -36,28 +37,15 @@ export function BulkDeleteFeedbackModal({ visible, count, onCancel, onConfirm })
           </Text>
 
           <View className="flex-row gap-3" nativeID="bulk-delete-feedback-modal-actions" testID="bulk-delete-feedback-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="bulk-delete-feedback-modal-cancel-button"
-              onPress={handleCancel}
-              testID="bulk-delete-feedback-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="bulk-delete-feedback-modal-cancel-label" testID="bulk-delete-feedback-modal-cancel-label">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80 disabled:opacity-50"
-              disabled={loading}
-              nativeID="bulk-delete-feedback-modal-confirm-button"
+            <Button className="flex-1" disabled={loading} idPrefix="bulk-delete-feedback-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              idPrefix="bulk-delete-feedback-modal-confirm-button"
+              label="Eliminar"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="bulk-delete-feedback-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-white" nativeID="bulk-delete-feedback-modal-confirm-label" testID="bulk-delete-feedback-modal-confirm-label">Eliminar</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

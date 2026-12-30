@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -14,6 +14,7 @@ import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 // % de cumplimiento (tiempo dentro del radio de aceptación) desde el que se
@@ -246,10 +247,15 @@ function RouteAttemptDetailScreenContent() {
       )}
 
       {justFinished && (
-        <Pressable className="mt-3 h-12 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press" nativeID="route-attempt-detail-screen-close-button" onPress={goToCompetitions} testID="route-attempt-detail-screen-close-button">
-          <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-          <Text className="text-sm font-semibold text-on-primary" nativeID="route-attempt-detail-screen-close-label" testID="route-attempt-detail-screen-close-label">Listo</Text>
-        </Pressable>
+        <Button
+          className="mt-3"
+          icon="check"
+          idPrefix="route-attempt-detail-screen-close-button"
+          label="Listo"
+          level="primary"
+          onPress={goToCompetitions}
+          size="lg"
+        />
       )}
       </ScreenCard>
       </PageReveal>

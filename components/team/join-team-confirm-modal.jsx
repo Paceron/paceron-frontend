@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatMonthlyFee } from '../../utils/currency.js';
+import { Button } from '../shared/button.jsx';
 
 // Confirmación antes de pedir unirse a un equipo que COBRA. No cobra nada acá:
 // el pago recién es posible cuando el entrenador acepta la solicitud, porque la
@@ -56,32 +57,15 @@ export function JoinTeamConfirmModal({ visible, teamName, membershipFee, onCance
           </Text>
 
           <View className="flex-row gap-3" nativeID="join-team-confirm-modal-actions" testID="join-team-confirm-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="join-team-confirm-modal-cancel-button"
-              onPress={handleCancel}
-              testID="join-team-confirm-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="join-team-confirm-modal-cancel-label" testID="join-team-confirm-modal-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-              disabled={loading}
-              nativeID="join-team-confirm-modal-confirm-button"
+            <Button className="flex-1" disabled={loading} idPrefix="join-team-confirm-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button
+              className="flex-1"
+              idPrefix="join-team-confirm-modal-confirm-button"
+              label="Solicitar unirme"
+              level="primary"
+              loading={loading}
               onPress={handleConfirm}
-              testID="join-team-confirm-modal-confirm-button"
-            >
-              {loading ? (
-                <ActivityIndicator color="#111518" size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-on-primary" nativeID="join-team-confirm-modal-confirm-label" testID="join-team-confirm-modal-confirm-label">
-                  Solicitar unirme
-                </Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

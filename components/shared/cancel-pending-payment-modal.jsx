@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from './button.jsx';
 
 // Confirmación de cancelar un cambio de tier con pago pendiente
 // (sub first_payment_pending). Mismo patrón visual que
@@ -45,26 +46,15 @@ export function CancelPendingPaymentModal({ visible, tierName, onCancel, onConfi
           </Text>
 
           <View className="flex-row gap-3" nativeID="cancel-pending-payment-modal-actions" testID="cancel-pending-payment-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              nativeID="cancel-pending-payment-modal-cancel-button"
-              onPress={handleClose}
-              testID="cancel-pending-payment-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="cancel-pending-payment-modal-cancel-label" testID="cancel-pending-payment-modal-cancel-label">Volver</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-amber-600 hover:opacity-90 active:opacity-80 disabled:opacity-50"
-              disabled={loading}
-              nativeID="cancel-pending-payment-modal-confirm-button"
+            <Button className="flex-1" disabled={loading} idPrefix="cancel-pending-payment-modal-cancel-button" label="Volver" onPress={handleClose} />
+            <Button
+              className="flex-1"
+              idPrefix="cancel-pending-payment-modal-confirm-button"
+              label="Cancelar cambio"
+              level="warn"
+              loading={loading}
               onPress={handleConfirm}
-              testID="cancel-pending-payment-modal-confirm-button"
-            >
-              {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold text-white" nativeID="cancel-pending-payment-modal-confirm-label" testID="cancel-pending-payment-modal-confirm-label">Cancelar cambio</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>

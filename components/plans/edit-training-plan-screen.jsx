@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useQueryClient } from '@tanstack/react-query';
@@ -18,6 +17,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Separado en dos componentes (igual que EditTeamScreen): este resuelve
 // loading/not-found — el plan puede no estar todavía en el store si se
@@ -44,16 +44,7 @@ function EditTrainingPlanScreenContent({ planId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-training-plan-not-found-label" testID="edit-training-plan-not-found-label">
           No encontramos este plan.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="edit-training-plan-not-found-back-button"
-          onPress={() => router.back()}
-          testID="edit-training-plan-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-training-plan-not-found-back-button-label" testID="edit-training-plan-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="edit-training-plan-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -114,24 +105,15 @@ function EditTrainingPlanForm({ plan, planId }) {
 
           <TrainingPlanFormFields form={form} />
 
-          <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-            disabled={submitting}
-            nativeID="edit-training-plan-save-button"
+          <Button
+            icon="check"
+            idPrefix="edit-training-plan-save-button"
+            label="Guardar cambios"
+            level="primary"
+            loading={submitting}
             onPress={handleSubmit}
-            testID="edit-training-plan-save-button"
-          >
-            {submitting ? (
-              <ActivityIndicator color={colors.onPrimary} />
-            ) : (
-              <>
-                <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="edit-training-plan-save-button-label" testID="edit-training-plan-save-button-label">
-                  Guardar cambios
-                </Text>
-              </>
-            )}
-          </Pressable>
+            size="lg"
+          />
         </ScreenCard>
       </ScrollView>
       </PageReveal>

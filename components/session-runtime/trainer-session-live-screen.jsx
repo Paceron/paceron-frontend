@@ -31,6 +31,7 @@ import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { useSessionMessages, useSendSessionMessage } from '../../hooks/use-session-messages.js';
 import { SessionMessagesModal } from './session-messages-modal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Runtime de la sesión PRESENCIAL para el ENTRENADOR -- mapa con los
 // corredores conectados arriba, controles abajo. A diferencia de
@@ -644,45 +645,41 @@ function TrainerSessionLiveScreenContent() {
       {!fullscreenMap && (
         <View className="gap-3 p-4" nativeID="trainer-session-live-controls" testID="trainer-session-live-controls">
           <View className="flex-row gap-3" nativeID="trainer-session-live-controls-row-1" testID="trainer-session-live-controls-row-1">
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light bg-surface-light active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-attendance-button"
+            <Button
+              className="flex-1"
+              icon="clipboard-check-outline"
+              idPrefix="trainer-session-live-attendance-button"
+              label="Asistencia"
               onPress={() => setAttendanceVisible(true)}
-              testID="trainer-session-live-attendance-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={22} />
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-live-attendance-button-label" testID="trainer-session-live-attendance-button-label">Asistencia</Text>
-            </Pressable>
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light bg-surface-light active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-messages-button"
+              size="lg"
+            />
+            <Button
+              className="flex-1"
+              icon="message-text-outline"
+              idPrefix="trainer-session-live-messages-button"
+              label="Mensajes"
               onPress={() => setMessagesVisible(true)}
-              testID="trainer-session-live-messages-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="message-text-outline" size={22} />
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-live-messages-button-label" testID="trainer-session-live-messages-button-label">Mensajes</Text>
-            </Pressable>
+              size="lg"
+            />
           </View>
 
           <View className="flex-row gap-3" nativeID="trainer-session-live-controls-row-2" testID="trainer-session-live-controls-row-2">
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light bg-surface-light active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-participants-button"
+            <Button
+              className="flex-1"
+              icon="account-group-outline"
+              idPrefix="trainer-session-live-participants-button"
+              label="Participantes"
               onPress={() => setParticipantsVisible(true)}
-              testID="trainer-session-live-participants-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-group-outline" size={22} />
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-live-participants-button-label" testID="trainer-session-live-participants-button-label">Participantes</Text>
-            </Pressable>
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light bg-surface-light active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-feed-button"
+              size="lg"
+            />
+            <Button
+              className="flex-1"
+              icon="clipboard-text-clock-outline"
+              idPrefix="trainer-session-live-feed-button"
+              label="Registros"
               onPress={() => setFeedVisible(true)}
-              testID="trainer-session-live-feed-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-text-clock-outline" size={22} />
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-live-feed-button-label" testID="trainer-session-live-feed-button-label">Registros</Text>
-            </Pressable>
+              size="lg"
+            />
           </View>
 
           <DragToFinishButton idPrefix="trainer-session-live-finish" label="Deslizá para finalizar la sesión" onTrigger={handleFinishTrigger} ref={dragRef} />

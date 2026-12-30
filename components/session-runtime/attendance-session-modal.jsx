@@ -12,6 +12,7 @@ import { formatSessionDate } from '../attendance/attendance-selection-panel.jsx'
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Empaqueta components/attendance/ (AttendanceGrid + AttendanceQrModal, sin
 // modificarlos) para una sesión YA CONOCIDA -- sin el selector team→grupo→
@@ -122,17 +123,7 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
                 Asistencia
               </Text>
               <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
-                <Pressable
-                  className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
-                  nativeID={`${idPrefix}-qr-button`}
-                  onPress={() => setQrModalVisible(true)}
-                  testID={`${idPrefix}-qr-button`}
-                >
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-qr-button-label`} testID={`${idPrefix}-qr-button-label`}>
-                    Mostrar QR
-                  </Text>
-                </Pressable>
+                <Button icon="qrcode" idPrefix={`${idPrefix}-qr-button`} label="Mostrar QR" onPress={() => setQrModalVisible(true)} size="sm" />
                 <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={handleRequestClose} testID={`${idPrefix}-close-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
                 </Pressable>

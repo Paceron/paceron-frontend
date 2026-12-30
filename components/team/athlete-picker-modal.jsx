@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
+import { Button } from '../shared/button.jsx';
 
 // Selector de corredor del entrenador (web) para "Ver registros" de un día
 // pasado (spec 2026-09-24, sección 4). Lista de atletas del equipo con
@@ -113,27 +114,15 @@ export function AthletePickerModal({ visible, onClose, teamId, excludeUserId, ti
           </ScrollView>
 
           <View className="mt-4 flex-row gap-3" nativeID="athlete-picker-modal-actions" testID="athlete-picker-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              nativeID="athlete-picker-modal-cancel-button"
-              onPress={handleCancelAndReset}
-              testID="athlete-picker-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="athlete-picker-modal-cancel-label" testID="athlete-picker-modal-cancel-label">
-                Cancelar
-              </Text>
-            </Pressable>
-            <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${selectedId ? '' : 'opacity-50'}`}
+            <Button className="flex-1" idPrefix="athlete-picker-modal-cancel-button" label="Cancelar" onPress={handleCancelAndReset} />
+            <Button
+              className="flex-1"
               disabled={!selectedId}
-              nativeID="athlete-picker-modal-confirm-button"
+              idPrefix="athlete-picker-modal-confirm-button"
+              label="Confirmar"
+              level="primary"
               onPress={handleConfirm}
-              testID="athlete-picker-modal-confirm-button"
-            >
-              <Text className="text-sm font-semibold text-on-primary" nativeID="athlete-picker-modal-confirm-label" testID="athlete-picker-modal-confirm-label">
-                Confirmar
-              </Text>
-            </Pressable>
+            />
           </View>
         </View>
       </View>

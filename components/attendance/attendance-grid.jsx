@@ -7,6 +7,7 @@ import { AttendanceGridSkeleton } from './attendance-grid-skeleton.jsx';
 import { AttendanceMetricCards } from './attendance-metric-cards.jsx';
 import { AttendanceRow } from './attendance-row.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Grilla de asistencia de la sesión elegida: las tres tarjetas de métricas, el
 // buscador, el orden, la barra de guardado masivo y las filas.
@@ -60,15 +61,13 @@ export function AttendanceGrid({
         <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-error-text`} testID={`${idPrefix}-error-text`}>
           Revisá que la sesión siga siendo presencial y que administrés el equipo.
         </Text>
-        <Pressable
+        <Button
           accessibilityLabel="Reintentar la carga de asistencia"
-          className="mx-auto mt-4 h-11 items-center justify-center rounded-xl border border-line-light px-6 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-          nativeID={`${idPrefix}-error-retry`}
+          className="mx-auto mt-4"
+          idPrefix={`${idPrefix}-error-retry`}
+          label="Reintentar"
           onPress={onRetry}
-          testID={`${idPrefix}-error-retry`}
-        >
-          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-error-retry-label`} testID={`${idPrefix}-error-retry-label`}>Reintentar</Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -184,29 +183,17 @@ export function AttendanceGrid({
             existe (renderiza el glyph de fallback, un "?"), y el nombre correcto
             es `sort-alphabetical-*`. */}
         <IconTooltip idPrefix={`${idPrefix}-sort-toggle-tooltip`} label="Ordenar la lista alfabéticamente" wrap>
-          <Pressable
+          <Button
             accessibilityLabel={sortOrder === 'asc'
               ? 'Orden actual: de la A a la Z. Tocar para ordenar de la Z a la A'
               : 'Orden actual: de la Z a la A. Tocar para ordenar de la A a la Z'}
-          // Verde `primary` (#8cc63e), el mismo del botón de Código QR: los tres
-          // botones de la pantalla comparten color y forma, y el buscador queda
-          // como el único control de superficie blanca — que es lo que hace
-          // evidente cuál se escribe y cuáles se accionan. Texto casi negro
-          // (`#111518`, el `onPrimary` del repo) e ícono BLANCO, igual que el QR.
-          className="h-11 shrink-0 flex-row items-center gap-1.5 rounded-xl bg-primary px-3 active:bg-primary-press"
-          nativeID={`${idPrefix}-sort-toggle`}
-          onPress={() => setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))}
-          testID={`${idPrefix}-sort-toggle`}
-        >
-          <MaterialCommunityIcons
-            color="#ffffff"
-            name={sortOrder === 'asc' ? 'sort-alphabetical-ascending' : 'sort-alphabetical-descending'}
-            size={18}
+            className="shrink-0"
+            icon={sortOrder === 'asc' ? 'sort-alphabetical-ascending' : 'sort-alphabetical-descending'}
+            idPrefix={`${idPrefix}-sort-toggle`}
+            label={sortOrder === 'asc' ? 'A–Z' : 'Z–A'}
+            level="primary"
+            onPress={() => setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))}
           />
-          <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-sort-label`} testID={`${idPrefix}-sort-label`}>
-            {sortOrder === 'asc' ? 'A–Z' : 'Z–A'}
-          </Text>
-        </Pressable>
         </IconTooltip>
 
         {/* Refrescar va acá, al lado del buscador y del orden, y no en la card de

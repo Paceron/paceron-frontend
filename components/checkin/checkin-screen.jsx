@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
@@ -8,6 +8,7 @@ import { usePermissions } from '../../hooks/use-user.js';
 import { CheckinScanner } from './checkin-scanner.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Gate de la pantalla de check-in del corredor: se entra con perfil corredor y
 // en mobile (requisito 1). La cámara, el overlay de espera y el resultado viven
@@ -62,15 +63,13 @@ function PlatformNotice() {
           <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-web-hint" testID="checkin-web-hint">
             El escaneo del QR de la sesión se hace con la cámara, y eso solo funciona en la app de Paceron. Abrí la app en el teléfono y escaneá el QR desde el menú.
           </Text>
-          <Pressable
+          <Button
             accessibilityLabel="Volver al inicio"
-            className="mt-5 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="checkin-web-back-button"
+            className="mt-5"
+            idPrefix="checkin-web-back-button"
+            label="Volver"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            testID="checkin-web-back-button"
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-web-back-label" testID="checkin-web-back-label">Volver</Text>
-          </Pressable>
+          />
         </View>
       </ScreenCard>
     </View>
@@ -114,15 +113,13 @@ function TrainerProfileNotice({ hasRunnerRole }) {
               ? 'Estás mirando la app con el perfil de entrenador. Cambiá al perfil de corredor para registrar asistencia escaneando el QR.'
               : 'Necesitás un perfil de corredor para registrar asistencia escaneando el QR de la sesión.'}
           </Text>
-          <Pressable
+          <Button
             accessibilityLabel="Volver al inicio"
-            className="mt-5 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="checkin-role-back-button"
+            className="mt-5"
+            idPrefix="checkin-role-back-button"
+            label="Volver"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-            testID="checkin-role-back-button"
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-role-back-label" testID="checkin-role-back-label">Volver</Text>
-          </Pressable>
+          />
         </View>
       </ScreenCard>
     </View>

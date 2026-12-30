@@ -21,7 +21,7 @@ function formatPace(minutesPerKm) {
 function formatPeakSpeed(kmh) {
   const value = Number(kmh);
   if (kmh == null || !Number.isFinite(value)) return '—';
-  return `${value.toFixed(1)} km/h`;
+  return `${value.toFixed(1).replace('.', ',')} km/h`;
 }
 
 function formatCount(value) {

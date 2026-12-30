@@ -13,6 +13,7 @@ import { LEVEL_OPTIONS } from './team-general-info-fields.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { getTeamJoinState } from '../../utils/team-join-state.js';
+import { Button } from '../shared/button.jsx';
 
 const ID_PREFIX = 'team-search-preview-modal';
 
@@ -215,22 +216,14 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
             {primaryAction || secondaryAction ? (
               <View className="flex-row gap-2" nativeID={`${ID_PREFIX}-actions`} testID={`${ID_PREFIX}-actions`}>
                 {secondaryAction ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    className="h-11 flex-1 flex-row items-center justify-center rounded-xl border border-line-light px-4 active:opacity-80 disabled:opacity-60 dark:border-slate-700"
-                    disabled={secondaryAction.disabled || secondaryAction.loading}
-                    nativeID={`${ID_PREFIX}-secondary-button`}
+                  <Button
+                    className="flex-1"
+                    disabled={secondaryAction.disabled}
+                    idPrefix={`${ID_PREFIX}-secondary-button`}
+                    label={secondaryAction.label}
+                    loading={secondaryAction.loading}
                     onPress={secondaryAction.onPress}
-                    testID={`${ID_PREFIX}-secondary-button`}
-                  >
-                    {secondaryAction.loading ? (
-                      <ActivityIndicator color={colors.onSurfaceVariant} size="small" />
-                    ) : (
-                      <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-secondary-label`} testID={`${ID_PREFIX}-secondary-label`}>
-                        {secondaryAction.label}
-                      </Text>
-                    )}
-                  </Pressable>
+                  />
                 ) : null}
                 {primaryAction ? (
                   <Pressable

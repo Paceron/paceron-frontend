@@ -47,7 +47,7 @@ describe('comparison-format', () => {
 
   it('formats distance deviations', () => {
     expect(formatDistanceDeviation(-250)).toBe('−250 m');
-    expect(formatDistanceDeviation(1250)).toBe('+1.25 km');
+    expect(formatDistanceDeviation(1250)).toBe('+1,25 km');
     expect(formatDistanceDeviation(0.2)).toBe('±0 m');
     expect(formatDistanceDeviation(null)).toBeNull();
   });
@@ -61,7 +61,7 @@ describe('comparison-format', () => {
   it('labels the planned target, never as zero', () => {
     expect(plannedTargetLabel({ minutes: 10 })).toBe('10 min');
     expect(plannedTargetLabel({ distanceM: 400 })).toBe('400 m');
-    expect(plannedTargetLabel({ minutes: 10, distanceM: 1000 })).toBe('10 min · 1.00 km');
+    expect(plannedTargetLabel({ minutes: 10, distanceM: 1000 })).toBe('10 min · 1,00 km');
     expect(plannedTargetLabel({ minutes: null, distanceM: null })).toBe(NO_TARGET_LABEL);
     expect(plannedExerciseLabel({ sets: 2, minutes: 10 })).toBe('2 × 10 min');
     expect(plannedExerciseLabel({ sets: 1 })).toBe('1 × serie');
@@ -101,7 +101,7 @@ describe('comparison-format', () => {
   it('labels totals with or without a planned target', () => {
     expect(totalsDurationLabel({ plannedDurationMs: 1800000, actualDurationMs: 902340 })).toBe('30:00 vs 15:02');
     expect(totalsDurationLabel({ plannedDurationMs: null, actualDurationMs: 60000 })).toBe('01:00');
-    expect(totalsDistanceLabel({ plannedDistanceM: 1200, actualDistanceM: 1100 })).toBe('1.20 km vs 1.10 km');
+    expect(totalsDistanceLabel({ plannedDistanceM: 1200, actualDistanceM: 1100 })).toBe('1,20 km vs 1,10 km');
     expect(totalsDistanceLabel({ plannedDistanceM: null, actualDistanceM: 0 })).toBe('0 m');
   });
 

@@ -8,6 +8,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useAuthStore } from '../../store/auth-store.js';
 import { WEB_ORIGIN } from '../../config/env.js';
+import { Button } from '../shared/button.jsx';
 
 // Rama nativa de CheckoutFlow — WebView cargando la misma página web del
 // checkout (app/checkout.jsx), en vez de duplicar UI nativa o salir a un
@@ -117,16 +118,7 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
             <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkout-flow-modal-error-label" testID="checkout-flow-modal-error-label">
               No pudimos cargar el checkout.
             </Text>
-            <Pressable
-              className="rounded-xl bg-primary px-6 py-2.5 hover:bg-primary-hover active:bg-primary-press"
-              nativeID="checkout-flow-modal-retry-button"
-              onPress={handleRetry}
-              testID="checkout-flow-modal-retry-button"
-            >
-              <Text className="text-sm font-semibold text-on-primary" nativeID="checkout-flow-modal-retry-button-label" testID="checkout-flow-modal-retry-button-label">
-                Reintentar
-              </Text>
-            </Pressable>
+            <Button idPrefix="checkout-flow-modal-retry-button" label="Reintentar" level="primary" onPress={handleRetry} />
           </View>
         ) : (
           <View className="flex-1" nativeID="checkout-flow-modal-webview-wrap" testID="checkout-flow-modal-webview-wrap">

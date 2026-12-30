@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -18,10 +16,10 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 function CreateTrainingPlanScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const { createPlan } = useTrainingPlanMutations();
@@ -70,24 +68,15 @@ function CreateTrainingPlanScreenContent() {
 
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />
 
-          <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
-            disabled={submitting}
-            nativeID="create-training-plan-save-button"
+          <Button
+            icon="check"
+            idPrefix="create-training-plan-save-button"
+            label="Crear plan"
+            level="primary"
+            loading={submitting}
             onPress={handleSubmit}
-            testID="create-training-plan-save-button"
-          >
-            {submitting ? (
-              <ActivityIndicator color={colors.onPrimary} />
-            ) : (
-              <>
-                <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="create-training-plan-save-button-label" testID="create-training-plan-save-button-label">
-                  Crear plan
-                </Text>
-              </>
-            )}
-          </Pressable>
+            size="lg"
+          />
         </ScreenCard>
       </ScrollView>
       </PageReveal>

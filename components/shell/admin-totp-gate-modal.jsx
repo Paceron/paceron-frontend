@@ -6,6 +6,7 @@ import { useTotpStatus, useVerifyTotp } from '../../hooks/use-totp.js';
 import { OtpInput } from '../forms/otp-input.jsx';
 import { TotpEnrollmentForm } from '../shared/totp-enrollment-form.jsx';
 import { validateOtpCode } from '../../utils/otp-validators.js';
+import { Button } from '../shared/button.jsx';
 
 // Se interpone entre "Administración" y enterAdminMode() SIEMPRE (D9,
 // modulo-administrador-sistema, decisión del usuario 2026-12-19): sin 2FA
@@ -88,15 +89,13 @@ export function AdminTotpGateModal({ visible, userId, onCancel, onVerified }) {
               <OtpInput error={codeError ?? serverError} label="Código" onChange={(v) => { setCode(v); setTouched(true); }} value={code} />
 
               <View className="flex-row gap-3" nativeID="admin-totp-gate-modal-actions" testID="admin-totp-gate-modal-actions">
-                <Pressable
-                  className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                <Button
+                  className="flex-1"
                   disabled={verifyMutation.isPending}
-                  nativeID="admin-totp-gate-modal-cancel-button"
+                  idPrefix="admin-totp-gate-modal-cancel-button"
+                  label="Cancelar"
                   onPress={handleClose}
-                  testID="admin-totp-gate-modal-cancel-button"
-                >
-                  <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="admin-totp-gate-modal-cancel-label" testID="admin-totp-gate-modal-cancel-label">Cancelar</Text>
-                </Pressable>
+                />
                 <Pressable
                   className={`h-11 flex-1 items-center justify-center rounded-xl ${!validateOtpCode(code) ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
                   disabled={verifyMutation.isPending}

@@ -13,6 +13,7 @@ import { DayGrid } from '../calendar/day-grid.jsx';
 import { CalendarDayOverflowActions } from './calendar-day-overflow-actions.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { AssignmentDetailOverlay } from '../calendar/assignment-detail-overlay.jsx';
+import { Button } from '../shared/button.jsx';
 
 const idPrefix = 'group-day-content-modal';
 const PILL_TEXT_CLASS = 'text-xs font-semibold text-on-light dark:text-slate-200';
@@ -73,31 +74,17 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
       </View>
 
       <View className="flex-row gap-2" nativeID={`${panelId}-actions`} testID={`${panelId}-actions`}>
-        <Pressable
-          accessibilityRole="button"
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light bg-surface-light-2 px-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
-          nativeID={`${panelId}-edit`}
-          onPress={() => onEdit(assignment)}
-          testID={`${panelId}-edit`}
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={14} />
-          <Text className={PILL_TEXT_CLASS} nativeID={`${panelId}-edit-label`} numberOfLines={1} testID={`${panelId}-edit-label`}>
-            Editar
-          </Text>
-        </Pressable>
+        <Button className="flex-1" icon="pencil-outline" idPrefix={`${panelId}-edit`} label="Editar" onPress={() => onEdit(assignment)} size="sm" />
         {isTraining && !closed && (
-          <Pressable
-            accessibilityRole="button"
-            className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-100 px-2 active:opacity-70 dark:border-amber-800 dark:bg-amber-900/30"
-            nativeID={`${panelId}-cancel`}
+          <Button
+            className="flex-1"
+            icon="calendar-remove-outline"
+            idPrefix={`${panelId}-cancel`}
+            label="Cancelar sesión"
+            level="warn"
             onPress={() => onCancel(assignment)}
-            testID={`${panelId}-cancel`}
-          >
-            <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={14} />
-            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-400" nativeID={`${panelId}-cancel-label`} numberOfLines={1} testID={`${panelId}-cancel-label`}>
-              Cancelar sesión
-            </Text>
-          </Pressable>
+            size="sm"
+          />
         )}
       </View>
       </View>

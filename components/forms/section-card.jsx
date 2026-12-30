@@ -55,7 +55,7 @@ export function SectionCard({ title, icon, children, collapsible = false, collap
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-down" size={18} />
             </Animated.View>
           )}
-          <MaterialCommunityIcons color={style.icon ? colors[style.icon] : colors.onSurfaceVariant} name={icon} size={18} />
+          {icon ? <MaterialCommunityIcons color={style.icon ? colors[style.icon] : colors.onSurfaceVariant} name={icon} size={18} /> : null}
           <Text className={`text-base font-bold ${style.title}`} nativeID={`${scope}-title`} testID={`${scope}-title`}>{title}</Text>
           {headerRight}
         </Header>

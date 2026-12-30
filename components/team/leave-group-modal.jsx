@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Mismo patrón que ExpelRunnerModal/DeleteTeamModal. A diferencia de esas
 // dos, es una acción del propio corredor sobre sí mismo, no de quien
@@ -40,28 +41,8 @@ export function LeaveGroupModal({ visible, groupName, onCancel, onConfirm }) {
           </Text>
 
           <View nativeID="leave-group-modal-actions" testID="leave-group-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="leave-group-modal-cancel-button"
-              testID="leave-group-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={loading}
-              onPress={handleCancel}
-            >
-              <Text nativeID="leave-group-modal-cancel-label" testID="leave-group-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Cancelar</Text>
-            </Pressable>
-            <Pressable
-              nativeID="leave-group-modal-confirm-button"
-              testID="leave-group-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80"
-              disabled={loading}
-              onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" size="small" />
-              ) : (
-                <Text nativeID="leave-group-modal-confirm-label" testID="leave-group-modal-confirm-label" className="text-sm font-semibold text-white">Salir</Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" disabled={loading} idPrefix="leave-group-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
+            <Button className="flex-1" idPrefix="leave-group-modal-confirm-button" label="Salir" level="danger" loading={loading} onPress={handleConfirm} />
           </View>
         </Pressable>
       </Pressable>

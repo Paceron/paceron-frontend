@@ -34,6 +34,7 @@ jest.mock('../components/plans/attach-to-session-picker.jsx', () => ({ AttachToS
 jest.mock('../components/plans/usage-list-modal.jsx', () => ({ UsageListModal: 'UsageListModal' }));
 jest.mock('../components/shared/skeleton.jsx', () => ({ SkeletonBlock: 'SkeletonBlock', SkeletonPulse: 'SkeletonPulse' }));
 jest.mock('../components/shared/error-state.jsx', () => ({ ErrorState: 'ErrorState' }));
+jest.mock('../components/shared/button.jsx', () => ({ Button: 'Button' }));
 
 import { sessionsUsingExercise, exercisesWithUsage } from '../components/plans/exercises-catalog-tab.jsx';
 

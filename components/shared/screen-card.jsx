@@ -9,7 +9,7 @@ import { isWeb } from '../../utils/platform.js';
 export function ScreenCard({ children, padded = true, nativeID, testID, style, maxWidthClassName = 'max-w-3xl' }) {
   return (
     <View
-      className={`w-full self-center ${padded ? 'px-4 pb-10 pt-4' : ''} ${isWeb ? maxWidthClassName : ''}`}
+      className={`w-full self-center ${padded ? 'pb-6' : ''} ${isWeb ? maxWidthClassName : ''}`}
       nativeID={nativeID}
       style={style}
       testID={testID}

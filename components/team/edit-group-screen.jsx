@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -22,6 +21,7 @@ import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Formulario chico: nombre + descripción — mismos campos que ya usa
 // GroupListEditor para agregar un grupo nuevo. Asignar un plan a este
@@ -72,16 +72,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
         <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-group-not-found-label" testID="edit-group-not-found-label">
           No encontramos este grupo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
-          nativeID="edit-group-not-found-back-button"
-          onPress={() => guardedClose(() => router.back())}
-          testID="edit-group-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-group-not-found-back-button-label" testID="edit-group-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="edit-group-not-found-back-button" label="Volver" level="primary" onPress={() => guardedClose(() => router.back())} />
       </View>
     );
   }
@@ -134,24 +125,16 @@ function EditGroupScreenContent({ teamId, groupId }) {
           <InputField dense error={error} label="Nombre del grupo" onChange={(text) => { setName(text); if (error) setError(null); }} placeholder="Ej. Grupo avanzado" value={name} />
           <InputField dense label="Descripción del grupo (opcional)" multiline numberOfLines={2} onChange={setDescription} placeholder="Ej. Corredores con mayor volumen y ritmo." value={description} />
 
-          <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
-            disabled={submitting}
-            nativeID="edit-group-save-button"
+          <Button
+            className="mt-2"
+            icon="check"
+            idPrefix="edit-group-save-button"
+            label="Guardar cambios"
+            level="primary"
+            loading={submitting}
             onPress={handleSubmit}
-            testID="edit-group-save-button"
-          >
-            {submitting ? (
-              <ActivityIndicator color={colors.onPrimary} size="small" />
-            ) : (
-              <>
-                <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="edit-group-save-button-label" testID="edit-group-save-button-label">
-                  Guardar cambios
-                </Text>
-              </>
-            )}
-          </Pressable>
+            size="lg"
+          />
         </SectionCard>
       </ScreenCard>
     </ScrollView>
