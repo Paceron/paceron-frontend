@@ -35,3 +35,25 @@ test('un tipo sin pendientes no aparece', () => {
   expect(groupHomePending(buildHomePending({ invitationsCount: 1 }, NOW)).map((g) => g.kind)).toEqual(['answer']);
   expect(groupHomePending([])).toEqual([]);
 });
+
+describe('cruces de horario', () => {
+  const day = (date, name, timeFrom, presencialCollision = null) => ({ date, timeFrom, presencialCollision, sessionInstance: { name } });
+  const days = [
+    day('2027-01-05', 'Pasadas', '07:30', { conflicts: [] }),
+    day('2027-01-02', 'Fondo', '07:00', { conflicts: [] }),
+    day('2027-01-02', 'Series', '07:30', { conflicts: [] }),
+    day('2027-01-03', 'Suave', '08:00'),
+  ];
+
+  test('uno por día, en orden, con las sesiones que se pisan', () => {
+    const items = buildHomePending({ days, isTrainer: true });
+    expect(items.map((i) => i.key)).toEqual(['conflict-2027-01-02', 'conflict-2027-01-05']);
+    expect(items[0].detail).toBe('07:00 Fondo y 07:30 Series');
+    expect(items[0].route).toBe('/administered-calendar?date=2027-01-02');
+    expect(groupHomePending(items).map((g) => g.kind)).toEqual(['conflict']);
+  });
+
+  test('el corredor no los ve', () => {
+    expect(buildHomePending({ days, isTrainer: false })).toEqual([]);
+  });
+});

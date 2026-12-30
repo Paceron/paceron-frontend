@@ -2516,3 +2516,11 @@ segundo fan-out, un resumen mínimo del feedback. Con eso el frontend reemplaza 
 una sola y puede bajar la frecuencia del polling de respaldo. Mientras no exista, el frontend
 mantiene las queries por miembro (correctas, pero no escalan) y el WS como fuente de actualización
 en vivo.
+
+## Gap 48 — las competencias no tenían nombre
+
+> **Backend listo, sin desplegar.** `competition.name` (`varchar(60)`, opcional para las
+> competencias viejas) en el alta, el listado y el detalle: rama `feature/competition-name`,
+> PR #149 del backend. El alta del front lo pide siempre. Contra un backend sin ese cambio
+> el campo se ignora y las competencias se muestran con el título armado ("Trayectoria de
+> 1,20 km", "Entrenamientos realizados"), igual que las anteriores a este cambio.

@@ -116,7 +116,7 @@ components:
 
 # Design System: Paceron
 
-> **Estado: dirección acordada para migrar, no descripción exacta del código de hoy.** Donde la app todavía difiere está anotado en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md) y se ve aplicado en la dirección **Paceron** de los [mockups](docs/superpowers/mockups/2026-12-01-home-modernization/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
+> **Estado: aplicado en la app.** Lo que falta está en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md) y se ve aplicado en la dirección **Paceron** de los [mockups](docs/superpowers/mockups/2026-12-01-home-modernization/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
 
 ## Overview
 
@@ -280,7 +280,7 @@ La pantalla **Sistema visual** de los mockups los muestra todos, con cada estado
 - **Estado:** punto y texto si es normal, con fondo si pide atención.
 
 ### Cards
-`SectionCard` para secciones, con sus variantes `warning` y `rose` para avisos. `StatTile` para un número con su rótulo.
+`SectionCard` para secciones, con sus variantes `warning` y `rose` para avisos. `FigureStrip` para una o varias cifras con su rótulo.
 
 ### Tabs
 `TabBar`: texto con subrayado de 3 px en la activa, sin caja, para que no parezcan botones. Para elegir entre dos o tres opciones del mismo dato (Bruto/Neto, Presencial/Asíncrona), control segmentado. No más de dos niveles.
@@ -325,12 +325,12 @@ De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-
 
 ## Pendiente de migrar
 
-| Tema | Hoy en la app | Destino |
-|---|---|---|
-| Botones | cada pantalla arma el suyo, ya con forma y tonos nuevos | `Button` compartido |
-| Grupos | sin color propio | color fijo por grupo |
-| Composición | columna angosta en casi todas las pantallas | la de cada patrón de arriba |
-| Cifras tabulares | casi sin uso | KPIs, montos, tiempos y tablas |
-| Contrato de estilos | `docs/STYLE_CONTRACT.md` con hex viejos | reemplazado por este documento |
+La app ya usa esta dirección en todas las pantallas. Queda abierto:
+
+| Tema | Estado |
+|---|---|
+| Prueba en dispositivo | sesión en vivo, arrastre de ejercicios, mapas y pago |
+| Administración | Soporte y Términos muestran un aviso hasta que existan sus pantallas |
+| Contrato de estilos | `docs/STYLE_CONTRACT.md` quedó reemplazado por este documento |
 
 Estado por etapa: [plan](docs/superpowers/plans/2026-12-30-paceron-redesign.md).

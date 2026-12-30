@@ -173,7 +173,7 @@ export function AuthenticatedHomeScreen() {
               </View>
             </HomeReveal>
             <NextTrainingBannerView state={nextTrainingState} />
-            <HomePendingCard trainerKpis={activeRole === 'trainer' ? trainerKpis.data : null} />
+            <HomePendingCard days={nextTrainingState.days} trainerKpis={activeRole === 'trainer' ? trainerKpis.data : null} />
             {activeRole === 'trainer' ? (
               <>
                 <HomeReveal delay={60} idPrefix="authenticated-home-agenda-reveal">
