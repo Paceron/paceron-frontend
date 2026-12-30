@@ -31,6 +31,7 @@ import { PaymentsChartCard, PaymentsHero, PaymentsMonthAccount, PaymentsTeamsCar
 import { PaymentsFilters, PaymentsHistoryFilters } from './payments-filters.jsx';
 import { PaymentsList } from './payments-list.jsx';
 import { PaymentsOwedCard } from './payments-owed-card.jsx';
+import { RunnerSubscriptions, TrainerSubscriptions } from './subscriptions-tab.jsx';
 import { PaymentsScreenSkeleton } from './payments-screen-skeleton.jsx';
 
 // Cuántos meses corre la ventana del gráfico cada flecha: los mismos que muestra.
@@ -38,15 +39,16 @@ const WINDOW_MONTHS = 6;
 
 // Primero Cobros y después Pagos. Las métricas de cobros (dashboard) viven solo
 // en la pestaña de Cobros: en Pagos no aplican, son los pagos que hizo él.
-const TRAINER_TABS = [
-  { id: 'received', label: 'Cobros', icon: 'cash-plus' },
+const RUNNER_TABS = [
   { id: 'history', label: 'Pagos', icon: 'receipt-text-outline' },
+  { id: 'subscriptions', label: 'Suscripciones', icon: 'autorenew' },
 ];
+const TRAINER_TABS = [{ id: 'received', label: 'Cobros', icon: 'cash-plus' }, ...RUNNER_TABS];
 
 function PaymentsScreenContent() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { from } = useLocalSearchParams();
+  const { from, tab: tabParam } = useLocalSearchParams();
   const colors = useThemeColors();
   const isNarrowWeb = useIsNarrowWeb();
   const isWide = isWeb && !isNarrowWeb;
@@ -58,8 +60,9 @@ function PaymentsScreenContent() {
   // ve solo su historial de pagos.
   const isTrainer = activeRole === 'trainer' && roles.some((r) => r.name === 'entrenador');
 
-  const [tab, setTab] = useState('received');
-  const activeTab = isTrainer ? tab : 'history';
+  const [tab, setTab] = useState(tabParam ?? 'received');
+  const tabs = isTrainer ? TRAINER_TABS : RUNNER_TABS;
+  const activeTab = tabs.some((item) => item.id === tab) ? tab : tabs[0].id;
   const [teamId, setTeamId] = useState('');
   const [payerId, setPayerId] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -228,7 +231,9 @@ function PaymentsScreenContent() {
       activeTab === 'received' ? summary.refetch() : null,
       activeTab === 'received' && until ? windowQuery.refetch() : null,
       activeTab === 'history' ? upcoming.refetch() : null,
-      activeList.refetch(),
+      activeTab === 'subscriptions'
+        ? Promise.all(['team-subscription', 'team-subscriptions', 'teams', 'teams-mine', 'subscription-current', 'mp-connect-status'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })))
+        : activeList.refetch(),
     ])
   );
 
@@ -247,7 +252,7 @@ function PaymentsScreenContent() {
   if (permissionsLoading) {
     return (
       <PaymentsScreenSkeleton
-        tabs={activeRole === 'trainer'}
+        tabs
         onBack={from === 'profile' ? () => router.back() : null}
       />
     );
@@ -293,9 +298,11 @@ function PaymentsScreenContent() {
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="payments-screen-container" testID="payments-screen-container">
         <ScreenHeader backLabel="Mi perfil" className="mb-2" idPrefix="payments-screen" onBack={from === 'profile' ? () => router.back() : undefined} title="Finanzas" />
 
-        {isTrainer ? <TabBar active={activeTab} onChange={setTab} scope="payments-screen-tabs" tabs={TRAINER_TABS} /> : null}
+        <TabBar active={activeTab} onChange={setTab} scope="payments-screen-tabs" tabs={tabs} />
 
-        {activeTab === 'received' ? (
+        {activeTab === 'subscriptions' ? (
+          isTrainer ? <TrainerSubscriptions trainerRole={roles.find((role) => role.name === 'entrenador')} userId={userId} /> : <RunnerSubscriptions userId={userId} />
+        ) : activeTab === 'received' ? (
           <>
             <PaymentsHero failed={summary.failed} isWide={isWide} loading={summary.loading} onRetry={() => summary.refetch()} summary={summary.summary} />
             <View className={isWide ? 'flex-row items-start gap-5' : ''} nativeID="payments-screen-columns" testID="payments-screen-columns">
