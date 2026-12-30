@@ -1,4 +1,5 @@
 import { Linking, Text, View } from 'react-native';
+import { displayName } from '../../utils/display-name.js';
 import { intensityLabel, planDistance, planSections, planTotals, targetText } from '../../utils/session-plan.js';
 import { SESSION_ROLE_META } from '../plans/exercise-kind-meta.js';
 import { Button } from '../shared/button.jsx';
@@ -22,7 +23,7 @@ function Exercise({ id, exercise, last, compact }) {
         {last ? null : <View className="w-0.5 flex-1 bg-line-light dark:bg-slate-700" nativeID={`${id}-line`} testID={`${id}-line`} />}
       </View>
       <View className={`min-w-0 flex-1 ${last ? '' : compact ? 'pb-4' : 'pb-5'}`} nativeID={`${id}-text`} testID={`${id}-text`}>
-        <Text className="text-[15px] font-bold leading-5 text-on-light dark:text-white" nativeID={`${id}-name`} testID={`${id}-name`}>{exercise.name}</Text>
+        <Text className="text-[15px] font-bold leading-5 text-on-light dark:text-white" nativeID={`${id}-name`} testID={`${id}-name`}>{displayName(exercise.name)}</Text>
         {target ? <Text className={`mt-0.5 font-semibold text-accent-deep dark:text-primary ${compact ? 'text-[14px]' : 'text-[16px]'}`} nativeID={`${id}-target`} style={TABULAR} testID={`${id}-target`}>{target}</Text> : null}
         {details ? <Text className="mt-0.5 text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-details`} testID={`${id}-details`}>{details}</Text> : null}
         {description && !compact ? <Text className="mt-1.5 text-sm leading-5 text-on-light dark:text-slate-300" nativeID={`${id}-description`} testID={`${id}-description`}>{description}</Text> : null}

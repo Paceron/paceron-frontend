@@ -9,6 +9,7 @@ import { formatMeters } from '../../utils/distance.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { ProgressBar } from '../shared/progress-bar.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { displayName } from '../../utils/display-name.js';
 
 function MenuToggle({ group, onOpenMenu, containerRef, idPrefix }) {
   const colors = useThemeColors();
@@ -70,7 +71,7 @@ export function TrainingsHistoryRow({ group, role, first, selectionMode, selecte
   const colors = useThemeColors();
   const wide = useContentIsWide();
   const id = `trainings-history-row-${group.id}`;
-  const name = group.sessionName ?? 'Sesión eliminada';
+  const name = displayName(group.sessionName) || 'Sesión eliminada';
   const mode = group.isPresencial ? 'Presencial' : 'Asíncrona';
   const duration = group.totalDurationMs > 0 ? formatClock(group.totalDurationMs) : '—';
   const distance = group.totalDistanceMeters > 0 ? formatMeters(group.totalDistanceMeters) : '—';

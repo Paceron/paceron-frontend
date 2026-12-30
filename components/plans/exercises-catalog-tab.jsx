@@ -27,6 +27,8 @@ import { Button } from '../shared/button.jsx';
 import { DetailBody, DetailHero } from '../shared/detail-hero.jsx';
 import { ProgressBar } from '../shared/progress-bar.jsx';
 import { KindIcon } from './exercise-line.jsx';
+import { ShowMoreList } from '../shared/show-more.jsx';
+import { displayName } from '../../utils/display-name.js';
 
 function ExerciseMenuButton({ exercise, onOpenMenu, containerRef }) {
   const colors = useThemeColors();
@@ -111,7 +113,7 @@ function ExerciseRow({ exercise, usedIn, maxUsage, onOpenMenu, containerRef, sel
       >
         {selectionMode ? <MaterialCommunityIcons color={checked ? colors.accent : colors.onSurfaceVariant} name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} /> : null}
         <View className="min-w-0 flex-1" nativeID={`${id}-info`} testID={`${id}-info`}>
-          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{exercise.name}</Text>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{displayName(exercise.name)}</Text>
           {wide || !stat ? null : <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-stat`} testID={`${id}-stat`}>{stat}</Text>}
         </View>
         {wide ? <Text className="w-[36%] text-[13px] text-on-light dark:text-slate-300" nativeID={`${id}-stat`} testID={`${id}-stat`}>{stat}</Text> : null}
@@ -141,7 +143,7 @@ function ExerciseDetail({ exercise, usedIn, cloning, onEdit, onClone, onDelete }
         )}
         idPrefix={id}
         subtitle={meta.label}
-        title={exercise.name}
+        title={displayName(exercise.name)}
       />
       <DetailBody idPrefix={id}>
         {stat ? <Text className="mb-4 text-xl font-bold text-on-light dark:text-white" nativeID={`${id}-stat`} testID={`${id}-stat`}>{stat}</Text> : null}
@@ -321,7 +323,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
             <Text accessibilityRole="header" className="text-sm font-bold text-on-light dark:text-white" nativeID={`exercises-catalog-group-${group.kind}-title`} testID={`exercises-catalog-group-${group.kind}-title`}>{EXERCISE_KIND_META[group.kind].label}</Text>
             <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`exercises-catalog-group-${group.kind}-count`} testID={`exercises-catalog-group-${group.kind}-count`}>{group.items.length}</Text>
           </View>
-          {group.items.map((exercise) => (
+          <ShowMoreList idPrefix={`exercises-catalog-group-${group.kind}`} items={group.items} renderItem={(exercise) => (
             <ExerciseRow
               checked={selectedIds.has(exercise.id)}
               containerRef={containerRef}
@@ -336,7 +338,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
               usedIn={usage.get(exercise.id) ?? []}
               wide={wide}
             />
-          ))}
+          )} />
         </View>
       ))}
     </View>

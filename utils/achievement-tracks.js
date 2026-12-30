@@ -32,7 +32,10 @@ function trackKey(achievement) {
   return achievement.family;
 }
 
-export const isUnlocked = (achievement) => Boolean(achievement?.unlockedAt);
+// Ganada si está registrada o si ya se llegó a la meta: el registro se hace al
+// terminar un entrenamiento, y puede faltar en los que son de antes. Esas no tienen
+// fecha.
+export const isUnlocked = (achievement) => Boolean(achievement?.unlockedAt) || (achievement?.threshold > 0 && achievement.count >= achievement.threshold);
 
 export function buildTracks(achievements = []) {
   const groups = new Map();
@@ -81,4 +84,4 @@ export function tierFor(track, step) {
   return index === last ? TIERS[Math.min(Math.max(last, 2), TIERS.length - 1)] : TIERS[Math.min(index, TIERS.length - 1)];
 }
 
-export const lastUnlocked = (achievements) => achievements.filter(isUnlocked).sort((a, b) => b.unlockedAt.localeCompare(a.unlockedAt))[0] ?? null;
+export const lastUnlocked = (achievements) => achievements.filter(isUnlocked).sort((a, b) => (b.unlockedAt ?? '').localeCompare(a.unlockedAt ?? ''))[0] ?? null;

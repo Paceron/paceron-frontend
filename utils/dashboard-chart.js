@@ -586,21 +586,6 @@ function clip100(n) {
   return round(clamp(n, 0, 100));
 }
 
-// Arco SVG entre dos ángulos. Ángulos en grados con la convención de pantalla
-// (0° a la derecha, creciendo hacia abajo porque la Y del SVG crece hacia
-// abajo): 180° es la izquierda, 270° es arriba, 360° es la derecha. El
-// sweep-flag en 1 es lo que hace que 180° → 360° recorra la semicircunferencia
-// de abajo, que es como se lee un gauge.
-function arcPath(cx, cy, r, fromDeg, toDeg) {
-  const rad = (deg) => (deg * Math.PI) / 180;
-  const x0 = round(cx + r * Math.cos(rad(fromDeg)));
-  const y0 = round(cy + r * Math.sin(rad(fromDeg)));
-  const x1 = round(cx + r * Math.cos(rad(toDeg)));
-  const y1 = round(cy + r * Math.sin(rad(toDeg)));
-  const largeArc = Math.abs(toDeg - fromDeg) > 180 ? 1 : 0;
-  return `M${x0} ${y0} A${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}`;
-}
-
 function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }

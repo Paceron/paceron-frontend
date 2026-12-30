@@ -1,3 +1,4 @@
+import { displayName } from '../../utils/display-name.js';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -45,7 +46,7 @@ function RecentTrainingRow({ training, onPress, first }) {
           </Text>
           <Text className="text-faint-light dark:text-slate-500" nativeID={`${idPrefix}-sep`} testID={`${idPrefix}-sep`}>·</Text>
           <Text className="flex-1 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
-            {training.sessionName}
+            {displayName(training.sessionName)}
           </Text>
         </View>
         <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>

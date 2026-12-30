@@ -1,4 +1,4 @@
-import { buildTracks, lastUnlocked, nearestTrack, tierFor, withUnit } from '../utils/achievement-tracks.js';
+import { buildTracks, isUnlocked, lastUnlocked, nearestTrack, tierFor, withUnit } from '../utils/achievement-tracks.js';
 import { buildAchievementUnlockMessage } from '../utils/achievement-unlock-message.js';
 
 const item = (id, family, threshold, unit, count, unlockedAt = null) => ({ id, family, threshold, unit, count, unlockedAt, name: id, iconName: id });
@@ -50,4 +50,15 @@ test('avisa lo que se acaba de ganar, junto si son varias', () => {
   const one = [{ ...before[0], unlockedAt: 'x' }, before[1]];
   expect(buildAchievementUnlockMessage(before, one)).toEqual({ text1: '¡Medalla nueva!', text2: 'A' });
   expect(buildAchievementUnlockMessage(before, before.map((x) => ({ ...x, unlockedAt: 'x' })))).toEqual({ text1: '¡2 medallas nuevas!', text2: 'A, B' });
+});
+
+test('una meta ya cumplida cuenta como ganada aunque falte el registro', () => {
+  const list = [
+    { id: 'a', family: 'volume', threshold: 10, count: 12, unlockedAt: null },
+    { id: 'b', family: 'volume', threshold: 50, count: 12, unlockedAt: null },
+    { id: 'c', family: 'sessions', threshold: 1, count: null, unlockedAt: '2026-10-01T00:00:00Z' },
+  ];
+  expect(list.map(isUnlocked)).toEqual([true, false, true]);
+  expect(lastUnlocked(list).id).toBe('c');
+  expect(lastUnlocked([list[0]]).id).toBe('a');
 });

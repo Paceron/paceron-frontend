@@ -1,3 +1,4 @@
+import { displayName } from './display-name.js';
 import { KIND_LABELS } from './calendar-kind-colors.js';
 import { addDays } from './calendar-view-range.js';
 import { pad2 } from './calendar-month-range.js';
@@ -17,9 +18,9 @@ export function monthGrid(year, month) {
 }
 
 export function assignmentTitle(assignment) {
-  if (assignment.kind === 'other') return assignment.otherName || KIND_LABELS.other;
-  if (assignment.kind === 'cancelled') return assignment.sessionInstance?.name || 'Sesión cancelada';
-  return assignment.sessionInstance?.name || KIND_LABELS.training;
+  if (assignment.kind === 'other') return displayName(assignment.otherName) || KIND_LABELS.other;
+  if (assignment.kind === 'cancelled') return displayName(assignment.sessionInstance?.name) || 'Sesión cancelada';
+  return displayName(assignment.sessionInstance?.name) || KIND_LABELS.training;
 }
 
 const hhmm = (time) => (time ? String(time).slice(0, 5) : null);

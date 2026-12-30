@@ -61,8 +61,8 @@ export function TrophyCaseTab() {
   const { achievements, loading, error, refetch } = useAchievements();
   const [open, setOpen] = useState(null);
   const tracks = useMemo(() => buildTracks(achievements), [achievements]);
-  const medals = tracks.flatMap((track) => track.steps.filter(isUnlocked).map((step) => ({ date: formatDisplayDate(step.unlockedAt.slice(0, 10)), key: step.id, name: step.name, step, track })))
-    .sort((a, b) => b.step.unlockedAt.localeCompare(a.step.unlockedAt));
+  const medals = tracks.flatMap((track) => track.steps.filter(isUnlocked).map((step) => ({ date: step.unlockedAt ? formatDisplayDate(step.unlockedAt.slice(0, 10)) : null, key: step.id, name: step.name, step, track })))
+    .sort((a, b) => (b.step.unlockedAt ?? '').localeCompare(a.step.unlockedAt ?? ''));
   const cups = stamps.competitions.map((stamp) => ({ date: stamp.grantedAt ? formatDisplayDate(stamp.grantedAt.slice(0, 10)) : '', key: String(stamp.id), name: stamp.sourceName }));
   const size = width >= 700 ? 84 : 68;
 

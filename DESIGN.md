@@ -161,6 +161,12 @@ Neutros con sesgo verde en claro, azul tinta en oscuro, y una sola lima de marca
 ### Grupos
 Cada grupo tiene un color fijo (`group-1` a `group-4`) en todas las pantallas: un cuadradito delante del nombre, o su tinte en el avatar y el calendario. Ninguno es verde, ámbar ni rojo, para que un grupo no parezca un estado.
 
+### Etapas de una sesión
+Entrada en calor en naranja, ejercicio principal en el verde de la marca y vuelta a la calma en azul (`SESSION_ROLE_META`), en el catálogo, los planes y lo que ve el corredor. El ícono sigue diciendo el tipo de ejercicio. El naranja nunca va en una etiqueta de estado, para que no se lea como advertencia.
+
+### Medallas
+Bronce, plata y oro son la única excepción a la paleta: van solo dentro de una medalla o una copa (`achievements/medal.jsx`), siempre sobre el verde o en gris si falta ganarla. Un día de racha sin completar es ámbar, nunca rojo.
+
 ### Modo administración
 - **Índigo** (`admin`): franja que avisa que se está en modo administración. Su tinte marca la sección y la fila elegidas. No se usa fuera de ese modo, y adentro la acción principal sigue siendo lima.
 
@@ -211,11 +217,13 @@ El ancho máximo del contenido es 1280 px, con márgenes de 16 px. El corte entr
 - **Calendario:** el detalle del día acompaña al mes en 1280 y va debajo en angosto, sin modal. Una cancelada queda visible y tachada.
 - **Registro** (asistencia): primero lo que falta, y los cambios sin guardar en una barra fija al pie con su botón.
 - **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho. Si varias filas comparten fecha, se escribe una sola vez.
-- **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo.
+- **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo. En Suscripciones, el corredor ve primero lo que tiene que pagar y el entrenador su plan al costado de sus equipos.
+- **Mi progreso:** la racha con sus tres meses en el bloque verde, después volumen por semana, marcas y la medalla más cercana. Una medalla que falta dice cuánto falta, no solo que está bloqueada.
+- **Notificaciones:** arriba lo que espera una respuesta, con su acción; abajo los avisos por cercanía (Hoy, Ayer, Esta semana, Antes). Se puede mirar lo del otro rol sin cambiar de rol.
 - **Grupos:** una card a lo ancho por grupo, con cuatro datos y sus corredores ordenados del que menos cumple al que más.
 - **Competencias:** la estructura de lista y detalle. El corredor ve primero su puesto y cuánto le falta para el de arriba; el entrenador, el avance del plazo o el trazado. Participantes, ranking e intentos van en una sola lista.
 - **Perfil:** pagos y plan en una franja, datos por tema y las bajas al final, en renglones.
-- **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión se reconoce por el color de su ejercicio principal.
+- **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión, por un bloque de color por etapa.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
 - **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en un radar, para ver la forma, y en barras con su dato crudo.
 - **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.

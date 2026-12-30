@@ -24,6 +24,7 @@ import { DetailBody, DetailHero } from '../shared/detail-hero.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { DeleteTrainingPlanModal } from './delete-training-plan-modal.jsx';
 import { ExerciseLine, orderedEntries } from './exercise-line.jsx';
+import { displayName } from '../../utils/display-name.js';
 import { SESSION_ROLE_META, SESSION_ROLE_ORDER, buildExerciseStatLine } from './exercise-kind-meta.js';
 import { PlanWeeks } from './plan-days.jsx';
 
@@ -33,7 +34,7 @@ function ActivityDetail({ activity, session, exercisesById, loading, first, wide
   const colors = useThemeColors();
   const id = `${ID}-activity-${activity.position}`;
   const training = activity.kind === 'training';
-  const title = training ? (loading ? 'Cargando sesión…' : (session?.name ?? 'Sesión no encontrada')) : (activity.otherName || 'Otra actividad');
+  const title = training ? (loading ? 'Cargando sesión…' : (displayName(session?.name) || 'Sesión no encontrada')) : (displayName(activity.otherName) || 'Otra actividad');
   const when = activity.presencialTimeFrom ? `${activity.presencialTimeFrom}${activity.presencialTimeTo ? ` a ${activity.presencialTimeTo}` : ''}` : null;
   const place = activity.isPresencial ? activity.presencialLocation : null;
   return (
@@ -197,7 +198,7 @@ export function PlanDetailPanel({ plan, onCloned, onDeleted }) {
         ]}
         idPrefix={ID}
         subtitle={plan.description?.trim() || null}
-        title={plan.name}
+        title={displayName(plan.name)}
       />
       <DetailBody idPrefix={ID}>
         {sessionsError || exercisesError ? <ErrorState idPrefix={`${ID}-catalog-error`} message="No pudimos cargar las sesiones de este plan." onRetry={handleRetryCatalog} retrying={catalogRetrying} /> : null}

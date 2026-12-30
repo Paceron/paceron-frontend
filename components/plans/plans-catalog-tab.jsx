@@ -10,6 +10,8 @@ import { visibleQueryError } from '../../utils/query-state.js';
 import { densifyPlanDays } from '../../utils/training-plan-days.js';
 import { Button } from '../shared/button.jsx';
 import { STICKY_DETAIL } from './sticky-detail.js';
+import { ShowMoreList } from '../shared/show-more.jsx';
+import { displayName } from '../../utils/display-name.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { PlanStrip } from './plan-days.jsx';
@@ -31,7 +33,7 @@ function PlanItem({ plan, selected, onPress, wide }) {
       testID={id}
     >
       <View className="min-w-0 flex-1" nativeID={`${id}-info`} testID={`${id}-info`}>
-        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{plan.name}</Text>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{displayName(plan.name)}</Text>
         <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} testID={`${id}-meta`}>{plan.dayCount} {plan.dayCount === 1 ? 'día' : 'días'}{presencial ? `, ${presencial} ${presencial === 1 ? 'presencial' : 'presenciales'}` : ''}</Text>
         <PlanStrip days={days} idPrefix={`${id}-strip`} />
       </View>
@@ -66,7 +68,7 @@ export function PlansCatalogTab() {
   }
   const list = (
     <View className="rounded-2xl border border-line-light bg-surface-light p-1.5 dark:border-slate-800 dark:bg-surface" nativeID="training-plans-list" testID="training-plans-list">
-      {plans.map((plan) => <PlanItem key={plan.id} onPress={() => (wide ? setSelectedId(plan.id) : router.push(`/training-plans/${plan.id}`))} plan={plan} selected={wide && plan.id === selected.id} wide={wide} />)}
+      <ShowMoreList idPrefix="training-plans" items={plans} renderItem={(plan) => <PlanItem key={plan.id} onPress={() => (wide ? setSelectedId(plan.id) : router.push(`/training-plans/${plan.id}`))} plan={plan} selected={wide && plan.id === selected.id} wide={wide} />} />
     </View>
   );
   if (!wide) return list;

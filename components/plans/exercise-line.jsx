@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
+import { displayName } from '../../utils/display-name.js';
 import { EXERCISE_KIND_META, SESSION_ROLE_META, SESSION_ROLE_ORDER, buildExerciseStatLine } from './exercise-kind-meta.js';
 
 export function KindIcon({ kind, size = 36, idPrefix }) {
@@ -51,7 +52,7 @@ export function ExerciseLine({ entry, exercise, idPrefix, className = '', showRo
       </View>
       <View className="min-w-0 flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
         {showRole ? <Text className={`text-xs font-semibold ${role.text}`} nativeID={`${idPrefix}-role`} testID={`${idPrefix}-role`}>{role.label}</Text> : null}
-        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{repeat > 1 ? `${repeat} × ` : ''}{exercise.name}</Text>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{repeat > 1 ? `${repeat} × ` : ''}{displayName(exercise.name)}</Text>
         {stat ? <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-stat`} testID={`${idPrefix}-stat`}>{stat}</Text> : null}
       </View>
     </View>

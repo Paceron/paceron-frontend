@@ -35,7 +35,7 @@ export function AchievementDetailModal({ track, step, visible, onClose }) {
                   <Text className="mt-1 text-center text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${ID}-description`} testID={`${ID}-description`}>{current.step.description}</Text>
                 </View>
                 {unlocked ? (
-                  <Text className="text-center text-sm font-bold text-accent-deep dark:text-primary" nativeID={`${ID}-unlocked`} testID={`${ID}-unlocked`}>Ganada el {formatDisplayDate(current.step.unlockedAt.slice(0, 10))}</Text>
+                  <Text className="text-center text-sm font-bold text-accent-deep dark:text-primary" nativeID={`${ID}-unlocked`} testID={`${ID}-unlocked`}>{current.step.unlockedAt ? `Ganada el ${formatDisplayDate(current.step.unlockedAt.slice(0, 10))}` : 'Ganada'}</Text>
                 ) : count === null ? null : (
                   <View nativeID={`${ID}-progress`} testID={`${ID}-progress`}>
                     <ProgressBar nativeID={`${ID}-progress-bar`} percent={percent} testID={`${ID}-progress-bar`} tone="accent" />

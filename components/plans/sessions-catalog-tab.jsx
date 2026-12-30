@@ -9,10 +9,12 @@ import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useExercises } from '../../hooks/use-exercises.js';
 import { useSessions, useSessionMutations } from '../../hooks/use-sessions.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
+import { displayName } from '../../utils/display-name.js';
 import { plansUsingSession } from '../../utils/catalog-usage.js';
 import { visibleQueryError } from '../../utils/query-state.js';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { Button } from '../shared/button.jsx';
+import { ShowMoreList } from '../shared/show-more.jsx';
 import { STICKY_DETAIL } from './sticky-detail.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
@@ -35,7 +37,7 @@ function SessionBar({ session, exercisesById, idPrefix }) {
         return (
           <View className={`h-9 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-2.5 ${meta.bg} ${named ? 'min-w-0 flex-1' : ''}`} key={role} nativeID={id} testID={id}>
             {(named ? items.slice(0, 1) : items).map(({ entry, exercise }) => <RoleGlyph key={entry.localKey} kind={exercise.kind} role={role} />)}
-            {named ? <Text className={`min-w-0 flex-1 text-xs font-bold ${meta.text}`} nativeID={`${id}-label`} numberOfLines={1} testID={`${id}-label`}>{items.map(({ entry, exercise }) => `${entry.repeatCount > 1 ? `${entry.repeatCount} × ` : ''}${exercise.name}`).join(', ')}</Text> : null}
+            {named ? <Text className={`min-w-0 flex-1 text-xs font-bold ${meta.text}`} nativeID={`${id}-label`} numberOfLines={1} testID={`${id}-label`}>{items.map(({ entry, exercise }) => `${entry.repeatCount > 1 ? `${entry.repeatCount} × ` : ''}${displayName(exercise.name)}`).join(', ')}</Text> : null}
           </View>
         );
       })}
@@ -57,7 +59,7 @@ function SessionRow({ session, usedIn, exercisesById, selected, onPress, wide })
       testID={id}
     >
       <View className={wide ? 'w-[38%]' : 'flex-row items-center gap-2'} nativeID={`${id}-info`} testID={`${id}-info`}>
-        <Text className={`text-sm font-bold text-on-light dark:text-white ${wide ? '' : 'min-w-0 flex-1'}`} nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{session.name}</Text>
+        <Text className={`text-sm font-bold text-on-light dark:text-white ${wide ? '' : 'min-w-0 flex-1'}`} nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{displayName(session.name)}</Text>
         <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-usage`} testID={`${id}-usage`}>{usedIn.length ? `En ${usedIn.length} ${usedIn.length === 1 ? 'plan' : 'planes'}` : 'Sin usar'}</Text>
       </View>
       <View className={wide ? 'min-w-0 flex-1' : ''} nativeID={`${id}-bar-wrap`} testID={`${id}-bar-wrap`}><SessionBar exercisesById={exercisesById} idPrefix={`${id}-bar`} session={session} /></View>
@@ -134,9 +136,9 @@ export function SessionsCatalogTab() {
   const list = (
     <View className="rounded-2xl border border-line-light bg-surface-light p-1.5 dark:border-slate-800 dark:bg-surface" nativeID="sessions-catalog-list" testID="sessions-catalog-list">
       <RoleLegend className="px-3 pb-2 pt-2" idPrefix="sessions-catalog-legend" />
-      {sessions.map((session) => (
+      <ShowMoreList idPrefix="sessions-catalog" items={sessions} renderItem={(session) => (
         <SessionRow exercisesById={exercisesById} key={session.id} onPress={() => { setSelectedId(session.id); setDetailOpen(true); }} selected={wide && session.id === selected.id} session={session} usedIn={plansUsingSession(session.id, plans)} wide={wide} />
-      ))}
+      )} />
     </View>
   );
 

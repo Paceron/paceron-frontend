@@ -5,7 +5,5 @@
 // Puro a propósito (sin SVG ni React) para poder testearlo con Jest: el
 // componente solo pega el path que sale de acá.
 
-import { haversineMeters } from './distance.js';
 
-const round = (n) => Math.round(n * 100) / 100;
 
