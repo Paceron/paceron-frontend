@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { EMPTY_METRIC, formatDelta, formatMetric, hasMetric, verdictIcon } from '../../utils/dashboard-format.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 
@@ -28,6 +29,9 @@ const VERDICT_STYLES = {
 
 export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUnit, verdict, hint, icon, emphasis = false, largeValue = false, centerValue = false, hovered = false, labelNumberOfLines = 1, showInfo = false, source = null }) {
   const colors = useThemeColors();
+  // En una fila de seis, unos rótulos ocupan dos líneas y otros una: se reserva
+  // el alto para que las cifras queden a la misma altura.
+  const wide = useContentIsWide();
   const verdictStyle = VERDICT_STYLES[verdict] ?? null;
 
   // Las seis cifras vuelven a ser cards del MISMO tamaño que las de gráficos.
@@ -55,7 +59,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
       nativeID={`${id}-root`}
       testID={`${id}-root`}
     >
-      <View className={`flex-row items-start gap-1 ${labelNumberOfLines > 1 ? 'min-h-[32px]' : ''}`} nativeID={`${id}-header`} testID={`${id}-header`}>
+      <View className={`flex-row items-start gap-1 ${wide && labelNumberOfLines > 1 ? 'min-h-[32px]' : ''}`} nativeID={`${id}-header`} testID={`${id}-header`}>
         {icon ? <MaterialCommunityIcons color={emphasis ? '#cfe3d6' : colors.onSurfaceVariant} name={icon} size={14} /> : null}
         {/* `showInfo` reserva el extremo derecho para el botón "i" que dibuja
             `KpiTooltip` encima de la esquina. Sin este padding, un label de dos
