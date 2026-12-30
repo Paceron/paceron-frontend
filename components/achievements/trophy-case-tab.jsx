@@ -16,7 +16,7 @@ function StampGrid({ items, idPrefix, columnClass, large = false }) {
       {items.map((stamp) => {
         const itemPrefix = `${idPrefix}-item-${stamp.id}`;
         return (
-          <View className={`${columnClass} relative items-center rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2 ${large ? 'py-5' : ''}`} key={stamp.id} nativeID={itemPrefix} testID={itemPrefix}>
+          <View className={`${columnClass} relative items-center rounded-2xl border border-line-light bg-surface-light p-3 dark:border-slate-800 dark:bg-surface ${large ? 'py-5' : ''}`} key={stamp.id} nativeID={itemPrefix} testID={itemPrefix}>
             {/* Burbuja de contador en la esquina -- antes era un texto suelto
                 debajo del nombre, se confundía con el resto de la estampa
                 (pedido real, 2026-10-14: "no es tan claro que es un contador
@@ -59,11 +59,11 @@ export function TrophyCaseTab() {
 
   return (
     <View nativeID="trophy-case-tab-root" testID="trophy-case-tab-root">
-      <Text className="mb-2 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trophy-case-tab-counters-title" testID="trophy-case-tab-counters-title">
+      <Text className="mb-3 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-counters-title" testID="trophy-case-tab-counters-title">
         Estampas
       </Text>
       <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-counters" items={counters} />
-      <Text className="mb-2 mt-5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trophy-case-tab-competitions-title" testID="trophy-case-tab-competitions-title">
+      <Text className="mb-3 mt-6 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-competitions-title" testID="trophy-case-tab-competitions-title">
         Trofeos de competencias
       </Text>
       <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-competitions" items={competitions} large />

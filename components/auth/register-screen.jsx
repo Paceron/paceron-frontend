@@ -139,8 +139,8 @@ export function RegisterScreen() {
 
   return (
     <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
-      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-1 text-center text-2xl text-on-light dark:text-white" nativeID="register-screen-title" testID="register-screen-title">Crear cuenta</Text>
-      <Text className="mb-8 text-center text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-subtitle" testID="register-screen-subtitle">
+      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-1 text-2xl text-on-light dark:text-white" nativeID="register-screen-title" testID="register-screen-title">Crear cuenta</Text>
+      <Text className="mb-6 text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-subtitle" testID="register-screen-subtitle">
         Completá tus datos para registrarte en Paceron.
       </Text>
 

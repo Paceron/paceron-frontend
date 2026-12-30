@@ -88,14 +88,14 @@ export function ResetPasswordScreen() {
     <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
       <Text
         style={{ fontFamily: 'Orbitron_700Bold' }}
-        className="mb-1 text-center text-2xl text-on-light dark:text-white"
+        className="mb-1 text-2xl text-on-light dark:text-white"
         nativeID="reset-password-screen-title"
         testID="reset-password-screen-title"
       >
         Ingresá el código
       </Text>
       <Text
-        className="mb-8 pt-1 text-center text-sm text-muted-light dark:text-slate-400"
+        className="mb-6 text-sm text-muted-light dark:text-slate-400"
         nativeID="reset-password-screen-subtitle"
         testID="reset-password-screen-subtitle"
       >

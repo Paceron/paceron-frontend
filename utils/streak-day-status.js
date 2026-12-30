@@ -12,8 +12,8 @@
 // badge.jsx) en vez de un rojo genérico suelto. `skipped` bajó un escalón
 // en la escala slate (400→500) para distinguirse mejor de `pending`.
 const STREAK_DAY_VISUALS = {
-  completed: { color: '#8cc63e', textColor: '#ffffff', label: 'Completado' },
-  failed: { color: '#f43f5e', textColor: '#ffffff', label: 'Fallido' },
+  completed: { color: '#8cc63e', textColor: '#111518', label: 'Completado' },
+  failed: { color: '#be123c', textColor: '#ffffff', label: 'Fallido' },
   skipped: { color: '#64748b', textColor: '#ffffff', label: 'Sin entrenamiento asignado' },
   pending: { color: '#a3a99c', textColor: '#1d211b', label: 'Pendiente' },
 };

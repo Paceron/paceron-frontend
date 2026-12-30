@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useStreaks } from '../../hooks/use-streaks.js';
 import { streakDayVisual } from '../../utils/streak-day-status.js';
 import { getWeekDates, canGoOlder } from '../../utils/streak-week.js';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from '../shared/button.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { formatDisplayDate, formatShortDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { ErrorState } from '../shared/error-state.jsx';
@@ -18,45 +19,27 @@ import { StreaksTabSkeleton } from './gamification-skeletons.jsx';
 // seleccionable (2026-10-15): la grilla de abajo muestra la racha
 // seleccionada (estricta o flexible, son distintas día a día), con borde
 // propio para la que está activa.
-function StreakCard({ icon, title, current, best, idPrefix, selected, onPress }) {
-  const colors = useThemeColors();
-  // Bug real 2026-10-30, confirmado en preview: con `border-2` por clase
-  // NativeWind (aunque SIEMPRE presente, nunca condicional) y solo el
-  // color por `style` inline, las dos cards intercambiaban color --
-  // `style` venía como array de 2 entradas (`reactProps.style:
-  // [array(2)]`, confirmado con preview_inspect), y el borderColor que
-  // trae empaquetado el `border-2` compilado por className ganaba el
-  // merge sobre mi `style` inline. Solución: SACAR el borde de className
-  // del todo -- ancho y color, los dos por `style`, nada de Tailwind de
-  // por medio para esta propiedad.
+// Las dos rachas son la cifra de la pantalla: la elegida va sobre el verde y es
+// la que pinta la semana de abajo.
+function StreakCard({ title, current, best, idPrefix, selected, onPress }) {
   return (
     <Pressable
-      className="flex-1 rounded-2xl border border-line-light bg-surface-light-2 p-4 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-3 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3 dark:active:bg-surface-3"
+      accessibilityLabel={`${title}: ${current} días. Mejor racha, ${best} días`}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
+      className={`min-w-0 flex-1 rounded-2xl border p-4 hover:opacity-90 active:opacity-80 ${selected ? 'border-transparent bg-hero' : 'border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface'}`}
       nativeID={idPrefix}
       onPress={onPress}
-      style={{ borderWidth: 2, borderColor: selected ? colors.accent : 'transparent' }}
       testID={idPrefix}
     >
-      <Text className="text-2xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>
-        {current} días
-      </Text>
-      <View className="mt-2 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <MaterialCommunityIcons color={colors.accent} name={icon} size={20} />
-        <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{title}</Text>
-      </View>
-      <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>
-        Mejor racha: {best} días
-      </Text>
+      <Text className={`text-[13px] ${selected ? 'text-on-hero' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{title}</Text>
+      <Text className={`mt-1 text-[28px] font-extrabold ${selected ? 'text-on-hero' : 'text-on-light dark:text-white'}`} nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>{current} {current === 1 ? 'día' : 'días'}</Text>
+      <Text className={`mt-0.5 text-xs ${selected ? 'text-muted-hero' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>Mejor racha: {best} días</Text>
     </Pressable>
   );
 }
 
-// Celda vacía -- fuera del rango que trajo el backend (antes de la
-// ventana fetched) o un día futuro dentro de la semana actual (todavía no
-// llega). Ninguno de los dos tiene estado real que mostrar: contorno
-// punteado, sin relleno, no clickeable (no hay nada que ver en el
-// calendario de un día que todavía no pasó, y un día sin dato no amerita
-// mandar a una pantalla que tampoco va a tener nada interesante).
 function EmptyDayCell({ idPrefix, label }) {
   return (
     <View
@@ -70,7 +53,6 @@ function EmptyDayCell({ idPrefix, label }) {
 
 export function StreaksTab() {
   const router = useRouter();
-  const colors = useThemeColors();
   const { streaks, loading, error, refetch } = useStreaks();
   const [weekOffset, setWeekOffset] = useState(0);
   // Qué racha pinta la grilla -- son distintas día a día (la estricta corta
@@ -101,7 +83,6 @@ export function StreaksTab() {
         <StreakCard
           best={streaks.strict.best}
           current={streaks.strict.current}
-          icon="fire"
           idPrefix="streaks-tab-strict-card"
           onPress={() => setSelectedStreak('strict')}
           selected={selectedStreak === 'strict'}
@@ -110,7 +91,6 @@ export function StreaksTab() {
         <StreakCard
           best={streaks.flexible.best}
           current={streaks.flexible.current}
-          icon="calendar-check"
           idPrefix="streaks-tab-flexible-card"
           onPress={() => setSelectedStreak('flexible')}
           selected={selectedStreak === 'flexible'}
@@ -129,59 +109,12 @@ export function StreaksTab() {
           seleccionada arriba (`selectedStreak`), no siempre la estricta.
           Todo dentro de una card (antes flotaba contra el fondo de la
           pantalla, se perdía -- pedido real 2026-10-15). */}
-      <View className="mt-5 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="streaks-tab-week-card" testID="streaks-tab-week-card">
-        <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="streaks-tab-grid-subtitle" testID="streaks-tab-grid-subtitle">
-          Mostrando: {selectedStreak === 'strict' ? 'Entrenamientos consecutivos' : 'Días entrenando'}
-        </Text>
-
-        {/* Centrado real: ‹ y › quedan fijos en los extremos, el grupo
-            rango+Hoy ocupa el espacio del medio como una sola unidad
-            centrada -- antes (justify-between con 4 hijos sueltos) el
-            rango quedaba más cerca del ‹ que del ›, visiblemente
-            descentrado (pedido real 2026-10-15). "Hoy" sigue siempre
-            montado (solo cambia opacidad/interactividad) para no mover
-            nada al aparecer/desaparecer. */}
-        <View className="mb-3 flex-row items-center" nativeID="streaks-tab-week-nav" testID="streaks-tab-week-nav">
-          <IconTooltip idPrefix="streaks-tab-week-older-tooltip" label="Semana anterior" position="bottom">
-            <Pressable
-              className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
-              disabled={!olderEnabled}
-              nativeID="streaks-tab-week-older"
-              onPress={() => setWeekOffset((o) => o + 1)}
-              testID="streaks-tab-week-older"
-            >
-              <MaterialCommunityIcons color={olderEnabled ? colors.onSurfaceVariant : '#cbd5e1'} name="chevron-left" size={22} />
-            </Pressable>
-          </IconTooltip>
-
-          <View className="flex-1 flex-row items-center justify-center gap-2" nativeID="streaks-tab-week-range-group" testID="streaks-tab-week-range-group">
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="streaks-tab-week-range" testID="streaks-tab-week-range">
-              {formatShortDate(weekDates[0])} – {formatShortDate(weekDates[6])}
-            </Text>
-            <IconTooltip idPrefix="streaks-tab-week-today-tooltip" label="Volver a la semana actual" position="bottom">
-              <Pressable
-                className={`h-7 items-center justify-center rounded-xl bg-primary-tint px-3 transition-colors duration-150 hover:bg-primary/30 active:bg-primary/40 dark:bg-primary/15 dark:hover:bg-primary/25 dark:active:bg-primary/35 ${isCurrentWeek ? 'opacity-0' : 'opacity-100'}`}
-                disabled={isCurrentWeek}
-                nativeID="streaks-tab-week-today-button"
-                onPress={() => setWeekOffset(0)}
-                testID="streaks-tab-week-today-button"
-              >
-                <Text className="text-xs font-semibold text-on-primary-tint dark:text-primary" nativeID="streaks-tab-week-today-label" testID="streaks-tab-week-today-label">Hoy</Text>
-              </Pressable>
-            </IconTooltip>
-          </View>
-
-          <IconTooltip idPrefix="streaks-tab-week-newer-tooltip" label="Semana siguiente" position="bottom">
-            <Pressable
-              className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
-              disabled={!newerEnabled}
-              nativeID="streaks-tab-week-newer"
-              onPress={() => setWeekOffset((o) => Math.max(0, o - 1))}
-              testID="streaks-tab-week-newer"
-            >
-              <MaterialCommunityIcons color={newerEnabled ? colors.onSurfaceVariant : '#cbd5e1'} name="chevron-right" size={22} />
-            </Pressable>
-          </IconTooltip>
+      <View className="mt-5 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="streaks-tab-week-card" testID="streaks-tab-week-card">
+        <View className="mb-3 flex-row items-center gap-1" nativeID="streaks-tab-week-nav" testID="streaks-tab-week-nav">
+          <IconButton disabled={!olderEnabled} icon="chevron-left" idPrefix="streaks-tab-week-older" label="Semana anterior" onPress={() => setWeekOffset((o) => o + 1)} />
+          <Text className="flex-1 text-center text-[15px] font-bold text-on-light dark:text-white" nativeID="streaks-tab-week-range" testID="streaks-tab-week-range">{formatShortDate(weekDates[0])} al {formatShortDate(weekDates[6])}</Text>
+          <IconButton disabled={!newerEnabled} icon="chevron-right" idPrefix="streaks-tab-week-newer" label="Semana siguiente" onPress={() => setWeekOffset((o) => Math.max(0, o - 1))} />
+          <Button className="ml-1" disabled={isCurrentWeek} idPrefix="streaks-tab-week-today-button" label="Hoy" level="outline" onPress={() => setWeekOffset(0)} />
         </View>
 
         {/* Columnas SIN `items-center` -- con eso puesto, el hijo directo

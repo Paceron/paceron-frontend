@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAchievements } from '../../hooks/use-achievements.js';
 import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
 import { isAchievementUnlocked } from '../../utils/achievement-status.js';
+import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { ProgressBar } from '../shared/progress-bar.jsx';
 import { LevelPips } from './level-pips.jsx';
 import { AchievementDetailModal } from './achievement-detail-modal.jsx';
@@ -21,14 +22,12 @@ function AchievementCard({ achievement, columnClass }) {
   const idPrefix = `achievements-tab-card-${achievement.id}`;
   const [detailVisible, setDetailVisible] = useState(false);
   const unlocked = isAchievementUnlocked(achievement);
-  const cardClass = unlocked
-    ? 'border-primary/40 bg-primary-tint-subtle dark:border-primary/30 dark:bg-primary/10'
-    : 'border-line-light bg-surface-light-2 dark:border-slate-700/60 dark:bg-slate-800/50';
+  const cardClass = 'border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface';
   const iconColor = unlocked ? colors.accent : colors.onSurfaceVariant;
 
   return (
     <>
-      <Pressable className={`${columnClass} rounded-2xl border p-3 transition-colors duration-150 hover:opacity-90 active:opacity-80 ${cardClass}`} nativeID={idPrefix} onPress={() => setDetailVisible(true)} testID={idPrefix}>
+      <Pressable className={`${columnClass} rounded-2xl border p-4 transition-colors duration-150 hover:opacity-90 active:opacity-80 ${cardClass}`} nativeID={idPrefix} onPress={() => setDetailVisible(true)} testID={idPrefix}>
         {/* `achievement.iconName` (del catálogo, Gap 31) identifica AL LOGRO
             en sí (medalla, llama, estrella, según cada uno) -- antes se
             mostraba el ícono del NIVEL (meta.icon, genérico por nivel 1-5),
@@ -59,7 +58,7 @@ function AchievementCard({ achievement, columnClass }) {
         )}
         {achievement.progressPercent != null && (
           <View className="mt-2" nativeID={`${idPrefix}-progress`} testID={`${idPrefix}-progress`}>
-            <ProgressBar nativeID={`${idPrefix}-progress-bar`} percent={achievement.progressPercent} testID={`${idPrefix}-progress-bar`} />
+            <ProgressBar tone="accent" nativeID={`${idPrefix}-progress-bar`} percent={achievement.progressPercent} testID={`${idPrefix}-progress-bar`} />
             <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-next-level`} testID={`${idPrefix}-next-level`}>
               Próximo: {achievement.nextLevelName}
             </Text>
@@ -67,12 +66,12 @@ function AchievementCard({ achievement, columnClass }) {
         )}
         {achievement.family === 'counter' && (
           <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-count`} testID={`${idPrefix}-count`}>
-            {achievement.count ?? 0} veces
+            {achievement.count ?? 0} {achievement.count === 1 ? 'vez' : 'veces'}
           </Text>
         )}
         {achievement.unlockedAt && (
           <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-unlocked`} testID={`${idPrefix}-unlocked`}>
-            Desbloqueado {achievement.unlockedAt.slice(0, 10)}
+            Desbloqueado el {formatDisplayDate(achievement.unlockedAt.slice(0, 10))}
           </Text>
         )}
       </Pressable>

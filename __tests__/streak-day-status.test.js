@@ -2,7 +2,7 @@ import { streakDayVisual } from '../utils/streak-day-status.js';
 
 describe('streakDayVisual', () => {
   test('completed -> verde de marca', () => {
-    expect(streakDayVisual('completed')).toEqual({ color: '#8cc63e', textColor: '#ffffff', label: 'Completado' });
+    expect(streakDayVisual('completed')).toEqual({ color: '#8cc63e', textColor: '#111518', label: 'Completado' });
   });
 
   test('pending -> texto oscuro (fondo claro)', () => {
@@ -10,7 +10,7 @@ describe('streakDayVisual', () => {
   });
 
   test('failed -> rojo', () => {
-    expect(streakDayVisual('failed').color).toBe('#f43f5e');
+    expect(streakDayVisual('failed').color).toBe('#be123c');
   });
 
   test('skipped -> gris oscuro', () => {

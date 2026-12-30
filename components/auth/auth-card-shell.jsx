@@ -32,7 +32,7 @@ import { ThemeToggle } from '../theme/theme-toggle.jsx';
 // lee solo), y borde oscuro por el token `surface-2` en vez del literal
 // `slate-800` (mismo valor hoy, pero el resto de la app ya referencia el
 // token, no el literal, para no desincronizarse si el token vuelve a cambiar).
-export function AuthCardShell({ cardClassName = 'max-w-md p-8', children }) {
+export function AuthCardShell({ cardClassName = 'max-w-md p-6', children }) {
   const router = useRouter();
   const colors = useThemeColors();
 
@@ -75,7 +75,7 @@ export function AuthCardShell({ cardClassName = 'max-w-md p-8', children }) {
         extraScrollHeight={24}
       >
         <Animated.View style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 48 }, animatedStyle]} nativeID="auth-card-shell-animated-wrapper" testID="auth-card-shell-animated-wrapper">
-          <View className={`w-full ${cardClassName} rounded-2xl bg-surface-light dark:border dark:border-surface-2 dark:bg-surface`} nativeID="auth-card-shell-card" testID="auth-card-shell-card">
+          <View className={`w-full ${cardClassName} rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface`} nativeID="auth-card-shell-card" testID="auth-card-shell-card">
             <Pressable
               className="-ml-2 mb-4 flex-row items-center gap-1.5 self-start rounded-lg px-2 py-1.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               onPress={handleBack}
@@ -86,7 +86,7 @@ export function AuthCardShell({ cardClassName = 'max-w-md p-8', children }) {
               <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="auth-card-shell-back-button-label" testID="auth-card-shell-back-button-label">Volver</Text>
             </Pressable>
 
-            <View className="mb-8 items-center" nativeID="auth-card-shell-logo-wrapper" testID="auth-card-shell-logo-wrapper">
+            <View className="mb-6 items-start" nativeID="auth-card-shell-logo-wrapper" testID="auth-card-shell-logo-wrapper">
               <PaceronBrand size={24} />
             </View>
 

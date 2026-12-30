@@ -27,7 +27,7 @@ export function AuthField({
     ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : success
     ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
-    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
+    : 'border-line-strong-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   return (
     // El margen va en el View interno, no en el Animated.View de afuera:
@@ -37,7 +37,7 @@ export function AuthField({
     // className genera un valor en el DOM sin efecto visual real). El
     // Animated.View de acá solo existe para el `layout` de la animación.
     <Animated.View layout={LinearTransition.duration(200)} nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
-      <View className={`${className ?? 'mb-4'} rounded-xl bg-surface-light-2 px-4 pb-2.5 pt-2.5 dark:bg-slate-800/50`} nativeID={`${idPrefix}-box`} testID={`${idPrefix}-box`}>
+      <View className={`${className ?? 'mb-4'} `} nativeID={`${idPrefix}-box`} testID={`${idPrefix}-box`}>
         <Text className="mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
           {label}
         </Text>
