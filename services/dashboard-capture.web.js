@@ -9,7 +9,6 @@
 //
 // La captura es OPCIONAL: si falla, el PDF sale igual con los números y la
 // tabla. El caller la trata como best-effort (ver export-actions.jsx).
-import html2canvas from 'html2canvas';
 
 // Fondo sobre el que se compone la captura. NO puede quedar transparente: la
 // pantalla tiene superficies translúcidas (`dark:bg-green-950/25` en las cards
@@ -44,6 +43,8 @@ export async function captureDashboardView(viewRef) {
   // nada que capturar.
   if (!target || typeof target.getBoundingClientRect !== 'function') return null;
 
+  // Se baja al exportar, no con la pantalla.
+  const { default: html2canvas } = await import('html2canvas');
   const canvas = await withInlineMeasure(() => html2canvas(target, {
     // El fondo del tema evita que las superficies translúcidas se aplanen
     // contra el blanco del documento (ver captureBackgroundColor).

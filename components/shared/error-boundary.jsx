@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { View, Text } from 'react-native';
 import * as Updates from 'expo-updates';
 import { isWeb } from '../../utils/platform.js';
+import { shouldReloadForChunk } from '../../utils/stale-chunk.js';
 import { Button } from './button.jsx';
 
 async function reloadApp() {
@@ -25,6 +26,10 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    if (isWeb && shouldReloadForChunk(error, window.sessionStorage)) {
+      window.location.reload();
+      return;
+    }
     console.error('[ErrorBoundary]', error, info);
   }
 

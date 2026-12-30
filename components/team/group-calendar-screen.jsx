@@ -3,7 +3,6 @@ import { RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'rea
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import '../../config/calendarLocale.js';
 import { computeTodayIso } from '../../utils/calendar-today.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';

@@ -14,6 +14,7 @@ import { useThemeMode } from '../providers/theme-provider.jsx';
 import { darkColors, lightColors } from '../theme/colors.js';
 import { RoleSwitchOverlay } from '../components/shell/role-switch-overlay.jsx';
 import { usePushNotifications } from '../hooks/use-push-notifications.js';
+import { isWeb } from '../utils/platform.js';
 import { ErrorBoundary } from '../components/shared/error-boundary.jsx';
 
 // `strict: false` -- el logger de Reanimated avisaba "Reading/Writing from
@@ -68,7 +69,8 @@ function StackNavigator() {
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Orbitron_700Bold });
   usePushNotifications();
-  if (!fontsLoaded) return null;
+  // En web el texto se ve enseguida y la fuente del título llega después.
+  if (!fontsLoaded && !isWeb) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

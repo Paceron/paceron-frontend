@@ -63,7 +63,8 @@ module.exports = {
       typedRoutes: true,
     },
     plugins: [
-      ['expo-router', { sitemap: false }],
+      // En web, cada pantalla baja su propio código al entrar.
+      ['expo-router', { asyncRoutes: { web: 'production', default: false }, sitemap: false }],
       ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Paceron to use your location for tracking runs.' }],
       ['expo-image-picker', { photosPermission: 'Allow Paceron to access your photos to set a team profile picture.' }],
       'expo-font',

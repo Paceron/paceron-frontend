@@ -1,19 +1,15 @@
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { LocaleConfig } from 'react-native-calendars';
+import { MONTH_NAMES } from '../../config/calendar-names.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 
 const YEARS_BACK = 2;
 const YEARS_FORWARD = 3;
 
-// Reemplaza el título de texto ("Octubre 2026") del header de
-// react-native-calendars (prop customHeaderTitle) por 2 selects — las
-// flechas +/-1 mes del header original se mantienen intactas, siguen
-// disparando onMonthChange como siempre. Salto directo de mes/año además
-// de navegación de a uno.
+// Salto directo de mes y año, además de las flechas de a uno.
 export function CalendarMonthYearHeader({ year, month, onChange, idPrefix }) {
   const monthOptions = useMemo(
-    () => LocaleConfig.locales.es.monthNames.map((name, i) => ({ id: String(i + 1), name })),
+    () => MONTH_NAMES.map((name, i) => ({ id: String(i + 1), name })),
     [],
   );
   const yearOptions = useMemo(() => {
