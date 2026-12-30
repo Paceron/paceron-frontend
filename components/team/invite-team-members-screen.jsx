@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useQueryClient } from '@tanstack/react-query';
@@ -25,26 +24,13 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { InviteMemberModal } from './invite-member-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { ListRow } from '../shared/list-row.jsx';
 import { Button } from '../shared/button.jsx';
 
-function PendingInviteRow({ groupName, invite }) {
+function PendingInviteRow({ groupName, invite, first }) {
   const slug = invite.email.replace(/[^a-z0-9]+/gi, '-');
 
-  return (
-    <View
-      className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`invite-pending-${slug}`}
-      testID={`invite-pending-${slug}`}
-    >
-      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`invite-pending-${slug}-email`} numberOfLines={1} testID={`invite-pending-${slug}-email`}>
-        {invite.email}
-      </Text>
-      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`invite-pending-${slug}-meta`} testID={`invite-pending-${slug}-meta`}>
-        {groupName ? `${groupName} · ` : ''}Invitado {formatRelativeTime(invite.createdAt).toLowerCase()}
-      </Text>
-    </View>
-  );
+  return <ListRow detail={`${groupName ? `${groupName}, ` : ''}invitado ${formatRelativeTime(invite.createdAt).toLowerCase()}`} first={first} idPrefix={`invite-pending-${slug}`} title={invite.email} />;
 }
 
 // Pantalla de gestión de invitaciones de un equipo ya existente (no
@@ -134,63 +120,30 @@ function InviteTeamMembersScreenContent({ teamId }) {
           title="Invitar corredores"
         />
 
-        <SectionCard icon="email-check-outline" title="Solicitudes pendientes" variant="nested">
+        <SectionCard
+          scope="invite-draft"
+          title="A quién invitar"
+        >
+          <InvitedEmailsList groups={groups} onChange={setDraftInvites} value={draftInvites} />
+
+          <View className="mt-3 flex-row flex-wrap gap-2" nativeID="invite-team-actions" testID="invite-team-actions">
+            <Button disabled={sending} icon="plus" idPrefix="invite-team-invite-add-button" label="Agregar corredor" level="tonal" onPress={() => setInviteModalVisible(true)} />
+            <Button disabled={draftInvites.length === 0 || sending} icon="send-outline" idPrefix="invite-team-send-button" label={sending ? (sendProgress ? `Enviando ${sendProgress.current} de ${sendProgress.total}…` : 'Enviando…') : draftInvites.length > 1 ? `Enviar ${draftInvites.length} invitaciones` : 'Enviar invitación'} level="primary" onPress={handleSendInvites} />
+          </View>
+        </SectionCard>
+
+        <SectionCard scope="invite-pending" title="Invitaciones enviadas">
           {invitations.length === 0 ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="invite-pending-empty" testID="invite-pending-empty">
               Todavía no invitaste a nadie a este equipo.
             </Text>
           ) : (
-            <View className="gap-2" nativeID="invite-pending-list" testID="invite-pending-list">
-              {invitations.map((invite) => (
-                <PendingInviteRow groupName={groups.find((g) => g.id === invite.groupId)?.name} invite={invite} key={invite.id} />
+            <View nativeID="invite-pending-list" testID="invite-pending-list">
+              {invitations.map((invite, index) => (
+                <PendingInviteRow first={index === 0} groupName={groups.find((g) => g.id === invite.groupId)?.name} invite={invite} key={invite.id} />
               ))}
             </View>
           )}
-        </SectionCard>
-
-        <SectionCard
-          headerRight={(
-            <IconTooltip idPrefix="invite-team-invite-add-button-tooltip" label="Invitar corredor">
-              <Pressable
-                accessibilityLabel="Invitar corredor"
-                className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
-                nativeID="invite-team-invite-add-button"
-                onPress={() => setInviteModalVisible(true)}
-                testID="invite-team-invite-add-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={20} />
-              </Pressable>
-            </IconTooltip>
-          )}
-          icon="account-multiple-check"
-          title="Corredores a invitar"
-          variant="nested"
-        >
-          <InvitedEmailsList groups={groups} onChange={setDraftInvites} value={draftInvites} />
-
-          <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
-            disabled={sending}
-            nativeID="invite-team-send-button"
-            onPress={handleSendInvites}
-            testID="invite-team-send-button"
-          >
-            {sending ? (
-              <>
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-send-button-progress" testID="invite-team-send-button-progress">
-                  {sendProgress ? `Enviando ${sendProgress.current} de ${sendProgress.total}…` : 'Enviando…'}
-                </Text>
-              </>
-            ) : (
-              <>
-                <MaterialCommunityIcons color={colors.onPrimary} name="send-outline" size={18} />
-                <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-send-button-label" testID="invite-team-send-button-label">
-                  Enviar invitaciones
-                </Text>
-              </>
-            )}
-          </Pressable>
         </SectionCard>
       </ScreenCard>
     </ScrollView>

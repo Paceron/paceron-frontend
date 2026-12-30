@@ -42,7 +42,7 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
 
       <Row>
         <Col>
-          <ResponsiveSelectField dense error={form.errors.level} label="Nivel del equipo" onChange={form.setLevel} options={LEVEL_OPTIONS} placeholder="Elegir nivel" value={form.level} />
+          <ResponsiveSelectField error={form.errors.level} label="Nivel del equipo" onChange={form.setLevel} options={LEVEL_OPTIONS} placeholder="Elegir nivel" value={form.level} />
         </Col>
         <Col>
           <InputField dense error={form.errors.maxMembers} hint={`Tu plan permite hasta ${maxAllowed}.`} keyboardType="number-pad" label="Máx. de integrantes" onChange={form.setMaxMembers} placeholder={String(maxAllowed)} value={form.maxMembers} />
@@ -50,7 +50,6 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
       </Row>
 
       <InputField
-        dense
         error={form.errors.membershipFee}
         hint={feeHint}
         keyboardType="number-pad"

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
@@ -20,7 +19,6 @@ import { toTierModel, toCreatePreferencePayload, toPreferenceResponseModel } fro
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { formatArs } from '../../utils/currency.js';
 import { formatTierName as formatTierDisplayName } from '../../utils/tier-name.js';
-import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -29,6 +27,8 @@ import { CancelPendingPaymentModal } from '../shared/cancel-pending-payment-moda
 // plataforma (.web.jsx antes que .jsx) cuando el specifier no trae
 // extensión — ver quirk en CLAUDE.md.
 import { CheckoutFlow } from '../payments/checkout-flow';
+import { ConfirmModal } from '../shared/confirm-modal.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
 import { Button } from '../shared/button.jsx';
 
 const ROLE_LABEL = { corredor: 'Corredor', entrenador: 'Entrenador' };
@@ -62,7 +62,7 @@ function formatTierPrice(tierAmount, paymentRequired) {
 // El backend real devuelve el nombre del tier con el rol pegado como
 // sufijo (ej. "Base_corredor") — el rol ya se muestra en el título de
 // la sección ("Tiers de Corredor"), repetirlo en cada card es ruido.
-// Card de un tier — "Tier actual" si coincide con roles[].tier del rol
+// Card de un tier — "Tu plan actual" si coincide con roles[].tier del rol
 // activo; si no y es un tier pago, botón "Mejorar" que dispara el
 // flujo real (ver handleUpgrade en TierUpgradeScreen). Tiers gratis
 // que no son el actual (no debería pasar hoy, 1 solo tier gratis por
@@ -70,40 +70,23 @@ function formatTierPrice(tierAmount, paymentRequired) {
 function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
   const isCurrentPremium = String(currentTierName ?? '').toLowerCase().includes('premium');
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const colors = useThemeColors();
   const idPrefix = `tier-card-${tier.id}`;
   const content = tierContent(tier);
   return (
     <>
     <View
-      className={`min-h-[300px] flex-col rounded-2xl border p-5 ${isCurrent ? 'border-accent-deep dark:border-primary bg-primary-tint dark:bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface'}`}
+      className={`min-h-[260px] rounded-2xl border bg-surface-light p-5 dark:bg-surface ${isCurrent ? 'border-accent-deep dark:border-primary' : 'border-line-light dark:border-slate-800'}`}
       nativeID={idPrefix}
       testID={idPrefix}
     >
       <View className="flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
-        <View className="mb-3 items-center" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
-          <View className="mb-2 h-11 w-11 flex-row items-center justify-center gap-0.5 rounded-xl bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-icon-wrap`} testID={`${idPrefix}-icon-wrap`}>
-            <View className="flex-row items-center gap-0.5" nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
-              <MaterialCommunityIcons color={colors.accent} name={content.icon} size={23} />
-              {content.accentIcon ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name={content.accentIcon} size={13} /> : null}
-            </View>
-          </View>
-          <Text className="text-center text-base font-bold capitalize text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
-            {formatTierDisplayName(tier.name)}
-          </Text>
-        </View>
-        <View className="mt-1 flex-row items-baseline justify-center gap-1" nativeID={`${idPrefix}-price-row`} testID={`${idPrefix}-price-row`}>
-          <Text className="text-lg font-bold text-accent-deep dark:text-primary" nativeID={`${idPrefix}-price`} testID={`${idPrefix}-price`}>
-            {formatTierPrice(tier.tierAmount, tier.paymentRequired)}
-          </Text>
-          {tier.paymentRequired && (
-            <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-price-period`} testID={`${idPrefix}-price-period`}>
-              /mes
-            </Text>
-          )}
+        <Text className="text-lg font-bold capitalize text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{formatTierDisplayName(tier.name)}</Text>
+        <View className="mt-1 flex-row items-baseline gap-1" nativeID={`${idPrefix}-price-row`} testID={`${idPrefix}-price-row`}>
+          <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-price`} testID={`${idPrefix}-price`}>{formatTierPrice(tier.tierAmount, tier.paymentRequired)}</Text>
+          {tier.paymentRequired ? <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-price-period`} testID={`${idPrefix}-price-period`}>por mes</Text> : null}
         </View>
         {content.description && (
-          <Text className="mt-3 text-center text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-description`} testID={`${idPrefix}-description`}>
+          <Text className="mt-3 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-description`} testID={`${idPrefix}-description`}>
             {content.description}
           </Text>
         )}
@@ -111,16 +94,11 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
 
       <View className="mt-auto pt-4" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
         {isCurrent ? (
-          <View className="h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-current-badge`} testID={`${idPrefix}-current-badge`}>
-            <MaterialCommunityIcons color={colors.accent} name="check-circle" size={16} />
-            <Text className="text-xs font-semibold text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-current-badge-label`} testID={`${idPrefix}-current-badge-label`}>
-              Tier actual
-            </Text>
-          </View>
+          <StatusTag idPrefix={`${idPrefix}-current-badge`} label="Tu plan actual" tone="ok" />
         ) : (
           <Button
             idPrefix={`${idPrefix}-upgrade-button`}
-            label={isCurrentPremium ? 'Seleccionar' : (tier.paymentRequired ? 'Mejorar' : 'Seleccionar')}
+            label={isCurrentPremium ? 'Pasar a este plan' : (tier.paymentRequired ? 'Mejorar plan' : 'Pasar a este plan')}
             level="primary"
             loading={loading}
             onPress={() => {
@@ -131,21 +109,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
           />
         )}
       </View>
-      <Modal animationType="fade" nativeID={`${idPrefix}-confirm-modal`} testID={`${idPrefix}-confirm-modal`} transparent visible={confirmOpen}>
-        <View className="flex-1 items-center justify-center px-6" nativeID={`${idPrefix}-confirm-container`} testID={`${idPrefix}-confirm-container`}>
-          <Pressable className="absolute inset-0 bg-black/40" nativeID={`${idPrefix}-confirm-backdrop`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-backdrop`} />
-          <View className="w-full max-w-sm rounded-2xl bg-surface-light p-6 dark:bg-slate-900" nativeID={`${idPrefix}-confirm-card`} testID={`${idPrefix}-confirm-card`}>
-            <Text className="mb-2 text-base font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-confirm-title`} testID={`${idPrefix}-confirm-title`}>Confirmar</Text>
-            <Text className="mb-5 text-sm text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-confirm-description`} testID={`${idPrefix}-confirm-description`}>Cambiar el tier reduce tus funcionalidades, ¿estás seguro de querer continuar?</Text>
-            <View className="flex-row justify-end gap-2" nativeID={`${idPrefix}-confirm-actions`} testID={`${idPrefix}-confirm-actions`}>
-              <Pressable className="rounded-xl px-4 py-2" nativeID={`${idPrefix}-confirm-cancel`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-cancel`}>
-                <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-confirm-cancel-label`} testID={`${idPrefix}-confirm-cancel-label`}>Cancelar</Text>
-              </Pressable>
-              <Button idPrefix={`${idPrefix}-confirm-continue`} label="Continuar" level="primary" onPress={() => { setConfirmOpen(false); onUpgrade(tier); }} />
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ConfirmModal confirmLabel="Cambiar" description="Un plan más chico reduce la cantidad de equipos y corredores que podés tener." idPrefix={`${idPrefix}-confirm`} onCancel={() => setConfirmOpen(false)} onConfirm={() => { setConfirmOpen(false); onUpgrade(tier); }} title="¿Cambiar de plan?" visible={confirmOpen} />
     </View>
     </>
   );
@@ -360,7 +324,7 @@ export function TierUpgradeScreen() {
     try {
       const [{ data }] = await Promise.all([refetchSubscription(), refetchNextSubscription()]);
       if (data?.subscriptionStatus === 'active' && data?.tier?.id === expectedTierId) {
-        Toast.show({ type: 'success', text1: 'Tier actualizado', text2: `Ahora tenés ${formatTierDisplayName(data.tier.name)}.` });
+        Toast.show({ type: 'success', text1: 'Tu plan actualizado', text2: `Ahora tenés ${formatTierDisplayName(data.tier.name)}.` });
         await fetchPermissions();
       } else {
         // Pago recibido pero todavía no reflejado: mientras confirming sigue
@@ -371,7 +335,7 @@ export function TierUpgradeScreen() {
         await new Promise((resolve) => setTimeout(resolve, 5000));
         const verificado = (await Promise.all([refetchSubscription(), refetchNextSubscription()]))[0].data;
         if (verificado?.subscriptionStatus === 'active' && verificado?.tier?.id === expectedTierId) {
-          Toast.show({ type: 'success', text1: 'Tier actualizado', text2: `Ahora tenés ${formatTierDisplayName(verificado.tier.name)}.` });
+          Toast.show({ type: 'success', text1: 'Tu plan actualizado', text2: `Ahora tenés ${formatTierDisplayName(verificado.tier.name)}.` });
           await fetchPermissions();
         }
       }
@@ -423,7 +387,8 @@ export function TierUpgradeScreen() {
           backLabel="Mi perfil"
           idPrefix="tier-upgrade-screen"
           onBack={() => router.replace('/profile')}
-          title="Seleccionar Tier"
+          subtitle="Define cuántos equipos y corredores podés tener."
+          title="Tu plan"
         />
 
         {showPendingBanner && (
@@ -449,23 +414,23 @@ export function TierUpgradeScreen() {
           </View>
         )}
 
-        <SectionCard icon="star-four-points" title={`Tiers de ${ROLE_LABEL[currentRoleName]}`}>
+        <View nativeID="tier-upgrade-screen-tiers" testID="tier-upgrade-screen-tiers">
           {loading ? (
             <View className="items-center py-6" nativeID="tier-upgrade-screen-loading" testID="tier-upgrade-screen-loading">
               <ActivityIndicator color={colors.accent} />
             </View>
           ) : roleTiers.length === 0 ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="tier-upgrade-screen-empty" testID="tier-upgrade-screen-empty">
-              Todavía no hay tiers configurados para este rol.
+              Todavía no hay planes para elegir.
             </Text>
           ) : (
-            <View className={isDesktopWeb ? 'flex-row flex-wrap justify-center gap-4' : 'gap-3'} nativeID="tier-upgrade-screen-cards" testID="tier-upgrade-screen-cards">
+            <View className={isDesktopWeb ? 'flex-row flex-wrap gap-5' : 'gap-3'} nativeID="tier-upgrade-screen-cards" testID="tier-upgrade-screen-cards">
               {roleTiers.map((tier, index) => (
                 <Animated.View
                   entering={reducedMotion ? undefined : FadeInDown.delay(index * 75).duration(280)}
                   key={tier.id}
                   nativeID={`tier-card-${tier.id}-entry`}
-                  style={{ width: isDesktopWeb ? '31%' : '100%' }}
+                  style={{ width: isDesktopWeb ? 300 : '100%' }}
                   testID={`tier-card-${tier.id}-entry`}
                 >
                   <TierCard
@@ -479,7 +444,7 @@ export function TierUpgradeScreen() {
               ))}
             </View>
           )}
-        </SectionCard>
+        </View>
 
         {checkoutData && (
           <CheckoutFlow

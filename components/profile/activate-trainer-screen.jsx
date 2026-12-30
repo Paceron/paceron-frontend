@@ -3,7 +3,6 @@ import { Text } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { useUserMutations } from '../../hooks/use-user.js';
 import { useMpConnectStatus } from '../../hooks/use-mp-connect.js';
 import { resolveMpConnectErrorText } from '../../utils/mp-connect-messages.js';

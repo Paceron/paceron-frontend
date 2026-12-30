@@ -1,57 +1,39 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useExitAction } from '../shared/use-exit-action.js';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { formatRelativeTime } from '../../utils/relative-time.js';
-import { SectionCard } from '../forms/section-card.jsx';
 import { useTeamJoinRequests, useJoinRequestMutations } from '../../hooks/use-join-requests.js';
+import { ListRow } from '../shared/list-row.jsx';
+import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { Button } from '../shared/button.jsx';
 
 // Solicitudes de ingreso, arriba de la lista de la pestaña Corredores y solo
 // para el entrenador dueño — aceptar/rechazar, tap directo sin modal de
 // confirmación (mismo patrón que received-invitations-screen.jsx/notifications-screen.jsx).
-function JoinRequestRow({ request, onAccept, onReject, responding, respondingAction }) {
+function JoinRequestRow({ request, onAccept, onReject, responding, respondingAction, first }) {
   const { runExit, style: exitStyle } = useExitAction();
 
+  const id = `team-request-${request.id}`;
+  const name = request.runnerName ?? 'Un corredor';
   return (
-    <Animated.View nativeID={`team-request-${request.id}-exit`} style={exitStyle} testID={`team-request-${request.id}-exit`}>
-    <View
-      className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`team-request-${request.id}`}
-      testID={`team-request-${request.id}`}
-    >
-      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`team-request-${request.id}-runner`} testID={`team-request-${request.id}-runner`}>
-        {request.runnerName ?? 'Corredor'}
-      </Text>
-      <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID={`team-request-${request.id}-meta`} testID={`team-request-${request.id}-meta`}>
-        Pidió unirse {formatRelativeTime(request.createdAt).toLowerCase()}
-      </Text>
-      <View className="flex-row gap-2" nativeID={`team-request-${request.id}-actions`} testID={`team-request-${request.id}-actions`}>
-        <Button
-          className="flex-1"
-          disabled={responding}
-          icon="check"
-          idPrefix={`team-request-${request.id}-accept-button`}
-          label="Aceptar"
-          level="primary"
-          loading={respondingAction === 'accept'}
-          onPress={() => runExit(onAccept)}
-          size="sm"
-        />
-        <Button
-          className="flex-1"
-          disabled={responding}
-          icon="close"
-          idPrefix={`team-request-${request.id}-reject-button`}
-          label="Rechazar"
-          loading={respondingAction === 'reject'}
-          onPress={() => runExit(onReject)}
-          size="sm"
-        />
-      </View>
-    </View>
+    <Animated.View nativeID={`${id}-exit`} style={exitStyle} testID={`${id}-exit`}>
+      <ListRow
+        actions={(
+          <>
+            <Button accessibilityLabel={`Aceptar a ${name}`} disabled={responding} icon="check" idPrefix={`${id}-accept-button`} label="Aceptar" level="tonal" loading={respondingAction === 'accept'} onPress={() => runExit(onAccept)} />
+            <Button accessibilityLabel={`Rechazar a ${name}`} disabled={responding} idPrefix={`${id}-reject-button`} label="Rechazar" loading={respondingAction === 'reject'} onPress={() => runExit(onReject)} />
+          </>
+        )}
+        detail={`Pidió unirse ${formatRelativeTime(request.createdAt).toLowerCase()}`}
+        first={first}
+        idPrefix={id}
+        leading={<PersonAvatar idPrefix={`${id}-avatar`} name={name} size={36} />}
+        line="border-amber-200 dark:border-[#4a3413]"
+        title={`${name} quiere entrar al equipo`}
+      />
     </Animated.View>
   );
 }
@@ -104,19 +86,18 @@ export function TeamJoinRequestsSection({ teamId }) {
   if (loading || requests.length === 0) return null;
 
   return (
-    <SectionCard icon="account-question-outline" scope="team-requests-section" title={`Solicitudes de ingreso · ${requests.length}`} variant="nested">
-      <View className="gap-2" nativeID="team-requests-tab-list" testID="team-requests-tab-list">
-        {requests.map((request) => (
-          <JoinRequestRow
-            key={request.id}
-            onAccept={() => handleAccept(request.id)}
-            onReject={() => handleReject(request.id)}
-            request={request}
-            responding={(isAccepting || isRejecting) && respondingId === request.id}
-            respondingAction={respondingId === request.id ? respondingAction : null}
-          />
-        ))}
-      </View>
-    </SectionCard>
+    <View className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 dark:border-[#4a3413] dark:bg-[#221a0e]" nativeID="team-requests-section" testID="team-requests-section">
+      {requests.map((request, index) => (
+        <JoinRequestRow
+          first={index === 0}
+          key={request.id}
+          onAccept={() => handleAccept(request.id)}
+          onReject={() => handleReject(request.id)}
+          request={request}
+          responding={(isAccepting || isRejecting) && respondingId === request.id}
+          respondingAction={respondingId === request.id ? respondingAction : null}
+        />
+      ))}
+    </View>
   );
 }

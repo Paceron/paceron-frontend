@@ -16,7 +16,6 @@ import { useTeamSearch } from '../../hooks/use-team-search.js';
 import { useMyJoinRequests, useJoinRequestMutations } from '../../hooks/use-join-requests.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { getCountryName, getProvinceName } from '../../data/locations.js';
-import { SectionCard } from '../forms/section-card.jsx';
 import { Row, Col } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
@@ -26,68 +25,39 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { JoinTeamConfirmModal } from './join-team-confirm-modal.jsx';
 import { TeamSearchPreviewModal } from './team-search-preview-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { Button } from '../shared/button.jsx';
 
 // `membershipFee` puede venir null si el backend todavía no expone la cuota
 // en el DTO de búsqueda: en ese caso no se muestra precio. Mostrar "Gratis"
 // sin saberlo sería mostrar un precio equivocado.
 function TeamSearchResultCard({ team, membershipFee, onOpen }) {
-  const colors = useThemeColors();
   const idPrefix = `team-search-result-${team.id}`;
   const locationLine = [team.city, team.province ? getProvinceName(team.country, team.province) : null, team.country ? getCountryName(team.country) : null].filter(Boolean).join(', ');
   const feeKnown = membershipFee != null;
 
+  const level = LEVEL_OPTIONS.find((l) => l.id === team.level)?.name ?? team.level;
   return (
     <Pressable
       accessibilityLabel={`Ver detalle de ${team.name}`}
       accessibilityRole="button"
-      className="w-full justify-between gap-3 rounded-xl border border-line-light bg-surface-light-2 p-4 active:opacity-80 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-700 dark:bg-slate-900"
+      className="w-full gap-3 rounded-2xl border border-line-light bg-surface-light p-4 hover:bg-surface-light-2 active:bg-surface-light-3 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-800 dark:bg-surface dark:hover:bg-surface-2 dark:active:bg-surface-3"
       nativeID={idPrefix}
       onPress={() => onOpen(team)}
       testID={idPrefix}
     >
-      <View className="flex-row items-start gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+      <View className="flex-row items-center gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
         <AvatarPicker accessibilityLabel={`Ícono de ${team.name}`} idPrefix={`${idPrefix}-avatar`} placeholder="team" size={44} uri={team.iconUrl} viewable />
-        <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
-            {team.name}
-          </Text>
-          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>
-            {LEVEL_OPTIONS.find((l) => l.id === team.level)?.name ?? team.level ?? '—'} · {locationLine || '—'} · {team.memberCount}/{team.maxMembers}
-          </Text>
-          {team.ownerName && (
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-owner`} testID={`${idPrefix}-owner`}>
-              Entrenador: {team.ownerName}
-            </Text>
-          )}
-          {feeKnown && (
-            <View className="mt-1 flex-row items-baseline gap-1" nativeID={`${idPrefix}-fee-row`} testID={`${idPrefix}-fee-row`}>
-              <Text
-                className={`text-xs font-bold ${membershipFee > 0 ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-400'}`}
-                nativeID={`${idPrefix}-fee`}
-                testID={`${idPrefix}-fee`}
-              >
-                {formatMonthlyFee(membershipFee)}
-              </Text>
-              {membershipFee > 0 && (
-                <Text className="text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-fee-period`} testID={`${idPrefix}-fee-period`}>
-                  /mes
-                </Text>
-              )}
-            </View>
-          )}
+        <View className="min-w-0 flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
+          <Text className="text-base font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>{team.name}</Text>
+          {locationLine ? <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-place`} numberOfLines={1} testID={`${idPrefix}-place`}>{locationLine}</Text> : null}
         </View>
       </View>
-      <View className="flex-row items-center justify-between gap-2 border-t border-line-light pt-3 dark:border-slate-700" nativeID={`${idPrefix}-detail-cta`} testID={`${idPrefix}-detail-cta`}>
-        <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID={`${idPrefix}-detail-cta-label`} testID={`${idPrefix}-detail-cta-label`}>
-          Ver detalle del equipo
-        </Text>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
-      </View>
+      <Text className="text-[13px] text-on-light dark:text-slate-200" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>{[level, `${team.memberCount} de ${team.maxMembers} lugares ocupados`, team.ownerName ? `entrena ${team.ownerName}` : null].filter(Boolean).join(', ')}</Text>
+      {feeKnown ? <Text className="mt-auto text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-fee`} testID={`${idPrefix}-fee`}>{formatMonthlyFee(membershipFee)}{membershipFee > 0 ? ' por mes' : ''}</Text> : null}
     </Pressable>
   );
 }
@@ -107,7 +77,7 @@ function TeamSearchScreenContent() {
   const setSearched = useTeamSearchStore((s) => s.setSearched);
   const setStoredAddress = useTeamSearchStore((s) => s.setAddress);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [filtersCollapsed, setFiltersCollapsed] = useState(false);
+  const wide = useContentIsWide();
   const { results, hasMore, loading, search, loadMore } = useTeamSearch();
   const { requests: myRequests } = useMyJoinRequests();
   const { createJoinRequest, isCreating } = useJoinRequestMutations();
@@ -144,6 +114,8 @@ function TeamSearchScreenContent() {
   const visibleResults = results.filter((team) => !excludedTeamIds.has(team.id));
 
   const myPendingTeamIds = new Set(myRequests.filter((r) => r.status === 'pending').map((r) => r.teamId));
+
+  const filterCount = [level, address.country, address.province, address.city].filter(Boolean).length;
 
   const buildSearchFilters = () => ({ name: name.trim() || undefined, level: level || undefined, country: address.country || undefined, province: address.province || undefined, city: address.city || undefined });
 
@@ -215,78 +187,42 @@ function TeamSearchScreenContent() {
           title="Buscar equipos"
         />
 
-        <SectionCard collapsed={filtersCollapsed} collapsible icon="magnify" onToggle={() => setFiltersCollapsed((v) => !v)} scope="team-search-filters-section" title="Filtros" variant="nested">
-          <View className="flex-row items-center gap-2" nativeID="team-search-quick-row" testID="team-search-quick-row">
-            <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="team-search-name-wrapper" testID="team-search-name-wrapper">
+        <View className="mb-5 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="team-search-filters" testID="team-search-filters">
+          <View className={`gap-2 ${wide ? 'flex-row' : ''}`} nativeID="team-search-quick-row" testID="team-search-quick-row">
+            <View className={`h-12 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900 ${wide ? 'min-w-0 flex-1' : ''}`} nativeID="team-search-name-wrapper" testID="team-search-name-wrapper">
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-              <TextInput
-                className="flex-1 text-sm text-on-light outline-none dark:text-white"
-                nativeID="team-search-name-input"
-                onChangeText={setName}
-                onSubmitEditing={handleSearch}
-                placeholder="Buscar por nombre"
-                placeholderTextColor={colors.onSurfaceVariant}
-                returnKeyType="search"
-                testID="team-search-name-input"
-                value={name}
-              />
+              <TextInput accessibilityLabel="Buscar por nombre" className="min-w-0 flex-1 text-sm text-on-light outline-none dark:text-white" nativeID="team-search-name-input" onChangeText={setName} onSubmitEditing={handleSearch} placeholder="Buscar por nombre" placeholderTextColor={colors.onSurfaceVariant} returnKeyType="search" testID="team-search-name-input" value={name} />
             </View>
-            <IconTooltip idPrefix="team-search-advanced-toggle-tooltip" label={advancedOpen ? 'Ocultar filtros avanzados' : 'Mostrar filtros avanzados'}>
-              <Pressable
-                accessibilityLabel={advancedOpen ? 'Ocultar filtros avanzados' : 'Mostrar filtros avanzados'}
-                className={`h-11 w-11 items-center justify-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${advancedOpen ? 'border-accent-deep dark:border-primary bg-primary-tint dark:bg-primary/15' : 'border-line-light bg-transparent dark:border-slate-700'}`}
-                nativeID="team-search-advanced-toggle"
-                onPress={() => setAdvancedOpen((v) => !v)}
-                testID="team-search-advanced-toggle"
-              >
-                <MaterialCommunityIcons color={advancedOpen ? colors.accent : colors.onSurfaceVariant} name="tune-variant" size={20} />
-              </Pressable>
-            </IconTooltip>
-            <IconTooltip idPrefix="team-search-submit-button-tooltip" label="Buscar">
-              <Pressable
-                accessibilityLabel="Buscar"
-                className="h-11 w-11 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
-                nativeID="team-search-submit-button"
-                onPress={handleSearch}
-                testID="team-search-submit-button"
-              >
-                <MaterialCommunityIcons color={colors.onPrimary} name="magnify" size={20} />
-              </Pressable>
-            </IconTooltip>
+            <View className="flex-row gap-2" nativeID="team-search-actions" testID="team-search-actions">
+              <Button accessibilityState={{ expanded: advancedOpen }} className={wide ? '' : 'flex-1'} icon="filter-variant" iconRight={advancedOpen ? 'chevron-up' : 'chevron-down'} idPrefix="team-search-advanced-toggle" label={filterCount ? `Filtros: ${filterCount}` : 'Filtros'} level="outline" onPress={() => setAdvancedOpen((v) => !v)} size="lg" />
+              <Button className={wide ? '' : 'flex-1'} idPrefix="team-search-submit-button" label="Buscar" level="primary" onPress={handleSearch} size="lg" />
+            </View>
           </View>
 
           {advancedOpen && (
             <View className="mt-3" nativeID="team-search-advanced-fields" testID="team-search-advanced-fields">
               <Row>
                 <Col>
-                  <ResponsiveSelectField dense label="Nivel" onChange={setLevel} options={LEVEL_OPTIONS} placeholder="Cualquiera" value={level} />
+                  <ResponsiveSelectField label="Nivel" onChange={setLevel} options={LEVEL_OPTIONS} placeholder="Cualquiera" value={level} />
                 </Col>
                 <Col>
-                  <ResponsiveSelectField dense label="País" onChange={handleCountryChange} options={address.countryOptions} placeholder="Cualquiera" value={address.country} />
+                  <ResponsiveSelectField label="País" onChange={handleCountryChange} options={address.countryOptions} placeholder="Cualquiera" value={address.country} />
                 </Col>
               </Row>
               <Row>
                 <Col>
-                  <ResponsiveSelectField dense disabled={!address.country} label="Provincia" onChange={handleProvinceChange} options={address.provinceOptions} placeholder={address.country ? 'Cualquiera' : 'Elegí un país'} value={address.province} />
+                  <ResponsiveSelectField disabled={!address.country} label="Provincia" onChange={handleProvinceChange} options={address.provinceOptions} placeholder={address.country ? 'Cualquiera' : 'Elegí un país'} value={address.province} />
                 </Col>
                 <Col>
-                  <ResponsiveSelectField dense disabled={!address.province} label="Localidad" onChange={handleCityChange} options={address.cityOptions} placeholder={address.province ? 'Cualquiera' : 'Elegí una provincia'} value={address.city} />
+                  <ResponsiveSelectField disabled={!address.province} label="Localidad" onChange={handleCityChange} options={address.cityOptions} placeholder={address.province ? 'Cualquiera' : 'Elegí una provincia'} value={address.city} />
                 </Col>
               </Row>
             </View>
           )}
-        </SectionCard>
+        </View>
 
         {!searched && (
-          <View className="items-center rounded-xl border border-dashed border-line-strong-light px-6 py-10 dark:border-slate-600" nativeID="team-search-initial-state" testID="team-search-initial-state">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-search-outline" size={36} />
-            <Text className="mt-3 text-base font-semibold text-on-light dark:text-white" nativeID="team-search-initial-title" testID="team-search-initial-title">
-              Encontrá tu próximo equipo
-            </Text>
-            <Text className="mt-1 max-w-sm text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-search-initial-description" testID="team-search-initial-description">
-              Buscá por nombre o abrí los filtros para encontrar equipos por nivel y ubicación.
-            </Text>
-          </View>
+          <Text className="py-6 text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-search-initial-state" testID="team-search-initial-state">Buscá por nombre, o por nivel y zona con los filtros.</Text>
         )}
 
         {searched && (

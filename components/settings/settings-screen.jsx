@@ -116,7 +116,6 @@ function SettingsScreenContent() {
           <View className="flex-row items-center gap-3" nativeID="settings-screen-theme-row" testID="settings-screen-theme-row">
             <View className="flex-1" nativeID="settings-screen-theme-picker-wrap" testID="settings-screen-theme-picker-wrap">
               <ResponsiveSelectField
-                dense
                 hideErrorRow
                 label="Tema predeterminado"
                 onChange={handleThemeChange}

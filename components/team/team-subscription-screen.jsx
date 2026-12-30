@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
-import { isWeb, isMobile } from '../../utils/platform.js';
+import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useTeam } from '../../hooks/use-teams.js';
 import { useTeamSubscription } from '../../hooks/use-team-subscription.js';
@@ -189,7 +189,6 @@ function TeamSubscriptionScreenContent({ teamId }) {
       showsVerticalScrollIndicator={false}
       testID="team-subscription-screen-scroll"
     >
-      <View className={`w-full self-center ${isWeb ? 'max-w-2xl' : ''}`} nativeID="team-subscription-screen-container" testID="team-subscription-screen-container">
       <ScreenCard maxWidthClassName="max-w-[880px]" nativeID="team-subscription-screen-card" testID="team-subscription-screen-card">
         <ScreenHeader
           backLabel="Equipo"
@@ -207,7 +206,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
           </View>
         )}
 
-        <SectionCard icon="cash-multiple" title="Membresía" variant="nested">
+        <SectionCard scope="team-subscription-card" title="Membresía">
           {loading ? (
             <SkeletonPulse nativeID="team-subscription-screen-loading-pulse" testID="team-subscription-screen-loading-pulse">
               <View className="py-2" nativeID="team-subscription-screen-loading" testID="team-subscription-screen-loading">
@@ -224,14 +223,14 @@ function TeamSubscriptionScreenContent({ teamId }) {
             </SkeletonPulse>
           ) : isFree ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
-              Este equipo no tiene cuota mensual — tu membresía no requiere ningún pago.
+              Este equipo no cobra cuota mensual. No tenés nada que pagar.
             </Text>
           ) : (
             <View nativeID="team-subscription-screen-detail" testID="team-subscription-screen-detail">
               <StatusBadge hasDebt={hasDebt} status={status} />
 
               <View className="mt-4 flex-row items-baseline gap-1" nativeID="team-subscription-screen-price-row" testID="team-subscription-screen-price-row">
-                <Text className="text-2xl font-bold text-accent-deep dark:text-primary" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
+                <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
                   {formatMonthlyFee(membershipFee)}
                 </Text>
                 <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
@@ -250,14 +249,14 @@ function TeamSubscriptionScreenContent({ teamId }) {
               </View>
 
               {hasDebt && (
-                <Text className="mt-3 text-xs leading-5 text-rose-600 dark:text-rose-400" nativeID="team-subscription-screen-debt-hint" testID="team-subscription-screen-debt-hint">
+                <Text className="mt-3 text-[13px] font-semibold leading-5 text-amber-800 dark:text-amber-400" nativeID="team-subscription-screen-debt-hint" testID="team-subscription-screen-debt-hint">
                   Tu cuota está vencida. Mientras tengas deuda no vas a poder salir del equipo.
                 </Text>
               )}
 
               {nextInstallment ? (
                 <Button
-                  className="mt-5"
+                  className="mt-5 self-start"
                   disabled={confirming}
                   idPrefix="team-subscription-screen-pay-button"
                   label={isFirstPayment ? 'Completar primer pago' : 'Pagar cuota'}
@@ -293,7 +292,6 @@ function TeamSubscriptionScreenContent({ teamId }) {
           />
         )}
       </ScreenCard>
-      </View>
     </ScrollView>
     </PageReveal>
   );
