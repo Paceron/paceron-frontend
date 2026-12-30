@@ -4,6 +4,7 @@ import { useAuthStore } from '../store/auth-store.js';
 import { getUserInitials } from '../utils/user-initials.js';
 import { useGamificationBadge } from './use-gamification-badge.js';
 import { useMyInvitations } from './use-invitations.js';
+import { useUnreadNotifications } from './use-notifications.js';
 import { usePendingRequestsCount } from './use-join-requests.js';
 import { usePermissions, useUser } from './use-user.js';
 
@@ -21,6 +22,7 @@ export function useShellContext() {
   const showAdmin = roles.some((r) => r.name === 'admin');
   const { invitations } = useMyInvitations(user?.userId, user?.email);
   const pendingRequests = usePendingRequestsCount(isTrainer);
+  const unread = useUnreadNotifications();
   const { hasUnseen: hasUnseenAchievements } = useGamificationBadge();
   const [totpGateVisible, setTotpGateVisible] = useState(false);
 
@@ -35,7 +37,8 @@ export function useShellContext() {
     onSwitchRole: switchRole,
     // Notificaciones no va en la lista: tiene su lugar fijo.
     routes: getRoutesByRole(activeRole).filter((route) => route.name !== 'notifications'),
-    hasUnread: (isTrainer ? pendingRequests : invitations.length) > 0,
+    // Cuenta los dos roles: lo que espera en el otro también se tiene que ver.
+    hasUnread: unread.total > 0 || (isTrainer ? pendingRequests : invitations.length) > 0,
     // Rachas, logros y competencias son para corredores: ocultas para el
     // entrenador a propósito (pedido real, 2026-10-15).
     showAchievements: activeRole === 'runner',

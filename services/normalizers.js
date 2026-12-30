@@ -1731,3 +1731,8 @@ export function toRunnerProgressModel(dto) {
     exercises: (dto?.exercises ?? []).map((exercise) => ({ name: exercise.name, kind: exercise.kind, metric: exercise.metric, points: exercise.points ?? [] })),
   };
 }
+
+// Aviso del centro de notificaciones.
+export function toNotificationModel(dto) {
+  return { id: dto.id, type: dto.type, role: dto.role ?? '', title: dto.title, body: dto.body ?? '', route: dto.route ?? '', read: Boolean(dto.read), createdAt: dto.created_at };
+}
