@@ -36,7 +36,7 @@ export function PlansPricingTab() {
       Toast.show({ type: 'success', text1: 'Plan actualizado', text2: `${payload.name} se guardó correctamente.` });
       setEditingTier(null);
     } catch (err) {
-      Toast.show({ type: 'error', text1: 'Error', text2: err.message || 'No se pudo guardar el plan.' });
+      Toast.show({ type: 'error', text1: 'No pudimos guardar el plan', text2: err.message });
     }
   };
 

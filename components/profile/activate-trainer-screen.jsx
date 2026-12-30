@@ -62,7 +62,7 @@ export function ActivateTrainerScreen() {
       Toast.show({ type: 'success', text1: '¡Perfil de entrenador activado!', text2: 'Ya podés alternar entre corredor y entrenador.' });
       router.replace('/profile');
     } else {
-      Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudo activar el perfil de entrenador.' });
+      Toast.show({ type: 'error', text1: 'No pudimos activar el perfil de entrenador', text2: result.error });
     }
   };
 

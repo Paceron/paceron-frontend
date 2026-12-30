@@ -23,7 +23,7 @@ export const RUNNER_CONTENT = {
   title: 'Para quien corre',
   description: 'Abrís la sesión, apretás play y corrés. Tiempo, distancia y recorrido quedan guardados serie por serie, también sin señal.',
   points: [
-    { icon: 'fire', text: 'Rachas y logros para sostener la semana' },
+    { icon: 'fire', text: 'Rachas y medallas para sostener la semana' },
     { icon: 'flag-checkered', text: 'Competencias del equipo, por distancia o por trayectoria' },
     { icon: 'scale-balance', text: 'Lo que hiciste contra lo que estaba planificado' },
   ],

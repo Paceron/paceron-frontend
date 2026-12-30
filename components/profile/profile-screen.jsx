@@ -238,7 +238,7 @@ export function ProfileScreen() {
       Toast.show({ type: 'success', text1: 'Cuenta borrada', text2: 'Tu cuenta se borró correctamente.' });
       router.replace('/');
     } else {
-      Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudo borrar la cuenta.' });
+      Toast.show({ type: 'error', text1: 'No pudimos borrar la cuenta', text2: result.error });
     }
   };
 
@@ -248,7 +248,7 @@ export function ProfileScreen() {
       setConfirmTrainerOpen(false);
       Toast.show({ type: 'success', text1: 'Perfil de entrenador dado de baja', text2: 'Podés reactivarlo cuando quieras.' });
     } else {
-      Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudo dar de baja el perfil de entrenador.' });
+      Toast.show({ type: 'error', text1: 'No pudimos dar de baja el perfil de entrenador', text2: result.error });
     }
   };
 

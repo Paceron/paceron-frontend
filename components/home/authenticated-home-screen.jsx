@@ -50,11 +50,8 @@ export function AuthenticatedHomeScreen() {
     referenceDate: today,
   });
   const kpiLoading = activeRole === 'trainer' ? trainerKpis.loading : runnerKpis.loading;
-  // El estado de `runner_session` por sesión (una consulta por cada
-  // entrenamiento de los próximos 90 días) NO bloquea el Home: lo resuelve
-  // el banner con su propio spinner. Mientras estuvo acá, el Home quedaba
-  // tapado por el overlay hasta que terminaban decenas de GET, y las cards
-  // de racha/logros/cuotas/competencias no se veían ni con sus datos listos.
+  // El estado de las sesiones del próximo día NO bloquea el Home: lo resuelve el
+  // banner con su propio spinner, y las demás tarjetas no lo esperan.
   // Ver el riesgo documentado en
   // docs/superpowers/specs/2026-11-20-home-loading-and-entry-reveal-design.md.
   const criticalLoading = Boolean(userId) && (userLoading || nextTrainingState.calendarLoading || kpiLoading);

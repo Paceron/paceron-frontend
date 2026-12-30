@@ -186,7 +186,7 @@ function EditProfileForm({ user }) {
         bypassGuard(() => router.replace('/profile'));
       } else {
         notifyError();
-        Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudieron guardar los cambios.' });
+        Toast.show({ type: 'error', text1: 'No pudimos guardar los cambios', text2: result.error });
       }
     } catch {
       notifyError();
@@ -396,7 +396,7 @@ function ChangePasswordSection({ userId }) {
       setConfirmNewPassword('');
       setTouched({});
     } catch (error) {
-      Toast.show({ type: 'error', text1: 'Error', text2: error.message || 'No se pudo cambiar la contraseña.' });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar la contraseña', text2: error.message });
     } finally {
       setLoading(false);
     }

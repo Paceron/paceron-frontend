@@ -71,7 +71,7 @@ export function AdminUsersTab() {
       Toast.show({ type: 'success', text1: 'Estado actualizado', text2: `${target.name} ${target.surname} quedó con la cuenta ${userStatusMeta(newStatus).label.toLowerCase()}.` });
       setStatusTarget(null);
     } catch (err) {
-      Toast.show({ type: 'error', text1: 'Error', text2: err.message || 'No se pudo cambiar el estado.' });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar el estado', text2: err.message });
     }
   };
 
@@ -88,7 +88,7 @@ export function AdminUsersTab() {
       }
       setAdminToggleTarget(null);
     } catch (err) {
-      Toast.show({ type: 'error', text1: 'Error', text2: err.message || 'No se pudo completar la acción.' });
+      Toast.show({ type: 'error', text1: 'No pudimos completar la acción', text2: err.message });
     }
   };
 
