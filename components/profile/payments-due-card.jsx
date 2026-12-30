@@ -1,80 +1,41 @@
-import { Text, View, ScrollView } from 'react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import { formatArs } from '../../utils/currency.js';
 import { formatDueDate } from '../../utils/payments-summary.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { Button } from '../shared/button.jsx';
 
 const TABULAR = { fontVariant: ['tabular-nums'] };
+const PREVIEW = 6;
 
-// "Por cobrar este mes": las cuotas esperadas sin pagar, en dos columnas. "A
-// vencer" va desde hoy hasta fin de mes; "Vencidos" es todo lo que ya venció sin
-// pagar, también de meses anteriores (una cuota de octubre sin pagar se sigue
-// debiendo en noviembre). Vencido es pasar el vencimiento, sin días de gracia.
-// Lo calcula el backend (change cobros-pendientes-y-vencimientos): las cuotas
-// de meses no pagados no existen como filas. `amountMode` elige bruto o neto
-// del total y de cada cuota, así la suma de las filas coincide con el total. En
-// neto, una cuota sin `netAmount` (backend sin el campo) muestra "—", no el bruto.
-export function PaymentsDueCard({ dueThisMonth, overdue, amountMode = 'gross', isWide }) {
-  if (!dueThisMonth?.count && !overdue?.count) return null;
+// Quién te debe: primero lo vencido, de cualquier mes, y después lo que vence en
+// lo que queda de este. Los importes van en neto; sin neto conocido, un guion.
+export function PaymentsDueCard({ dueThisMonth, overdue }) {
+  const [all, setAll] = useState(false);
+  const rows = [
+    ...(overdue?.items ?? []).map((item) => ({ ...item, late: true })),
+    ...(dueThisMonth?.items ?? []).map((item) => ({ ...item, late: false })),
+  ];
+  if (rows.length === 0) return null;
+  const shown = all ? rows : rows.slice(0, PREVIEW);
+  const total = (overdue?.netAmount ?? 0) + (dueThisMonth?.netAmount ?? 0);
   return (
-    <SectionCard icon="calendar-clock" scope="payments-due-card" title="Por cobrar este mes" variant="nested">
-      <View className={isWide ? 'flex-row gap-6' : 'gap-5'} nativeID="payments-due-card-columns" testID="payments-due-card-columns">
-        <DueColumn amountMode={amountMode} block={overdue} empty="No hay cuotas vencidas." id="payments-due-card-overdue" title="Vencidos" tone="overdue" />
-        <DueColumn amountMode={amountMode} block={dueThisMonth} empty="No hay cuotas por vencer este mes." id="payments-due-card-upcoming" title="A vencer" tone="upcoming" />
-      </View>
-    </SectionCard>
-  );
-}
-
-function itemAmountLabel(item, amountMode) {
-  if (amountMode !== 'net') return formatArs(item.amount);
-  return item.netAmount === null || item.netAmount === undefined ? '—' : formatArs(item.netAmount);
-}
-
-function DueColumn({ block, title, tone, empty, amountMode, id }) {
-  const total = amountMode === 'net' ? block?.netAmount : block?.amount;
-  const overdue = tone === 'overdue';
-  return (
-    <View className={`flex-1 border rounded-xl p-3 bg-surface-light-2 dark:bg-slate-900 border-line-strong-light dark:border-slate-700`} nativeID={id} testID={id}>
-      <View className={`mb-2 flex-row items-baseline justify-between gap-3`} nativeID={`${id}-header`} testID={`${id}-header`}>
-        <Text className={`text-base px-2 font-semibold ${overdue ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${id}-title`} testID={`${id}-title`}>
-          {title}
-          {block?.count ? ` · ${block.count} ${block.count === 1 ? 'cuota' : 'cuotas'}` : ''}
-        </Text>
-        <Text className={`text-base px-2 font-semibold ${overdue ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${id}-total`} style={TABULAR} testID={`${id}-total`}>
-          {formatArs(total ?? 0)}
-        </Text>
-      </View>
-      {!block?.items?.length ? (
-        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>{empty}</Text>
-      ) : (
-        <ScrollView className="" nativeID={`${id}-items-scroll`} testID={`${id}-items-scroll`}>
-          {block.items.map((item) => (
-            <View
-              className={`flex-row items-center p-3 justify-between gap-3 my-1 mx-0.5 rounded-xl border ${overdue ? 'border-rose-400 bg-rose-300/50 dark:border-rose-500 dark:bg-rose-600/50' : 'border-amber-400 bg-amber-300/50 dark:border-amber-500 dark:bg-amber-600/50'}`}
-              key={item.key}
-              nativeID={`${id}-item-${item.key}`}
-              testID={`${id}-item-${item.key}`}
-            >
-              <View className="flex-1" nativeID={`${id}-item-${item.key}-main`} testID={`${id}-item-${item.key}-main`}>
-                <Text className="text-sm font-medium text-on-light dark:text-slate-100" nativeID={`${id}-item-${item.key}-payer`} numberOfLines={1} testID={`${id}-item-${item.key}-payer`}>
-                  {item.payerName || 'Corredor'}
-                </Text>
-                <Text className={`text-xs ${overdue ? 'text-rose-900 dark:text-rose-100' : 'text-amber-900 dark:text-amber-100'}`} nativeID={`${id}-item-${item.key}-meta`} numberOfLines={1} testID={`${id}-item-${item.key}-meta`}>
-                  {`${item.teamName || 'Equipo'} · cuota ${item.installmentNumber}`}
-                </Text>
-              </View>
-              <View className="items-end" nativeID={`${id}-item-${item.key}-side`} testID={`${id}-item-${item.key}-side`}>
-                <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-item-${item.key}-amount`} style={TABULAR} testID={`${id}-item-${item.key}-amount`}>
-                  {itemAmountLabel(item, amountMode)}
-                </Text>
-                <Text className={`text-xs ${overdue ? 'text-rose-900 dark:text-rose-100' : 'text-amber-900 dark:text-amber-100'}`} nativeID={`${id}-item-${item.key}-due`} testID={`${id}-item-${item.key}-due`}>
-                  {`${overdue ? 'venció' : 'vence'} ${formatDueDate(item.dueDate)}`}
-                </Text>
-              </View>
+    <SectionCard scope="payments-due-card" title="Por cobrar">
+      <Text className="-mt-3 mb-1 text-[13px] text-muted-light dark:text-slate-400" nativeID="payments-due-card-total" testID="payments-due-card-total">{`${rows.length} ${rows.length === 1 ? 'cuota' : 'cuotas'}, ${formatArs(total)} netos`}</Text>
+      {shown.map((item, index) => {
+        const id = `payments-due-card-item-${item.key}`;
+        return (
+          <View className={`min-h-[56px] flex-row items-center gap-3 py-2 ${index ? 'border-t border-line-light dark:border-slate-800' : ''}`} key={item.key} nativeID={id} testID={id}>
+            <View className="min-w-0 flex-1" nativeID={`${id}-main`} testID={`${id}-main`}>
+              <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-payer`} numberOfLines={1} testID={`${id}-payer`}>{item.payerName || 'Corredor'}</Text>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-team`} numberOfLines={1} testID={`${id}-team`}>{item.teamName || 'Equipo'}, cuota {item.installmentNumber}</Text>
+              <Text className={`text-xs ${item.late ? 'font-semibold text-amber-800 dark:text-amber-400' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-due`} testID={`${id}-due`}>{item.late ? 'Venció' : 'Vence'} el {formatDueDate(item.dueDate)}</Text>
             </View>
-          ))}
-        </ScrollView>
-      )}
-    </View>
+            <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-amount`} style={TABULAR} testID={`${id}-amount`}>{item.netAmount == null ? '—' : formatArs(item.netAmount)}</Text>
+          </View>
+        );
+      })}
+      {rows.length > PREVIEW ? <Button className="mt-2 self-start" idPrefix="payments-due-card-toggle" label={all ? 'Ver menos' : `Ver las ${rows.length}`} onPress={() => setAll((v) => !v)} size="sm" /> : null}
+    </SectionCard>
   );
 }

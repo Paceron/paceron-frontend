@@ -23,10 +23,11 @@ import { shareReceiptPdf } from '../../services/receipt';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { CheckoutFlow } from '../payments/checkout-flow';
-import { PaymentsDashboard } from './payments-dashboard.jsx';
+import { PaymentsDueCard } from './payments-due-card.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { PaymentsChartCard, PaymentsHero, PaymentsMonthAccount, PaymentsTeamsCard } from './payments-dashboard.jsx';
 import { PaymentsFilters, PaymentsHistoryFilters } from './payments-filters.jsx';
 import { PaymentsList } from './payments-list.jsx';
 import { PaymentsUpcomingCard } from './payments-upcoming-card.jsx';
@@ -246,6 +247,22 @@ function PaymentsScreenContent() {
     );
   }
 
+  const list = (
+    <PaymentsList
+      failed={activeList.failed}
+      hasMore={activeList.hasMore}
+      isWide={isWide}
+      items={activeList.items}
+      loadMore={activeList.loadMore}
+      loading={activeList.loading}
+      loadingMore={activeList.loadingMore}
+      onReceipt={handleReceipt}
+      onRetry={() => activeList.refetch()}
+      receiptBusyId={receiptBusyId}
+      variant={activeTab}
+    />
+  );
+
   return (
     <PageReveal idPrefix="payments-screen-page-reveal">
     <ScrollView
@@ -257,89 +274,60 @@ function PaymentsScreenContent() {
       testID="payments-screen-scroll"
     >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="payments-screen-container" testID="payments-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="payments-screen-header" testID="payments-screen-header">
-          {from === 'profile' ? (
-            <ScreenBackButton idPrefix="payments-screen-back" onPress={() => router.back()} />
-          ) : null}
-          <Text className="text-xl text-on-light dark:text-white" nativeID="payments-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-screen-title">
-            {isTrainer ? 'Finanzas' : 'Historial de pagos'}
-          </Text>
-        </View>
+        <ScreenHeader backLabel="Mi perfil" idPrefix="payments-screen" onBack={from === 'profile' ? () => router.back() : undefined} title="Finanzas" />
 
         {isTrainer ? <TabBar active={activeTab} onChange={setTab} scope="payments-screen-tabs" tabs={TRAINER_TABS} /> : null}
 
         {activeTab === 'received' ? (
           <>
-            <PaymentsDashboard
-              canNext={windowOffset > 0}
-              canPrev={Boolean(windowSummary) && canGoBack(windowSummary.monthly, summary.summary?.earliestMonth)}
-              currentMonth={currentMonth}
-              failed={summary.failed}
-              isWide={isWide}
-              loading={summary.loading}
-              onNext={() => setWindowOffset((o) => Math.max(0, o - 1))}
-              onPrev={() => setWindowOffset((o) => o + 1)}
-              onRetry={() => summary.refetch()}
-              onRetryWindow={() => windowQuery.refetch()}
-              summary={summary.summary}
-              windowFailed={Boolean(until) && windowQuery.failed}
-              windowLoading={Boolean(until) && windowQuery.loading}
-              windowSummary={windowSummary}
-            />
-            <PaymentsFilters
-              dateFrom={dateFrom}
-              dateTo={dateTo}
-              isWide={isWide}
-              onChangeDateFrom={setDateFrom}
-              onChangeDateTo={setDateTo}
-              onChangePayer={setPayerId}
-              onChangeStatus={setReceivedStatus}
-              onChangeTeam={setTeamId}
-              payerId={payerId}
-              payers={summary.summary?.payers ?? []}
-              status={receivedStatus}
-              teamId={teamId}
-              teams={summary.summary?.byTeam ?? []}
-            />
-            {receivedStatus === 'rejected' ? (
-              <Text className="mb-3 text-xs leading-4 text-muted-light dark:text-slate-400" nativeID="payments-screen-attempts-note" testID="payments-screen-attempts-note">
-                Se listan todos los intentos de pago. El KPI cuenta cuotas rechazadas: una cuota que se rechazó y después se pagó no figura como rechazada.
-              </Text>
-            ) : null}
+            <PaymentsHero failed={summary.failed} isWide={isWide} loading={summary.loading} onRetry={() => summary.refetch()} summary={summary.summary} />
+            <View className={isWide ? 'flex-row items-start gap-5' : ''} nativeID="payments-screen-columns" testID="payments-screen-columns">
+              <View className={isWide ? 'min-w-0 flex-1' : ''} nativeID="payments-screen-main" testID="payments-screen-main">
+                {isWide ? null : <PaymentsDueCard dueThisMonth={summary.summary?.dueThisMonth} overdue={summary.summary?.overdue} />}
+                <PaymentsFilters
+                  dateFrom={dateFrom}
+                  dateTo={dateTo}
+                  isWide={isWide}
+                  onChangeDateFrom={setDateFrom}
+                  onChangeDateTo={setDateTo}
+                  onChangePayer={setPayerId}
+                  onChangeStatus={setReceivedStatus}
+                  onChangeTeam={setTeamId}
+                  payerId={payerId}
+                  payers={summary.summary?.payers ?? []}
+                  status={receivedStatus}
+                  teamId={teamId}
+                  teams={summary.summary?.byTeam ?? []}
+                />
+                {receivedStatus === 'rejected' ? <Text className="mb-3 text-xs leading-4 text-muted-light dark:text-slate-400" nativeID="payments-screen-attempts-note" testID="payments-screen-attempts-note">Se listan todos los intentos. Una cuota rechazada que después se pagó no cuenta en el total de rechazado.</Text> : null}
+                {list}
+                <View className="h-5" nativeID="payments-screen-list-gap" testID="payments-screen-list-gap" />
+                <PaymentsChartCard
+                  canNext={windowOffset > 0}
+                  canPrev={Boolean(windowSummary) && canGoBack(windowSummary.monthly, summary.summary?.earliestMonth)}
+                  currentMonth={currentMonth}
+                  failed={Boolean(until) && windowQuery.failed}
+                  loading={Boolean(until) && windowQuery.loading}
+                  onNext={() => setWindowOffset((o) => Math.max(0, o - 1))}
+                  onPrev={() => setWindowOffset((o) => o + 1)}
+                  onRetry={() => windowQuery.refetch()}
+                  shown={windowSummary ?? summary.summary}
+                />
+              </View>
+              <View className={isWide ? 'w-[320px]' : ''} nativeID="payments-screen-side" testID="payments-screen-side">
+                {isWide ? <PaymentsDueCard dueThisMonth={summary.summary?.dueThisMonth} overdue={summary.summary?.overdue} /> : null}
+                <PaymentsTeamsCard failed={Boolean(until) && windowQuery.failed} loading={Boolean(until) && windowQuery.loading} shown={windowSummary ?? summary.summary} />
+                <PaymentsMonthAccount summary={summary.summary} />
+              </View>
+            </View>
           </>
         ) : (
           <>
-            <PaymentsUpcomingCard
-              confirmingKey={confirmingKey}
-              failed={upcoming.failed}
-              items={upcoming.items}
-              loading={upcoming.loading}
-              onPay={startUpcomingCheckout}
-              onRetry={() => upcoming.refetch()}
-              payingKey={payingKey}
-            />
-            <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="payments-screen-history-intro" testID="payments-screen-history-intro">
-              {isTrainer
-                ? 'Tus pagos de suscripción y lo que les pagaste a tus entrenadores. De los pagos aprobados podés descargar el comprobante en PDF.'
-                : 'Los pagos que les hiciste a tus entrenadores. De los pagos aprobados podés descargar el comprobante en PDF.'}
-            </Text>
+            <PaymentsUpcomingCard confirmingKey={confirmingKey} failed={upcoming.failed} items={upcoming.items} loading={upcoming.loading} onPay={startUpcomingCheckout} onRetry={() => upcoming.refetch()} payingKey={payingKey} />
             <PaymentsHistoryFilters isWide={isWide} onChangeStatus={setHistoryStatus} onChangeType={setHistoryType} showSubscriptions={isTrainer} status={historyStatus} type={historyType} />
+            {list}
           </>
         )}
-
-        <PaymentsList
-          failed={activeList.failed}
-          hasMore={activeList.hasMore}
-          isWide={isWide}
-          items={activeList.items}
-          loadMore={activeList.loadMore}
-          loading={activeList.loading}
-          loadingMore={activeList.loadingMore}
-          onReceipt={handleReceipt}
-          onRetry={() => activeList.refetch()}
-          receiptBusyId={receiptBusyId}
-          variant={activeTab}
-        />
 
         {checkoutData && (
           <CheckoutFlow

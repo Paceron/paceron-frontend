@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { useThemeColors } from '../../theme/colors.js';
+import { Text, View } from 'react-native';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
+import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { InfoHint } from '../dashboard/info-hint.jsx';
 import { HISTORY_COLUMNS, HISTORY_COLUMNS_NARROW, PaymentRow, RECEIVED_COLUMNS, RECEIVED_COLUMNS_NARROW } from './payment-row.jsx';
 
@@ -12,7 +13,6 @@ const EMPTY_TEXT = {
 // Lista paginada de pagos: una tabla con encabezado en todos los anchos. En web
 // angosta y nativo lleva menos columnas (ver *_COLUMNS_NARROW en payment-row.jsx).
 export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadingMore, failed, onRetry, isWide, onReceipt, receiptBusyId }) {
-  const colors = useThemeColors();
   const scope = `payments-list-${variant}`;
 
   if (loading) {
@@ -25,24 +25,13 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
     );
   }
 
-  if (failed) {
-    return (
-      <View className="flex-row items-center justify-between gap-3 rounded-t-none rounded-2xl bg-rose-50 p-4 dark:bg-rose-900/20" nativeID={`${scope}-error`} testID={`${scope}-error`}>
-        <Text className="flex-1 text-sm text-rose-700 dark:text-rose-300" nativeID={`${scope}-error-text`} testID={`${scope}-error-text`}>
-          No pudimos cargar la lista.
-        </Text>
-        <Pressable className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID={`${scope}-retry`} onPress={onRetry} testID={`${scope}-retry`}>
-          <Text className="text-xs font-semibold text-rose-700 dark:text-rose-300" nativeID={`${scope}-retry-label`} testID={`${scope}-retry-label`}>Reintentar</Text>
-        </Pressable>
-      </View>
-    );
-  }
+  if (failed) return <ErrorState idPrefix={`${scope}-error`} message="No pudimos cargar la lista." onRetry={onRetry} />;
 
   if (!items.length) {
     return (
-      <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID={`${scope}-empty`} testID={`${scope}-empty`}>
-        {EMPTY_TEXT[variant]}
-      </Text>
+      <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-8 dark:border-slate-800 dark:bg-surface" nativeID={`${scope}-empty`} testID={`${scope}-empty`}>
+        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${scope}-empty-label`} testID={`${scope}-empty-label`}>{EMPTY_TEXT[variant]}</Text>
+      </View>
     );
   }
 
@@ -54,11 +43,11 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
 
   return (
     <View nativeID={scope} testID={scope}>
-      <View className="overflow-hidden rounded-t-none rounded-2xl border border-t-4 border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-surface-2" nativeID={`${scope}-card`} testID={`${scope}-card`}>
-        <View className={`flex-row border-b border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900/40 ${compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-2.5'}`} nativeID={`${scope}-header`} testID={`${scope}-header`}>
+      <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID={`${scope}-card`} testID={`${scope}-card`}>
+        <View className={`flex-row border-b border-line-light dark:border-slate-800 ${compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-2.5'}`} nativeID={`${scope}-header`} testID={`${scope}-header`}>
           {columns.map((column) => (
             <View key={column.key} className={`flex-row items-center gap-1 ${column.align === 'right' ? 'justify-end' : 'justify-start'}`} nativeID={`${scope}-header-${column.key}`} style={{ flex: column.flex }} testID={`${scope}-header-${column.key}`}>
-              <Text className={`font-semibold text-muted-light dark:text-slate-400 ${compact ? 'text-[11px]' : 'text-[11px]'}`} nativeID={`${scope}-header-${column.key}-label`} testID={`${scope}-header-${column.key}-label`}>
+              <Text className={`font-semibold text-muted-light dark:text-slate-400 text-xs`} nativeID={`${scope}-header-${column.key}-label`} testID={`${scope}-header-${column.key}-label`}>
                 {column.label}
               </Text>
               {column.hint ? (
@@ -72,20 +61,7 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
         ))}
       </View>
 
-      {hasMore ? (
-        <Pressable
-          className="mt-3 h-10 flex-row items-center justify-center gap-2 self-center rounded-xl border border-line-light px-5 hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={loadingMore}
-          nativeID={`${scope}-load-more`}
-          onPress={loadMore}
-          testID={`${scope}-load-more`}
-        >
-          {loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
-          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${scope}-load-more-label`} testID={`${scope}-load-more-label`}>
-            {loadingMore ? 'Cargando…' : 'Cargar más'}
-          </Text>
-        </Pressable>
-      ) : null}
+      {hasMore ? <Button className="mt-3 self-center" idPrefix={`${scope}-load-more`} label="Cargar más" loading={loadingMore} onPress={loadMore} /> : null}
     </View>
   );
 }

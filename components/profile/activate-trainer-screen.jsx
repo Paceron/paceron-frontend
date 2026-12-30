@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { useUserMutations } from '../../hooks/use-user.js';
@@ -10,6 +9,8 @@ import { useMpConnectStatus } from '../../hooks/use-mp-connect.js';
 import { resolveMpConnectErrorText } from '../../utils/mp-connect-messages.js';
 // Sin extensión, a propósito: hay split de plataforma (.jsx / .web.jsx) y
 // Metro solo resuelve por plataforma cuando el specifier no la trae.
+import { ErrorState } from '../shared/error-state.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 import { MpConnectButton } from '../payments/mp-connect-button';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
@@ -19,7 +20,6 @@ import { ActivateTrainerPasswordModal } from './activate-trainer-password-modal.
 
 export function ActivateTrainerScreen() {
   const router = useRouter();
-  const colors = useThemeColors();
   const { activateTrainerRole } = useUserMutations();
 
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
@@ -102,16 +102,7 @@ export function ActivateTrainerScreen() {
           </Text>
 
           {mpFailed ? (
-            <View nativeID="activate-trainer-screen-mp-status-error" testID="activate-trainer-screen-mp-status-error" className="mb-4 flex-row items-center justify-between gap-3 rounded-xl bg-rose-50 p-3 dark:bg-rose-900/20">
-              <Text nativeID="activate-trainer-screen-mp-status-error-text" testID="activate-trainer-screen-mp-status-error-text" className="flex-1 text-xs leading-4 text-rose-700 dark:text-rose-300">
-                No pudimos verificar si tu cuenta está conectada. Puede ser un problema momentáneo de conexión.
-              </Text>
-              <Pressable nativeID="activate-trainer-screen-mp-status-retry" testID="activate-trainer-screen-mp-status-retry" className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" onPress={() => refetchMpStatus()}>
-                <Text nativeID="activate-trainer-screen-mp-status-retry-label" testID="activate-trainer-screen-mp-status-retry-label" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                  Reintentar
-                </Text>
-              </Pressable>
-            </View>
+            <ErrorState idPrefix="activate-trainer-screen-mp-status-error" message="No pudimos verificar si tu cuenta está conectada." onRetry={() => refetchMpStatus()} />
           ) : null}
 
           <MpConnectButton
@@ -123,17 +114,7 @@ export function ActivateTrainerScreen() {
           />
         </SectionCard>
 
-        <Pressable
-          nativeID="activate-trainer-screen-submit-button"
-          testID="activate-trainer-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-amber-500 hover:opacity-90' : 'bg-surface-light-2 dark:bg-slate-800'} active:opacity-80`}
-          onPress={handleSubmit}
-        >
-          <MaterialCommunityIcons color={canSubmit ? '#ffffff' : colors.onSurfaceVariant} name="whistle" size={18} />
-          <Text nativeID="activate-trainer-screen-submit-label" testID="activate-trainer-screen-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-white' : 'text-muted-light dark:text-slate-400'}`}>
-            Activar
-          </Text>
-        </Pressable>
+        <SubmitButton className="mt-1" disabled={!canSubmit} idPrefix="activate-trainer-screen-submit-button" label="Activar perfil de entrenador" onPress={handleSubmit} />
 
         {missingHint ? (
           <Text nativeID="activate-trainer-screen-missing-hint" testID="activate-trainer-screen-missing-hint" className="mt-3 text-center text-xs leading-4 text-muted-light dark:text-slate-400">

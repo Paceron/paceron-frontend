@@ -1,62 +1,29 @@
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { Text, View } from 'react-native';
+import { Button } from '../shared/button.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
 import { formatArs } from '../../utils/currency.js';
 import { formatDMY } from '../../utils/datetime-parts.js';
 import { paymentStatusMeta } from '../../utils/payment-status.js';
 import { paymentMethodLabel, paymentTypeLabel } from '../../utils/payment-method.js';
 import { canHaveReceipt, receiptConcept } from '../../utils/receipt-html.js';
 
-const TONE_CLASSES = {
-  success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-  warning: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-  danger: 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
-  neutral: 'bg-surface-light-2 text-muted-light dark:bg-slate-800 dark:text-slate-300',
-};
-
-// Tabular para que los importes de la tabla queden alineados.
 const TABULAR = { fontVariant: ['tabular-nums'] };
+const TAG_TONE = { success: 'ok', warning: 'warn', danger: 'danger', neutral: 'neutral' };
 
+// Aprobado es lo normal: punto y texto. Lo que se destaca es lo demás.
 function StatusBadge({ status, statusGroup, id }) {
   const meta = paymentStatusMeta(status, statusGroup);
-  return (
-    <Text className={`self-start overflow-hidden rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONE_CLASSES[meta.tone]}`} nativeID={`${id}-status-badge`} testID={`${id}-status-badge`}>
-      {meta.label}
-    </Text>
-  );
+  return <StatusTag idPrefix={`${id}-status-tag`} label={meta.label} tone={TAG_TONE[meta.tone]} />;
 }
 
-// Botón de comprobante. Solo los pagos aprobados tienen comprobante; el resto
-// deja el lugar vacío para que las columnas no bailen.
-function ReceiptButton({ payment, id, onReceipt, busy, compact = false }) {
-  const colors = useThemeColors();
+function ReceiptButton({ payment, id, onReceipt, busy }) {
   if (!canHaveReceipt(payment) || !onReceipt) return null;
-  return (
-    <Pressable
-      accessibilityLabel="Descargar comprobante en PDF"
-      className="flex-row items-center gap-1 self-start rounded-xl border border-line-light px-2.5 py-1 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-      disabled={busy}
-      nativeID={`${id}-receipt-button`}
-      onPress={() => onReceipt(payment)}
-      testID={`${id}-receipt-button`}
-    >
-      {busy ? <ActivityIndicator color={colors.accent} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="file-pdf-box" size={16} />}
-      <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-receipt-button-label`} testID={`${id}-receipt-button-label`}>
-        {compact ? 'PDF' : 'Comprobante'}
-      </Text>
-    </Pressable>
-  );
+  return <Button accessibilityLabel="Descargar el comprobante en PDF" icon="download-outline" idPrefix={`${id}-receipt-button`} label="PDF" loading={busy} onPress={() => onReceipt(payment)} size="sm" />;
 }
 
-// Columnas de la tabla en web ancha. Las usa también el encabezado de la lista.
-// Cobros es una tabla en todos los anchos: en angosto (web de celular y nativo)
-// el equipo baja como segunda línea del corredor para que entren las columnas
-// sin scroll horizontal, y el estado mantiene su columna (se filtra por él).
-// "Monto" es el NETO, lo que le queda al entrenador; el header lleva un "i" que
-// explica la cuenta (`hint`).
 const RECEIVED_AMOUNT_COLUMN = {
   key: 'amount',
-  label: 'Monto',
+  label: 'Neto',
   align: 'right',
   hint: {
     title: 'Monto neto',
@@ -67,14 +34,14 @@ const RECEIVED_AMOUNT_COLUMN = {
 export const RECEIVED_COLUMNS = [
   { key: 'date', label: 'Fecha', flex: 1.1 },
   { key: 'payer', label: 'Corredor', flex: 2 },
-  { key: 'team', label: 'Equipo', flex: 1.6 },
-  { key: 'detail', label: 'Detalle', flex: 1.9 },
+  { key: 'team', label: 'Equipo', flex: 1.7 },
+  { key: 'detail', label: 'Detalle', flex: 1 },
   { key: 'status', label: 'Estado', flex: 1.2 },
   { ...RECEIVED_AMOUNT_COLUMN, flex: 1.2 },
 ];
 
 export const RECEIVED_COLUMNS_NARROW = [
-  { key: 'date', label: 'Fecha', flex: 1.15 },
+  { key: 'date', label: 'Fecha', flex: 0.8 },
   { key: 'payer', label: 'Corredor', flex: 1.7 },
   { key: 'status', label: 'Estado', flex: 1.35 },
   { ...RECEIVED_AMOUNT_COLUMN, flex: 1.4 },
@@ -93,7 +60,7 @@ export const HISTORY_COLUMNS = [
 // Pagos en angosto: también tabla. Tipo y método bajan como segunda línea del
 // detalle, y el botón del comprobante va debajo del monto.
 export const HISTORY_COLUMNS_NARROW = [
-  { key: 'date', label: 'Fecha', flex: 1.15 },
+  { key: 'date', label: 'Fecha', flex: 0.8 },
   { key: 'detail', label: 'Detalle', flex: 1.9 },
   { key: 'status', label: 'Estado', flex: 1.3 },
   { key: 'amount', label: 'Monto', flex: 1.3, align: 'right' },
@@ -118,7 +85,7 @@ function CellText({ id, children, strong = false, muted = false, compact = false
 
 function WideRow({ id, columns, content, compact = false }) {
   return (
-    <View className={`flex-row items-center border-b border-line-light dark:border-slate-700/50 ${compact ? 'gap-2 px-3 py-2.5' : 'gap-3 px-4 py-3'}`} nativeID={id} testID={id}>
+    <View className={`flex-row items-center border-b border-line-light dark:border-slate-800 ${compact ? 'gap-2 px-3 py-2.5' : 'gap-3 px-4 py-3'}`} nativeID={id} testID={id}>
       {columns.map((column) => (
         <Cell key={column.key} column={column} id={id}>{content[column.key]}</Cell>
       ))}
@@ -136,7 +103,7 @@ function ReceivedRow({ payment, isWide, id, date }) {
   const payer = payment.payer?.fullName || 'Corredor';
   const team = payment.team?.name || 'Equipo eliminado';
   // Mismo detalle que la tabla de pagos: equipo + número de cuota.
-  const detail = receiptConcept(payment);
+  const detail = payment.installmentNumber ? `Cuota ${payment.installmentNumber}` : receiptConcept(payment);
   const status = <StatusBadge id={id} status={payment.status} statusGroup={payment.statusGroup} />;
   if (isWide) {
     return (
@@ -202,7 +169,7 @@ function HistoryRow({ payment, isWide, id, date, onReceipt, busy }) {
         date: <CellText compact id={`${id}-date-text`}>{date}</CellText>,
         detail: (
           <View className="w-full" nativeID={`${id}-detail`} testID={`${id}-detail`}>
-            <CellText compact id={`${id}-detail-text`} lines={4} strong>{detail}</CellText>
+            <CellText compact id={`${id}-detail-text`} lines={3} strong>{payment.type === 'subscription' ? detail : `${payment.team?.name || 'Equipo'}${payment.installmentNumber ? `, cuota ${payment.installmentNumber}` : ''}`}</CellText>
             <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} numberOfLines={2} testID={`${id}-subtitle`}>
               {`${paymentTypeLabel(payment.type)} · ${method}`}
             </Text>
@@ -212,7 +179,7 @@ function HistoryRow({ payment, isWide, id, date, onReceipt, busy }) {
         amount: (
           <View className="items-end gap-1.5" nativeID={`${id}-amount`} testID={`${id}-amount`}>
             <CellText compact id={`${id}-amount-text`} strong>{formatArs(payment.amount)}</CellText>
-            <ReceiptButton busy={busy} compact id={id} onReceipt={onReceipt} payment={payment} />
+            <ReceiptButton busy={busy} id={id} onReceipt={onReceipt} payment={payment} />
           </View>
         ),
       }}
@@ -223,7 +190,9 @@ function HistoryRow({ payment, isWide, id, date, onReceipt, busy }) {
 
 export function PaymentRow({ variant, payment, isWide, onReceipt, receiptBusy }) {
   const id = `payment-row-${payment.id}`;
-  const date = formatDMY(new Date(payment.createdAt));
+  // En angosto no entra el año: la lista ya va de lo más nuevo a lo más viejo.
+  const full = formatDMY(new Date(payment.createdAt));
+  const date = isWide ? full : full.slice(0, 5);
   if (variant === 'received') return <ReceivedRow date={date} id={id} isWide={isWide} payment={payment} />;
   return <HistoryRow busy={receiptBusy} date={date} id={id} isWide={isWide} onReceipt={onReceipt} payment={payment} />;
 }

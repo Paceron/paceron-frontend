@@ -17,7 +17,7 @@ export function StatusTag({ label, tone = 'ok', icon, idPrefix }) {
     return (
       <View className="flex-row items-center gap-1.5" nativeID={idPrefix} testID={idPrefix}>
         <View className="h-[7px] w-[7px] rounded-full bg-emerald-600 dark:bg-emerald-400" nativeID={`${idPrefix}-dot`} testID={`${idPrefix}-dot`} />
-        <Text className="text-[13px] text-on-light dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>{label}</Text>
+        <Text className="text-[13px] text-on-light dark:text-slate-300" nativeID={`${idPrefix}-label`} numberOfLines={1} testID={`${idPrefix}-label`}>{label}</Text>
       </View>
     );
   }
@@ -25,7 +25,7 @@ export function StatusTag({ label, tone = 'ok', icon, idPrefix }) {
   return (
     <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${style.box}`} nativeID={idPrefix} testID={idPrefix}>
       {icon ? <MaterialCommunityIcons color={colors[style.icon]} name={icon} size={13} /> : null}
-      <Text className={`text-xs font-bold ${style.text}`} nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>{label}</Text>
+      <Text className={`text-xs font-bold ${style.text}`} nativeID={`${idPrefix}-label`} numberOfLines={1} testID={`${idPrefix}-label`}>{label}</Text>
     </View>
   );
 }

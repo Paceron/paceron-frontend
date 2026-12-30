@@ -10,7 +10,7 @@ import { isWeb } from '../../utils/platform.js';
 const CHART_HEIGHT = 170;
 // Ámbar: lo pendiente se lee como "todavía no entró", distinto del verde de lo
 // cobrado. Se ve igual en claro y en oscuro.
-const PENDING_COLOR = '#f59e0b';
+const PENDING_COLOR = '#d97706';
 
 // Barras de lo cobrado por mes, en bruto o en neto según `points` (ver
 // toChartPoints). Todas las barras de lo cobrado van en verde; el mes actual se
@@ -99,7 +99,7 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
                 {bar.pending ? (
                   <>
                     <Rect fill={PENDING_COLOR} height={bar.pending.height} opacity={0.85} rx={4} width={bar.pending.width} x={bar.pending.x} y={bar.pending.y} />
-                    {bar.pending.value > 0 ? (
+                    {bar.pending.value > 0 && width > 420 ? (
                       <SvgText
                         fill={PENDING_COLOR}
                         fontSize={10}
