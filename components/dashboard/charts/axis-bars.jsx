@@ -67,7 +67,7 @@ export function AxisBars({ id, summary, units }) {
             testID={`${id}-${axis.id}-track`}
           >
             <View
-              className="h-full rounded-full bg-primary"
+              className="h-full rounded-full bg-accent-deep dark:bg-primary"
               style={{ width: axis.available ? `${Math.round(axis.value)}%` : '0%' }}
               nativeID={`${id}-${axis.id}-fill`}
               testID={`${id}-${axis.id}-fill`}

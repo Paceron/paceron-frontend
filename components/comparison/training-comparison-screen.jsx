@@ -12,18 +12,7 @@ import { useMyMemberTeams } from '../../hooks/use-teams.js';
 import { EXERCISE_KIND_OPTIONS } from '../../hooks/use-exercises.js';
 import { useComparisonList } from '../../hooks/use-activity-comparison.js';
 import { buildComparisonRange, defaultComparisonRange } from '../../utils/comparison-range.js';
-import {
-  averageBasisLabel,
-  averageValueLabel,
-  EMPTY_COMPARISON_MESSAGE,
-  formatComparisonDate,
-  formatCompliance,
-  kindLabel,
-  PENDING_AVERAGE_LABEL,
-  sessionStatusLabel,
-  totalsDistanceLabel,
-  totalsDurationLabel,
-} from '../../utils/comparison-format.js';
+import { averageBasisLabel, averageValueLabel, EMPTY_COMPARISON_MESSAGE, formatComparisonDate, formatCompliance, PENDING_AVERAGE_LABEL, sessionStatusLabel, totalsDistanceLabel, totalsDurationLabel } from '../../utils/comparison-format.js';
 import { buildRangeComparisonCsv, rangeComparisonFileName } from '../../utils/comparison-csv.js';
 import { buildRangeComparisonHtml } from '../../utils/comparison-pdf-html.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -34,11 +23,11 @@ import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
-import { StatTile } from '../shared/stat-tile.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
 import { ComplianceChart } from './compliance-chart.jsx';
 import { ComparisonExportButtons } from './comparison-export-buttons.jsx';
-import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { FigureStrip } from '../shared/figure-strip.jsx';
 
 // Resumen de "Comparar entrenamientos" (HU planificado vs realizado, Gap 35):
 // cumplimiento de cada sesión del rango, un gráfico y la exportación. Arranca
@@ -53,54 +42,41 @@ function initialRange() {
   return defaultComparisonRange();
 }
 
-function SessionRow({ session, isWide, onPress }) {
+function SessionRow({ session, isWide, onPress, first }) {
+  const colors = useThemeColors();
   const id = `training-comparison-session-${session.sessionInstanceId}`;
-  const meta = [session.teamName, session.groupName, session.kinds.map(kindLabel).join(', ')].filter(Boolean).join(' · ');
+  const { totals } = session;
+  const cell = (key, label, value) => (
+    <View className={isWide ? 'w-36' : 'min-w-0 flex-1'} key={key} nativeID={`${id}-${key}`} testID={`${id}-${key}`}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-${key}-label`} testID={`${id}-${key}-label`}>{label}</Text>
+      <Text className="text-[13px] text-on-light dark:text-slate-100" nativeID={`${id}-${key}-value`} testID={`${id}-${key}-value`}>{value}</Text>
+    </View>
+  );
   return (
     <Pressable
       accessibilityLabel={`${session.sessionName}, ${formatComparisonDate(session.date)}, cumplimiento ${formatCompliance(session.compliancePct)}`}
-      className="rounded-2xl border border-line-light bg-surface-light-2 p-4 hover:bg-surface-light-3 active:opacity-80 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3"
+      accessibilityRole="button"
+      className={`gap-3 px-4 py-3.5 hover:bg-surface-light-2 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3 ${isWide ? 'flex-row items-center' : ''} ${first ? '' : 'border-t border-line-light dark:border-slate-800'}`}
       nativeID={id}
       onPress={onPress}
       testID={id}
     >
-      <View className={isWide ? 'flex-row items-center gap-4' : 'gap-2'} nativeID={`${id}-content`} testID={`${id}-content`}>
-        <View className="min-w-0 flex-1" nativeID={`${id}-main`} testID={`${id}-main`}>
-          <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>
-            {formatComparisonDate(session.date)} · {sessionStatusLabel(session.status)}
-          </Text>
-          {session.countsForAverage === false ? (
-            <Text className="text-xs italic text-muted-light dark:text-slate-400" nativeID={`${id}-pending-average`} testID={`${id}-pending-average`}>
-              {PENDING_AVERAGE_LABEL}
-            </Text>
-          ) : null}
-          <Text className="mt-0.5 text-base font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
-            {session.sessionName}
-          </Text>
-          {meta ? (
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
-              {meta}
-            </Text>
-          ) : null}
+      <View className="min-w-0 flex-1 flex-row items-center gap-3" nativeID={`${id}-main`} testID={`${id}-main`}>
+        <View className="min-w-0 flex-1" nativeID={`${id}-text`} testID={`${id}-text`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>{formatComparisonDate(session.date)}, {sessionStatusLabel(session.status).toLowerCase()}</Text>
+          <Text className="mt-0.5 text-[15px] font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>{session.sessionName}</Text>
+          <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>{[session.teamName, session.groupName].filter(Boolean).join(', ')}</Text>
+          {session.countsForAverage === false ? <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-pending-average`} testID={`${id}-pending-average`}>{PENDING_AVERAGE_LABEL}</Text> : null}
         </View>
-        <View className={isWide ? 'w-56' : ''} nativeID={`${id}-totals`} testID={`${id}-totals`}>
-          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-sets`} testID={`${id}-sets`}>
-            {session.totals.completedSets}/{session.totals.plannedSets} series · {session.totals.skippedSets} salteadas
-          </Text>
-          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-duration`} testID={`${id}-duration`}>
-            Duración {totalsDurationLabel(session.totals)}
-          </Text>
-          {session.totals.plannedDistanceM != null || session.totals.actualDistanceM > 0 ? (
-            <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-distance`} testID={`${id}-distance`}>
-              Distancia {totalsDistanceLabel(session.totals)}
-            </Text>
-          ) : null}
-        </View>
-        <View className={`flex-row items-center gap-1 ${isWide ? '' : 'self-start'}`} nativeID={`${id}-pct`} testID={`${id}-pct`}>
-          <ComplianceBadge idPrefix={id} pct={session.compliancePct} />
-          <MaterialCommunityIcons color="#94a3b8" name="chevron-right" size={18} />
-        </View>
+        {isWide ? null : <ComplianceBadge idPrefix={id} pct={session.compliancePct} />}
       </View>
+      <View className={`flex-row ${isWide ? '' : 'gap-3'}`} nativeID={`${id}-totals`} testID={`${id}-totals`}>
+        {cell('sets', 'Series', `${totals.completedSets} de ${totals.plannedSets}`)}
+        {cell('duration', 'Duración', totalsDurationLabel(totals))}
+        {cell('distance', 'Distancia', totals.plannedDistanceM != null || totals.actualDistanceM > 0 ? totalsDistanceLabel(totals) : '—')}
+      </View>
+      {isWide ? <View className="w-20 items-end" nativeID={`${id}-pct`} testID={`${id}-pct`}><ComplianceBadge idPrefix={id} pct={session.compliancePct} /></View> : null}
+      {isWide ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} /> : null}
     </Pressable>
   );
 }
@@ -124,7 +100,6 @@ function TrainingComparisonContent() {
 
   const openSession = (session) => router.push({ pathname: '/training-comparison/session', params: { sessionInstanceId: session.sessionInstanceId, date: session.date } });
   const sessions = list?.sessions ?? [];
-  const hasFilters = Boolean(teamId || kind);
   const clearFilters = () => {
     setTeamId('');
     setKind('');
@@ -146,14 +121,11 @@ function TrainingComparisonContent() {
           backLabel="Entrenamientos"
           idPrefix="training-comparison"
           onBack={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))}
-          title="Comparar"
+          subtitle="Lo que hiciste contra lo planificado."
+          title="Comparación"
         />
 
-        <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="training-comparison-intro" testID="training-comparison-intro">
-          Lo que hiciste contra lo que tenías planificado. Cada serie suma según el tiempo (o la distancia) que hiciste, hasta un 100 %; las salteadas o sin registro cuentan 0.
-        </Text>
-
-        <FilterPanel hasActiveFilters={hasFilters} idPrefix="training-comparison-filter" loading={fetching} onClear={clearFilters}>
+        <FilterPanel count={[teamId, kind].filter(Boolean).length} idPrefix="training-comparison-filter" loading={fetching} onClear={clearFilters} trailing={<Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="training-comparison-range" testID="training-comparison-range">{`Del ${range.fromInput} al ${range.toInput}`}</Text>}>
           <View className="min-w-[280px] flex-1 flex-row gap-2" nativeID="training-comparison-filter-range" testID="training-comparison-filter-range">
             <View className="flex-1" nativeID="training-comparison-filter-from" testID="training-comparison-filter-from">
               <DateField label="Desde" onChange={(v) => setRange((r) => ({ ...r, fromInput: v }))} value={range.fromInput} />
@@ -210,18 +182,9 @@ function TrainingComparisonContent() {
             </View>
           </SkeletonPulse>
         ) : error ? (
-          <View className="items-center rounded-2xl border border-rose-200 bg-surface-light p-6 dark:border-rose-900/50 dark:bg-surface" nativeID="training-comparison-error" testID="training-comparison-error">
-            <MaterialCommunityIcons color="#f43f5e" name="alert-circle-outline" size={28} />
-            <Text className="mt-2 text-center text-sm font-semibold text-on-light dark:text-slate-100" nativeID="training-comparison-error-title" testID="training-comparison-error-title">
-              No pudimos armar la comparación
-            </Text>
-            <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-error-message" testID="training-comparison-error-message">
-              {error.message}
-            </Text>
-            <Button className="mt-4" idPrefix="training-comparison-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
-          </View>
+          <ErrorState idPrefix="training-comparison-error" message={`No pudimos armar la comparación. ${error.message}`} onRetry={() => refetch()} />
         ) : list && sessions.length === 0 ? (
-          <View className="items-center rounded-2xl border border-line-light bg-surface-light-2 p-8 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-empty" testID="training-comparison-empty">
+          <View className="items-center rounded-2xl border border-line-light bg-surface-light p-8 dark:border-slate-800 dark:bg-surface" nativeID="training-comparison-empty" testID="training-comparison-empty">
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="scale-balance" size={32} />
             <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-empty-label" testID="training-comparison-empty-label">
               {EMPTY_COMPARISON_MESSAGE}
@@ -229,15 +192,20 @@ function TrainingComparisonContent() {
           </View>
         ) : list ? (
           <View className="gap-4" nativeID="training-comparison-results" testID="training-comparison-results">
-            <View className="flex-row gap-3" nativeID="training-comparison-tiles" testID="training-comparison-tiles">
-              <StatTile icon="percent-circle-outline" idPrefix="training-comparison-tile" hint={averageBasisLabel(list.summary)} label="Cumplimiento promedio" value={averageValueLabel(list.summary)} />
-              <StatTile icon="calendar-check-outline" idPrefix="training-comparison-tile" label="Sesiones planificadas" value={String(list.summary.sessionsPlanned)} />
-              <StatTile icon="run" idPrefix="training-comparison-tile" label="Con actividad" value={String(list.summary.sessionsWithActivity)} />
-            </View>
+            <FigureStrip
+              className=""
+              emphasis
+              idPrefix="training-comparison-figures"
+              items={[
+                { id: 'average', label: 'Cumplimiento promedio', value: averageValueLabel(list.summary), detail: averageBasisLabel(list.summary) },
+                { id: 'planned', label: 'Sesiones planificadas', value: String(list.summary.sessionsPlanned) },
+                { id: 'active', label: 'Con actividad', value: String(list.summary.sessionsWithActivity) },
+              ]}
+            />
 
-            <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-chart-card" testID="training-comparison-chart-card">
+            <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="training-comparison-chart-card" testID="training-comparison-chart-card">
               <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2" nativeID="training-comparison-chart-header" testID="training-comparison-chart-header">
-                <Text className="text-sm font-semibold text-on-light dark:text-slate-100" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
+                <Text className="text-base font-bold text-on-light dark:text-white" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
                   Cumplimiento por sesión
                 </Text>
                 <ComparisonExportButtons
@@ -250,9 +218,9 @@ function TrainingComparisonContent() {
               <ComplianceChart onSelectSession={(id) => openSession(sessions.find((s) => s.sessionInstanceId === id))} sessions={sessions} />
             </View>
 
-            <View className="gap-2" nativeID="training-comparison-list" testID="training-comparison-list">
-              {sessions.map((session) => (
-                <SessionRow isWide={isWide} key={session.sessionInstanceId} onPress={() => openSession(session)} session={session} />
+            <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID="training-comparison-list" testID="training-comparison-list">
+              {sessions.map((session, index) => (
+                <SessionRow first={index === 0} isWide={isWide} key={session.sessionInstanceId} onPress={() => openSession(session)} session={session} />
               ))}
             </View>
           </View>

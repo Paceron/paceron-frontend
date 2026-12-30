@@ -19,7 +19,7 @@ import { isSameId } from '../../utils/id-match.js';
 import { SearchablePickerField } from '../forms/searchable-picker-field.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { DashboardDateField } from './dashboard-date-field.jsx';
-import { TabBar } from '../shared/tab-bar.jsx';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
 import { DashboardState, StateAction } from './state-shell.jsx';
 import { StateError } from './state-error.jsx';
 import { StateForbidden } from './state-forbidden.jsx';
@@ -223,30 +223,15 @@ export function SessionExerciseComparison({
 
   return (
     <View className="relative" nativeID={id} testID={id}>
-      {periodComparison ? (
-        <TabBar
-          active={currentComparisonMode}
-          onChange={setComparisonMode}
-          scope={`${id}-mode`}
-          tabs={comparisonTabs}
-          variant="compact"
-        />
+      {comparisonTabs.length > 1 ? (
+        <SegmentedControl className="mb-4" idPrefix={`${id}-mode`} onChange={setComparisonMode} options={comparisonTabs.map(({ id: tabId, label }) => ({ id: tabId, label }))} value={currentComparisonMode} />
       ) : null}
 
       {currentComparisonMode === 'periods' && periodComparison ? periodComparison : (
         <View nativeID={`${id}-sessions-mode`} testID={`${id}-sessions-mode`}>
           {isTrainer ? (
             <View className="mb-4" nativeID={`${id}-athlete-settings`} testID={`${id}-athlete-settings`}>
-              <TabBar
-                active={athleteMode}
-                onChange={changeAthleteMode}
-                scope={`${id}-athlete-mode`}
-                tabs={[
-                  { id: 'same', label: 'Mismo corredor', icon: 'account-sync-outline' },
-                  { id: 'different', label: 'Dos corredores', icon: 'account-multiple-outline' },
-                ]}
-                variant="compact"
-              />
+              <SegmentedControl className="mb-4" idPrefix={`${id}-athlete-mode`} onChange={changeAthleteMode} options={[{ id: 'same', label: 'Mismo corredor' }, { id: 'different', label: 'Dos corredores' }]} value={athleteMode} />
               {athleteMode === 'same' ? (
                 <View nativeID={`${id}-same-athlete-control`} testID={`${id}-same-athlete-control`}>
                   <SearchablePickerField
@@ -274,7 +259,7 @@ export function SessionExerciseComparison({
             </View>
           ) : null}
 
-          <View className="mb-3 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-date-range`} testID={`${id}-date-range`}>
+          <View className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID={`${id}-date-range`} testID={`${id}-date-range`}>
             <Text className="mb-1 text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-date-range-title`} testID={`${id}-date-range-title`}>
               Fechas de A y B
             </Text>

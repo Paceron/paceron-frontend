@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BAND_LABELS, DASHBOARD_BANDS } from '../../utils/dashboard-chart.js';
-import { consistencyPercent, formatBestTimeMetSource, formatDelta, formatMetric, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
+import { consistencyPercent, formatBestTimeMetSource, formatDelta, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
-import { ChartGrid, ChartGridItem } from './chart-grid.jsx';
+import { ChartGrid, ChartGridItem, ChartGridSlot } from './chart-grid.jsx';
 import { BoxPlot } from './charts/box-plot.jsx';
-import { BulletChart } from './charts/bullet-chart.jsx';
 import { ComplianceDonut } from './charts/compliance-donut.jsx';
 import { ComplianceTrendChart } from './charts/compliance-trend.jsx';
 import { LineChart } from './charts/line-chart.jsx';
 import { GranularitySelect } from './granularity-select.jsx';
+import { KpiStrip } from './kpi-strip.jsx';
 import { KpiTile } from './kpi-tile.jsx';
 import { KpiTooltip } from './kpi-tooltip.jsx';
 import { MetricHelpSheet } from './metric-help-sheet.jsx';
@@ -35,6 +35,9 @@ export function PaletteWithTarget({
   granularity,
   onGranularityChange,
   section = 'all',
+  reportMode = false,
+  aside = null,
+  profile = null,
   forceExpandCharts = false,
 }) {
   const colors = useThemeColors();
@@ -101,26 +104,29 @@ export function PaletteWithTarget({
           `relative` + `zIndex` es lo que saca el tooltip de debajo de la card
           siguiente, que es su HERMANA y se pinta después en el orden del árbol.
           En web el `z-index` solo cuenta si hay `position`, por eso van juntos. */}
-      <View
-        className="-mx-1 -my-1 mb-6 flex-row flex-wrap"
-        style={{ position: 'relative', zIndex: openTooltip ? 1 : 0 }}
-        nativeID={`${id}-kpis`}
-        testID={`${id}-kpis`}
-      >
-        {[
+      <KpiStrip
+        active={openTooltip}
+        emphasisKey="compliance"
+        id={`${id}-kpis`}
+        items={[
+          {
+            key: 'compliance',
+            label: 'Cumplimiento de series',
+            value: totals.compliance_rate,
+            unit: units.compliance,
+            source: 'Series con objetivo cumplido',
+          },
           {
             key: 'pace',
             label: 'Ritmo promedio',
             value: totals.achieved_speed_kph,
             unit: units.speed,
-            icon: 'speedometer',
           },
           {
             key: 'target_speed',
             label: 'Velocidad esperada',
             value: totals.target_speed_kph,
             unit: units.speed,
-            icon: 'target',
             // Sin objetivo no hay contra qué comparar: se muestra "—" con su
             // etiqueta en vez de esconder la tarjeta, para que se entienda que
             // el número existe pero no está cargado. No tiene entrada en
@@ -140,32 +146,20 @@ export function PaletteWithTarget({
             value: totals.delta_pct,
             formattedValue: formatDelta(totals.delta_pct, units.delta),
             unit: units.delta,
-            icon: 'swap-vertical',
-            largeValue: true,
-            centerValue: true,
-          },
-          {
-            key: 'compliance',
-            label: 'Cumplimiento de Series',
-            value: totals.compliance_rate,
-            unit: units.compliance,
-            icon: 'check-decagram-outline',
-            source: 'Series con objetivo cumplido',
           },
           {
             key: 'consistency',
             // La fórmula del cv se indexa por `cv`, que es como se llama el campo
             // en el contrato (`consistency.cv`).
-            label: 'Variación de Velocidad',
+            label: 'Variación de velocidad',
             // El nombre se reparte en dos líneas; la aclaración va debajo del
             // porcentaje con el mismo estilo auxiliar que la procedencia del
             // mejor tiempo.
             labelNumberOfLines: 2,
-            source: '(Consistencia)',
+            source: 'Menos es más parejo',
             // El backend manda una fracción (0.35) y acá se muestra como 35 %.
             value: consistencyPercent(summary?.consistency?.cv),
             unit: '%',
-            icon: 'chart-bell-curve',
           },
           {
             key: 'best_time',
@@ -177,24 +171,18 @@ export function PaletteWithTarget({
             label: 'Mejor tiempo cumplido',
             value: bestTimeMet,
             unit: units.best_time,
-            icon: 'timer-outline',
             source: bestTimeMetSource,
           },
-        ].map((kpi) => {
+        ]}
+        renderItem={(kpi) => {
           // Clave del campo del backend (y del catálogo de ayuda). `pace` es
           // `achieved_speed_kph`, etc.; `target_speed` está mapeado para que su
           // "Más información" abra la guía de la velocidad esperada.
           const metricKey = KPI_FORMULA_KEYS[kpi.key] ?? kpi.key;
 
           return (
-          <View
-            className={`${isNarrow ? 'w-1/2' : 'w-1/3'} p-1`}
-            key={kpi.key}
-            nativeID={`${id}-kpi-cell-${kpi.key}`}
-            style={{ zIndex: openTooltip === kpi.key ? 1 : 0 }}
-            testID={`${id}-kpi-cell-${kpi.key}`}
-          >
           <KpiTooltip
+            onDark={kpi.key === 'compliance'}
             definition={DEFINITIONS[metricKey]}
             formula={FORMULAS[metricKey]}
             hint={kpi.hint}
@@ -213,12 +201,11 @@ export function PaletteWithTarget({
           >
             {(hovered) => (
               <KpiTile
-                centerValue={kpi.centerValue}
+                emphasis={kpi.key === 'compliance'}
                 formattedValue={kpi.formattedValue}
                 hovered={hovered}
                 icon={kpi.icon}
                 id={`${id}-kpi-${kpi.key}`}
-                largeValue={kpi.largeValue}
                 label={kpi.label}
                 labelNumberOfLines={isNarrow ? 2 : (kpi.labelNumberOfLines ?? 1)}
                 showInfo
@@ -228,10 +215,10 @@ export function PaletteWithTarget({
               />
             )}
           </KpiTooltip>
-          </View>
           );
-        })}
-      </View>
+        }}
+        report={reportMode}
+      />
 
       {!hasTarget(summary) ? (
         <View className="mt-1 flex-row items-center gap-1" nativeID={`${id}-no-target-note`} testID={`${id}-no-target-note`}>
@@ -251,44 +238,14 @@ export function PaletteWithTarget({
       <ChartGrid
         forceExpanded={forceExpandCharts}
         id={`${id}-chart-grid`}
-        ids={chartGridIds(id, seriesSamples)}
-        initialExpandedId={`${id}-evolution-card`}
       >
-        <ChartGridItem
-          description="Porcentaje de las series con objetivo cargado que lo cumplieron dentro de la tolerancia aplicada. La barra no se estira más allá del objetivo: la escala termina en 100 %, y las muescas del track marcan 80 % (falta) y 95 % (cerca)."
-          icon="gauge"
-          id={`${id}-compliance-card`}
-          preview={(
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-compliance-preview`} testID={`${id}-compliance-preview`}>
-              {`Cumplimiento ${formatMetric(totals.compliance_rate, units.compliance)}`}
-            </Text>
-          )}
-          subtitle={hasMetric(summary?.tolerance_applied) ? `Tolerancia aplicada ${Math.round(summary.tolerance_applied * 1000) / 10} %` : undefined}
-          title="Cumplimiento del objetivo"
-        >
-          <BulletChart
-            id={`${id}-bullet`}
-            label={`Cumplimiento del objetivo: ${formatMetric(totals.compliance_rate, units.compliance)}`}
-            target={100}
-            unit={units.compliance}
-            value={totals.compliance_rate}
-          />
-        </ChartGridItem>
-
         <ChartGridItem
           action={onGranularityChange ? (
             <GranularitySelect enabled={Boolean(timeseries)} id={`${id}-granularity`} onChange={onGranularityChange} value={granularity} />
           ) : null}
           description={evolutionDescription}
-          icon="chart-line"
           id={`${id}-evolution-card`}
-          mobileOrder={-1}
-          preview={(
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
-              {`${formatMetric(totals.achieved_speed_kph, units.speed)} · ${speedBuckets.length} ${speedBuckets.length === 1 ? 'período' : 'períodos'}`}
-            </Text>
-          )}
-          subtitle={pacePieces ? 'Línea continua: ritmo logrado. Línea punteada: velocidad esperada.' : undefined}
+          span={aside ? 'wide' : 'full'}
           title="Evolución del ritmo"
         >
           <LineChart
@@ -301,17 +258,12 @@ export function PaletteWithTarget({
             unit={units.speed}
           />
         </ChartGridItem>
+        {aside ? <ChartGridSlot id={`${id}-aside`} span="narrow">{aside}</ChartGridSlot> : null}
 
         {seriesSamples && seriesSamples.length ? (
           <ChartGridItem
             description="Cómo se reparten las velocidades de las series del período: la caja abarca el 50 % central de las marcas, la línea del medio es la mediana y los bigotes llegan hasta el resto (los valores atípicos quedan marcados fuera). Es la geometría de la misma distribución de la que sale la variación de velocidad del KPI."
-            icon="chart-bell-curve"
             id={`${id}-box-card`}
-            preview={(
-              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-box-preview`} testID={`${id}-box-preview`}>
-                {`${seriesSamples.length} ${seriesSamples.length === 1 ? 'serie medida' : 'series medidas'}`}
-              </Text>
-            )}
             title="Distribución del ritmo por serie"
           >
             <BoxPlot
@@ -325,13 +277,7 @@ export function PaletteWithTarget({
 
         <ChartGridItem
           description="El área apilada reparte cada período entre cumplió, cerca, no cumplió y sin dato sobre el total de series con objetivo de ese período; la línea que la recorre es el cumplimiento y el anillo, el total del rango. El eje vertical está fijo en 0–100 % para que dos períodos planos se comparen de verdad, y 'sin dato' se apila contra el techo porque es lo que no se pudo evaluar. Las bandas llegan calculadas por la API: el front no reclasifica nada."
-          icon="chart-donut-variant"
           id={`${id}-periods-card`}
-          preview={(
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-periods-preview`} testID={`${id}-periods-preview`}>
-              {`${buckets.length} ${buckets.length === 1 ? 'período' : 'períodos'} con bandas`}
-            </Text>
-          )}
           title="Cumplimiento por período"
         >
           <View
@@ -369,6 +315,7 @@ export function PaletteWithTarget({
             </View>
           </View>
         </ChartGridItem>
+        {profile ? <ChartGridSlot id={`${id}-profile`}>{profile}</ChartGridSlot> : null}
       </ChartGrid>
       ) : null}
 
@@ -433,15 +380,6 @@ const KPI_FORMULA_KEYS = {
 
 // Los ids de las tarjetas que participan del "maximizar todas". El box plot
 // aparece solo cuando hay muestras, así que también entra o sale de la lista.
-function chartGridIds(id, seriesSamples) {
-  return [
-    `${id}-compliance-card`,
-    `${id}-evolution-card`,
-    ...(seriesSamples && seriesSamples.length ? [`${id}-box-card`] : []),
-    `${id}-periods-card`,
-  ];
-}
-
 function hasTarget(summary) {
   return Boolean(summary?.has_target);
 }

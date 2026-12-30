@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
-import { SectionCard } from '../forms/section-card.jsx';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { useDashboardPeriodComparison } from '../../hooks/use-dashboard-comparisons.js';
 import { useDashboardFilters } from '../../hooks/use-dashboard-filters.js';
@@ -38,6 +37,7 @@ import { resolveDashboardRange } from '../../utils/dashboard-range.js';
 import { ComparisonStrip } from './comparison-strip.jsx';
 import { DashboardBody } from './dashboard-body.jsx';
 import { DashboardFiltersSheet } from './dashboard-filters-sheet.jsx';
+import { LowComplianceCard } from './low-compliance-card.jsx';
 import { DashboardMetricsPanel } from './dashboard-metrics-panel.jsx';
 import { DashboardUtilityPanel } from './dashboard-utility-panel.jsx';
 import { DashboardLoadingOverlay } from './dashboard-loading-overlay.jsx';
@@ -88,13 +88,11 @@ export function DashboardScreen({ teamId }) {
   // Sub-pestaña de Métricas (KPIs | Gráficos). Vive acá y no solo dentro del
   // panel porque decide qué queries se habilitan: los KPIs se cargan al entrar,
   // el timeseries de Gráficos recién al abrir esa pestaña (ver más abajo).
-  const [metricsSection, setMetricsSection] = useState('kpis');
   const [pdfReportMode, setPdfReportMode] = useState(false);
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [periodComparisonLoading, setPeriodComparisonLoading] = useState(false);
   useEffect(() => {
     setActiveDashboardTab('metrics');
-    setMetricsSection('kpis');
     setComparisonLoading(false);
     setPeriodComparisonLoading(false);
   }, [teamId, activeRole]);
@@ -122,8 +120,8 @@ export function DashboardScreen({ teamId }) {
   const [applied, setApplied] = useState(EMPTY_FILTERS);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const dashboardTabs = [
-    { id: 'metrics', label: 'Métricas deportivas', icon: 'chart-timeline-variant' },
-    ...(canCompareSessions(activeRole) ? [{ id: 'comparison', label: 'Comparación', icon: 'compare-horizontal' }] : []),
+    { id: 'metrics', label: 'Métricas' },
+    ...(canCompareSessions(activeRole) ? [{ id: 'comparison', label: 'Comparación' }] : []),
   ];
   const currentDashboardTab = dashboardTabs.some((tab) => tab.id === activeDashboardTab)
     ? activeDashboardTab
@@ -226,9 +224,8 @@ export function DashboardScreen({ teamId }) {
   // decidir la paleta); el timeseries —evolución y bandas de cumplimiento— es
   // grande y solo se pide al abrir Gráficos. Así el primer render no espera dos
   // requests juntos.
-  const chartsTabActive = metricsSection === 'charts';
   const summaryQuery = useDashboardSummary({ ...scope, enabled: hasRange });
-  const timeseriesQuery = useDashboardTimeseries({ ...scope, granularity, enabled: hasRange && chartsTabActive });
+  const timeseriesQuery = useDashboardTimeseries({ ...scope, granularity, enabled: hasRange });
 
   const summary = summaryQuery.data;
   const timeseries = timeseriesQuery.data;
@@ -236,7 +233,7 @@ export function DashboardScreen({ teamId }) {
   // El skeleton de la pantalla espera SOLO el summary: los gráficos no bloquean
   // la primera pintura de los KPIs.
   const metricsLoading = hasRange && summaryQuery.loading;
-  const chartsLoading = hasRange && chartsTabActive && timeseriesQuery.loading;
+  const chartsLoading = hasRange && timeseriesQuery.loading;
   const metricsError = summaryQuery.failed ? summaryQuery.error : null;
   const chartsError = timeseriesQuery.failed ? timeseriesQuery.error : null;
 
@@ -248,7 +245,7 @@ export function DashboardScreen({ teamId }) {
   const [applying, setApplying] = useState(false);
   const applyStartedRef = useRef(false);
   const applyMinUntilRef = useRef(0);
-  const metricsFetching = summaryQuery.refreshing || (chartsTabActive && timeseriesQuery.refreshing);
+  const metricsFetching = summaryQuery.refreshing || timeseriesQuery.refreshing;
 
   useEffect(() => {
     if (!applying) return undefined;
@@ -635,8 +632,9 @@ export function DashboardScreen({ teamId }) {
     // equipo, y un hijo con flex-grow dentro del contentContainer de un
     // ScrollView queda con alto cero en nativo.
     <View nativeID="dashboard-screen" testID="dashboard-screen">
-      <View className={`w-full self-center ${isNarrow ? '' : 'max-w-3xl'}`} nativeID="dashboard-screen-container" testID="dashboard-screen-container">
-        <SectionCard headerRight={exportActions} icon="chart-timeline-variant" scope="dashboard-screen-card" title="Rendimiento" variant="nested">
+      <View nativeID="dashboard-screen-container" testID="dashboard-screen-container">
+        <View className="flex-row flex-wrap-reverse items-start justify-between gap-x-3" nativeID="dashboard-screen-header" testID="dashboard-screen-header">
+        <View className={isNarrow ? 'w-full' : 'min-w-0 flex-1'} nativeID="dashboard-screen-tabs" testID="dashboard-screen-tabs">
         <TabBar
           active={currentDashboardTab}
           onChange={(nextTab) => {
@@ -646,6 +644,9 @@ export function DashboardScreen({ teamId }) {
           scope="dashboard-main-tabs"
           tabs={dashboardTabs}
         />
+        </View>
+        {exportActions ? <View className="mb-3" nativeID="dashboard-screen-export" testID="dashboard-screen-export">{exportActions}</View> : null}
+        </View>
 
         <View
           aria-labelledby={`dashboard-main-tabs-${currentDashboardTab}`}
@@ -677,7 +678,6 @@ export function DashboardScreen({ teamId }) {
                     filterCount={activeFilterCount}
                     filtersContent={filtersContent}
                     id="dashboard-utility"
-                    meta={isTrainer && !selectedExercise && !effectiveKind ? null : describeScope(isTrainer, selectedExercise, effectiveKind)}
                     onOpenFilters={() => setMobileFiltersOpen(true)}
                     qualityBadge={qualityBadge(summary.data_quality)}
                     qualityContent={hasQualityNotes(summary.data_quality) ? (
@@ -704,7 +704,7 @@ export function DashboardScreen({ teamId }) {
                         única copia que queda en Rendimiento es la página del PDF
                         (ver el panel de staging más abajo). */}
                     <DashboardMetricsPanel
-                      activeSection={metricsSection}
+                      aside={canReadTeamRanking(activeRole) ? <LowComplianceCard scope={scope} teamId={teamId} /> : null}
                       chartsError={chartsError}
                       chartsLoading={chartsLoading}
                       granularity={granularity}
@@ -712,7 +712,6 @@ export function DashboardScreen({ teamId }) {
                       kind={effectiveKind}
                       onGranularityChange={setGranularity}
                       onRetryCharts={refetchTimeseries}
-                      onSectionChange={setMetricsSection}
                       radarTitle={isTrainer ? 'Perfil del equipo en cinco ejes' : 'Tu perfil en cinco ejes'}
                       seriesPoints={seriesPoints}
                       seriesSamples={seriesSamples}
@@ -750,7 +749,6 @@ export function DashboardScreen({ teamId }) {
             </View>
           )}
         </View>
-        </SectionCard>
         {summary && pdfReportMode ? (
           <View
             collapsable={false}

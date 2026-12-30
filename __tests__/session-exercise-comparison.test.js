@@ -27,7 +27,7 @@ jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../components/forms/searchable-picker-field.jsx', () => ({ SearchablePickerField: () => null }));
 jest.mock('../components/forms/responsive-select-field.jsx', () => ({ ResponsiveSelectField: () => null }));
 jest.mock('../components/dashboard/dashboard-date-field.jsx', () => ({ DashboardDateField: () => null }));
-jest.mock('../components/shared/tab-bar.jsx', () => ({ TabBar: () => null }));
+jest.mock('../components/shared/segmented-control.jsx', () => ({ SegmentedControl: () => null }));
 jest.mock('../components/dashboard/session-comparison-chart.jsx', () => ({
   SessionComparisonChart: () => null,
   SESSION_SIDE_COLORS: { a: '#aaa', b: '#bbb' },

@@ -1,5 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { IconButton } from '../shared/icon-button.jsx';
+import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 
 // Los textos de la fila salen del spec, no de una decisión de formato: el
@@ -7,24 +9,9 @@ import { useThemeColors } from '../../theme/colors.js';
 // confirmó" y dice que una fila con asistencia tiene que distinguir si llegó por
 // el QR de la sesión o la cargó el entrenador. `source` solo puede ser 'qr' o
 // 'manual' (dominio cerrado en el backend, ver attendance-mock.js:83-86).
-const STATUS_META = {
-  attended: {
-    label: 'asistió',
-    icon: 'check-circle-outline',
-    bg: 'bg-primary-tint dark:bg-primary/15',
-    text: 'text-on-primary-tint dark:text-primary',
-  },
-  not_confirmed: {
-    label: 'no confirmó',
-    icon: 'clock-outline',
-    bg: 'bg-surface-light-3 dark:bg-slate-700',
-    text: 'text-on-light dark:text-slate-200',
-  },
-};
-
 const SOURCE_LABEL = {
-  qr: 'por QR',
-  manual: 'cargada por el entrenador',
+  qr: 'Con QR',
+  manual: 'Cargada a mano',
 };
 
 // Una fila de la grilla de asistencia: un corredor del roster de la sesión, con
@@ -42,7 +29,7 @@ const SOURCE_LABEL = {
 //
 // `onRequestDelete` NO borra nada: la pantalla abre el `ConfirmDestructiveModal`
 // compartido y es la que decide si llama al `useDeleteAttendance` (tarea 6).
-export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPrefix }) {
+export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPrefix, first = false }) {
   const colors = useThemeColors();
 
   // `user_id` va en todos los ids porque hay varias filas en pantalla y el
@@ -58,7 +45,6 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
   const hasAttendance = row.attendance_id !== null && row.attendance_id !== undefined;
   // `status` es dominio cerrado; cualquier cosa que no sea 'attended' se muestra
   // como lo que el resto de la pantalla cuenta: no confirmado.
-  const status = STATUS_META[row.status] ?? STATUS_META.not_confirmed;
   const sourceLabel = SOURCE_LABEL[row.source] ?? null;
 
   return (
@@ -72,15 +58,16 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
        donde el entrenador tiene que actuar. */
     <View
       accessibilityRole="text"
-      className={`flex-row items-center gap-2.5 rounded-xl border p-3 ${selected ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'}`}
+      className={`min-h-[56px] flex-row items-center gap-3 py-2 ${first ? '' : 'border-t border-line-light dark:border-slate-800'} ${selected ? 'bg-primary-tint-subtle dark:bg-primary/10' : ''}`}
       nativeID={rowId}
       testID={rowId}
     >
+      {hasAttendance ? <View className="h-11 w-11 items-center justify-center" nativeID={`${rowId}-done`} testID={`${rowId}-done`}><MaterialCommunityIcons color={colors.ok} name="check" size={20} /></View> : (
       <Pressable
         accessibilityLabel={selected ? `Desmarcar a ${row.name}` : `Marcar a ${row.name} para cargar su asistencia`}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
-        className="rounded-full p-1 active:opacity-70"
+        className="h-11 w-11 items-center justify-center active:opacity-70"
         hitSlop={8}
         nativeID={`${rowId}-checkbox`}
         onPress={onToggle}
@@ -92,6 +79,8 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
           size={22}
         />
       </Pressable>
+      )}
+      <PersonAvatar idPrefix={`${rowId}-avatar`} name={row.name} size={34} />
 
       {/* `flex-1` + `numberOfLines` en los textos y `flex-wrap` en la línea de
           metadatos: es el criterio del repo para un viewport angosto
@@ -107,34 +96,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
         >
           {row.name}
         </Text>
-        <Text
-          className="text-xs text-muted-light dark:text-slate-400"
-          nativeID={`${rowId}-email`}
-          numberOfLines={1}
-          testID={`${rowId}-email`}
-        >
-          {row.email}
-        </Text>
-
-        <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1" nativeID={`${rowId}-meta`} testID={`${rowId}-meta`}>
-          <View className={`flex-row items-center gap-1 self-start rounded-full px-2 py-0.5 ${status.bg}`} nativeID={`${rowId}-status`} testID={`${rowId}-status`}>
-            <MaterialCommunityIcons color={colors.accent} name={status.icon} size={12} />
-            <Text className={`text-[11px] font-semibold ${status.text}`} nativeID={`${rowId}-status-label`} testID={`${rowId}-status-label`}>
-              {status.label}
-            </Text>
-          </View>
-
-          {/* Solo si hay asistencia y solo si el backend dijo de dónde vino. Con
-              `source` en null (fila sin asistencia, o una fila vieja que el
-              backend no pudo resolver la procedencia) no se muestra nada en vez
-              de inventar un "origen desconocido" que el entrenador no puede
-              verificar. */}
-          {hasAttendance && sourceLabel ? (
-            <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${rowId}-source`} testID={`${rowId}-source`}>
-              {sourceLabel}
-            </Text>
-          ) : null}
-        </View>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${rowId}-detail`} numberOfLines={1} testID={`${rowId}-detail`}>{hasAttendance ? (sourceLabel ?? 'Asistió') : row.email}</Text>
       </View>
 
       {/* Sin asistencia no hay nada que eliminar: `DELETE /attendance/:id`
@@ -149,17 +111,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
           "attendance_id debe ser un número entero mayor a 0", y el modal de
           confirmación mostraba "undefined" en el nombre. Bug real, 2026-09-28. */}
       {hasAttendance ? (
-        <Pressable
-          accessibilityLabel={`Eliminar la asistencia de ${row.name}`}
-          accessibilityRole="button"
-          className="rounded-full p-1.5 active:opacity-70"
-          hitSlop={8}
-          nativeID={`${rowId}-delete-button`}
-          onPress={() => onRequestDelete(row)}
-          testID={`${rowId}-delete-button`}
-        >
-          <MaterialCommunityIcons color={colors.error} name="trash-can-outline" size={18} />
-        </Pressable>
+        <IconButton icon="trash-can-outline" idPrefix={`${rowId}-delete-button`} label={`Eliminar la asistencia de ${row.name}`} onPress={() => onRequestDelete(row)} variant="ghost" />
       ) : null}
     </View>
   );

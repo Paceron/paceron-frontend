@@ -106,7 +106,7 @@ describe('comparison-format', () => {
   });
 
   it('formats dates as dd-mm-aaaa', () => {
-    expect(formatComparisonDate('2026-10-12')).toBe('12-10-2026');
+    expect(formatComparisonDate('2026-10-12')).toBe('12/10/2026');
     expect(formatComparisonDate('')).toBe('');
   });
 });

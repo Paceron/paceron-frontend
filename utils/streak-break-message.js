@@ -6,7 +6,7 @@
 // (YYYY-MM-DD -> DD-MM-YYYY) inline, sin esa dependencia.
 function toDisplayDate(isoDate) {
   const [year, month, day] = isoDate.split('-');
-  return `${day}-${month}-${year}`;
+  return `${day}/${month}/${year}`;
 }
 
 // Pura y testeable a propósito (ver CLAUDE.md "Testing"): hooks/use-streaks.js

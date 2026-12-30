@@ -13,8 +13,10 @@ import { GRANULARITY_LABELS } from '../../utils/dashboard-format.js';
 export function GranularitySelect({ id, value, onChange, enabled = true }) {
   return (
     <ResponsiveSelectField
+      className="mb-0 w-36"
       dense
       disabled={!enabled}
+      hideErrorRow
       hideLabel
       idPrefix={id}
       label="Agrupar por"
@@ -23,6 +25,7 @@ export function GranularitySelect({ id, value, onChange, enabled = true }) {
         id: granularity,
         name: GRANULARITY_LABELS[granularity] ?? granularity,
       }))}
+      required
       value={value}
     />
   );

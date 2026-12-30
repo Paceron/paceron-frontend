@@ -85,6 +85,7 @@ function closeOtherTooltips(except) {
 // un tooltip cierra el que estuviera abierto (`openTooltipClosers`), así nunca
 // quedan dos bubbles visibles a la vez.
 export function KpiTooltip({
+  onDark = false,
   id,
   hint,
   definition,
@@ -245,7 +246,7 @@ export function KpiTooltip({
             onPress={() => setTapped((current) => !current)}
             testID={`${id}-trigger`}
           >
-            <MaterialCommunityIcons color={INFO_ICON_COLOR} name="information-outline" size={14} />
+            <MaterialCommunityIcons color={onDark ? '#cfe3d6' : INFO_ICON_COLOR} name="information-outline" size={14} />
           </Pressable>
         </>
       ) : (

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { formatDelta, formatMetric, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
+import { formatDelta, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
 import { describePalette } from '../../utils/dashboard-palette.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
-import { ChartGrid, ChartGridItem } from './chart-grid.jsx';
+import { ChartGrid, ChartGridItem, ChartGridSlot } from './chart-grid.jsx';
 import { DotPlot } from './charts/dot-plot.jsx';
 import { LineChart } from './charts/line-chart.jsx';
 import { GranularitySelect } from './granularity-select.jsx';
+import { KpiStrip } from './kpi-strip.jsx';
 import { KpiTile } from './kpi-tile.jsx';
 import { KpiTooltip } from './kpi-tooltip.jsx';
 import { MetricHelpSheet } from './metric-help-sheet.jsx';
@@ -27,6 +28,9 @@ export function PaletteWithoutTarget({
   granularity,
   onGranularityChange,
   section = 'all',
+  reportMode = false,
+  aside = null,
+  profile = null,
   forceExpandCharts = false,
 }) {
   const palette = describePalette(summary);
@@ -58,45 +62,38 @@ export function PaletteWithoutTarget({
           `relative` + `zIndex`: el tooltip vive acá adentro y la card siguiente
           es su HERMANA, que se pinta después. Sin los dos queda tapado — y en
           web el `z-index` no cuenta si no hay `position`, por eso van juntos. */}
-      <View
-        className="-mx-1 -my-1 mb-6 flex-row flex-wrap"
-        style={{ position: 'relative', zIndex: openTooltip ? 1 : 0 }}
-        nativeID={`${id}-kpis`}
-        testID={`${id}-kpis`}
-      >
-        {[
+      <KpiStrip
+        active={openTooltip}
+        emphasisKey="best_time"
+        id={`${id}-kpis`}
+        items={[
           {
             key: 'best_time',
             label: primary.label,
             value: normalizeBestTimeMs(totals.best_time_ms),
             unit: units.best_time,
-            icon: 'timer-outline',
           },
           {
             key: 'volume',
             label: 'Volumen',
             value: totals.distance_m,
             unit: units.distance,
-            icon: 'map-marker-distance',
           },
           {
             key: 'sessions',
             label: 'Entrenamientos',
             value: totals.sessions,
-            icon: 'calendar-check-outline',
           },
           {
             key: 'series',
             label: 'Series',
             value: totals.series,
-            icon: 'format-list-numbered',
           },
           {
             key: 'total_time',
             label: 'Tiempo total',
             value: totals.time_ms,
             unit: units.time,
-            icon: 'clock-outline',
           },
           {
             key: 'no_target',
@@ -105,24 +102,18 @@ export function PaletteWithoutTarget({
             // "diferencia" calculable: se muestra el guion y el tooltip explica
             // por qué. Un número inventado sería peor que un hueco honesto.
             value: null,
-            icon: 'target',
             hint: 'Este ejercicio no tiene objetivo cargado, así que no hay contra qué comparar.',
             // No hay cálculo detrás de este guion: "Series usadas" no explica
             // nada acá.
             showSeries: false,
           },
-        ].map((kpi) => {
+        ]}
+        renderItem={(kpi) => {
           const metricKey = KPI_FORMULA_KEYS[kpi.key] ?? kpi.key;
 
           return (
-          <View
-            className={`${isNarrow ? 'w-1/2' : 'w-1/3'} p-1`}
-            key={kpi.key}
-            nativeID={`${id}-kpi-cell-${kpi.key}`}
-            style={{ zIndex: openTooltip === kpi.key ? 1 : 0 }}
-            testID={`${id}-kpi-cell-${kpi.key}`}
-          >
           <KpiTooltip
+            onDark={kpi.key === 'best_time'}
             definition={DEFINITIONS[metricKey]}
             formula={FORMULAS[metricKey]}
             hint={kpi.hint}
@@ -140,6 +131,7 @@ export function PaletteWithoutTarget({
           >
             {(hovered) => (
               <KpiTile
+                emphasis={kpi.key === 'best_time'}
                 hovered={hovered}
                 icon={kpi.icon}
                 id={`${id}-kpi-${kpi.key}`}
@@ -151,10 +143,10 @@ export function PaletteWithoutTarget({
               />
             )}
           </KpiTooltip>
-          </View>
           );
-        })}
-      </View>
+        }}
+        report={reportMode}
+      />
 
       <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-footnote`} testID={`${id}-footnote`}>
         {hasMetric(totals.delta_pct)
@@ -174,21 +166,14 @@ export function PaletteWithoutTarget({
       <ChartGrid
         forceExpanded={forceExpandCharts}
         id={`${id}-chart-grid`}
-        ids={chartGridIds(id, seriesPoints)}
-        initialExpandedId={`${id}-evolution-card`}
       >
         <ChartGridItem
           action={onGranularityChange ? (
             <GranularitySelect enabled={Boolean(timeseries)} id={`${id}-granularity`} onChange={onGranularityChange} value={granularity} />
           ) : null}
           description="Mejor marca de cada período (el menor tiempo alcanzado entre las series válidas), agrupada según la granularidad elegida. En esta paleta el ejercicio no tiene objetivo cargado, así que la línea va sola: se lee contra los otros períodos, no contra una referencia."
-          icon="chart-line"
           id={`${id}-evolution-card`}
-          preview={(
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
-              {`${formatMetric(normalizeBestTimeMs(totals.best_time_ms), units.best_time)} · ${bestBuckets.length} ${bestBuckets.length === 1 ? 'período' : 'períodos'}`}
-            </Text>
-          )}
+          span={aside ? 'wide' : 'full'}
           title="Evolución de la mejor marca"
         >
           <LineChart
@@ -199,17 +184,12 @@ export function PaletteWithoutTarget({
             unit={units.best_time}
           />
         </ChartGridItem>
+        {aside ? <ChartGridSlot id={`${id}-aside`} span="narrow">{aside}</ChartGridSlot> : null}
 
         {seriesPoints && seriesPoints.length > 1 ? (
           <ChartGridItem
             description="Cada punto es una serie del período: horizontal, el tiempo alcanzado (más a la izquierda, mejor); vertical, la velocidad. Muestra la dispersión y las marcas atípicas que un promedio esconde."
-            icon="chart-scatter-plot"
             id={`${id}-dot-card`}
-            preview={(
-              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-dot-preview`} testID={`${id}-dot-preview`}>
-                {`${seriesPoints.length} marcas medidas`}
-              </Text>
-            )}
             title="Dispersión de marcas"
           >
             <DotPlot
@@ -224,6 +204,7 @@ export function PaletteWithoutTarget({
             />
           </ChartGridItem>
         ) : null}
+        {profile ? <ChartGridSlot id={`${id}-profile`}>{profile}</ChartGridSlot> : null}
       </ChartGrid>
       ) : null}
     </View>
@@ -265,13 +246,6 @@ const KPI_FORMULA_KEYS = {
 
 // Misma lista que usa la paleta A: el dot plot entra solo cuando hay más de
 // una marca, porque con una sola no hay dispersión que dibujar.
-function chartGridIds(id, seriesPoints) {
-  return [
-    `${id}-evolution-card`,
-    ...(seriesPoints && seriesPoints.length > 1 ? [`${id}-dot-card`] : []),
-  ];
-}
-
 function shortLabel(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ''));
   return match ? `${match[3]}/${match[2]}` : String(value ?? '');

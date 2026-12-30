@@ -66,7 +66,7 @@ describe('comparison export', () => {
   it('renders the range PDF', async () => {
     const list = toComparisonListModel(await mockGetComparisons({ dateFrom: '2026-09-13', dateTo: '2026-10-13' }));
     const html = buildRangeComparisonHtml(list);
-    expect(html).toContain('Cumplimiento del 13-09-2026 al 13-10-2026');
+    expect(html).toContain('Cumplimiento del 13/09/2026 al 13/10/2026');
     expect(html.match(/<tr>/g)).toHaveLength(1 + list.sessions.length);
     expect(html).toContain('Sobre 2 de 3 sesiones');
     expect(html).toContain('Todavía no cuenta en el promedio');

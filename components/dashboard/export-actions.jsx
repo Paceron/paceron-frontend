@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { View } from 'react-native';
+import { Button } from '../shared/button.jsx';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { notifyError, notifySuccess } from '../../utils/haptics.js';
 import { resolveLogoDataUri } from '../../utils/attendance-qr-file.js';
 import {
@@ -45,7 +44,6 @@ export function ExportActions({
   seriesFailed = false,
   showCsv = true,
 }) {
-  const colors = useThemeColors();
   // Mientras se rasteriza la pantalla y se lee el logo (web puede tardar un
   // par de segundos) el botón queda deshabilitado: dos toques abrirían dos
   // diálogos de impresión / dos hojas de compartir.
@@ -161,48 +159,33 @@ export function ExportActions({
       {showCsv ? (
         <ExportButton
           disabled={!exerciseName || preparing || seriesFailed}
-          icon="file-delimited-outline"
           id={`${id}-csv`}
           label="CSV"
           onPress={exportCsv}
-          tint={colors.onSurfaceVariant}
         />
       ) : null}
       <ExportButton
         busy={exportingPdf}
         disabled={exportingPdf}
-        icon="file-pdf-box"
         id={`${id}-pdf`}
         label="PDF"
         onPress={exportPdf}
-        tint={colors.onSurfaceVariant}
       />
     </View>
   );
 }
 
-function ExportButton({ id, icon, label, onPress, tint, disabled = false, busy = false }) {
+function ExportButton({ id, label, onPress, disabled = false, busy = false }) {
   return (
-    <Pressable
-      accessibilityHint={label === 'CSV'
-        ? 'Descarga una planilla con una fila por serie del ejercicio elegido.'
-        : 'Genera un PDF con el resumen del período para imprimir o guardar.'}
+    <Button
+      accessibilityHint={label === 'CSV' ? 'Descarga una planilla con una fila por serie del ejercicio elegido.' : 'Genera un PDF con el resumen del período para imprimir o guardar.'}
       accessibilityLabel={`Exportar ${label}`}
-      accessibilityRole="button"
-      accessibilityState={{ disabled, busy }}
-      className={`h-8 flex-row items-center gap-1.5 rounded-xl border border-line-strong-light px-3 active:opacity-70 dark:border-slate-600 ${disabled ? 'opacity-50' : ''}`}
-      nativeID={id}
+      disabled={disabled}
+      icon="download-outline"
+      idPrefix={id}
+      label={label}
+      loading={busy}
       onPress={onPress}
-      testID={id}
-    >
-      {busy ? (
-        <ActivityIndicator color={tint} nativeID={`${id}-spinner`} size="small" testID={`${id}-spinner`} />
-      ) : (
-        <MaterialCommunityIcons color={tint} name={icon} size={15} />
-      )}
-      <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-label`} testID={`${id}-label`}>
-        {busy ? 'Generando…' : label}
-      </Text>
-    </Pressable>
+    />
   );
 }

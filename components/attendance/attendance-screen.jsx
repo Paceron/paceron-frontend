@@ -20,7 +20,6 @@ import { listAttendanceSessions } from '../../services/attendance.js';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -609,64 +608,16 @@ function AttendanceCascade() {
             link del spec pide "el nombre del equipo y de la sesión en el
             encabezado", y es lo que hace visible que el link se resolvió. */}
           {selectedSession ? (
-            <View className="mb-4 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
-              <View className="flex-row items-start" nativeID={`${ID_PREFIX}-session-card-header`} testID={`${ID_PREFIX}-session-card-header`}>
-                <View className="flex-1" nativeID={`${ID_PREFIX}-session-card-texts`} testID={`${ID_PREFIX}-session-card-texts`}>
-                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>
-                    {[selectedTeam?.name, selectedGroup?.name].filter(Boolean).join(' · ')}
-                  </Text>
-                  <Text className="mt-1 text-lg font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>
-                    {selectedSession.name}
-                  </Text>
-                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-date`} testID={`${ID_PREFIX}-session-date`}>
-                    {formatSessionDate(selectedSession.date)}
-                  </Text>
-                </View>
-                {/* El QR va acá y no dentro de la grilla a propósito: el
-                    escenario del spec es "el QR sigue disponible con cambios sin
-                    guardar", así que el botón no se deshabilita nunca por tener
-                    marcas, ni por no haber asistencias todavía — el QR es de la
-                    sesión, no de las asistencias.
-
-                    Verde `primary` (#8cc63e) a propósito: es el mismo que pintan
-                    los íconos de las dos tarjetas de arriba (`StatTile` usa
-                    `colors.accent`), así que el botón se lee como parte de las
-                    métricas y no como algo ajeno pegado en la card. El verde
-                    profundo `on-primary-tint` (#3c6b12) se probó y quedaba
-                    demasiado al lado de los íconos claros.
-
-                    Sin borde ni fondo de superficie por lo mismo: un botón
-                   Outline sobre blanco se lee como deshabilitado, que es
-                    justamente lo que este botón nunca está. "Código QR" entero
-                    y no la sigla "QR", que sola no decía qué botón era.
-
-                                        Texto casi negro (`#111518`, el `onPrimary` del repo) sobre el
-                    verde, e ícono BLANCO: el ícono claro sobre fondo claro es el
-                    único elemento que destaca del botón y marca dónde está la
-                    acción. */}
-
-                <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${ID_PREFIX}-qr-tooltip`} label="Código QR para registrar asistencia de la sesión" wrap>
-                  <Button
-                    accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`}
-                    icon="qrcode"
-                    idPrefix={`${ID_PREFIX}-qr-button`}
-                    label="Código QR"
-                    level="primary"
-                    onPress={() => setQrModalVisible(true)}
-                  />
-                </IconTooltip>
+            <View className="mb-4 flex-row flex-wrap items-center gap-3" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
+              <View className="min-w-0 flex-1" nativeID={`${ID_PREFIX}-session-card-texts`} testID={`${ID_PREFIX}-session-card-texts`}>
+                <Text accessibilityRole="header" className="text-xl font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>{selectedSession.name}</Text>
+                <Text className="mt-0.5 text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>{[formatSessionDate(selectedSession.date), selectedTeam?.name, selectedGroup?.name].filter(Boolean).join(', ')}</Text>
               </View>
+              {/* Nunca se deshabilita: el QR es de la sesión, no de las
+                  asistencias cargadas ni de las marcas sin guardar. */}
+              <Button accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`} icon="qrcode" idPrefix={`${ID_PREFIX}-qr-button`} label="Código QR" level="tonal" onPress={() => setQrModalVisible(true)} />
             </View>
-          ) : (
-            /* Sin sesión no se muestran las tarjetas de métricas (spec, escenario
-               "Sin sesión seleccionada"), así que lo que corresponde es el
-               mensaje pidiendo la selección completa, no un placeholder de grilla. */
-            <View className="rounded-2xl border border-line-light bg-surface-light-2 px-4 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-no-session`} testID={`${ID_PREFIX}-no-session`}>
-              <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-no-session-text`} testID={`${ID_PREFIX}-no-session-text`}>
-                Elegí equipo, grupo y sesión para ver la asistencia.
-              </Text>
-            </View>
-          )}
+          ) : null}
 
           {/* La grilla solo existe con los tres ids resueltos. El `isLoading` de
               la grilla se distingue del "sin sesión": sin sesión no hay nada que

@@ -52,17 +52,17 @@ export function ChartSurface({ id, height, label, children }) {
 // (línea continua contra punteada) y el dato que lo condiciona (la tolerancia
 // aplicada). Los dos juntos son válidos — la descripción no repite lo que la
 // leyenda ya dice con las palabras del gráfico.
-export function ChartCard({ id, title, icon = 'chart-line', description, subtitle, legend, action, children }) {
+export function ChartCard({ id, title, icon = null, description, subtitle, legend, action, children }) {
   const colors = useThemeColors();
 
   return (
     <View className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
       <View className="mb-1 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <MaterialCommunityIcons color={colors.accent} name={icon} size={16} />
+        {icon ? <MaterialCommunityIcons color={colors.accent} name={icon} size={16} /> : null}
         {/* La "i" va pegada al título, no al borde derecho del header: por eso el
             que se estira es este grupo (y el texto se encoge antes que el ícono). */}
         <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-heading`} testID={`${id}-heading`}>
-          <Text className="min-w-0 shrink text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+          <Text className="min-w-0 shrink text-base font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
             {title}
           </Text>
           {description ? <InfoHint description={description} id={`${id}-info`} title={title} /> : null}
