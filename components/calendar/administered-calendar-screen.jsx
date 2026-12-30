@@ -12,7 +12,7 @@ import { useGroups } from '../../hooks/use-groups.js';
 import { useTeams } from '../../hooks/use-teams.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { computeTodayIso } from '../../utils/calendar-today.js';
+import { useToday } from '../../hooks/use-today.js';
 import { resolveGroupShortcutTarget } from '../../utils/calendar-group-shortcut.js';
 import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
@@ -40,7 +40,7 @@ function AdministeredCalendarScreenContent() {
   const queryClient = useQueryClient();
   const userId = useAuthStore((s) => s.userId);
 
-  const todayIso = useMemo(() => computeTodayIso(), []);
+  const todayIso = useToday();
   const period = useCalendarPeriod(todayIso);
   const { view, changeView, setAnchorDate, visibleYear, visibleMonth, from, to } = period;
   const [filterTeamId, setFilterTeamId] = useState('');

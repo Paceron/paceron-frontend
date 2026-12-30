@@ -6,13 +6,14 @@ import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated'
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb, isMobile } from '../../utils/platform.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
 import { useTierSubscription } from '../../hooks/use-tier-subscription.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { PAYMENT_HISTORY_KEYS } from '../../hooks/use-payment-history.js';
-import { formatDueDate } from '../../utils/payments-summary.js';
+import { PAYMENT_HISTORY_KEYS, useUpcomingPayments } from '../../hooks/use-payment-history.js';
+import { dueTone, dueWhen } from '../../utils/payment-due.js';
 import { listTiers } from '../../services/tiers.js';
 import { createPreference } from '../../services/payments.js';
 import { toTierModel, toCreatePreferencePayload, toPreferenceResponseModel } from '../../services/normalizers.js';
@@ -71,6 +72,7 @@ function formatTierPrice(tierAmount, paymentRequired) {
 // que no son el actual (no debería pasar hoy, 1 solo tier gratis por
 // rol) no muestran ninguna acción.
 function TierCard({ tier, isCurrent, loading, disabled, onUpgrade, currentTierName }) {
+  const wide = useContentIsWide();
   const isCurrentPremium = String(currentTierName ?? '').toLowerCase().includes('premium');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const idPrefix = `tier-card-${tier.id}`;
@@ -78,7 +80,7 @@ function TierCard({ tier, isCurrent, loading, disabled, onUpgrade, currentTierNa
   return (
     <>
     <View
-      className={`min-h-[260px] rounded-2xl border bg-surface-light p-5 dark:bg-surface ${isCurrent ? 'border-accent-deep dark:border-primary' : 'border-line-light dark:border-slate-800'}`}
+      className={`${wide ? 'min-h-[260px]' : ''} rounded-2xl border bg-surface-light p-5 dark:bg-surface ${isCurrent ? 'border-accent-deep dark:border-primary' : 'border-line-light dark:border-slate-800'}`}
       nativeID={idPrefix}
       testID={idPrefix}
     >
@@ -130,7 +132,9 @@ function TierCard({ tier, isCurrent, loading, disabled, onUpgrade, currentTierNa
 // trae la cuota sin pagar que sigue, y antes no había dónde pagarla.
 function RenewalBanner({ subscription, onPay, loading }) {
   const tierName = formatTierDisplayName(subscription.tier?.name);
-  const due = formatDueDate(subscription.nextDueDate);
+  // La misma cuenta que el Inicio y Finanzas, para que la fecha sea una sola.
+  const due = useUpcomingPayments().items.find((item) => item.tierRoleName === subscription.role?.name) ?? null;
+  const late = due && dueTone(due) !== 'normal';
   return (
     <View className="mb-4 flex-row items-center justify-between gap-3 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID="tier-upgrade-renewal-banner" testID="tier-upgrade-renewal-banner">
       <View className="flex-1" nativeID="tier-upgrade-renewal-banner-text" testID="tier-upgrade-renewal-banner-text">
@@ -138,8 +142,9 @@ function RenewalBanner({ subscription, onPay, loading }) {
           Cuota {subscription.installmentNumber} de {tierName}
         </Text>
         <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID="tier-upgrade-renewal-banner-subtitle" testID="tier-upgrade-renewal-banner-subtitle">
-          {[formatTierPrice(subscription.installmentAmount, true), due ? `vence ${due}` : null].filter(Boolean).join(' · ')}
+          {[formatTierPrice(subscription.installmentAmount, true), due ? null : 'por mes'].filter(Boolean).join(' ')}
         </Text>
+        {due ? <Text className={`mt-0.5 text-xs ${late ? 'font-semibold text-amber-800 dark:text-amber-400' : 'text-muted-light dark:text-slate-400'}`} nativeID="tier-upgrade-renewal-banner-due" testID="tier-upgrade-renewal-banner-due">{dueWhen(due)}</Text> : null}
       </View>
       <Button idPrefix="tier-upgrade-renewal-banner-button" label="Pagar cuota" level="primary" loading={loading} onPress={onPay} size="sm" />
     </View>

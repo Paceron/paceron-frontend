@@ -3,7 +3,8 @@ import { RefreshControl, ScrollView, Text, View, useWindowDimensions } from 'rea
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { computeTodayIso } from '../../utils/calendar-today.js';
+import { useToday } from '../../hooks/use-today.js';
+import { dateOfDay } from '../../utils/calendar-today.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -63,8 +64,8 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const group = groups.find((g) => g.id === groupId);
 
-  const today = new Date();
-  const todayIso = computeTodayIso(today);
+  const todayIso = useToday();
+  const today = dateOfDay(todayIso);
   const [visibleYear, setVisibleYear] = useState(today.getFullYear());
   const [visibleMonth, setVisibleMonth] = useState(today.getMonth() + 1);
   const [stampTargetDate, setStampTargetDate] = useState(null);

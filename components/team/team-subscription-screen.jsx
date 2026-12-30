@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { StatusTag } from '../shared/status-tag.jsx';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -11,13 +11,13 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { useTeam } from '../../hooks/use-teams.js';
 import { useTeamSubscription } from '../../hooks/use-team-subscription.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { PAYMENT_HISTORY_KEYS } from '../../hooks/use-payment-history.js';
+import { PAYMENT_HISTORY_KEYS, useUpcomingPayments } from '../../hooks/use-payment-history.js';
 import { createPreference } from '../../services/payments.js';
 import { toCreatePreferencePayload, toPreferenceResponseModel } from '../../services/normalizers.js';
+import { dueTone, dueWhen } from '../../utils/payment-due.js';
 import { formatMonthlyFee, formatArs } from '../../utils/currency.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { notifySuccess } from '../../utils/haptics.js';
-import { SectionCard } from '../forms/section-card.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
@@ -34,13 +34,6 @@ import { Button } from '../shared/button.jsx';
 function formatIsoDate(iso) {
   if (!iso) return null;
   return formatDisplayDate(String(iso).slice(0, 10));
-}
-
-function StatusBadge({ status, hasDebt }) {
-  const meta = hasDebt ? { label: 'Cuota vencida', tone: 'warn', icon: 'alert-circle-outline' }
-    : status === 'active' ? { label: 'Al día', tone: 'ok' }
-      : { label: 'Pago pendiente', tone: 'warn', icon: 'clock-outline' };
-  return <View className="flex-row" nativeID="team-subscription-status" testID="team-subscription-status"><StatusTag icon={meta.icon} idPrefix="team-subscription-status-badge" label={meta.label} tone={meta.tone} /></View>;
 }
 
 function DetailRow({ id, label, value }) {
@@ -63,7 +56,8 @@ function TeamSubscriptionScreenContent({ teamId }) {
   const queryClient = useQueryClient();
 
   const { team } = useTeam(teamId);
-  const { subscription, isActive, hasDebt, nextInstallment, loading, error, fetching, refetch } = useTeamSubscription(userId, teamId);
+  const { subscription, hasDebt, nextInstallment, loading, error, fetching, refetch } = useTeamSubscription(userId, teamId);
+  const upcoming = useUpcomingPayments().items.find((item) => String(item.teamId) === String(teamId));
   const { refreshing, onRefresh } = usePullToRefresh(() => refetch());
 
   const [checkoutData, setCheckoutData] = useState(null);
@@ -169,6 +163,8 @@ function TeamSubscriptionScreenContent({ teamId }) {
   };
 
   // Que hoy no cobre no borra lo que ya se debía: eso se sigue pudiendo pagar.
+  const due = { dueDate: nextInstallment?.nextDueDate, overdue: hasDebt, overdueCount: upcoming?.overdueCount ?? 0 };
+  const urgent = Boolean(nextInstallment) && (isFirstPayment || dueTone(due) !== 'normal');
   const isFree = !membershipFee && !hasDebt && !nextInstallment;
 
   return (
@@ -201,79 +197,46 @@ function TeamSubscriptionScreenContent({ teamId }) {
         {!loading && error && !subscription ? (
           <ErrorState idPrefix="team-subscription-screen-error" message="No pudimos cargar tu cuota." onRetry={refetch} retrying={fetching} />
         ) : (
-        <SectionCard scope="team-subscription-card" title="Membresía">
-          {loading ? (
-            <SkeletonPulse nativeID="team-subscription-screen-loading-pulse" testID="team-subscription-screen-loading-pulse">
-              <View className="py-2" nativeID="team-subscription-screen-loading" testID="team-subscription-screen-loading">
-                <SkeletonBlock height={24} nativeID="team-subscription-screen-loading-badge" testID="team-subscription-screen-loading-badge" width={96} />
-                <View className="mt-4" nativeID="team-subscription-screen-loading-price" testID="team-subscription-screen-loading-price">
-                  <SkeletonBlock height={30} width={150} />
-                </View>
-                <View className="mt-4 gap-2" nativeID="team-subscription-screen-loading-rows" testID="team-subscription-screen-loading-rows">
-                  {[0, 1, 2].map((i) => (
-                    <SkeletonBlock height={18} key={i} nativeID={`team-subscription-screen-loading-row-${i}`} testID={`team-subscription-screen-loading-row-${i}`} width="100%" />
-                  ))}
-                </View>
-              </View>
-            </SkeletonPulse>
-          ) : isFree ? (
-            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
-              Este equipo no cobra cuota mensual. No tenés nada que pagar.
-            </Text>
-          ) : (
-            <View nativeID="team-subscription-screen-detail" testID="team-subscription-screen-detail">
-              <StatusBadge hasDebt={hasDebt} status={status} />
-
-              {membershipFee ? (
-                <View className="mt-4 flex-row items-baseline gap-1" nativeID="team-subscription-screen-price-row" testID="team-subscription-screen-price-row">
-                  <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
-                    {formatMonthlyFee(membershipFee)}
-                  </Text>
-                  <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
-                    /mes
-                  </Text>
-                </View>
-              ) : null}
-
-              <View className="mt-4 border-t border-line-light pt-2 dark:border-slate-800" nativeID="team-subscription-screen-details" testID="team-subscription-screen-details">
-                <DetailRow id="paid" label="Cuotas pagadas" value={String(paidInstallments)} />
-                {nextInstallment && (
-                  <DetailRow id="installment" label="Próxima cuota" value={`#${nextInstallment.installmentNumber} · ${formatArs(nextInstallment.installmentAmount)}`} />
-                )}
-                {nextInstallment?.nextDueDate && (
-                  <DetailRow id="due" label="Vence" value={formatIsoDate(nextInstallment.nextDueDate)} />
-                )}
-              </View>
-
-              {hasDebt && (
-                <Text className="mt-3 text-[13px] font-semibold leading-5 text-amber-800 dark:text-amber-400" nativeID="team-subscription-screen-debt-hint" testID="team-subscription-screen-debt-hint">
-                  {membershipFee ? 'Tu cuota está vencida.' : 'El equipo ya no cobra, pero te quedó una cuota de antes sin pagar.'} Mientras tengas deuda no vas a poder salir del equipo.
+        loading ? <SkeletonBlock height={320} nativeID="team-subscription-screen-loading" rounded="rounded-2xl" testID="team-subscription-screen-loading" width="100%" /> : (
+          <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID="team-subscription-card" testID="team-subscription-card">
+            <View className="flex-row items-center gap-4 bg-hero p-5" nativeID="team-subscription-hero" testID="team-subscription-hero">
+              <View className="min-w-0 flex-1" nativeID="team-subscription-hero-text" testID="team-subscription-hero-text">
+                <Text className="text-sm text-on-hero" nativeID="team-subscription-hero-label" testID="team-subscription-hero-label">{teamName}</Text>
+                <Text accessibilityRole="header" className={`font-extrabold text-on-hero ${nextInstallment ? 'text-[36px] leading-[44px]' : 'mt-0.5 text-[24px] leading-8'}`} nativeID="team-subscription-hero-value" style={{ fontVariant: ['tabular-nums'] }} testID="team-subscription-hero-value">
+                  {nextInstallment ? formatArs(nextInstallment.installmentAmount) : isFree ? 'Sin cuota' : 'Estás al día'}
                 </Text>
-              )}
-
-              {nextInstallment ? (
-                <Button
-                  className="mt-5 self-start"
-                  disabled={confirming}
-                  idPrefix="team-subscription-screen-pay-button"
-                  label={isFirstPayment ? 'Completar primer pago' : 'Pagar cuota'}
-                  level="primary"
-                  loading={starting}
-                  onPress={startCheckout}
-                />
-              ) : isActive ? (
-                <Text className="mt-4 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-nothing-due" testID="team-subscription-screen-nothing-due">
-                  No tenés cuotas pendientes por ahora.
+                <Text className="mt-1 text-[13px] leading-[18px] text-muted-hero" nativeID="team-subscription-hero-detail" testID="team-subscription-hero-detail">
+                  {isFree ? 'Este equipo no cobra. No tenés nada que pagar.' : nextInstallment ? due.overdueCount > 1 ? dueWhen(due) : [`Cuota ${nextInstallment.installmentNumber}`, dueWhen(due).toLowerCase()].filter(Boolean).join(', ') : 'No tenés cuotas pendientes.'}
                 </Text>
-              ) : null}
-
-              <Text className="mt-4 text-xs leading-5 text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-recipient-hint" testID="team-subscription-screen-recipient-hint">
-                Tu pago va a la cuenta de Mercado Pago del entrenador del equipo.
-              </Text>
+              </View>
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-hero-2" nativeID="team-subscription-hero-icon" testID="team-subscription-hero-icon">
+                <MaterialCommunityIcons color={urgent ? '#fcd34d' : '#8cc63e'} name={urgent ? 'calendar-alert' : 'check-bold'} size={24} />
+              </View>
             </View>
-          )}
-        </SectionCard>
-        )}
+            {isFree ? null : (
+              <View className="p-5" nativeID="team-subscription-screen-detail" testID="team-subscription-screen-detail">
+                {hasDebt ? (
+                  <View className="mb-4 flex-row items-start gap-2.5 rounded-xl bg-amber-50 p-3.5 dark:bg-[#221a0e]" nativeID="team-subscription-screen-debt-hint" testID="team-subscription-screen-debt-hint">
+                    <MaterialCommunityIcons color={colors.warn} name="alert-circle-outline" size={19} />
+                    <Text className="min-w-0 flex-1 text-[13px] leading-[19px] text-amber-900 dark:text-amber-300" nativeID="team-subscription-screen-debt-hint-text" testID="team-subscription-screen-debt-hint-text">
+                      {membershipFee ? '' : 'El equipo ya no cobra, pero te quedaron cuotas de antes. '}Mientras tengas deuda no vas a poder salir del equipo.
+                    </Text>
+                  </View>
+                ) : null}
+                {nextInstallment ? (
+                  <Button disabled={confirming} idPrefix="team-subscription-screen-pay-button" label={isFirstPayment ? 'Hacer el primer pago' : 'Pagar cuota'} level="primary" loading={starting} onPress={startCheckout} size="lg" />
+                ) : null}
+                <View className={nextInstallment ? 'mt-3' : ''} nativeID="team-subscription-screen-details" testID="team-subscription-screen-details">
+                  <DetailRow id="status" label="Estado" value={hasDebt ? 'Con cuotas vencidas' : status === 'first_payment_pending' ? 'Falta el primer pago' : 'Al día'} />
+                  <DetailRow id="fee" label="Precio de hoy" value={membershipFee ? `${formatMonthlyFee(membershipFee)} por mes` : 'Sin cuota'} />
+                  <DetailRow id="paid" label="Cuotas pagadas" value={String(paidInstallments)} />
+                  {nextInstallment?.nextDueDate ? <DetailRow id="due" label="Vencimiento" value={formatIsoDate(nextInstallment.nextDueDate)} /> : null}
+                </View>
+                <Text className="mt-3 text-xs leading-[18px] text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-recipient-hint" testID="team-subscription-screen-recipient-hint">El pago va directo a la cuenta de Mercado Pago de quien entrena al equipo.</Text>
+              </View>
+            )}
+          </View>
+        ))}
 
         {checkoutData && (
           <CheckoutFlow

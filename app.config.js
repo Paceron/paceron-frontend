@@ -4,6 +4,14 @@
 // implícito del entorno de build.
 const IS_DEV = process.env.APP_VARIANT === 'development';
 const { version } = require('./package.json');
+const { withAndroidManifest } = require('expo/config-plugins');
+
+// Android bloquea http fuera del modo desarrollo. La variante dev lo permite para
+// poder usar un backend local en `npm run android:fast`; producción, nunca.
+const withLocalBackend = (config) => withAndroidManifest(config, (mod) => {
+  mod.modResults.manifest.application[0].$['android:usesCleartextTraffic'] = 'true';
+  return mod;
+});
 
 module.exports = {
   expo: {
@@ -61,6 +69,7 @@ module.exports = {
     },
     experiments: {
       typedRoutes: true,
+      reactCompiler: true,
     },
     plugins: [
       // En web, cada pantalla baja su propio código al entrar.
@@ -74,6 +83,7 @@ module.exports = {
       '@maplibre/maplibre-react-native',
       'expo-sqlite',
       'expo-audio',
+      ...(IS_DEV ? [withLocalBackend] : []),
       [
         'expo-speech-recognition',
         {

@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { isWeb } from '../../utils/platform.js';
 
 // Un solo lenguaje para la caja de todos los campos. El anillo es de web: en
@@ -41,10 +42,14 @@ export function FieldLabel({ idPrefix, label, required, className }) {
   );
 }
 
-// Renglón de altura fija bajo el campo: error y, si no hay, ayuda.
+// Bajo el campo: error y, si no hay, ayuda. En ancho reserva su lugar, para que dos
+// campos en la misma fila no se desalineen. En el teléfono van uno debajo del otro:
+// ahí ocupa solo lo que dice, y una ayuda de dos líneas no se corta.
 export function FieldMessage({ idPrefix, error, hint, className = 'h-5' }) {
+  const wide = useContentIsWide();
+  if (!wide && !error && !hint) return null;
   return (
-    <View className={className} nativeID={`${idPrefix}-error-row`} testID={`${idPrefix}-error-row`}>
+    <View className={wide ? className : 'pt-1'} nativeID={`${idPrefix}-error-row`} testID={`${idPrefix}-error-row`}>
       {error ? (
         <Text accessibilityLiveRegion="polite" className="text-xs text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>{error}</Text>
       ) : hint ? (

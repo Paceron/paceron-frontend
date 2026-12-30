@@ -7,7 +7,8 @@ import { useUser } from '../../hooks/use-user.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { isWeb, isMobile } from '../../utils/platform.js';
-import { computeTodayIso } from '../../utils/calendar-today.js';
+import { useToday } from '../../hooks/use-today.js';
+import { dateOfDay } from '../../utils/calendar-today.js';
 import { useNextTrainingBanner } from '../../hooks/use-next-training-banner.js';
 import { useRunnerKpis } from '../../hooks/use-runner-kpis.js';
 import { useTrainerHomeKpis } from '../../hooks/use-trainer-home-kpis.js';
@@ -35,7 +36,7 @@ export function AuthenticatedHomeScreen() {
   const activeRole = useAuthStore((s) => s.activeRole);
   const { user, loading: userLoading } = useUser(userId);
   const firstName = user?.name || '';
-  const today = useMemo(() => computeTodayIso(), []);
+  const today = useToday();
   const nextTrainingState = useNextTrainingBanner(activeRole, userId);
   const runnerKpis = useRunnerKpis({
     enabled: activeRole === 'runner' && Boolean(userId),
@@ -169,7 +170,7 @@ export function AuthenticatedHomeScreen() {
                 >
                   {firstName ? `Hola, ${firstName}` : 'Bienvenido a Paceron'}
                 </Text>
-                <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="authenticated-home-screen-date" testID="authenticated-home-screen-date">{formatLongDate(new Date())}</Text>
+                <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="authenticated-home-screen-date" testID="authenticated-home-screen-date">{formatLongDate(dateOfDay(today))}</Text>
               </View>
             </HomeReveal>
             <NextTrainingBannerView state={nextTrainingState} />

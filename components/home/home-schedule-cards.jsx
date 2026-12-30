@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { displayName } from '../../utils/display-name.js';
 import { formatWeekdayLabel } from '../../utils/format-date-display.js';
-import { toISODate } from '../../utils/home-week.js';
+import { useToday } from '../../hooks/use-today.js';
 import { HomeCard } from './home-card.jsx';
 
 const MAX_CHIPS = 2;
@@ -85,7 +85,7 @@ export function HomeAfterCard({ items }) {
   const colors = useThemeColors();
   const wide = useContentIsWide();
   const calendar = useCalendarRoute();
-  const today = toISODate(new Date());
+  const today = useToday();
 
   return (
     <HomeCard actionLabel="Calendario" className={wide ? 'flex-1' : ''} idPrefix="home-after" onAction={() => router.push(calendar)} title="Después">

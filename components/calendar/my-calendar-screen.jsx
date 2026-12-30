@@ -9,7 +9,7 @@ import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useMemberCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
 import { useCalendarPeriod } from '../../hooks/use-calendar-period.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { computeTodayIso } from '../../utils/calendar-today.js';
+import { useToday } from '../../hooks/use-today.js';
 import { normalizeCalendarDateParam } from '../../utils/calendar-date-param.js';
 import { upcomingTrainingsRange, selectUpcomingTrainings } from '../../utils/upcoming-trainings.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -33,7 +33,7 @@ function MyCalendarScreenContent() {
   const queryClient = useQueryClient();
   const userId = useAuthStore((s) => s.userId);
 
-  const todayIso = useMemo(() => computeTodayIso(), []);
+  const todayIso = useToday();
   const period = useCalendarPeriod(todayIso);
   const { view, changeView, setAnchorDate, visibleYear, visibleMonth, from, to } = period;
   const [filterTeamId, setFilterTeamId] = useState('');

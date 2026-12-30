@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useToday } from '../../hooks/use-today.js';
+import { dateOfDay } from '../../utils/calendar-today.js';
 import { useRouter } from 'expo-router';
 import { isWeb } from '../../utils/platform.js';
 import { canStartSession, isPastSessionDate } from '../../utils/session-start-window.js';
@@ -108,11 +110,12 @@ export function StartSessionButton({ assignment, role, teamId, fill, onNavigate 
   const userId = useAuthStore((s) => s.userId);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
 
-  const past = isPastSessionDate(assignment);
+  const today = dateOfDay(useToday());
+  const past = isPastSessionDate(assignment, today);
   // Una sola regla para las dos modalidades: el día de la sesión, a cualquier
   // hora. El ternario por rol que había antes dejaba al corredor sin botón en
   // toda sesión presencial.
-  const inWindow = canStartSession(assignment);
+  const inWindow = canStartSession(assignment, today);
   const hasSession = Boolean(assignment.sessionInstance);
   const idPrefix = `start-session-button-${assignment.id}`;
 

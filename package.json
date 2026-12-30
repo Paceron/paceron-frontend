@@ -13,6 +13,7 @@
     "eas:build:development": "npx eas-cli build --platform android --profile development",
     "eas:build:android:development:local": "mkdir -p builds && npx eas-cli build --platform android --profile development --local --output ./builds/paceron-development-v$npm_package_version.apk",
     "android:run": "APP_VARIANT=development npx expo run:android",
+    "android:fast": "APP_VARIANT=development npx expo prebuild --platform android --no-install && APP_VARIANT=development npx expo run:android --variant release",
     "eas:build:preview": "npx eas-cli build --platform android --profile preview",
     "eas:build:android:preview:local": "mkdir -p builds && npx eas-cli build --platform android --profile preview --local --output ./builds/paceron-preview-v$npm_package_version.apk",
     "eas:build:production": "npx eas-cli build --platform android --profile production",
