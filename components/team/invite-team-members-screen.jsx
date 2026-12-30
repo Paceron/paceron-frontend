@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
@@ -105,7 +106,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
   return (
     <View className="flex-1" nativeID="invite-team-screen-root" testID="invite-team-screen-root">
     <PageReveal idPrefix="invite-team-screen-page-reveal">
-    <ScrollView
+    <FormScroll
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="invite-team-screen-scroll"
@@ -149,7 +150,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
           )}
         </SectionCard>
       </ScreenCard>
-    </ScrollView>
+    </FormScroll>
     </PageReveal>
     <InviteMemberModal
       existingEmails={draftInvites.map((invite) => invite.email)}

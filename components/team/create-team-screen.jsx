@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
@@ -165,7 +166,7 @@ function CreateTeamScreenContent() {
   return (
     <View className="flex-1" nativeID="create-team-screen-root" testID="create-team-screen-root">
     <PageReveal idPrefix="create-team-screen-page-reveal">
-    <ScrollView
+    <FormScroll
       nativeID="create-team-screen-scroll"
       testID="create-team-screen-scroll"
       className="flex-1 bg-paper dark:bg-ink"
@@ -236,7 +237,7 @@ function CreateTeamScreenContent() {
         )}
         </Reveal>
       </ScreenCard>
-    </ScrollView>
+    </FormScroll>
     </PageReveal>
     <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </View>

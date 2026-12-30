@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -55,7 +55,7 @@ function CreateTrainingPlanScreenContent() {
   return (
     <>
       <PageReveal idPrefix="create-training-plan-screen-page-reveal">
-      <ScrollView
+      <FormScroll
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="create-training-plan-screen-scroll"
@@ -74,7 +74,7 @@ function CreateTrainingPlanScreenContent() {
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />
           {wide ? null : submit}
         </ScreenCard>
-      </ScrollView>
+      </FormScroll>
       </PageReveal>
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </>

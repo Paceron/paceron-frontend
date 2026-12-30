@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
@@ -452,7 +453,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
 
   return (
     <View className="flex-1 bg-paper dark:bg-ink" nativeID="session-review-detail-root" testID="session-review-detail-root">
-      <ScrollView className="flex-1" contentContainerClassName="px-4 py-6" nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
+      <FormScroll className="flex-1" contentContainerClassName="px-4 py-6" nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
       <ScreenCard maxWidthClassName="max-w-[1100px]" nativeID="session-review-detail-card" testID="session-review-detail-card">
         <ScreenHeader
           actions={editable && !editing ? <Button icon="pencil-outline" idPrefix="session-review-detail-edit-button" label="Editar" level="tonal" onPress={() => setEditing(true)} /> : null}
@@ -511,7 +512,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
           ) : null}
         </View>
       </ScreenCard>
-      </ScrollView>
+      </FormScroll>
 
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </View>

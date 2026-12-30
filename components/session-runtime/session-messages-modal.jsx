@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Keyboard, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { IconButton } from '../shared/icon-button.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -312,30 +313,6 @@ function RunnerRecipientPicker({ idPrefix, trainerName, peerMembers, selectedUse
       )}
     </ScrollView>
   );
-}
-
-// Reemplaza a KeyboardAvoidingView -- con `behavior="height"` en Android, el
-// compose quedaba bien posicionado mientras el teclado estaba arriba, pero
-// al CERRARSE el teclado el View no volvía a su altura completa (bug real:
-// franja transparente abajo que dejaba ver la pantalla de atrás, se
-// "arreglaba" solo cerrando y reabriendo el modal -- o sea, un remount, no
-// un resize real). Esto probablemente también explicaba el scroll roto sin
-// teclado: un layout/hit-test desactualizado por la misma causa. Control
-// manual del alto del teclado via eventos nativos -- sin ninguna animación
-// de alto que se pueda quedar a mitad de camino.
-function useKeyboardHeight() {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const showSub = Keyboard.addListener(showEvent, (e) => setHeight(e.endCoordinates?.height ?? 0));
-    const hideSub = Keyboard.addListener(hideEvent, () => setHeight(0));
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
-  return height;
 }
 
 export function SessionMessagesModal({

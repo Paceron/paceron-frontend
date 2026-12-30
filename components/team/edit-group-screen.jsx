@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -106,7 +107,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
   return (
     <>
     <PageReveal idPrefix="edit-group-screen-page-reveal">
-    <ScrollView
+    <FormScroll
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="edit-group-screen-scroll"
@@ -135,7 +136,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
           />
         </SectionCard>
       </ScreenCard>
-    </ScrollView>
+    </FormScroll>
     </PageReveal>
     <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </>

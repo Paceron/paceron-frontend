@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { isWeb } from '../../utils/platform.js';
 import { InputField } from '../forms/fields.jsx';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
@@ -15,6 +16,7 @@ import { Button } from '../shared/button.jsx';
 // devuelve success. Feedback de éxito (toast) queda a cargo del caller,
 // no del modal — el modo staged no quiere toast, el modo real sí.
 export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [] }) {
+  const keyboard = useKeyboardHeight();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -72,7 +74,7 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
   return (
     <>
       <Modal animationType="fade" nativeID="create-group-modal" onRequestClose={handleClose} testID="create-group-modal" transparent visible={visible}>
-        <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-group-modal-backdrop" onPress={handleClose} testID="create-group-modal-backdrop">
+        <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-group-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={handleClose} testID="create-group-modal-backdrop">
           <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-group-modal-card" onPress={() => {}} testID="create-group-modal-card">
             <View className="mb-4 flex-row items-center gap-2" nativeID="create-group-modal-header" testID="create-group-modal-header">
               <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-group-modal-title" testID="create-group-modal-title">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { InputField } from '../forms/fields.jsx';
@@ -11,6 +12,7 @@ import { Button } from '../shared/button.jsx';
 // que mandar aunque se quisiera -- cambiar el orden jerárquico de un tier
 // necesitaría una capacidad de backend que no existe todavía.
 export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
+  const keyboard = useKeyboardHeight();
   const colors = useThemeColors();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -46,7 +48,7 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
 
   return (
     <Modal animationType="fade" nativeID="edit-tier-modal" onRequestClose={onCancel} testID="edit-tier-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="edit-tier-modal-backdrop" onPress={onCancel} testID="edit-tier-modal-backdrop">
+      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="edit-tier-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={onCancel} testID="edit-tier-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="edit-tier-modal-card" onPress={() => {}} testID="edit-tier-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-tier-modal-header" testID="edit-tier-modal-header">
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="edit-tier-modal-title" testID="edit-tier-modal-title">

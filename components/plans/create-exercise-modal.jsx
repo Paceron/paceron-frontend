@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -149,6 +150,7 @@ function ExerciseInfoBox({ idPrefix, onDismiss, onNeverShow }) {
 // salvo nombre), pero dejaba burden al usuario y dejaba campos sin sentido
 // (velocidad en una elongación).
 export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
+  const keyboard = useKeyboardHeight();
   const userId = useAuthStore((s) => s.userId);
   const { createExercise, updateExercise } = useExerciseMutations();
   const isEditing = Boolean(exercise);
@@ -319,7 +321,7 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
   return (
     <>
     <Modal animationType="fade" nativeID="create-exercise-modal" onRequestClose={handleClose} testID="create-exercise-modal" transparent visible={visible}>
-      <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-exercise-modal-container" testID="create-exercise-modal-container">
+      <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-exercise-modal-container" style={{ paddingBottom: keyboard }} testID="create-exercise-modal-container">
         <Pressable className="absolute inset-0" nativeID="create-exercise-modal-backdrop" onPress={handleClose} testID="create-exercise-modal-backdrop" />
         <View className="max-h-[90%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-exercise-modal-card" testID="create-exercise-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="create-exercise-modal-header" testID="create-exercise-modal-header">

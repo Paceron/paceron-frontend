@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useQueryClient } from '@tanstack/react-query';
@@ -89,7 +90,7 @@ function EditTrainingPlanForm({ plan, planId }) {
   return (
     <>
       <PageReveal idPrefix="edit-training-plan-screen-page-reveal">
-      <ScrollView
+      <FormScroll
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="edit-training-plan-screen-scroll"
@@ -109,7 +110,7 @@ function EditTrainingPlanForm({ plan, planId }) {
           <TrainingPlanFormFields form={form} />
           {wide ? null : submit}
         </ScreenCard>
-      </ScrollView>
+      </FormScroll>
       </PageReveal>
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </>

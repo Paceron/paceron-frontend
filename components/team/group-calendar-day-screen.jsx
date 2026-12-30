@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
+import { FormScroll } from '../shared/form-scroll.jsx';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -44,6 +46,7 @@ const EMPTY_FORM = {
 };
 
 function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignmentId }) {
+  const keyboard = useKeyboardHeight();
   const router = useRouter();
   const colors = useThemeColors();
   // userId sale directo del auth store (sincrónico), sin esperar
@@ -370,7 +373,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   return (
     <>
       <PageReveal idPrefix="group-calendar-day-screen-page-reveal">
-      <ScrollView
+      <FormScroll
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="group-calendar-day-screen-scroll"
@@ -529,7 +532,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
             </SectionCard>
           </View>
         </ScreenCard>
-      </ScrollView>
+      </FormScroll>
       </PageReveal>
 
       <Modal
@@ -542,7 +545,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
       >
         <Pressable
           className="flex-1 items-center justify-center bg-black/50 px-4"
-          nativeID="group-calendar-day-cancel-prompt-backdrop"
+          nativeID="group-calendar-day-cancel-prompt-backdrop" style={{ paddingBottom: keyboard }}
           onPress={() => setCancelPromptVisible(false)}
           testID="group-calendar-day-cancel-prompt-backdrop"
         >

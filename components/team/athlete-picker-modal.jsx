@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
@@ -11,6 +12,7 @@ import { IconButton } from '../shared/icon-button.jsx';
 // autocompletado por nombre y botón "Confirmar" — el flujo de elegir corredor
 // es ANTERIOR a entrar a la revisión, no se entra sin corredor confirmado.
 export function AthletePickerModal({ visible, onClose, teamId, excludeUserId, title = 'Elegí el corredor', onConfirm }) {
+  const keyboard = useKeyboardHeight();
   const colors = useThemeColors();
   const { members, loading } = useTeamRoster(teamId);
   const [query, setQuery] = useState('');
@@ -41,7 +43,7 @@ export function AthletePickerModal({ visible, onClose, teamId, excludeUserId, ti
 
   return (
     <Modal animationType="fade" nativeID="athlete-picker-modal" onRequestClose={handleCancelAndReset} testID="athlete-picker-modal" transparent visible={visible}>
-      <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="athlete-picker-modal-container" testID="athlete-picker-modal-container">
+      <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="athlete-picker-modal-container" style={{ paddingBottom: keyboard }} testID="athlete-picker-modal-container">
         <Pressable className="absolute inset-0" nativeID="athlete-picker-modal-backdrop" onPress={handleCancelAndReset} testID="athlete-picker-modal-backdrop" />
         <View
           className="max-h-[85%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTotpStatus, useVerifyTotp } from '../../hooks/use-totp.js';
 import { OtpInput } from '../forms/otp-input.jsx';
@@ -15,6 +16,7 @@ import { Button } from '../shared/button.jsx';
 // el código (sin QR). Mismo patrón backdrop+card que
 // discard-changes-modal.jsx (sin lista scrolleable adentro).
 export function AdminTotpGateModal({ visible, userId, onCancel, onVerified }) {
+  const keyboard = useKeyboardHeight();
   const colors = useThemeColors();
   const { active, loading } = useTotpStatus(userId);
   const verifyMutation = useVerifyTotp(userId);
@@ -57,7 +59,7 @@ export function AdminTotpGateModal({ visible, userId, onCancel, onVerified }) {
 
   return (
     <Modal animationType="fade" nativeID="admin-totp-gate-modal" onRequestClose={handleClose} testID="admin-totp-gate-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="admin-totp-gate-modal-backdrop" onPress={handleClose} testID="admin-totp-gate-modal-backdrop">
+      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="admin-totp-gate-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={handleClose} testID="admin-totp-gate-modal-backdrop">
         <Pressable className="w-full max-w-sm rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="admin-totp-gate-modal-card" onPress={() => {}} testID="admin-totp-gate-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="admin-totp-gate-modal-header" testID="admin-totp-gate-modal-header">
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="admin-totp-gate-modal-title" testID="admin-totp-gate-modal-title">{title}</Text>

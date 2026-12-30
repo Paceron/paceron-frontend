@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { InputField } from '../forms/fields.jsx';
@@ -11,6 +12,7 @@ import { Button } from '../shared/button.jsx';
 // activar el rol entrenador. Mismo patrón visual que
 // deactivate-trainer-modal.jsx (modal propio con su loading interno).
 export function ActivateTrainerPasswordModal({ visible, onCancel, onConfirm }) {
+  const keyboard = useKeyboardHeight();
   const colors = useThemeColors();
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +39,7 @@ export function ActivateTrainerPasswordModal({ visible, onCancel, onConfirm }) {
 
   return (
     <Modal nativeID="activate-trainer-password-modal" testID="activate-trainer-password-modal" animationType="fade" onRequestClose={handleCancel} transparent visible={visible}>
-      <Pressable nativeID="activate-trainer-password-modal-backdrop" onPress={handleCancel} testID="activate-trainer-password-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
+      <Pressable nativeID="activate-trainer-password-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={handleCancel} testID="activate-trainer-password-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable nativeID="activate-trainer-password-modal-card" onPress={() => {}} testID="activate-trainer-password-modal-card" className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface">
           <View nativeID="activate-trainer-password-modal-header" testID="activate-trainer-password-modal-header" className="mb-3 flex-row items-center gap-2">
             <MaterialCommunityIcons color={colors.accent} name="lock-outline" size={20} />

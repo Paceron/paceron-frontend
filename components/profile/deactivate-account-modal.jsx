@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { notifyWarning } from '../../utils/haptics.js';
@@ -8,6 +9,7 @@ import { Button } from '../shared/button.jsx';
 // Confirmación de borrado: exige tipear el email exacto de la cuenta antes de habilitar
 // el botón destructivo. Evita borrar por un click accidental.
 export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm }) {
+  const keyboard = useKeyboardHeight();
   const colors = useThemeColors();
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -33,7 +35,7 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
 
   return (
     <Modal nativeID="deactivate-account-modal" testID="deactivate-account-modal" animationType="fade" onRequestClose={handleCancel} transparent visible={visible}>
-      <Pressable nativeID="deactivate-account-modal-backdrop" onPress={handleCancel} testID="deactivate-account-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
+      <Pressable nativeID="deactivate-account-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={handleCancel} testID="deactivate-account-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
         <Pressable nativeID="deactivate-account-modal-card" onPress={() => {}} testID="deactivate-account-modal-card" className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface">
           <View nativeID="deactivate-account-modal-header" testID="deactivate-account-modal-header" className="mb-3 flex-row items-center gap-2">
             <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { isWeb } from '../../utils/platform.js';
 import { validateEmailFormat } from '../../utils/email-validators.js';
 import { InputField, UserSuggestionsList } from '../forms/fields.jsx';
@@ -24,6 +25,7 @@ import { Button } from '../shared/button.jsx';
 // CreateGroupModal, un email a medio escribir no amerita la fricción de
 // confirmar el cierre (decisión explícita del usuario, 2026-09-10).
 export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], existingEmails = [] }) {
+  const keyboard = useKeyboardHeight();
   const cardRef = useRef(null);
   const { draft, suggestions, showSuggestions, anchor, inputWrapperRef, handleChange, handleFocus, selectSuggestion, close: closeSuggestions, resetDraft } = useEmailSuggestions(cardRef);
 
@@ -75,7 +77,7 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
 
   return (
     <Modal animationType="fade" nativeID="invite-member-modal" onRequestClose={handleClose} testID="invite-member-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="invite-member-modal-backdrop" onPress={handleClose} testID="invite-member-modal-backdrop">
+      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="invite-member-modal-backdrop" style={{ paddingBottom: keyboard }} onPress={handleClose} testID="invite-member-modal-backdrop">
         <Pressable className="relative w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="invite-member-modal-card" onPress={() => {}} ref={cardRef} testID="invite-member-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="invite-member-modal-header" testID="invite-member-modal-header">
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="invite-member-modal-title" testID="invite-member-modal-title">
