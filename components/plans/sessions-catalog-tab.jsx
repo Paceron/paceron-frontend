@@ -1,157 +1,93 @@
-import { useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useSessions, useSessionMutations } from '../../hooks/use-sessions.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useExercises } from '../../hooks/use-exercises.js';
+import { useSessions, useSessionMutations } from '../../hooks/use-sessions.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
-import { SectionCard } from '../forms/section-card.jsx';
-import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { SessionExercisesPreview } from './session-exercises-preview.jsx';
-import { CreateSessionModal } from './create-session-modal.jsx';
-import { DeleteCatalogItemModal } from './delete-catalog-item-modal.jsx';
-import { UsageListModal } from './usage-list-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
-import { IconButton } from '../shared/icon-button.jsx';
+import { plansUsingSession } from '../../utils/catalog-usage.js';
+import { visibleQueryError } from '../../utils/query-state.js';
+import { BackLink } from '../shared/back-link.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
-import { visibleQueryError } from '../../utils/query-state.js';
-import { Button } from '../shared/button.jsx';
+import { DeleteCatalogItemModal } from './delete-catalog-item-modal.jsx';
+import { orderedEntries } from './exercise-line.jsx';
+import { EXERCISE_KIND_META } from './exercise-kind-meta.js';
+import { SessionDetailPanel } from './session-detail-panel.jsx';
 
-// Planes (deduplicados por plan, no por día) que referencian esta
-// sesión en alguno de sus días. Ver docs/superpowers/specs/2026-09-03-exercises-sessions-catalog-design.md.
-export function plansUsingSession(sessionId, plans) {
-  return plans.filter((p) => p.days.some((d) => d.sessionId === sessionId));
-}
-
-function SessionMenuButton({ session, onOpenMenu, containerRef }) {
-  const ref = useRef(null);
-
-  const handlePress = () => {
-    if (!containerRef.current || !ref.current) return;
-    containerRef.current.measureInWindow((containerX, containerY) => {
-      ref.current?.measureInWindow((x, y, width, height) => {
-        onOpenMenu({ x: x - containerX, y: y - containerY, width, height }, session);
-      });
-    });
-  };
-
+// La sesión de un vistazo: sus ejercicios en orden, con el color de su tipo. El
+// principal se lleva el ancho y el nombre; entrada en calor y vuelta a la calma
+// van con el ícono solo.
+function SessionBar({ session, exercisesById, idPrefix }) {
+  const entries = orderedEntries(session).map((entry) => ({ entry, exercise: exercisesById.get(entry.exerciseId) })).filter((x) => x.exercise);
+  const single = entries.length === 1;
   return (
-    <IconTooltip idPrefix={`session-catalog-row-${session.id}-menu-toggle-tooltip`} label="Más opciones">
-      <IconButton
-        ref={ref}
-        icon="dots-vertical"
-        iconSize={18}
-        idPrefix={`session-catalog-row-${session.id}-menu-toggle`}
-        label="Más opciones"
-        onPress={handlePress}
-        size={32}
-      />
-    </IconTooltip>
+    <View accessibilityElementsHidden aria-hidden className="flex-row gap-1" importantForAccessibility="no-hide-descendants" nativeID={idPrefix} testID={idPrefix}>
+      {entries.map(({ entry, exercise }) => {
+        const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
+        const named = entry.role === 'main' || single;
+        const id = `${idPrefix}-${entry.localKey}`;
+        return (
+          <View className={`h-9 flex-row items-center gap-1.5 overflow-hidden rounded-lg px-2.5 ${meta.bg} ${named ? 'min-w-0 flex-1' : ''}`} key={entry.localKey} nativeID={id} testID={id}>
+            <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={15} />
+            {named ? <Text className={`min-w-0 flex-1 text-xs font-bold ${meta.text}`} nativeID={`${id}-label`} numberOfLines={1} testID={`${id}-label`}>{entry.repeatCount > 1 ? `${entry.repeatCount} × ` : ''}{exercise.name}</Text> : null}
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
-function SessionActionsMenu({ session, onEdit, onClone, onDelete }) {
+function SessionRow({ session, usedIn, exercisesById, selected, onPress, wide }) {
   const colors = useThemeColors();
-
+  const id = `session-catalog-row-${session.id}`;
   return (
-    <View className="w-48 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="session-catalog-menu-panel" testID="session-catalog-menu-panel">
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="session-catalog-menu-edit"
-        onPress={() => onEdit(session)}
-        testID="session-catalog-menu-edit"
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-catalog-menu-edit-label" testID="session-catalog-menu-edit-label">Editar</Text>
-      </Pressable>
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="session-catalog-menu-clone"
-        onPress={() => onClone(session)}
-        testID="session-catalog-menu-clone"
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />
-        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-catalog-menu-clone-label" testID="session-catalog-menu-clone-label">Clonar</Text>
-      </Pressable>
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="session-catalog-menu-delete"
-        onPress={() => onDelete(session)}
-        testID="session-catalog-menu-delete"
-      >
-        <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-        <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-catalog-menu-delete-label" testID="session-catalog-menu-delete-label">Eliminar</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function SessionRow({ session, usedIn, onOpenMenu, onShowUsage, containerRef }) {
-  const idPrefix = `session-catalog-row-${session.id}`;
-
-  return (
-    <View className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
-      <View className="flex-row items-center gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
-            {session.name}
-          </Text>
-          {session.description?.trim() ? (
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-description`} numberOfLines={1} testID={`${idPrefix}-description`}>
-              {session.description}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          disabled={usedIn.length === 0}
-          nativeID={`${idPrefix}-usage-button`}
-          onPress={() => onShowUsage(session, usedIn)}
-          testID={`${idPrefix}-usage-button`}
-        >
-          <Text className={`text-xs ${usedIn.length > 0 ? 'font-semibold text-accent-deep underline dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-usage-label`} testID={`${idPrefix}-usage-label`}>
-            Usado en {usedIn.length} {usedIn.length === 1 ? 'plan' : 'planes'}
-          </Text>
-        </Pressable>
-        <SessionMenuButton containerRef={containerRef} onOpenMenu={onOpenMenu} session={session} />
+    <Pressable
+      accessibilityLabel={`Ver ${session.name}`}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      className={`rounded-xl px-3 py-2.5 hover:bg-surface-light-2 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3 ${wide ? 'min-h-[60px] flex-row items-center gap-4' : 'gap-2'} ${selected ? 'bg-primary-tint-subtle dark:bg-primary/10' : 'bg-transparent'}`}
+      nativeID={id}
+      onPress={onPress}
+      testID={id}
+    >
+      <View className={wide ? 'w-[38%]' : 'flex-row items-center gap-2'} nativeID={`${id}-info`} testID={`${id}-info`}>
+        <Text className={`text-sm font-bold text-on-light dark:text-white ${wide ? '' : 'min-w-0 flex-1'}`} nativeID={`${id}-name`} numberOfLines={2} testID={`${id}-name`}>{session.name}</Text>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-usage`} testID={`${id}-usage`}>{usedIn.length ? `En ${usedIn.length} ${usedIn.length === 1 ? 'plan' : 'planes'}` : 'Sin usar'}</Text>
       </View>
-      <SessionExercisesPreview session={session} />
-    </View>
+      <View className={wide ? 'min-w-0 flex-1' : ''} nativeID={`${id}-bar-wrap`} testID={`${id}-bar-wrap`}><SessionBar exercisesById={exercisesById} idPrefix={`${id}-bar`} session={session} /></View>
+      {wide ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} /> : null}
+    </Pressable>
   );
 }
 
 export function SessionsCatalogTab() {
+  const router = useRouter();
+  const wide = useContentIsWide();
   const userId = useAuthStore((s) => s.userId);
   const { sessions, loading: sessionsLoading, error: sessionsError, refetch: refetchSessions } = useSessions(userId);
-  const { deleteSession, cloneSession } = useSessionMutations();
-  useExercises(userId); // solo para precargar el cache que usa SessionExercisesPreview de cada fila
+  const { exercises } = useExercises(userId);
   const { plans, loading: plansLoading, error: plansError, refetch: refetchPlans } = useTrainingPlans(userId);
-
-  const router = useRouter();
-  const [modalSession, setModalSession] = useState(undefined); // undefined = cerrado, null = alta, objeto = edición
+  const { deleteSession, cloneSession } = useSessionMutations();
+  const [selectedId, setSelectedId] = useState(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [cloning, setCloning] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null); // { session, usedIn }
-  const [usageTarget, setUsageTarget] = useState(null); // { session, usedIn }
-  const containerRef = useRef(null);
-  const [openMenu, setOpenMenu] = useState(null); // { anchor, session } | null
-  const loading = sessionsLoading || plansLoading;
+  const closeDetail = useCallback(() => setDetailOpen(false), []);
+
   const error = visibleQueryError(sessions, sessionsError) ?? visibleQueryError(plans, plansError);
-  const retry = () => Promise.all([refetchSessions(), refetchPlans()]);
+  const exercisesById = new Map(exercises.map((e) => [e.id, e]));
+  const selected = sessions.find((s) => s.id === selectedId) ?? sessions[0] ?? null;
 
-  const handleOpenMenu = (anchor, session) => setOpenMenu({ anchor, session });
-  const handleCloseMenu = () => setOpenMenu(null);
-
-  const handleCloneOne = async (session) => {
-    handleCloseMenu();
-    const result = await cloneSession({ ownerId: userId, sessionId: session.id });
-    if (!result.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos clonar la sesión', text2: result.error });
-      return;
-    }
-    Toast.show({ type: 'success', text1: 'Sesión clonada' });
+  const handleClone = async () => {
+    setCloning(true);
+    const result = await cloneSession({ ownerId: userId, sessionId: selected.id });
+    setCloning(false);
+    Toast.show(result.success ? { type: 'success', text1: 'Sesión clonada' } : { type: 'error', text1: 'No pudimos clonar la sesión', text2: result.error });
   };
 
   const handleDelete = async () => {
@@ -161,114 +97,60 @@ export function SessionsCatalogTab() {
       Toast.show({ type: 'error', text1: 'No pudimos eliminar la sesión', text2: result.error });
       return;
     }
+    setDetailOpen(false);
     Toast.show({ type: 'success', text1: 'Sesión eliminada' });
   };
 
+  if (sessionsLoading || plansLoading) {
+    return (
+      <SkeletonPulse className="gap-3" nativeID="sessions-catalog-loading" testID="sessions-catalog-loading">
+        {[0, 1, 2, 3].map((i) => <SkeletonBlock height={60} key={i} nativeID={`sessions-catalog-loading-row-${i}`} rounded="rounded-xl" testID={`sessions-catalog-loading-row-${i}`} width="100%" />)}
+      </SkeletonPulse>
+    );
+  }
+  if (error) return <ErrorState idPrefix="sessions-catalog-error" message="No pudimos cargar tus sesiones." onRetry={() => Promise.all([refetchSessions(), refetchPlans()])} />;
+  if (!selected) {
+    return (
+      <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
+        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="sessions-catalog-empty-label" testID="sessions-catalog-empty-label">Todavía no creaste ninguna sesión. Una sesión junta entrada en calor, ejercicio principal y vuelta a la calma.</Text>
+      </View>
+    );
+  }
+
+  const usedIn = plansUsingSession(selected.id, plans);
+  const detail = (
+    <SessionDetailPanel
+      cloning={cloning}
+      exercisesById={exercisesById}
+      onClone={handleClone}
+      onDelete={() => setDeleteTarget({ session: selected, usedIn })}
+      onEdit={() => router.push(`/training-plans/sessions/${selected.id}/edit`)}
+      session={selected}
+      usedIn={usedIn}
+    />
+  );
+  const list = (
+    <View className="rounded-2xl border border-line-light bg-surface-light p-1.5 dark:border-slate-800 dark:bg-surface" nativeID="sessions-catalog-list" testID="sessions-catalog-list">
+      {sessions.map((session) => (
+        <SessionRow exercisesById={exercisesById} key={session.id} onPress={() => { setSelectedId(session.id); setDetailOpen(true); }} selected={wide && session.id === selected.id} session={session} usedIn={plansUsingSession(session.id, plans)} wide={wide} />
+      ))}
+    </View>
+  );
+
   return (
-    <View className="relative flex-1" nativeID="sessions-catalog-tab-root" ref={containerRef} testID="sessions-catalog-tab-root">
-      <SectionCard
-        headerRight={(
-          <IconTooltip idPrefix="sessions-catalog-create-button-tooltip" label="Crear sesión">
-            <IconButton
-              icon="plus"
-              iconSize={22}
-              idPrefix="sessions-catalog-create-button"
-              label="Crear sesión"
-              onPress={() => (isWeb ? setModalSession(null) : router.push('/training-plans/sessions/create'))}
-            />
-          </IconTooltip>
-        )}
-        icon="clipboard-plus-outline"
-        title="Tus sesiones"
-        variant="nested"
-      >
-        {loading ? (
-          <SkeletonPulse className="gap-3" nativeID="sessions-catalog-loading" testID="sessions-catalog-loading">
-            {[0, 1, 2].map((index) => (
-              <SkeletonBlock className="rounded-xl" height={64} key={index} nativeID={`sessions-catalog-loading-row-${index}`} testID={`sessions-catalog-loading-row-${index}`} width="100%" />
-            ))}
-          </SkeletonPulse>
-        ) : error ? (
-          <ErrorState idPrefix="sessions-catalog-error" message="No pudimos cargar tus sesiones." onRetry={retry} />
-        ) : sessions.length === 0 ? (
-          <View className="items-center gap-3 py-4" nativeID="sessions-catalog-empty-state" testID="sessions-catalog-empty-state">
-            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
-              Todavía no creaste ninguna sesión.
-            </Text>
-            <Button
-              icon="plus"
-              idPrefix="sessions-catalog-empty-create-button"
-              label="Crear sesión"
-              level="primary"
-              onPress={() => (isWeb ? setModalSession(null) : router.push('/training-plans/sessions/create'))}
-            />
-          </View>
-        ) : (
-          <View className="gap-2" nativeID="sessions-catalog-list" testID="sessions-catalog-list">
-            {sessions.map((session) => {
-              const usedIn = plansUsingSession(session.id, plans);
-              return (
-                <SessionRow
-                  containerRef={containerRef}
-                  key={session.id}
-                  onOpenMenu={handleOpenMenu}
-                  onShowUsage={(s, u) => setUsageTarget({ session: s, usedIn: u })}
-                  session={session}
-                  usedIn={usedIn}
-                />
-              );
-            })}
-          </View>
-        )}
-      </SectionCard>
-
-      <CreateSessionModal
-        onClose={() => setModalSession(undefined)}
-        onCreated={() => setModalSession(undefined)}
-        session={modalSession ?? undefined}
-        usedIn={modalSession ? plansUsingSession(modalSession.id, plans).length : 0}
-        visible={modalSession !== undefined}
-      />
-
-      <AnimatedDropdown
-        anchorStyle={openMenu ? { left: openMenu.anchor.x, top: openMenu.anchor.y + openMenu.anchor.height + 4, width: 192 } : {}}
-        onClose={handleCloseMenu}
-        open={Boolean(openMenu)}
-      >
-        {openMenu && (
-          <SessionActionsMenu
-            onClone={handleCloneOne}
-            onDelete={(s) => { handleCloseMenu(); setDeleteTarget({ session: s, usedIn: plansUsingSession(s.id, plans) }); }}
-            onEdit={(s) => {
-              handleCloseMenu();
-              if (isWeb) setModalSession(s);
-              else router.push(`/training-plans/sessions/${s.id}/edit`);
-            }}
-            session={openMenu.session}
-          />
-        )}
-      </AnimatedDropdown>
-
-      {deleteTarget && (
-        <DeleteCatalogItemModal
-          itemKind="sesión"
-          itemName={deleteTarget.session.name}
-          onCancel={() => setDeleteTarget(null)}
-          onConfirm={handleDelete}
-          usageLabel="planes"
-          usedIn={deleteTarget.usedIn}
-          visible
-        />
-      )}
-
-      {usageTarget && (
-        <UsageListModal
-          items={usageTarget.usedIn}
-          onClose={() => setUsageTarget(null)}
-          title={`"${usageTarget.session.name}" se usa en:`}
-          visible
-        />
-      )}
+    <View nativeID="sessions-catalog-tab-root" testID="sessions-catalog-tab-root">
+      {wide ? (
+        <View className="flex-row items-start gap-5" nativeID="sessions-catalog-columns" testID="sessions-catalog-columns">
+          <View className="min-w-0 flex-1" nativeID="sessions-catalog-column-list" testID="sessions-catalog-column-list">{list}</View>
+          <View className="w-[360px]" nativeID="sessions-catalog-column-detail" testID="sessions-catalog-column-detail">{detail}</View>
+        </View>
+      ) : detailOpen ? (
+        <>
+          <BackLink idPrefix="sessions-catalog-back" label="Todas las sesiones" onPress={closeDetail} />
+          {detail}
+        </>
+      ) : list}
+      {deleteTarget ? <DeleteCatalogItemModal itemKind="sesión" itemName={deleteTarget.session.name} onCancel={() => setDeleteTarget(null)} onConfirm={handleDelete} usageLabel="planes" usedIn={deleteTarget.usedIn} visible /> : null}
     </View>
   );
 }

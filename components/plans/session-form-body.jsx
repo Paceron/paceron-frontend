@@ -4,7 +4,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useReducedMotion, useShare
 import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isWeb } from '../../utils/platform.js';
-import { InputField, FIELD_LABEL } from '../forms/fields.jsx';
+import { InputField } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SESSION_ROLE_ORDER, SESSION_ROLE_META, WARMCOOL_KINDS } from './exercise-kind-meta.js';
 import {
@@ -15,14 +15,9 @@ import { SessionExercisePanel } from './session-exercise-panel.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { useThemeColors } from '../../theme/colors.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 
 const SESSION_ROLE_OPTIONS = SESSION_ROLE_ORDER.map((role) => ({ id: role, name: SESSION_ROLE_META[role].label }));
-
-const ROLE_ROW_BG = {
-  warmup: 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-800',
-  main: 'bg-indigo-50 dark:bg-indigo-950 border-indigo-300 dark:border-indigo-800',
-  cooldown: 'bg-cyan-50 dark:bg-cyan-950 border-cyan-300 dark:border-cyan-800',
-};
 
 function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibilityLabel, fallback = 0 }) {
   const [draft, setDraft] = useState(String(value ?? ''));
@@ -47,7 +42,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
   };
 
   return (
-    <View className="h-8 flex-row items-center gap-1 rounded-full bg-surface-light-2 px-2 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
+    <View className="h-10 flex-row items-center gap-1 rounded-xl border border-line-light bg-surface-light px-2.5 dark:border-slate-700 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
       <MaterialCommunityIcons color="#94a3b8" name={icon} size={14} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
@@ -72,14 +67,14 @@ export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-covera
         const complete = exercises.some((entry) => entry.role === role && entry.exerciseId);
         return (
           <View
-            className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${complete ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${complete ? '' : 'bg-amber-100 dark:bg-amber-900/30'}`}
             key={role}
             nativeID={`${idPrefix}-${role}`}
             testID={`${idPrefix}-${role}`}
           >
-            <MaterialCommunityIcons color={complete ? '#16a34a' : '#d97706'} name={complete ? 'check-circle-outline' : 'alert-circle-outline'} size={12} />
-            <Text className={`text-[11px] font-semibold ${complete ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>
-              {SESSION_ROLE_META[role].label}
+            <MaterialCommunityIcons color={complete ? '#047857' : '#d97706'} name={complete ? 'check-circle-outline' : 'alert-circle-outline'} size={12} />
+            <Text className={`text-[11px] font-semibold ${complete ? 'text-muted-light dark:text-slate-400' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>
+              {complete ? SESSION_ROLE_META[role].label : `Falta ${SESSION_ROLE_META[role].label.toLowerCase()}`}
             </Text>
           </View>
         );
@@ -90,6 +85,7 @@ export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-covera
 
 export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, catalogLoading = false, onChangeExercise, onChangeRole, onRemove }) {
   const colors = useThemeColors();
+  const wide = useContentIsWide();
   const [isSeries, setIsSeries] = useState(entry.repeatCount > 1);
   const [removing, setRemoving] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -128,9 +124,9 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
 
   return (
     <Animated.View nativeID={`${idPrefix}-exit`} pointerEvents={removing ? 'none' : 'auto'} style={exitStyle} testID={`${idPrefix}-exit`}>
-    <View className={`gap-2 rounded-xl mx-1 border border-l-8 px-3 py-2.5 ${ROLE_ROW_BG[entry.role] ?? 'bg-surface-light-2 dark:bg-slate-900'}`} nativeID={idPrefix} testID={idPrefix}>
-      <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-fields`} testID={`${idPrefix}-fields`}>
-        <View className="w-36" nativeID={`${idPrefix}-role-select-wrapper`} testID={`${idPrefix}-role-select-wrapper`}>
+    <View className="mx-1 gap-2 rounded-xl border border-line-light bg-surface-light px-3 py-2.5 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
+      <View className={`flex-row items-center gap-2 ${wide ? '' : 'flex-wrap'}`} nativeID={`${idPrefix}-fields`} testID={`${idPrefix}-fields`}>
+        <View className={wide ? 'w-48' : 'min-w-0 flex-1'} nativeID={`${idPrefix}-role-select-wrapper`} testID={`${idPrefix}-role-select-wrapper`}>
           <ResponsiveSelectField
             className="mb-0"
             dense
@@ -144,7 +140,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
             value={entry.role}
           />
         </View>
-        <View className="flex-1" nativeID={`${idPrefix}-select-wrapper`} testID={`${idPrefix}-select-wrapper`}>
+        <View className={wide ? 'min-w-0 flex-1' : 'order-last w-full'} nativeID={`${idPrefix}-select-wrapper`} testID={`${idPrefix}-select-wrapper`}>
           <ResponsiveSelectField
             className="mb-0"
             dense
@@ -167,8 +163,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
             idPrefix={`${idPrefix}-remove-button`}
             label="Quitar ejercicio"
             onPress={handleRemove}
-            size={48}
-            variant="danger"
+            size={40}
           />
         </IconTooltip>
       </View>
@@ -179,7 +174,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
             accessibilityHint="Mantené presionado y arrastrá para cambiar el orden"
             accessibilityLabel="Arrastrar ejercicio"
             accessibilityRole="button"
-            className="h-8 w-8 items-center justify-center rounded-full active:opacity-70"
+            className="h-10 w-10 items-center justify-center rounded-xl active:opacity-70"
             nativeID={`${idPrefix}-drag-handle`}
             testID={`${idPrefix}-drag-handle`}
           >
@@ -190,7 +185,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
           accessibilityLabel="Marcar como serie repetida"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isSeries }}
-          className="flex-row items-center gap-1.5 rounded-xl px-2.5 py-1"
+          className="min-h-[40px] flex-row items-center gap-1.5 rounded-xl px-2"
           nativeID={`${idPrefix}-series-toggle`}
           onPress={handleToggleSeries}
           testID={`${idPrefix}-series-toggle`}
@@ -237,22 +232,26 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
   const dropTargetRef = useSessionDropTarget();
   const { autoScrollRef, onListScroll, onContentSizeChange, onListLayout } = useSessionAutoScrollTarget();
 
-  return (
-    <ScrollView className="flex-1" nativeID="session-form-body-scroll" refreshControl={refreshControl} testID="session-form-body-scroll">
-      <InputField autoFocus={!isWeb && visible} dense error={nameError} label="Nombre" onChange={onSetName} placeholder="Ej. Series de velocidad" value={name} />
-      <InputField dense hideErrorRow label="Descripción (opcional)" multiline numberOfLines={3} onChange={onSetDescription} value={description} />
+  const wide = useContentIsWide();
+  const CARD = 'rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface';
 
-      <SessionExercisePanel horizontal onExerciseAdded={onExerciseDropped} />
-
-      <Text className={`${FIELD_LABEL} mb-1 mt-3`} nativeID="session-form-body-exercises-header-label" testID="session-form-body-exercises-header-label">Ejercicios</Text>
-      <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID="session-form-body-drop-hint" testID="session-form-body-drop-hint">
-        {isWeb ? 'Arrastrá un ejercicio del catálogo para sumarlo, o una fila para reordenarla.' : 'Mantené presionado un ejercicio del catálogo para sumarlo, o una fila para reordenarla.'}
+  const fields = (
+    <View className={CARD} nativeID="session-form-body-fields" testID="session-form-body-fields">
+      <InputField autoFocus={!isWeb && visible} error={nameError} label="Nombre" onChange={onSetName} placeholder="Ej. Series de velocidad" required value={name} />
+      <InputField className="mb-0" hideErrorRow label="Descripción (opcional)" multiline={!wide} numberOfLines={3} onChange={onSetDescription} value={description} />
+    </View>
+  );
+  const exerciseList = (
+    <View className={`${CARD} ${wide ? 'min-h-0 flex-1' : ''}`} nativeID="session-form-body-exercises" testID="session-form-body-exercises">
+      <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID="session-form-body-exercises-header-label" testID="session-form-body-exercises-header-label">Ejercicios</Text>
+      <Text className="mb-2 mt-0.5 text-[13px] text-muted-light dark:text-slate-400" nativeID="session-form-body-drop-hint" testID="session-form-body-drop-hint">
+        {isWeb ? 'Tocá uno del catálogo para sumarlo o arrastralo a su lugar.' : 'Tocá uno del catálogo para sumarlo, o mantenelo presionado y arrastralo.'}
       </Text>
 
       <SessionRoleCoverage exercises={exercises} />
 
-      <View nativeID="session-form-body-exercises-drop-zone" ref={dropTargetRef} testID="session-form-body-exercises-drop-zone">
-        <View className={`h-[320px] rounded-xl border border-dashed bg-surface-light-2 dark:bg-slate-950/50 ${exercisesError ? 'border-rose-400 dark:border-rose-700' : 'border-line-strong-light dark:border-slate-600'}`} nativeID="session-form-body-exercises-list" testID="session-form-body-exercises-list">
+      <View className={wide ? 'min-h-0 flex-1' : ''} nativeID="session-form-body-exercises-drop-zone" ref={dropTargetRef} testID="session-form-body-exercises-drop-zone">
+        <View className={`${wide ? 'min-h-[260px] flex-1' : 'h-[320px]'} rounded-xl border border-dashed bg-surface-light-2 dark:bg-slate-950/50 ${exercisesError ? 'border-rose-400 dark:border-rose-700' : 'border-line-strong-light dark:border-slate-600'}`} nativeID="session-form-body-exercises-list" testID="session-form-body-exercises-list">
           <ReorderProvider>
             <GestureScrollView
               contentContainerClassName="p-3 pb-5"
@@ -291,6 +290,30 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
           <Text className="mb-3 mt-2 text-xs text-rose-700 dark:text-rose-400" nativeID="session-form-body-error" testID="session-form-body-error">{error}</Text>
         )}
       </View>
+    </View>
+  );
+
+  // En ancho no scrollea la página: la lista y el catálogo tienen su propio
+  // scroll, uno al lado del otro, para poder arrastrar de uno a otro.
+  if (wide) {
+    return (
+      <View className="min-h-0 flex-1 flex-row gap-5 pb-4" nativeID="session-form-body" testID="session-form-body">
+        <View className="min-w-0 flex-1 gap-4" nativeID="session-form-body-main" testID="session-form-body-main">
+          {fields}
+          {exerciseList}
+        </View>
+        <View className={`${CARD} w-[330px]`} nativeID="session-form-body-catalog" testID="session-form-body-catalog">
+          <SessionExercisePanel onExerciseAdded={onExerciseDropped} />
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <ScrollView className="flex-1" contentContainerClassName="gap-4 pb-2" nativeID="session-form-body-scroll" refreshControl={refreshControl} testID="session-form-body-scroll">
+      {fields}
+      <View className={CARD} nativeID="session-form-body-catalog" testID="session-form-body-catalog"><SessionExercisePanel horizontal onExerciseAdded={onExerciseDropped} /></View>
+      {exerciseList}
     </ScrollView>
   );
 }

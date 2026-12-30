@@ -53,7 +53,7 @@ export const SESSION_ROLE_ORDER = ['warmup', 'main', 'cooldown'];
 
 export const SESSION_ROLE_META = {
   warmup: { label: 'Entrada en calor', icon: 'fire', iconColor: '#e11d48', bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400' },
-  main: { label: 'Ejercicio Principal', icon: 'weight-lifter', iconColor: '#4f46e5', bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-400' },
+  main: { label: 'Ejercicio principal', icon: 'weight-lifter', iconColor: '#4f46e5', bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-400' },
   cooldown: { label: 'Vuelta a la calma', icon: 'snowflake', iconColor: '#0891b2', bg: 'bg-cyan-100 dark:bg-cyan-900/30', text: 'text-cyan-700 dark:text-cyan-400' },
 };
 
@@ -87,7 +87,7 @@ export function buildExerciseStatLine(exercise, { repeatCount = 1, restMinutes =
   const parts = [];
   if (rules.showTime && exercise.minutes != null) parts.push(`${exercise.minutes} min`);
   if (rules.showDistance && exercise.distanceM != null) parts.push(`${exercise.distanceM} m`);
-  if (rules.showSpeed && exercise.speedKph != null) parts.push(`${exercise.speedKph} km/h`);
+  if (rules.showSpeed && exercise.speedKph != null) parts.push(`${String(exercise.speedKph).replace('.', ',')} km/h`);
   if (rules.showMuscleGroup && exercise.muscleGroup && MUSCLE_GROUP_LABELS[exercise.muscleGroup]) {
     parts.push(MUSCLE_GROUP_LABELS[exercise.muscleGroup]);
   }

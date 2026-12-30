@@ -17,13 +17,15 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
-import { SubmitButton } from '../shared/submit-button.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { Button } from '../shared/button.jsx';
 
 function CreateSessionScreenContent() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
   const { exercises: catalogExercises, loading: catalogLoading } = useExercises(userId);
   const { createSession } = useSessionMutations();
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
   const form = useSessionForm({ ownerId: userId, catalogExercises });
@@ -49,6 +51,8 @@ function CreateSessionScreenContent() {
     bypassGuard(() => router.back());
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="create-session-screen-save-button" label="Crear sesión" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SessionDragProvider>
@@ -56,6 +60,7 @@ function CreateSessionScreenContent() {
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="create-session-screen-root" testID="create-session-screen-root">
           <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
             <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="create-session-screen-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
               backLabel="Catálogo"
               idPrefix="create-session-screen"
               onBack={() => guardedClose(() => router.back())}
@@ -80,14 +85,7 @@ function CreateSessionScreenContent() {
               onSetName={form.setName}
               visible
             />
-
-            <SubmitButton
-              className="mb-4 mt-2"
-              idPrefix="create-session-screen-save-button"
-              label="Crear sesión"
-              loading={submitting}
-              onPress={handleSubmit}
-            />
+          {wide ? null : submit}
           </ScreenCard>
         </View>
         </PageReveal>

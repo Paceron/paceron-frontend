@@ -8,6 +8,8 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
 import { useSession, useSessionMutations } from '../../hooks/use-sessions.js';
+import { useTrainingPlans } from '../../hooks/use-training-plans.js';
+import { plansUsingSession } from '../../utils/catalog-usage.js';
 import { useSessionForm } from '../../hooks/use-session-form.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
@@ -22,7 +24,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
-import { SubmitButton } from '../shared/submit-button.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { Button } from '../shared/button.jsx';
 
 function EditSessionScreenContent({ sessionId }) {
@@ -53,7 +55,10 @@ function EditSessionForm({ session }) {
   const userId = useAuthStore((s) => s.userId);
   const { exercises: catalogExercises, loading: catalogLoading } = useExercises(userId);
   const { updateSession } = useSessionMutations();
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
+  const { plans } = useTrainingPlans(session.ownerId);
+  const usedIn = plansUsingSession(session.id, plans).length;
 
   const form = useSessionForm({ initial: session, ownerId: session.ownerId, catalogExercises });
 
@@ -84,6 +89,8 @@ function EditSessionForm({ session }) {
     bypassGuard(() => router.back());
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="edit-session-screen-save-button" label="Guardar cambios" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SessionDragProvider>
@@ -91,9 +98,11 @@ function EditSessionForm({ session }) {
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="edit-session-screen-root" testID="edit-session-screen-root">
           <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
             <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="edit-session-screen-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
               backLabel="Catálogo"
               idPrefix="edit-session-screen"
               onBack={() => guardedClose(() => router.back())}
+              subtitle={usedIn ? `Se usa en ${usedIn} ${usedIn === 1 ? 'plan' : 'planes'}. Los cambios los afectan.` : null}
               title="Editar sesión"
             />
 
@@ -116,14 +125,7 @@ function EditSessionForm({ session }) {
               refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
               visible={false}
             />
-
-            <SubmitButton
-              className="mb-4 mt-2"
-              idPrefix="edit-session-screen-save-button"
-              label="Guardar cambios"
-              loading={submitting}
-              onPress={handleSubmit}
-            />
+          {wide ? null : submit}
           </ScreenCard>
         </View>
         </PageReveal>

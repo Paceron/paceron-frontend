@@ -10,7 +10,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 // y este mismo patrón (Modal transparent + backdrop + card centrada,
 // border+shadow+p-6, alto tope con ScrollView interno para contenido de
 // alto variable) ya es el establecido en el repo para diálogos (ver
-// components/team/delete-team-modal.jsx, components/plans/create-session-modal.jsx).
+// components/team/delete-team-modal.jsx).
 // Sin cierre al clickear afuera del backdrop — a propósito, mismo criterio
 // que el resto de los modales de confirmación del repo (10 de 11 no
 // cierran así; la única excepción, usage-list-modal.jsx, es informativa,

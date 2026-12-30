@@ -17,7 +17,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { SubmitButton } from '../shared/submit-button.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { Button } from '../shared/button.jsx';
 
 // Separado en dos componentes (igual que EditTeamScreen): este resuelve
@@ -60,6 +60,7 @@ function EditTrainingPlanForm({ plan, planId }) {
   const queryClient = useQueryClient();
 
   const form = useTrainingPlanForm({ initial: plan });
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
   const isDirty = useFormDirty({ name: form.name, description: form.description, dayCount: form.days.length });
@@ -85,6 +86,8 @@ function EditTrainingPlanForm({ plan, planId }) {
     bypassGuard(() => router.replace(`/training-plans/${planId}`));
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="edit-training-plan-save-button" label="Guardar cambios" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <>
       <PageReveal idPrefix="edit-training-plan-screen-page-reveal">
@@ -98,6 +101,7 @@ function EditTrainingPlanForm({ plan, planId }) {
       >
         <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="edit-training-plan-screen-container" testID="edit-training-plan-screen-container">
           <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="edit-training-plan-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
             backLabel="Plan"
             idPrefix="edit-training-plan-screen"
             onBack={() => guardedClose(() => router.back())}
@@ -105,13 +109,7 @@ function EditTrainingPlanForm({ plan, planId }) {
           />
 
           <TrainingPlanFormFields form={form} />
-
-          <SubmitButton
-            idPrefix="edit-training-plan-save-button"
-            label="Guardar cambios"
-            loading={submitting}
-            onPress={handleSubmit}
-          />
+          {wide ? null : submit}
         </ScreenCard>
       </ScrollView>
       </PageReveal>

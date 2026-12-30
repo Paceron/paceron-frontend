@@ -16,7 +16,8 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { SubmitButton } from '../shared/submit-button.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { Button } from '../shared/button.jsx';
 
 function CreateTrainingPlanScreenContent() {
   const router = useRouter();
@@ -25,6 +26,7 @@ function CreateTrainingPlanScreenContent() {
   const { createPlan } = useTrainingPlanMutations();
 
   const form = useTrainingPlanForm({ ownerId: user?.userId });
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
   const isDirty = useFormDirty({ name: form.name, description: form.description, dayCount: form.days.length });
@@ -48,6 +50,8 @@ function CreateTrainingPlanScreenContent() {
     bypassGuard(() => router.replace(`/training-plans/${result.plan.id}`));
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="create-training-plan-save-button" label="Crear plan" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <>
       <PageReveal idPrefix="create-training-plan-screen-page-reveal">
@@ -60,6 +64,7 @@ function CreateTrainingPlanScreenContent() {
       >
         <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="create-training-plan-screen-container" testID="create-training-plan-screen-container">
           <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="create-training-plan-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
             backLabel="Catálogo"
             idPrefix="create-training-plan-screen"
             onBack={() => guardedClose(() => router.back())}
@@ -67,13 +72,7 @@ function CreateTrainingPlanScreenContent() {
           />
 
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />
-
-          <SubmitButton
-            idPrefix="create-training-plan-save-button"
-            label="Crear plan"
-            loading={submitting}
-            onPress={handleSubmit}
-          />
+          {wide ? null : submit}
         </ScreenCard>
       </ScrollView>
       </PageReveal>

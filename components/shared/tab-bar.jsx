@@ -143,7 +143,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         tabIndex={isActive ? 0 : -1}
         testID={`${scope}-${tab.id}`}
       >
-        {scrolls ? null : <MaterialCommunityIcons color={isActive ? colors.accent : colors.onSurfaceVariant} name={tab.icon} size={style.iconSize} />}
+        {scrolls || !tab.icon ? null : <MaterialCommunityIcons color={isActive ? colors.accent : colors.onSurfaceVariant} name={tab.icon} size={style.iconSize} />}
         <Text
           className={`${style.labelClassName} ${isActive ? style.labelActiveClassName : style.labelInactiveClassName}`}
           nativeID={`${scope}-${tab.id}-label`}
@@ -152,6 +152,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         >
           {tab.label}
         </Text>
+        {tab.count != null ? <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${scope}-${tab.id}-count`} testID={`${scope}-${tab.id}-count`}>{tab.count}</Text> : null}
         {badges[tab.id] ? <View accessibilityLabel="Hay novedades" className="h-2 w-2 rounded-full bg-accent-deep dark:bg-primary" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} /> : null}
       </Pressable>
     );
