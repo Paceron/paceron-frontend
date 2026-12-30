@@ -321,7 +321,7 @@ export function TrainingsHistoryTab({ role }) {
           ))}
           {hasMore && (
             <Pressable
-              className="mt-2 h-11 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="mt-2 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={isFetching}
               nativeID="trainings-history-tab-load-more-button"
               onPress={loadMore}

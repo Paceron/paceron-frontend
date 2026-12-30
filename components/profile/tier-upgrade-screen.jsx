@@ -118,7 +118,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
           </View>
         ) : (
           <Pressable
-            className={`h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
+            className={`h-10 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
             disabled={loading}
             nativeID={`${idPrefix}-upgrade-button`}
             onPress={() => {

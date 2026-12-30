@@ -84,7 +84,7 @@ function CreateSessionScreenContent() {
             />
 
             <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
+              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
               disabled={submitting}
               nativeID="create-session-screen-save-button"
               onPress={handleSubmit}

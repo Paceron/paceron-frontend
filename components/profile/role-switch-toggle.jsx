@@ -2,10 +2,11 @@ import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
+import { useThemeColors } from '../../theme/colors.js';
 import { usePermissions } from '../../hooks/use-user.js';
 import { formatTierName } from '../../utils/tier-name.js';
 
-const MUTED_ICON = '#94a3b8';
+const ACTIVE_TEXT = 'text-on-light dark:text-white';
 const MUTED_TEXT = 'text-muted-light dark:text-slate-400';
 
 // Etiqueta corta del tier para el segmento del switch. `roles[].tier` trae
@@ -21,7 +22,7 @@ function tierLabel(tierName) {
 // Un segmento del switch. En modo compacto (dropdown/sidebar) el tier va
 // en una segunda línea debajo del ícono+label; en modo wide (Profile, con
 // todo el ancho disponible) va inline en la misma línea, separado por "·".
-function Segment({ id, wide, active, activeBg, activeIconColor, activeTextClass, icon, label, tier, onPress, accessibilityLabel }) {
+function Segment({ id, wide, active, icon, label, tier, onPress, accessibilityLabel }) {
   // `hover:`/`active:`/`focus:` y `shadow-*` tienen que estar SIEMPRE
   // presentes o SIEMPRE ausentes entre los dos estados de un mismo
   // componente, nunca aparecer solo en uno -- ver CLAUDE.md "Quirks
@@ -51,28 +52,28 @@ function Segment({ id, wide, active, activeBg, activeIconColor, activeTextClass,
   // `onPress` cierra el panel al toque, así que el `:hover` pegado queda
   // oculto. `hover:bg-slate-300`/`dark:hover:bg-slate-600` se mantienen --
   // un fondo que queda pegado no se nota tanto como una animación en loop.
-  const colorClasses = active ? `${activeBg} border-transparent` : 'bg-transparent border-line-strong-light dark:border-slate-600';
+  const colors = useThemeColors();
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-xl border px-3 hover:bg-surface-light-4 dark:hover:bg-slate-600 ${wide ? 'flex-1 py-4' : 'py-1.5'} ${colorClasses}`}
+      className={`min-h-[40px] items-center justify-center rounded-lg px-3 hover:opacity-80 active:opacity-70 ${wide ? 'flex-1' : ''} ${active ? 'bg-surface-light dark:bg-surface-3' : 'bg-transparent'}`}
       nativeID={id}
       onPress={onPress}
       testID={id}
     >
       <View className="flex-row items-center gap-1.5" nativeID={`${id}-content`} testID={`${id}-content`}>
-        <MaterialCommunityIcons color={active ? activeIconColor : MUTED_ICON} name={icon} size={16} />
-        <Text className={`text-xs font-semibold ${active ? activeTextClass : MUTED_TEXT}`} nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+        <MaterialCommunityIcons color={active ? colors.accent : colors.onSurfaceVariant} name={icon} size={16} />
+        <Text className={`text-xs font-semibold ${active ? ACTIVE_TEXT : MUTED_TEXT}`} nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
         {wide && tier != null && (
-          <Text className={`text-[11px] font-medium opacity-70 ${active ? activeTextClass : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-tier-inline`} testID={`${id}-tier-inline`}>
+          <Text className={`text-[11px] font-medium opacity-70 ${active ? ACTIVE_TEXT : MUTED_TEXT}`} nativeID={`${id}-tier-inline`} testID={`${id}-tier-inline`}>
             · {tier}
           </Text>
         )}
       </View>
       {!wide && tier != null && (
-        <Text className={`text-[11px] font-medium ${active ? activeTextClass : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-tier-stacked`} testID={`${id}-tier-stacked`}>
+        <Text className={`text-[11px] font-medium ${active ? ACTIVE_TEXT : MUTED_TEXT}`} nativeID={`${id}-tier-stacked`} testID={`${id}-tier-stacked`}>
           {tier}
         </Text>
       )}
@@ -126,13 +127,10 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
   if (!hasTrainerRole) {
     return (
       <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-        <View className={`flex-row items-center rounded-full bg-surface-light-2 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
+        <View className={`flex-row items-center rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
           <Segment
             accessibilityLabel="Corredor"
             active
-            activeBg="bg-primary-tint dark:bg-primary/15"
-            activeIconColor="#8cc63e"
-            activeTextClass="text-on-primary-tint dark:text-primary"
             icon="run-fast"
             id={`${idPrefix}-runner-badge`}
             label="Corredor"
@@ -169,13 +167,10 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
 
   return (
     <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-      <View className={`flex-row rounded-full bg-surface-light-2 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
+      <View className={`flex-row rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
         <Segment
           accessibilityLabel="Corredor"
           active={runnerActive}
-          activeBg="bg-primary-tint dark:bg-primary/15"
-          activeIconColor="#8cc63e"
-          activeTextClass="text-on-primary-tint dark:text-primary"
           icon="run-fast"
           id={`${idPrefix}-runner-segment`}
           label="Corredor"
@@ -185,9 +180,6 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
         <Segment
           accessibilityLabel="Entrenador"
           active={trainerActive}
-          activeBg="bg-amber-500/15"
-          activeIconColor="#f59e0b"
-          activeTextClass="text-amber-700 dark:text-amber-400"
           icon="whistle"
           id={`${idPrefix}-trainer-segment`}
           label="Entrenador"

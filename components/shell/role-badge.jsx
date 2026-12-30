@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 const STYLE_BY_ROLE = {
   runner: { bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary', label: 'Corredor' },
-  trainer: { bg: 'bg-amber-500/15', text: 'text-amber-700 dark:text-amber-400', label: 'Entrenador' },
+  trainer: { bg: 'bg-surface-light-3 dark:bg-surface-3', text: 'text-on-light dark:text-slate-200', label: 'Entrenador' },
 };
 
 const SIZE = {

@@ -96,7 +96,7 @@ export function HomeWebNarrowScreen() {
           testID="home-web-narrow-screen-hero-actions"
         >
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
             nativeID="home-web-narrow-screen-hero-primary-cta"
             testID="home-web-narrow-screen-hero-primary-cta"
             onPress={() => router.push('/register')}
@@ -112,7 +112,7 @@ export function HomeWebNarrowScreen() {
           </Pressable>
 
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
             nativeID="home-web-narrow-screen-hero-secondary-cta"
             testID="home-web-narrow-screen-hero-secondary-cta"
             onPress={() => router.push('/login')}

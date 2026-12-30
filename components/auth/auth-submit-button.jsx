@@ -4,7 +4,7 @@ export function AuthSubmitButton({ className = '', idPrefix, label, loading = fa
   return (
     <Pressable
       accessibilityState={{ busy: loading, disabled: loading }}
-      className={`h-12 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''} ${className}`}
+      className={`h-12 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''} ${className}`}
       disabled={loading}
       nativeID={`${idPrefix}-submit-button`}
       onPress={onPress}

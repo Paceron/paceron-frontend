@@ -220,7 +220,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
           <View className="mt-4 gap-2" nativeID="attendance-qr-modal-actions" testID="attendance-qr-modal-actions">
             <Pressable
               accessibilityLabel="Descargar el QR como PDF"
-              className={`h-11 flex-row items-center justify-center gap-2 rounded-full active:bg-primary-press ${busyAction || !qrDataUri ? 'bg-slate-400' : 'bg-primary'}`}
+              className={`h-11 flex-row items-center justify-center gap-2 rounded-xl active:bg-primary-press ${busyAction || !qrDataUri ? 'bg-slate-400' : 'bg-primary'}`}
               disabled={Boolean(busyAction) || !qrDataUri}
               nativeID="attendance-qr-modal-download"
               onPress={handleDownload}

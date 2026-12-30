@@ -217,7 +217,7 @@ function TrainerSessionReviewScreenContent() {
         </View>
 
         <Pressable
-          className="mb-4 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3 active:bg-primary-press"
+          className="mb-4 flex-row items-center justify-center gap-2 rounded-xl bg-primary py-3 active:bg-primary-press"
           nativeID="trainer-session-review-screen-feed-button"
           onPress={() => setFeedVisible(true)}
           testID="trainer-session-review-screen-feed-button"

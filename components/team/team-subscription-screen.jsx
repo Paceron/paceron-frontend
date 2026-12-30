@@ -256,7 +256,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
 
               {nextInstallment ? (
                 <Pressable
-                  className={`mt-5 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${starting || confirming ? 'opacity-60' : ''}`}
+                  className={`mt-5 h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${starting || confirming ? 'opacity-60' : ''}`}
                   disabled={starting || confirming}
                   nativeID="team-subscription-screen-pay-button"
                   onPress={startCheckout}

@@ -479,7 +479,7 @@ export function SessionMessagesModal({
                     />
                   )}
                   <Pressable
-                    className="mt-3 h-12 items-center justify-center rounded-full bg-primary active:bg-primary-press"
+                    className="mt-3 h-12 items-center justify-center rounded-xl bg-primary active:bg-primary-press"
                     nativeID={`${idPrefix}-picker-done-button`}
                     onPress={() => setPickerOpen(false)}
                     testID={`${idPrefix}-picker-done-button`}
@@ -602,7 +602,7 @@ export function DeliverySeverityModal({ visible, message, onClose, idPrefix }) {
           <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
             {message?.body}
           </Text>
-          <Pressable className={`mt-5 h-11 items-center justify-center rounded-full active:opacity-80 ${meta.button}`} nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
+          <Pressable className={`mt-5 h-11 items-center justify-center rounded-xl active:opacity-80 ${meta.button}`} nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
             <Text className="text-sm font-semibold text-white" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>Cerrar</Text>
           </Pressable>
         </Pressable>

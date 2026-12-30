@@ -31,7 +31,7 @@ export function MpConnectButtonView({ connected, loading, disabled, onPress }) {
 
   return (
     <Pressable
-      className={`h-12 flex-row items-center justify-center gap-2 rounded-full hover:opacity-90 active:opacity-80 ${
+      className={`h-12 flex-row items-center justify-center gap-2 rounded-xl hover:opacity-90 active:opacity-80 ${
         inactive ? 'bg-surface-light-2 dark:bg-slate-800' : 'bg-[#009ee3]'
       }`}
       disabled={inactive}

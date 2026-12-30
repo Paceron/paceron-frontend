@@ -383,7 +383,7 @@ function EditProfileForm({ user }) {
         <Pressable
           nativeID="edit-profile-screen-submit-button"
           testID="edit-profile-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
+          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
           disabled={loading}
           onPress={handleSubmit}
         >
@@ -509,7 +509,7 @@ function ChangePasswordSection({ userId }) {
       <Pressable
         nativeID="edit-profile-screen-change-password-submit-button"
         testID="edit-profile-screen-change-password-submit-button"
-        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
+        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
         disabled={loading}
         onPress={handleSubmit}
       >
@@ -564,7 +564,7 @@ function TotpSection({ userId }) {
           </View>
 
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:bg-primary-press hover:bg-primary-hover"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press hover:bg-primary-hover"
             nativeID="edit-profile-screen-totp-reconfigure-button"
             onPress={() => setReconfiguring(true)}
             testID="edit-profile-screen-totp-reconfigure-button"

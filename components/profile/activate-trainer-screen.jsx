@@ -126,7 +126,7 @@ export function ActivateTrainerScreen() {
         <Pressable
           nativeID="activate-trainer-screen-submit-button"
           testID="activate-trainer-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-amber-500 hover:opacity-90' : 'bg-surface-light-2 dark:bg-slate-800'} active:opacity-80`}
+          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-amber-500 hover:opacity-90' : 'bg-surface-light-2 dark:bg-slate-800'} active:opacity-80`}
           onPress={handleSubmit}
         >
           <MaterialCommunityIcons color={canSubmit ? '#ffffff' : colors.onSurfaceVariant} name="whistle" size={18} />

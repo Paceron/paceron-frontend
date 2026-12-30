@@ -484,7 +484,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
               />
 
               <Pressable
-                className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${isUpserting || closed ? 'opacity-60' : ''}`}
+                className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${isUpserting || closed ? 'opacity-60' : ''}`}
                 disabled={isUpserting || closed}
                 nativeID="group-calendar-day-save-button"
                 onPress={handleSubmit}
@@ -504,7 +504,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {canCancelSession && (
                 <Pressable
-                  className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
+                  className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-xl border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
                   nativeID="group-calendar-day-cancel-session-button"
                   onPress={handleOpenCancelPrompt}
                   testID="group-calendar-day-cancel-session-button"
@@ -518,7 +518,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {!isCreatingNew && (
                 <Pressable
-                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-rose-300 hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
+                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-xl border border-rose-300 hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
                   disabled={isDeleting || closed}
                   nativeID="group-calendar-day-delete-button"
                   onPress={handleDeleteSelected}

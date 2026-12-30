@@ -1,19 +1,20 @@
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
+import { useThemeColors } from '../../theme/colors.js';
 
-// Variantes de toast con la identidad de Paceron: verde marca para success,
-// rojo para error, celeste para info. Cada una usa el ícono en círculo tintado
-// (mismo patrón que los forms) + barra de acento a la izquierda.
+// El color lo lleva solo el ícono: la tarjeta es neutra y flota (por eso tiene
+// sombra). `error` es lo único rojo; una advertencia va en ámbar.
 const VARIANTS = {
-  success: { icon: 'check-circle', accent: '#8cc63e', tint: 'bg-primary-tint dark:bg-primary/15' },
-  error: { icon: 'alert-circle', accent: '#ef4444', tint: 'bg-red-500/15' },
-  info: { icon: 'information', accent: '#38bdf8', tint: 'bg-sky-500/15' },
-  warning: { icon: 'alert', accent: '#f59e0b', tint: 'bg-amber-500/15' },
+  success: { icon: 'check-bold', color: 'accent', tint: 'bg-primary-tint dark:bg-primary/15' },
+  error: { icon: 'alert-circle-outline', color: 'error', tint: 'bg-rose-100 dark:bg-rose-500/15' },
+  info: { icon: 'information-outline', color: 'onSurface', tint: 'bg-surface-light-3 dark:bg-surface-3' },
+  warning: { icon: 'alert-outline', color: 'warn', tint: 'bg-amber-100 dark:bg-amber-500/15' },
 };
 
 function ToastCard({ type, text1, text2, onPress }) {
   const variant = VARIANTS[type] ?? VARIANTS.info;
+  const colors = useThemeColors();
 
   return (
     // z-toast vive acá y no en el contenedor de react-native-toast-message
@@ -25,7 +26,7 @@ function ToastCard({ type, text1, text2, onPress }) {
     <View className="z-toast w-full items-center px-4" nativeID="paceron-toast" testID="paceron-toast">
       <Pressable
         accessibilityRole="button"
-        className="w-full max-w-md flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light p-4 shadow-lg dark:border-slate-700 dark:bg-surface"
+        className="w-full max-w-md flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light p-3.5 shadow-lg dark:border-slate-700 dark:bg-surface"
         nativeID="paceron-toast-card"
         // onPress del toast (ej. notificación en foreground, ver
         // use-push-notifications.js) llega acá vía la librería — antes se
@@ -33,11 +34,10 @@ function ToastCard({ type, text1, text2, onPress }) {
         // notificación no navegaba a nada. Los Toast.show(...) existentes
         // sin onPress siguen igual (no-op por el `?.`).
         onPress={() => { onPress?.(); Toast.hide(); }}
-        style={{ borderLeftWidth: 4, borderLeftColor: variant.accent }}
         testID="paceron-toast-card"
       >
         <View className={`h-10 w-10 items-center justify-center rounded-xl ${variant.tint}`} nativeID="paceron-toast-icon-wrapper" testID="paceron-toast-icon-wrapper">
-          <MaterialCommunityIcons color={variant.accent} name={variant.icon} size={22} />
+          <MaterialCommunityIcons color={colors[variant.color]} name={variant.icon} size={22} />
         </View>
         <View className="flex-1" nativeID="paceron-toast-text-wrapper" testID="paceron-toast-text-wrapper">
           {text1 ? (

@@ -802,7 +802,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
             )}
 
             <Pressable
-              className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:bg-primary-press ${saving || !editing ? 'opacity-50' : ''}`}
+              className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press ${saving || !editing ? 'opacity-50' : ''}`}
               disabled={saving || !editing}
               nativeID="session-review-detail-save-button"
               onPress={handleSave}

@@ -595,7 +595,7 @@ function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClo
 
           {result && !hasErrors && onCompare ? (
             <Pressable
-              className="mt-4 h-11 flex-row items-center justify-center gap-2 rounded-full border border-accent-deep dark:border-primary bg-primary-tint hover:opacity-90 active:opacity-80 dark:bg-primary/15"
+              className="mt-4 h-11 flex-row items-center justify-center gap-2 rounded-xl border border-accent-deep dark:border-primary bg-primary-tint hover:opacity-90 active:opacity-80 dark:bg-primary/15"
               disabled={syncing}
               nativeID="session-complete-modal-compare-button"
               onPress={onCompare}
@@ -1009,7 +1009,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
 
         {phase === 'ready' && (
           <View className="mb-4" nativeID={`${idPrefix}-skip-hint`} testID={`${idPrefix}-skip-hint`}>
-            <Pressable className="h-11 items-center justify-center rounded-full border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40" disabled={busy} nativeID={`${idPrefix}-skip-button`} onPress={() => setSkipVisible(true)} testID={`${idPrefix}-skip-button`}>
+            <Pressable className="h-11 items-center justify-center rounded-xl border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40" disabled={busy} nativeID={`${idPrefix}-skip-button`} onPress={() => setSkipVisible(true)} testID={`${idPrefix}-skip-button`}>
               <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
             </Pressable>
           </View>
@@ -1035,7 +1035,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
                   slot donde antes estaba el botón de saltear, mismo layout
                   de dos sliders lado a lado que ya usa `running`. */}
               <Pressable
-                className="h-11 items-center justify-center rounded-full border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
+                className="h-11 items-center justify-center rounded-xl border border-line-light bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
                 disabled={busy}
                 nativeID={`${idPrefix}-skip-button`}
                 onPress={() => setSkipVisible(true)}

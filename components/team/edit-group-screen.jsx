@@ -135,7 +135,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
           <InputField dense label="Descripción del grupo (opcional)" multiline numberOfLines={2} onChange={setDescription} placeholder="Ej. Corredores con mayor volumen y ritmo." value={description} />
 
           <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
+            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
             disabled={submitting}
             nativeID="edit-group-save-button"
             onPress={handleSubmit}

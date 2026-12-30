@@ -177,7 +177,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
           <InvitedEmailsList groups={groups} onChange={setDraftInvites} value={draftInvites} />
 
           <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
+            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
             disabled={sending}
             nativeID="invite-team-send-button"
             onPress={handleSendInvites}

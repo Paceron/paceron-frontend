@@ -167,7 +167,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
         <Pressable
           className={isCard
             ? 'h-36 items-center justify-center gap-2 rounded-xl border border-line-strong-light dark:border-slate-600'
-            : 'h-12 flex-row items-center justify-center gap-2 rounded-full border border-line-strong-light dark:border-slate-600'}
+            : 'h-12 flex-row items-center justify-center gap-2 rounded-xl border border-line-strong-light dark:border-slate-600'}
           nativeID="location-picker-open-button"
           onPress={picker.open}
           testID="location-picker-open-button"
@@ -281,7 +281,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 />
               )}
               <Pressable
-                className={`h-12 items-center justify-center rounded-full bg-primary ${!picker.pin ? 'opacity-40' : ''}`}
+                className={`h-12 items-center justify-center rounded-xl bg-primary ${!picker.pin ? 'opacity-40' : ''}`}
                 disabled={!picker.pin}
                 nativeID="location-picker-confirm-button"
                 onPress={picker.confirm}

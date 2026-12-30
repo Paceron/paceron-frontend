@@ -4,17 +4,13 @@ import { PaceronBrand } from '../brand/paceron-brand.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { getRoutesByRole } from '../../routes/catalog.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useUser, usePermissions } from '../../hooks/use-user.js';
-import { useMyInvitations } from '../../hooks/use-invitations.js';
+import { usePermissions } from '../../hooks/use-user.js';
 import { ThemeToggle } from '../theme/theme-toggle.jsx';
 import { RoleSwitchToggle } from '../profile/role-switch-toggle.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { getUserInitials } from '../../utils/user-initials.js';
-import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
-import { useGamificationBadge } from '../../hooks/use-gamification-badge.js';
+import { useShellContext } from '../../hooks/use-shell-context.js';
 import { Button } from '../shared/button.jsx';
 import { AppSideNav } from './app-side-nav.jsx';
 import { useSideNav } from '../../hooks/use-side-nav.js';
@@ -146,86 +142,32 @@ function GuestTopBar() {
   );
 }
 
+// Web de 700 px o más: barra lateral y contenido.
 export function AppWebShell({ children, pathname }) {
-  const userId = useAuthStore((s) => s.userId);
-  const { user } = useUser(userId);
-  // isGuest se basa en userId (sesión), no en user (perfil, todavía
-  // cargando en el momento del mount) — con user habría un flash de
-  // "invitado" mientras useUser resuelve, mismo riesgo que
-  // components/guards/require-auth.jsx.
-  const isGuest = !userId;
-  const userInitials = user ? getUserInitials(user) : '';
-  const activeRole = useAuthStore((s) => s.activeRole);
-  // activeRole, no un userRole estático que nunca llegó a existir en el
-  // modelo real — así "Mis planes"/"Planes de entrenamiento" cambian solos
-  // al switchear de rol, igual que el resto de los gates de esta pantalla.
-  // Notificaciones va aparte, abajo, junto a tema y usuario.
-  const routes = getRoutesByRole(activeRole).filter((route) => route.name !== 'notifications');
+  const shell = useShellContext();
   const { canToggle, toggle, wide } = useSideNav();
-  const { hasUnseen: hasUnseenAchievements } = useGamificationBadge();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const { roles } = usePermissions(userId);
-  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
-  const [totpGateVisible, setTotpGateVisible] = useState(false);
-  const { invitations: myInvitations } = useMyInvitations(user?.userId, user?.email);
-  const myInvitationsCount = myInvitations.length;
-  const pendingRequestsCount = usePendingRequestsCount(activeRole === 'trainer');
-  const notificationsBadgeCount = activeRole === 'trainer' ? pendingRequestsCount : myInvitationsCount;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
-    setDropdownOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
-
-  const handleCloseDropdown = () => {
-    setDropdownOpen(false);
-  };
-
-  // Vive acá (no en DropdownMenu, que se desmonta al cerrarse) para que el
-  // gate sobreviva el cierre del dropdown que lo dispara. SIEMPRE se abre
-  // -- el modal decide adentro si hace falta alta (sin 2FA configurado
-  // todavía, obligatoria) o solo verificación (D9, modulo-administrador-sistema).
-  const handleRequestAdminEntry = () => {
-    setTotpGateVisible(true);
-  };
-
-  const handleTotpVerified = () => {
-    setTotpGateVisible(false);
-    useAuthStore.getState().enterAdminMode();
-  };
 
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="web-shell-safe-area" testID="web-shell-safe-area">
-      <View className={`flex-1 ${isGuest ? '' : 'flex-row'}`} nativeID="web-shell-root" testID="web-shell-root">
-        {isGuest ? <GuestTopBar /> : (
-          <AppSideNav
-            canToggle={canToggle}
-            hasUnreadNotifications={notificationsBadgeCount > 0}
-            hasUnseenAchievements={hasUnseenAchievements}
-            onOpenAdmin={handleRequestAdminEntry}
-            onOpenUserMenu={() => setDropdownOpen(true)}
-            onToggle={toggle}
-            pathname={pathname}
-            roleLabel={activeRole === 'trainer' ? 'Entrenador' : 'Corredor'}
-            routes={routes}
-            // Gamificación (rachas, logros, competencias) es para corredores:
-            // oculta para el entrenador a propósito (pedido real, 2026-10-15).
-            showAchievements={activeRole === 'runner'}
-            showAdmin={hasPlatformAdminRole}
-            user={user}
-            userInitials={userInitials}
-            userMenuOpen={dropdownOpen}
-            wide={wide}
-          />
+      <View className={`flex-1 ${shell.isGuest ? '' : 'flex-row'}`} nativeID="web-shell-root" testID="web-shell-root">
+        {shell.isGuest ? <GuestTopBar /> : (
+          <AppSideNav {...shell} canToggle={canToggle} onOpenUserMenu={() => setMenuOpen(true)} onToggle={toggle} pathname={pathname} userMenuOpen={menuOpen} wide={wide} />
         )}
         <View className="flex-1" nativeID="web-shell-content" testID="web-shell-content">{children}</View>
-        {!isGuest && (
-          <AnimatedDropdown anchorStyle={{ bottom: 12, left: (wide ? LAYOUT.sidebar.expanded : LAYOUT.sidebar.compact) + 8 }} onClose={handleCloseDropdown} open={dropdownOpen}>
-            <DropdownMenu onClose={handleCloseDropdown} onRequestAdminEntry={handleRequestAdminEntry} />
+        {shell.isGuest ? null : (
+          // Vive acá y no en DropdownMenu, que se desmonta al cerrarse: el
+          // segundo factor tiene que sobrevivir al menú que lo dispara.
+          <AnimatedDropdown anchorStyle={{ bottom: 12, left: (wide ? LAYOUT.sidebar.expanded : LAYOUT.sidebar.compact) + 8 }} onClose={closeMenu} open={menuOpen}>
+            <DropdownMenu onClose={closeMenu} onRequestAdminEntry={shell.onOpenAdmin} />
           </AnimatedDropdown>
         )}
-        {hasPlatformAdminRole && (
-          <AdminTotpGateModal onCancel={() => setTotpGateVisible(false)} onVerified={handleTotpVerified} userId={userId} visible={totpGateVisible} />
-        )}
+        {shell.showAdmin ? <AdminTotpGateModal {...shell.totpGate} userId={shell.userId} /> : null}
       </View>
     </SafeAreaView>
   );

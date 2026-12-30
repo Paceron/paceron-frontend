@@ -96,7 +96,7 @@ export function HomeMobileScreen() {
           testID="home-mobile-hero-actions"
         >
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
             nativeID="home-mobile-hero-primary-cta"
             testID="home-mobile-hero-primary-cta"
             onPress={() => router.push('/register')}
@@ -116,7 +116,7 @@ export function HomeMobileScreen() {
           </Pressable>
 
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-xl bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
             nativeID="home-mobile-hero-secondary-cta"
             testID="home-mobile-hero-secondary-cta"
             onPress={() => router.push('/login')}

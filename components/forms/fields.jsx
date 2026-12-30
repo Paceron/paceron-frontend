@@ -328,7 +328,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
                 value={parseDDMMYYYY(value)}
               />
               <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
+                className="mt-2 h-11 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
                 onPress={handleClose}
                 nativeID={`date-field-${slug}-modal-done-button`}
                 testID={`date-field-${slug}-modal-done-button`}
@@ -487,7 +487,7 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
                 value={parseHHmm(value)}
               />
               <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
+                className="mt-2 h-11 items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
                 onPress={handleClose}
                 nativeID={`time-field-${slug}-modal-done-button`}
                 testID={`time-field-${slug}-modal-done-button`}

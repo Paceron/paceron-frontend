@@ -101,7 +101,7 @@ function PaymentsTestbedScreenContent() {
           <ResponsiveSelectField dense label="Concept" onChange={setConcept} options={CONCEPT_OPTIONS} value={concept} />
 
           <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${creating ? 'opacity-60' : ''}`}
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${creating ? 'opacity-60' : ''}`}
             disabled={creating}
             nativeID="payments-testbed-create-preference-button"
             onPress={handleCreatePreference}

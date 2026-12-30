@@ -165,7 +165,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
             />
 
             <Pressable
-              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${isBulkAssigning ? 'opacity-60' : ''}`}
+              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${isBulkAssigning ? 'opacity-60' : ''}`}
               disabled={isBulkAssigning}
               nativeID="bulk-edit-days-modal-save-button"
               onPress={handleSubmit}

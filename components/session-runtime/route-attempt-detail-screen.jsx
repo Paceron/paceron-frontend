@@ -246,7 +246,7 @@ function RouteAttemptDetailScreenContent() {
       )}
 
       {justFinished && (
-        <Pressable className="mt-3 h-12 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:bg-primary-press" nativeID="route-attempt-detail-screen-close-button" onPress={goToCompetitions} testID="route-attempt-detail-screen-close-button">
+        <Pressable className="mt-3 h-12 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press" nativeID="route-attempt-detail-screen-close-button" onPress={goToCompetitions} testID="route-attempt-detail-screen-close-button">
           <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
           <Text className="text-sm font-semibold text-on-primary" nativeID="route-attempt-detail-screen-close-label" testID="route-attempt-detail-screen-close-label">Listo</Text>
         </Pressable>

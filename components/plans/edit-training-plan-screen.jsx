@@ -115,7 +115,7 @@ function EditTrainingPlanForm({ plan, planId }) {
           <TrainingPlanFormFields form={form} />
 
           <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
             disabled={submitting}
             nativeID="edit-training-plan-save-button"
             onPress={handleSubmit}

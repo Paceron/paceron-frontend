@@ -42,7 +42,7 @@ export function AdminUserDetailModal({ visible, user, onClose }) {
           <DetailRow id="admin-user-detail-modal-created-at" label="Fecha de alta" value={user.createdAt ? formatDMY(new Date(user.createdAt)) : '—'} />
 
           <Pressable
-            className="mt-1 h-11 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="mt-1 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="admin-user-detail-modal-close-button"
             onPress={onClose}
             testID="admin-user-detail-modal-close-button"

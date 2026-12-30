@@ -53,7 +53,7 @@ function Divider({ id }) {
   return <View className="my-2.5 h-px bg-[rgba(243,250,245,0.15)] dark:bg-slate-800" nativeID={id} testID={id} />;
 }
 
-export function AppSideNav({ routes, pathname, wide, canToggle, onToggle, user, userInitials, roleLabel, hasUnreadNotifications, showAchievements, hasUnseenAchievements, showAdmin, onOpenAdmin, onOpenUserMenu, userMenuOpen }) {
+export function AppSideNav({ routes, pathname, wide, canToggle, onToggle, user, userInitials, roleLabel, hasUnread, showAchievements, hasUnseenAchievements, showAdmin, onOpenAdmin, onOpenUserMenu, userMenuOpen }) {
   const router = useRouter();
   const { colorScheme, toggleThemeMode } = useThemeMode();
   const isDark = colorScheme === 'dark';
@@ -103,7 +103,7 @@ export function AppSideNav({ routes, pathname, wide, canToggle, onToggle, user, 
       </ScrollView>
 
       <View className="gap-0.5 px-3.5 pb-3.5" nativeID="side-nav-foot" testID="side-nav-foot">
-        <SideItem active={isActive('/notifications')} dot={hasUnreadNotifications} icon="bell-outline" id="side-nav-item-notifications" label="Notificaciones" onPress={go('/notifications')} wide={wide} />
+        <SideItem active={isActive('/notifications')} dot={hasUnread} icon="bell-outline" id="side-nav-item-notifications" label="Notificaciones" onPress={go('/notifications')} wide={wide} />
         <SideItem icon={isDark ? 'weather-sunny' : 'weather-night'} id="side-nav-item-theme" label={isDark ? 'Tema claro' : 'Tema oscuro'} onPress={toggleThemeMode} role="button" wide={wide} />
         <Divider id="side-nav-divider-user" />
         <Pressable

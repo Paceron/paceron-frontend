@@ -1,5 +1,5 @@
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button } from './button.jsx';
 
 // Mismo patrón visual que components/team/delete-team-modal.jsx, sin
 // `loading` (esto no dispara ninguna request, es instantáneo) y con
@@ -9,33 +9,16 @@ export function DiscardChangesModal({ visible, onCancel, onConfirm }) {
   return (
     <Modal nativeID="discard-changes-modal" testID="discard-changes-modal" animationType="fade" onRequestClose={onCancel} transparent visible={visible}>
       <Pressable nativeID="discard-changes-modal-backdrop" onPress={onCancel} testID="discard-changes-modal-backdrop" className="flex-1 items-center justify-center bg-black/50 px-4">
-        <Pressable nativeID="discard-changes-modal-card" onPress={() => {}} testID="discard-changes-modal-card" className="w-full max-w-md rounded-2xl border border-amber-300 bg-surface-light p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface">
-          <View nativeID="discard-changes-modal-header" testID="discard-changes-modal-header" className="mb-3 flex-row items-center gap-2">
-            <MaterialCommunityIcons color="#d97706" name="alert-outline" size={20} />
-            <Text nativeID="discard-changes-modal-title" testID="discard-changes-modal-title" className="text-lg font-bold text-amber-700 dark:text-amber-400">Salir sin guardar</Text>
-          </View>
+        <Pressable nativeID="discard-changes-modal-card" onPress={() => {}} testID="discard-changes-modal-card" className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface">
+          <Text accessibilityRole="header" className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="discard-changes-modal-title" testID="discard-changes-modal-title">¿Salir sin guardar?</Text>
 
           <Text nativeID="discard-changes-modal-description" testID="discard-changes-modal-description" className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300">
             Tenés cambios sin guardar. Si salís ahora, se van a perder.
           </Text>
 
-          <View nativeID="discard-changes-modal-actions" testID="discard-changes-modal-actions" className="flex-row gap-3">
-            <Pressable
-              nativeID="discard-changes-modal-cancel-button"
-              testID="discard-changes-modal-cancel-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-              onPress={onCancel}
-            >
-              <Text nativeID="discard-changes-modal-cancel-label" testID="discard-changes-modal-cancel-label" className="text-sm font-semibold text-on-light dark:text-slate-200">Continuar</Text>
-            </Pressable>
-            <Pressable
-              nativeID="discard-changes-modal-confirm-button"
-              testID="discard-changes-modal-confirm-button"
-              className="h-11 flex-1 items-center justify-center rounded-xl bg-amber-600 hover:opacity-90 active:opacity-80"
-              onPress={onConfirm}
-            >
-              <Text nativeID="discard-changes-modal-confirm-label" testID="discard-changes-modal-confirm-label" className="text-sm font-semibold text-white">Salir sin guardar</Text>
-            </Pressable>
+          <View className="flex-row gap-3" nativeID="discard-changes-modal-actions" testID="discard-changes-modal-actions">
+            <Button className="flex-1" idPrefix="discard-changes-modal-confirm-button" label="Salir sin guardar" level="dangerQuiet" onPress={onConfirm} />
+            <Button className="flex-1" idPrefix="discard-changes-modal-cancel-button" label="Seguir editando" level="tonal" onPress={onCancel} />
           </View>
         </Pressable>
       </Pressable>

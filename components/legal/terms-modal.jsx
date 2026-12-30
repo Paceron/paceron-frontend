@@ -73,7 +73,7 @@ export function TermsModal({ visible, onClose }) {
               testID="terms-modal-footer"
             >
               <Pressable
-                className="h-11 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
                 nativeID="terms-modal-close-button"
                 testID="terms-modal-close-button"
                 onPress={onClose}

@@ -33,7 +33,7 @@ export function UsageListModal({ visible, title, items, onClose }) {
           </ScrollView>
 
           <Pressable
-            className="mt-4 h-11 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="mt-4 h-11 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="usage-list-modal-close-button"
             onPress={onClose}
             testID="usage-list-modal-close-button"
