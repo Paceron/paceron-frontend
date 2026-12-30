@@ -396,7 +396,11 @@ export function SearchablePickerField({
                     {filtered.map((option) => {
                       const optionIds = `${idPrefix}-modal-option-${optionSlug(option.id)}`;
                       const isSelected = isSameId(option.id, value);
-                      const meta = renderOptionMeta?.(option);
+                      const detail = renderOptionMeta?.(option);
+                      // Un texto suelto dentro de un View rompe la pantalla en el teléfono.
+                      const meta = typeof detail === 'string'
+                        ? <Text className="mt-0.5 text-[13px] text-muted-light dark:text-slate-400" nativeID={`${optionIds}-meta-text`} testID={`${optionIds}-meta-text`}>{detail}</Text>
+                        : detail;
 
                       return (
                         <Pressable
