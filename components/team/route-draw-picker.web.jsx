@@ -181,6 +181,8 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters }) {
           <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
 
           <Pressable
+            accessibilityLabel="Ir a mi ubicación"
+            accessibilityRole="button"
             className="absolute bottom-3 right-3 h-11 w-11 items-center justify-center rounded-full bg-surface-light hover:opacity-90 dark:bg-surface"
             disabled={picker.locating}
             nativeID="route-draw-picker-locate-button"
@@ -240,7 +242,7 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters }) {
             disabled={!picker.canConfirm}
             idPrefix="route-draw-picker-confirm-button"
             label="Confirmar ruta"
-            level="primary"
+            level="tonal"
             onPress={picker.confirm}
           />
         </View>

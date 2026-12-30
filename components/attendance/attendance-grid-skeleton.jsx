@@ -18,8 +18,8 @@ export function AttendanceGridSkeleton({ idPrefix = 'attendance-grid-skeleton' }
           ))}
         </View>
         <View className="mt-4 flex-row items-center gap-3" nativeID={`${idPrefix}-toolbar`} testID={`${idPrefix}-toolbar`}>
-          <SkeletonBlock className="flex-1" height={44} nativeID={`${idPrefix}-search`} rounded="rounded-xl" testID={`${idPrefix}-search`} />
-          <SkeletonBlock height={44} nativeID={`${idPrefix}-action`} rounded="rounded-xl" testID={`${idPrefix}-action`} width={44} />
+          <SkeletonBlock className="flex-1" height={48} nativeID={`${idPrefix}-search`} rounded="rounded-xl" testID={`${idPrefix}-search`} />
+          <SkeletonBlock height={48} nativeID={`${idPrefix}-action`} rounded="rounded-xl" testID={`${idPrefix}-action`} width={48} />
         </View>
         <View className="mt-4 gap-2" nativeID={`${idPrefix}-rows`} testID={`${idPrefix}-rows`}>
           {[0, 1, 2, 3].map((index) => (

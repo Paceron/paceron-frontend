@@ -47,7 +47,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
       >
         <View className="items-center" nativeID="checkin-result-icon-wrapper" testID="checkin-result-icon-wrapper">
           <MaterialCommunityIcons
-            color={isSuccess ? colors.accent : '#ef4444'}
+            color={isSuccess ? colors.accent : colors.error}
             name={conf.icon}
             size={56}
           />
@@ -72,12 +72,9 @@ export function CheckinResult({ visible, outcome, onAccept }) {
           </Text>
         ) : null}
 
-        {/* ACEPTAR devuelve el control al escáner con la cámara de nuevo activa.
-            No navega ni recarga nada: el corredor suele estar escaneando en un
-            grupo de veinte personas y cada una tiene que volver a empezar por su
-            cuenta (D9). */}
+        {/* Aceptar sale del escáner: ver `handleAccept` en checkin-scanner.jsx. */}
         <Button
-          accessibilityLabel="Aceptar y volver a escanear"
+          accessibilityLabel="Aceptar"
           className="mt-6 w-full"
           idPrefix="checkin-result-accept-button"
           label="Aceptar"
@@ -92,7 +89,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
           testID="checkin-result-hint"
         >
           {isSuccess
-            ? 'Escaneá de nuevo el QR de la próxima sesión.'
+            ? 'Tocá Aceptar para seguir.'
             : 'Podés intentar de nuevo escaneando el QR.'}
         </Text>
       </View>

@@ -6,13 +6,18 @@ import { InfoHint } from '../dashboard/info-hint.jsx';
 import { HISTORY_COLUMNS, HISTORY_COLUMNS_NARROW, PaymentRow, RECEIVED_COLUMNS, RECEIVED_COLUMNS_NARROW } from './payment-row.jsx';
 
 const EMPTY_TEXT = {
-  received: 'No hay cobros para mostrar con estos filtros.',
+  received: 'Todavía no hay cobros para mostrar.',
   history: 'Todavía no hay pagos para mostrar.',
+};
+
+const FILTERED_EMPTY_TEXT = {
+  received: 'No hay cobros con estos filtros.',
+  history: 'No hay pagos con estos filtros.',
 };
 
 // Lista paginada de pagos: una tabla con encabezado en todos los anchos. En web
 // angosta y nativo lleva menos columnas (ver *_COLUMNS_NARROW en payment-row.jsx).
-export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadingMore, failed, onRetry, isWide, onReceipt, receiptBusyId }) {
+export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadingMore, failed, onRetry, isWide, onReceipt, receiptBusyId, onClearFilters }) {
   const scope = `payments-list-${variant}`;
 
   if (loading) {
@@ -30,7 +35,8 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
   if (!items.length) {
     return (
       <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-8 dark:border-slate-800 dark:bg-surface" nativeID={`${scope}-empty`} testID={`${scope}-empty`}>
-        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${scope}-empty-label`} testID={`${scope}-empty-label`}>{EMPTY_TEXT[variant]}</Text>
+        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${scope}-empty-label`} testID={`${scope}-empty-label`}>{onClearFilters ? FILTERED_EMPTY_TEXT[variant] : EMPTY_TEXT[variant]}</Text>
+        {onClearFilters ? <Button className="mt-3" idPrefix={`${scope}-empty-clear`} label="Limpiar filtros" onPress={onClearFilters} size="sm" /> : null}
       </View>
     );
   }

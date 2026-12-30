@@ -125,14 +125,6 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
             nativeID="route-draw-picker-map"
             onDidFinishLoadingMap={() => setMapReady(true)}
             onPress={handleMapPress}
-            // Logs de diagnóstico temporales (2026-10-18) -- pedido real:
-            // tap para plantar puntos anda bien, pero pan/pinch-zoom no
-            // responden dentro del modal. Si `onRegionIsChanging` NUNCA
-            // aparece al deslizar/pellizcar, el gesto no está llegando a
-            // MapLibre -- compararlo contra `onPress`, que si llega.
-            onRegionDidChange={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionDidChange (fin de pan/pinch)', e.nativeEvent); }}
-            onRegionIsChanging={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionIsChanging (pan/pinch en curso)', e.nativeEvent); }}
-            onRegionWillChange={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionWillChange (arranca pan/pinch)', e.nativeEvent); }}
             style={{ flex: 1 }}
             testID="route-draw-picker-map"
           >
@@ -202,6 +194,8 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
           </Map>
 
           <Pressable
+            accessibilityLabel="Ir a mi ubicación"
+            accessibilityRole="button"
             className="absolute bottom-3 right-3 h-11 w-11 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
             disabled={picker.locating}
             nativeID="route-draw-picker-locate-button"
@@ -261,7 +255,7 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
             disabled={!picker.canConfirm}
             idPrefix="route-draw-picker-confirm-button"
             label="Confirmar ruta"
-            level="primary"
+            level="tonal"
             onPress={picker.confirm}
           />
         </View>

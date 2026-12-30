@@ -6,6 +6,7 @@ import { pad2 } from '../../utils/calendar-month-range.js';
 import { addDays, startOfWeek } from '../../utils/calendar-view-range.js';
 import { formatShortDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { AggregatedDayView } from './aggregated-day-view.jsx';
 import { MonthBoard, WeekBoard } from './calendar-boards.jsx';
 import { CalendarToolbar } from './calendar-toolbar.jsx';
@@ -15,7 +16,7 @@ import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 
 // El calendario de los dos roles: mes, semana o día, con el día elegido al
 // costado (abajo en el teléfono) y lo que sigue. `period` es useCalendarPeriod.
-export function TrainingsCalendar({ period, days, loading, role, todayIso, focusDate = null, upcoming, upcomingLoading, upcomingFetching, userId, filters }) {
+export function TrainingsCalendar({ period, days, loading, role, todayIso, focusDate = null, upcoming, upcomingLoading, upcomingFetching, userId, filters, error = null, onRetry }) {
   const wide = useContentIsWide();
   const { view, changeView, anchorDate, setAnchorDate, visibleYear, visibleMonth, goToMonth, shiftPeriod, goToToday } = period;
   const [picked, setPicked] = useState(focusDate);
@@ -53,6 +54,11 @@ export function TrainingsCalendar({ period, days, loading, role, todayIso, focus
     goToToday();
   };
 
+  // De Mes a Semana o Día se va a la fecha elegida, no al 1 del mes.
+  const showView = (next) => {
+    changeView(next);
+    if (view === 'month' && next !== 'month') setAnchorDate(agendaDate);
+  };
   const weekStart = startOfWeek(anchorDate);
   const label = view === 'week'
     ? `${formatShortDate(weekStart)} al ${formatShortDate(addDays(weekStart, 6))}`
@@ -62,11 +68,11 @@ export function TrainingsCalendar({ period, days, loading, role, todayIso, focus
   const conflicts = role === 'trainer' ? days.filter((d) => d.presencialCollision).sort((a, b) => a.date.localeCompare(b.date)) : [];
   const board = view === 'month' ? <MonthBoard daysByDate={daysByDate} groups={groups} loading={loading} month={visibleMonth} onDayPress={pickDay} selectedDate={agendaDate} todayIso={todayIso} year={visibleYear} />
     : view === 'week' ? <WeekBoard daysByDate={daysByDate} groups={groups} loading={loading} onDayPress={openDay} onSelect={select} todayIso={todayIso} weekStart={weekStart} />
-      : <AggregatedDayView assignments={daysByDate[anchorDate] ?? []} loading={loading} onSelectAssignment={select} />;
+      : <AggregatedDayView assignments={daysByDate[anchorDate] ?? []} groups={groups} loading={loading} onSelectAssignment={select} />;
 
   return (
     <View nativeID="trainings-calendar" testID="trainings-calendar">
-      <CalendarToolbar idPrefix="calendar-toolbar" label={label} month={visibleMonth} onChangeView={changeView} onMonthChange={goToMonth} onShift={shift} onToday={today} view={view} year={visibleYear} />
+      <CalendarToolbar idPrefix="calendar-toolbar" label={label} month={visibleMonth} onChangeView={showView} onMonthChange={goToMonth} onShift={shift} onToday={today} view={view} year={visibleYear} />
       {filters}
       {conflicts.length ? (
         <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 dark:border-[#4a3413] dark:bg-[#221a0e]" nativeID="calendar-conflicts" testID="calendar-conflicts">
@@ -74,7 +80,9 @@ export function TrainingsCalendar({ period, days, loading, role, todayIso, focus
           <Button idPrefix="calendar-conflicts-view" label="Ver" onPress={() => { setPicked(conflicts[0].date); if (view !== 'month') setAnchorDate(conflicts[0].date); }} size="sm" />
         </View>
       ) : null}
-      {wide && view !== 'week' ? (
+      {error && !loading ? (
+        <ErrorState idPrefix="trainings-calendar-error" message="No pudimos cargar el calendario." onRetry={onRetry} />
+      ) : wide && view !== 'week' ? (
         <View className="flex-row items-start gap-5" nativeID="trainings-calendar-columns" testID="trainings-calendar-columns">
           <View className="min-w-0 flex-1" nativeID="trainings-calendar-board" testID="trainings-calendar-board">{board}</View>
           <View className="w-[330px] gap-4" nativeID="trainings-calendar-side" testID="trainings-calendar-side">{agenda}{next}</View>

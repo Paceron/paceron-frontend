@@ -3,7 +3,8 @@ import { Text, View } from 'react-native';
 import { InlinePicker } from '../forms/fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
-import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
+import { KpisSkeleton } from './kpis-skeleton.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { KpiTile } from '../dashboard/kpi-tile.jsx';
 import { KpiTooltip } from '../dashboard/kpi-tooltip.jsx';
 import { useTrainerHomeKpis } from '../../hooks/use-trainer-home-kpis.js';
@@ -16,7 +17,6 @@ import {
   formatTrainerHomeMetric,
   trainerHomePeriodTitle,
 } from '../../utils/trainer-home-kpis.js';
-import { Button } from '../shared/button.jsx';
 
 const OPEN_TOOLTIP_CELL_Z_INDEX = 10;
 const OPEN_TOOLTIP_SECTION_Z_INDEX = 100;
@@ -123,17 +123,16 @@ export function TrainerHomeKpisCard() {
       </View>
 
       {resolvedError ? (
-        <View className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20" nativeID="trainer-home-kpis-error" testID="trainer-home-kpis-error">
-          <Text className="text-sm font-semibold text-rose-800 dark:text-rose-300" nativeID="trainer-home-kpis-error-title" testID="trainer-home-kpis-error-title">
-            No pudimos cargar el resumen
-          </Text>
-          <Text className="mt-1 text-sm leading-5 text-rose-700 dark:text-rose-300" nativeID="trainer-home-kpis-error-message" testID="trainer-home-kpis-error-message">
-            {resolvedError.message}
-          </Text>
-          {resolvedError.retryable ? (
-            <Button className="mt-3 self-start" idPrefix="trainer-home-kpis-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
-          ) : null}
+        <View className="mt-3" nativeID="trainer-home-kpis-error" testID="trainer-home-kpis-error">
+          <ErrorState
+            idPrefix="trainer-home-kpis-error-state"
+            message={resolvedError.message}
+            onRetry={resolvedError.retryable ? () => refetch() : undefined}
+            retryId="trainer-home-kpis-retry"
+          />
         </View>
+      ) : loading ? (
+        <KpisSkeleton cellClass={wide ? 'w-1/4' : 'w-1/2'} count={TRAINER_HOME_PERIOD_METRICS.length + TRAINER_HOME_STRUCTURE_METRICS.length} id="trainer-home-kpis-loading" />
       ) : (
         <>
           <View
@@ -167,7 +166,6 @@ export function TrainerHomeKpisCard() {
         </>
       )}
 
-      <DashboardLoadingOverlay id="trainer-home-kpis-loading" label="Cargando resumen…" visible={loading} />
     </View>
   );
 }

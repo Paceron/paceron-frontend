@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { RefreshControl, ScrollView, Text } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { TabBar } from '../shared/tab-bar.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { Reveal, RevealProvider } from '../shared/reveal.jsx';
 import { usePageReveal } from '../../hooks/use-page-reveal.js';
@@ -36,12 +37,14 @@ export function AchievementsScreen() {
   const ackedSections = useRef(new Set());
   const pageReveal = usePageReveal({ loading: false });
 
-  // Mismas 3 queries que alimentan las 3 pestañas, sin importar cuál está
+  // Las consultas de todas las pestañas, sin importar cuál está
   // activa -- barato, mismo criterio que el pull-to-refresh del Home.
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['streaks', userId] }),
     queryClient.invalidateQueries({ queryKey: ['achievements', userId] }),
     queryClient.invalidateQueries({ queryKey: ['stamps', userId] }),
+    queryClient.invalidateQueries({ queryKey: ['teams-mine', userId] }),
+    queryClient.invalidateQueries({ queryKey: ['competitions'] }),
   ]));
 
   // Marca la sección correspondiente como vista la primera vez que se
@@ -67,9 +70,7 @@ export function AchievementsScreen() {
     >
       <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="achievements-screen-container" testID="achievements-screen-container">
         <Reveal idPrefix="achievements-header-reveal">
-          <Text className="mb-6 text-2xl text-on-light dark:text-white" nativeID="achievements-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="achievements-screen-title">
-            Logros
-          </Text>
+          <ScreenHeader className="mb-6" idPrefix="achievements-screen" title="Logros" />
         </Reveal>
         <Reveal delay={40} idPrefix="achievements-tabs-reveal">
           <TabBar active={activeTab} onChange={setActiveTab} scope="achievements-tab-bar" tabs={TABS} />

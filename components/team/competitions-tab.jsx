@@ -22,6 +22,7 @@ import { Button } from '../shared/button.jsx';
 import { Collapsible } from '../shared/collapsible.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 import { SegmentedControl } from '../shared/segmented-control.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { CompetitionDetailPanel } from './competition-detail-panel.jsx';
@@ -78,7 +79,7 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
   const colors = useThemeColors();
   const wide = useContentIsWide();
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
-  const { competitions, loading, error } = useCompetitions(teamId);
+  const { competitions, loading, error, refetch, fetching } = useCompetitions(teamId);
   const mutations = useCompetitionMutations(teamId);
   useSeedDynamicRouteCompetition();
   const { ackSection } = useGamificationBadge();
@@ -90,6 +91,7 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
   const [closeTarget, setCloseTarget] = useState(null);
   const [approveTargetId, setApproveTargetId] = useState(null);
   const [cancelTargetId, setCancelTargetId] = useState(null);
+  const [confirmCancelId, setConfirmCancelId] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filterType, setFilterType] = useState('');
   const [filterFrom, setFilterFrom] = useState('');
@@ -231,7 +233,7 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
       key={selected.id}
       members={members}
       onApprove={() => handleApprove(selected.id)}
-      onCancel={() => handleCancel(selected.id)}
+      onCancel={() => { notifyWarning(); setConfirmCancelId(selected.id); }}
       onClose={() => handleRequestClose(selected)}
       onReject={() => setRejectTargetId(selected.id)}
       onRun={() => handleRun(selected)}
@@ -252,15 +254,18 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
   return (
     <View className="gap-4" nativeID="competitions-tab-root" testID="competitions-tab-root">
       {showingDetail && selected ? (
-        <>
+        <Reveal idPrefix="competitions-tab-detail-reveal" key="detail">
+        <View className="gap-4" nativeID="competitions-tab-detail-view" testID="competitions-tab-detail-view">
           <Pressable accessibilityRole="button" className="min-h-[44px] flex-row items-center gap-1 self-start active:opacity-70" nativeID="competitions-tab-back-to-list" onPress={() => setDetailOpen(false)} testID="competitions-tab-back-to-list">
             <MaterialCommunityIcons color={colors.accent} name="chevron-left" size={20} />
             <Text className="text-sm font-bold text-accent-deep dark:text-primary" nativeID="competitions-tab-back-to-list-label" testID="competitions-tab-back-to-list-label">Todas las competencias</Text>
           </Pressable>
           {detail}
-        </>
+        </View>
+        </Reveal>
       ) : (
-        <>
+        <Reveal idPrefix="competitions-tab-list-reveal" key="list">
+        <View className="gap-4" nativeID="competitions-tab-list-view" testID="competitions-tab-list-view">
           <View className="flex-row flex-wrap items-center justify-between gap-3" nativeID="competitions-tab-bar" testID="competitions-tab-bar">
             <SegmentedControl
               className={wide ? '' : 'w-full'}
@@ -299,8 +304,8 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
               <View className={wide ? 'w-[300px]' : ''} nativeID="competitions-tab-loading-list" testID="competitions-tab-loading-list"><SkeletonBlock height={180} nativeID="competitions-tab-loading-list-block" rounded="rounded-2xl" testID="competitions-tab-loading-list-block" width="100%" /></View>
               {wide ? <View className="flex-1" nativeID="competitions-tab-loading-detail" testID="competitions-tab-loading-detail"><SkeletonBlock height={420} nativeID="competitions-tab-loading-detail-block" rounded="rounded-2xl" testID="competitions-tab-loading-detail-block" width="100%" /></View> : null}
             </View>
-          ) : error ? (
-            <ErrorState idPrefix="competitions-tab-error" message="No pudimos cargar las competencias." />
+          ) : error && competitions.length === 0 ? (
+            <ErrorState idPrefix="competitions-tab-error" message="No pudimos cargar las competencias." onRetry={refetch} retrying={fetching} />
           ) : list.length === 0 ? (
             <View className="items-center gap-3 rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="competitions-tab-empty" testID="competitions-tab-empty">
               <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="competitions-tab-empty-label" testID="competitions-tab-empty-label">{filterCount ? 'Ninguna competencia coincide con los filtros.' : STATES.find((s) => s.id === state).empty}</Text>
@@ -311,9 +316,20 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
               <View className="min-w-0 flex-1" nativeID="competitions-tab-column-detail" testID="competitions-tab-column-detail">{detail}</View>
             </View>
           ) : listCard}
-        </>
+        </View>
+        </Reveal>
       )}
 
+      <ConfirmDestructiveModal
+        confirmLabel="Retirar propuesta"
+        description="Tu propuesta se da de baja y el entrenador ya no la va a ver para aprobar. No se puede deshacer."
+        idPrefix="competition-cancel"
+        loading={mutations.isCancelling}
+        onCancel={() => setConfirmCancelId(null)}
+        onConfirm={async () => { await handleCancel(confirmCancelId); setConfirmCancelId(null); }}
+        title="¿Retirar la propuesta?"
+        visible={confirmCancelId != null}
+      />
       <RejectCompetitionModal onClose={() => setRejectTargetId(null)} onConfirm={handleRejectConfirm} visible={rejectTargetId != null} />
       <ConfirmDestructiveModal
         confirmLabel="Cerrar competencia"

@@ -25,6 +25,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
   const [loading, setLoading] = useState(false);
   const [busyAction, setBusyAction] = useState(null);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   // El QR se reinicia en cada apertura: si queda el de la apertura anterior, un
   // fallo de red mostraría el QR viejo como si fuera el bueno.
@@ -45,7 +46,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
         if (cancelled) return;
         const uri = toQrDataUri(dto?.qr_code_base64);
         if (!uri) {
-          setError('El backend no devolvió una imagen de QR para esta sesión.');
+          setError('No pudimos generar el QR de esta sesión.');
           return;
         }
         setQrDataUri(uri);
@@ -61,7 +62,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
       });
 
     return () => { cancelled = true; };
-  }, [visible, teamId, sessionInstanceId]);
+  }, [visible, teamId, sessionInstanceId, attempt]);
 
   // El logo y el HTML se arman recién al descargar o compartir, no al abrir: son
   // trabajo de plataforma (leer el asset, cachear base64) que no vale la pena
@@ -162,7 +163,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
         testID="attendance-qr-modal-backdrop"
       >
         <Pressable
-          className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light-2 p-5 shadow-xl dark:border-slate-700 dark:bg-surface-2"
+          className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-5 shadow-xl dark:border-slate-700 dark:bg-surface"
           nativeID="attendance-qr-modal-card"
           onPress={() => {}}
           testID="attendance-qr-modal-card"
@@ -213,31 +214,25 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
               {error}
             </Text>
           ) : null}
+          {error && !qrDataUri && !loading ? (
+            <Button className="mt-3 self-center" icon="refresh" idPrefix="attendance-qr-modal-retry" label="Reintentar" onPress={() => setAttempt((n) => n + 1)} size="sm" />
+          ) : null}
 
           {/* Los tres botones están siempre habilitados mientras haya QR: el
               atajo de WhatsApp no necesita el archivo, y el PDF sirve aunque no
               haya ninguna asistencia cargada todavía (el QR es de la sesión, no
               de las asistencias). */}
           <View className="mt-4 gap-2" nativeID="attendance-qr-modal-actions" testID="attendance-qr-modal-actions">
-            <Pressable
+            <Button
               accessibilityLabel="Descargar el QR como PDF"
-              className={`h-11 flex-row items-center justify-center gap-2 rounded-xl active:bg-primary-press ${busyAction || !qrDataUri ? 'bg-slate-400' : 'bg-primary'}`}
-              disabled={Boolean(busyAction) || !qrDataUri}
-              nativeID="attendance-qr-modal-download"
+              disabled={!qrDataUri || (Boolean(busyAction) && busyAction !== 'download')}
+              icon="file-download-outline"
+              idPrefix="attendance-qr-modal-download"
+              label="Descargar PDF"
+              level="primary"
+              loading={busyAction === 'download'}
               onPress={handleDownload}
-              testID="attendance-qr-modal-download"
-            >
-              {busyAction === 'download' ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={busyAction || !qrDataUri ? '#111518' : '#ffffff'} name="file-download-outline" size={18} />
-                  <Text className="text-sm font-semibold text-on-primary" nativeID="attendance-qr-modal-download-label" testID="attendance-qr-modal-download-label">
-                    Descargar PDF
-                  </Text>
-                </>
-              )}
-            </Pressable>
+            />
 
             <View className="flex-row gap-2" nativeID="attendance-qr-modal-actions-row" testID="attendance-qr-modal-actions-row">
               <Button

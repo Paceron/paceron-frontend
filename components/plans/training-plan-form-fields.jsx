@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -14,6 +14,7 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { SessionExercisesPreview } from './session-exercises-preview.jsx';
 import { CalendarDayFields } from '../team/calendar-day-fields.jsx';
 import { Button } from '../shared/button.jsx';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 
 // Una actividad dentro de un slot de día — misma geometría de campos que
 // una asignación de calendario (CalendarDayFields, "contenido de un día
@@ -108,14 +109,15 @@ const TONE = {
   rest: 'border-line-light dark:border-slate-700',
 };
 
-function DayPicker({ days, value, onChange }) {
+function DayPicker({ days, value, onChange, invalid = [] }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-4 flex-row flex-wrap gap-1.5 border-b border-line-light pb-4 dark:border-slate-800" nativeID="plan-day-picker" testID="plan-day-picker">
       {days.map((day) => {
         const selected = day.sequenceNo === value;
         const id = `plan-day-picker-${day.sequenceNo}`;
         return (
-          <Pressable accessibilityLabel={`Día ${day.sequenceNo}, ${day.activities.length ? `${day.activities.length} ${day.activities.length === 1 ? 'actividad' : 'actividades'}` : 'descanso'}`} accessibilityRole="button" accessibilityState={{ selected }} className={`h-11 w-11 items-center justify-center rounded-xl border hover:opacity-80 active:opacity-70 ${TONE[planDayTone(day)]}`} key={day.sequenceNo} nativeID={id} onPress={() => onChange(day.sequenceNo)} style={selected ? { borderColor: '#3c6b12', borderStyle: 'solid', borderWidth: 2 } : undefined} testID={id}>
+          <Pressable accessibilityLabel={`Día ${day.sequenceNo}, ${day.activities.length ? `${day.activities.length} ${day.activities.length === 1 ? 'actividad' : 'actividades'}` : 'descanso'}${invalid.includes(day.sequenceNo) ? ', falta completar' : ''}`} accessibilityRole="button" accessibilityState={{ selected }} className={`h-11 w-11 items-center justify-center rounded-xl border hover:opacity-80 active:opacity-70 ${invalid.includes(day.sequenceNo) ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-950' : TONE[planDayTone(day)]}`} key={day.sequenceNo} nativeID={id} onPress={() => onChange(day.sequenceNo)} style={selected ? { borderColor: colors.accent, borderStyle: 'solid', borderWidth: 2 } : undefined} testID={id}>
             <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-label`} testID={`${id}-label`}>{day.sequenceNo}</Text>
           </Pressable>
         );
@@ -135,6 +137,51 @@ function PlanSoFar({ days, sessions, onSelect }) {
         </Pressable>
       ))}
     </SectionCard>
+  );
+}
+
+// Lo tipeado es un borrador hasta salir del campo: aplicarlo tecla a tecla no
+// deja escribir "14". Si achicar descarta días con actividades, se confirma.
+function DayCount({ days, onChange }) {
+  const count = days.length;
+  const [draft, setDraft] = useState(String(count));
+  const [pending, setPending] = useState(null);
+
+  useEffect(() => { setDraft(String(count)); }, [count]);
+
+  const apply = (next) => {
+    const clamped = Math.max(2, Math.min(31, next));
+    if (days.slice(clamped).some((d) => d.activities.length)) {
+      setPending(clamped);
+      return;
+    }
+    setDraft(String(clamped));
+    onChange(clamped);
+  };
+  const commit = () => apply(Number(draft) || count);
+  const cancel = () => { setPending(null); setDraft(String(count)); };
+  const confirm = () => { onChange(pending); setPending(null); };
+
+  return (
+    <>
+      <Text className={FIELD_LABEL} nativeID="plan-day-count-label" testID="plan-day-count-label">Cantidad de días</Text>
+      <View className="flex-row items-center gap-1 self-start rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2" nativeID="plan-day-count-control" testID="plan-day-count-control">
+        <IconButton disabled={count <= 2} icon="minus" idPrefix="plan-day-count-remove-button" label="Quitar último día" onPress={() => apply(count - 1)} size={40} />
+        <View className="w-14" nativeID="plan-day-count-input" testID="plan-day-count-input">
+          <InputField className="mb-0" dense hideErrorRow hideLabel keyboardType="number-pad" label="Cantidad de días" onBlur={commit} onChange={(v) => setDraft(v.replace(/[^0-9]/g, '').slice(0, 2))} onSubmitEditing={commit} value={draft} />
+        </View>
+        <IconButton disabled={count >= 31} icon="plus" idPrefix="plan-day-count-add-button" label="Agregar día" onPress={() => apply(count + 1)} size={40} />
+      </View>
+      <ConfirmDestructiveModal
+        confirmLabel="Quitar días"
+        description={`Los días después del ${pending} tienen actividades cargadas y se van a perder.`}
+        idPrefix="plan-day-count-confirm"
+        onCancel={cancel}
+        onConfirm={confirm}
+        title="Quitar días del plan"
+        visible={pending !== null}
+      />
+    </>
   );
 }
 
@@ -162,19 +209,12 @@ export function TrainingPlanFormFields({ form, autoFocusName = false }) {
         <SectionCard scope="plan-form-data" title="Datos del plan">
           <InputField autoFocus={autoFocusName} error={form.errors.name} label="Nombre del plan" onChange={form.setName} placeholder="Ej. Base 5K, nivel inicial" required value={form.name} />
           <InputField hideErrorRow label="Descripción (opcional)" onChange={form.setDescription} placeholder="Para quién es, qué objetivo tiene." value={form.description} />
-          <Text className={FIELD_LABEL} nativeID="plan-day-count-label" testID="plan-day-count-label">Cantidad de días</Text>
-          <View className="flex-row items-center gap-1 self-start rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2" nativeID="plan-day-count-control" testID="plan-day-count-control">
-            <IconButton disabled={count <= 2} icon="minus" idPrefix="plan-day-count-remove-button" label="Quitar último día" onPress={() => form.setDayCount(count - 1)} size={40} />
-            <View className="w-14" nativeID="plan-day-count-input" testID="plan-day-count-input">
-              <InputField className="mb-0" dense hideErrorRow hideLabel keyboardType="number-pad" label="Cantidad de días" onChange={(v) => form.setDayCount(Number(v) || count)} value={String(count)} />
-            </View>
-            <IconButton disabled={count >= 31} icon="plus" idPrefix="plan-day-count-add-button" label="Agregar día" onPress={() => form.setDayCount(count + 1)} size={40} />
-          </View>
+          <DayCount days={form.days} onChange={form.setDayCount} />
         </SectionCard>
 
         <SectionCard scope="plan-form-days" title="Días">
           {form.errors.days ? <Text className="mb-3 text-[13px] font-semibold text-rose-700 dark:text-rose-400" nativeID="plan-days-error" testID="plan-days-error">{form.errors.days}</Text> : null}
-          <DayPicker days={form.days} onChange={setSelected} value={day.sequenceNo} />
+          <DayPicker days={form.days} invalid={form.errors.dayNumbers} onChange={setSelected} value={day.sequenceNo} />
           <DayEditor
             day={day}
             key={day.sequenceNo}

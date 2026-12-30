@@ -8,6 +8,8 @@ import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
 import { visibleQueryError } from '../../utils/query-state.js';
 import { densifyPlanDays } from '../../utils/training-plan-days.js';
+import { Button } from '../shared/button.jsx';
+import { STICKY_DETAIL } from './sticky-detail.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { PlanStrip } from './plan-days.jsx';
@@ -58,6 +60,7 @@ export function PlansCatalogTab() {
     return (
       <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="training-plans-empty" testID="training-plans-empty">
         <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-plans-empty-label" testID="training-plans-empty-label">Todavía no creaste ningún plan. Un plan ordena sesiones por día para asignarlas de una vez a un grupo.</Text>
+        <Button className="mt-3" icon="plus" idPrefix="training-plans-empty-create-button" label="Crear plan" level="tonal" onPress={() => router.push('/training-plans/create')} />
       </View>
     );
   }
@@ -70,7 +73,7 @@ export function PlansCatalogTab() {
   return (
     <View className="flex-row items-start gap-5" nativeID="training-plans-columns" testID="training-plans-columns">
       <View className="w-[290px]" nativeID="training-plans-column-list" testID="training-plans-column-list">{list}</View>
-      <View className="min-w-0 flex-1" nativeID="training-plans-column-detail" testID="training-plans-column-detail">
+      <View className="min-w-0 flex-1" nativeID="training-plans-column-detail" style={STICKY_DETAIL} testID="training-plans-column-detail">
         <PlanDetailPanel key={selected.id} onCloned={(copy) => setSelectedId(copy.id)} onDeleted={() => setSelectedId(null)} plan={selected} />
       </View>
     </View>

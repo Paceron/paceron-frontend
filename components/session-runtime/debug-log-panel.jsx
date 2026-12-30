@@ -22,7 +22,7 @@ export function DebugLogPanel() {
   return (
     <>
       <Pressable
-        className="absolute right-3 top-3 z-30 h-9 w-9 items-center justify-center rounded-full border border-line-strong-light bg-white/80 active:opacity-70 dark:border-slate-600 dark:bg-slate-800/80"
+        className="absolute left-3 top-3 z-30 h-9 w-9 items-center justify-center rounded-full border border-line-strong-light bg-white/80 active:opacity-70 dark:border-slate-600 dark:bg-slate-800/80"
         nativeID="debug-log-panel-toggle"
         onPress={() => {
           setVisible(true);

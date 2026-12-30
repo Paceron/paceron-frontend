@@ -64,7 +64,7 @@ function AdministeredCalendarScreenContent() {
     setActiveTab('calendario');
   }, [changeView, normalizedDeepLinkDate, setActiveTab, setAnchorDate]);
 
-  const { days, loading } = useAdministeredCalendar(userId, from, to);
+  const { days, loading, error, refetch } = useAdministeredCalendar(userId, from, to);
   usePrefetchAdjacentCalendars('administered', userId, visibleYear, visibleMonth, { enabled: view === 'month' });
 
   const { from: upcomingFrom, to: upcomingTo } = useMemo(() => upcomingTrainingsRange(), []);
@@ -140,6 +140,8 @@ function AdministeredCalendarScreenContent() {
         {activeTab === 'calendario' && (
           <TrainingsCalendar
             days={filteredDays}
+            error={days.length === 0 ? error : null}
+            onRetry={refetch}
             filters={(
             <FilterPanel count={[filterTeamId, filterGroupId].filter(Boolean).length} trailing={<Button className="ml-auto" icon="calendar-edit" idPrefix="administered-calendar-screen-group-shortcut-button" label="Abrir grupo" level="tonal" onPress={handleGroupShortcut} />} idPrefix="administered-calendar-screen-filter" onClear={() => { setFilterTeamId(''); setFilterGroupId(''); }}>
               <View className="flex-1" nativeID="administered-calendar-screen-filter-team-wrapper" testID="administered-calendar-screen-filter-team-wrapper">

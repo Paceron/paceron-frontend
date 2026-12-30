@@ -47,6 +47,9 @@ export function useTeamSearch() {
     hasMore: query.data?.has_more ?? false,
     loading: query.isLoading,
     error: query.error,
+    refetch: query.refetch,
+    fetching: query.isFetching,
+    loadingMore: query.isFetching && page > 1,
     search,
     loadMore,
   };

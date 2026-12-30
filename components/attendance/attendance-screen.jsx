@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useLocalSearchParams } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isMobile } from '../../utils/platform.js';
 import { isSameId } from '../../utils/id-match.js';
 import { useThemeColors } from '../../theme/colors.js';
@@ -23,7 +22,8 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { AttendanceGrid } from './attendance-grid.jsx';
+import { SectionCard } from '../forms/section-card.jsx';
+import { AttendanceGrid, AttendanceSaveBar } from './attendance-grid.jsx';
 import { AttendanceQrModal } from './attendance-qr-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 
@@ -57,7 +57,8 @@ export function AttendanceScreen() {
 function AttendanceScreenContent() {
   const userId = useAuthStore((s) => s.userId);
   const activeRole = useAuthStore((s) => s.activeRole);
-  const { roles } = usePermissions(userId);
+  const { roles, loading: permissionsLoading } = usePermissions(userId);
+  const colors = useThemeColors();
 
   // Mismo criterio que `canManageTeam` (team-detail-screen.jsx:521) y
   // `canManage` (group-calendar-screen.jsx:142): `activeRole` dice solo qué se
@@ -67,6 +68,14 @@ function AttendanceScreenContent() {
   const hasTrainerRole = roles.some((role) => role.name === 'entrenador');
   const canManageAttendance = hasTrainerRole && activeRole === 'trainer';
 
+  // Sin esperar los permisos se mostraría un rechazo falso.
+  if (permissionsLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID={`${ID_PREFIX}-permissions-loading`} testID={`${ID_PREFIX}-permissions-loading`}>
+        <ActivityIndicator color={colors.accent} size="large" />
+      </View>
+    );
+  }
   if (!canManageAttendance) return <TrainerOnlyNotice hasTrainerRole={hasTrainerRole} />;
 
   return <AttendanceCascade />;
@@ -112,13 +121,13 @@ function AttendanceCascade() {
   // auth store (número del backend) porque el selector compara con `===` contra
   // `team.ownerId`, también numérico: castearlo a string acá devolvería una
   // lista vacía sin ningún error visible.
-  const { teams, loading: loadingTeams, error: teamsError } = useTeams();
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams } = useTeams();
   const teamOptions = useMemo(
     () => selectAdministeredTeams(teams, userId).map((team) => ({ id: team.id, name: team.name })),
     [teams, userId],
   );
 
-  const { groups, loading: loadingGroups, error: groupsError } = useGroups(teamId, userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const groupOptions = useMemo(() => groups.map((group) => ({ id: group.id, name: group.name })), [groups]);
 
   const {
@@ -590,6 +599,7 @@ function AttendanceCascade() {
             loadingSessions={loadingSessions}
             loadingTeams={loadingTeams}
             notice={notice}
+            onRetry={() => (teamsError ? refetchTeams() : groupsError ? refetchGroups() : refetchSessions())}
             onSelectGroup={handleSelectGroup}
             onSelectSession={handleSelectSession}
             onSelectTeam={handleSelectTeam}
@@ -633,11 +643,9 @@ function AttendanceCascade() {
               // RefreshControl del ScrollView, que está en otro lugar de la
               // pantalla.
               isRefetching={refreshing || gridRefetching || sessionsRefetching}
-              isSaving={isSaving}
               onRefresh={onRefresh}
               onRequestDelete={handleRequestDelete}
               onRetry={refetchGrid}
-              onSave={handleSave}
               onToggle={toggleRow}
               rows={rows}
               selectedIds={selectedIds}
@@ -679,6 +687,9 @@ function AttendanceCascade() {
         </ScreenCard>
       </ScrollView>
       </PageReveal>
+      {selectedSession && !gridError && selectedIds.size > 0 ? (
+        <AttendanceSaveBar count={selectedIds.size} idPrefix={`${ID_PREFIX}-grid`} isSaving={isSaving} onSave={handleSave} />
+      ) : null}
     </View>
   );
 }
@@ -686,31 +697,21 @@ function AttendanceCascade() {
 // Aviso de rol (tarea 4.8). Sin grilla, sin selector y sin botón de QR, como
 // pide el escenario "El QR no está disponible para un corredor".
 function TrainerOnlyNotice({ hasTrainerRole }) {
-  const colors = useThemeColors();
-
   return (
     <View className="flex-1 bg-paper px-4 py-8 dark:bg-ink" nativeID={`${ID_PREFIX}-trainer-only-root`} testID={`${ID_PREFIX}-trainer-only-root`}>
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${ID_PREFIX}-trainer-only-container`} testID={`${ID_PREFIX}-trainer-only-container`}>
         <ScreenHeader idPrefix={ID_PREFIX} title="Asistencia" />
 
-        {/* Tono anidado (`bg-slate-50`/`dark:bg-surface-2`), no el mismo tono
-            que el `ScreenCard` que la envuelve -- de lo contrario sería una
-            card del mismo color encimada sobre otra idéntica. */}
-        <View className="rounded-2xl border border-line-light bg-surface-light-2 px-6 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whistle-outline" size={28} />
-          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-trainer-only-title`} testID={`${ID_PREFIX}-trainer-only-title`}>
-            La gestión de asistencia es exclusiva del entrenador
-          </Text>
-          {/* El segundo renglón distingue los dos motivos reales, que necesitan
-              acciones distintas: o el usuario tiene el rol y está mirando la app
-              como corredor (cambiar de perfil), o no lo tiene (pedirlo). Decir
-              siempre "cambiá al perfil" sería un consejo imposible de seguir. */}
-          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
-            {hasTrainerRole
-              ? 'Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia.'
-              : 'Necesitás un perfil de entrenador para gestionar la asistencia de tus grupos.'}
-          </Text>
-        </View>
+        <SectionCard icon="whistle-outline" scope={`${ID_PREFIX}-trainer-only`} title="La gestión de asistencia es exclusiva del entrenador">
+          {/* Los dos motivos piden acciones distintas: cambiar de perfil o pedirlo. */}
+          <View nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
+              {hasTrainerRole
+                ? 'Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia.'
+                : 'Necesitás un perfil de entrenador para gestionar la asistencia de tus grupos.'}
+            </Text>
+          </View>
+        </SectionCard>
       </ScreenCard>
     </View>
   );

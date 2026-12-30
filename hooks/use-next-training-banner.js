@@ -21,7 +21,7 @@ export function useNextTrainingBanner(role, userId) {
   const { from, to } = useMemo(() => upcomingTrainingsRange(), []);
   const memberQuery = useMemberCalendar(role === 'runner' ? userId : null, from, to);
   const administeredQuery = useAdministeredCalendar(role === 'trainer' ? userId : null, from, to);
-  const { days, loading, isFetching } = role === 'trainer' ? administeredQuery : memberQuery;
+  const { days, loading, isFetching, error, refetch } = role === 'trainer' ? administeredQuery : memberQuery;
 
   const candidates = useMemo(
     () => selectNextTrainingCandidates(days, { presencialOnly: role === 'trainer' }),
@@ -111,5 +111,8 @@ export function useNextTrainingBanner(role, userId) {
     loading: loading || statusLoading,
     calendarLoading: loading,
     isFetching,
+    // Con datos en caché, un refresco fallido no tapa lo que ya se ve.
+    error: error && days.length === 0 ? error : null,
+    refetch,
   };
 }

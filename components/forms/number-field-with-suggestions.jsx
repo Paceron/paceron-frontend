@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { FIELD_LABEL } from './fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
+import { fieldBoxClass } from './field-parts.jsx';
 
 // Campo numérico ESCRIBIBLE A MANO con una lista de valores frecuentes, para
 // filtros donde el `select` no alcanza: `ResponsiveSelectField` es cerrado, y
@@ -39,6 +40,7 @@ export function NumberFieldWithSuggestions({
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   // El rótulo visible puede quedar corto ("Desde") cuando un título de grupo ya
   // dice de qué es el rango; el nombre accesible tiene que seguir siendo el
@@ -57,11 +59,6 @@ export function NumberFieldWithSuggestions({
     return [...typed, ...suggestions.map((item) => ({ id: `${item}`, value: Number(item), typed: false }))];
   }, [parsed, inList, suggestions]);
 
-  const borderColor = disabled
-    ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
-    : error
-      ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
-      : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
   // En web, la variante `dense` se usa dentro de grupos de dos campos (los
   // rangos del dashboard) y el toggle de 44 px + el padding de 16 px dejaban al
   // input sin ancho visible. En táctil se mantienen los 44 px de touch target;
@@ -87,7 +84,7 @@ export function NumberFieldWithSuggestions({
         </Text>
       )}
       <View
-        className={`${boxHeight} flex-row items-center rounded-xl border ${borderColor}`}
+        className={`${boxHeight} flex-row items-center rounded-xl border ${fieldBoxClass({ error, disabled, focused })}`}
         nativeID={`${idPrefix}-box`}
         testID={`${idPrefix}-box`}
       >
@@ -98,11 +95,13 @@ export function NumberFieldWithSuggestions({
           // intrínseco del <input> — y en web ese ancho es de ~20 caracteres,
           // suficiente para empujar el botón de sugerencias fuera de la caja. Es
           // el mismo motivo por el que InputField lo hace con su stepper.
-          className={`min-w-0 flex-1 ${inputPadding} text-sm text-on-light outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white`}
+          className={`min-w-0 flex-1 ${inputPadding} text-sm text-on-light outline-none dark:text-white`}
           editable={!disabled}
           keyboardType="decimal-pad"
           nativeID={`${idPrefix}-input`}
+          onBlur={() => setFocused(false)}
           onChangeText={onChange}
+          onFocus={() => setFocused(true)}
           placeholder={placeholder}
           placeholderTextColor={colors.onSurfaceVariant}
           testID={`${idPrefix}-input`}
@@ -159,6 +158,7 @@ export function NumberFieldWithSuggestions({
                     ? 'border-accent-deep dark:border-primary bg-primary/10'
                     : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'
                 }`}
+                hitSlop={{ top: 8, bottom: 8 }}
                 key={chipIds}
                 nativeID={chipIds}
                 onPress={() => choose(chip.value)}

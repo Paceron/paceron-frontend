@@ -21,7 +21,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
+import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
@@ -29,10 +29,15 @@ import { Button } from '../shared/button.jsx';
 
 function EditSessionScreenContent({ sessionId }) {
   const router = useRouter();
-  const { session, loading } = useSession(sessionId);
+  const { session, loading, error } = useSession(sessionId);
+  const queryClient = useQueryClient();
 
   if (loading) {
     return <FormScreenSkeleton idPrefix="edit-session" onBack={() => router.back()} />;
+  }
+
+  if (!session && error && error.status !== 404) {
+    return <FormScreenError idPrefix="edit-session" message="No pudimos cargar esta sesión." onBack={() => router.back()} onRetry={() => queryClient.refetchQueries({ queryKey: ['session', sessionId] })} title="Editar sesión" />;
   }
 
   if (!session) {

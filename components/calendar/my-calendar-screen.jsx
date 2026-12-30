@@ -50,7 +50,7 @@ function MyCalendarScreenContent() {
     setActiveTab('calendario');
   }, [changeView, normalizedDeepLinkDate, setActiveTab, setAnchorDate]);
 
-  const { days, loading } = useMemberCalendar(userId, from, to);
+  const { days, loading, error, refetch } = useMemberCalendar(userId, from, to);
   usePrefetchAdjacentCalendars('member', userId, visibleYear, visibleMonth, { enabled: view === 'month' });
 
   const { from: upcomingFrom, to: upcomingTo } = useMemo(() => upcomingTrainingsRange(), []);
@@ -106,6 +106,8 @@ function MyCalendarScreenContent() {
         {activeTab === 'calendario' && (
           <TrainingsCalendar
             days={filteredDays}
+            error={days.length === 0 ? error : null}
+            onRetry={refetch}
             filters={teamOptions.length > 1 || filterTeamId ? (
               <FilterPanel count={filterTeamId ? 1 : 0} idPrefix="my-calendar-screen-filter" onClear={() => setFilterTeamId('')}>
                 <View className="min-w-[200px] flex-1" nativeID="my-calendar-screen-filter-team-wrapper" testID="my-calendar-screen-filter-team-wrapper">

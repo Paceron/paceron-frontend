@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useThemeColors } from '../../theme/colors.js';
 import { resolveMpConnectMessage } from '../../utils/mp-connect-messages.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { Button } from '../shared/button.jsx';
@@ -21,6 +22,7 @@ const MP_CONNECT_MESSAGE_SOURCE = 'paceron-mp-connect';
 
 export function MpConnectCallbackPage() {
   const router = useRouter();
+  const colors = useThemeColors();
   const params = useLocalSearchParams();
   // useLocalSearchParams puede devolver arrays si el param viene repetido. Se
   // normaliza UNA vez y se usa en los dos lados: el mensaje que se muestra y el
@@ -63,7 +65,7 @@ export function MpConnectCallbackPage() {
       <ScreenCard nativeID="mp-connect-callback-page-container" testID="mp-connect-callback-page-container">
         <View className="items-center gap-3" nativeID="mp-connect-callback-page-content" testID="mp-connect-callback-page-content">
           <MaterialCommunityIcons
-            color={result.ok ? '#10b981' : '#ef4444'}
+            color={result.ok ? colors.ok : colors.error}
             name={result.ok ? 'check-circle' : 'alert-circle'}
             size={40}
           />

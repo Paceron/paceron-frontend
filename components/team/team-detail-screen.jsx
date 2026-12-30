@@ -54,6 +54,7 @@ import { RunnerActionsMenu, RunnerRoster, SUBSCRIPTION_META, TrainerRoster } fro
 import { groupColorIndex } from '../../utils/group-color.js';
 import { TeamGroups } from './team-groups.jsx';
 import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { useRosterActivity } from '../../hooks/use-roster-activity.js';
@@ -99,7 +100,7 @@ function TeamDetailScreenContent({ teamId }) {
   const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
-  const { team, loading: loadingTeam } = useTeam(teamId);
+  const { team, loading: loadingTeam, error: teamError, refetch: refetchTeam, fetching: fetchingTeam } = useTeam(teamId);
   const pageReveal = usePageReveal({ loading: loadingTeam });
   const { groups, loading: loadingGroups } = useGroups(teamId, user?.userId);
   const { deleteTeam, uploadTeamIcon, deleteTeamIcon } = useTeamMutations();
@@ -158,7 +159,7 @@ function TeamDetailScreenContent({ teamId }) {
     }
   };
 
-  const { members: allMembers, loading: loadingRoster } = useTeamRoster(team?.id, groups.map((g) => g.id));
+  const { members: allMembers, loading: loadingRoster, error: rosterError, refetch: refetchRoster } = useTeamRoster(team?.id, groups.map((g) => g.id));
   const { hasUnseen: competitionsHasUnseen } = useCompetitions(team?.id);
   // El dueño del equipo aparece en team_users junto con los corredores
   // reales — se filtra acá (no en el hook, que es agnóstico de "quién es
@@ -443,6 +444,15 @@ function TeamDetailScreenContent({ teamId }) {
     return <TeamDetailSkeleton onBack={() => goBackOr(router)} />;
   }
 
+  if (!team && teamError && teamError.status !== 404) {
+    return (
+      <View className="flex-1 justify-center gap-3 bg-paper px-6 dark:bg-ink" nativeID="team-detail-load-error" testID="team-detail-load-error">
+        <ErrorState idPrefix="team-detail-error" message="No pudimos cargar el equipo." onRetry={refetchTeam} retrying={fetchingTeam} />
+        <Button className="self-center" idPrefix="team-detail-load-error-back-button" label="Volver" onPress={() => goBackOr(router)} />
+      </View>
+    );
+  }
+
   if (!team) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="team-detail-not-found" testID="team-detail-not-found">
@@ -498,6 +508,8 @@ function TeamDetailScreenContent({ teamId }) {
             </View>
           ))}
         </View>
+      ) : rosterError && members.length === 0 ? (
+        <ErrorState idPrefix="team-detail-runners-error" message="No pudimos cargar los corredores." onRetry={refetchRoster} />
       ) : members.length === 0 || filteredMembers.length === 0 ? (
         <View className="items-center gap-3 rounded-2xl border border-line-light bg-surface-light px-4 py-9 dark:border-slate-800 dark:bg-surface" nativeID="team-detail-runners-empty" testID="team-detail-runners-empty">
           <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-runners-empty-label" testID="team-detail-runners-empty-label">

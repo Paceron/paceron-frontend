@@ -12,7 +12,7 @@ export function CheckboxField({ checked, onChange, error, idPrefix, children }) 
     <View className="mb-2" nativeID={idPrefix} testID={idPrefix}>
       <Pressable
         aria-checked={checked}
-        className="flex-row items-center gap-3 py-1"
+        className="min-h-[44px] flex-row items-center gap-3 py-1"
         nativeID={`${idPrefix}-pressable`}
         testID={`${idPrefix}-pressable`}
         onPress={() => onChange(!checked)}
@@ -42,6 +42,7 @@ export function CheckboxField({ checked, onChange, error, idPrefix, children }) 
 
       {error ? (
         <Text
+          accessibilityLiveRegion="polite"
           className="mt-1.5 text-xs text-rose-700 dark:text-rose-400"
           nativeID={`${idPrefix}-error`}
           testID={`${idPrefix}-error`}

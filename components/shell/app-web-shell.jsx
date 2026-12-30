@@ -17,19 +17,13 @@ import { useSideNav } from '../../hooks/use-side-nav.js';
 import { LAYOUT } from '../../theme/tokens.js';
 import { AdminTotpGateModal } from './admin-totp-gate-modal.jsx';
 
-function DropdownMenu({ onClose, onRequestAdminEntry }) {
+function DropdownMenu({ user, roleLabel, onClose }) {
   const router = useRouter();
   const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
-  const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
   const [loggingOut, setLoggingOut] = useState(false);
-
-  const handleEnterAdminMode = () => {
-    onRequestAdminEntry();
-    onClose();
-  };
 
   // logout() ahora pega al backend (revoca el refresh token) antes de
   // limpiar el estado local — sin esperar esa promesa, el replace a '/'
@@ -47,6 +41,13 @@ function DropdownMenu({ onClose, onRequestAdminEntry }) {
   return (
     <View className="w-64" nativeID="web-shell-dropdown-menu" testID="web-shell-dropdown-menu">
       <View className="overflow-hidden rounded-xl border border-line-light bg-surface-light shadow-2xl dark:border-slate-800 dark:bg-surface-2" nativeID="web-shell-dropdown-menu-panel" testID="web-shell-dropdown-menu-panel">
+        {user ? (
+          <View className="border-b border-line-light px-4 py-3 dark:border-slate-800" nativeID="web-shell-dropdown-header" testID="web-shell-dropdown-header">
+            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="web-shell-dropdown-header-name" numberOfLines={1} testID="web-shell-dropdown-header-name">{user.name}</Text>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="web-shell-dropdown-header-role" testID="web-shell-dropdown-header-role">{roleLabel}</Text>
+          </View>
+        ) : null}
+
         {hasTrainerRole && (
           <>
             <View className="items-center px-3 py-3" nativeID="web-shell-dropdown-role-switch-row" testID="web-shell-dropdown-role-switch-row">
@@ -55,31 +56,6 @@ function DropdownMenu({ onClose, onRequestAdminEntry }) {
             <View className="mx-4 border-t border-line-light dark:border-slate-800" nativeID="web-shell-dropdown-divider-role" testID="web-shell-dropdown-divider-role" />
           </>
         )}
-
-        {hasPlatformAdminRole && (
-          <>
-            <Pressable
-              className="flex-row items-center gap-3 px-4 py-3.5 hover:bg-surface-light-3 dark:hover:bg-slate-800 active:bg-surface-light-2 dark:active:bg-slate-800/50 transition-colors duration-150"
-              nativeID="web-shell-dropdown-admin-link"
-              onPress={handleEnterAdminMode}
-              testID="web-shell-dropdown-admin-link"
-            >
-              <MaterialCommunityIcons name="shield-crown-outline" size={18} color={colors.onSurfaceVariant} />
-              <Text className="flex-1 text-sm font-medium text-on-light dark:text-white" nativeID="web-shell-dropdown-admin-link-label" testID="web-shell-dropdown-admin-link-label">Administración</Text>
-            </Pressable>
-            <View className="mx-4 border-t border-line-light dark:border-slate-800" nativeID="web-shell-dropdown-divider-admin" testID="web-shell-dropdown-divider-admin" />
-          </>
-        )}
-
-        <View className="flex-row items-center justify-between px-4 py-3.5" nativeID="web-shell-dropdown-theme-row" testID="web-shell-dropdown-theme-row">
-          <View className="flex-row items-center gap-3" nativeID="web-shell-dropdown-theme-label-group" testID="web-shell-dropdown-theme-label-group">
-            <MaterialCommunityIcons name="theme-light-dark" size={18} color={colors.onSurfaceVariant} />
-            <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="web-shell-dropdown-theme-label" testID="web-shell-dropdown-theme-label">Tema</Text>
-          </View>
-          <ThemeToggle />
-        </View>
-
-        <View className="mx-4 border-t border-line-light dark:border-slate-800" nativeID="web-shell-dropdown-divider-theme" testID="web-shell-dropdown-divider-theme" />
 
         <Pressable
           className="flex-row items-center gap-3 px-4 py-3.5 hover:bg-surface-light-3 dark:hover:bg-slate-800 active:bg-surface-light-2 dark:active:bg-slate-800/50 transition-colors duration-150"
@@ -164,7 +140,7 @@ export function AppWebShell({ children, pathname }) {
           // Vive acá y no en DropdownMenu, que se desmonta al cerrarse: el
           // segundo factor tiene que sobrevivir al menú que lo dispara.
           <AnimatedDropdown anchorStyle={{ bottom: 12, left: (wide ? LAYOUT.sidebar.expanded : LAYOUT.sidebar.compact) + 8 }} onClose={closeMenu} open={menuOpen}>
-            <DropdownMenu onClose={closeMenu} onRequestAdminEntry={shell.onOpenAdmin} />
+            <DropdownMenu onClose={closeMenu} roleLabel={shell.roleLabel} user={shell.user} />
           </AnimatedDropdown>
         )}
         {shell.showAdmin ? <AdminTotpGateModal {...shell.totpGate} userId={shell.userId} /> : null}

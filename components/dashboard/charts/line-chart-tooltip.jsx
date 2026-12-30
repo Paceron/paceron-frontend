@@ -66,7 +66,7 @@ export function LineChartTooltip({ id, point, unit, formatX, secondary }) {
 // dedo y casi imposible con el mouse.
 export const HOTSPOT_R = 14;
 
-export function LineChartHotspots({ id, points, width, plotHeight, onActive, onDeactivate, activeIndex }) {
+export function LineChartHotspots({ id, points, width, plotHeight, onActive, onDeactivate, activeIndex, unit }) {
   const colors = useThemeColors();
 
   const activate = (index) => {
@@ -85,8 +85,8 @@ export function LineChartHotspots({ id, points, width, plotHeight, onActive, onD
       {points.map((point) =>
         point.y === null ? null : (
           <Pressable
-            accessibilityHint={`${formatMetricSafe(point.value)}`}
-            accessibilityLabel={`${point.label}: ${formatMetricSafe(point.value)}`}
+            accessibilityHint={describeValue(point.value, unit)}
+            accessibilityLabel={`${point.label}: ${describeValue(point.value, unit)}`}
             accessibilityRole="button"
             hitSlop={6}
             key={point.index}
@@ -127,7 +127,6 @@ export function LineChartHotspots({ id, points, width, plotHeight, onActive, onD
   );
 }
 
-function formatMetricSafe(value) {
-  if (typeof value !== 'number') return 'sin dato';
-  return String(value);
+function describeValue(value, unit) {
+  return typeof value === 'number' ? formatMetric(value, unit) : 'sin dato';
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 const ENTER_DURATION = 180;
 const EXIT_DURATION = 140;
@@ -11,6 +12,9 @@ export function AssignmentDetailOverlay({ assignment, idPrefix, onClose, renderP
   const translateY = useRef(new Animated.Value(8)).current;
   const scale = useRef(new Animated.Value(0.97)).current;
   const closingRef = useRef(false);
+  const reducedMotion = useReducedMotion();
+  const enterMs = reducedMotion ? 0 : ENTER_DURATION;
+  const exitMs = reducedMotion ? 0 : EXIT_DURATION;
 
   useEffect(() => {
     if (assignment) {
@@ -23,9 +27,9 @@ export function AssignmentDetailOverlay({ assignment, idPrefix, onClose, renderP
         setMounted(true);
       }
       Animated.parallel([
-        Animated.timing(opacity, { duration: ENTER_DURATION, easing: Easing.out(Easing.cubic), toValue: 1, useNativeDriver: false }),
-        Animated.timing(translateY, { duration: ENTER_DURATION, easing: Easing.out(Easing.cubic), toValue: 0, useNativeDriver: false }),
-        Animated.timing(scale, { duration: ENTER_DURATION, easing: Easing.out(Easing.cubic), toValue: 1, useNativeDriver: false }),
+        Animated.timing(opacity, { duration: enterMs, easing: Easing.out(Easing.cubic), toValue: 1, useNativeDriver: false }),
+        Animated.timing(translateY, { duration: enterMs, easing: Easing.out(Easing.cubic), toValue: 0, useNativeDriver: false }),
+        Animated.timing(scale, { duration: enterMs, easing: Easing.out(Easing.cubic), toValue: 1, useNativeDriver: false }),
       ]).start();
       return;
     }
@@ -33,16 +37,16 @@ export function AssignmentDetailOverlay({ assignment, idPrefix, onClose, renderP
     if (!mounted || closingRef.current) return;
     closingRef.current = true;
     Animated.parallel([
-      Animated.timing(opacity, { duration: EXIT_DURATION, easing: Easing.in(Easing.cubic), toValue: 0, useNativeDriver: false }),
-      Animated.timing(translateY, { duration: EXIT_DURATION, easing: Easing.in(Easing.cubic), toValue: 8, useNativeDriver: false }),
-      Animated.timing(scale, { duration: EXIT_DURATION, easing: Easing.in(Easing.cubic), toValue: 0.97, useNativeDriver: false }),
+      Animated.timing(opacity, { duration: exitMs, easing: Easing.in(Easing.cubic), toValue: 0, useNativeDriver: false }),
+      Animated.timing(translateY, { duration: exitMs, easing: Easing.in(Easing.cubic), toValue: 8, useNativeDriver: false }),
+      Animated.timing(scale, { duration: exitMs, easing: Easing.in(Easing.cubic), toValue: 0.97, useNativeDriver: false }),
     ]).start(({ finished }) => {
       if (!finished) return;
       closingRef.current = false;
       setMounted(false);
       setCurrent(null);
     });
-  }, [assignment, mounted, opacity, scale, translateY]);
+  }, [assignment, enterMs, exitMs, mounted, opacity, scale, translateY]);
 
   if (!mounted || !current) return null;
 

@@ -124,7 +124,7 @@ export function CheckinScanner() {
   }
 
   if (!permission.granted) {
-    return <CameraPermissionNotice onRequest={requestPermission} />;
+    return <CameraPermissionNotice canAsk={permission.canAskAgain} onRequest={requestPermission} />;
   }
 
   const showCamera = phase === PHASE.SCANNING || phase === PHASE.SUBMITTING;
@@ -219,7 +219,7 @@ function ScanFrame() {
   const arm = Math.max(28, size * 0.16); // largo de cada esquina
 
   const dim = 'absolute bg-black/60';
-  const bracket = 'absolute border-accent-deep dark:border-primary';
+  const bracket = 'absolute border-primary';
 
   return (
     <View className="absolute inset-0" nativeID="checkin-scanner-guide" style={{ pointerEvents: 'none' }} testID="checkin-scanner-guide">
@@ -238,10 +238,9 @@ function ScanFrame() {
   );
 }
 
-// Permiso denegado. Sin cámara no hay nada que hacer, así que en vez de insistir
-// se ofrece abrir los ajustes del sistema: el permiso de cámara en Android es de
-// una sola vez por app instalada, no se puede volver a pedir desde la app.
-function CameraPermissionNotice({ onRequest }) {
+// Sin cámara no hay nada que hacer. Mientras el sistema deje pedir el permiso,
+// se pide acá; cuando ya no, queda habilitarlo desde los ajustes.
+function CameraPermissionNotice({ canAsk, onRequest }) {
   const colors = useThemeColors();
 
   return (
@@ -253,26 +252,19 @@ function CameraPermissionNotice({ onRequest }) {
             Necesitamos la cámara
           </Text>
           <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkin-permission-hint" testID="checkin-permission-hint">
-            Para leer el QR de la sesión. El permiso se pide una sola vez por app instalada: si lo denegaste, hay que habilitarlo desde los ajustes del sistema.
+            {canAsk
+              ? 'Para leer el QR de la sesión.'
+              : 'Para leer el QR de la sesión. El permiso está denegado: habilitalo desde los ajustes del sistema.'}
           </Text>
 
-          <Button
-            accessibilityLabel="Abrir los ajustes del sistema"
-            className="mt-6"
-            idPrefix="checkin-permission-settings-button"
-            label="Abrir ajustes"
-            level="primary"
-            onPress={() => Linking.openSettings()}
-            size="lg"
-          />
-
-          <Button
-            accessibilityLabel="Volver a pedir el permiso"
-            className="mt-3"
-            idPrefix="checkin-permission-retry-button"
-            label="Volver a pedir"
-            onPress={onRequest}
-          />
+          {canAsk ? (
+            <Button className="mt-6" idPrefix="checkin-permission-retry-button" label="Permitir cámara" level="primary" onPress={onRequest} size="lg" />
+          ) : (
+            <>
+              <Button accessibilityLabel="Abrir los ajustes del sistema" className="mt-6" idPrefix="checkin-permission-settings-button" label="Abrir ajustes" level="primary" onPress={() => Linking.openSettings()} size="lg" />
+              <Button accessibilityLabel="Volver a pedir el permiso" className="mt-3" idPrefix="checkin-permission-retry-button" label="Volver a pedir" onPress={onRequest} />
+            </>
+          )}
         </View>
       </ScreenCard>
     </View>

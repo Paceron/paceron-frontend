@@ -1,7 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { SearchField } from '../shared/search-field.jsx';
+import { STICKY_DETAIL } from './sticky-detail.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises, useExerciseMutations } from '../../hooks/use-exercises.js';
@@ -20,7 +22,7 @@ import { visibleQueryError } from '../../utils/query-state.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { exercisesWithUsage, groupExercisesByKind, sessionsUsingExercise } from '../../utils/catalog-usage.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
-import { BackLink } from '../shared/back-link.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { Button } from '../shared/button.jsx';
 import { DetailBody, DetailHero } from '../shared/detail-hero.jsx';
 import { ProgressBar } from '../shared/progress-bar.jsx';
@@ -44,7 +46,7 @@ function ExerciseMenuButton({ exercise, onOpenMenu, containerRef }) {
       <Pressable
         ref={ref}
         accessibilityLabel="Más opciones"
-        className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
+        className="h-11 w-11 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800"
         nativeID={`exercise-catalog-row-${exercise.id}-menu-toggle`}
         onPress={handlePress}
         testID={`exercise-catalog-row-${exercise.id}-menu-toggle`}
@@ -61,7 +63,7 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
   return (
     <View className="w-48 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="exercise-catalog-menu-panel" testID="exercise-catalog-menu-panel">
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center min-h-[44px] gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-edit"
         onPress={() => onEdit(exercise)}
         testID="exercise-catalog-menu-edit"
@@ -70,7 +72,7 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
         <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercise-catalog-menu-edit-label" testID="exercise-catalog-menu-edit-label">Editar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center min-h-[44px] gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-clone"
         onPress={() => onClone(exercise)}
         testID="exercise-catalog-menu-clone"
@@ -79,7 +81,7 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
         <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercise-catalog-menu-clone-label" testID="exercise-catalog-menu-clone-label">Clonar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center min-h-[44px] gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-delete"
         onPress={() => onDelete(exercise)}
         testID="exercise-catalog-menu-delete"
@@ -123,7 +125,7 @@ function ExerciseRow({ exercise, usedIn, maxUsage, onOpenMenu, containerRef, sel
   );
 }
 
-function ExerciseDetail({ exercise, usedIn, onEdit, onClone, onDelete }) {
+function ExerciseDetail({ exercise, usedIn, cloning, onEdit, onClone, onDelete }) {
   const id = 'exercise-detail';
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const stat = buildExerciseStatLine(exercise);
@@ -133,7 +135,7 @@ function ExerciseDetail({ exercise, usedIn, onEdit, onClone, onDelete }) {
         actions={(
           <>
             <Button icon="pencil-outline" idPrefix={`${id}-edit`} label="Editar" level="onHero" onPress={onEdit} />
-            <Button accessibilityLabel="Clonar el ejercicio" icon="content-copy" idPrefix={`${id}-clone`} level="onHero" onPress={onClone} />
+            <Button accessibilityLabel="Clonar el ejercicio" icon="content-copy" idPrefix={`${id}-clone`} level="onHero" loading={cloning} onPress={onClone} />
             <Button accessibilityLabel="Eliminar el ejercicio" icon="trash-can-outline" idPrefix={`${id}-delete`} level="onHero" onPress={onDelete} />
           </>
         )}
@@ -151,7 +153,6 @@ function ExerciseDetail({ exercise, usedIn, onEdit, onClone, onDelete }) {
 }
 
 export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { exercises, loading, error: exercisesError, refetch: refetchExercises } = useExercises(userId);
   const { deleteExercise, cloneExercise } = useExerciseMutations();
@@ -172,6 +173,21 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkDeleteVisible, setBulkDeleteVisible] = useState(false);
   const [attachPickerVisible, setAttachPickerVisible] = useState(false);
+  const [creatingHere, setCreatingHere] = useState(false);
+  // El ref corta el doble toque antes de que llegue el render con `loading`.
+  const cloningRef = useRef(false);
+  const [cloning, setCloning] = useState(null); // 'one' | 'bulk' | null
+  const runClone = async (kind, action) => {
+    if (cloningRef.current) return;
+    cloningRef.current = true;
+    setCloning(kind);
+    try {
+      await action();
+    } finally {
+      cloningRef.current = false;
+      setCloning(null);
+    }
+  };
 
   const handleOpenMenu = (anchor, exercise) => setOpenMenu({ anchor, exercise });
   const handleCloseMenu = () => setOpenMenu(null);
@@ -194,7 +210,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
     setSelectedIds(new Set());
       };
 
-  const handleCloneOne = async (exercise) => {
+  const handleCloneOne = (exercise) => runClone('one', async () => {
     handleCloseMenu();
     const result = await cloneExercise({ ownerId: userId, exerciseId: exercise.id });
     if (!result.success) {
@@ -202,10 +218,10 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
       return;
     }
     Toast.show({ type: 'success', text1: 'Ejercicio clonado' });
-  };
+  });
 
-  const handleBulkClone = async () => {
-        const ids = Array.from(selectedIds);
+  const handleBulkClone = () => runClone('bulk', async () => {
+    const ids = Array.from(selectedIds);
     const results = await Promise.all(ids.map((id) => cloneExercise({ ownerId: userId, exerciseId: id })));
     const failed = results.filter((r) => !r.success).length;
     exitSelection();
@@ -214,7 +230,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
       return;
     }
     Toast.show({ type: 'success', text1: `${ids.length} ejercicio${ids.length === 1 ? '' : 's'} clonado${ids.length === 1 ? '' : 's'}` });
-  };
+  });
 
   const handleBulkDelete = async () => {
     const ids = Array.from(selectedIds);
@@ -262,6 +278,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
 
   const closeForm = () => {
     setModalExercise(undefined);
+    setCreatingHere(false);
     onCloseCreate?.();
   };
 
@@ -273,14 +290,11 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
   const current = filtered.find((e) => e.id === selectedId) ?? groups[0]?.items[0] ?? null;
   const askDelete = (exercise) => setDeleteTarget({ exercise, usedIn: usage.get(exercise.id) ?? [] });
 
-  const detail = current ? <ExerciseDetail exercise={current} onClone={() => handleCloneOne(current)} onDelete={() => askDelete(current)} onEdit={() => setModalExercise(current)} usedIn={usage.get(current.id) ?? []} /> : null;
+  const detail = current ? <ExerciseDetail cloning={cloning === 'one'} exercise={current} onClone={() => handleCloneOne(current)} onDelete={() => askDelete(current)} onEdit={() => setModalExercise(current)} usedIn={usage.get(current.id) ?? []} /> : null;
   const toolbar = (
     <View className="mb-3 gap-2" nativeID="exercises-catalog-toolbar" testID="exercises-catalog-toolbar">
       <View className="flex-row gap-2" nativeID="exercises-catalog-filters" testID="exercises-catalog-filters">
-        <View className="h-12 min-w-0 flex-1 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="exercises-catalog-search-wrapper" testID="exercises-catalog-search-wrapper">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-          <TextInput accessibilityLabel="Buscar ejercicio" className="min-w-0 flex-1 text-sm text-on-light outline-none dark:text-white" nativeID="exercises-catalog-search-input" onChangeText={setSearch} placeholder="Buscar ejercicio" placeholderTextColor={colors.onSurfaceVariant} testID="exercises-catalog-search-input" value={search} />
-        </View>
+        <SearchField accessibilityLabel="Buscar ejercicio" boxId="exercises-catalog-search-wrapper" className="min-w-0 flex-1" inputId="exercises-catalog-search-input" onChangeText={setSearch} placeholder="Buscar ejercicio" value={search} />
         <View className={wide ? 'w-52' : 'w-36'} nativeID="exercises-catalog-kind-filter" testID="exercises-catalog-kind-filter">
           <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Tipo de ejercicio" onChange={setKindFilter} options={Object.entries(EXERCISE_KIND_META).map(([id, m]) => ({ id, name: m.label }))} placeholder="Todos los tipos" value={kindFilter} />
         </View>
@@ -289,7 +303,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
         <View className="flex-row flex-wrap items-center gap-2" nativeID="exercises-catalog-bulk-bar" testID="exercises-catalog-bulk-bar">
           <Text className="mr-1 text-sm font-bold text-on-light dark:text-white" nativeID="exercises-catalog-bulk-count" testID="exercises-catalog-bulk-count">{selectedIds.size === 0 ? 'Elegí ejercicios' : selectedIds.size === 1 ? '1 elegido' : `${selectedIds.size} elegidos`}</Text>
           <Button disabled={selectedIds.size === 0} icon="clipboard-plus-outline" idPrefix="exercises-catalog-bulk-attach" label="Sumar a una sesión" level="tonal" onPress={() => setAttachPickerVisible(true)} />
-          <Button disabled={selectedIds.size === 0} icon="content-copy" idPrefix="exercises-catalog-bulk-clone" label="Clonar" onPress={handleBulkClone} />
+          <Button disabled={selectedIds.size === 0} icon="content-copy" idPrefix="exercises-catalog-bulk-clone" label="Clonar" loading={cloning === 'bulk'} onPress={handleBulkClone} />
           <Button disabled={selectedIds.size === 0} icon="trash-can-outline" idPrefix="exercises-catalog-bulk-delete" label="Eliminar" level="dangerQuiet" onPress={() => setBulkDeleteVisible(true)} />
           <Button idPrefix="exercises-catalog-cancel-selection-button" label="Cancelar" onPress={handleToggleSelectionMode} />
         </View>
@@ -339,15 +353,16 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
       ) : exercises.length === 0 ? (
         <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
           <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="exercises-catalog-empty-label" testID="exercises-catalog-empty-label">Todavía no creaste ningún ejercicio. Son las piezas con las que se arman las sesiones.</Text>
+          <Button className="mt-3" icon="plus" idPrefix="exercises-catalog-empty-create-button" label="Crear ejercicio" level="tonal" onPress={() => setCreatingHere(true)} />
         </View>
       ) : wide ? (
         <View className="flex-row items-start gap-5" nativeID="exercises-catalog-columns" testID="exercises-catalog-columns">
           <View className="min-w-0 flex-1" nativeID="exercises-catalog-column-list" testID="exercises-catalog-column-list">{toolbar}{list}</View>
-          <View className="w-[340px]" nativeID="exercises-catalog-column-detail" testID="exercises-catalog-column-detail">{detail}</View>
+          <View className="w-[340px]" nativeID="exercises-catalog-column-detail" style={STICKY_DETAIL} testID="exercises-catalog-column-detail">{detail}</View>
         </View>
       ) : detailOpen && detail ? (
         <>
-          <BackLink idPrefix="exercises-catalog-back" label="Todos los ejercicios" onPress={closeDetail} />
+          <ScreenBackButton className="mb-2" handleHardwareBack idPrefix="exercises-catalog-back" label="Todos los ejercicios" onPress={closeDetail} />
           {detail}
         </>
       ) : <>{toolbar}{list}</>}
@@ -356,7 +371,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
         exercise={modalExercise}
         onClose={closeForm}
         onCreated={closeForm}
-        visible={creating || modalExercise !== undefined}
+        visible={creating || creatingHere || modalExercise !== undefined}
       />
 
       <AnimatedDropdown

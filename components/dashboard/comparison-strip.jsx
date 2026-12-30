@@ -24,9 +24,9 @@ const METRICS = [
 ];
 
 const VERDICT_STYLES = {
-  improving: { text: 'text-accent-deep dark:text-primary', icon: '#8cc63e' },
+  improving: { text: 'text-accent-deep dark:text-primary', icon: 'accent' },
   stable: { text: 'text-muted-light dark:text-slate-400', icon: null },
-  regressing: { text: 'text-rose-700 dark:text-rose-400', icon: '#ba1a1a' },
+  regressing: { text: 'text-on-light dark:text-slate-200', icon: null },
 };
 
 const TITLE = 'Frente al período anterior';
@@ -58,7 +58,7 @@ export function ComparisonStrip({ id = 'dashboard-comparison', data, rangeLabel 
         </View>
         {verdict ? (
           <View className="flex-row items-center gap-1" nativeID={`${id}-verdict`} testID={`${id}-verdict`}>
-            <MaterialCommunityIcons color={style?.icon ?? colors.onSurfaceVariant} name={verdictIcon(verdict)} size={14} />
+            <MaterialCommunityIcons color={style?.icon ? colors[style.icon] : colors.onSurfaceVariant} name={verdictIcon(verdict)} size={14} />
             <Text className={`text-xs font-semibold ${style?.text ?? 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-verdict-label`} testID={`${id}-verdict-label`}>
               {formatVerdict(verdict)}
             </Text>

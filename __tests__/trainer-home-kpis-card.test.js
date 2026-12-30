@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
+jest.mock('../components/shared/skeleton.jsx', () => ({ SkeletonBlock: () => null }));
 jest.mock('../theme/colors.js', () => ({ useThemeColors: () => ({ warning: '#b45309', onSurfaceVariant: '#666' }) }));
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../providers/theme-provider.jsx', () => ({ useThemeMode: () => ({ colorScheme: 'light' }) }));
@@ -61,13 +62,13 @@ test('inicia en Mes y permite cambiar el período desde el desplegable', () => {
   expect(useTrainerHomeKpis).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'week' }));
 });
 
-test('reutiliza el overlay animado con un texto de carga contextual', () => {
+test('mientras carga muestra el esqueleto, sin velo', () => {
   useTrainerHomeKpis.mockReturnValue({
     data: null, loading: true, refreshing: false, failed: false, error: null, refetch: jest.fn(),
   });
-  const { getByTestId } = render(<TrainerHomeKpisCard />);
-  expect(getByTestId('trainer-home-kpis-loading-overlay')).toBeTruthy();
-  expect(getByTestId('trainer-home-kpis-loading-label').props.children).toBe('Cargando resumen…');
+  const { getByTestId, queryByTestId } = render(<TrainerHomeKpisCard />);
+  expect(getByTestId('trainer-home-kpis-loading')).toBeTruthy();
+  expect(queryByTestId('trainer-home-kpis-loading-overlay')).toBeNull();
 });
 
 test('eleva solo la grilla cuyo tooltip está abierto sobre la otra sección', () => {

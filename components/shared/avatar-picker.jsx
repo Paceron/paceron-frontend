@@ -86,7 +86,7 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
             {initials}
           </Text>
         ) : placeholder === 'team' ? (
-          <TeamPlaceholderArt size={size} />
+          <TeamPlaceholderArt idPrefix={`${idPrefix}-placeholder`} size={size} />
         ) : (
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name={fallbackIcon} size={size * 0.5} />
         )}

@@ -24,6 +24,8 @@ import { findActiveMetricCompetitionId } from '../../utils/competition-match.js'
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { formatClock, formatDurationInput, parseClockToMs } from '../../utils/time.js';
 import { formatMeters } from '../../utils/distance.js';
@@ -80,7 +82,7 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
     setError(null);
     const durationMs = String(durationText).trim() ? parseClockToMs(durationText) : null;
     if (String(durationText).trim() && durationMs == null) {
-      setError('Tiempo total: usá el formato mm:ss (ej. 3:30).');
+      setError('Duración: usá el formato mm:ss (ej. 3:30).');
       return;
     }
     const activeDurationMs = String(activeText).trim() ? parseClockToMs(activeText) : null;
@@ -202,7 +204,7 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
       <ScrollView className="flex-1" contentContainerClassName="px-4 py-6" nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
       <ScreenCard nativeID="session-review-screen-content" testID="session-review-screen-content">
         <ScreenHeader
-          actions={<Button icon="chart-line" idPrefix="session-review-screen-comparison-button" label="Ver comparación" level="tonal" onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${slot.sessionInstanceId ?? slot.sessionInstance?.id}`)} />}
+          actions={<Button icon="chart-line" idPrefix="session-review-screen-comparison-button" label="Ver comparación" level="tonal" onPress={() => router.push({ pathname: '/training-comparison/session', params: { sessionInstanceId: slot.sessionInstanceId ?? slot.sessionInstance?.id, ...(slot.role === 'trainer' ? { athleteUserId: slot.athleteUserId } : null) } })} />}
           backLabel="Volver"
           idPrefix="session-review-screen"
           onBack={() => router.back()}
@@ -249,7 +251,7 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
               scope={exerciseId}
               title={first.exerciseName}
             >
-              {bulkOpen ? <ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={first} onClose={() => setBulkExerciseId(null)} slot={slot} /> : null}
+              {bulkOpen ? <Reveal idPrefix={`${exerciseId}-bulk-reveal`}><ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={first} onClose={() => setBulkExerciseId(null)} slot={slot} /></Reveal> : null}
               {first.rows.map((row, index) => renderRow(first, row, index === 0, `Serie ${row.setNumber}`))}
             </SectionCard>
           );
@@ -358,7 +360,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
   const handleSave = () => {
     setError(null);
 
-    const durationParsed = parseDuration(durationText, 'Tiempo total');
+    const durationParsed = parseDuration(durationText, 'Duración');
     if (durationParsed === undefined) return;
     const activeParsed = parseDuration(activeText, 'Tiempo activo');
     if (activeParsed === undefined) return;
@@ -467,7 +469,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
               {row.status === 'skipped' ? (
                 <Text className="text-sm leading-5 text-muted-light dark:text-slate-400" nativeID="session-review-detail-skipped-note" testID="session-review-detail-skipped-note">Esta serie se salteó, así que no tiene datos para editar.</Text>
               ) : editing ? (
-                <>
+                <Reveal idPrefix="session-review-detail-edit-reveal">
                   <Row>
                     <Col><DateField disableFutureLimit label="Fecha de inicio" onChange={handleStartDateChange} value={startedDate} /></Col>
                     <Col><TimeField label="Hora de inicio" onChange={handleStartTimeChange} value={startedTime} /></Col>
@@ -485,7 +487,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
                   <VoiceAnnotationControls onAppendText={setAnnotations} text={annotations} />
                   {error ? <Text accessibilityLiveRegion="polite" className="mt-3 text-[13px] text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text> : null}
                   <SubmitButton className="mt-4" idPrefix="session-review-detail-save-button" label="Guardar serie" loading={saving} onPress={handleSave} />
-                </>
+                </Reveal>
               ) : (
                 <>
                   <Datum first id={`${fieldId}-duration`} label="Duración" value={displayDuration(feedback?.durationMs)} />
@@ -530,7 +532,7 @@ function ReviewFlow({ slot, initialExerciseId, initialSetNumber }) {
   const sessionInstanceId = slot.sessionInstanceId ?? slot.sessionInstance?.id;
   const { sessionInstance: fetchedSessionInstance, loading: instanceLoading } = useSessionInstance(sessionInstanceId, !slot.sessionInstance);
   const sessionInstance = slot.sessionInstance ?? fetchedSessionInstance;
-  const { groups, loading, refetch: refetchFeedback } = useSessionFeedback(sessionInstanceId, slot.athleteUserId);
+  const { groups, loading, error: feedbackError, refetch: refetchFeedback } = useSessionFeedback(sessionInstanceId, slot.athleteUserId);
   const syncing = useSessionSyncStore((s) => Boolean(s.syncingBySessionId[String(sessionInstanceId)]));
   const wasSyncingRef = useRef(false);
   useEffect(() => {
@@ -604,6 +606,16 @@ function ReviewFlow({ slot, initialExerciseId, initialSetNumber }) {
           label={syncing ? 'Sincronizando el registro…' : 'Cargando el registro…'}
           visible
         />
+      </View>
+    );
+  }
+
+  // Sin esto, un fallo se vería como si no hubiera nada registrado.
+  if (feedbackError && groups.length === 0) {
+    return (
+      <View className="flex-1 justify-center bg-paper px-4 dark:bg-ink" nativeID="session-review-error-root" testID="session-review-error-root">
+        <ErrorState idPrefix="session-review-error" message="No pudimos cargar el registro." onRetry={() => refetchFeedback()} />
+        <Button className="mt-3 self-center" idPrefix="session-review-error-back-button" label="Volver" onPress={() => router.back()} />
       </View>
     );
   }

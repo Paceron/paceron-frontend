@@ -1,14 +1,28 @@
+import { useEffect } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 
-export function DashboardFiltersSheet({ visible, onClose, children, id = 'dashboard-filters-sheet' }) {
+export function DashboardFiltersSheet({ visible, onClose, children, footer = null, id = 'dashboard-filters-sheet' }) {
   const colors = useThemeColors();
+  const reducedMotion = useReducedMotion();
+  // El velo aparece con el fade del Modal; solo la hoja sube.
+  const offset = useSharedValue(0);
+  useEffect(() => {
+    if (!visible || reducedMotion) {
+      offset.value = 0;
+      return;
+    }
+    offset.value = 1;
+    offset.value = withTiming(0, { duration: 260, easing: Easing.out(Easing.cubic) });
+  }, [offset, reducedMotion, visible]);
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value * 80 }] }));
 
   return (
     <Modal
-      animationType="slide"
+      animationType={reducedMotion ? 'none' : 'fade'}
       accessibilityViewIsModal
       nativeID={`${id}-modal`}
       onRequestClose={onClose}
@@ -26,11 +40,11 @@ export function DashboardFiltersSheet({ visible, onClose, children, id = 'dashbo
           onPress={onClose}
           testID={`${id}-backdrop`}
         />
+        <Animated.View nativeID={`${id}-slide`} style={[{ maxHeight: '92%' }, slideStyle]} testID={`${id}-slide`}>
         <SafeAreaView
-          className="overflow-hidden rounded-t-3xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface"
+          className="shrink overflow-hidden rounded-t-3xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface"
           edges={['bottom']}
           nativeID={`${id}-sheet`}
-          style={{ maxHeight: '92%' }}
           testID={`${id}-sheet`}
         >
           <KeyboardAvoidingView
@@ -71,8 +85,14 @@ export function DashboardFiltersSheet({ visible, onClose, children, id = 'dashbo
             >
               {children}
             </ScrollView>
+            {footer ? (
+              <View className="border-t border-line-light px-4 py-3 dark:border-slate-700" nativeID={`${id}-footer`} testID={`${id}-footer`}>
+                {footer}
+              </View>
+            ) : null}
           </KeyboardAvoidingView>
         </SafeAreaView>
+        </Animated.View>
       </View>
     </Modal>
   );

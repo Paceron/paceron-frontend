@@ -30,6 +30,8 @@ import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { Button } from '../shared/button.jsx';
+import { Collapsible } from '../shared/collapsible.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 
 // `membershipFee` puede venir null si el backend todavía no expone la cuota
 // en el DTO de búsqueda: en ese caso no se muestra precio. Mostrar "Gratis"
@@ -78,7 +80,7 @@ function TeamSearchScreenContent() {
   const setStoredAddress = useTeamSearchStore((s) => s.setAddress);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const wide = useContentIsWide();
-  const { results, hasMore, loading, search, loadMore } = useTeamSearch();
+  const { results, hasMore, loading, error, refetch, fetching, loadingMore, search, loadMore } = useTeamSearch();
   const { requests: myRequests } = useMyJoinRequests();
   const { createJoinRequest, isCreating } = useJoinRequestMutations();
   const [requestingTeamId, setRequestingTeamId] = useState(null);
@@ -199,7 +201,7 @@ function TeamSearchScreenContent() {
             </View>
           </View>
 
-          {advancedOpen && (
+          <Collapsible expanded={advancedOpen} idPrefix="team-search-advanced">
             <View className="mt-3" nativeID="team-search-advanced-fields" testID="team-search-advanced-fields">
               <Row>
                 <Col>
@@ -218,7 +220,7 @@ function TeamSearchScreenContent() {
                 </Col>
               </Row>
             </View>
-          )}
+          </Collapsible>
         </View>
 
         {!searched && (
@@ -229,15 +231,18 @@ function TeamSearchScreenContent() {
           loading && visibleResults.length === 0 ? (
             <View className="flex-row flex-wrap gap-3" nativeID="team-search-loading" testID="team-search-loading">
               {[0, 1].map((i) => (
-                <View className="w-full gap-3 rounded-xl border border-line-light p-4 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-700" key={i} nativeID={`team-search-loading-card-${i}`} testID={`team-search-loading-card-${i}`}>
+                <View className="w-full gap-3 rounded-2xl border border-line-light p-4 lg:w-[calc(50%-6px)] xl:w-[calc(33.333%-8px)] dark:border-slate-700" key={i} nativeID={`team-search-loading-card-${i}`} testID={`team-search-loading-card-${i}`}>
                   <View className="flex-row items-center gap-3" nativeID={`team-search-loading-card-${i}-header`} testID={`team-search-loading-card-${i}-header`}>
                     <SkeletonCircle nativeID={`team-search-loading-card-${i}-avatar`} size={44} testID={`team-search-loading-card-${i}-avatar`} />
                     <SkeletonBlock height={14} nativeID={`team-search-loading-card-${i}-name`} testID={`team-search-loading-card-${i}-name`} width="70%" />
                   </View>
-                  <SkeletonBlock height={36} nativeID={`team-search-loading-card-${i}-button`} rounded="rounded-full" testID={`team-search-loading-card-${i}-button`} width="100%" />
+                  <SkeletonBlock height={14} nativeID={`team-search-loading-card-${i}-meta`} testID={`team-search-loading-card-${i}-meta`} width="90%" />
+                  <SkeletonBlock height={16} nativeID={`team-search-loading-card-${i}-fee`} testID={`team-search-loading-card-${i}-fee`} width="40%" />
                 </View>
               ))}
             </View>
+          ) : error && visibleResults.length === 0 ? (
+            <ErrorState idPrefix="team-search-error" message="No pudimos buscar equipos." onRetry={refetch} retrying={fetching} />
           ) : visibleResults.length === 0 ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-search-empty" testID="team-search-empty">
               No encontramos equipos con esos filtros.
@@ -254,8 +259,8 @@ function TeamSearchScreenContent() {
                   />
                 ))}
               </View>
-              {hasMore && (
-                <Button className="mt-4 self-center" idPrefix="team-search-load-more-button" label="Cargar más" loading={loading} onPress={loadMore} />
+              {(hasMore || loadingMore) && (
+                <Button className="mt-4 self-center" idPrefix="team-search-load-more-button" label="Cargar más" loading={loadingMore} onPress={loadMore} />
               )}
             </>
           )

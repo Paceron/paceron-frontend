@@ -27,6 +27,7 @@ import { ComplianceBadge } from './compliance-badge.jsx';
 import { ComplianceChart } from './compliance-chart.jsx';
 import { ComparisonExportButtons } from './comparison-export-buttons.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
+import { Button } from '../shared/button.jsx';
 import { FigureStrip } from '../shared/figure-strip.jsx';
 
 // Resumen de "Comparar entrenamientos" (HU planificado vs realizado, Gap 35):
@@ -105,6 +106,8 @@ function TrainingComparisonContent() {
     setKind('');
     setRange(defaultComparisonRange());
   };
+  const defaultRange = defaultComparisonRange();
+  const hasFilters = Boolean(teamId || kind) || range.fromInput !== defaultRange.fromInput || range.toInput !== defaultRange.toInput;
 
   return (
     <PageReveal idPrefix="training-comparison-page-reveal">
@@ -128,10 +131,10 @@ function TrainingComparisonContent() {
         <FilterPanel count={[teamId, kind].filter(Boolean).length} idPrefix="training-comparison-filter" loading={fetching} onClear={clearFilters} trailing={<Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="training-comparison-range" testID="training-comparison-range">{`Del ${range.fromInput} al ${range.toInput}`}</Text>}>
           <View className="min-w-[280px] flex-1 flex-row gap-2" nativeID="training-comparison-filter-range" testID="training-comparison-filter-range">
             <View className="flex-1" nativeID="training-comparison-filter-from" testID="training-comparison-filter-from">
-              <DateField label="Desde" onChange={(v) => setRange((r) => ({ ...r, fromInput: v }))} value={range.fromInput} />
+              <DateField dense hideErrorRow label="Desde" onChange={(v) => setRange((r) => ({ ...r, fromInput: v }))} value={range.fromInput} />
             </View>
             <View className="flex-1" nativeID="training-comparison-filter-to" testID="training-comparison-filter-to">
-              <DateField label="Hasta" onChange={(v) => setRange((r) => ({ ...r, toInput: v }))} value={range.toInput} />
+              <DateField dense hideErrorRow label="Hasta" onChange={(v) => setRange((r) => ({ ...r, toInput: v }))} value={range.toInput} />
             </View>
           </View>
           <View className="min-w-[140px] flex-1" nativeID="training-comparison-filter-kind" testID="training-comparison-filter-kind">
@@ -182,13 +185,14 @@ function TrainingComparisonContent() {
             </View>
           </SkeletonPulse>
         ) : error ? (
-          <ErrorState idPrefix="training-comparison-error" message={`No pudimos armar la comparación. ${error.message}`} onRetry={() => refetch()} />
+          <ErrorState idPrefix="training-comparison-error" message="No pudimos armar la comparación. Revisá tu conexión y reintentá." onRetry={() => refetch()} />
         ) : list && sessions.length === 0 ? (
           <View className="items-center rounded-2xl border border-line-light bg-surface-light p-8 dark:border-slate-800 dark:bg-surface" nativeID="training-comparison-empty" testID="training-comparison-empty">
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="scale-balance" size={32} />
             <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-empty-label" testID="training-comparison-empty-label">
               {EMPTY_COMPARISON_MESSAGE}
             </Text>
+            {hasFilters ? <Button className="mt-3" idPrefix="training-comparison-empty-clear" label="Limpiar filtros" onPress={clearFilters} size="sm" /> : null}
           </View>
         ) : list ? (
           <View className="gap-4" nativeID="training-comparison-results" testID="training-comparison-results">

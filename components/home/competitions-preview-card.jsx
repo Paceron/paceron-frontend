@@ -52,45 +52,36 @@ export function CompetitionsPreviewCard() {
 
   if (loading) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="competitions-preview-card-loading" testID="competitions-preview-card-loading">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="competitions-preview-card-loading-kicker" testID="competitions-preview-card-loading-kicker">
-          Tus competencias
-        </Text>
+      <HomeCard idPrefix="competitions-preview-card-loading" title="Tus competencias" titleId="competitions-preview-card-loading-kicker">
         <SkeletonPulse idPrefix="competitions-preview-card-loading-skeleton" nativeID="competitions-preview-card-loading-skeleton" testID="competitions-preview-card-loading-skeleton">
           <View className="gap-2" nativeID="competitions-preview-card-loading-body" testID="competitions-preview-card-loading-body">
-            <SkeletonBlock height={96} nativeID="competitions-preview-card-loading-box-1" rounded="rounded-2xl" testID="competitions-preview-card-loading-box-1" width="100%" />
-            <SkeletonBlock height={96} nativeID="competitions-preview-card-loading-box-2" rounded="rounded-2xl" testID="competitions-preview-card-loading-box-2" width="100%" />
+            <SkeletonBlock height={56} nativeID="competitions-preview-card-loading-box-1" rounded="rounded-lg" testID="competitions-preview-card-loading-box-1" width="100%" />
+            <SkeletonBlock height={56} nativeID="competitions-preview-card-loading-box-2" rounded="rounded-lg" testID="competitions-preview-card-loading-box-2" width="100%" />
           </View>
         </SkeletonPulse>
-      </View>
+      </HomeCard>
     );
   }
 
   if (error) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="competitions-preview-card" testID="competitions-preview-card">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="competitions-preview-card-kicker" testID="competitions-preview-card-kicker">
-          Tus competencias
-        </Text>
+      <HomeCard idPrefix="competitions-preview-card" title="Tus competencias" titleId="competitions-preview-card-kicker">
         <ErrorState
           idPrefix="competitions-preview-card-error"
           message="No pudimos cargar tus competencias."
           onRetry={refetch}
         />
-      </View>
+      </HomeCard>
     );
   }
 
   if (competitions.length === 0) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="competitions-preview-card-empty" testID="competitions-preview-card-empty">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="competitions-preview-card-empty-kicker" testID="competitions-preview-card-empty-kicker">
-          Tus competencias
-        </Text>
+      <HomeCard actionLabel="Ver equipos" idPrefix="competitions-preview-card-empty" onAction={() => router.push('/teams')} title="Tus competencias" titleId="competitions-preview-card-empty-kicker">
         <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="competitions-preview-card-empty-label" testID="competitions-preview-card-empty-label">
           No participás de ninguna competencia activa.
         </Text>
-      </View>
+      </HomeCard>
     );
   }
 

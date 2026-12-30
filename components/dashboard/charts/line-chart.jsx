@@ -133,6 +133,8 @@ export function LineChart({
                     activeIndex={activeIndex}
                     id={id}
                     onActive={setActiveIndex}
+                    onDeactivate={() => setActiveIndex(null)}
+                    unit={unit}
                     plotHeight={plotHeight}
                     points={main.points}
                     width={width}

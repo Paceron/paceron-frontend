@@ -117,7 +117,7 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
             </View>
             {addressLabel && (
               <Pressable
-                className="mt-1 max-w-full rounded-md bg-surface-light px-2 py-0.5"
+                className="mt-1 max-w-full rounded-md bg-surface-light px-2 py-0.5 dark:bg-surface"
                 nativeID={`${idPrefix}-address`}
                 onPress={() => openLocationInMaps({ lat: point[1], lng: point[0] })}
                 testID={`${idPrefix}-address`}
@@ -208,7 +208,7 @@ export function RouteMapPreview({ coordinates, interactive = false, nativeID, te
   const endAddressLabel = interactive ? (endAddress?.label ?? (endAddressLoading ? 'Resolviendo dirección…' : null)) : null;
 
   return (
-    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-line-light" nativeID={nativeID} testID={testID}>
+    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-line-light dark:border-slate-700" nativeID={nativeID} testID={testID}>
       <Map
         attribution={false}
         doubleTapHoldZoom={false}

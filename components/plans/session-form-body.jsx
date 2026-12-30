@@ -9,13 +9,14 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SESSION_ROLE_ORDER, SESSION_ROLE_META, WARMCOOL_KINDS } from './exercise-kind-meta.js';
 import {
   useSessionDropTarget, useSessionAutoScrollTarget,
-  ReorderProvider, ReorderableRow, ReorderTailGap, RowDragHandle,
+  ReorderProvider, ReorderableRow, ReorderTailGap, RowDragHandle, SessionEmptyDropHighlight,
 } from './session-drag-and-drop.jsx';
 import { SessionExercisePanel } from './session-exercise-panel.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { fieldBoxClass } from '../forms/field-parts.jsx';
 
 const SESSION_ROLE_OPTIONS = SESSION_ROLE_ORDER.map((role) => ({ id: role, name: SESSION_ROLE_META[role].label }));
 
@@ -23,6 +24,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
   const colors = useThemeColors();
   const [draft, setDraft] = useState(String(value ?? ''));
   const focusedRef = useRef(false);
+  const [focused, setFocused] = useState(false);
 
   useEffect(() => {
     if (!focusedRef.current) setDraft(String(value ?? ''));
@@ -36,6 +38,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
 
   const handleBlur = () => {
     focusedRef.current = false;
+    setFocused(false);
     const minimum = fallback === 0 ? 0 : 1;
     const next = draft === '' ? fallback : Math.max(minimum, Number(draft) || fallback);
     setDraft(String(next));
@@ -43,16 +46,16 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
   };
 
   return (
-    <View className="h-10 flex-row items-center gap-1 rounded-xl border border-line-light bg-surface-light px-2.5 dark:border-slate-700 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
+    <View className={`h-11 flex-row items-center gap-1 rounded-xl border px-2.5 ${fieldBoxClass({ focused })}`} nativeID={idPrefix} testID={idPrefix}>
       <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={14} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
-        className="w-8 text-center text-xs text-on-light outline-none dark:text-white"
+        className="h-full w-8 text-center text-xs text-on-light outline-none dark:text-white"
         keyboardType="number-pad"
         nativeID={`${idPrefix}-input`}
         onBlur={handleBlur}
         onChangeText={handleChange}
-        onFocus={() => { focusedRef.current = true; }}
+        onFocus={() => { focusedRef.current = true; setFocused(true); }}
         testID={`${idPrefix}-input`}
         value={draft}
       />
@@ -62,6 +65,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
 }
 
 export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-coverage' }) {
+  const colors = useThemeColors();
   return (
     <View className="mb-2 flex-row flex-wrap gap-1.5" nativeID={idPrefix} testID={idPrefix}>
       {SESSION_ROLE_ORDER.map((role) => {
@@ -73,7 +77,7 @@ export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-covera
             nativeID={`${idPrefix}-${role}`}
             testID={`${idPrefix}-${role}`}
           >
-            <MaterialCommunityIcons color={complete ? '#047857' : '#d97706'} name={complete ? 'check-circle-outline' : 'alert-circle-outline'} size={12} />
+            <MaterialCommunityIcons color={complete ? colors.ok : colors.warn} name={complete ? 'check-circle-outline' : 'alert-circle-outline'} size={12} />
             <Text className={`text-[11px] font-semibold ${complete ? 'text-muted-light dark:text-slate-400' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>
               {complete ? SESSION_ROLE_META[role].label : `Falta ${SESSION_ROLE_META[role].label.toLowerCase()}`}
             </Text>
@@ -91,7 +95,6 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
   const [removing, setRemoving] = useState(false);
   const reduceMotion = useReducedMotion();
   const exitProgress = useSharedValue(0);
-  const roleMeta = SESSION_ROLE_META[entry.role] ?? SESSION_ROLE_META.main;
   const roleOptions = entry.role === 'main' ? catalogExercises : catalogExercises.filter((e) => WARMCOOL_KINDS.includes(e.kind));
 
   const exitStyle = useAnimatedStyle(() => ({
@@ -179,19 +182,19 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
             nativeID={`${idPrefix}-drag-handle`}
             testID={`${idPrefix}-drag-handle`}
           >
-            <MaterialCommunityIcons color={roleMeta.iconColor} name="drag-vertical" size={18} />
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="drag-vertical" size={18} />
           </View>
         </RowDragHandle>
         <Pressable
           accessibilityLabel="Marcar como serie repetida"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isSeries }}
-          className="min-h-[40px] flex-row items-center gap-1.5 rounded-xl px-2"
+          className="min-h-[44px] flex-row items-center gap-1.5 rounded-xl px-2"
           nativeID={`${idPrefix}-series-toggle`}
           onPress={handleToggleSeries}
           testID={`${idPrefix}-series-toggle`}
         >
-          <MaterialCommunityIcons color={isSeries ? colors.accent : '#94a3b8'} name="repeat-variant" size={16} />
+          <MaterialCommunityIcons color={isSeries ? colors.accent : colors.onSurfaceVariant} name="repeat-variant" size={16} />
           <Text className={`text-xs font-semibold ${isSeries ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-series-toggle-label`} testID={`${idPrefix}-series-toggle-label`}>
             Serie repetida
           </Text>
@@ -285,6 +288,7 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
               <ReorderTailGap />
             </GestureScrollView>
           </ReorderProvider>
+          {exercises.length === 0 ? <SessionEmptyDropHighlight /> : null}
         </View>
 
         {error && (

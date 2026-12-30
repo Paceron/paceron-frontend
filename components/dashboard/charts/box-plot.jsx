@@ -97,7 +97,7 @@ export function BoxPlot({ id, height = 170, values = [], unit, label, caption })
                   <Circle
                     cx={centerX}
                     cy={position ?? 0}
-                    fill={colors.error}
+                    fill={colors.onSurfaceVariant}
                     key={`outlier-${index}`}
                     nativeID={`${id}-outlier-${index}`}
                     r={4}

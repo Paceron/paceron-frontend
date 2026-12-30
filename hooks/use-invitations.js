@@ -12,7 +12,7 @@ export function useTeamInvitations(teamId) {
     queryFn: () => listTeamInvitationsService(teamId).then((dtos) => dtos.map((dto) => toInvitationModel(dto))),
     enabled: Boolean(teamId),
   });
-  return { invitations: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { invitations: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Invitaciones pendientes del usuario actual (lado invitado). `email`

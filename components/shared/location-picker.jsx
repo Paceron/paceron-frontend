@@ -10,6 +10,7 @@ import { formatAddressLines, getAddressDetailRows } from '../../utils/location-a
 import { IconTooltip } from './icon-tooltip.jsx';
 import { LocationDetailModal } from './location-detail-modal.jsx';
 import { Button } from './button.jsx';
+import { IconButton } from './icon-button.jsx';
 
 // Botones de acción del preview (ver detalle / cambiar / quitar) -- iguales
 // entre la variante compacta y la variante "card", solo cambia el espacio
@@ -187,9 +188,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
               nativeID="location-picker-modal-header"
               testID="location-picker-modal-header"
             >
-              <Pressable nativeID="location-picker-modal-close-button" onPress={picker.close} testID="location-picker-modal-close-button">
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-              </Pressable>
+              <IconButton icon="close" idPrefix="location-picker-modal-close-button" label="Cerrar" onPress={picker.close} size={44} variant="ghost" />
               <TextInput
                 className="h-10 flex-1 rounded-full border border-line-light bg-surface-light-2 px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 nativeID="location-picker-search-input"
@@ -201,11 +200,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 testID="location-picker-search-input"
                 value={picker.searchQuery}
               />
-              <Pressable disabled={picker.searching} nativeID="location-picker-search-button" onPress={picker.runSearch} testID="location-picker-search-button">
-                {picker.searching
-                  ? <ActivityIndicator color={colors.accent} size="small" />
-                  : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={22} />}
-              </Pressable>
+              <IconButton icon="magnify" idPrefix="location-picker-search-button" label="Buscar dirección" loading={picker.searching} onPress={picker.runSearch} size={44} variant="ghost" />
             </View>
 
             <View className="flex-1 overflow-hidden" nativeID="location-picker-map-wrapper" testID="location-picker-map-wrapper">

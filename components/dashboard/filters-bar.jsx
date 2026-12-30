@@ -1,13 +1,11 @@
 import { useMemo } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Text, View } from 'react-native';
 import { Row, Col, FIELD_LABEL } from '../forms/fields.jsx';
 import { NumberFieldWithSuggestions } from '../forms/number-field-with-suggestions.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SearchablePickerField } from '../forms/searchable-picker-field.jsx';
 import { DISTANCE_SUGGESTIONS_KM, TIME_SUGGESTIONS_MIN } from '../../utils/dashboard-range.js';
 import { formatKind } from '../../utils/dashboard-format.js';
-import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { TypeFilter } from './type-filter.jsx';
 import { DashboardDateField } from './dashboard-date-field.jsx';
@@ -45,7 +43,28 @@ const RANGE_SUBLABEL = 'mb-1 text-[11px] text-muted-light dark:text-slate-400';
 // `onClear` en el header para las dos pantallas de calendario, que sí lo usan ahí.
 //
 // "Filtrar" es la acción primaria (verde); "Limpiar" es secundaria (gris) y solo
-// aparece cuando hay algo aplicado que limpiar.
+// aparece cuando hay algo aplicado que limpiar. En la hoja del teléfono las
+// acciones van en su pie fijo (`hideActions`).
+export function FiltersActions({ id = 'dashboard-filters', hasActiveFilters = false, applyDisabled = false, onApply, onClear }) {
+  return (
+    <View className="flex-row items-center justify-end gap-2" nativeID={`${id}-actions-slot`} testID={`${id}-actions-slot`}>
+      {hasActiveFilters ? (
+        <Button accessibilityLabel="Limpiar los filtros" icon="broom" idPrefix={`${id}-clear`} label="Limpiar" onPress={onClear} size="sm" />
+      ) : null}
+      <Button
+        accessibilityLabel="Aplicar los filtros"
+        disabled={applyDisabled}
+        icon="filter-check"
+        idPrefix={`${id}-apply`}
+        label="Filtrar"
+        level="primary"
+        onPress={onApply}
+        size="sm"
+      />
+    </View>
+  );
+}
+
 export function FiltersBar({
   id = 'dashboard-filters',
   groups = [],
@@ -79,9 +98,9 @@ export function FiltersBar({
   onApply,
   onClear,
   applyDisabled = false,
+  hideActions = false,
   loading = false,
 }) {
-  const colors = useThemeColors();
   const isNarrow = useIsNarrowWeb();
   const groupOptions = groups.map((group) => ({ id: group.id, name: group.name }));
   const athleteOptions = athletes.map((athlete) => ({ id: athlete.id, name: `${athlete.name} ${athlete.surname}`.trim() }));
@@ -309,37 +328,11 @@ export function FiltersBar({
         </Col>
       </Row>
 
-      {/* Acciones debajo del rango, siempre al margen derecho. */}
-      <View className="mt-2 flex-row items-center justify-end gap-2" nativeID={`${id}-actions-slot`} testID={`${id}-actions-slot`}>
-        {hasActiveFilters ? (
-          <Pressable
-            accessibilityLabel="Limpiar los filtros"
-            className="h-9 flex-row items-center gap-1.5 rounded-xl bg-surface-light-3 px-4 active:opacity-80 dark:bg-slate-700"
-            nativeID={`${id}-clear`}
-            onPress={onClear}
-            testID={`${id}-clear`}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="broom" size={16} />
-            <Text
-              className="text-xs font-semibold text-on-light dark:text-slate-200"
-              nativeID={`${id}-clear-label`}
-              testID={`${id}-clear-label`}
-            >
-              Limpiar
-            </Text>
-          </Pressable>
-        ) : null}
-        <Button
-          accessibilityLabel="Aplicar los filtros"
-          disabled={applyDisabled}
-          icon="filter-check"
-          idPrefix={`${id}-apply`}
-          label="Filtrar"
-          level="primary"
-          onPress={onApply}
-          size="sm"
-        />
-      </View>
+      {hideActions ? null : (
+        <View className="mt-2" nativeID={`${id}-actions-row`} testID={`${id}-actions-row`}>
+          <FiltersActions applyDisabled={applyDisabled} hasActiveFilters={hasActiveFilters} id={id} onApply={onApply} onClear={onClear} />
+        </View>
+      )}
     </View>
   );
 }

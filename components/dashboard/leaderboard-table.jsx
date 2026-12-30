@@ -315,7 +315,7 @@ export function LeaderboardTable({
                         nativeID={`${rowId}-${column.key}`}
                         testID={`${rowId}-${column.key}`}
                       >
-                        {hasMetric(item?.[column.key]) ? formatMetric(item[column.key], units?.[column.unitKey]) : EMPTY_METRIC}
+                        {hasMetric(columnValue(item, column.key)) ? formatMetric(columnValue(item, column.key), units?.[column.unitKey]) : EMPTY_METRIC}
                       </Text>
                     </View>
                   ))}

@@ -184,7 +184,7 @@ export function PlanDetailPanel({ plan, onCloned, onDeleted }) {
             {canManage ? <Button icon="pencil-outline" idPrefix={`${ID}-edit-button`} label="Editar" level="onHero" onPress={() => router.push(`/training-plans/${planId}/edit`)} /> : null}
             {canManage ? <Button icon="content-copy" idPrefix={`${ID}-clone-button`} label="Clonar" level="onHero" loading={cloning} onPress={handleClone} /> : null}
             <Button accessibilityLabel="Exportar el plan en PDF" disabled={sessionsLoading} icon="file-pdf-box" idPrefix={`${ID}-export-button`} label="PDF" level="onHero" loading={exportingPdf} onPress={handleExportPdf} />
-            {canManage ? <Button accessibilityLabel="Borrar el plan" icon="trash-can-outline" idPrefix={`${ID}-delete-button`} label="Borrar" level="onHero" onPress={() => setDeleteModalVisible(true)} /> : null}
+            {canManage ? <Button accessibilityLabel="Eliminar el plan" icon="trash-can-outline" idPrefix={`${ID}-delete-button`} label="Eliminar" level="onHero" onPress={() => setDeleteModalVisible(true)} /> : null}
           </>
         )}
         figures={[

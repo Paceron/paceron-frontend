@@ -36,7 +36,7 @@ export function useTeams() {
     queryKey: ['teams'],
     queryFn: () => listTeamsService().then((dtos) => dtos.map((dto) => decorateTeam(toTeamModel(dto)))),
   });
-  return { teams: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Equipos donde el usuario es corredor (?member_id=, resuelto en backend).
@@ -50,7 +50,7 @@ export function useMyMemberTeams(userId) {
       dtos.map((dto) => toTeamModel(dto)).filter((team) => team.ownerId !== Number(userId))),
     enabled: Boolean(userId),
   });
-  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch };
+  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Opciones de la query de un equipo puntual, compartidas por useTeam y por
@@ -71,7 +71,7 @@ export function teamQueryOptions(teamId, { enabled = true } = {}) {
 // detalle/edición de un equipo.
 export function useTeam(teamId, options = {}) {
   const query = useQuery(teamQueryOptions(teamId, options));
-  return { team: query.data ?? null, loading: query.isLoading, error: query.error };
+  return { team: query.data ?? null, loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Las 5 mutations del dominio. createTeam replica exacto el flujo de 3

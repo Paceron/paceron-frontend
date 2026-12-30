@@ -13,8 +13,8 @@ export const DRAG_VARIANTS = {
   neutral: {
     trackBorder: 'border-line-strong-light dark:border-slate-700',
     trackBg: 'bg-surface-light dark:bg-surface-2',
-    fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300',
+    fill: 'bg-line-strong-light/60 dark:bg-slate-400/45',
+    thumb: 'bg-surface-light-3 dark:bg-slate-300',
     iconColor: '#1d211b',
     hintColor: '#7c8573',
     label: 'text-on-light dark:text-slate-200',

@@ -65,7 +65,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
   if (!open) {
     return (
       <Pressable
-        className="mt-1 flex-row items-center gap-1.5 self-start rounded-xl px-2 py-1 active:opacity-70"
+        className="mt-1 min-h-[44px] flex-row items-center gap-1.5 self-start rounded-xl px-2 py-1 active:opacity-70"
         disabled={replyDisabled}
         nativeID={`${idPrefix}-reply-toggle`}
         onPress={() => setOpen(true)}
@@ -83,9 +83,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
     <View className="mt-1.5 gap-2 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/60" nativeID={`${idPrefix}-reply-card`} testID={`${idPrefix}-reply-card`}>
       <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-reply-card-header`} testID={`${idPrefix}-reply-card-header`}>
         <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-reply-card-title`} testID={`${idPrefix}-reply-card-title`}>Responder</Text>
-        <Pressable nativeID={`${idPrefix}-reply-collapse-button`} onPress={() => setOpen(false)} testID={`${idPrefix}-reply-collapse-button`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-up" size={20} />
-        </Pressable>
+        <IconButton icon="chevron-up" idPrefix={`${idPrefix}-reply-collapse-button`} label="Cerrar respuesta" onPress={() => setOpen(false)} size={44} variant="ghost" />
       </View>
       <View className="flex-row flex-wrap gap-2" nativeID={`${idPrefix}-reply-chips`} testID={`${idPrefix}-reply-chips`}>
         {QUICK_REPLIES.map((chip, index) => (
@@ -176,7 +174,7 @@ function ThreadCard({ thread, idPrefix, myUserId, rosterMembers, trainerName, on
   return (
     <View className="mb-3 gap-2.5 rounded-xl border border-line-light p-2.5 dark:border-slate-800" nativeID={`${idPrefix}-thread-${thread.rootId}`} testID={`${idPrefix}-thread-${thread.rootId}`}>
       <Pressable
-        className="flex-row items-center gap-1 self-end active:opacity-70"
+        className="min-h-[44px] flex-row items-center gap-1 self-end px-2 active:opacity-70"
         nativeID={`${idPrefix}-thread-${thread.rootId}-hide-button`}
         onPress={onToggleHidden}
         testID={`${idPrefix}-thread-${thread.rootId}-hide-button`}

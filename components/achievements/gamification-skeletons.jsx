@@ -7,7 +7,7 @@ function SkeletonLine({ className, idPrefix }) {
 
 export function AchievementsGridSkeleton({ columnClass }) {
   return (
-    <SkeletonPulse className="flex-row flex-wrap gap-3" idPrefix="achievements-tab-skeleton" testID="achievements-tab-skeleton">
+    <SkeletonPulse className="flex-row flex-wrap gap-3" nativeID="achievements-tab-skeleton" testID="achievements-tab-skeleton">
       {Array.from({ length: 6 }).map((_, index) => {
         const idPrefix = `achievements-tab-skeleton-card-${index}`;
         return (
@@ -27,7 +27,7 @@ export function AchievementsGridSkeleton({ columnClass }) {
 
 export function StreaksTabSkeleton() {
   return (
-    <SkeletonPulse idPrefix="streaks-tab-skeleton" testID="streaks-tab-skeleton">
+    <SkeletonPulse nativeID="streaks-tab-skeleton" testID="streaks-tab-skeleton">
       <View className="flex-row gap-3" nativeID="streaks-tab-skeleton-cards" testID="streaks-tab-skeleton-cards">
         {[0, 1].map((index) => {
           const idPrefix = `streaks-tab-skeleton-card-${index}`;
@@ -55,7 +55,7 @@ export function StreaksTabSkeleton() {
 
 export function TrophyCaseTabSkeleton({ columnClass }) {
   return (
-    <SkeletonPulse idPrefix="trophy-case-tab-skeleton" testID="trophy-case-tab-skeleton">
+    <SkeletonPulse nativeID="trophy-case-tab-skeleton" testID="trophy-case-tab-skeleton">
       <SkeletonLine className="mb-2 h-3 w-20 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix="trophy-case-tab-skeleton-counters-title" />
       <View className="flex-row flex-wrap gap-3" nativeID="trophy-case-tab-skeleton-counters" testID="trophy-case-tab-skeleton-counters">
         {Array.from({ length: 4 }).map((_, index) => (
@@ -74,7 +74,7 @@ export function TrophyCaseTabSkeleton({ columnClass }) {
 
 export function CompetitionsTabSkeleton() {
   return (
-    <SkeletonPulse idPrefix="my-competitions-tab-skeleton" testID="my-competitions-tab-skeleton">
+    <SkeletonPulse nativeID="my-competitions-tab-skeleton" testID="my-competitions-tab-skeleton">
       {Array.from({ length: 3 }).map((_, index) => {
         const idPrefix = `my-competitions-tab-skeleton-row-${index}`;
         return (

@@ -10,6 +10,7 @@ import { formatAddressLines, getAddressDetailRows } from '../../utils/location-a
 import { IconTooltip } from './icon-tooltip.jsx';
 import { LocationDetailModal } from './location-detail-modal.jsx';
 import { Button } from './button.jsx';
+import { IconButton } from './icon-button.jsx';
 
 function MiniMap({ lat, lng }) {
   const containerRef = useRef(null);
@@ -222,14 +223,8 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 testID="location-picker-search-input"
                 value={picker.searchQuery}
               />
-              <Pressable disabled={picker.searching} nativeID="location-picker-search-button" onPress={picker.runSearch} testID="location-picker-search-button">
-                {picker.searching
-                  ? <ActivityIndicator color={colors.accent} size="small" />
-                  : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={22} />}
-              </Pressable>
-              <Pressable nativeID="location-picker-modal-close-button" onPress={picker.close} testID="location-picker-modal-close-button">
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-              </Pressable>
+              <IconButton icon="magnify" idPrefix="location-picker-search-button" label="Buscar dirección" loading={picker.searching} onPress={picker.runSearch} size={44} variant="ghost" />
+              <IconButton icon="close" idPrefix="location-picker-modal-close-button" label="Cerrar" onPress={picker.close} size={44} variant="ghost" />
             </View>
 
             <View className="h-[420px] overflow-hidden rounded-xl" nativeID="location-picker-map-wrapper" testID="location-picker-map-wrapper">

@@ -1,4 +1,4 @@
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -12,29 +12,15 @@ import { getCountryName, getProvinceName } from '../../data/locations.js';
 import { LEVEL_OPTIONS } from './team-general-info-fields.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { DetailField } from '../shared/detail-field.jsx';
+import { GroupLabel } from '../shared/group-label.jsx';
+import { PersonAvatar } from '../shared/person-avatar.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { groupColorIndex } from '../../utils/group-color.js';
 import { getTeamJoinState } from '../../utils/team-join-state.js';
 import { Button } from '../shared/button.jsx';
 
 const ID_PREFIX = 'team-search-preview-modal';
-
-function InfoPill({ colors, icon, label, value, tone = 'neutral', idPrefix }) {
-  const warning = tone === 'warning';
-  const toneClass = warning ? 'border-amber-300 bg-amber-50 dark:border-[#4a3413] dark:bg-[#221a0e]' : 'border-line-light dark:border-slate-700';
-  const iconColor = warning ? colors.warn : colors.onSurfaceVariant;
-  return (
-    <View className={`min-w-[46%] flex-1 flex-row items-center gap-2 rounded-xl border px-3 py-2 ${toneClass}`} nativeID={idPrefix} testID={idPrefix}>
-      <MaterialCommunityIcons color={iconColor} name={icon} size={18} />
-      <View className="min-w-0 flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
-        <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-          {label}
-        </Text>
-        <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID={`${idPrefix}-value`} numberOfLines={2} testID={`${idPrefix}-value`}>
-          {value}
-        </Text>
-      </View>
-    </View>
-  );
-}
 
 function DetailSection({ children, icon, idPrefix, title }) {
   const colors = useThemeColors();
@@ -112,18 +98,18 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
 
               <Text className="mt-1 text-sm text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-level`} testID={`${ID_PREFIX}-level`}>{[levelName, data?.isPublic ? 'acepta solicitudes' : 'se entra por invitación'].filter(Boolean).join(', ')}</Text>
 
-              <View className="mt-3 flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-info-grid`} testID={`${ID_PREFIX}-info-grid`}>
-                <InfoPill colors={colors} icon="account-tie-outline" idPrefix={`${ID_PREFIX}-trainer`} label="Entrenador" value={data?.ownerName ?? 'Sin dato'} />
-                <InfoPill colors={colors} icon="account-group-outline" idPrefix={`${ID_PREFIX}-members`} label="Corredores" value={`${memberCount}${maxMembers ? ` / ${maxMembers}` : ''}`} />
-                <InfoPill colors={colors} icon="cash-multiple" idPrefix={`${ID_PREFIX}-fee`} label="Mensualidad" value={membershipFee == null ? 'A confirmar' : formatMonthlyFee(membershipFee)} />
-                <InfoPill
-                  colors={colors}
-                  icon={canReceivePayments === false ? 'alert-circle-outline' : 'credit-card-check-outline'}
-                  idPrefix={`${ID_PREFIX}-payments`}
-                  label="Cobros"
-                  tone={canReceivePayments === false ? 'warning' : canReceivePayments === true ? 'success' : 'neutral'}
-                  value={canReceivePayments == null ? 'A confirmar' : canReceivePayments ? 'Habilitados' : 'Pendiente de configurar'}
-                />
+              <View className="mt-3 flex-row flex-wrap" nativeID={`${ID_PREFIX}-info-grid`} testID={`${ID_PREFIX}-info-grid`}>
+                <DetailField className="mb-3 w-1/2 pr-3" idPrefix={`${ID_PREFIX}-trainer`} label="Entrenador" value={data?.ownerName ?? 'Sin dato'} />
+                <DetailField className="mb-3 w-1/2" idPrefix={`${ID_PREFIX}-members`} label="Corredores" value={`${memberCount}${maxMembers ? ` / ${maxMembers}` : ''}`} />
+                <DetailField className="mb-3 w-1/2 pr-3" idPrefix={`${ID_PREFIX}-fee`} label="Mensualidad" value={membershipFee == null ? 'A confirmar' : formatMonthlyFee(membershipFee)} />
+                {canReceivePayments === false ? (
+                  <View className="mb-3 w-1/2 items-start gap-1" nativeID={`${ID_PREFIX}-payments`} testID={`${ID_PREFIX}-payments`}>
+                    <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-payments-label`} testID={`${ID_PREFIX}-payments-label`}>Cobros</Text>
+                    <StatusTag icon="alert-circle-outline" idPrefix={`${ID_PREFIX}-payments-value`} label="Sin configurar" tone="warn" />
+                  </View>
+                ) : (
+                  <DetailField className="mb-3 w-1/2" idPrefix={`${ID_PREFIX}-payments`} label="Cobros" value={canReceivePayments ? 'Habilitados' : 'A confirmar'} />
+                )}
               </View>
 
               {data?.description ? (
@@ -147,17 +133,12 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                   <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-groups-loading`} testID={`${ID_PREFIX}-groups-loading`}>Cargando grupos…</Text>
                 ) : groupsError || groups.length === 0 ? (
                   <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-groups-empty`} testID={`${ID_PREFIX}-groups-empty`}>
-                    {groupsError ? 'El equipo no expone sus grupos antes de unirte.' : 'Todavía no hay grupos visibles.'}
+                    {groupsError ? 'Vas a ver los grupos cuando te unas.' : 'Todavía no hay grupos visibles.'}
                   </Text>
                 ) : (
-                  <View className="flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-groups-list`} testID={`${ID_PREFIX}-groups-list`}>
+                  <View className="flex-row flex-wrap gap-x-4 gap-y-2" nativeID={`${ID_PREFIX}-groups-list`} testID={`${ID_PREFIX}-groups-list`}>
                     {groups.map((group) => (
-                      <View className="flex-row items-center gap-1.5 rounded-lg bg-surface-light-2 px-2.5 py-1 dark:border-slate-700 dark:bg-slate-900" key={group.id} nativeID={`${ID_PREFIX}-group-${group.id}`} testID={`${ID_PREFIX}-group-${group.id}`}>
-                        <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={13} />
-                        <Text className="text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-group-${group.id}-label`} testID={`${ID_PREFIX}-group-${group.id}-label`}>
-                          {group.name}
-                        </Text>
-                      </View>
+                      <GroupLabel colorIndex={groupColorIndex(group.id, groups)} idPrefix={`${ID_PREFIX}-group-${group.id}`} key={group.id} name={group.name} />
                     ))}
                   </View>
                 )}
@@ -168,13 +149,13 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                   <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-roster-loading`} testID={`${ID_PREFIX}-roster-loading`}>Cargando corredores…</Text>
                 ) : membersError || members.length === 0 ? (
                   <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-roster-empty`} testID={`${ID_PREFIX}-roster-empty`}>
-                    {membersError ? 'El equipo no expone sus corredores antes de unirte.' : 'Todavía no hay corredores visibles.'}
+                    {membersError ? 'Vas a ver a los corredores cuando te unas.' : 'Todavía no hay corredores visibles.'}
                   </Text>
                 ) : (
-                  <View className="flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-roster-list`} testID={`${ID_PREFIX}-roster-list`}>
+                  <View className="flex-row flex-wrap gap-x-4 gap-y-2" nativeID={`${ID_PREFIX}-roster-list`} testID={`${ID_PREFIX}-roster-list`}>
                     {members.slice(0, 8).map((member) => (
-                      <View className="flex-row items-center gap-1.5 rounded-lg bg-surface-light-2 px-2 py-1 dark:border-slate-700 dark:bg-slate-900" key={member.id} nativeID={`${ID_PREFIX}-member-${member.id}`} testID={`${ID_PREFIX}-member-${member.id}`}>
-                        <AvatarPicker fallbackIcon="account" idPrefix={`${ID_PREFIX}-member-${member.id}-avatar`} size={20} uri={member.photoUrl} />
+                      <View className="flex-row items-center gap-1.5" key={member.id} nativeID={`${ID_PREFIX}-member-${member.id}`} testID={`${ID_PREFIX}-member-${member.id}`}>
+                        <PersonAvatar idPrefix={`${ID_PREFIX}-member-${member.id}-avatar`} name={member.name} size={28} uri={member.photoUrl} />
                         <Text className="max-w-[150px] text-xs text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-member-${member.id}-label`} numberOfLines={1} testID={`${ID_PREFIX}-member-${member.id}-label`}>
                           {member.name}
                         </Text>
@@ -205,41 +186,27 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                   />
                 ) : null}
                 {primaryAction ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    className={`h-11 flex-1 flex-row items-center justify-center rounded-xl px-4 active:bg-primary-press ${primaryAction.disabled ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-primary'}`}
-                    disabled={primaryAction.disabled || primaryAction.loading}
-                    nativeID={`${ID_PREFIX}-primary-button`}
+                  <Button
+                    className="flex-1"
+                    disabled={primaryAction.disabled}
+                    idPrefix={`${ID_PREFIX}-primary-button`}
+                    label={primaryAction.label}
+                    level="primary"
+                    loading={primaryAction.loading}
                     onPress={primaryAction.onPress}
-                    testID={`${ID_PREFIX}-primary-button`}
-                  >
-                    {primaryAction.loading ? (
-                      <ActivityIndicator color={primaryAction.disabled ? colors.onSurfaceVariant : colors.onPrimary} size="small" />
-                    ) : (
-                      <Text className={`text-sm font-bold ${primaryAction.disabled ? 'text-muted-light dark:text-slate-400' : 'text-on-primary'}`} nativeID={`${ID_PREFIX}-primary-label`} testID={`${ID_PREFIX}-primary-label`}>
-                        {primaryAction.label}
-                      </Text>
-                    )}
-                  </Pressable>
+                  />
                 ) : null}
               </View>
             ) : (
-              <Pressable
-                accessibilityRole="button"
-                className={`h-11 w-full flex-row items-center justify-center rounded-xl px-4 active:bg-primary-press ${joinState.disabled ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-primary'}`}
-                disabled={joinState.disabled || requesting}
-                nativeID={`${ID_PREFIX}-join-button`}
+              <Button
+                className="w-full"
+                disabled={joinState.disabled}
+                idPrefix={`${ID_PREFIX}-join-button`}
+                label={joinState.label}
+                level="primary"
+                loading={requesting}
                 onPress={() => onRequest(team)}
-                testID={`${ID_PREFIX}-join-button`}
-              >
-                {requesting ? (
-                  <ActivityIndicator color={joinState.disabled ? colors.onSurfaceVariant : colors.onPrimary} size="small" />
-                ) : (
-                  <Text className={`text-sm font-bold ${joinState.disabled ? 'text-muted-light dark:text-slate-400' : 'text-on-primary'}`} nativeID={`${ID_PREFIX}-join-label`} testID={`${ID_PREFIX}-join-label`}>
-                    {joinState.label}
-                  </Text>
-                )}
-              </Pressable>
+              />
             )}
           </View>
         </View>

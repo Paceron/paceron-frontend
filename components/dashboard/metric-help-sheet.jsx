@@ -2,6 +2,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { IconButton } from '../shared/icon-button.jsx';
 import { metricHelp } from '../../utils/metric-help.js';
 
 // Ventana de ayuda de una métrica. Es el "Más información" del tooltip: la
@@ -81,17 +82,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
             >
               {metric.title}
             </Text>
-            <Pressable
-              accessibilityLabel="Cerrar la ayuda"
-              accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-light-3 dark:active:bg-slate-800"
-              hitSlop={4}
-              nativeID={`${id}-close`}
-              onPress={onClose}
-              testID={`${id}-close`}
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={20} />
-            </Pressable>
+            <IconButton icon="close" idPrefix={`${id}-close`} label="Cerrar la ayuda" onPress={onClose} size={44} variant="ghost" />
           </View>
 
           <ScrollView
@@ -121,7 +112,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
                 nativeID={`${id}-footer`}
                 testID={`${id}-footer`}
               >
-                Los números se calculan en el servidor con los datos de tus series. Esta guía explica de dónde sale cada uno; no cambia ningún valor.
+                Los números salen de las series registradas. Esta guía explica cómo se calcula cada uno; no cambia ningún valor.
               </Text>
             </View>
           </ScrollView>
@@ -138,7 +129,7 @@ function renderSection(section, index, id) {
     case 'heading':
       return (
         <Text
-          className="mt-5 text-[11px] font-bold text-green-800 dark:text-primary"
+          className="mt-5 text-sm font-bold text-accent-deep dark:text-primary"
           key={base}
           nativeID={base}
           testID={base}
@@ -150,13 +141,13 @@ function renderSection(section, index, id) {
     case 'formula':
       return (
         <View
-          className="mt-2 rounded-xl border border-green-300 bg-green-50 px-3 py-2 dark:border-green-700 dark:bg-green-950/40"
+          className="mt-2 rounded-xl bg-primary-tint-subtle px-3 py-2 dark:bg-primary/10"
           key={base}
           nativeID={base}
           testID={base}
         >
           <Text
-            className="text-[13px] font-semibold leading-5 text-green-950 dark:text-green-100"
+            className="text-[13px] font-semibold leading-5 text-on-light dark:text-slate-100"
             nativeID={`${base}-text`}
             testID={`${base}-text`}
           >
@@ -234,12 +225,12 @@ function renderSection(section, index, id) {
               testID={`${base}-item-${itemIndex}`}
             >
               <View
-                className="mt-0.5 h-5 w-5 items-center justify-center rounded-full bg-green-700 dark:bg-green-600"
+                className="mt-0.5 h-5 w-5 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15"
                 nativeID={`${base}-item-${itemIndex}-number`}
                 testID={`${base}-item-${itemIndex}-number`}
               >
                 <Text
-                  className="text-[11px] font-bold text-white"
+                  className="text-[11px] font-bold text-on-primary-tint dark:text-primary"
                   nativeID={`${base}-item-${itemIndex}-number-text`}
                   testID={`${base}-item-${itemIndex}-number-text`}
                 >
@@ -269,7 +260,7 @@ function renderSection(section, index, id) {
               testID={`${base}-item-${itemIndex}`}
             >
               <Text
-                className="text-[13px] leading-5 text-green-700 dark:text-primary"
+                className="text-[13px] leading-5 text-accent-deep dark:text-primary"
                 nativeID={`${base}-item-${itemIndex}-bullet`}
                 testID={`${base}-item-${itemIndex}-bullet`}
               >
@@ -299,14 +290,14 @@ function renderSection(section, index, id) {
     case 'note':
       return (
         <View
-          className="mt-3 rounded-xl border-l-2 border-green-600 bg-surface-light-2 px-3 py-2 dark:border-primary dark:bg-slate-800/60"
+          className="mt-3 rounded-xl bg-surface-light-2 px-3 py-2 dark:bg-surface-2"
           key={base}
           nativeID={base}
           testID={base}
         >
           {section.title ? (
             <Text
-              className="text-[11px] font-bold text-green-800 dark:text-primary"
+              className="text-xs font-bold text-accent-deep dark:text-primary"
               nativeID={`${base}-title`}
               testID={`${base}-title`}
             >

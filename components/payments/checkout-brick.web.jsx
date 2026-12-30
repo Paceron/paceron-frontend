@@ -3,6 +3,11 @@ import { View } from 'react-native';
 import { initMercadoPago, Payment, StatusScreen } from '@mercadopago/sdk-react';
 import { processPayment } from '../../services/payments.js';
 import { toProcessPaymentPayload, toPaymentModel } from '../../services/normalizers.js';
+import { useThemeColors } from '../../theme/colors.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
+import { paymentOutcome } from '../../utils/payment-outcome.js';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
+import { PaymentOutcomeNotice } from './payment-outcome-notice.jsx';
 
 // customization.paymentMethods es requerido por el SDK (@mercadopago/sdk-react
 // type.d.ts) — sin él el Brick rechaza la inicialización contra la API real
@@ -13,9 +18,7 @@ import { toProcessPaymentPayload, toPaymentModel } from '../../services/normaliz
 // Mercado Pago / Mercado Crédito no manda formData (handleSubmit lee
 // formData.token) y además confirma por redirect + webhook, que no está
 // cableado. Mostrarlos solo llevaba a un error.
-// Constante de módulo para que sea la misma referencia en cada render (ver
-// el comentario de CheckoutBrick).
-const PAYMENT_CUSTOMIZATION = { paymentMethods: { creditCard: 'all', debitCard: 'all' } };
+const PAYMENT_METHODS = { creditCard: 'all', debitCard: 'all' };
 
 // Brick real de Mercado Pago, sin chrome propio — lo envuelve
 // checkout-flow.web.jsx (modal) para los callers normales de la app web, o
@@ -30,8 +33,12 @@ const PAYMENT_CUSTOMIZATION = { paymentMethods: { creditCard: 'all', debitCard: 
 // de Mercado Pago del ENTRENADOR y cobrar con split. Sin él el pago se cobra
 // con el token de Paceron y la plata no le llega al entrenador, sin ningún
 // error visible. Los callers de tier/testbed no lo pasan y siguen igual.
-export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, marketplace, concept, onApproved, onError }) {
-  const [approvedPaymentId, setApprovedPaymentId] = useState(null);
+export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, marketplace, concept, onApproved, onPending, onError }) {
+  const colors = useThemeColors();
+  const { colorScheme } = useThemeMode();
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     initMercadoPago(publicKey);
@@ -46,12 +53,37 @@ export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, 
   // objetos van memoizados por sus valores y los callbacks son estables y
   // leen las props actuales desde un ref.
   const latest = useRef({});
-  latest.current = { preferenceId, installmentId, concept, onApproved, onError };
+  latest.current = { preferenceId, installmentId, concept, onApproved, onPending, onError };
 
   const initialization = useMemo(
     () => ({ amount, preferenceId, ...(marketplace ? { marketplace: true } : {}) }),
     [amount, preferenceId, marketplace],
   );
+
+  // En claro, el color base es el verde profundo: la lima no contrasta.
+  const customization = useMemo(() => {
+    const dark = colorScheme === 'dark';
+    return {
+      paymentMethods: PAYMENT_METHODS,
+      visual: {
+        style: {
+          theme: dark ? 'dark' : 'default',
+          customVariables: {
+            baseColor: colors.accent,
+            buttonTextColor: dark ? colors.onPrimary : '#ffffff',
+            formBackgroundColor: colors.surface,
+            inputBackgroundColor: colors.surface,
+            textPrimaryColor: colors.onSurface,
+            textSecondaryColor: colors.onSurfaceVariant,
+            errorColor: colors.error,
+            successColor: colors.ok,
+            outlinePrimaryColor: colors.accent,
+            outlineSecondaryColor: colors.outlineVariant,
+          },
+        },
+      },
+    };
+  }, [colorScheme, colors]);
 
   // El Brick espera que onSubmit devuelva una Promise: resuelve para que
   // el brick muestre su propio estado de éxito, rechaza para que
@@ -70,8 +102,10 @@ export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, 
     }))
       .then((dto) => {
         const payment = toPaymentModel(dto);
-        setApprovedPaymentId(payment.paymentId);
-        latest.current.onApproved?.(payment);
+        const outcome = paymentOutcome(payment.status);
+        setResult({ outcome, paymentId: payment.paymentId });
+        if (outcome === 'approved') latest.current.onApproved?.(payment);
+        if (outcome === 'pending') latest.current.onPending?.(payment);
       })
       .catch((error) => {
         latest.current.onError?.(error);
@@ -80,9 +114,19 @@ export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, 
   }, []);
 
   const handleError = useCallback((error) => {
+    setReady(true);
     latest.current.onError?.(error);
   }, []);
 
+  const handleReady = useCallback(() => setReady(true), []);
+
+  const handleRetry = () => {
+    setResult(null);
+    setReady(false);
+    setAttempt((n) => n + 1);
+  };
+
+  const approvedPaymentId = result?.outcome === 'approved' ? result.paymentId : null;
   const statusInitialization = useMemo(() => ({ paymentId: approvedPaymentId }), [approvedPaymentId]);
 
   if (approvedPaymentId) {
@@ -93,12 +137,23 @@ export function CheckoutBrick({ preferenceId, publicKey, amount, installmentId, 
     );
   }
 
+  if (result) return <PaymentOutcomeNotice onRetry={handleRetry} outcome={result.outcome} />;
+
   return (
     <View nativeID="checkout-brick-payment" testID="checkout-brick-payment">
+      {ready ? null : (
+        <View className="gap-3" nativeID="checkout-brick-loading" testID="checkout-brick-loading">
+          <SkeletonBlock height={56} nativeID="checkout-brick-loading-method" testID="checkout-brick-loading-method" width="100%" />
+          <SkeletonBlock height={220} nativeID="checkout-brick-loading-form" testID="checkout-brick-loading-form" width="100%" />
+          <SkeletonBlock height={48} nativeID="checkout-brick-loading-button" testID="checkout-brick-loading-button" width="100%" />
+        </View>
+      )}
       <Payment
-        customization={PAYMENT_CUSTOMIZATION}
+        customization={customization}
         initialization={initialization}
+        key={attempt}
         onError={handleError}
+        onReady={handleReady}
         onSubmit={handleSubmit}
       />
     </View>

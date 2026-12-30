@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { useQueryClient } from '@tanstack/react-query';
+import { ErrorState } from '../shared/error-state.jsx';
 import { useAdminRoles, useAdminTiers, useAdminAccessMutations } from '../../hooks/use-admin-access.js';
 import { formatTierName } from '../../utils/tier-name.js';
 import { roleNames } from '../../utils/user-account-status.js';
@@ -18,8 +20,9 @@ import { EditTierModal } from './edit-tier-modal.jsx';
 // EXISTENTE -- crear tiers nuevos desde cero queda fuera de alcance, mismo
 // criterio que Accesos y permisos.
 export function PlansPricingTab() {
-  const { roles } = useAdminRoles();
-  const { tiers, loading } = useAdminTiers();
+  const queryClient = useQueryClient();
+  const { roles, error: rolesError } = useAdminRoles();
+  const { tiers, loading, error: tiersError, refetch: refetchTiers } = useAdminTiers();
   const { update } = useAdminAccessMutations();
   const [editingTier, setEditingTier] = useState(null);
 
@@ -40,6 +43,7 @@ export function PlansPricingTab() {
   return (
     <View nativeID="admin-plans" testID="admin-plans">
       {loading ? <SkeletonBlock height={240} nativeID="admin-plans-loading" rounded="rounded-2xl" testID="admin-plans-loading" width="100%" />
+        : rolesError || tiersError ? <ErrorState idPrefix="admin-plans-error" message="No pudimos cargar los planes." onRetry={() => { queryClient.invalidateQueries({ queryKey: ['admin-roles'] }); refetchTiers(); }} />
         : !roleGroups.length ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-empty" testID="admin-plans-empty">Todavía no hay planes cargados.</Text>
           : roleGroups.map(({ role, tiers: roleTiers }) => {
             const locked = isProtectedTierRole(role.name);

@@ -3,15 +3,10 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { useThemeColors } from '../../theme/colors.js';
 import { getWorkoutFeedbackPoints } from '../../services/runnerSession.js';
 import { LiveTrajectoryMap } from './live-trajectory-map';
+import { Button } from '../shared/button.jsx';
 
-// Mapa real de una serie ya registrada -- reemplaza al dibujo abstracto que
-// tenía trajectory-sketch.jsx, con el mismo mapa real que ya usan las
-// pantallas en vivo y el detalle de intento de competencia
-// (LiveTrajectoryMap). Mismo fetch bajo demanda que ya tenía el sketch viejo
-// (GET /workout-feedback/:id/points por feedbackId, un fetch por serie, a
-// propósito -- ver docs/superpowers/specs/2026-10-29-session-review-real-map-design.md,
-// "Qué cambió respecto a la idea original": no hay forma de traer varias
-// series de una sin pedir de más).
+// Mapa de una serie ya registrada. Los puntos se piden recién al abrirla (GET
+// /workout-feedback/:id/points): la lista de feedback solo trae `points_count`.
 //
 // `hideReferenceLine` siempre activo -- no hay "ruta planificada" que
 // mostrar acá, solo lo que pasó. Inicio Y fin SIEMPRE presentes (a
@@ -24,6 +19,7 @@ import { LiveTrajectoryMap } from './live-trajectory-map';
 export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, onMapTouchEnd }) {
   const colors = useThemeColors();
   const [state, setState] = useState({ loading: false, points: null, error: null });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!feedbackId || !pointsCount) return;
@@ -41,7 +37,7 @@ export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, 
     return () => {
       cancelled = true;
     };
-  }, [feedbackId, pointsCount]);
+  }, [feedbackId, pointsCount, attempt]);
 
   if (!pointsCount) {
     return (
@@ -67,6 +63,7 @@ export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, 
         <Text className="text-xs text-amber-700 dark:text-amber-400" nativeID="session-review-trajectory-error-label" testID="session-review-trajectory-error-label">
           No pudimos dibujar la trayectoria.
         </Text>
+        <Button className="mt-2 self-start" icon="refresh" idPrefix="session-review-trajectory-retry" label="Reintentar" onPress={() => setAttempt((v) => v + 1)} size="sm" />
       </View>
     );
   }

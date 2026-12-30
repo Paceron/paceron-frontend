@@ -3,7 +3,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from './button.jsx';
 
-// Confirmación de cancelar un cambio de tier con pago pendiente
+// Confirmación de cancelar un cambio de plan con pago pendiente
 // (sub first_payment_pending). Mismo patrón visual que
 // DiscardChangesModal (paleta ámbar: perdés el cambio en curso), con
 // `loading` porque dispara una request de cancelación al backend.
@@ -35,12 +35,12 @@ export function CancelPendingPaymentModal({ visible, tierName, onCancel, onConfi
         <Pressable className="w-full max-w-md rounded-2xl border border-amber-300 bg-surface-light p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface" nativeID="cancel-pending-payment-modal-card" onPress={() => {}} testID="cancel-pending-payment-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="cancel-pending-payment-modal-header" testID="cancel-pending-payment-modal-header">
             <Text className="text-lg font-bold text-amber-700 dark:text-amber-400" nativeID="cancel-pending-payment-modal-title" testID="cancel-pending-payment-modal-title">
-              Cancelar cambio de tier
+              Cancelar cambio de plan
             </Text>
           </View>
 
           <Text className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="cancel-pending-payment-modal-description" testID="cancel-pending-payment-modal-description">
-            ¿Estás seguro de que querés cancelar el cambio de tier{tierName ? ` a ${tierName}` : ''}? Se va a cancelar el pago pendiente y vas a poder elegir otro tier.
+            ¿Estás seguro de que querés cancelar el cambio de plan{tierName ? ` a ${tierName}` : ''}? Se va a cancelar el pago pendiente y vas a poder elegir otro plan.
           </Text>
 
           <View className="flex-row gap-3" nativeID="cancel-pending-payment-modal-actions" testID="cancel-pending-payment-modal-actions">

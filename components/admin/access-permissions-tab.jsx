@@ -1,5 +1,7 @@
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
+import { ErrorState } from '../shared/error-state.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAdminRoles, useAdminTiers, useAdminPermissionsCatalog, useTierPermissionsMatrix, useAdminAccessMutations } from '../../hooks/use-admin-access.js';
 import { formatTierName } from '../../utils/tier-name.js';
@@ -50,14 +52,18 @@ function PermissionToggle({ assigned, disabled, loading, onPress, id }) {
 // permiso/rol nuevo sin código que lo verifique en ningún lado no hace
 // nada; ver docs/superpowers/plans/2026-12-19-system-admin-module.md).
 export function AccessPermissionsTab() {
-  const { roles } = useAdminRoles();
-  const { tiers, loading: loadingTiers } = useAdminTiers();
-  const { permissions, loading: loadingPermissions } = useAdminPermissionsCatalog();
+  const queryClient = useQueryClient();
+  const { roles, error: rolesError } = useAdminRoles();
+  const { tiers, loading: loadingTiers, error: tiersError } = useAdminTiers();
+  const { permissions, loading: loadingPermissions, error: permissionsError } = useAdminPermissionsCatalog();
   const tierIds = tiers.map((t) => t.id);
   const { permissionIdsByTier, loading: loadingMatrix } = useTierPermissionsMatrix(tierIds);
   const { assign, unassign } = useAdminAccessMutations();
 
   const loading = loadingTiers || loadingPermissions || loadingMatrix;
+
+  const failed = Boolean(rolesError || tiersError || permissionsError);
+  const retry = () => ['admin-roles', 'admin-tiers', 'admin-permissions-catalog'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
 
   const roleGroups = roles
     .map((role) => ({ role, tiers: tiers.filter((t) => t.roleId === role.id).sort((a, b) => a.hierarchy - b.hierarchy) }))
@@ -92,6 +98,8 @@ export function AccessPermissionsTab() {
             <SkeletonBlock key={i} height={40} nativeID={`admin-access-skeleton-${i}`} rounded="rounded-lg" testID={`admin-access-skeleton-${i}`} />
           ))}
         </View>
+      ) : failed ? (
+        <ErrorState idPrefix="admin-access-error" message="No pudimos cargar los planes y permisos." onRetry={retry} />
       ) : !orderedTiers.length || !permissions.length ? (
         <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-access-empty" testID="admin-access-empty">
           Todavía no hay planes o permisos cargados.

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { useEnrollTotp, useVerifyTotp } from '../../hooks/use-totp.js';
+import { Button } from './button.jsx';
 import { OtpInput } from '../forms/otp-input.jsx';
 import { validateOtpCode } from '../../utils/otp-validators.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
@@ -103,37 +104,9 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
 
       <View className="flex-row gap-3" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
         {onCancel && (
-          <Pressable
-            className="h-12 flex-1 flex-row items-center justify-center rounded-xl bg-surface-light-2 active:opacity-80 hover:opacity-90 dark:bg-slate-800"
-            disabled={verifyMutation.isPending}
-            nativeID={`${idPrefix}-cancel-button`}
-            onPress={onCancel}
-            testID={`${idPrefix}-cancel-button`}
-          >
-            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
-              Cancelar
-            </Text>
-          </Pressable>
+          <Button className="flex-1" disabled={verifyMutation.isPending} idPrefix={`${idPrefix}-cancel-button`} label="Cancelar" onPress={onCancel} size="lg" />
         )}
-        <Pressable
-          className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl ${!validateOtpCode(code) ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-          disabled={verifyMutation.isPending}
-          nativeID={`${idPrefix}-confirm-button`}
-          onPress={handleVerify}
-          testID={`${idPrefix}-confirm-button`}
-        >
-          {verifyMutation.isPending ? (
-            <ActivityIndicator color={colors.onPrimary} size="small" />
-          ) : (
-            <Text
-              className={`text-sm font-semibold ${!validateOtpCode(code) ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
-              nativeID={`${idPrefix}-confirm-label`}
-              testID={`${idPrefix}-confirm-label`}
-            >
-              Confirmar
-            </Text>
-          )}
-        </Pressable>
+        <Button className="flex-1" idPrefix={`${idPrefix}-confirm-button`} label="Confirmar" level="primary" loading={verifyMutation.isPending} onPress={handleVerify} size="lg" />
       </View>
     </View>
   );

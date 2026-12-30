@@ -100,7 +100,7 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
 // "Cancelar" pasan a ser por asignación ahí. "Vaciar día", "Estampar
 // plan" y "Desplazar desde acá" siguen siendo del día completo y viven
 // en el pie, igual que antes (§10.3 de la spec).
-export function GroupDayContentModal({ visible, assignments, date, teamId, groupId, closed, onClose, onClear, onCancel, onSelect, onShift, onStamp }) {
+export function GroupDayContentModal({ groups, visible, assignments, date, teamId, groupId, closed, onClose, onClear, onCancel, onSelect, onShift, onStamp }) {
   const router = useRouter();
   const isNarrowWeb = useIsNarrowWeb();
   const isWideLayout = isWeb && !isNarrowWeb;
@@ -157,11 +157,14 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
           testID={`${idPrefix}-card`}
         >
           <ScrollView contentContainerClassName="gap-2 p-4" nativeID={`${idPrefix}-scroll`} testID={`${idPrefix}-scroll`}>
-            <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
-              {formatWeekdayLabel(date)} {formatDisplayDate(date)}
-            </Text>
+            <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+              <Text accessibilityRole="header" className="flex-1 text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
+                {formatWeekdayLabel(date)} {formatDisplayDate(date)}
+              </Text>
+              <IconButton icon="close" iconSize={18} idPrefix={`${idPrefix}-close`} label="Cerrar" onPress={handleClose} size={44} />
+            </View>
 
-            <DayGrid assignments={list} onSelectAssignment={setSelected} />
+            <DayGrid assignments={list} groups={groups} onSelectAssignment={setSelected} />
 
             <View className={`mt-2 gap-2 ${isWideLayout ? 'flex-row flex-wrap' : ''}`} nativeID={`${idPrefix}-actions-grid`} testID={`${idPrefix}-actions-grid`}>
               {!closed ? <Button icon="stamper" idPrefix={`${idPrefix}-stamp`} label="Estampar plan" level="tonal" onPress={handleStamp} /> : null}

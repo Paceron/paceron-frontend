@@ -108,11 +108,12 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
 
   return (
     <Modal animationType="fade" nativeID={`${idPrefix}-modal`} onRequestClose={handleRequestClose} testID={`${idPrefix}-modal`} transparent visible={visible}>
-      <Pressable className={`flex-1 bg-black/50 ${isWeb ? 'items-center justify-center px-4' : 'items-end'}`} nativeID={`${idPrefix}-backdrop`} onPress={handleRequestClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable
-          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'h-full w-full max-w-lg bg-surface-light dark:bg-surface'}
+      {/* Hermanos para que la grilla se pueda desplazar en Android. */}
+      <View className={`flex-1 ${isWeb ? 'items-center justify-center px-4' : ''}`} nativeID={`${idPrefix}-layer`} testID={`${idPrefix}-layer`}>
+        <Pressable className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={handleRequestClose} testID={`${idPrefix}-backdrop`} />
+        <View
+          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'absolute bottom-0 right-0 top-0 w-full max-w-lg bg-surface-light dark:bg-surface'}
           nativeID={`${idPrefix}-card`}
-          onPress={() => {}}
           testID={`${idPrefix}-card`}
         >
           <SafeAreaView className={isWeb ? 'flex-1' : 'flex-1 p-4'} edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
@@ -144,8 +145,8 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
               />
             </ScrollView>
           </SafeAreaView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
 
       <DiscardChangesModal onCancel={() => setDiscardVisible(false)} onConfirm={() => { setDiscardVisible(false); setSelectedIds(new Set()); onClose(); }} visible={discardVisible} />
 

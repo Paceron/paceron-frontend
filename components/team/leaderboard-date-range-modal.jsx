@@ -34,7 +34,7 @@ export function LeaderboardDateRangeModal({ visible, initialFrom, initialTo, onC
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="leaderboard-date-range-modal-backdrop" onPress={onCancel} testID="leaderboard-date-range-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="leaderboard-date-range-modal-card" onPress={() => {}} testID="leaderboard-date-range-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="leaderboard-date-range-modal-header" testID="leaderboard-date-range-modal-header">
-            <Text className="text-base font-bold text-on-light dark:text-white" nativeID="leaderboard-date-range-modal-title" testID="leaderboard-date-range-modal-title">
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="leaderboard-date-range-modal-title" testID="leaderboard-date-range-modal-title">
               Rango personalizado
             </Text>
           </View>
@@ -52,17 +52,7 @@ export function LeaderboardDateRangeModal({ visible, initialFrom, initialTo, onC
 
           <View className="mt-2 flex-row gap-3" nativeID="leaderboard-date-range-modal-actions" testID="leaderboard-date-range-modal-actions">
             <Button className="flex-1" idPrefix="leaderboard-date-range-modal-cancel-button" label="Cancelar" onPress={onCancel} />
-            <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-xl hover:bg-primary-hover active:bg-primary-press ${canApply ? 'bg-primary' : 'bg-surface-light-3 dark:bg-slate-700'}`}
-              disabled={!canApply}
-              nativeID="leaderboard-date-range-modal-apply-button"
-              onPress={() => onConfirm(fromDate, toDate)}
-              testID="leaderboard-date-range-modal-apply-button"
-            >
-              <Text className="text-sm font-semibold text-white" nativeID="leaderboard-date-range-modal-apply-label" testID="leaderboard-date-range-modal-apply-label">
-                Aplicar
-              </Text>
-            </Pressable>
+            <Button className="flex-1" disabled={!canApply} idPrefix="leaderboard-date-range-modal-apply-button" label="Aplicar" level="primary" onPress={() => onConfirm(fromDate, toDate)} />
           </View>
         </Pressable>
       </Pressable>

@@ -39,12 +39,12 @@ export function ComplianceChart({ sessions, onSelectSession }) {
             <G key={bar.sessionInstanceId} {...pressProps(onSelectSession && (() => onSelectSession(bar.sessionInstanceId)))}>
               <Rect fill={COMPLIANCE_TONE_FILL[bar.tone]} height={bar.height} rx={Math.min(4, bar.width / 2)} width={bar.width} x={bar.x} y={bar.y} />
               {bar.showValue ? (
-                <SvgText fill={colors.onSurfaceVariant} fontSize={10} fontWeight="600" textAnchor="middle" x={bar.x + bar.width / 2} y={Math.max(bar.y - 4, 10)}>
+                <SvgText fill={colors.onSurfaceVariant} fontSize={11} fontWeight="600" textAnchor="middle" x={bar.x + bar.width / 2} y={Math.max(bar.y - 4, 10)}>
                   {`${Math.round(bar.compliancePct)}%`}
                 </SvgText>
               ) : null}
               {bar.showLabel ? (
-                <SvgText fill={colors.onSurfaceVariant} fontSize={10} textAnchor="middle" x={Math.min(Math.max(bar.x + bar.width / 2, 14), width - 14)} y={bar.labelY}>
+                <SvgText fill={colors.onSurfaceVariant} fontSize={11} textAnchor="middle" x={Math.min(Math.max(bar.x + bar.width / 2, 14), width - 14)} y={bar.labelY}>
                   {shortDateLabel(bar.date)}
                 </SvgText>
               ) : null}

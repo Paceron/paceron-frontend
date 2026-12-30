@@ -37,6 +37,7 @@ const SPEED_HINT = 'Se recalcula automáticamente al modificar Distancia Objetiv
 // salía de las claves de EXERCISE_KIND_META y eran dos listas que podían
 // desincronizarse en silencio.
 function KindIconPicker({ idPrefix, value, onChange }) {
+  const colors = useThemeColors();
   return (
     // flex-wrap, NO ScrollView horizontal. El ScrollView resolvía el desborde
     // pero MATABA los tooltips: react-native-web le fuerza `overflowY: hidden`
@@ -68,13 +69,14 @@ function KindIconPicker({ idPrefix, value, onChange }) {
             // inactivos a w-11 el caso más largo —"Velocidad en distancia"—
             // se pasaba 30px y la fila se partía en dos.
             className={`flex-row items-center justify-center gap-1.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 ${active ? `h-10 px-3 ${meta.bg}` : 'h-9 w-9 bg-surface-light-2 dark:bg-slate-800'}`}
+            hitSlop={4}
             key={kind}
             nativeID={segId}
             onPress={() => onChange(kind)}
             testID={segId}
           >
             <MaterialCommunityIcons
-              color={active ? meta.iconColor : '#94a3b8'}
+              color={active ? meta.iconColor : colors.onSurfaceVariant}
               name={meta.icon}
               size={active ? 20 : 16}
             />
@@ -330,7 +332,7 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
               card no tenía forma de exponer el contenido que quedara
               tapado por esa altura máxima en pantallas chicas (mobile) —
               una View sola no scrollea, por más que el padre la recorte. */}
-          <ScrollView nativeID="create-exercise-modal-scroll" showsVerticalScrollIndicator={false} testID="create-exercise-modal-scroll">
+          <ScrollView keyboardShouldPersistTaps="handled" nativeID="create-exercise-modal-scroll" showsVerticalScrollIndicator={false} testID="create-exercise-modal-scroll">
           <View className="gap-3" nativeID="create-exercise-modal-fields" testID="create-exercise-modal-fields">
             <InputField autoFocus={!isWeb && visible} className="mb-0" dense error={errors.name} label="Nombre" onChange={setName} placeholder="Ej. Fartlek de martes" required value={name} />
             <InputField className="mb-0" dense hideErrorRow label="Descripción (opcional)" onChange={setDescription} placeholder="Para qué sirve, cómo se hace." value={description} />

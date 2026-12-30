@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
 import { Button } from '../shared/button.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 
 // Selector de corredor del entrenador (web) para "Ver registros" de un día
 // pasado (spec 2026-09-24, sección 4). Lista de atletas del equipo con
@@ -67,9 +68,7 @@ export function AthletePickerModal({ visible, onClose, teamId, excludeUserId, ti
               value={query}
             />
             {query ? (
-              <Pressable nativeID="athlete-picker-modal-clear-button" onPress={clearQuery} testID="athlete-picker-modal-clear-button">
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close-circle" size={16} />
-              </Pressable>
+              <IconButton icon="close-circle" iconSize={16} idPrefix="athlete-picker-modal-clear-button" label="Borrar búsqueda" onPress={clearQuery} size={28} variant="ghost" />
             ) : null}
           </View>
 

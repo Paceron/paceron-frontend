@@ -8,6 +8,7 @@ import { assignmentStart, assignmentTitle } from '../../utils/calendar-board.js'
 import { groupColorIndex } from '../../utils/group-color.js';
 import { GroupLabel } from '../shared/group-label.jsx';
 import { Button } from '../shared/button.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 
 const PREVIEW_COUNT = 5;
 
@@ -74,9 +75,12 @@ export function UpcomingTrainingsGrid({ trainings, groups, role, loading, isFetc
             nativeID="upcoming-trainings-grid-see-all-modal-card"
             testID="upcoming-trainings-grid-see-all-modal-card"
           >
-            <Text className="mb-3 text-lg font-bold text-on-light dark:text-white" nativeID="upcoming-trainings-grid-see-all-modal-title" testID="upcoming-trainings-grid-see-all-modal-title">
-              Lo que sigue
-            </Text>
+            <View className="mb-3 flex-row items-center justify-between gap-3" nativeID="upcoming-trainings-grid-see-all-modal-header" testID="upcoming-trainings-grid-see-all-modal-header">
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="upcoming-trainings-grid-see-all-modal-title" testID="upcoming-trainings-grid-see-all-modal-title">
+                Lo que sigue
+              </Text>
+              <IconButton icon="close" idPrefix="upcoming-trainings-grid-see-all-modal-close" label="Cerrar" onPress={() => setSeeAllVisible(false)} size={44} variant="ghost" />
+            </View>
             <ScrollView nativeID="upcoming-trainings-grid-see-all-modal-scroll" testID="upcoming-trainings-grid-see-all-modal-scroll">
               <View nativeID="upcoming-trainings-grid-see-all-modal-list" testID="upcoming-trainings-grid-see-all-modal-list">
                 {visibleTrainings.map((training, index) => <UpcomingRow first={index === 0} groups={groups} key={training.id} onPress={() => select(training)} role={role} training={training} />)}

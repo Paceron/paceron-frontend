@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { chunkWeeks, planDayTone } from '../../utils/catalog-usage.js';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Lleno es presencial, borde punteado es asíncrona, sin relleno es descanso.
 const TONE = {
@@ -27,6 +28,7 @@ export function PlanStrip({ days, idPrefix }) {
 }
 
 function DayCell({ day, sessionsById, selected, onPress, wide }) {
+  const colors = useThemeColors();
   const tone = planDayTone(day);
   const id = `plan-day-cell-${day.sequenceNo}`;
   const first = day.activities[0];
@@ -41,7 +43,7 @@ function DayCell({ day, sessionsById, selected, onPress, wide }) {
         className={`min-h-[84px] rounded-xl border p-2 hover:opacity-80 active:opacity-70 ${TONE[tone]}`}
         nativeID={id}
         onPress={onPress}
-        style={selected ? { outlineColor: '#3c6b12', borderWidth: 2, borderStyle: 'solid', borderColor: '#3c6b12' } : undefined}
+        style={selected ? { outlineColor: colors.accent, borderWidth: 2, borderStyle: 'solid', borderColor: colors.accent } : undefined}
         testID={id}
       >
         <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${id}-number`} testID={`${id}-number`}>Día {day.sequenceNo}</Text>

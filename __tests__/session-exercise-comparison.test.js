@@ -23,6 +23,7 @@ jest.mock('../hooks/use-dashboard-session-comparison.js', () => ({
 }));
 
 jest.mock('../theme/colors.js', () => ({ useThemeColors: () => ({ primary: '#000', onSurfaceVariant: '#666' }) }));
+jest.mock('../providers/theme-provider.jsx', () => ({ useThemeMode: () => ({ colorScheme: 'light' }) }));
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../components/forms/searchable-picker-field.jsx', () => ({ SearchablePickerField: () => null }));
 jest.mock('../components/forms/responsive-select-field.jsx', () => ({ ResponsiveSelectField: () => null }));
@@ -30,7 +31,7 @@ jest.mock('../components/dashboard/dashboard-date-field.jsx', () => ({ Dashboard
 jest.mock('../components/shared/segmented-control.jsx', () => ({ SegmentedControl: () => null }));
 jest.mock('../components/dashboard/session-comparison-chart.jsx', () => ({
   SessionComparisonChart: () => null,
-  SESSION_SIDE_COLORS: { a: '#aaa', b: '#bbb' },
+  useSessionSideColors: () => ({ a: '#aaa', b: '#bbb' }),
 }));
 
 // eslint-disable-next-line import/first -- Register the component dependencies' test doubles before importing it.

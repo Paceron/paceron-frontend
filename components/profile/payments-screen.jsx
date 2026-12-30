@@ -146,8 +146,8 @@ function PaymentsScreenContent() {
       const payload = data.kind === 'tier'
         ? toCreatePreferencePayload({
           concept: 'subscription',
-          description: 'Cuota de suscripción de tier',
-          items: [{ title: 'Cuota mensual de tier', quantity: 1, unitPrice: data.amount }],
+          description: 'Cuota de suscripción del plan',
+          items: [{ title: 'Cuota mensual del plan', quantity: 1, unitPrice: data.amount }],
           installmentId: data.installmentId,
         })
         : toCreatePreferencePayload({
@@ -211,6 +211,11 @@ function PaymentsScreenContent() {
     }
   };
 
+  // En proceso: la cuota sigue impaga hasta que se acredite.
+  const handleUpcomingPending = () => {
+    queryClient.invalidateQueries({ queryKey: PAYMENT_HISTORY_KEYS.history(userId) });
+  };
+
   const handleUpcomingCheckoutError = (error) => {
     setCheckoutData(null);
     Toast.show({ type: 'error', text1: 'Error en el checkout', text2: error?.message });
@@ -247,6 +252,16 @@ function PaymentsScreenContent() {
     );
   }
 
+  const hasFilters = activeTab === 'received'
+    ? Boolean(teamId || payerId || receivedStatus || dateFrom || dateTo)
+    : Boolean(historyType || historyStatus);
+  const clearFilters = () => {
+    const setters = activeTab === 'received'
+      ? [setTeamId, setPayerId, setReceivedStatus, setDateFrom, setDateTo]
+      : [setHistoryType, setHistoryStatus];
+    setters.forEach((set) => set(''));
+  };
+
   const list = (
     <PaymentsList
       failed={activeList.failed}
@@ -256,6 +271,7 @@ function PaymentsScreenContent() {
       loadMore={activeList.loadMore}
       loading={activeList.loading}
       loadingMore={activeList.loadingMore}
+      onClearFilters={hasFilters ? clearFilters : undefined}
       onReceipt={handleReceipt}
       onRetry={() => activeList.refetch()}
       receiptBusyId={receiptBusyId}
@@ -339,6 +355,7 @@ function PaymentsScreenContent() {
             onApproved={handleUpcomingApproved}
             onCancel={handleUpcomingCheckoutCancel}
             onError={handleUpcomingCheckoutError}
+            onPending={handleUpcomingPending}
             preferenceId={checkoutData.preferenceId}
             publicKey={checkoutData.publicKey}
           />

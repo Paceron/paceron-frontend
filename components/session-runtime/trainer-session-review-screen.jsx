@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, Text, View, ActivityIndicator } from 'react
 import { SectionCard } from '../forms/section-card.jsx';
 import { ListRow } from '../shared/list-row.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
 import { SessionHero, sessionDayLabel } from './session-hero.jsx';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -111,6 +112,11 @@ function TrainerSessionReviewScreenContent() {
     queryClient.invalidateQueries({ queryKey: ['team-users', teamId] }),
   ]));
 
+  const retryRoster = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['team-users', teamId] }),
+    queryClient.invalidateQueries({ queryKey: ['group-users'] }),
+  ]);
+
   if (!pendingSession) return <Redirect href="/" />;
 
   // router.replace, no router.back(): esta pantalla se llega siempre por
@@ -167,14 +173,14 @@ function TrainerSessionReviewScreenContent() {
           figure={`${attendedCount}/${sortedParticipants.length}`}
           idPrefix="trainer-session-review-screen"
           label="Participaron"
-          location={pendingSession.presencialLocation}
+          location={pendingSession.location}
           name={pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
           scope={[sessionDayLabel(pendingSession.date), pendingSession.teamName, pendingSession.groupName]}
         />
         <SectionCard scope="trainer-session-review-screen-participants" title="Participantes">
           {trainerUser ? <TrainerCard idPrefix="trainer-session-review-screen-trainer-card" name={trainerUser.name} photoUrl={trainerUser.photoUrl} /> : null}
           {rosterLoading ? <ActivityIndicator color={colors.accent} size="small" />
-            : rosterError ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-error" testID="trainer-session-review-screen-participants-error">No pudimos cargar los participantes.</Text>
+            : rosterError ? <ErrorState idPrefix="trainer-session-review-screen-participants-error" message="No pudimos cargar los participantes." onRetry={retryRoster} />
               : sortedParticipants.map((participant, index) => <ParticipantRow first={index === 0 && !trainerUser} idPrefix="trainer-session-review-screen" key={participant.userId} onPress={() => openAthleteReview(participant)} participant={participant} />)}
           {!rosterLoading && !rosterError && !loading && sortedParticipants.length === 0 ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-empty" testID="trainer-session-review-screen-participants-empty">Todavía no hay corredores en este grupo.</Text> : null}
         </SectionCard>

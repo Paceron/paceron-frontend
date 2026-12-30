@@ -183,7 +183,7 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
 
   return (
     <View
-      className="h-full w-full overflow-hidden rounded-2xl border-2 border-line-light"
+      className="h-full w-full overflow-hidden rounded-2xl border-2 border-line-light dark:border-slate-800"
       nativeID="live-trajectory-map-wrapper"
       onTouchCancel={onMapTouchEnd}
       onTouchEnd={onMapTouchEnd}

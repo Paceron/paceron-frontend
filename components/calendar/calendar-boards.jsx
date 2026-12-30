@@ -13,28 +13,34 @@ import { GroupLabel } from '../shared/group-label.jsx';
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const NONE = [];
 
-// Una actividad dentro del calendario: el color es el del grupo; lleno es
+// El mismo código en mes, semana y día: el color es el del grupo; lleno es
 // presencial y borde punteado, asíncrona. Cancelada va en gris y tachada.
-export function AssignmentChip({ assignment, colorIndex, idPrefix, detailed = false, showGroup = false }) {
-  const dark = useThemeMode().colorScheme === 'dark';
+export function assignmentSurface(assignment, colorIndex, dark) {
   const color = GROUP_COLORS[colorIndex] ?? GROUP_COLORS[0];
   const cancelled = assignment.kind === 'cancelled';
   const filled = assignment.isPresencial && !cancelled;
-  const text = cancelled ? { textDecorationLine: 'line-through' } : { color: dark ? color.textDark : color.textLight };
+  return {
+    cancelled,
+    className: cancelled ? 'bg-surface-light-3 dark:bg-surface-3' : '',
+    box: {
+      borderWidth: 1,
+      borderStyle: filled || cancelled ? 'solid' : 'dashed',
+      borderColor: filled || cancelled ? 'transparent' : (dark ? color.dark : color.light),
+      ...(filled ? { backgroundColor: dark ? color.tintDark : color.tintLight } : null),
+    },
+    text: cancelled ? { textDecorationLine: 'line-through' } : { color: dark ? color.textDark : color.textLight },
+  };
+}
+
+export function AssignmentChip({ assignment, colorIndex, idPrefix, detailed = false, showGroup = false }) {
+  const dark = useThemeMode().colorScheme === 'dark';
+  const { cancelled, className, box, text } = assignmentSurface(assignment, colorIndex, dark);
   const time = detailed ? assignmentTimeRange(assignment) : assignmentStart(assignment);
   return (
     <View
-      className={cancelled ? 'bg-surface-light-3 dark:bg-surface-3' : ''}
+      className={className}
       nativeID={idPrefix}
-      style={{
-        borderRadius: 7,
-        borderWidth: 1,
-        borderStyle: filled || cancelled ? 'solid' : 'dashed',
-        borderColor: filled || cancelled ? 'transparent' : (dark ? color.dark : color.light),
-        ...(filled ? { backgroundColor: dark ? color.tintDark : color.tintLight } : null),
-        paddingHorizontal: detailed ? 8 : 5,
-        paddingVertical: detailed ? 6 : 2,
-      }}
+      style={{ ...box, borderRadius: 7, paddingHorizontal: detailed ? 8 : 5, paddingVertical: detailed ? 6 : 2 }}
       testID={idPrefix}
     >
       {time ? <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-time`} numberOfLines={1} style={text} testID={`${idPrefix}-time`}>{time}</Text> : null}

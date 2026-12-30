@@ -14,13 +14,13 @@ import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
-import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { TermsModal } from '../legal/terms-modal.jsx';
 
 const THEME_OPTIONS = [
-  { id: 'light', name: 'Claro' },
-  { id: 'dark', name: 'Oscuro' },
+  { id: 'light', label: 'Claro' },
+  { id: 'dark', label: 'Oscuro' },
 ];
 
 // Construye el payload completo de PUT /users/{id} a partir del user actual
@@ -61,7 +61,7 @@ function SettingsScreenContent() {
 
   // user (perfil) puede tardar en cargar — mismo guard que
   // edit-profile-screen.jsx, evita leer user.defaultTheme/etc contra null.
-  if (userLoading) return <FormScreenSkeleton idPrefix="settings-screen" onBack={() => goBackOr(router)} />;
+  if (userLoading) return <FormScreenSkeleton idPrefix="settings-screen" title="Ajustes" />;
 
   if (!user) {
     return (
@@ -77,6 +77,7 @@ function SettingsScreenContent() {
   }
 
   const handleThemeChange = async (mode) => {
+    if (savingTheme || mode === (user.defaultTheme ?? 'dark')) return;
     setSavingTheme(true);
     const result = await updateUser({ id: user.userId, payload: buildFullPayload(user, { defaultTheme: mode }) });
     setSavingTheme(false);
@@ -113,15 +114,10 @@ function SettingsScreenContent() {
         />
 
         <SectionCard icon="palette-outline" title="Apariencia" variant="nested">
-          <View className="flex-row items-center gap-3" nativeID="settings-screen-theme-row" testID="settings-screen-theme-row">
-            <View className="flex-1" nativeID="settings-screen-theme-picker-wrap" testID="settings-screen-theme-picker-wrap">
-              <ResponsiveSelectField
-                hideErrorRow
-                label="Tema predeterminado"
-                onChange={handleThemeChange}
-                options={THEME_OPTIONS}
-                value={user.defaultTheme ?? 'dark'}
-              />
+          <View className="mb-2 flex-row items-end gap-3" nativeID="settings-screen-theme-row" testID="settings-screen-theme-row">
+            <View className="flex-1 gap-1.5" nativeID="settings-screen-theme-picker-wrap" testID="settings-screen-theme-picker-wrap">
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="settings-screen-theme-label" testID="settings-screen-theme-label">Tema predeterminado</Text>
+              <SegmentedControl idPrefix="settings-screen-theme" onChange={handleThemeChange} options={THEME_OPTIONS} value={user.defaultTheme ?? 'dark'} />
             </View>
             {savingTheme && <ActivityIndicator color={colors.accent} size="small" />}
           </View>
@@ -165,7 +161,7 @@ function SettingsScreenContent() {
 
         <SectionCard icon="file-document-outline" title="Legal" variant="nested">
           <Pressable
-            className="flex-row items-center justify-between py-1 active:opacity-70"
+            className="min-h-[44px] flex-row items-center justify-between active:opacity-70"
             nativeID="settings-screen-terms-row"
             onPress={() => setShowTerms(true)}
             testID="settings-screen-terms-row"

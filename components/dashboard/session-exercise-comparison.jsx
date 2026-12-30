@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Text, View } from 'react-native';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useDashboardSeries } from '../../hooks/use-dashboard-series.js';
 import { useDashboardGroupAthletes, useDashboardSessionComparison } from '../../hooks/use-dashboard-session-comparison.js';
@@ -18,13 +17,14 @@ import {
 import { isSameId } from '../../utils/id-match.js';
 import { SearchablePickerField } from '../forms/searchable-picker-field.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
+import { Button } from '../shared/button.jsx';
 import { DashboardDateField } from './dashboard-date-field.jsx';
 import { SegmentedControl } from '../shared/segmented-control.jsx';
 import { DashboardState, StateAction } from './state-shell.jsx';
 import { StateError } from './state-error.jsx';
 import { StateForbidden } from './state-forbidden.jsx';
 import { StateInvalidRequest } from './state-invalid-request.jsx';
-import { SessionComparisonChart, SESSION_SIDE_COLORS } from './session-comparison-chart.jsx';
+import { SessionComparisonChart, useSessionSideColors } from './session-comparison-chart.jsx';
 
 const EMPTY_SIDE = { groupId: '', athleteUserId: '', exerciseId: '', sessionInstanceId: '' };
 
@@ -48,7 +48,6 @@ export function SessionExerciseComparison({
   const [sameAthleteId, setSameAthleteId] = useState('');
   const [sideA, setSideA] = useState(EMPTY_SIDE);
   const [sideB, setSideB] = useState(EMPTY_SIDE);
-  const [sessionOptionsLoading, setSessionOptionsLoading] = useState({ a: false, b: false });
   const [compareFrom, setCompareFrom] = useState('');
   const [compareTo, setCompareTo] = useState('');
   const seededTeamRef = useRef(null);
@@ -104,9 +103,6 @@ export function SessionExerciseComparison({
 
   const rosterA = useDashboardGroupAthletes({ teamId, groupId: sideA.groupId, enabled: isTrainer });
   const rosterB = useDashboardGroupAthletes({ teamId, groupId: sideB.groupId, enabled: isTrainer });
-  const notifySessionOptionsLoading = useCallback((side, loading) => {
-    setSessionOptionsLoading((current) => current[side] === loading ? current : { ...current, [side]: loading });
-  }, []);
   const groupAthletesA = useMemo(
     () => athletesForGroup(athletes, rosterA.athleteIds),
     [athletes, rosterA.athleteIds],
@@ -211,10 +207,9 @@ export function SessionExerciseComparison({
     ...(false ? [{ id: 'periods', label: 'Períodos', icon: 'calendar-range' }] : []),
   ];
   const currentComparisonMode = comparisonTabs.some((tab) => tab.id === comparisonMode) ? comparisonMode : 'sessions';
-  const comparisonDataLoading = currentComparisonMode === 'sessions' && (
-    rosterA.loading || rosterB.loading || sessionOptionsLoading.a || sessionOptionsLoading.b
-    || (comparisonRequested && requestComplete && comparison.loading)
-  );
+  // Roster y sesiones cargan dentro de cada selector; el velo es para "Comparar".
+  const comparisonDataLoading = currentComparisonMode === 'sessions'
+    && comparisonRequested && requestComplete && comparison.loading;
 
   useEffect(() => {
     onLoadingChange?.(comparisonDataLoading);
@@ -311,7 +306,6 @@ export function SessionExerciseComparison({
               onChangeExercise={(value) => setSideValue('a', 'exerciseId', value)}
               onChangeGroup={(value) => setSideValue('a', 'groupId', value)}
               onChangeSession={(value) => setSideValue('a', 'sessionInstanceId', value)}
-              onOptionsLoadingChange={notifySessionOptionsLoading}
               selected={sideA}
               side="a"
               showAthlete={isTrainer && athleteMode === 'different'}
@@ -339,7 +333,6 @@ export function SessionExerciseComparison({
               onChangeExercise={(value) => setSideValue('b', 'exerciseId', value)}
               onChangeGroup={(value) => setSideValue('b', 'groupId', value)}
               onChangeSession={(value) => setSideValue('b', 'sessionInstanceId', value)}
-              onOptionsLoadingChange={notifySessionOptionsLoading}
               selected={sideB}
               side="b"
               showAthlete={isTrainer && athleteMode === 'different'}
@@ -349,20 +342,16 @@ export function SessionExerciseComparison({
           </View>
 
           <View className="mt-3 items-end" nativeID={`${id}-apply-slot`} testID={`${id}-apply-slot`}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !requestComplete || comparison.loading || comparison.fetching }}
-              className={`h-11 w-full flex-row items-center justify-center gap-2 rounded-xl px-5 active:bg-primary-press ${requestComplete && !comparison.loading && !comparison.fetching ? 'bg-primary' : 'bg-surface-light-3 dark:bg-slate-800'}`}
-              disabled={!requestComplete || comparison.loading || comparison.fetching}
-              nativeID={`${id}-compare-button`}
+            <Button
+              className="w-full"
+              disabled={!requestComplete}
+              icon="compare-horizontal"
+              idPrefix={`${id}-compare-button`}
+              label="Comparar sesiones"
+              level="primary"
+              loading={comparison.loading || comparison.fetching}
               onPress={() => setComparisonRequested(true)}
-              testID={`${id}-compare-button`}
-            >
-              <MaterialCommunityIcons color={requestComplete ? '#111518' : '#64748b'} name="compare-horizontal" size={17} />
-              <Text className={`text-sm font-semibold ${requestComplete ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-compare-button-label`} testID={`${id}-compare-button-label`}>
-                {comparison.loading || comparison.fetching ? 'Comparando sesiones…' : 'Comparar sesiones'}
-              </Text>
-            </Pressable>
+            />
           </View>
           {requestComplete && !comparisonRequested ? (
             <InlineNotice id={`${id}-apply-hint`} message="Completá A y B y presioná “Comparar sesiones” para ver los resultados." />
@@ -390,8 +379,9 @@ export function SessionExerciseComparison({
 function SessionSideSelector({
   id, side, selected, athleteId, showAthlete, isTrainer, athleteOptions = [], groupOptions = [], exercises = [],
   groupRoster, canQuery, datesValid, teamId, from, to, isNarrow,
-  onChangeGroup, onChangeAthlete, onChangeExercise, onChangeSession, onOptionsLoadingChange,
+  onChangeGroup, onChangeAthlete, onChangeExercise, onChangeSession,
 }) {
+  const sideColors = useSessionSideColors();
   const seriesQuery = useDashboardSeries({
     teamId,
     groupId: selected.groupId || null,
@@ -407,10 +397,6 @@ function SessionSideSelector({
   const sessionOptions = useMemo(() => buildDashboardSessionOptions(seriesQuery.series), [seriesQuery.series]);
   const { error, failed, hasMore, loadMore, loading, loadingMore, refetch, refreshing } = seriesQuery;
   const optionsLoading = loading || refreshing || loadingMore || hasMore;
-
-  useEffect(() => {
-    onOptionsLoadingChange?.(side, optionsLoading);
-  }, [side, optionsLoading, onOptionsLoadingChange]);
 
   useEffect(() => {
     if (!hasMore || loadingMore || failed || !canQuery || !datesValid) return;
@@ -440,8 +426,8 @@ function SessionSideSelector({
       testID={id}
     >
       <View className="mb-4 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <View className="h-7 w-7 items-center justify-center rounded-lg" nativeID={`${id}-badge`} style={{ backgroundColor: side === 'a' ? SESSION_SIDE_COLORS.a : SESSION_SIDE_COLORS.b }} testID={`${id}-badge`}>
-          <Text className="text-xs font-bold text-on-primary" nativeID={`${id}-badge-label`} testID={`${id}-badge-label`}>{side.toUpperCase()}</Text>
+        <View className="h-7 w-7 items-center justify-center rounded-lg" nativeID={`${id}-badge`} style={{ backgroundColor: sideColors[side] }} testID={`${id}-badge`}>
+          <Text className="text-xs font-bold text-white dark:text-on-primary" nativeID={`${id}-badge-label`} testID={`${id}-badge-label`}>{side.toUpperCase()}</Text>
         </View>
         <Text className="flex-1 text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
           Sesión {side.toUpperCase()}
@@ -531,7 +517,7 @@ function SessionComparisonResult({ id, data, isNarrow }) {
 }
 
 function SessionMetricsCard({ id, side, data, units }) {
-  const accent = SESSION_SIDE_COLORS[side];
+  const accent = useSessionSideColors()[side];
   const metadata = [data.group_name, `${data.athlete_name ?? ''} ${data.athlete_surname ?? ''}`.trim(), displayDate(data.session_date), data.exercise_name]
     .filter(Boolean);
 
@@ -540,7 +526,7 @@ function SessionMetricsCard({ id, side, data, units }) {
       <View className="mb-2 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
         <View className="h-2.5 w-2.5 rounded-full" nativeID={`${id}-marker`} style={{ backgroundColor: accent }} testID={`${id}-marker`} />
         <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
-          Ejercicio {side.toUpperCase()}
+          Sesión {side.toUpperCase()}
         </Text>
       </View>
       <Text className="mb-3 text-xs leading-5 text-muted-light dark:text-slate-400" nativeID={`${id}-context`} testID={`${id}-context`}>
@@ -607,11 +593,11 @@ function DeltaHero({ id, data, units }) {
   const colors = useThemeColors();
   const delta = data?.delta?.speed_delta_kph;
   const deltaPct = data?.delta?.speed_delta_pct;
-  const tone = typeof delta !== 'number' ? colors.onSurfaceVariant : delta > 0 ? colors.accent : delta < 0 ? colors.error : colors.onSurfaceVariant;
+  const tone = typeof delta !== 'number' ? colors.onSurfaceVariant : delta > 0 ? colors.accent : colors.onSurface;
   return (
     <View className="my-3 items-center justify-center rounded-2xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={id} testID={id}>
       <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>Velocidad · B − A</Text>
-      <Text className="mt-1 text-xl font-bold" nativeID={`${id}-value`} style={{ color: tone, fontFamily: 'Orbitron_700Bold' }} testID={`${id}-value`}>
+      <Text className="mt-1 text-xl font-bold" nativeID={`${id}-value`} style={{ color: tone, fontVariant: ['tabular-nums'] }} testID={`${id}-value`}>
         {formatDelta(delta, units?.speed)}
       </Text>
       <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-percent`} testID={`${id}-percent`}>

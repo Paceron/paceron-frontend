@@ -13,7 +13,7 @@ export function LoadingOverlay({ visible, id = 'loading-overlay', label, fullScr
       style={{ backgroundColor: 'rgba(2, 6, 23, 0.6)', pointerEvents: 'auto', zIndex: 50 }}
       testID={`${id}-overlay`}
     >
-      <ActivityIndicator color={colors.accent} size="large" />
+      <ActivityIndicator color={colors.primary} size="large" />
       {label ? (
         <Text
           accessibilityLiveRegion="polite"

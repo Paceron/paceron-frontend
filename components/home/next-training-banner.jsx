@@ -14,6 +14,7 @@ import { BREAKPOINTS } from '../../theme/tokens.js';
 import { toISODate } from '../../utils/home-week.js';
 import { shortPlaceLabel } from '../../utils/location-address-format.js';
 import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { HomeReveal } from './home-reveal.jsx';
 
 const CAROUSEL_AUTOPLAY_MS = 20000;
@@ -80,7 +81,7 @@ export function NextTrainingBannerView({ state }) {
   const colors = useThemeColors();
   const role = useAuthStore((s) => s.activeRole);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
-  const { nextTraining, nextTrainings, cancelledSessions, loading, isFetching } = state;
+  const { nextTraining, nextTrainings, cancelledSessions, loading, isFetching, error, refetch } = state;
 
   if (!role) return null;
 
@@ -137,6 +138,10 @@ export function NextTrainingBannerView({ state }) {
           </Text>
         </View>
       )} */}
+
+      {!loading && error ? (
+        <ErrorState idPrefix="next-training-banner-error" message="No pudimos cargar tu calendario." onRetry={refetch} />
+      ) : null}
 
       {!loading && nextTraining && (
         <HomeReveal delay={40} idPrefix="next-training-banner-reveal">

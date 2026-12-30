@@ -86,9 +86,9 @@ export function ActivateTrainerScreen() {
           title="Activar perfil de entrenador"
         />
 
-        <SectionCard icon="whistle" title="Activar perfil de entrenador" variant="amber">
-          <Text nativeID="activate-trainer-screen-description" testID="activate-trainer-screen-description" className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300">
-            Vas a poder gestionar equipos, planificar entrenamientos y alternar entre tu perfil de corredor y de
+        <SectionCard icon="whistle" title="Qué vas a poder hacer" variant="amber">
+          <Text nativeID="activate-trainer-screen-description" testID="activate-trainer-screen-description" className="text-sm leading-5 text-muted-light dark:text-slate-300">
+            Gestionar equipos, planificar entrenamientos y alternar entre tu perfil de corredor y de
             entrenador cuando quieras.
           </Text>
 

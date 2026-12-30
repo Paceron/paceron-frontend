@@ -27,6 +27,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { DeactivateAccountModal } from './deactivate-account-modal.jsx';
 import { DeactivateTrainerModal } from './deactivate-trainer-modal.jsx';
 import { RoleSwitchToggle } from './role-switch-toggle.jsx';
+import { FormScreenError } from '../shared/form-screen-skeleton.jsx';
 import { Button } from '../shared/button.jsx';
 
 const DASH = '—';
@@ -59,27 +60,32 @@ function HeaderPanel({ user, fullName, roleLine, onEdit, photoUploading, onPickP
 }
 
 function ProfileSkeleton() {
+  const wide = useContentIsWide();
+  const card = `mb-5 rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface ${wide ? 'flex-row' : ''}`;
   return (
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen-skeleton" testID="profile-screen-skeleton">
       <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="profile-screen-skeleton-content" testID="profile-screen-skeleton-content">
-        <SkeletonBlock height={28} nativeID="profile-screen-skeleton-title" rounded="rounded-lg" testID="profile-screen-skeleton-title" width={140} />
-        <View className="mt-6 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-skeleton-header" testID="profile-screen-skeleton-header">
+        <ScreenHeader idPrefix="profile-screen-skeleton" title="Mi perfil" />
+        <View className={`mb-4 gap-4 rounded-2xl bg-hero p-5 ${wide ? 'flex-row items-center' : ''}`} nativeID="profile-screen-skeleton-header" testID="profile-screen-skeleton-header">
           <View className="flex-row items-center gap-4" nativeID="profile-screen-skeleton-header-row" testID="profile-screen-skeleton-header-row">
-            <SkeletonCircle nativeID="profile-screen-skeleton-avatar" size={64} testID="profile-screen-skeleton-avatar" />
-            <View className="flex-1 gap-2" nativeID="profile-screen-skeleton-identity" testID="profile-screen-skeleton-identity">
-              <SkeletonBlock height={16} nativeID="profile-screen-skeleton-name" rounded="rounded-full" testID="profile-screen-skeleton-name" width={160} />
+            <SkeletonCircle nativeID="profile-screen-skeleton-avatar" size={72} testID="profile-screen-skeleton-avatar" />
+            <View className="gap-2" nativeID="profile-screen-skeleton-identity" testID="profile-screen-skeleton-identity">
+              <SkeletonBlock height={20} nativeID="profile-screen-skeleton-name" rounded="rounded-full" testID="profile-screen-skeleton-name" width={180} />
               <SkeletonBlock height={12} nativeID="profile-screen-skeleton-email" rounded="rounded-full" testID="profile-screen-skeleton-email" width={200} />
-              <SkeletonBlock height={20} nativeID="profile-screen-skeleton-status" rounded="rounded-full" testID="profile-screen-skeleton-status" width={80} />
+              <SkeletonBlock height={12} nativeID="profile-screen-skeleton-status" rounded="rounded-full" testID="profile-screen-skeleton-status" width={90} />
             </View>
           </View>
         </View>
-        {[0, 1].map((row) => (
-          <View className="mt-5 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" key={row} nativeID={`profile-screen-skeleton-card-${row}`} testID={`profile-screen-skeleton-card-${row}`}>
-            <SkeletonBlock height={16} nativeID={`profile-screen-skeleton-card-${row}-title`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-title`} width={130} />
-            <SkeletonBlock className="mt-4" height={12} nativeID={`profile-screen-skeleton-card-${row}-line-1`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-line-1`} width="70%" />
-            <SkeletonBlock className="mt-3" height={12} nativeID={`profile-screen-skeleton-card-${row}-line-2`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-line-2`} width="50%" />
-          </View>
-        ))}
+        <SkeletonBlock className="mb-5" height={48} nativeID="profile-screen-skeleton-role" rounded="rounded-xl" testID="profile-screen-skeleton-role" width="100%" />
+        <View className={card} nativeID="profile-screen-skeleton-data" testID="profile-screen-skeleton-data">
+          {[0, 1, 2].map((column) => (
+            <View className={`gap-3 p-4 ${wide ? 'min-w-0 flex-1' : ''}`} key={column} nativeID={`profile-screen-skeleton-card-${column}`} testID={`profile-screen-skeleton-card-${column}`}>
+              <SkeletonBlock height={16} nativeID={`profile-screen-skeleton-card-${column}-title`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${column}-title`} width={130} />
+              <SkeletonBlock height={12} nativeID={`profile-screen-skeleton-card-${column}-line-1`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${column}-line-1`} width="70%" />
+              <SkeletonBlock height={12} nativeID={`profile-screen-skeleton-card-${column}-line-2`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${column}-line-2`} width="50%" />
+            </View>
+          ))}
+        </View>
       </ScreenCard>
     </ScrollView>
   );
@@ -91,7 +97,7 @@ export function ProfileScreen() {
   const userId = useAuthStore((s) => s.userId);
   const activeRole = useAuthStore((s) => s.activeRole);
   const queryClient = useQueryClient();
-  const { user } = useUser(userId);
+  const { user, error: userError, fetching: userFetching, refetch: refetchUserQuery } = useUser(userId);
   const refreshUser = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['user', userId] }),
@@ -129,8 +135,8 @@ export function ProfileScreen() {
     setProcessingPayment(true);
     createPreference(toCreatePreferencePayload({
       concept: 'subscription',
-      description: 'Cuota de suscripción de tier',
-      items: [{ title: 'Cuota mensual de tier', quantity: 1, unitPrice: renewal.installmentAmount }],
+      description: 'Cuota de suscripción del plan',
+      items: [{ title: 'Cuota mensual del plan', quantity: 1, unitPrice: renewal.installmentAmount }],
       installmentId: renewal.installmentId,
     }))
       .then((dto) => {
@@ -186,6 +192,10 @@ export function ProfileScreen() {
     }
   };
 
+  const handleCheckoutPending = () => {
+    queryClient.invalidateQueries({ queryKey: PAYMENT_HISTORY_KEYS.history(userId) });
+  };
+
   const handleCheckoutError = (error) => {
     setCheckoutData(null);
     Toast.show({ type: 'error', text1: 'Error en el checkout', text2: error?.message });
@@ -206,6 +216,9 @@ export function ProfileScreen() {
   // La pantalla se dibuja de inmediato con esqueletos en vez de quedar en
   // blanco mientras llega GET /users/{id} (con Render free el cold start
   // puede tardar 20-25 s — ver use-mp-connect.js).
+  if (!user && userError) {
+    return <FormScreenError idPrefix="profile-screen" message="No pudimos cargar tu perfil." onRetry={refetchUserQuery} retrying={userFetching} title="Mi perfil" />;
+  }
   if (!user) return <ProfileSkeleton />;
 
   const fullName = `${user.name ?? ''} ${user.surname ?? ''}`.trim();
@@ -216,10 +229,10 @@ export function ProfileScreen() {
     const result = await deactivateAccount();
     if (result.success) {
       setConfirmOpen(false);
-      Toast.show({ type: 'success', text1: 'Cuenta dada de baja', text2: 'Tu cuenta fue desactivada correctamente.' });
+      Toast.show({ type: 'success', text1: 'Cuenta borrada', text2: 'Tu cuenta se borró correctamente.' });
       router.replace('/');
     } else {
-      Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudo dar de baja la cuenta.' });
+      Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudo borrar la cuenta.' });
     }
   };
 
@@ -288,6 +301,7 @@ export function ProfileScreen() {
             onApproved={handleApproved}
             onCancel={handleCheckoutCancel}
             onError={handleCheckoutError}
+            onPending={handleCheckoutPending}
             preferenceId={checkoutData.preferenceId}
             publicKey={checkoutData.publicKey}
           />

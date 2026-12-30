@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { Modal, Pressable, Text, TextInput, View } from 'react-native';
-import { useThemeColors } from '../../theme/colors.js';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { isWeb } from '../../utils/platform.js';
 import { validateEmailFormat } from '../../utils/email-validators.js';
-import { INPUT_CLASS, UserSuggestionsList } from '../forms/fields.jsx';
+import { InputField, UserSuggestionsList } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
 import { useEmailSuggestions } from '../../hooks/use-email-suggestions.js';
@@ -25,7 +24,6 @@ import { Button } from '../shared/button.jsx';
 // CreateGroupModal, un email a medio escribir no amerita la fricción de
 // confirmar el cierre (decisión explícita del usuario, 2026-09-10).
 export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], existingEmails = [] }) {
-  const colors = useThemeColors();
   const cardRef = useRef(null);
   const { draft, suggestions, showSuggestions, anchor, inputWrapperRef, handleChange, handleFocus, selectSuggestion, close: closeSuggestions, resetDraft } = useEmailSuggestions(cardRef);
 
@@ -87,33 +85,22 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
 
           <View className="gap-3" nativeID="invite-member-modal-fields" testID="invite-member-modal-fields">
             <View nativeID="invite-member-modal-email-wrapper" testID="invite-member-modal-email-wrapper">
-              <View
-                className={`h-12 flex-row items-center rounded-xl border ${error ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'}`}
-                nativeID="invite-member-modal-email-input-wrapper"
-                ref={inputWrapperRef}
-                testID="invite-member-modal-email-input-wrapper"
-              >
-                <TextInput
+              <View nativeID="invite-member-modal-email-input-wrapper" onFocus={handleFocus} ref={inputWrapperRef} testID="invite-member-modal-email-input-wrapper">
+                <InputField
                   autoCapitalize="none"
                   autoFocus={!isWeb && visible}
-                  className={INPUT_CLASS}
+                  className="mb-0"
+                  error={error}
+                  hideErrorRow={!error}
                   keyboardType="email-address"
-                  nativeID="invite-member-modal-email-input"
-                  onChangeText={(text) => { handleChange(text); if (error) setError(null); }}
-                  onFocus={handleFocus}
+                  label="Email del corredor"
+                  onChange={(text) => { handleChange(text); if (error) setError(null); }}
                   onSubmitEditing={handleSubmit}
-                  placeholder="Email del corredor"
-                  placeholderTextColor={colors.onSurfaceVariant}
+                  placeholder="nombre@correo.com"
                   returnKeyType="done"
-                  testID="invite-member-modal-email-input"
                   value={draft}
                 />
               </View>
-              {error && (
-                <Text className="mt-1 text-xs text-rose-700 dark:text-rose-400" nativeID="invite-member-modal-email-error" testID="invite-member-modal-email-error">
-                  {error}
-                </Text>
-              )}
             </View>
 
             {groups.length > 1 && (

@@ -1,4 +1,5 @@
 import { Text, View } from 'react-native';
+import { isWeb } from '../../utils/platform.js';
 import {
   CodeField,
   Cursor,
@@ -25,7 +26,7 @@ export function OtpInput({ value, onChange, error, label }) {
 
   return (
     <View className="mb-5 items-center" nativeID="otp-input" testID="otp-input">
-      <View className="w-full max-w-[380px]" nativeID="otp-input-inner" testID="otp-input-inner">
+      <View className="w-full max-w-[420px]" nativeID="otp-input-inner" testID="otp-input-inner">
         {label && (
           <Text className="mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="otp-input-label" testID="otp-input-label">
             {label}
@@ -46,8 +47,8 @@ export function OtpInput({ value, onChange, error, label }) {
                 error
                   ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
                   : isFocused
-                  ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
-                  : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'
+                  ? `border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900 ${isWeb ? 'ring-2 ring-accent-deep dark:ring-primary' : ''}`
+                  : 'border-line-strong-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
               }`}
               nativeID={`otp-input-cell-${index}`}
               onLayout={getCellOnLayoutHandler(index)}
@@ -64,7 +65,7 @@ export function OtpInput({ value, onChange, error, label }) {
           value={value}
         />
       </View>
-      <View className="h-5 w-full max-w-[380px]" nativeID="otp-input-error-row" testID="otp-input-error-row">
+      <View className="h-5 w-full max-w-[420px]" nativeID="otp-input-error-row" testID="otp-input-error-row">
         {error && <Text accessibilityLiveRegion="polite" className="text-xs text-rose-700 dark:text-rose-400" nativeID="otp-input-error" testID="otp-input-error">{error}</Text>}
       </View>
     </View>

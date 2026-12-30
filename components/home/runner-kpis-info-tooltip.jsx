@@ -27,7 +27,7 @@ export function RunnerKpisInfoTooltip({ onOpenChange }) {
             onPress={() => router.push('/teams')}
             testID="runner-kpis-info-link"
           >
-            <Text className="text-[11px] font-semibold leading-4 text-accent-deep underline dark:text-primary" nativeID="runner-kpis-info-link-text" testID="runner-kpis-info-link-text">
+            <Text className="text-[11px] font-semibold leading-4 text-primary underline" nativeID="runner-kpis-info-link-text" testID="runner-kpis-info-link-text">
               pestaña de rendimiento de tus equipos
             </Text>
           </Pressable>

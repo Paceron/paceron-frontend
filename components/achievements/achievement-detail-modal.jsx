@@ -4,6 +4,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
 import { ProgressBar } from '../shared/progress-bar.jsx';
 import { LevelPips } from './level-pips.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { isAchievementUnlocked } from '../../utils/achievement-status.js';
@@ -30,18 +31,8 @@ export function AchievementDetailModal({ achievement, visible, onClose }) {
             <Text className="flex-1 text-lg font-bold text-on-light dark:text-white" nativeID="achievement-detail-modal-title" testID="achievement-detail-modal-title">
               {achievement.name}
             </Text>
-            {/* Ícono chico en vez del botón de ancho completo de abajo --
-                pedido real 2026-10-15, "no veo necesario un botón tan
-                grande de cerrar". */}
             <IconTooltip idPrefix="achievement-detail-modal-close-button-tooltip" label="Cerrar" position="bottom">
-              <Pressable
-                className="h-11 w-11 items-center justify-center rounded-xl bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
-                nativeID="achievement-detail-modal-close-button"
-                onPress={onClose}
-                testID="achievement-detail-modal-close-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={20} />
-              </Pressable>
+              <IconButton icon="close" idPrefix="achievement-detail-modal-close-button" label="Cerrar" onPress={onClose} size={44} />
             </IconTooltip>
           </View>
 
@@ -81,11 +72,11 @@ export function AchievementDetailModal({ achievement, visible, onClose }) {
           {achievement.family === 'counter' && (
             <View className="mt-4" nativeID="achievement-detail-modal-counter" testID="achievement-detail-modal-counter">
               <Text className="text-2xl font-bold text-on-light dark:text-white" nativeID="achievement-detail-modal-counter-count" testID="achievement-detail-modal-counter-count">
-                {achievement.count ?? 0} veces
+                {achievement.count ?? 0} {achievement.count === 1 ? 'vez' : 'veces'}
               </Text>
               {achievement.counterTrophyEvery != null && (
                 <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-counter-every" testID="achievement-detail-modal-counter-every">
-                  Ganás una estampa nueva cada {achievement.counterTrophyEvery} veces.
+                  {achievement.counterTrophyEvery === 1 ? 'Ganás una estampa nueva cada vez.' : `Ganás una estampa nueva cada ${achievement.counterTrophyEvery} veces.`}
                 </Text>
               )}
             </View>

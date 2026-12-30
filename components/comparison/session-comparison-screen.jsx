@@ -117,8 +117,8 @@ function SessionComparisonContent() {
   const colors = useThemeColors();
   const isNarrowWeb = useIsNarrowWeb();
   const isWide = isWeb && !isNarrowWeb;
-  const { sessionInstanceId } = useLocalSearchParams();
-  const { comparison, loading, error, refetch } = useSessionComparison(sessionInstanceId);
+  const { sessionInstanceId, athleteUserId } = useLocalSearchParams();
+  const { comparison, loading, error, refetch } = useSessionComparison(sessionInstanceId, { athleteUserId });
   const { refreshing, onRefresh } = usePullToRefresh(() => refetch());
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/training-comparison'));
@@ -169,7 +169,7 @@ function SessionComparisonContent() {
             ))}
           </SkeletonPulse>
         ) : error ? (
-          <ErrorState idPrefix="session-comparison-error" message={notFound ? 'No encontramos esta sesión. Puede que se haya reasignado o borrado.' : `No pudimos armar la comparación. ${error.message}`} onRetry={notFound ? undefined : () => refetch()} />
+          <ErrorState idPrefix="session-comparison-error" message={notFound ? 'No encontramos esta sesión. Puede que se haya reasignado o borrado.' : 'No pudimos armar la comparación. Revisá tu conexión y reintentá.'} onRetry={notFound ? undefined : () => refetch()} />
         ) : comparison ? (
           <View className="gap-4" nativeID="session-comparison-content" testID="session-comparison-content">
             <SessionHero

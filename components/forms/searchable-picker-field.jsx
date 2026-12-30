@@ -8,17 +8,17 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
   findNodeHandle,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { FIELD_LABEL } from './fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { filterByName } from '../../utils/attendance-filter.js';
 import { dedupeById, isSameId } from '../../utils/id-match.js';
 import { isAndroid, isWeb } from '../../utils/platform.js';
+import { FieldLabel, FieldMessage, fieldBoxClass } from './field-parts.jsx';
+import { SearchField } from '../shared/search-field.jsx';
 
 // Campo de formulario para elegir un valor de una lista BUSCABLE: el trigger
 // se ve igual que un select del repo (misma geometría que el trigger de
@@ -53,6 +53,9 @@ export function SearchablePickerField({
   className,
   dense = false,
   hideLabel = false,
+  error,
+  required = false,
+  hint,
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
@@ -155,11 +158,7 @@ export function SearchablePickerField({
   return (
     <>
       <View className={className ?? (dense ? 'mb-3' : 'mb-5')} nativeID={idPrefix} testID={idPrefix}>
-        {!hideLabel && (
-          <Text className={FIELD_LABEL} nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-            {label}
-          </Text>
-        )}
+        {!hideLabel && <FieldLabel className={FIELD_LABEL} idPrefix={idPrefix} label={label} required={required} />}
         <Pressable
           accessibilityLabel={`${label}: ${triggerText}`}
           accessibilityRole="combobox"
@@ -169,11 +168,7 @@ export function SearchablePickerField({
           accessibilityState={{ busy: loading, disabled: triggerDisabled, expanded: open }}
           aria-controls={`${idPrefix}-modal-list`}
           aria-expanded={open}
-          className={`h-12 flex-row items-center gap-2 rounded-xl border px-4 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${
-            disabled
-              ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
-              : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
-          }`}
+          className={`${dense ? 'h-10' : 'h-12'} flex-row items-center gap-2 rounded-xl border px-4 hover:bg-surface-light-2 active:opacity-70 dark:hover:bg-slate-800 ${fieldBoxClass({ error, disabled, focus: 'visible' })}`}
           disabled={triggerDisabled}
           nativeID={`${idPrefix}-trigger`}
           onPress={openPicker}
@@ -194,6 +189,8 @@ export function SearchablePickerField({
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-down" size={20} />
           )}
         </Pressable>
+        {/* Sin renglón reservado: este campo nunca lo tuvo. */}
+        {error || hint ? <FieldMessage error={error} hint={hint} idPrefix={idPrefix} /> : null}
       </View>
 
       <Modal
@@ -265,53 +262,27 @@ export function SearchablePickerField({
                 </Pressable>
               </View>
 
-              <View
-                className="mb-3 h-11 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900"
-                nativeID={`${idPrefix}-modal-search-box`}
-                testID={`${idPrefix}-modal-search-box`}
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-                <TextInput
-                  // Sin esto el único nombre accesible del input sería el
-                  // placeholder, y en iOS VoiceOver lee el placeholder como
-                  // *valor*, no como nombre — el campo quedaría sin nombre. En
-                  // web el placeholder sí calcula el nombre, pero es un nombre
-                  // débil que desaparece apenas se empieza a escribir.
-                  accessibilityLabel={`Filtrar ${label}`}
-                  // Autofocus SOLO en web: abrir el modal con el teclado ya
-                  // tapado tapa la lista, que es justo lo que hay que mirar.
-                  // En nativo el foco se pide tocando el input.
-                  autoFocus={isWeb}
-                  // En iOS el autocorrect del teclado "corrige" lo que se está
-                  // escribiendo y rompe el filtro a media palabra; en Android
-                  // no hace falta pero no estorba.
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  className="flex-1 text-sm text-on-light outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white"
-                  nativeID={`${idPrefix}-modal-search-input`}
-                  onChangeText={setQuery}
-                  // El filtro ya está aplicado en vivo: la tecla de buscar
-                  // sirve para bajar el teclado y ver el resultado completo.
-                  onSubmitEditing={Keyboard.dismiss}
-                  placeholder="Escribí para filtrar"
-                  placeholderTextColor={colors.onSurfaceVariant}
-                  returnKeyType="search"
-                  testID={`${idPrefix}-modal-search-input`}
-                  value={query}
-                />
-                {query ? (
-                  <IconTooltip idPrefix={`${idPrefix}-modal-search-clear-button-tooltip`} label="Limpiar filtro">
-                    <Pressable
-                      accessibilityLabel="Limpiar filtro"
-                      nativeID={`${idPrefix}-modal-search-clear-button`}
-                      onPress={() => setQuery('')}
-                      testID={`${idPrefix}-modal-search-clear-button`}
-                    >
-                      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close-circle" size={16} />
-                    </Pressable>
-                  </IconTooltip>
-                ) : null}
-              </View>
+              <SearchField
+                // Sin esto VoiceOver lee el placeholder como valor y el campo
+                // queda sin nombre.
+                accessibilityLabel={`Filtrar ${label}`}
+                // En iOS el autocorrect rompe el filtro a media palabra.
+                autoCapitalize="none"
+                autoCorrect={false}
+                // Solo en web: en nativo el teclado taparía la lista.
+                autoFocus={isWeb}
+                boxId={`${idPrefix}-modal-search-box`}
+                className="mb-3"
+                clearId={`${idPrefix}-modal-search-clear-button`}
+                clearLabel="Limpiar filtro"
+                clearTooltipId={`${idPrefix}-modal-search-clear-button-tooltip`}
+                inputId={`${idPrefix}-modal-search-input`}
+                onChangeText={setQuery}
+                onSubmitEditing={Keyboard.dismiss}
+                placeholder="Escribí para filtrar"
+                returnKeyType="search"
+                value={query}
+              />
 
               {/* Contador de resultados. El filtro es en vivo, así que sin esto
                 un usuario de lector de pantalla tipea "sur", la lista muta, y no
@@ -401,7 +372,7 @@ export function SearchablePickerField({
                         accessibilityRole="button"
                         accessibilityState={{ selected: !hasValue }}
                         aria-selected={!hasValue}
-                        className={`flex-row items-center gap-2 rounded-xl border px-3 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${
+                        className={`flex-row items-center gap-2 rounded-xl border px-3 py-2.5 hover:bg-surface-light-2 active:opacity-70 dark:hover:bg-slate-800 ${
                           !hasValue
                             ? 'border-accent-deep dark:border-primary bg-primary/10'
                             : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
@@ -454,7 +425,7 @@ export function SearchablePickerField({
                           // tiene que ir arriba; sin ella, items-center como en
                           // athlete-picker-modal, que si no deja el check
                           // desalineado del nombre.
-                          className={`flex-row gap-2 rounded-xl border px-3 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${
+                          className={`flex-row gap-2 rounded-xl border px-3 py-2.5 hover:bg-surface-light-2 active:opacity-70 dark:hover:bg-slate-800 ${
                             meta ? 'items-start' : 'items-center'
                           } ${
                             isSelected

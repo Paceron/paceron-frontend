@@ -4,7 +4,7 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { areaPath, bandPath, bandShares, BAND_LABELS, DASHBOARD_BANDS, lineSeries, tickIndexes } from '../../../utils/dashboard-chart.js';
 import { formatMetric } from '../../../utils/dashboard-format.js';
 import { useThemeColors } from '../../../theme/colors.js';
-import { BAND_COLORS } from './band-tones.js';
+import { useBandColors } from './band-tones.js';
 import { ChartSurface } from './chart-surface.jsx';
 import { LineChartHotspots } from './line-chart-tooltip.jsx';
 
@@ -35,6 +35,7 @@ const Y_INSET = 6;
 // en vez de caer a 0: un 0 dibujaría una caída que no pasó.
 export function ComplianceTrendChart({ id, buckets = [], height = 190, label, emptyMessage = 'Sin series con objetivo en el período' }) {
   const colors = useThemeColors();
+  const bandColors = useBandColors();
   const [activeIndex, setActiveIndex] = useState(null);
   const shares = buckets.map((bucket) => bandShares(bucket?.counts));
   // Bordes de la pila: `met` = techo de "cumplió", `nearTop` = techo de "cerca"
@@ -95,8 +96,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {areaPath(missedTop.points, ceiling).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.unknown}
-                    fillOpacity={0.18}
+                    fill={bandColors.unknown}
+                    fillOpacity={0.3}
                     key={`unknown-${index}`}
                     nativeID={`${id}-unknown-area-${index}`}
                     stroke="none"
@@ -106,8 +107,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {bandPath(missedTop.points, nearTop.points).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.missed}
-                    fillOpacity={0.3}
+                    fill={bandColors.missed}
+                    fillOpacity={0.65}
                     key={`missed-${index}`}
                     nativeID={`${id}-missed-area-${index}`}
                     stroke="none"
@@ -117,8 +118,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {bandPath(nearTop.points, met.points).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.near}
-                    fillOpacity={0.3}
+                    fill={bandColors.near}
+                    fillOpacity={0.4}
                     key={`near-${index}`}
                     nativeID={`${id}-near-area-${index}`}
                     stroke="none"
@@ -128,8 +129,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {areaPath(met.points, baseline).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.met}
-                    fillOpacity={0.35}
+                    fill={bandColors.met}
+                    fillOpacity={0.45}
                     key={`met-${index}`}
                     nativeID={`${id}-met-area-${index}`}
                     stroke="none"
@@ -141,7 +142,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     d={met.path}
                     fill="none"
                     nativeID={`${id}-met-line`}
-                    stroke={BAND_COLORS.met}
+                    stroke={bandColors.met}
                     strokeWidth={2.5}
                     testID={`${id}-met-line`}
                   />
@@ -151,7 +152,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     <Circle
                       cx={point.x}
                       cy={point.y}
-                      fill={BAND_COLORS.met}
+                      fill={bandColors.met}
                       key={point.index}
                       nativeID={`${id}-point-${point.index}`}
                       r={3}
@@ -189,6 +190,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     id={id}
                     onActive={setActiveIndex}
                     onDeactivate={() => setActiveIndex(null)}
+                    unit="%"
                     plotHeight={plotHeight}
                     points={points}
                     width={width}
@@ -237,6 +239,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
 // solo no explica de qué está hecho el 100 % de la barra apilada, y el conteo es
 // lo único que dice sobre cuántas series se está hablando.
 function ComplianceTrendTooltip({ id, point, share, width }) {
+  const bandColors = useBandColors();
   if (!point || !share) return null;
   const flip = point.x > width * 0.6;
 
@@ -263,7 +266,7 @@ function ComplianceTrendTooltip({ id, point, share, width }) {
         </Text>
         {DASHBOARD_BANDS.map((band) => (
           <TooltipRow
-            color={BAND_COLORS[band]}
+            color={bandColors[band]}
             id={`${id}-tooltip-${band}`}
             key={band}
             label={BAND_LABELS[band]}

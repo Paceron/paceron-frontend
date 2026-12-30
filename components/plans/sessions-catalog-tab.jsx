@@ -11,7 +11,9 @@ import { useSessions, useSessionMutations } from '../../hooks/use-sessions.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
 import { plansUsingSession } from '../../utils/catalog-usage.js';
 import { visibleQueryError } from '../../utils/query-state.js';
-import { BackLink } from '../shared/back-link.jsx';
+import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { Button } from '../shared/button.jsx';
+import { STICKY_DETAIL } from './sticky-detail.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { DeleteCatalogItemModal } from './delete-catalog-item-modal.jsx';
@@ -113,6 +115,7 @@ export function SessionsCatalogTab() {
     return (
       <View className="items-center rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
         <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="sessions-catalog-empty-label" testID="sessions-catalog-empty-label">Todavía no creaste ninguna sesión. Una sesión junta entrada en calor, ejercicio principal y vuelta a la calma.</Text>
+        <Button className="mt-3" icon="plus" idPrefix="sessions-catalog-empty-create-button" label="Crear sesión" level="tonal" onPress={() => router.push('/training-plans/sessions/create')} />
       </View>
     );
   }
@@ -142,11 +145,11 @@ export function SessionsCatalogTab() {
       {wide ? (
         <View className="flex-row items-start gap-5" nativeID="sessions-catalog-columns" testID="sessions-catalog-columns">
           <View className="min-w-0 flex-1" nativeID="sessions-catalog-column-list" testID="sessions-catalog-column-list">{list}</View>
-          <View className="w-[360px]" nativeID="sessions-catalog-column-detail" testID="sessions-catalog-column-detail">{detail}</View>
+          <View className="w-[360px]" nativeID="sessions-catalog-column-detail" style={STICKY_DETAIL} testID="sessions-catalog-column-detail">{detail}</View>
         </View>
       ) : detailOpen ? (
         <>
-          <BackLink idPrefix="sessions-catalog-back" label="Todas las sesiones" onPress={closeDetail} />
+          <ScreenBackButton className="mb-2" handleHardwareBack idPrefix="sessions-catalog-back" label="Todas las sesiones" onPress={closeDetail} />
           {detail}
         </>
       ) : list}

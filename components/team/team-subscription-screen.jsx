@@ -18,6 +18,7 @@ import { formatMonthlyFee, formatArs } from '../../utils/currency.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { notifySuccess } from '../../utils/haptics.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -62,7 +63,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
   const queryClient = useQueryClient();
 
   const { team } = useTeam(teamId);
-  const { subscription, isActive, hasDebt, nextInstallment, loading, refetch } = useTeamSubscription(userId, teamId);
+  const { subscription, isActive, hasDebt, nextInstallment, loading, error, fetching, refetch } = useTeamSubscription(userId, teamId);
   const { refreshing, onRefresh } = usePullToRefresh(() => refetch());
 
   const [checkoutData, setCheckoutData] = useState(null);
@@ -196,6 +197,9 @@ function TeamSubscriptionScreenContent({ teamId }) {
           </View>
         )}
 
+        {!loading && error && !subscription ? (
+          <ErrorState idPrefix="team-subscription-screen-error" message="No pudimos cargar tu cuota." onRetry={refetch} retrying={fetching} />
+        ) : (
         <SectionCard scope="team-subscription-card" title="Membresía">
           {loading ? (
             <SkeletonPulse nativeID="team-subscription-screen-loading-pulse" testID="team-subscription-screen-loading-pulse">
@@ -268,6 +272,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
             </View>
           )}
         </SectionCard>
+        )}
 
         {checkoutData && (
           <CheckoutFlow

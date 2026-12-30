@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
@@ -16,6 +16,7 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
+import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { Button } from '../shared/button.jsx';
@@ -27,16 +28,13 @@ import { Button } from '../shared/button.jsx';
 // inicial una vez, si se llamara con un plan inicialmente undefined el
 // formulario quedaría vacío para siempre).
 function EditTrainingPlanScreenContent({ planId }) {
-  const colors = useThemeColors();
   const router = useRouter();
-  const { plan, loading } = useTrainingPlan(planId);
+  const { plan, loading, error, refetch } = useTrainingPlan(planId);
 
-  if (loading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="edit-training-plan-loading" testID="edit-training-plan-loading">
-        <ActivityIndicator color={colors.accent} />
-      </View>
-    );
+  if (loading) return <FormScreenSkeleton idPrefix="edit-training-plan" onBack={() => router.back()} />;
+
+  if (!plan && error && error.status !== 404) {
+    return <FormScreenError idPrefix="edit-training-plan" message="No pudimos cargar este plan." onBack={() => router.back()} onRetry={refetch} title="Editar plan" />;
   }
 
   if (!plan) {
@@ -63,7 +61,7 @@ function EditTrainingPlanForm({ plan, planId }) {
   const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
-  const isDirty = useFormDirty({ name: form.name, description: form.description, dayCount: form.days.length });
+  const isDirty = useFormDirty({ name: form.name, description: form.description, days: form.days });
   const { confirmVisible, guardedClose, confirmDiscard, cancelDiscard, bypassGuard } = useUnsavedChangesGuard(isDirty);
 
   const { refreshing, onRefresh } = usePullToRefresh(() => queryClient.invalidateQueries({ queryKey: ['training-plan', planId] }));

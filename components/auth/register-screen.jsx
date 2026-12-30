@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { FadeInLeft, FadeInRight, useReducedMotion } from 'react-native-reanimated';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
@@ -14,16 +15,44 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { prefetchHomeCriticalQueries } from '../../utils/home-prefetch.js';
 import { isWeb } from '../../utils/platform.js';
 import { Row, Col, DateField, InputField } from '../forms/fields.jsx';
-import { SectionCard } from '../forms/section-card.jsx';
 import { LocationPicker } from '../shared/location-picker';
-import { AuthCardShell } from './auth-card-shell.jsx';
+import { Button } from '../shared/button.jsx';
+import { ProgressBar } from '../shared/progress-bar.jsx';
+import { AuthLink } from './auth-link.jsx';
+import { AuthShell, useAuthLeave } from './auth-shell.jsx';
 import { AuthSubmitButton } from './auth-submit-button.jsx';
 import { StrengthBar, PasswordRequirementsList } from '../forms/password-strength.jsx';
 import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { TermsModal } from '../legal/terms-modal.jsx';
 
-export function RegisterScreen() {
+// Qué pide cada paso. `fields` son los que se marcan al intentar avanzar.
+const STEPS = [
+  { id: 'personal', title: 'Tus datos', fields: ['firstName', 'lastName', 'birthDate', 'dni'] },
+  { id: 'contact', title: 'Contacto', fields: ['email'] },
+  { id: 'password', title: 'Contraseña', fields: ['password', 'confirm', 'terms'] },
+];
+
+function StepHeader({ step }) {
+  return (
+    <View className="mb-6" nativeID="register-screen-steps" testID="register-screen-steps">
+      <View className="flex-row gap-1.5" nativeID="register-screen-steps-bars" testID="register-screen-steps-bars">
+        {STEPS.map((item, index) => (
+          <View className="flex-1" key={item.id} nativeID={`register-screen-step-${item.id}`} testID={`register-screen-step-${item.id}`}>
+            <ProgressBar nativeID={`register-screen-step-${item.id}-bar`} percent={index <= step ? 100 : 0} testID={`register-screen-step-${item.id}-bar`} tone="accent" />
+          </View>
+        ))}
+      </View>
+      <Text accessibilityLiveRegion="polite" className="mt-2.5 text-[13px] text-muted-light dark:text-slate-300" nativeID="register-screen-steps-label" testID="register-screen-steps-label">
+        Paso {step + 1} de {STEPS.length}: <Text className="font-bold text-on-light dark:text-white" nativeID="register-screen-steps-title" testID="register-screen-steps-title">{STEPS[step].title}</Text>
+      </Text>
+    </View>
+  );
+}
+
+function RegisterForm() {
   const router = useRouter();
+  const leave = useAuthLeave();
+  const reducedMotion = useReducedMotion();
   const params = useLocalSearchParams();
   const returnTo = normalizeAuthReturnTo(params.returnTo);
   const queryClient = useQueryClient();
@@ -36,11 +65,8 @@ export function RegisterScreen() {
   const [phone, setPhone] = useState('');
   const [phoneContact, setPhoneContact] = useState('');
 
-  const [openSection, setOpenSection] = useState('personal');
-
-  const toggleSection = (id) => {
-    setOpenSection((prev) => (prev === id ? null : id));
-  };
+  // `forward` decide de qué lado entra el paso.
+  const [{ step, forward }, setPosition] = useState({ step: 0, forward: true });
 
   const [locationValue, setLocationValue] = useState(null);
 
@@ -72,34 +98,34 @@ export function RegisterScreen() {
   const passwordValid = isPasswordValid(password);
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
 
-  const personalOk =
-    firstName.trim().length > 0 &&
-    lastName.trim().length > 0 &&
-    !validateDNI(dni) &&
-    !validateBirthDate(birthDate) &&
-    validateEmailFormat(email) &&
-    !isDisposableEmail(email);
-  const formValid = personalOk && passwordValid && passwordsMatch && termsAccepted;
+  const stepOk = [
+    firstName.trim().length > 0 && lastName.trim().length > 0 && !validateDNI(dni) && !validateBirthDate(birthDate),
+    validateEmailFormat(email) && !isDisposableEmail(email),
+    passwordValid && passwordsMatch && termsAccepted,
+  ];
 
   const termsError =
     touched.terms && !termsAccepted
-      ? 'Debe aceptar los términos y condiciones para continuar.'
+      ? 'Tenés que aceptar los términos para crear la cuenta.'
       : null;
+
+  const goTo = (next) => setPosition({ step: next, forward: next > step });
+  const touchStep = (index) => setTouched((prev) => ({ ...prev, ...Object.fromEntries(STEPS[index].fields.map((field) => [field, true])) }));
+
+  const handleNext = () => {
+    touchStep(step);
+    if (stepOk[step]) goTo(step + 1);
+  };
 
   const handleSubmit = async () => {
     if (loading) return;
-    touch('firstName');
-    touch('lastName');
-    touch('dni');
-    touch('birthDate');
-    touch('email');
-    touch('password');
-    touch('confirm');
-    touch('terms');
-
-    if (!formValid) {
-      if (!personalOk) setOpenSection('personal');
-      else if (!passwordValid || !passwordsMatch) setOpenSection('password');
+    touchStep(step);
+    const pending = stepOk.indexOf(false);
+    if (pending !== -1) {
+      if (pending !== step) {
+        touchStep(pending);
+        goTo(pending);
+      }
       return;
     }
 
@@ -122,13 +148,15 @@ export function RegisterScreen() {
       if (result.success) {
         const { activeRole: nextRole, userId: nextUserId } = useAuthStore.getState();
         setLoading(false);
-        router.replace(returnTo);
+        leave(() => router.replace(returnTo));
         void prefetchHomeCriticalQueries(queryClient, { role: nextRole, userId: nextUserId });
         setTimeout(() => {
           Toast.show({ type: 'success', text1: '¡Cuenta creada!', text2: 'Bienvenido a Paceron.' });
         }, 0);
       } else {
-        Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'Error al crear la cuenta.' });
+        Toast.show({ type: 'error', text1: 'No pudimos crear tu cuenta', text2: result.error || 'Revisá los datos y probá de nuevo.' });
+        // El backend no dice qué campo falló: si nombra el email, se vuelve a ese paso.
+        if (/email|correo/i.test(result.error ?? '')) goTo(1);
       }
     } catch {
       Toast.show({ type: 'error', text1: 'Error de conexión', text2: 'Intentá de nuevo más tarde.' });
@@ -138,20 +166,19 @@ export function RegisterScreen() {
   };
 
   return (
-    <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
-      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-1 text-2xl text-on-light dark:text-white" nativeID="register-screen-title" testID="register-screen-title">Crear cuenta</Text>
-      <Text className="mb-6 text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-subtitle" testID="register-screen-subtitle">
-        Completá tus datos para registrarte en Paceron.
-      </Text>
-
-      <SectionCard collapsible collapsed={openSection !== 'personal'} icon="account-details" onToggle={() => toggleSection('personal')} scope="register-personal-section" title="Datos personales">
+    <>
+      <StepHeader step={step} />
+      <Animated.View entering={reducedMotion ? undefined : (forward ? FadeInRight : FadeInLeft).duration(260)} key={step} nativeID="register-screen-step-body" testID="register-screen-step-body">
+        {step === 0 ? (
+          <>
         <Row>
           <Col>
             <InputField
               autoCapitalize="words"
               autoComplete="given-name"
               error={touched.firstName && !firstName.trim() ? 'El nombre es requerido.' : null}
-              label="Nombre *"
+              label="Nombre"
+              required
               onBlur={() => touch('firstName')}
               onChange={setFirstName}
               placeholder="Tu nombre"
@@ -166,7 +193,8 @@ export function RegisterScreen() {
               autoCapitalize="words"
               autoComplete="family-name"
               error={touched.lastName && !lastName.trim() ? 'Los apellidos son requeridos.' : null}
-              label="Apellidos *"
+              label="Apellidos"
+              required
               onBlur={() => touch('lastName')}
               onChange={setLastName}
               placeholder="Tus apellidos"
@@ -177,27 +205,12 @@ export function RegisterScreen() {
             />
           </Col>
         </Row>
-
-        <InputField
-          autoCapitalize="none"
-          autoComplete="email"
-          error={emailError}
-          keyboardType="email-address"
-          label="Email *"
-          onBlur={() => touch('email')}
-          onChange={setEmail}
-          placeholder="tu@email.com"
-          returnKeyType="next"
-          textContentType="emailAddress"
-          touched={touched.email}
-          value={email}
-        />
-
         <Row>
           <Col flex={1.3}>
             <DateField
               error={typeof dateError === 'string' ? dateError : null}
-              label="Fecha de nacimiento *"
+              label="Fecha de nacimiento"
+              required
               onBlur={() => touch('birthDate')}
               onChange={setBirthDate}
               touched={touched.birthDate}
@@ -210,7 +223,8 @@ export function RegisterScreen() {
               autoComplete="off"
               error={typeof dniError === 'string' ? dniError : null}
               keyboardType="number-pad"
-              label="DNI *"
+              label="DNI"
+              required
               onBlur={() => touch('dni')}
               onChange={(v) => setDni(v.replace(/\D/g, ''))}
               placeholder="Solo números"
@@ -220,7 +234,25 @@ export function RegisterScreen() {
             />
           </Col>
         </Row>
-
+          </>
+        ) : null}
+        {step === 1 ? (
+          <>
+        <InputField
+          autoCapitalize="none"
+          autoComplete="email"
+          error={emailError}
+          keyboardType="email-address"
+          label="Email"
+              required
+          onBlur={() => touch('email')}
+          onChange={setEmail}
+          placeholder="tu@email.com"
+          returnKeyType="next"
+          textContentType="emailAddress"
+          touched={touched.email}
+          value={email}
+        />
         <Row>
           <Col>
             {/* keyboardType="default", no "phone-pad": se espera +54XXXXXXXXX
@@ -255,18 +287,18 @@ export function RegisterScreen() {
             />
           </Col>
         </Row>
-      </SectionCard>
-
-      <SectionCard collapsible collapsed={openSection !== 'address'} icon="map-marker" onToggle={() => toggleSection('address')} scope="register-address-section" title="Dirección">
-        <LocationPicker onChange={setLocationValue} value={locationValue} variant="card" />
-      </SectionCard>
-
-      <SectionCard collapsible collapsed={openSection !== 'password'} icon="lock-outline" onToggle={() => toggleSection('password')} scope="register-password-section" title="Contraseña">
+            <Text className="mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="register-screen-address-label" testID="register-screen-address-label">Dirección (opcional)</Text>
+            <LocationPicker onChange={setLocationValue} value={locationValue} variant="card" />
+          </>
+        ) : null}
+        {step === 2 ? (
+          <>
         <Row>
           <Col>
             <InputField
               autoComplete="new-password"
-              label="Contraseña *"
+              label="Contraseña"
+              required
               onBlur={() => touch('password')}
               onChange={(v) => { if (v.length <= PASSWORD_MAX_LENGTH) setPassword(v); }}
               onToggleSecure={() => setShowPassword((v) => !v)}
@@ -282,7 +314,8 @@ export function RegisterScreen() {
             <InputField
               autoComplete="new-password"
               error={touched.confirm && !passwordsMatch && confirmPassword.length > 0 ? 'Las contraseñas no coinciden.' : null}
-              label="Confirmar contraseña *"
+              label="Confirmar contraseña"
+              required
               onBlur={() => touch('confirm')}
               onChange={setConfirmPassword}
               onToggleSecure={() => setShowConfirm((v) => !v)}
@@ -298,8 +331,6 @@ export function RegisterScreen() {
 
         <PasswordRequirementsList reqs={passwordReqs} />
         <StrengthBar password={password} />
-      </SectionCard>
-
       <CheckboxField
         checked={termsAccepted}
         error={termsError}
@@ -348,17 +379,27 @@ export function RegisterScreen() {
           </Pressable>
         </View>
       </CheckboxField>
+          </>
+        ) : null}
+      </Animated.View>
 
       <TermsModal onClose={() => setShowTerms(false)} visible={showTerms} />
 
-      <AuthSubmitButton className="mt-8" idPrefix="register-screen" label="Crear cuenta" loading={loading} onPress={handleSubmit} />
+      <View className="mt-6 flex-row gap-3" nativeID="register-screen-actions" testID="register-screen-actions">
+        {step > 0 ? <Button disabled={loading} icon="arrow-left" idPrefix="register-screen-back-step" label="Atrás" level="quiet" onPress={() => goTo(step - 1)} size="lg" /> : null}
+        {step < STEPS.length - 1
+          ? <Button className="flex-1" iconRight="arrow-right" idPrefix="register-screen-next-step" label="Siguiente" level="primary" onPress={handleNext} size="lg" />
+          : <AuthSubmitButton className="flex-1" idPrefix="register-screen" label="Crear cuenta" loading={loading} onPress={handleSubmit} />}
+      </View>
+      <AuthLink action="Iniciá sesión" className="mt-3" idPrefix="register-screen-login-link" onPress={() => leave(() => router.push(returnTo === '/' ? '/login' : { pathname: '/login', params: { returnTo } }))} question="¿Ya tenés cuenta?" />
+    </>
+  );
+}
 
-      <Pressable className="mt-6 items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/login' : { pathname: '/login', params: { returnTo } })} nativeID="register-screen-login-link-button" testID="register-screen-login-link-button">
-        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-login-link-label" testID="register-screen-login-link-label">
-          ¿Ya tenés cuenta?{' '}
-          <Text className="font-semibold text-accent-deep dark:text-primary" nativeID="register-screen-login-link-emphasis" testID="register-screen-login-link-emphasis">Iniciá sesión</Text>
-        </Text>
-      </Pressable>
-    </AuthCardShell>
+export function RegisterScreen() {
+  return (
+    <AuthShell aside="Tres pasos y salís a correr" maxWidth={540} subtitle="Sirve para entrenar y para armar tu equipo." title="Crear cuenta">
+      <RegisterForm />
+    </AuthShell>
   );
 }

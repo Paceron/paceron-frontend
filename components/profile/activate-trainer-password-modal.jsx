@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -16,6 +16,13 @@ export function ActivateTrainerPasswordModal({ visible, onCancel, onConfirm }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // El modal queda montado: sin esto reaparece con la contraseña escrita.
+  useEffect(() => {
+    if (visible) return;
+    setPassword('');
+    setShowPassword(false);
+  }, [visible]);
+
   const handleConfirm = async () => {
     if (loading || !password) return;
     setLoading(true);
@@ -25,7 +32,6 @@ export function ActivateTrainerPasswordModal({ visible, onCancel, onConfirm }) {
 
   const handleCancel = () => {
     if (loading) return;
-    setPassword('');
     onCancel();
   };
 

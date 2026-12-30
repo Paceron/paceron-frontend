@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 // ScrollView de gesture-handler (no el de 'react-native' plano) — en
 // nativo, un ScrollView plano no negocia correctamente con un
 // GestureDetector anidado adentro (acá, las DraggableExerciseCard con
@@ -19,6 +19,7 @@ import { CreateExerciseModal } from './create-exercise-modal.jsx';
 import { DraggableExerciseCard, useSessionDragPressGuard } from './session-drag-and-drop.jsx';
 import { Button } from '../shared/button.jsx';
 import { KindIcon } from './exercise-line.jsx';
+import { SearchField } from '../shared/search-field.jsx';
 
 // Mini-catálogo embebido en el modal de sesión (columna derecha, solo
 // web ancho) — mismo criterio visual que exercises-catalog-tab.jsx,
@@ -194,19 +195,16 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
         <Button icon="plus" idPrefix="session-exercise-panel-create-button" label="Crear" level="tonal" onPress={() => setShowCreateModal(true)} size="sm" />
       </View>
 
-      <View className="mb-2 h-11 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="session-exercise-panel-search-row" testID="session-exercise-panel-search-row">
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
-        <TextInput
-          className="flex-1 text-sm text-on-light outline-none dark:text-white"
-          editable={!showLoading && !showError}
-          nativeID="session-exercise-panel-search-input"
-          onChangeText={setSearch}
-          placeholder="Buscar ejercicio"
-          placeholderTextColor={colors.onSurfaceVariant}
-          testID="session-exercise-panel-search-input"
-          value={search}
-        />
-      </View>
+      <SearchField
+        accessibilityLabel="Buscar ejercicio"
+        boxId="session-exercise-panel-search-row"
+        className="mb-2"
+        editable={!showLoading && !showError}
+        inputId="session-exercise-panel-search-input"
+        onChangeText={setSearch}
+        placeholder="Buscar ejercicio"
+        value={search}
+      />
 
       <View className="min-h-0 flex-1" nativeID="session-exercise-panel-list" testID="session-exercise-panel-list">
         {showLoading ? (

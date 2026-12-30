@@ -5,6 +5,7 @@ import { useStreaks } from '../../hooks/use-streaks.js';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { streakDayVisual } from '../../utils/streak-day-status.js';
 import { getWeekDates, canGoOlder } from '../../utils/streak-week.js';
+import { toISODate } from '../../utils/home-week.js';
 import { Button } from '../shared/button.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
@@ -21,10 +22,12 @@ import { StreaksTabSkeleton } from './gamification-skeletons.jsx';
 // propio para la que está activa.
 // Las dos rachas son la cifra de la pantalla: la elegida va sobre el verde y es
 // la que pinta la semana de abajo.
+const daysLabel = (count) => `${count} ${count === 1 ? 'día' : 'días'}`;
+
 function StreakCard({ title, current, best, idPrefix, selected, onPress }) {
   return (
     <Pressable
-      accessibilityLabel={`${title}: ${current} días. Mejor racha, ${best} días`}
+      accessibilityLabel={`${title}: ${daysLabel(current)}. Mejor racha, ${daysLabel(best)}`}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
@@ -34,8 +37,8 @@ function StreakCard({ title, current, best, idPrefix, selected, onPress }) {
       testID={idPrefix}
     >
       <Text className={`text-[13px] ${selected ? 'text-on-hero' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{title}</Text>
-      <Text className={`mt-1 text-[28px] font-extrabold ${selected ? 'text-on-hero' : 'text-on-light dark:text-white'}`} nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>{current} {current === 1 ? 'día' : 'días'}</Text>
-      <Text className={`mt-0.5 text-xs ${selected ? 'text-muted-hero' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>Mejor racha: {best} días</Text>
+      <Text className={`mt-1 text-[28px] font-extrabold ${selected ? 'text-on-hero' : 'text-on-light dark:text-white'}`} nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>{daysLabel(current)}</Text>
+      <Text className={`mt-0.5 text-xs ${selected ? 'text-muted-hero' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>Mejor racha: {daysLabel(best)}</Text>
     </Pressable>
   );
 }
@@ -63,7 +66,7 @@ export function StreaksTab() {
   const [selectedStreak, setSelectedStreak] = useState('strict');
 
   const daysByDate = useMemo(() => new Map((streaks?.days ?? []).map((d) => [d.date, d])), [streaks]);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = toISODate(new Date());
   const weekDates = useMemo(() => getWeekDates(weekOffset), [weekOffset]);
 
   if (loading) {

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { View } from 'react-native';
 import { CreateGroupModal } from './create-group-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Lista de grupos de un equipo en el paso "Grupos" del wizard de creación
 // (create-team-screen.jsx, sobre datos en borrador — el equipo todavía no
@@ -12,10 +12,9 @@ import { IconButton } from '../shared/icon-button.jsx';
 // backend lo crea automáticamente vía create_default_group al crear el
 // equipo, acá es solo un preview, no tiene id real todavía), después cada
 // grupo extra ya agregado, con botón de eliminar. El alta pasa por
-// CreateGroupModal (botón "+" arriba de la lista) — acá solo se agrega al
+// CreateGroupModal (botón debajo de la lista) — acá solo se agrega al
 // array local `groups`, sin pegarle a ningún servicio.
 export function GroupListEditor({ groups, onChange, onRemove }) {
-  const colors = useThemeColors();
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleRemove = (groupId) => {
@@ -25,75 +24,11 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
 
   return (
     <View nativeID="group-list-editor" testID="group-list-editor">
-      <View className="mb-3 flex-row items-center justify-between" nativeID="group-list-editor-header" testID="group-list-editor-header">
-        <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="group-list-editor-header-label" testID="group-list-editor-header-label">
-          Grupos agregados
-        </Text>
-        <IconTooltip idPrefix="group-list-editor-add-button-tooltip" label="Agregar grupo">
-          <IconButton
-            icon="plus"
-            iconSize={20}
-            idPrefix="group-list-editor-add-button"
-            label="Agregar grupo"
-            onPress={() => setModalVisible(true)}
-          />
-        </IconTooltip>
-      </View>
-
-      <View className="gap-2" nativeID="group-list-editor-list" testID="group-list-editor-list">
-        <View
-          className="flex-row items-center gap-3 rounded-xl border border-line-light px-4 py-3 dark:border-slate-700"
-          nativeID="group-list-editor-default-row"
-          testID="group-list-editor-default-row"
-        >
-          <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID="group-list-editor-default-row-icon" testID="group-list-editor-default-row-icon">
-            <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={18} />
-          </View>
-          <View className="flex-1" nativeID="group-list-editor-default-row-info" testID="group-list-editor-default-row-info">
-            <View className="flex-row items-center gap-2" nativeID="group-list-editor-default-row-name-wrapper" testID="group-list-editor-default-row-name-wrapper">
-              <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="group-list-editor-default-row-name" testID="group-list-editor-default-row-name">
-                Grupo principal
-              </Text>
-            </View>
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="group-list-editor-default-row-hint" testID="group-list-editor-default-row-hint">
-              Se crea con el equipo. Los corredores sin grupo elegido van acá.
-            </Text>
-          </View>
-        </View>
-
+      <View nativeID="group-list-editor-list" testID="group-list-editor-list">
+        <ListRow detail="Se crea con el equipo. Los corredores sin grupo elegido van acá." first idPrefix="group-list-editor-default-row" title="Grupo principal" />
         {groups.map((group) => (
-            <View
-              key={group.id}
-              className="flex-row items-center gap-3 rounded-xl border border-line-light px-4 py-3 dark:border-slate-700"
-              nativeID={`group-list-editor-row-${group.id}`}
-              testID={`group-list-editor-row-${group.id}`}
-            >
-              <View
-                className="h-9 w-9 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15"
-                nativeID={`group-list-editor-row-${group.id}-icon`}
-                testID={`group-list-editor-row-${group.id}-icon`}
-              >
-                <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={18} />
-              </View>
-              <View className="flex-1" nativeID={`group-list-editor-row-${group.id}-info`} testID={`group-list-editor-row-${group.id}-info`}>
-                <Text
-                  className="text-sm font-semibold text-on-light dark:text-white"
-                  nativeID={`group-list-editor-row-${group.id}-name`}
-                  testID={`group-list-editor-row-${group.id}-name`}
-                >
-                  {group.name}
-                </Text>
-                {group.description && (
-                  <Text
-                    className="text-xs text-muted-light dark:text-slate-400"
-                    nativeID={`group-list-editor-row-${group.id}-description`}
-                    numberOfLines={2}
-                    testID={`group-list-editor-row-${group.id}-description`}
-                  >
-                    {group.description}
-                  </Text>
-                )}
-              </View>
+          <ListRow
+            actions={(
               <IconTooltip idPrefix={`group-list-editor-row-${group.id}-remove-button-tooltip`} label={`Quitar grupo ${group.name}`}>
                 <IconButton
                   icon="trash-can-outline"
@@ -104,9 +39,16 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
                   variant="danger"
                 />
               </IconTooltip>
-            </View>
+            )}
+            detail={group.description}
+            idPrefix={`group-list-editor-row-${group.id}`}
+            key={group.id}
+            title={group.name}
+          />
         ))}
       </View>
+
+      <Button className="my-3 self-start" icon="plus" idPrefix="group-list-editor-add-button" label="Agregar grupo" level="tonal" onPress={() => setModalVisible(true)} />
 
       <CreateGroupModal
         existingNames={groups.map((g) => g.name.toLowerCase())}

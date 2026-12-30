@@ -1,14 +1,25 @@
 import { View, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useStamps } from '../../hooks/use-stamps.js';
+import { useThemeColors } from '../../theme/colors.js';
+import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
+import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
+import { Button } from '../shared/button.jsx';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { isWeb } from '../../utils/platform.js';
 import { ErrorState } from '../shared/error-state.jsx';
 import { TrophyCaseTabSkeleton } from './gamification-skeletons.jsx';
 
-function StampGrid({ items, idPrefix, columnClass, large = false }) {
+function StampGrid({ items, idPrefix, columnClass, emptyMessage, actionLabel, onAction, large = false }) {
+  const colors = useThemeColors();
+
   if (!items.length) {
-    return <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>Todavía no hay nada acá.</Text>;
+    return (
+      <View className="items-start gap-2" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty-label`} testID={`${idPrefix}-empty-label`}>{emptyMessage}</Text>
+        <Button idPrefix={`${idPrefix}-empty-action`} label={actionLabel} level="tonal" onPress={onAction} size="sm" />
+      </View>
+    );
   }
 
   return (
@@ -33,7 +44,7 @@ function StampGrid({ items, idPrefix, columnClass, large = false }) {
                 </Text>
               </View>
             )}
-            <MaterialCommunityIcons color="#ca8a04" name={stamp.iconKey} size={large ? 32 : 22} />
+            <MaterialCommunityIcons color={colors.accent} name={resolveAchievementIconName(stamp.iconKey)} size={large ? 32 : 22} />
             <Text className="mt-1 text-center text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${itemPrefix}-name`} numberOfLines={2} testID={`${itemPrefix}-name`}>
               {stamp.sourceName}
             </Text>
@@ -47,6 +58,7 @@ function StampGrid({ items, idPrefix, columnClass, large = false }) {
 export function TrophyCaseTab() {
   const { counters, competitions, loading, error, refetch } = useStamps();
   const isNarrowWeb = useIsNarrowWeb();
+  const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
   const columnClass = !isWeb || isNarrowWeb ? 'w-[30%]' : 'w-[22%]';
 
   if (loading) {
@@ -62,11 +74,11 @@ export function TrophyCaseTab() {
       <Text className="mb-3 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-counters-title" testID="trophy-case-tab-counters-title">
         Estampas
       </Text>
-      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-counters" items={counters} />
+      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-counters" items={counters} actionLabel="Ver logros" emptyMessage="Todavía no tenés estampas. Se ganan al repetir un logro." onAction={() => setActiveTab('achievements')} />
       <Text className="mb-3 mt-6 text-base font-bold text-on-light dark:text-white" nativeID="trophy-case-tab-competitions-title" testID="trophy-case-tab-competitions-title">
         Trofeos de competencias
       </Text>
-      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-competitions" items={competitions} large />
+      <StampGrid columnClass={columnClass} idPrefix="trophy-case-tab-competitions" items={competitions} actionLabel="Ver competencias" emptyMessage="Todavía no tenés trofeos. Se ganan en las competencias." large onAction={() => setActiveTab('competitions')} />
     </View>
   );
 }

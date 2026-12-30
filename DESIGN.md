@@ -220,6 +220,7 @@ El ancho máximo del contenido es 1280 px, con márgenes de 16 px. El corte entr
 - **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en un radar, para ver la forma, y en barras con su dato crudo.
 - **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.
 - **Módulo con muchas secciones** (administración): menú lateral agrupado en ancho y selector en angosto. Más de seis pestañas no van en una barra.
+- **Portada e ingreso:** la excepción a la escasez de color. La firma es una pista vista de arriba con tres corredores a distinto ritmo (`TrackField`) sobre el verde de la dirección; la portada suma una franja lima entera para quien corre. Cada tramo entra al asomar y se va al salir de la vista (`components/home/landing/stage.jsx`), con muestras de la app en lugar de íconos con texto. Ingreso, registro y recuperación comparten `AuthShell`: la pista al costado en ancho y como franja en el teléfono. El registro va en tres pasos.
 - **Sesión en vivo** (solo app nativa): una pantalla sin scroll, controles de 72 px al alcance del pulgar, mapa y series en hojas.
 
 Separación: 8 a 12 px dentro de un grupo, 16 px dentro de una card, 20 a 24 px entre secciones.
@@ -304,7 +305,7 @@ Compacta, cada ícono muestra su nombre con el mouse o el teclado. Notificacione
 Toda vista con datos define cuatro: cargando (`Skeleton`), vacío (con la acción que lo resuelve), error (`ErrorState`, con reintento) y con datos.
 
 ### Motion
-De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-motion`.
+De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-motion`. La portada puede llegar a 800 ms en sus escenas y tiene una animación continua, la pista; ninguna otra pantalla.
 
 ## Do's and Don'ts
 

@@ -121,18 +121,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
               />
             )}
 
-            <Pressable
-              accessibilityLabel="Cerrar"
-              className="h-11 flex-row items-center justify-center gap-2 rounded-xl bg-surface-light-2 px-4 hover:bg-surface-light-3 active:opacity-80 dark:bg-slate-800 dark:hover:bg-slate-700"
-              nativeID={`${idPrefix}-close-button`}
-              onPress={onClose}
-              testID={`${idPrefix}-close-button`}
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
-              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>
-                Cerrar
-              </Text>
-            </Pressable>
+            <Button accessibilityLabel="Cerrar" icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} />
           </View>
         </Pressable>
       </View>

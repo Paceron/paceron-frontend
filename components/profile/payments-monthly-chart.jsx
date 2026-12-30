@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { G, Rect, Text as SvgText } from 'react-native-svg';
 import { useThemeColors } from '../../theme/colors.js';
 import { buildMonthlyBars } from '../../utils/payments-chart.js';
@@ -8,9 +9,6 @@ import { formatMonthShort, monthTooltipContent } from '../../utils/payments-summ
 import { isWeb } from '../../utils/platform.js';
 
 const CHART_HEIGHT = 170;
-// Ámbar: lo pendiente se lee como "todavía no entró", distinto del verde de lo
-// cobrado. Se ve igual en claro y en oscuro.
-const PENDING_COLOR = '#d97706';
 
 // Barras de lo cobrado por mes, en bruto o en neto según `points` (ver
 // toChartPoints). Todas las barras de lo cobrado van en verde; el mes actual se
@@ -39,6 +37,21 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
   const hasPending = Boolean(points?.some((p) => (p.pending ?? 0) > 0));
   const isEmpty = !points?.some((p) => p.value > 0 || p.missing || (p.pending ?? 0) > 0);
   const plotBottom = CHART_HEIGHT - 18;
+  // Las barras crecen desde la base al entrar y al cambiar de ventana. Van en su
+  // propia capa para no deformar los textos.
+  const reducedMotion = useReducedMotion();
+  const grow = useSharedValue(reducedMotion ? 1 : 0);
+  const barsKey = width > 0 ? bars.map((bar) => bar.month).join() : '';
+  useEffect(() => {
+    if (!barsKey) return;
+    if (reducedMotion) {
+      grow.value = 1;
+      return;
+    }
+    grow.value = 0;
+    grow.value = withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) });
+  }, [barsKey, grow, reducedMotion]);
+  const growStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: grow.value }] }));
   const activeBar = isEmpty ? null : bars.find((bar) => bar.month === activeMonth) ?? null;
   const activeEntry = activeBar ? (monthly ?? []).find((m) => m.month === activeBar.month) : null;
   const slotWidth = (bar) => (bar.centerX - bar.x) * 2;
@@ -70,24 +83,15 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
                       x={bar.x}
                       y={plotBottom - 24}
                     />
-                    <SvgText fill={colors.onSurfaceVariant} fontSize={10} textAnchor="middle" x={bar.x + bar.width / 2} y={plotBottom - 30}>
+                    <SvgText fill={colors.onSurfaceVariant} fontSize={11} textAnchor="middle" x={bar.x + bar.width / 2} y={plotBottom - 30}>
                       s/d
                     </SvgText>
                   </>
-                ) : (
-                  <Rect
-                    fill={colors.accent}
-                    height={bar.height}
-                    rx={4}
-                    width={bar.width}
-                    x={bar.x}
-                    y={bar.y}
-                  />
-                )}
+                ) : null}
                 {bar.value > 0 ? (
                   <SvgText
                     fill={colors.onSurfaceVariant}
-                    fontSize={10}
+                    fontSize={11}
                     fontWeight="600"
                     textAnchor="middle"
                     x={bar.x + bar.width / 2}
@@ -98,11 +102,10 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
                 ) : null}
                 {bar.pending ? (
                   <>
-                    <Rect fill={PENDING_COLOR} height={bar.pending.height} opacity={0.85} rx={4} width={bar.pending.width} x={bar.pending.x} y={bar.pending.y} />
                     {bar.pending.value > 0 && width > 420 ? (
                       <SvgText
-                        fill={PENDING_COLOR}
-                        fontSize={10}
+                        fill={colors.warn}
+                        fontSize={11}
                         fontWeight="600"
                         textAnchor="middle"
                         x={bar.pending.x + bar.pending.width / 2}
@@ -126,6 +129,23 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
               </G>
             ))}
           </Svg>
+        ) : null}
+        {width > 0 ? (
+          <Animated.View
+            nativeID="payments-monthly-chart-bars"
+            pointerEvents="none"
+            style={[{ height: plotBottom, left: 0, position: 'absolute', top: 0, transformOrigin: 'bottom', width }, growStyle]}
+            testID="payments-monthly-chart-bars"
+          >
+            <Svg height={plotBottom} nativeID="payments-monthly-chart-bars-svg" testID="payments-monthly-chart-bars-svg" width={width}>
+              {bars.map((bar) => (
+                <G key={bar.month}>
+                  {bar.missing ? null : <Rect fill={colors.accent} height={bar.height} rx={4} width={bar.width} x={bar.x} y={bar.y} />}
+                  {bar.pending ? <Rect fill={colors.warn} height={bar.pending.height} opacity={0.85} rx={4} width={bar.pending.width} x={bar.pending.x} y={bar.pending.y} /> : null}
+                </G>
+              ))}
+            </Svg>
+          </Animated.View>
         ) : null}
         {width > 0 && !isEmpty
           ? bars.map((bar) => (
@@ -155,7 +175,7 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
       {hasPending ? (
         <View className="mt-3 flex-row flex-wrap items-center gap-4" nativeID="payments-monthly-chart-legend" testID="payments-monthly-chart-legend">
           <LegendItem color={colors.accent} id="payments-monthly-chart-legend-collected" label="Cobrado" />
-          <LegendItem color={PENDING_COLOR} id="payments-monthly-chart-legend-pending" label="Adeudado (cuotas sin pagar que vencen en el mes)" />
+          <LegendItem color={colors.warn} id="payments-monthly-chart-legend-pending" label="Adeudado (cuotas sin pagar que vencen en el mes)" />
         </View>
       ) : null}
     </View>

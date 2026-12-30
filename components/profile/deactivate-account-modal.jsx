@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { notifyWarning } from '../../utils/haptics.js';
 import { Button } from '../shared/button.jsx';
 
-// Confirmación de baja: exige tipear el email exacto de la cuenta antes de habilitar
-// el botón destructivo. Evita bajas por click accidental.
+// Confirmación de borrado: exige tipear el email exacto de la cuenta antes de habilitar
+// el botón destructivo. Evita borrar por un click accidental.
 export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm }) {
   const colors = useThemeColors();
   const [input, setInput] = useState('');
@@ -37,11 +37,11 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
         <Pressable nativeID="deactivate-account-modal-card" onPress={() => {}} testID="deactivate-account-modal-card" className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface">
           <View nativeID="deactivate-account-modal-header" testID="deactivate-account-modal-header" className="mb-3 flex-row items-center gap-2">
             <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
-            <Text nativeID="deactivate-account-modal-title" testID="deactivate-account-modal-title" className="text-lg font-bold text-rose-700 dark:text-rose-400">Confirmar baja de cuenta</Text>
+            <Text nativeID="deactivate-account-modal-title" testID="deactivate-account-modal-title" className="text-lg font-bold text-rose-700 dark:text-rose-400">Borrar cuenta</Text>
           </View>
 
           <Text nativeID="deactivate-account-modal-description" testID="deactivate-account-modal-description" className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300">
-            Esta acción desactiva tu cuenta y cierra tu sesión. Para confirmar, escribí tu email{' '}
+            Vas a perder el acceso a Paceron y se cierra tu sesión. Podés pedir la reactivación más adelante. Para confirmar, escribí tu email{' '}
             <Text nativeID="deactivate-account-modal-email" testID="deactivate-account-modal-email" className="font-semibold text-on-light dark:text-white">{userEmail}</Text>.
           </Text>
 
@@ -62,21 +62,7 @@ export function DeactivateAccountModal({ visible, userEmail, onCancel, onConfirm
 
           <View nativeID="deactivate-account-modal-actions" testID="deactivate-account-modal-actions" className="flex-row gap-3">
             <Button className="flex-1" disabled={loading} idPrefix="deactivate-account-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
-            <Pressable
-              nativeID="deactivate-account-modal-confirm-button"
-              testID="deactivate-account-modal-confirm-button"
-              className={`h-11 flex-1 items-center justify-center rounded-xl ${matches ? 'bg-rose-700 hover:opacity-90' : 'bg-surface-light-3 dark:bg-slate-800'} active:opacity-80`}
-              disabled={!matches || loading}
-              onPress={handleConfirm}
-            >
-              {loading ? (
-                <ActivityIndicator color={matches ? '#ffffff' : colors.onSurfaceVariant} size="small" />
-              ) : (
-                <Text nativeID="deactivate-account-modal-confirm-label" testID="deactivate-account-modal-confirm-label" className={`text-sm font-semibold ${matches ? 'text-white' : 'text-muted-light dark:text-slate-400'}`}>
-                  Confirmar baja
-                </Text>
-              )}
-            </Pressable>
+            <Button className="flex-1" disabled={!matches} idPrefix="deactivate-account-modal-confirm-button" label="Borrar cuenta" level="danger" loading={loading} onPress={handleConfirm} />
           </View>
         </Pressable>
       </Pressable>

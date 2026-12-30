@@ -36,7 +36,7 @@ export function CalendarDayFields({
       <SegmentedControl className="mb-4" idPrefix={`${idPrefix}-kind`} onChange={disabled ? () => {} : onKindChange} options={KIND_OPTIONS} value={kind} />
 
       {kind === 'other' && (
-        <InputField label="Nombre de la actividad" onChange={onOtherNameChange} placeholder="Ej. Elongación" value={otherName} />
+        <InputField label="Nombre de la actividad" onChange={onOtherNameChange} disabled={disabled} placeholder="Ej. Elongación" value={otherName} />
       )}
 
       {kind === 'training' && (
@@ -81,7 +81,7 @@ export function CalendarDayFields({
               Se guarda una copia de la sesión: si después la cambiás en el catálogo, este día no cambia.
             </Text>
           )}
-          <ResponsiveSelectField label="Sesión del catálogo" onChange={onSessionIdChange} options={sessionOptions} placeholder="Elegí una sesión" value={sessionId} />
+          <ResponsiveSelectField disabled={disabled} label="Sesión del catálogo" onChange={onSessionIdChange} options={sessionOptions} placeholder="Elegí una sesión" value={sessionId} />
         </>
       )}
 
@@ -93,11 +93,12 @@ export function CalendarDayFields({
           gateado por `isPresencial` -- una ubicación sin presencialidad no
           tiene sentido (el backend la exige junto con ambos horarios). */}
       <Text className={FIELD_LABEL} nativeID={`${idPrefix}-mode-label`} testID={`${idPrefix}-mode-label`}>Modalidad</Text>
-      <SegmentedControl className="mb-4" idPrefix={`${idPrefix}-mode`} onChange={(mode) => onIsPresencialChange(mode === 'presencial')} options={MODE_OPTIONS} value={isPresencial ? 'presencial' : 'async'} />
+      <SegmentedControl className="mb-4" idPrefix={`${idPrefix}-mode`} onChange={disabled ? () => {} : (mode) => onIsPresencialChange(mode === 'presencial')} options={MODE_OPTIONS} value={isPresencial ? 'presencial' : 'async'} />
       <View className="flex-row gap-3" nativeID={`${idPrefix}-time-row`} testID={`${idPrefix}-time-row`}>
         <View className="flex-1" nativeID={`${idPrefix}-time-from-wrapper`} testID={`${idPrefix}-time-from-wrapper`}>
           <TimeField
             className="mb-2"
+            disabled={disabled}
             hideErrorRow
             label={isPresencial ? 'Hora desde' : 'Hora desde (opcional)'}
             onChange={onPresencialTimeFromChange}
@@ -107,6 +108,7 @@ export function CalendarDayFields({
         <View className="flex-1" nativeID={`${idPrefix}-time-to-wrapper`} testID={`${idPrefix}-time-to-wrapper`}>
           <TimeField
             className="mb-2"
+            disabled={disabled}
             hideErrorRow
             label={isPresencial ? 'Hora hasta' : 'Hora hasta (opcional)'}
             onChange={onPresencialTimeToChange}
@@ -115,7 +117,7 @@ export function CalendarDayFields({
         </View>
       </View>
       {isPresencial && (
-        <View className="mb-5" nativeID={`${idPrefix}-location-wrapper`} testID={`${idPrefix}-location-wrapper`}>
+        <View className={`mb-5 ${disabled ? 'opacity-60' : ''}`} nativeID={`${idPrefix}-location-wrapper`} pointerEvents={disabled ? 'none' : 'auto'} testID={`${idPrefix}-location-wrapper`}>
           <LocationPicker onChange={onPresencialLocationChange} value={presencialLocation} />
         </View>
       )}

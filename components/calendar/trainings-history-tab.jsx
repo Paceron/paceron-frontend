@@ -10,6 +10,7 @@ import { useGroups } from '../../hooks/use-groups.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { useTrainingsHistory, useDeleteWorkoutFeedbackMutation } from '../../hooks/use-trainings-history.js';
 import { buildDateRangeFilters } from '../../utils/trainings-history-filters.js';
+import { buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
 import { groupHistoryItemsBySession } from '../../utils/trainings-history-grouping.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { DateField } from '../forms/fields.jsx';
@@ -78,6 +79,7 @@ export function TrainingsHistoryTab({ role }) {
   const { deleteFeedback } = useDeleteWorkoutFeedbackMutation(role, userId, filters);
   const sessionGroups = groupHistoryItemsBySession(items);
   const showSkeleton = loading || (isFetching && sessionGroups.length === 0);
+  const activeFilterCount = [filterTeamId, filterGroupId, dateFromInput, dateToInput, filterExerciseId, filterAthleteId].filter(Boolean).length;
   const showSecondaryFilters = showSkeleton || sessionGroups.length > 0;
 
   const [selectionMode, setSelectionMode] = useState(false);
@@ -125,7 +127,7 @@ export function TrainingsHistoryTab({ role }) {
   };
 
   const handleOpenReview = (group) => {
-    setReviewSlot({
+    const slot = {
       sessionInstanceId: group.sessionInstanceId,
       date: group.date,
       sessionName: group.sessionName,
@@ -135,8 +137,9 @@ export function TrainingsHistoryTab({ role }) {
       teamId: group.teamId,
       teamName: group.teamName,
       groupName: group.groupName,
-    });
-    router.push('/training-session-review');
+    };
+    setReviewSlot(slot);
+    router.push({ pathname: '/training-session-review', params: buildReviewSlotNavParams(slot) });
   };
 
   const handleBulkDelete = async () => {
@@ -155,7 +158,7 @@ export function TrainingsHistoryTab({ role }) {
 
   return (
     <View className="relative flex-1" nativeID="trainings-history-tab-root" ref={containerRef} testID="trainings-history-tab-root">
-      <FilterPanel count={[filterTeamId, filterGroupId, dateFromInput, dateToInput, filterExerciseId, filterAthleteId].filter(Boolean).length} idPrefix="trainings-history-tab-filter" loading={loading} onClear={clearFilters} trailing={(
+      <FilterPanel count={activeFilterCount} idPrefix="trainings-history-tab-filter" loading={loading} onClear={clearFilters} trailing={(
         <>
           <Button icon={order === 'desc' ? 'sort-descending' : 'sort-ascending'} idPrefix="trainings-history-tab-order-toggle" label={order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'} level="outline" onPress={toggleOrder} />
           {role === 'runner' ? <Button accessibilityLabel="Comparar entrenamientos planificados y realizados" className={wide ? 'ml-auto' : ''} icon="scale-balance" idPrefix="trainings-history-tab-compare-button" label="Comparar con lo planificado" level="tonal" onPress={() => router.push('/training-comparison')} /> : null}
@@ -189,10 +192,10 @@ export function TrainingsHistoryTab({ role }) {
         )}
         <View className="min-w-[280px] flex-1 flex-row gap-2" nativeID="trainings-history-tab-filter-date-range-wrapper" testID="trainings-history-tab-filter-date-range-wrapper">
           <View className="flex-1" nativeID="trainings-history-tab-filter-date-from-wrapper" testID="trainings-history-tab-filter-date-from-wrapper">
-            <DateField label="Desde" onChange={setDateFromInput} value={dateFromInput} />
+            <DateField dense hideErrorRow label="Desde" onChange={setDateFromInput} value={dateFromInput} />
           </View>
           <View className="flex-1" nativeID="trainings-history-tab-filter-date-to-wrapper" testID="trainings-history-tab-filter-date-to-wrapper">
-            <DateField label="Hasta" onChange={setDateToInput} value={dateToInput} />
+            <DateField dense hideErrorRow label="Hasta" onChange={setDateToInput} value={dateToInput} />
           </View>
         </View>
         {showSecondaryFilters && (
@@ -250,6 +253,7 @@ export function TrainingsHistoryTab({ role }) {
           <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="trainings-history-tab-empty-label" testID="trainings-history-tab-empty-label">
             {role === 'trainer' && !filterTeamId ? 'Elegí un equipo para ver su historial.' : 'Todavía no hay registros para estos filtros.'}
           </Text>
+          {activeFilterCount > 0 && !(role === 'trainer' && !filterTeamId) ? <Button className="mt-3" idPrefix="trainings-history-tab-empty-clear" label="Limpiar filtros" onPress={clearFilters} size="sm" /> : null}
           {role === 'trainer' && !filterTeamId && teamOptions.length ? (
             <View className="mt-4 w-full max-w-xs" nativeID="trainings-history-tab-pick-team" testID="trainings-history-tab-pick-team">
               <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Equipo del historial" onChange={handleTeamChange} options={teamOptions.map((t) => ({ id: t.id, name: t.name }))} placeholder="Elegí un equipo" value="" />

@@ -37,7 +37,7 @@ export function InfoHint({ id, description, title, accessibilityLabel, openOnPre
       accessibilityLabel={label}
       accessibilityRole="button"
       className="h-4 w-4 items-center justify-center"
-      hitSlop={10}
+      hitSlop={14}
       nativeID={`${id}-trigger`}
       onPress={hoverOnly ? undefined : () => setOpen(true)}
       testID={`${id}-trigger`}

@@ -12,7 +12,7 @@ export function useGroups(teamId, userId, { enabled = true } = {}) {
     queryFn: () => listGroupsService(teamId, userId).then((dtos) => dtos.map((dto) => toGroupModel(dto))),
     enabled: Boolean(teamId && userId) && enabled,
   });
-  return { groups: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { groups: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 export function useGroupMutations(teamId) {

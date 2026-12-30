@@ -1,4 +1,4 @@
-import { Pressable, View, Text } from 'react-native';
+import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, useReducedMotion } from 'react-native-reanimated';
@@ -10,6 +10,7 @@ import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { HomeReveal } from './home-reveal.jsx';
+import { HomeCard } from './home-card.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 
@@ -57,28 +58,27 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
 
   if (loading) {
     return (
-      <View className={`min-h-[96px] justify-center rounded-2xl border border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-loading" testID="streak-banner-loading">
+      <HomeCard className={paired ? 'flex-1' : ''} idPrefix="streak-banner-loading" title="Estado de racha">
         <SkeletonPulse idPrefix="streak-banner-loading-skeleton" nativeID="streak-banner-loading-skeleton" testID="streak-banner-loading-skeleton">
           <View className="gap-2" nativeID="streak-banner-loading-body" testID="streak-banner-loading-body">
-            <SkeletonBlock height={10} nativeID="streak-banner-loading-kicker" testID="streak-banner-loading-kicker" width="40%" />
             <SkeletonBlock height={28} nativeID="streak-banner-loading-value" testID="streak-banner-loading-value" width="60%" />
             <SkeletonBlock height={14} nativeID="streak-banner-loading-days" testID="streak-banner-loading-days" width="80%" />
           </View>
         </SkeletonPulse>
-      </View>
+      </HomeCard>
     );
   }
 
   if (error || !streaks) {
     return (
       <HomeReveal delay={60} fill={paired} idPrefix="streak-banner-reveal">
-        <View className={`mb-3 ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-error" testID="streak-banner-error">
+        <HomeCard className={paired ? 'flex-1' : ''} idPrefix="streak-banner-error" title="Estado de racha">
           <ErrorState
             idPrefix="streak-banner-error-state"
             message="No pudimos cargar tu racha."
             onRetry={refetch}
           />
-        </View>
+        </HomeCard>
       </HomeReveal>
     );
   }
@@ -87,22 +87,8 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
 
   return (
     <HomeReveal delay={60} fill={paired} idPrefix="streak-banner-reveal">
-      <Pressable className={`rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-3 dark:bg-surface dark:hover:bg-surface-2 dark:active:bg-surface-3 ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-root" onPress={goToStreaksTab} testID="streak-banner-root">
-      {/* Kicker con el nombre de la racha -- antes la card solo mostraba
-          "X días" sin aclarar cuál de las dos rachas es (estricta/flexible,
-          ver streaks-tab.jsx), mismo patrón de kicker que el resto de las
-          cards del Home (recent-trainings-card.jsx, next-training-banner.jsx).
-          Principal pasó de `strict` a `flexible` (pedido real 2026-11-10):
-          "días consecutivos entrenando" importa más como primer vistazo que
-          la racha que corta si un día programado se saltea -- esa sigue
-          disponible en la pestaña Rachas (streaks-tab.jsx, con las dos
-          tarjetas). El label es el mismo que usa esa pestaña para `flexible`
-          ("Días entrenando"), no uno inventado nuevo. Los puntos del día
-          abajo pasan a `flexibleStatus` para no mezclar: mostrar el número
-          de una racha y los puntos de la otra confundía más que ayudaba. */}
-      <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="streak-banner-kicker" testID="streak-banner-kicker">
-        Estado de racha
-      </Text>
+      {/* La principal es la racha flexible: la estricta está en la pestaña Rachas. */}
+      <HomeCard className={paired ? 'flex-1' : ''} idPrefix="streak-banner-root" onPress={goToStreaksTab} title="Estado de racha" titleId="streak-banner-kicker">
       <View className="flex-row items-center gap-2" nativeID="streak-banner-current-row" testID="streak-banner-current-row">
         <Animated.View nativeID="streak-banner-fire-icon" style={pulseStyle} testID="streak-banner-fire-icon">
           <MaterialCommunityIcons color={colors.accent} name="fire" size={20} />
@@ -131,7 +117,7 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
           );
         })}
       </View>
-      </Pressable>
+      </HomeCard>
     </HomeReveal>
   );
 }

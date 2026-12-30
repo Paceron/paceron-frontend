@@ -213,11 +213,11 @@ export function PaletteWithoutTarget({
 // no hay delta, cumplimiento ni tolerancia: los tooltips explican volumen,
 // conteos y mejor marca, y NO muestran una tolerancia que no aplica.
 const DEFINITIONS = {
-  best_time_ms: 'Tu mejor marca del período, sin compararla contra un objetivo porque este ejercicio no tiene uno cargado.',
-  distance_m: 'Cuánto sumaste en distancia en todas las series válidas del período.',
+  best_time_ms: 'La mejor marca del período, sin compararla contra un objetivo porque este ejercicio no tiene uno cargado.',
+  distance_m: 'La distancia sumada en todas las series válidas del período.',
   sessions: 'Cuántas sesiones distintas aportaron datos al período.',
   series: 'Cuántas series se registraron en el período, incluidas las que no se pueden medir.',
-  time_ms: 'Cuánto tiempo total sumaste en las series válidas del período.',
+  time_ms: 'El tiempo sumado en las series válidas del período.',
 };
 
 const FORMULAS = {

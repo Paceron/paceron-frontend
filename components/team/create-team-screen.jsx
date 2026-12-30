@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
@@ -21,7 +19,7 @@ import { useTeamGeneralInfoForm } from '../../hooks/use-team-general-info-form.j
 import { useTeamConfiguration } from '../../hooks/use-team-configuration.js';
 import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -58,7 +56,6 @@ function StepNav({ onBack, onNext, nextLabel, nextIcon = 'arrow-right', loading 
 
 function CreateTeamScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const { roles } = usePermissions(userId);
@@ -180,10 +177,17 @@ function CreateTeamScreenContent() {
           backLabel="Equipos"
           idPrefix="create-team-screen"
           onBack={() => guardedClose(() => router.back())}
-          subtitle={`Paso ${step} de ${TOTAL_STEPS} · ${STEP_TITLES[step]}`}
+          subtitle={`Paso ${step} de ${TOTAL_STEPS}: ${STEP_TITLES[step]}`}
           title="Crear equipo"
         />
 
+        <View className="-mt-2 mb-4 flex-row gap-1.5" nativeID="create-team-progress" testID="create-team-progress">
+          {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+            <View className={`h-1.5 flex-1 rounded-full ${index < step ? 'bg-accent-deep dark:bg-primary' : 'bg-surface-light-3 dark:bg-surface-3'}`} key={index} nativeID={`create-team-progress-${index + 1}`} testID={`create-team-progress-${index + 1}`} />
+          ))}
+        </View>
+
+        <Reveal idPrefix="create-team-step-reveal" key={step}>
         {step === 1 && (
           <SectionCard icon="account-group" title="Datos del equipo" variant="nested">
             <TeamGeneralInfoFields autoFocusName={!isWeb} form={generalForm} idPrefix="create-team" maxAllowed={maxAllowed} minimumFee={minimumFee} />
@@ -207,24 +211,13 @@ function CreateTeamScreenContent() {
         {step === 3 && (
           <>
             <SectionCard
-              headerRight={(
-                <IconTooltip idPrefix="create-team-invite-add-button-tooltip" label="Invitar corredor">
-                  <Pressable
-                    accessibilityLabel="Invitar corredor"
-                    className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
-                    nativeID="create-team-invite-add-button"
-                    onPress={() => setInviteModalVisible(true)}
-                    testID="create-team-invite-add-button"
-                  >
-                    <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={20} />
-                  </Pressable>
-                </IconTooltip>
-              )}
               icon="account-multiple-check"
               title="Corredores a invitar"
               variant="nested"
             >
               <InvitedEmailsList groups={groupsForInvite} onChange={setInvitedEmails} value={invitedEmails} />
+
+              <Button className="my-3 self-start" icon="plus" idPrefix="create-team-invite-add-button" label="Agregar corredor" level="tonal" onPress={() => setInviteModalVisible(true)} />
 
               <StepNav disabled={submitting} loading={submitting} nextIcon="check" nextLabel="Crear" onBack={() => setStep(2)} onNext={handleSubmit} />
             </SectionCard>
@@ -241,6 +234,7 @@ function CreateTeamScreenContent() {
             />
           </>
         )}
+        </Reveal>
       </ScreenCard>
     </ScrollView>
     </PageReveal>

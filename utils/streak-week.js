@@ -1,3 +1,5 @@
+import { toISODate } from './home-week.js';
+
 // Fechas (lunes a domingo, ISO YYYY-MM-DD) de una semana calendario --
 // `weekOffset=0` es la semana que contiene `referenceDate` (hoy por
 // default), `weekOffset=1` la anterior, etc. Pura y testeada a propósito
@@ -12,7 +14,7 @@ export function getWeekDates(weekOffset, referenceDate = new Date()) {
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
-    return d.toISOString().slice(0, 10);
+    return toISODate(d);
   });
 }
 

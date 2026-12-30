@@ -64,7 +64,7 @@ export function getPasswordStrengthScore(password) {
 }
 
 export function getPasswordStrengthMeta(score) {
-  if (score <= 4) return { label: 'Débil', color: '#ef4444' };
-  if (score === 5) return { label: 'Insuficiente', color: '#f97316' };
-  return { label: 'Muy fuerte', color: '#16a34a' };
+  if (score <= 4) return { label: 'Débil', tone: 'error' };
+  if (score === 5) return { label: 'Insuficiente', tone: 'warn' };
+  return { label: 'Muy fuerte', tone: 'ok' };
 }

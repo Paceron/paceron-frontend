@@ -1,13 +1,18 @@
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useThemeColors } from '../../theme/colors.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { usePermissions } from '../../hooks/use-user.js';
 import { formatTierName } from '../../utils/tier-name.js';
 
 const ACTIVE_TEXT = 'text-on-light dark:text-white';
 const MUTED_TEXT = 'text-muted-light dark:text-slate-400';
+const SLIDE = { duration: 200, easing: Easing.out(Easing.cubic) };
+const THUMB = { light: '#fdfdfb', dark: '#334155' };
 
 // Etiqueta corta del tier para el segmento del switch. `roles[].tier` trae
 // el nombre resuelto del tier (ej. "premium_entrenador", "base_entrenador",
@@ -22,44 +27,18 @@ function tierLabel(tierName) {
 // Un segmento del switch. En modo compacto (dropdown/sidebar) el tier va
 // en una segunda línea debajo del ícono+label; en modo wide (Profile, con
 // todo el ancho disponible) va inline en la misma línea, separado por "·".
-function Segment({ id, wide, active, icon, label, tier, onPress, accessibilityLabel }) {
-  // `hover:`/`active:`/`focus:` y `shadow-*` tienen que estar SIEMPRE
-  // presentes o SIEMPRE ausentes entre los dos estados de un mismo
-  // componente, nunca aparecer solo en uno -- ver CLAUDE.md "Quirks
-  // conocidos". El hover queda fijo en las dos ramas acá abajo.
-  //
-  // Esto NO alcanzó solo: el bug seguía pasando al cambiar de rol (no en
-  // la primera carga). Causa real: `transition-all` ya estaba sin
-  // condición, pero la rama inactiva no declaraba NINGÚN color de fondo
-  // (ninguna clase `bg-*`) -- al pasar a activa, la transición nativa de
-  // `backgroundColor` tiene que interpolar desde "sin declarar" hasta el
-  // color real, y en nativo (CSS transitions vía New Architecture) esa
-  // interpolación queda pegada en el extremo vacío (transparente, sin
-  // fondo ni borde) en vez de terminar en el color -- coincide con que la
-  // PRIMERA carga nunca se rompe (ahí no hay transición, el estilo final
-  // se aplica directo al montar). Fix: declarar fondo explícito en las dos
-  // ramas (`bg-transparent` en la inactiva) para que siempre haya un
-  // color de origen y de destino, y sacar `transition-all` -- no vale la
-  // pena mantener una transición nativa todavía inestable para esto.
-  //
-  // `hover:animate-pulse` sacado (2026-11-09, bug real reportado): en
-  // touch -- incluido el toggle de device de Chrome DevTools, que es como
-  // se reprodujo -- un tap deja el `:hover` de CSS pegado (no hay
-  // `mouseleave` en touch), así que el segmento recién tocado queda
-  // pulsando para siempre con el fondo YA correcto por debajo. Pasaba
-  // solo en el switch de Profile porque ahí el botón sigue en pantalla
-  // después del click; en la sidebar/dropdown el `onClose?.()` del
-  // `onPress` cierra el panel al toque, así que el `:hover` pegado queda
-  // oculto. `hover:bg-slate-300`/`dark:hover:bg-slate-600` se mantienen --
-  // un fondo que queda pegado no se nota tanto como una animación en loop.
+function Segment({ id, wide, active, icon, label, tier, onPress, onLayout, accessibilityLabel }) {
   const colors = useThemeColors();
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`min-h-[40px] items-center justify-center rounded-lg px-3 hover:opacity-80 active:opacity-70 ${wide ? 'flex-1' : ''} ${active ? 'bg-surface-light dark:bg-surface-3' : 'bg-transparent'}`}
+      // Sin animaciones por `hover:`: en touch quedan pegadas tras el tap.
+      className={`min-h-[40px] items-center justify-center rounded-lg px-3 hover:opacity-80 active:opacity-70 ${wide ? 'flex-1' : ''}`}
+      hitSlop={{ top: 4, bottom: 4 }}
       nativeID={id}
+      onLayout={onLayout}
       onPress={onPress}
       testID={id}
     >
@@ -78,6 +57,43 @@ function Segment({ id, wide, active, icon, label, tier, onPress, accessibilityLa
         </Text>
       )}
     </Pressable>
+  );
+}
+
+// Fondo que se desliza hasta el segmento activo, como en SegmentedControl
+// (que no sirve acá: el segmento lleva el plan y sus propios ids).
+function Segments({ idPrefix, wide, activeKey, segments }) {
+  const { colorScheme } = useThemeMode();
+  const reducedMotion = useReducedMotion();
+  const [boxes, setBoxes] = useState({});
+  const box = boxes[activeKey];
+  const x = useSharedValue(0);
+  const width = useSharedValue(0);
+
+  useEffect(() => {
+    if (!box) return;
+    const jump = reducedMotion || width.value === 0;
+    x.value = jump ? box.x : withTiming(box.x, SLIDE);
+    width.value = jump ? box.width : withTiming(box.width, SLIDE);
+  }, [box, reducedMotion, width, x]);
+
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: width.value }));
+  const measure = (key) => ({ nativeEvent: { layout } }) => setBoxes((current) => (
+    current[key]?.x === layout.x && current[key]?.width === layout.width ? current : { ...current, [key]: { x: layout.x, width: layout.width } }
+  ));
+
+  return (
+    <View className={`flex-row rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
+      <Animated.View
+        nativeID={`${idPrefix}-thumb`}
+        pointerEvents="none"
+        style={[{ backgroundColor: THUMB[colorScheme === 'dark' ? 'dark' : 'light'], borderRadius: 8, bottom: 4, left: 0, position: 'absolute', top: 4 }, thumbStyle]}
+        testID={`${idPrefix}-thumb`}
+      />
+      {segments.map(({ key, ...segment }) => (
+        <Segment key={key} {...segment} active={key === activeKey} onLayout={measure(key)} wide={wide} />
+      ))}
+    </View>
   );
 }
 
@@ -127,67 +143,37 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
   if (!hasTrainerRole) {
     return (
       <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-        <View className={`flex-row items-center rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
-          <Segment
-            accessibilityLabel="Corredor"
-            active
-            icon="run-fast"
-            id={`${idPrefix}-runner-badge`}
-            label="Corredor"
-            onPress={() => {}}
-            wide={wide}
-          />
-          <Segment
-            accessibilityLabel="Volverse Entrenador"
-            active={false}
-            icon="whistle"
-            id={`${idPrefix}-activate-trainer-button`}
-            label="Volverse Entrenador"
-            onPress={handleActivate}
-            wide={wide}
-          />
-        </View>
+        <Segments
+          activeKey="runner"
+          idPrefix={idPrefix}
+          segments={[
+            { key: 'runner', accessibilityLabel: 'Corredor', icon: 'run-fast', id: `${idPrefix}-runner-badge`, label: 'Corredor', onPress: () => {} },
+            { key: 'activate', accessibilityLabel: 'Volverse Entrenador', icon: 'whistle', id: `${idPrefix}-activate-trainer-button`, label: 'Volverse Entrenador', onPress: handleActivate },
+          ]}
+          wide={wide}
+        />
       </View>
     );
   }
 
-  const runnerActive = activeRole === 'runner';
-  const trainerActive = activeRole === 'trainer';
   const trainerTier = roles.find((r) => r.name === 'entrenador')?.tier;
 
-  const handlePressRunner = () => {
-    if (!runnerActive) switchRole();
-    onClose?.();
-  };
-
-  const handlePressTrainer = () => {
-    if (!trainerActive) switchRole();
+  const handlePress = (role) => () => {
+    if (activeRole !== role) switchRole();
     onClose?.();
   };
 
   return (
     <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-      <View className={`flex-row rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
-        <Segment
-          accessibilityLabel="Corredor"
-          active={runnerActive}
-          icon="run-fast"
-          id={`${idPrefix}-runner-segment`}
-          label="Corredor"
-          onPress={handlePressRunner}
-          wide={wide}
-        />
-        <Segment
-          accessibilityLabel="Entrenador"
-          active={trainerActive}
-          icon="whistle"
-          id={`${idPrefix}-trainer-segment`}
-          label="Entrenador"
-          onPress={handlePressTrainer}
-          tier={tierLabel(trainerTier)}
-          wide={wide}
-        />
-      </View>
+      <Segments
+        activeKey={activeRole === 'trainer' ? 'trainer' : 'runner'}
+        idPrefix={idPrefix}
+        segments={[
+          { key: 'runner', accessibilityLabel: 'Corredor', icon: 'run-fast', id: `${idPrefix}-runner-segment`, label: 'Corredor', onPress: handlePress('runner') },
+          { key: 'trainer', accessibilityLabel: 'Entrenador', icon: 'whistle', id: `${idPrefix}-trainer-segment`, label: 'Entrenador', onPress: handlePress('trainer'), tier: tierLabel(trainerTier) },
+        ]}
+        wide={wide}
+      />
     </View>
   );
 }

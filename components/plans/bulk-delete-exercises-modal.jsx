@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { ScrollView, Text, View } from 'react-native';
 import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { notifyWarning } from '../../utils/haptics.js';
-import { Button } from '../shared/button.jsx';
-import { useThemeColors } from '../../theme/colors.js';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 
 // Borrado en bloque de N ejercicios seleccionados — mismo criterio que
 // DeleteCatalogItemModal (individual): si alguno está en uso en
@@ -13,7 +11,6 @@ import { useThemeColors } from '../../theme/colors.js';
 // seleccionados (para el conteo/nombres); `withUsage` = el subconjunto
 // que exercisesWithUsage() marcó como en uso.
 export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, onConfirm }) {
-  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
   const [understood, setUnderstood] = useState(false);
   const hasUsage = withUsage.length > 0;
@@ -35,55 +32,36 @@ export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, 
   };
 
   return (
-    <Modal animationType="fade" nativeID="bulk-delete-exercises-modal" onRequestClose={handleCancel} testID="bulk-delete-exercises-modal" transparent visible={visible}>
-      <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="bulk-delete-exercises-modal-container" testID="bulk-delete-exercises-modal-container">
-        <Pressable className="absolute inset-0" nativeID="bulk-delete-exercises-modal-backdrop" onPress={handleCancel} testID="bulk-delete-exercises-modal-backdrop" />
-        <View className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="bulk-delete-exercises-modal-card" testID="bulk-delete-exercises-modal-card">
-          <View className="mb-3 flex-row items-center gap-2" nativeID="bulk-delete-exercises-modal-header" testID="bulk-delete-exercises-modal-header">
-            <MaterialCommunityIcons color={colors.error} name="alert-outline" size={20} />
-            <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="bulk-delete-exercises-modal-title" testID="bulk-delete-exercises-modal-title">
-              Eliminar {items.length} ejercicio{items.length === 1 ? '' : 's'}
-            </Text>
-          </View>
-
-          <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="bulk-delete-exercises-modal-description" testID="bulk-delete-exercises-modal-description">
-            Esta acción no se puede deshacer.
+    <ConfirmDestructiveModal
+      confirmDisabled={hasUsage && !understood}
+      confirmLabel="Eliminar"
+      description="Esta acción no se puede deshacer."
+      idPrefix="bulk-delete-exercises-modal"
+      loading={loading}
+      onCancel={handleCancel}
+      onConfirm={handleConfirm}
+      title={`Eliminar ${items.length} ejercicio${items.length === 1 ? '' : 's'}`}
+      visible={visible}
+    >
+      {hasUsage && (
+        <View className="mb-4 rounded-xl bg-amber-50 p-4 dark:bg-amber-900/20" nativeID="bulk-delete-exercises-modal-usage" testID="bulk-delete-exercises-modal-usage">
+          <Text className="mb-2 text-sm font-semibold text-amber-800 dark:text-amber-400" nativeID="bulk-delete-exercises-modal-usage-title" testID="bulk-delete-exercises-modal-usage-title">
+            {withUsage.length} de estos están en uso en sesiones:
           </Text>
-
-          {hasUsage && (
-            <View className="mb-4 rounded-xl bg-amber-50 p-4 dark:bg-amber-900/20" nativeID="bulk-delete-exercises-modal-usage" testID="bulk-delete-exercises-modal-usage">
-              <Text className="mb-2 text-sm font-semibold text-amber-800 dark:text-amber-400" nativeID="bulk-delete-exercises-modal-usage-title" testID="bulk-delete-exercises-modal-usage-title">
-                {withUsage.length} de estos están en uso en sesiones:
+          <ScrollView className="max-h-28" nativeID="bulk-delete-exercises-modal-usage-list" persistentScrollbar showsVerticalScrollIndicator testID="bulk-delete-exercises-modal-usage-list">
+            {withUsage.map(({ exercise, usedIn }) => (
+              <Text className="text-xs text-amber-700 dark:text-amber-300" key={exercise.id} nativeID={`bulk-delete-exercises-modal-usage-item-${exercise.id}`} testID={`bulk-delete-exercises-modal-usage-item-${exercise.id}`}>
+                • {exercise.name} ({usedIn.length} {usedIn.length === 1 ? 'sesión' : 'sesiones'})
               </Text>
-              <ScrollView className="max-h-28" nativeID="bulk-delete-exercises-modal-usage-list" showsVerticalScrollIndicator={false} testID="bulk-delete-exercises-modal-usage-list">
-                {withUsage.map(({ exercise, usedIn }) => (
-                  <Text className="text-xs text-amber-700 dark:text-amber-300" key={exercise.id} nativeID={`bulk-delete-exercises-modal-usage-item-${exercise.id}`} testID={`bulk-delete-exercises-modal-usage-item-${exercise.id}`}>
-                    • {exercise.name} ({usedIn.length} {usedIn.length === 1 ? 'sesión' : 'sesiones'})
-                  </Text>
-                ))}
-              </ScrollView>
-              <CheckboxField checked={understood} idPrefix="bulk-delete-exercises-modal-checkbox" onChange={setUnderstood}>
-                <Text className="text-xs text-amber-800 dark:text-amber-300" nativeID="bulk-delete-exercises-modal-checkbox-label" testID="bulk-delete-exercises-modal-checkbox-label">
-                  Entiendo que van a dejar de estar en esas sesiones.
-                </Text>
-              </CheckboxField>
-            </View>
-          )}
-
-          <View className="flex-row gap-3" nativeID="bulk-delete-exercises-modal-actions" testID="bulk-delete-exercises-modal-actions">
-            <Button className="flex-1" disabled={loading} idPrefix="bulk-delete-exercises-modal-cancel-button" label="Cancelar" onPress={handleCancel} />
-            <Button
-              className="flex-1"
-              disabled={loading || (hasUsage && !understood)}
-              idPrefix="bulk-delete-exercises-modal-confirm-button"
-              label="Eliminar"
-              level="danger"
-              loading={loading}
-              onPress={handleConfirm}
-            />
-          </View>
+            ))}
+          </ScrollView>
+          <CheckboxField checked={understood} idPrefix="bulk-delete-exercises-modal-checkbox" onChange={setUnderstood}>
+            <Text className="text-xs text-amber-800 dark:text-amber-300" nativeID="bulk-delete-exercises-modal-checkbox-label" testID="bulk-delete-exercises-modal-checkbox-label">
+              Entiendo que van a dejar de estar en esas sesiones.
+            </Text>
+          </CheckboxField>
         </View>
-      </View>
-    </Modal>
+      )}
+    </ConfirmDestructiveModal>
   );
 }

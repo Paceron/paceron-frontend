@@ -23,7 +23,7 @@ import { CalendarDayMenu } from './calendar-day-menu.jsx';
 import { GroupDayContentModal } from './group-day-content-modal.jsx';
 import { BulkEditDaysModal } from './bulk-edit-days-modal.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { notifySuccess, notifyError } from '../../utils/haptics.js';
+import { notifySuccess, notifyError, notifyWarning } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { CalendarToolbar } from '../calendar/calendar-toolbar.jsx';
 import { MonthBoard } from '../calendar/calendar-boards.jsx';
@@ -33,6 +33,10 @@ import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { Reveal } from '../shared/reveal.jsx';
+import { formatDisplayDate } from '../../utils/format-date-display.js';
 
 // Alto del menú de un día vacío. En la última semana no entra hacia abajo, así
 // que se abre hacia arriba.
@@ -57,7 +61,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   // vigente en el resto de la app en vez de inventar uno más estricto.
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const canManage = hasTrainerRole && activeRole === 'trainer';
-  const { groups, loading: loadingGroups } = useGroups(teamId, userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const group = groups.find((g) => g.id === groupId);
 
   const today = new Date();
@@ -67,7 +71,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const [stampTargetDate, setStampTargetDate] = useState(null);
   const [shiftTargetDate, setShiftTargetDate] = useState(null);
   const { from, to } = useMemo(() => monthRange(visibleYear, visibleMonth), [visibleYear, visibleMonth]);
-  const { assignments, loading: loadingDays } = useGroupCalendar(groupId, from, to);
+  const { assignments, loading: loadingDays, error: daysError, refetch: refetchDays } = useGroupCalendar(groupId, from, to);
   usePrefetchAdjacentGroupCalendar(groupId, visibleYear, visibleMonth);
   const { clearDay, bulkClear, isBulkClearing } = useGroupCalendarMutations(groupId);
   const activityByScope = useCalendarActivityStore((state) => state.activityByScope);
@@ -86,6 +90,8 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   const [selectionClosedClass, setSelectionClosedClass] = useState(null);
   const [bulkEditModalVisible, setBulkEditModalVisible] = useState(false);
   const selectionActive = selectedDates.size > 0;
+  // { type: 'day', date } o { type: 'bulk' }, mientras se confirma el vaciado.
+  const [pendingClear, setPendingClear] = useState(null);
 
   // assignmentsByDate reemplaza a markingsByDate (change
   // multi-assignment-per-day) -- cada fecha agrupa un array de N
@@ -228,6 +234,27 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
     }
   };
 
+  const askClear = (target) => {
+    notifyWarning();
+    setPendingClear(target);
+  };
+
+  const handleConfirmClear = () => {
+    const target = pendingClear;
+    setPendingClear(null);
+    if (target?.type === 'day') handleClearDay(target.date);
+    if (target?.type === 'bulk') handleBulkClear();
+  };
+
+  const clearDescription = () => {
+    if (pendingClear?.type === 'day') {
+      const count = assignmentsByDate[pendingClear.date]?.length ?? 0;
+      return `Vas a borrar ${count === 1 ? 'la asignación' : `las ${count} asignaciones`} del ${formatDisplayDate(pendingClear.date)} (1 día). No se puede deshacer.`;
+    }
+    const days = selectedDates.size;
+    return `Vas a borrar todo lo asignado en ${days === 1 ? '1 día' : `${days} días`}. No se puede deshacer.`;
+  };
+
   const openDayAssignments = openDayMenu ? assignmentsByDate[openDayMenu.date] ?? [] : [];
   // Sin segundo argumento: isCalendarDayClosed ya resuelve bien un día sin
   // asignaciones (solo compara la fecha contra "hoy" en Argentina, Ruling
@@ -254,6 +281,15 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   // le hace perder la navegación y vuelve siempre al mes actual (bug real
   // reportado). `current` (controlado por nuestro propio estado) blinda
   // la posición incluso si algo lo remonta igual.
+  if (groupsError && !group) {
+    return (
+      <View className="flex-1 justify-center gap-3 bg-paper px-6 dark:bg-ink" nativeID="group-calendar-load-error" testID="group-calendar-load-error">
+        <ErrorState idPrefix="group-calendar-groups-error" message="No pudimos cargar el grupo." onRetry={refetchGroups} />
+        <Button className="self-center" idPrefix="group-calendar-load-error-back-button" label="Volver" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
   if (!loadingGroups && !group) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="group-calendar-not-found" testID="group-calendar-not-found">
@@ -305,11 +341,19 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         </CalendarToolbar>
 
         {selectionActive ? (
+          <Reveal idPrefix="group-calendar-screen-selection-reveal">
           <View className="mb-4 flex-row flex-wrap items-center gap-2 rounded-2xl border border-line-light bg-surface-light px-4 py-2.5 dark:border-slate-800 dark:bg-surface" nativeID="group-calendar-screen-selection-bar" testID="group-calendar-screen-selection-bar">
             <Text className="mr-auto text-sm font-bold text-on-light dark:text-white" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">{selectedDates.size === 1 ? '1 día elegido' : `${selectedDates.size} días elegidos`}</Text>
             <Button disabled={selectionClosedClass === true} icon="pencil-outline" idPrefix="group-calendar-screen-bulk-edit-button" label="Editar" level="tonal" onPress={() => setBulkEditModalVisible(true)} />
-            <Button disabled={selectionClosedClass === true} icon="trash-can-outline" idPrefix="group-calendar-screen-bulk-clear-button" label="Vaciar" level="dangerQuiet" loading={isBulkClearing} onPress={handleBulkClear} />
+            <Button disabled={selectionClosedClass === true} icon="trash-can-outline" idPrefix="group-calendar-screen-bulk-clear-button" label="Vaciar" level="dangerQuiet" loading={isBulkClearing} onPress={() => askClear({ type: 'bulk' })} />
             <Button idPrefix="group-calendar-screen-selection-exit-button" label="Cancelar" onPress={handleExitSelection} />
+          </View>
+          </Reveal>
+        ) : null}
+
+        {daysError && assignments.length === 0 ? (
+          <View className="mb-4" nativeID="group-calendar-days-error-wrap" testID="group-calendar-days-error-wrap">
+            <ErrorState idPrefix="group-calendar-days-error" message="No pudimos cargar el calendario." onRetry={refetchDays} />
           </View>
         ) : null}
 
@@ -347,7 +391,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
             isTraining={openDayAssignments.some((a) => a.kind === 'training')}
             onAssignOrEdit={() => { handleCloseDayMenu(); handleAssignOrEdit(openDayMenu.date); }}
             onCancel={() => { handleCloseDayMenu(); handleCancelSession(openDayMenu.date); }}
-            onClear={() => { handleCloseDayMenu(); handleClearDay(openDayMenu.date); }}
+            onClear={() => { handleCloseDayMenu(); askClear({ type: 'day', date: openDayMenu.date }); }}
             onSelect={() => { handleCloseDayMenu(); handleSelectDay(openDayMenu.date); }}
             onShift={() => { handleCloseDayMenu(); handleShiftFromDay(openDayMenu.date); }}
             onStamp={() => { handleCloseDayMenu(); handleStampFromDay(openDayMenu.date); }}
@@ -356,18 +400,29 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
       </AnimatedDropdown>
 
       <GroupDayContentModal
+        groups={groups}
         assignments={openContentAssignments}
         closed={openContentClosed}
         date={openDayContent}
         groupId={groupId}
         onCancel={handleCancelSession}
-        onClear={handleClearDay}
+        onClear={(date) => askClear({ type: 'day', date })}
         onClose={handleCloseDayContent}
         onSelect={handleSelectDay}
         onShift={handleShiftFromDay}
         onStamp={handleStampFromDay}
         teamId={teamId}
         visible={Boolean(openDayContent)}
+      />
+
+      <ConfirmDestructiveModal
+        confirmLabel={pendingClear?.type === 'day' ? 'Vaciar día' : 'Vaciar días'}
+        description={clearDescription()}
+        idPrefix="group-calendar-clear-confirm"
+        onCancel={() => setPendingClear(null)}
+        onConfirm={handleConfirmClear}
+        title={pendingClear?.type === 'day' ? '¿Vaciar el día?' : '¿Vaciar los días elegidos?'}
+        visible={pendingClear !== null}
       />
 
       <StampPlanModal

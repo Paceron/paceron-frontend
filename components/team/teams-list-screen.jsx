@@ -15,6 +15,7 @@ import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { getProvinceName } from '../../data/locations.js';
 import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
@@ -57,14 +58,15 @@ function TeamsListScreenContent() {
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const activeRole = useAuthStore((s) => s.activeRole);
   const canCreateTeam = hasTrainerRole && activeRole === 'trainer';
-  const { teams, loading: loadingTeams } = useTeams();
-  const { teams: myMemberTeams, loading: loadingMyMemberTeams } = useMyMemberTeams(activeRole === 'runner' ? user?.userId : null);
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams, fetching: fetchingTeams } = useTeams();
+  const { teams: myMemberTeams, loading: loadingMyMemberTeams, error: myTeamsError, refetch: refetchMyTeams, fetching: fetchingMyTeams } = useMyMemberTeams(activeRole === 'runner' ? user?.userId : null);
   const administeredTeams = selectAdministeredTeams(teams, user?.userId);
   // Como entrenador ve los equipos que administra; como corredor, los que
   // integra — dos fuentes distintas (ver hooks/use-teams.js#useMyMemberTeams).
   const myTeams = activeRole === 'trainer' ? administeredTeams : myMemberTeams;
   const { byTeamId: pendingRequestsByTeamId } = useTeamsJoinRequestsMap(activeRole === 'trainer' ? administeredTeams.map((t) => t.id) : []);
   const loading = activeRole === 'trainer' ? loadingTeams : loadingMyMemberTeams;
+  const loadError = activeRole === 'trainer' ? teamsError : myTeamsError;
 
   const queryClient = useQueryClient();
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
@@ -101,6 +103,13 @@ function TeamsListScreenContent() {
               </View>
             ))}
           </View>
+        ) : loadError && myTeams.length === 0 ? (
+          <ErrorState
+            idPrefix="teams-list-error"
+            message="No pudimos cargar tus equipos."
+            onRetry={activeRole === 'trainer' ? refetchTeams : refetchMyTeams}
+            retrying={activeRole === 'trainer' ? fetchingTeams : fetchingMyTeams}
+          />
         ) : myTeams.length === 0 ? (
           <View className="items-center gap-3 rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="teams-list-empty" testID="teams-list-empty">
             <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="teams-list-empty-label" testID="teams-list-empty-label">

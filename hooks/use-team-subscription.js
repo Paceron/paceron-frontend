@@ -32,5 +32,6 @@ export function useTeamSubscription(userId, teamId, { enabled = true } = {}) {
     loading: query.isLoading,
     error: query.error ?? null,
     refetch: query.refetch,
+    fetching: query.isFetching,
   };
 }

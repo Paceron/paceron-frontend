@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import Animated, { Easing, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useRouter, usePathname } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -10,6 +10,8 @@ import { useAuthStore } from '../../store/auth-store.js';
 // negocio sin competir con ninguno.
 const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#286447', admin: '#4f46e5' };
 const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle', admin: 'shield-crown-outline' };
+// Sobre la lima el blanco no contrasta.
+const ICON_COLOR_BY_ROLE = { runner: '#111518', trainer: '#ffffff', admin: '#ffffff' };
 
 // Pantallas cuyo contenido se adapta al rol activo en vez de romperse —
 // quedarse ahí al cambiar de rol en vez de mandar a home. El resto
@@ -27,6 +29,7 @@ const SHARED_ROLE_SCREENS = ['/', '/notifications', '/profile', '/profile/edit',
 
 const FADE_MS = 150;
 const TOTAL_MS = 1000;
+const REDUCED_MS = 300;
 
 // Fullscreen breve al alternar entre corredor/entrenador (switchRole). El
 // fondo pasa del color del rol actual al del rol destino, con los íconos de
@@ -40,6 +43,7 @@ export function RoleSwitchOverlay() {
   const clearRoleSwitchAnimation = useAuthStore((s) => s.clearRoleSwitchAnimation);
   const [content, setContent] = useState(null);
 
+  const reducedMotion = useReducedMotion();
   const opacity = useSharedValue(0);
   const progress = useSharedValue(0);
 
@@ -54,6 +58,16 @@ export function RoleSwitchOverlay() {
     // modo admin siempre navega, nunca "se adapta" a la pantalla actual.
     const targetRoute = animating.targetRoute ?? '/';
     if (targetRoute !== '/' || !SHARED_ROLE_SCREENS.includes(pathname)) router.replace(targetRoute);
+
+    if (reducedMotion) {
+      progress.value = 1;
+      opacity.value = 1;
+      const timer = setTimeout(() => {
+        opacity.value = 0;
+        clearRoleSwitchAnimation();
+      }, REDUCED_MS);
+      return () => clearTimeout(timer);
+    }
 
     progress.value = 0;
     opacity.value = withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.cubic) });
@@ -91,10 +105,10 @@ export function RoleSwitchOverlay() {
       testID="role-switch-overlay"
     >
       <Animated.View nativeID="role-switch-overlay-from-icon" style={[{ position: 'absolute' }, fromIconStyle]} testID="role-switch-overlay-from-icon">
-        <MaterialCommunityIcons color="#ffffff" name={ICON_BY_ROLE[content.from]} size={72} />
+        <MaterialCommunityIcons color={ICON_COLOR_BY_ROLE[content.from]} name={ICON_BY_ROLE[content.from]} size={72} />
       </Animated.View>
       <Animated.View nativeID="role-switch-overlay-to-icon" style={toIconStyle} testID="role-switch-overlay-to-icon">
-        <MaterialCommunityIcons color="#ffffff" name={ICON_BY_ROLE[content.to]} size={72} />
+        <MaterialCommunityIcons color={ICON_COLOR_BY_ROLE[content.to]} name={ICON_BY_ROLE[content.to]} size={72} />
       </Animated.View>
     </Animated.View>
   );

@@ -1,8 +1,10 @@
-import { Pressable, Text } from 'react-native';
+import { useEffect } from 'react';
+import { BackHandler, Pressable, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useThemeColors } from '../../theme/colors.js';
 import { goBackOr } from '../../utils/go-back.js';
+import { isWeb } from '../../utils/platform.js';
 
 export function ScreenBackButton({
   accessibilityLabel = 'Volver',
@@ -11,10 +13,22 @@ export function ScreenBackButton({
   idPrefix = 'screen-back',
   label = 'Volver',
   onPress,
+  // Para un detalle que comparte pantalla con su lista: el botón atrás de
+  // Android hace lo mismo en vez de salir de la pantalla.
+  handleHardwareBack = false,
 }) {
   const router = useRouter();
   const colors = useThemeColors();
   const handlePress = onPress ?? (() => goBackOr(router));
+
+  useEffect(() => {
+    if (!handleHardwareBack || isWeb) return undefined;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onPress?.();
+      return true;
+    });
+    return () => sub.remove();
+  }, [handleHardwareBack, onPress]);
 
   return (
     <Pressable

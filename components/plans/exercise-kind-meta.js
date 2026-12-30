@@ -3,8 +3,7 @@ import { getFieldRules } from '../../utils/exercise-field-matrix';
 // "Personalidad" visual del módulo de planes — cada tipo de ejercicio tiene su
 // propio ícono y color (antes todo era gris neutro). El color no es decorativo
 // nomás: comunica el tipo de esfuerzo de un vistazo, mismo criterio de "semáforo
-// con intención" que ya usa el resto de la app (SESSION_ROLE_META,
-// DAY_KIND_META) pero acá el significado es el tipo de ejercicio, no un estado
+// con intención" que ya usa el resto de la app (SESSION_ROLE_META) pero acá el significado es el tipo de ejercicio, no un estado
 // de urgencia.
 //
 // REEMPLAZA el enum anterior (`walking`/`jogging`/`elongation`/`cruising`/
@@ -32,15 +31,6 @@ export const EXERCISE_KIND_META = {
 // warmup/main/cooldown restringen QUÉ ejercicio se puede elegir, no cualquier
 // EXERCISE_KIND_META sirve fuera del rol "main".
 export const WARMCOOL_KINDS = ['liviano', 'elongacion'];
-
-// Tipo de un DÍA del plan de entrenamiento. No tiene nada que ver con el enum de
-// ejercicios (vive acá porque comparte archivo y pantalla), pero es el mismo
-// patrón "cada valor tiene ícono y color con intención".
-export const DAY_KIND_META = {
-  rest: { label: 'Descanso', icon: 'sleep', iconColor: '#64748b', bg: 'bg-surface-light-3 dark:bg-slate-800', text: 'text-muted-light dark:text-slate-300' },
-  other: { label: 'Otra actividad', icon: 'star-four-points-outline', iconColor: '#0284c7', bg: 'bg-sky-100 dark:bg-sky-900/30', text: 'text-sky-700 dark:text-sky-400' },
-  training: { label: 'Entrenamiento', icon: 'run-fast', iconColor: '#8cc63e', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-};
 
 // Rol de un ejercicio DENTRO de una sesión — antes eran 3 columnas fijas
 // (warmup/main/cooldown), ahora una sesión es una lista libre de ejercicios y

@@ -29,6 +29,9 @@ import { CancelPendingPaymentModal } from '../shared/cancel-pending-payment-moda
 import { CheckoutFlow } from '../payments/checkout-flow';
 import { ConfirmModal } from '../shared/confirm-modal.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
+import { SectionCard } from '../forms/section-card.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { Button } from '../shared/button.jsx';
 
 const ROLE_LABEL = { corredor: 'Corredor', entrenador: 'Entrenador' };
@@ -67,7 +70,7 @@ function formatTierPrice(tierAmount, paymentRequired) {
 // flujo real (ver handleUpgrade en TierUpgradeScreen). Tiers gratis
 // que no son el actual (no debería pasar hoy, 1 solo tier gratis por
 // rol) no muestran ninguna acción.
-function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
+function TierCard({ tier, isCurrent, loading, disabled, onUpgrade, currentTierName }) {
   const isCurrentPremium = String(currentTierName ?? '').toLowerCase().includes('premium');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const idPrefix = `tier-card-${tier.id}`;
@@ -100,6 +103,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
             idPrefix={`${idPrefix}-upgrade-button`}
             label={isCurrentPremium ? 'Pasar a este plan' : (tier.paymentRequired ? 'Mejorar plan' : 'Pasar a este plan')}
             level="tonal"
+            disabled={disabled}
             loading={loading}
             onPress={() => {
               const downgrade = isCurrentPremium && !String(tier.name ?? '').toLowerCase().includes('premium');
@@ -145,23 +149,18 @@ function RenewalBanner({ subscription, onPay, loading }) {
 function PendingPaymentBanner({ subscription, onResume, onCancel, loading, cancelling }) {
   const tierName = formatTierDisplayName(subscription.tier?.name);
   return (
-    <View className="mb-4 flex-row items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-900/20" nativeID="tier-upgrade-pending-banner" testID="tier-upgrade-pending-banner">
-      <View className="flex-1" nativeID="tier-upgrade-pending-banner-text" testID="tier-upgrade-pending-banner-text">
-        <Text className="text-sm font-semibold text-amber-800 dark:text-amber-300" nativeID="tier-upgrade-pending-banner-title" testID="tier-upgrade-pending-banner-title">
-          Tenés un pago pendiente
-        </Text>
-        <Text className="mt-1 text-sm font-bold capitalize text-amber-800 dark:text-amber-200" nativeID="tier-upgrade-pending-banner-tier" testID="tier-upgrade-pending-banner-tier">
-          Se va a activar {tierName}
-        </Text>
-        <Text className="mt-0.5 text-xs text-amber-700 dark:text-amber-400" nativeID="tier-upgrade-pending-banner-subtitle" testID="tier-upgrade-pending-banner-subtitle">
-          {formatTierPrice(subscription.installmentAmount, true)} por mes
-        </Text>
-      </View>
-      <View className="flex-col gap-2" nativeID="tier-upgrade-pending-banner-actions" testID="tier-upgrade-pending-banner-actions">
+    <SectionCard scope="tier-upgrade-pending-banner" title="Tenés un pago pendiente" variant="warning">
+      <Text className="text-sm font-bold capitalize text-on-light dark:text-white" nativeID="tier-upgrade-pending-banner-tier" testID="tier-upgrade-pending-banner-tier">
+        Se va a activar {tierName}
+      </Text>
+      <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID="tier-upgrade-pending-banner-subtitle" testID="tier-upgrade-pending-banner-subtitle">
+        {formatTierPrice(subscription.installmentAmount, true)} por mes
+      </Text>
+      <View className="mt-3 flex-row flex-wrap gap-2" nativeID="tier-upgrade-pending-banner-actions" testID="tier-upgrade-pending-banner-actions">
         <Button idPrefix="tier-upgrade-pending-banner-button" label="Completar pago" level="warn" loading={loading} onPress={onResume} size="sm" />
         <Button idPrefix="tier-upgrade-pending-banner-cancel-button" label="Cancelar" loading={cancelling} onPress={onCancel} size="sm" />
       </View>
-    </View>
+    </SectionCard>
   );
 }
 
@@ -186,13 +185,13 @@ export function TierUpgradeScreen() {
   const currentTierName = roles.find((r) => r.name === currentRoleName)?.tier;
   const currentRoleId = roles.find((r) => r.name === currentRoleName)?.id;
 
-  const { data: tierDtos, isLoading: loadingTiers, refetch: refetchTiers } = useQuery({
+  const { data: tierDtos, isLoading: loadingTiers, isError: tiersFailed, isFetching: fetchingTiers, refetch: refetchTiers } = useQuery({
     queryKey: ['tiers-catalog', currentRoleId],
     queryFn: () => listTiers({ roleId: currentRoleId }),
   });
   const tiers = (tierDtos ?? []).map(toTierModel);
 
-  const { subscription, refetchSubscription, changeTier, isChangingTier, nextSubscription, refetchNextSubscription, cancelPending, isCancellingPending } = useTierSubscription(user?.userId, currentRoleId);
+  const { subscription, refetchSubscription, changeTier, nextSubscription, refetchNextSubscription, cancelPending, isCancellingPending } = useTierSubscription(user?.userId, currentRoleId);
 
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([refetchTiers(), refetchSubscription(), refetchNextSubscription()]));
 
@@ -213,8 +212,8 @@ export function TierUpgradeScreen() {
     setProcessingTierId(tierId);
     createPreference(toCreatePreferencePayload({
       concept: 'subscription',
-      description: 'Cuota de suscripción de tier',
-      items: [{ title: 'Cuota mensual de tier', quantity: 1, unitPrice: amount }],
+      description: 'Cuota de suscripción del plan',
+      items: [{ title: 'Cuota mensual del plan', quantity: 1, unitPrice: amount }],
       installmentId,
     }))
       .then((dto) => {
@@ -233,7 +232,7 @@ export function TierUpgradeScreen() {
       const sub = await changeTier(Number(tier.id));
       startCheckout({ installmentId: sub.installmentId, amount: sub.installmentAmount, tierId: sub.tier.id });
     } catch (error) {
-      Toast.show({ type: 'error', text1: 'No pudimos cambiar de tier', text2: error.message });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar de plan', text2: error.message });
       setProcessingTierId(null);
     }
   };
@@ -287,11 +286,11 @@ export function TierUpgradeScreen() {
       await cancelPending(pendingSubscription.tier.id);
       setCancellingConfirm(false);
       notifySuccess();
-      Toast.show({ type: 'success', text1: 'Cambio de tier cancelado', text2: 'Ya podés elegir otro tier.' });
+      Toast.show({ type: 'success', text1: 'Cambio de plan cancelado', text2: 'Ya podés elegir otro plan.' });
       await Promise.all([refetchNextSubscription(), refetchSubscription(), fetchPermissions()]);
     } catch (error) {
       notifyError();
-      Toast.show({ type: 'error', text1: 'No pudimos cancelar el cambio de tier', text2: error.message });
+      Toast.show({ type: 'error', text1: 'No pudimos cancelar el cambio de plan', text2: error.message });
     }
   };
 
@@ -304,7 +303,7 @@ export function TierUpgradeScreen() {
         const { data } = await refetchSubscription();
         if ((data?.paidInstallments ?? 0) > paidBefore) {
           notifySuccess();
-          Toast.show({ type: 'success', text1: 'Cuota pagada', text2: `Tu tier ${formatTierDisplayName(data.tier?.name)} sigue activo.` });
+          Toast.show({ type: 'success', text1: 'Cuota pagada', text2: `Tu plan ${formatTierDisplayName(data.tier?.name)} sigue activo.` });
           return;
         }
       }
@@ -343,6 +342,10 @@ export function TierUpgradeScreen() {
       setConfirming(false);
       queryClient.invalidateQueries({ queryKey: PAYMENT_HISTORY_KEYS.upcoming(userId) });
     }
+  };
+
+  const handleCheckoutPending = () => {
+    queryClient.invalidateQueries({ queryKey: PAYMENT_HISTORY_KEYS.history(userId) });
   };
 
   const handleCheckoutError = (error) => {
@@ -416,9 +419,15 @@ export function TierUpgradeScreen() {
 
         <View nativeID="tier-upgrade-screen-tiers" testID="tier-upgrade-screen-tiers">
           {loading ? (
-            <View className="items-center py-6" nativeID="tier-upgrade-screen-loading" testID="tier-upgrade-screen-loading">
-              <ActivityIndicator color={colors.accent} />
+            <View className={isDesktopWeb ? 'flex-row flex-wrap gap-5' : 'gap-3'} nativeID="tier-upgrade-screen-loading" testID="tier-upgrade-screen-loading">
+              {[0, 1, 2].map((i) => (
+                <View key={i} nativeID={`tier-upgrade-screen-loading-${i}`} style={{ width: isDesktopWeb ? 300 : '100%' }} testID={`tier-upgrade-screen-loading-${i}`}>
+                  <SkeletonBlock height={260} nativeID={`tier-upgrade-screen-loading-${i}-block`} rounded="rounded-2xl" testID={`tier-upgrade-screen-loading-${i}-block`} width="100%" />
+                </View>
+              ))}
             </View>
+          ) : tiersFailed && roleTiers.length === 0 ? (
+            <ErrorState idPrefix="tier-upgrade-screen-error" message="No pudimos cargar los planes." onRetry={() => refetchTiers()} retrying={fetchingTiers} />
           ) : roleTiers.length === 0 ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="tier-upgrade-screen-empty" testID="tier-upgrade-screen-empty">
               Todavía no hay planes para elegir.
@@ -436,7 +445,8 @@ export function TierUpgradeScreen() {
                   <TierCard
                     currentTierName={currentTierName}
                     isCurrent={tier.name === currentTierName}
-                    loading={isChangingTier && processingTierId === tier.id}
+                    disabled={processingTierId !== null}
+                    loading={String(processingTierId) === String(tier.id)}
                     onUpgrade={handleUpgrade}
                     tier={tier}
                   />
@@ -454,6 +464,7 @@ export function TierUpgradeScreen() {
             onApproved={handleApproved}
             onCancel={handleCheckoutCancel}
             onError={handleCheckoutError}
+            onPending={handleCheckoutPending}
             preferenceId={checkoutData.preferenceId}
             publicKey={checkoutData.publicKey}
           />

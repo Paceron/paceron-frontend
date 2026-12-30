@@ -3,7 +3,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'rea
 import { SeriesReadout, SetsOverview } from './live-parts.jsx';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -47,7 +47,7 @@ const CONNECTION_META = {
   open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
-  closed: { label: 'Sin conexión: se guarda en el teléfono', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
+  closed: { label: 'Sin conexión: se guarda en el teléfono', dot: 'bg-line-strong-light dark:bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
 };
 
 function ConnectionBanner({ status }) {
@@ -148,9 +148,10 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
   // Hint de "esto se arrastra" -- ver route-attempt-live-screen.jsx para el
   // detalle. Chevrones en loop sutil, se apagan apenas el drag real arranca.
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 24], [1, 0], 'clamp'),
@@ -225,7 +226,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
   return (
     <View className="absolute inset-0 z-20 items-center justify-center rounded-3xl bg-black/70" nativeID="training-session-live-countdown-overlay" testID="training-session-live-countdown-overlay">
       <Text className="text-base font-semibold text-white/80" nativeID="training-session-live-countdown-label" testID="training-session-live-countdown-label">Empezamos en</Text>
-      <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-countdown-value" testID="training-session-live-countdown-value">{value}</Text>
+      <Text className="mt-2 text-8xl font-extrabold text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-countdown-value" testID="training-session-live-countdown-value">{value}</Text>
       <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="training-session-live-countdown-cancel-label" testID="training-session-live-countdown-cancel-label">Cancelar inicio</Text>
       </Pressable>
@@ -292,8 +293,9 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
           <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
           <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
-            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltear esta serie" onPress={onSkipSeries} />
-            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" onPress={onSkipExercise} />
+            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltear esta serie" level="outline" onPress={onSkipSeries} />
+            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />
+            <Button idPrefix="training-session-live-skip-modal-cancel-button" label="Cancelar" onPress={onCancel} />
           </View>
         </Pressable>
       </Pressable>
@@ -312,11 +314,11 @@ function FinishSummaryModal({ summary, onClose, visible }) {
           <View className="gap-2" nativeID="training-session-live-finish-set-modal-rows" testID="training-session-live-finish-set-modal-rows">
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-wall" testID="training-session-live-finish-set-modal-wall">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-wall-label" testID="training-session-live-finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
             </View>
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-active" testID="training-session-live-finish-set-modal-active">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-active-label" testID="training-session-live-finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
             </View>
             {summary.distanceMeters != null && (
               <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-distance" testID="training-session-live-finish-set-modal-distance">
@@ -382,6 +384,17 @@ function LiveSeriesView({
   const [cancelVisible, setCancelVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const countdownTimerRef = useRef(null);
+  const gpsEnabled = useLiveSessionStore((s) => s.gpsEnabled);
+  // Solo el aviso: 5 s de margen para que llegue el primer punto.
+  const [gpsGraceOver, setGpsGraceOver] = useState(false);
+  const counting = activePhase === 'running' && set.status === 'started';
+
+  useEffect(() => {
+    setGpsGraceOver(false);
+    if (!counting) return undefined;
+    const timer = setTimeout(() => setGpsGraceOver(true), 5000);
+    return () => clearTimeout(timer);
+  }, [counting]);
 
   useEffect(() => {
     logDebug(`LiveSeriesView montado set=${set.id} nombre="${set.exercise_name}" serie=${set.set_number + 1} status="${set.status}"`);
@@ -513,6 +526,7 @@ function LiveSeriesView({
           phase={phaseLabel}
           timer={showTimer ? formatStopwatch(wallMs) : '00:00:00'}
           total={totalSeriesForExercise}
+          warning={gpsEnabled && gpsGraceOver && distance == null && counting ? 'Sin señal de GPS: esta serie no registra distancia.' : null}
         />
 
         <View className="mt-4 gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
@@ -706,13 +720,26 @@ function TrainingSessionLiveScreenContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingControl]);
 
+  if (bootError) {
+    return (
+      <MobileOnlyRoute>
+        <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="training-session-live-error" testID="training-session-live-error">
+          <Text className="text-center text-base text-rose-700 dark:text-rose-400" nativeID="training-session-live-error-label" testID="training-session-live-error-label">
+            No pudimos preparar la sesión.
+          </Text>
+          <Button className="mt-4" idPrefix="training-session-live-error-back" label="Volver" onPress={() => router.back()} />
+        </View>
+      </MobileOnlyRoute>
+    );
+  }
+
   if (!booted) {
     return (
       <MobileOnlyRoute>
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-live-loading" testID="training-session-live-loading">
           <ActivityIndicator color={colors.accent} size="large" />
           <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-loading-label" testID="training-session-live-loading-label">
-            {bootError ? 'No pudimos preparar la sesión' : 'Preparando la sesión…'}
+            Preparando la sesión…
           </Text>
         </View>
       </MobileOnlyRoute>

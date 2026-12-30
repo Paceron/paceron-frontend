@@ -176,9 +176,12 @@ export function AuthenticatedHomeScreen() {
             <HomePendingCard days={nextTrainingState.days} />
             {activeRole === 'trainer' ? (
               <>
-                <HomeReveal delay={60} idPrefix="authenticated-home-agenda-reveal">
-                  {columns(<HomeWeekCard week={week} />, <HomeAfterCard items={after} />)}
-                </HomeReveal>
+                {/* Sin calendario, la semana diría "Libre": el aviso del error va en el banner. */}
+                {nextTrainingState.error ? null : (
+                  <HomeReveal delay={60} idPrefix="authenticated-home-agenda-reveal">
+                    {columns(<HomeWeekCard week={week} />, <HomeAfterCard items={after} />)}
+                  </HomeReveal>
+                )}
                 <HomeReveal delay={80} idPrefix="authenticated-home-trainer-kpis-reveal">
                   <TrainerHomeKpisCard />
                 </HomeReveal>
@@ -190,7 +193,7 @@ export function AuthenticatedHomeScreen() {
             {activeRole === 'runner' && columns(
               <View className="gap-4" nativeID="authenticated-home-screen-main" testID="authenticated-home-screen-main">
                 <HomeReveal delay={60} idPrefix="authenticated-home-runner-kpis-reveal"><RunnerKpisCard /></HomeReveal>
-                <HomeReveal delay={80} idPrefix="authenticated-home-agenda-reveal"><HomeWeekCard week={week} /></HomeReveal>
+                {nextTrainingState.error ? null : <HomeReveal delay={80} idPrefix="authenticated-home-agenda-reveal"><HomeWeekCard week={week} /></HomeReveal>}
                 <RecentTrainingsCard />
               </View>,
               <View className="gap-4" nativeID="authenticated-home-screen-side" testID="authenticated-home-screen-side">
@@ -202,7 +205,7 @@ export function AuthenticatedHomeScreen() {
           </View>
         </HomeRevealProvider>
       </ScrollView>
-      <HomeLayoutSkeleton visible={loadingVisible} />
+      <HomeLayoutSkeleton role={activeRole} visible={loadingVisible} />
     </View>
   );
 }

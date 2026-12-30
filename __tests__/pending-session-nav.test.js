@@ -5,7 +5,7 @@ describe('buildPendingSessionNavParams', () => {
     expect(buildPendingSessionNavParams(null)).toEqual({});
   });
 
-  it('builds params from a full pendingSession, including presencial location and window', () => {
+  it('builds params from a full pendingSession, including location and time window', () => {
     const pendingSession = {
       sessionInstance: { id: '42', name: 'Fondo' },
       teamId: '7',
@@ -14,9 +14,9 @@ describe('buildPendingSessionNavParams', () => {
       teamName: 'Team A',
       groupName: 'Group B',
       isPresencial: true,
-      presencialTimeFrom: '18:00',
-      presencialTimeTo: '19:00',
-      presencialLocation: { lat: -34.6, lng: -58.4, label: 'Parque' },
+      timeFrom: '18:00',
+      timeTo: '19:00',
+      location: { lat: -34.6, lng: -58.4, label: 'Parque' },
     };
     expect(buildPendingSessionNavParams(pendingSession)).toEqual({
       sessionInstanceId: '42',
@@ -27,11 +27,11 @@ describe('buildPendingSessionNavParams', () => {
       groupName: 'Group B',
       sessionName: 'Fondo',
       isPresencial: 'true',
-      presencialTimeFrom: '18:00',
-      presencialTimeTo: '19:00',
-      presencialLat: '-34.6',
-      presencialLng: '-58.4',
-      presencialLabel: 'Parque',
+      timeFrom: '18:00',
+      timeTo: '19:00',
+      locationLat: '-34.6',
+      locationLng: '-58.4',
+      locationLabel: 'Parque',
     });
   });
 
@@ -43,10 +43,10 @@ describe('buildPendingSessionNavParams', () => {
   });
 
   it('omits the location label when the location has none', () => {
-    const pendingSession = { sessionInstance: { id: '1' }, presencialLocation: { lat: 1, lng: 2, label: null } };
+    const pendingSession = { sessionInstance: { id: '1' }, location: { lat: 1, lng: 2, label: null } };
     const params = buildPendingSessionNavParams(pendingSession);
-    expect(params.presencialLat).toBe('1');
-    expect('presencialLabel' in params).toBe(false);
+    expect(params.locationLat).toBe('1');
+    expect('locationLabel' in params).toBe(false);
   });
 });
 
@@ -56,7 +56,7 @@ describe('pendingSessionFromNavParams', () => {
   });
 
   it('rebuilds a pendingSession-shaped object from params alone (fetch still pending)', () => {
-    const params = { sessionInstanceId: '42', teamId: '7', groupId: '9', date: '2026-10-05', teamName: 'Team A', groupName: 'Group B', sessionName: 'Fondo', isPresencial: 'true', presencialTimeFrom: '18:00', presencialTimeTo: '19:00' };
+    const params = { sessionInstanceId: '42', teamId: '7', groupId: '9', date: '2026-10-05', teamName: 'Team A', groupName: 'Group B', sessionName: 'Fondo', isPresencial: 'true', timeFrom: '18:00', timeTo: '19:00' };
     const result = pendingSessionFromNavParams(params, null);
     expect(result).toEqual({
       sessionInstance: { id: '42', name: 'Fondo', exercises: [] },
@@ -66,17 +66,17 @@ describe('pendingSessionFromNavParams', () => {
       teamName: 'Team A',
       groupName: 'Group B',
       isPresencial: true,
-      presencialTimeFrom: '18:00',
-      presencialTimeTo: '19:00',
-      presencialLocation: null,
+      timeFrom: '18:00',
+      timeTo: '19:00',
+      location: null,
     });
   });
 
   it('defaults isPresencial/window fields to falsy when absent from params', () => {
     const result = pendingSessionFromNavParams({ sessionInstanceId: '1' }, null);
     expect(result.isPresencial).toBe(false);
-    expect(result.presencialTimeFrom).toBeNull();
-    expect(result.presencialTimeTo).toBeNull();
+    expect(result.timeFrom).toBeNull();
+    expect(result.timeTo).toBeNull();
   });
 
   it('prefers the fetched session instance name/exercises once available', () => {
@@ -86,9 +86,9 @@ describe('pendingSessionFromNavParams', () => {
     expect(result.sessionInstance).toEqual({ id: '42', name: 'Fondo', exercises: fetched.exercises });
   });
 
-  it('rebuilds the presencial location when present', () => {
-    const params = { sessionInstanceId: '42', presencialLat: '-34.6', presencialLng: '-58.4', presencialLabel: 'Parque' };
+  it('rebuilds the location when present', () => {
+    const params = { sessionInstanceId: '42', locationLat: '-34.6', locationLng: '-58.4', locationLabel: 'Parque' };
     const result = pendingSessionFromNavParams(params, null);
-    expect(result.presencialLocation).toEqual({ lat: -34.6, lng: -58.4, label: 'Parque' });
+    expect(result.location).toEqual({ lat: -34.6, lng: -58.4, label: 'Parque' });
   });
 });

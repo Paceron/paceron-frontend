@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, View } fr
 import { SeriesReadout, SetsOverview } from './live-parts.jsx';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -156,9 +156,10 @@ function DragToFinishButton({
   // Hint de "esto se arrastra" -- ver route-attempt-live-screen.jsx para el
   // detalle. Chevrones en loop sutil, se apagan apenas el drag real arranca.
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 24], [1, 0], 'clamp'),
@@ -309,7 +310,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
       </View>
 
       <Text className="text-base font-semibold text-white/80" nativeID="countdown-overlay-label" testID="countdown-overlay-label">Empezamos en</Text>
-      <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="countdown-overlay-value" testID="countdown-overlay-value">{value}</Text>
+      <Text className="mt-2 text-8xl font-extrabold text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="countdown-overlay-value" testID="countdown-overlay-value">{value}</Text>
       <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="countdown-overlay-cancel" onPress={onCancelCountdown} testID="countdown-overlay-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="countdown-overlay-cancel-label" testID="countdown-overlay-cancel-label">Cancelar inicio</Text>
       </Pressable>
@@ -378,8 +379,9 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, busy }
             Lo que saltees queda registrado como salteado.
           </Text>
           <View className="mt-4 gap-3" nativeID="skip-set-modal-options" testID="skip-set-modal-options">
-            <Button disabled={busy} idPrefix="skip-set-modal-series-button" label="Saltear esta serie" onPress={onSkipSeries} />
-            <Button disabled={busy} idPrefix="skip-set-modal-exercise-button" label="Saltear todo el ejercicio" onPress={onSkipExercise} />
+            <Button disabled={busy} idPrefix="skip-set-modal-series-button" label="Saltear esta serie" level="outline" onPress={onSkipSeries} />
+            <Button disabled={busy} idPrefix="skip-set-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />
+            <Button idPrefix="skip-set-modal-cancel-button" label="Cancelar" onPress={onCancel} />
           </View>
         </Pressable>
       </Pressable>
@@ -398,11 +400,11 @@ function FinishSummaryModal({ summary, onClose, visible }) {
           <View className="gap-2" nativeID="finish-set-modal-rows" testID="finish-set-modal-rows">
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-wall" testID="finish-set-modal-wall">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="finish-set-modal-wall-label" testID="finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="finish-set-modal-wall-value" testID="finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="finish-set-modal-wall-value" testID="finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
             </View>
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-active" testID="finish-set-modal-active">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="finish-set-modal-active-label" testID="finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="finish-set-modal-active-value" testID="finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="finish-set-modal-active-value" testID="finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
             </View>
             {summary.distanceMeters != null && (
               <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-distance" testID="finish-set-modal-distance">
@@ -1059,6 +1061,20 @@ function TrainingSessionActiveScreenContent() {
       <MobileOnlyRoute>
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-active-screen-empty" testID="training-session-active-screen-empty">
           <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-active-screen-empty-label" testID="training-session-active-screen-empty-label">No hay sesión en curso.</Text>
+          <Button className="mt-4" idPrefix="training-session-active-screen-empty-back" label="Volver" onPress={() => router.replace('/')} />
+        </View>
+      </MobileOnlyRoute>
+    );
+  }
+
+  if (bootError) {
+    return (
+      <MobileOnlyRoute>
+        <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="training-session-active-screen-error" testID="training-session-active-screen-error">
+          <Text className="text-center text-base text-rose-700 dark:text-rose-400" nativeID="training-session-active-screen-error-label" testID="training-session-active-screen-error-label">
+            No pudimos preparar la sesión local. {bootError.message}
+          </Text>
+          <Button className="mt-4" idPrefix="training-session-active-screen-error-back" label="Volver" onPress={() => router.back()} />
         </View>
       </MobileOnlyRoute>
     );
@@ -1070,7 +1086,7 @@ function TrainingSessionActiveScreenContent() {
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-active-screen-loading" testID="training-session-active-screen-loading">
           <ActivityIndicator color={colors.accent} size="large" />
           <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-active-screen-loading-label" testID="training-session-active-screen-loading-label">
-            {bootError ? 'No pudimos preparar la sesión' : 'Preparando la sesión…'}
+            Preparando la sesión…
           </Text>
         </View>
       </MobileOnlyRoute>
@@ -1081,54 +1097,43 @@ function TrainingSessionActiveScreenContent() {
     <MobileOnlyRoute>
       <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="training-session-active-screen-root" testID="training-session-active-screen-root">
         {__DEV__ && <DebugLogPanel />}
-        {bootError ? (
-          <View className="flex-1 items-center justify-center px-6" nativeID="training-session-active-screen-error" testID="training-session-active-screen-error">
-            <Text className="text-center text-base text-rose-700 dark:text-rose-400" nativeID="training-session-active-screen-error-label" testID="training-session-active-screen-error-label">
-              No pudimos preparar la sesión local. {bootError.message}
-            </Text>
-            <Button className="mt-4" idPrefix="training-session-active-screen-error-back" label="Volver" onPress={() => router.back()} />
-          </View>
-        ) : (
-          <>
-            <View className="flex-1 px-4 pt-2" nativeID="training-session-active-screen-map-wrap" testID="training-session-active-screen-map-wrap">
-              <LiveSessionMapPanel
-                currentUserInitials={getUserInitials(user)}
-                currentUserPhotoUrl={user?.photoUrl ?? null}
-                finished={sessionCompleteVisible}
-                fullscreen={fullscreenMap}
-                onToggleFullscreen={() => setFullscreenMap((v) => !v)}
-                tracePoints={tracePoints}
-              />
-            </View>
-            {/* Nunca se desmonta -- se oculta con `display: 'none'` en vez de
-                sacarlo del árbol. SeriesView guarda su cronómetro/fase como
-                estado local sin persistencia periódica (solo en pausa/fin
-                explícitos) -- desmontarlo a mitad de una serie corriendo
-                perdía en silencio todo el tiempo transcurrido desde la
-                última pausa (bug real, encontrado en la revisión final de
-                esta rama). */}
-            <View className="flex-1" nativeID="training-session-active-screen-content-wrap" style={fullscreenMap ? { display: 'none' } : undefined} testID="training-session-active-screen-content-wrap">
-              {currentSet ? (
-                <SeriesView
-                  distance={distanceBySetId.get(currentSet.id) ?? null}
-                  getCurrentDistance={() => distanceRef.current.get(currentSet.id) ?? null}
-                  gpsEnabled={storeGpsEnabled}
-                  key={currentSet.id}
-                  onAdvance={handleAdvance}
-                  onBack={() => setMode('overview')}
-                  onCancelConfirmed={handleCancelConfirmed}
-                  onDataChanged={reloadSets}
-                  onPhaseChange={(phase) => { activePhaseRef.current = phase; }}
-                  runId={run.id}
-                  set={currentSet}
-                  totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
-                />
-              ) : (
-                <OverviewView onCancel={handleCancelConfirmed} onOpenSet={handleOpenSet} run={run} sets={sets} />
-              )}
-            </View>
-          </>
-        )}
+        <View className="flex-1 px-4 pt-2" nativeID="training-session-active-screen-map-wrap" testID="training-session-active-screen-map-wrap">
+          <LiveSessionMapPanel
+            currentUserInitials={getUserInitials(user)}
+            currentUserPhotoUrl={user?.photoUrl ?? null}
+            finished={sessionCompleteVisible}
+            fullscreen={fullscreenMap}
+            onToggleFullscreen={() => setFullscreenMap((v) => !v)}
+            tracePoints={tracePoints}
+          />
+        </View>
+        {/* Nunca se desmonta -- se oculta con `display: 'none'` en vez de
+            sacarlo del árbol. SeriesView guarda su cronómetro/fase como
+            estado local sin persistencia periódica (solo en pausa/fin
+            explícitos) -- desmontarlo a mitad de una serie corriendo
+            perdía en silencio todo el tiempo transcurrido desde la
+            última pausa (bug real, encontrado en la revisión final de
+            esta rama). */}
+        <View className="flex-1" nativeID="training-session-active-screen-content-wrap" style={fullscreenMap ? { display: 'none' } : undefined} testID="training-session-active-screen-content-wrap">
+          {currentSet ? (
+            <SeriesView
+              distance={distanceBySetId.get(currentSet.id) ?? null}
+              getCurrentDistance={() => distanceRef.current.get(currentSet.id) ?? null}
+              gpsEnabled={storeGpsEnabled}
+              key={currentSet.id}
+              onAdvance={handleAdvance}
+              onBack={() => setMode('overview')}
+              onCancelConfirmed={handleCancelConfirmed}
+              onDataChanged={reloadSets}
+              onPhaseChange={(phase) => { activePhaseRef.current = phase; }}
+              runId={run.id}
+              set={currentSet}
+              totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
+            />
+          ) : (
+            <OverviewView onCancel={handleCancelConfirmed} onOpenSet={handleOpenSet} run={run} sets={sets} />
+          )}
+        </View>
 
         <SessionCompleteModal
           counts={{ finished: sets.filter((s) => s.status === 'finished').length, skipped: sets.filter((s) => s.status === 'skipped').length }}

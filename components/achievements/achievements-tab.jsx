@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View, Text } from 'react-native';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button } from '../shared/button.jsx';
 import { useAchievements } from '../../hooks/use-achievements.js';
 import { resolveAchievementIconName } from '../../utils/achievement-icon.js';
 import { isAchievementUnlocked } from '../../utils/achievement-status.js';
@@ -83,6 +85,7 @@ function AchievementCard({ achievement, columnClass }) {
 export function AchievementsTab() {
   const { achievements, loading, error, refetch } = useAchievements();
   const isNarrowWeb = useIsNarrowWeb();
+  const router = useRouter();
   const columnClass = !isWeb || isNarrowWeb ? 'w-[48%]' : 'w-[31%]';
 
   if (loading) {
@@ -91,6 +94,17 @@ export function AchievementsTab() {
 
   if (error) {
     return <ErrorState idPrefix="achievements-tab-error" message="No pudimos cargar tus logros." onRetry={refetch} />;
+  }
+
+  if (!achievements.length) {
+    return (
+      <View className="items-center gap-3 py-6" nativeID="achievements-tab-empty" testID="achievements-tab-empty">
+        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="achievements-tab-empty-label" testID="achievements-tab-empty-label">
+          Todavía no hay logros disponibles. Se suman a medida que entrenás.
+        </Text>
+        <Button icon="calendar-month-outline" idPrefix="achievements-tab-empty-calendar-button" label="Ver mi calendario" level="primary" onPress={() => router.push('/calendar')} />
+      </View>
+    );
   }
 
   return (

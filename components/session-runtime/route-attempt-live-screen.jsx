@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -87,7 +87,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
         />
       </View>
       <Text className="text-base font-semibold text-white/80" nativeID="route-attempt-live-countdown-overlay-label" testID="route-attempt-live-countdown-overlay-label">Empezamos en</Text>
-      <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-countdown-overlay-value" testID="route-attempt-live-countdown-overlay-value">{value}</Text>
+      <Text className="mt-2 text-8xl font-extrabold text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="route-attempt-live-countdown-overlay-value" testID="route-attempt-live-countdown-overlay-value">{value}</Text>
       <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="route-attempt-live-countdown-overlay-cancel-label" testID="route-attempt-live-countdown-overlay-cancel-label">Cancelar inicio</Text>
       </Pressable>
@@ -119,9 +119,10 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
   // se apagan apenas el drag real arranca (`translateX.value` crece) para
   // no competir visualmente con el thumb en movimiento.
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 24], [1, 0], 'clamp'),
@@ -240,7 +241,9 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
 
   return (
     <Pressable
-      className={`min-h-10 flex-row items-center justify-center gap-2 self-center rounded-xl border border-rose-300 bg-rose-50 px-4 dark:border-rose-900/60 dark:bg-rose-950/40 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-11 flex-row items-center justify-center gap-2 self-center rounded-xl border border-rose-300 bg-rose-50 px-4 dark:border-rose-900/60 dark:bg-rose-950/40 ${disabled ? 'opacity-50' : ''}`}
+      accessibilityHint="Mantené presionado para cancelar el intento"
+      accessibilityLabel="Cancelar intento"
       disabled={disabled}
       nativeID={`${idPrefix}-cancel-button`}
       onPressIn={startHold}
@@ -651,7 +654,7 @@ function RouteAttemptLiveScreenContent() {
       const result = await syncRun(run.id);
       if (result.errors.length) {
         notifyError();
-        Toast.show({ type: 'warning', text1: 'Intento finalizado', text2: 'Algunos datos no pudieron sincronizarse -- quedaron guardados en el dispositivo.' });
+        Toast.show({ type: 'warning', text1: 'Intento finalizado', text2: 'Algunos datos no se pudieron subir. Quedaron guardados en el teléfono.' });
       } else {
         notifySuccess();
       }

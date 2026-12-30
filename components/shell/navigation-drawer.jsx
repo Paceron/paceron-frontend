@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -34,9 +34,10 @@ export function NavigationDrawer({ idPrefix, open, onClose, pathname, routes, us
   const width = Math.min(320, Math.round(windowWidth * 0.88));
   const progress = useSharedValue(open ? 1 : 0);
   const [renderedOnWeb, setRenderedOnWeb] = useState(open);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    progress.value = withTiming(open ? 1 : 0, ANIMATION_CONFIG);
+    progress.value = reducedMotion ? (open ? 1 : 0) : withTiming(open ? 1 : 0, ANIMATION_CONFIG);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 

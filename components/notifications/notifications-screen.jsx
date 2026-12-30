@@ -28,6 +28,7 @@ import { useTeamFees } from '../../hooks/use-team-fees.js';
 import { TeamSearchPreviewModal } from '../team/team-search-preview-modal.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { Button } from '../shared/button.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
 
 function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPreview, responding, respondingAction, first }) {
   const slug = invite.id;
@@ -55,10 +56,16 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
   );
 }
 
+const SENT_STATUS = {
+  pending: { label: 'Pendiente', tone: 'warn' },
+  accepted: { label: 'Aceptada', tone: 'ok' },
+  rejected: { label: 'Rechazada', tone: 'danger' },
+};
+
 // Fila de "mis solicitudes enviadas" (corredor) — sin accept/reject (eso
 // lo resuelve el entrenador), solo estado + cancelar si sigue pending.
 function SentJoinRequestRow({ request, onCancel, cancelling, first }) {
-  const STATUS_LABEL = { pending: 'Pendiente', accepted: 'Aceptada', rejected: 'Rechazada' };
+  const status = SENT_STATUS[request.status] ?? { label: request.status, tone: 'neutral' };
   const { runExit, style: exitStyle } = useExitAction();
 
   const id = `sent-join-request-${request.id}`;
@@ -66,7 +73,8 @@ function SentJoinRequestRow({ request, onCancel, cancelling, first }) {
     <Animated.View nativeID={`${id}-exit`} style={exitStyle} testID={`${id}-exit`}>
       <ListRow
         actions={request.status === 'pending' ? <Button idPrefix={`${id}-cancel-button`} label="Cancelar" loading={cancelling} onPress={() => runExit(onCancel)} size="sm" /> : null}
-        detail={`${STATUS_LABEL[request.status] ?? request.status}, ${formatRelativeTime(request.createdAt).toLowerCase()}`}
+        detail={formatRelativeTime(request.createdAt)}
+        extra={<View className="mt-1 flex-row" nativeID={`${id}-status`} testID={`${id}-status`}><StatusTag idPrefix={`${id}-status-tag`} label={status.label} tone={status.tone} /></View>}
         first={first}
         idPrefix={id}
         title={request.teamName ?? 'Equipo'}

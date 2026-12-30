@@ -77,7 +77,7 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
         {conflict ? <View className="flex-row items-start gap-1.5" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}><MaterialCommunityIcons color={colors.warn} name="alert-outline" size={17} /><Text className="shrink text-sm font-semibold text-amber-800 dark:text-amber-400" nativeID={`${idPrefix}-collision-label`} testID={`${idPrefix}-collision-label`}>{conflict}</Text></View> : null}
       </View>
       <View className="mt-4 flex-row flex-wrap gap-2" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
-        {isCancelled ? null : <StartSessionButton assignment={assignment} role={role} teamId={role === 'trainer' ? assignment.teamId : undefined} />}
+        {isCancelled ? null : <StartSessionButton assignment={assignment} onNavigate={onClose} role={role} teamId={role === 'trainer' ? assignment.teamId : undefined} />}
         {role === 'trainer' ? <Button icon="pencil-outline" idPrefix={`${idPrefix}-edit`} label="Editar" onPress={handleEdit} size="sm" /> : null}
         {role === 'trainer' && isTraining ? <Button icon="calendar-remove-outline" idPrefix={`${idPrefix}-cancel`} label="Cancelar sesión" level="dangerQuiet" onPress={handleCancel} size="sm" /> : null}
         {role === 'trainer' && !closed ? <Button icon="trash-can-outline" idPrefix={`${idPrefix}-clear`} label="Vaciar día" level="dangerQuiet" onPress={() => onRequestClear(assignment)} size="sm" /> : null}

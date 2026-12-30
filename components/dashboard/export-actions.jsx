@@ -158,7 +158,6 @@ export function ExportActions({
     >
       {showCsv ? (
         <ExportButton
-          disabled={!exerciseName || preparing || seriesFailed}
           id={`${id}-csv`}
           label="CSV"
           onPress={exportCsv}

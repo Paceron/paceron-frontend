@@ -1,6 +1,5 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -9,6 +8,8 @@ import { CheckinScanner } from './checkin-scanner.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { Button } from '../shared/button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { SectionCard } from '../forms/section-card.jsx';
 
 // Gate de la pantalla de check-in del corredor: se entra con perfil corredor y
 // en mobile (requisito 1). La cámara, el overlay de espera y el resultado viven
@@ -49,18 +50,15 @@ function CheckinGate() {
 // Requisito 6 del spec: en web la función es de la app nativa, y no se pide
 // cámara ni se dispara ninguna request.
 function PlatformNotice() {
-  const colors = useThemeColors();
   const router = useRouter();
 
   return (
     <View className="flex-1 bg-paper px-4 py-8 dark:bg-ink" nativeID="checkin-web-root" testID="checkin-web-root">
       <ScreenCard maxWidthClassName="max-w-2xl" nativeID="checkin-web-container" padded={false} testID="checkin-web-container">
-        <View className="px-6 py-10" nativeID="checkin-web-card" testID="checkin-web-card">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="cellphone" size={28} />
-          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID="checkin-web-title" testID="checkin-web-title">
-            Registrar asistencia es una función de la app
-          </Text>
-          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-web-hint" testID="checkin-web-hint">
+        <ScreenHeader idPrefix="checkin-web-screen" title="Asistencia" />
+        <SectionCard icon="cellphone" scope="checkin-web" title="Registrar asistencia es una función de la app">
+        <View nativeID="checkin-web-card" testID="checkin-web-card">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="checkin-web-hint" testID="checkin-web-hint">
             El escaneo del QR de la sesión se hace con la cámara, y eso solo funciona en la app de Paceron. Abrí la app en el teléfono y escaneá el QR desde el menú.
           </Text>
           <Button
@@ -71,6 +69,7 @@ function PlatformNotice() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           />
         </View>
+        </SectionCard>
       </ScreenCard>
     </View>
   );
@@ -94,21 +93,14 @@ function CheckinLoading() {
 // llega por URL directa no ve la cámara ni puede registrar.
 function TrainerProfileNotice({ hasRunnerRole }) {
   const router = useRouter();
-  const colors = useThemeColors();
 
   return (
     <View className="flex-1 bg-paper px-4 py-8 dark:bg-ink" nativeID="checkin-role-root" testID="checkin-role-root">
       <ScreenCard maxWidthClassName="max-w-2xl" nativeID="checkin-role-container" padded={false} testID="checkin-role-container">
-        <View className="px-6 py-10" nativeID="checkin-role-card" testID="checkin-role-card">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whistle-outline" size={28} />
-          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID="checkin-role-title" testID="checkin-role-title">
-            El registro por QR es del corredor
-          </Text>
-          {/* Los dos motivos reales necesitan acciones distintas: o el usuario
-              tiene el rol y está mirando la app como entrenador (cambiar de
-              perfil), o no lo tiene (pedirlo). Decir siempre "cambiá al
-              perfil" sería un consejo imposible de seguir. */}
-          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-role-hint" testID="checkin-role-hint">
+        <ScreenHeader idPrefix="checkin-role-screen" title="Asistencia" />
+        <SectionCard icon="whistle-outline" scope="checkin-role" title="El registro por QR es del corredor">
+        <View nativeID="checkin-role-card" testID="checkin-role-card">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="checkin-role-hint" testID="checkin-role-hint">
             {hasRunnerRole
               ? 'Estás mirando la app con el perfil de entrenador. Cambiá al perfil de corredor para registrar asistencia escaneando el QR.'
               : 'Necesitás un perfil de corredor para registrar asistencia escaneando el QR de la sesión.'}
@@ -121,6 +113,7 @@ function TrainerProfileNotice({ hasRunnerRole }) {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           />
         </View>
+        </SectionCard>
       </ScreenCard>
     </View>
   );

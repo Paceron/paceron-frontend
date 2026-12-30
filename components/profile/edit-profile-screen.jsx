@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -30,49 +30,14 @@ import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from 
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { changePassword } from '../../services/user.js';
 import { Button } from '../shared/button.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
+import { TabBar } from '../shared/tab-bar.jsx';
 
-// Pestañas full-width — variante de TabBar de team-detail-screen.jsx (misma
-// paleta bg-primary-tint-subtle/text-primary cuando está activa), pero acá
-// en las dos plataformas (a diferencia de team-detail, que solo usa tabs en
-// web): con únicamente 2 secciones cortas, apiladas quedaba mal también en
-// mobile. "Seguridad" (2FA) se agrega condicionalmente en EditProfileForm
-// (solo con rol admin) -- irrelevante para corredor/entrenador sin ese rol.
+// "Seguridad" (2FA) se agrega en EditProfileForm solo con rol admin.
 const BASE_TABS = [
   { id: 'personal', label: 'Datos personales', icon: 'account-details' },
   { id: 'password', label: 'Contraseña', icon: 'lock' },
 ];
-
-function TabBar({ active, onChange, tabs }) {
-  const colors = useThemeColors();
-
-  return (
-    <View className="mb-6 flex-row gap-2" nativeID="edit-profile-screen-tab-bar" testID="edit-profile-screen-tab-bar">
-      {tabs.map((tab) => {
-        const isActive = tab.id === active;
-        return (
-          <Pressable
-            key={tab.id}
-            className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 ${
-              isActive ? 'bg-primary-tint-subtle dark:bg-primary/10' : 'hover:bg-surface-light-3 dark:hover:bg-slate-800'
-            }`}
-            nativeID={`edit-profile-screen-tab-${tab.id}`}
-            onPress={() => onChange(tab.id)}
-            testID={`edit-profile-screen-tab-${tab.id}`}
-          >
-            <MaterialCommunityIcons name={tab.icon} size={16} color={isActive ? colors.accent : colors.onSurfaceVariant} />
-            <Text
-              className={`text-sm ${isActive ? 'font-semibold text-accent-deep dark:text-primary' : 'font-medium text-on-light dark:text-slate-200'}`}
-              nativeID={`edit-profile-screen-tab-${tab.id}-label`}
-              testID={`edit-profile-screen-tab-${tab.id}-label`}
-            >
-              {tab.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 // Guard: TabsLayout ya asegura que la sesión esté hidratada antes de montar
 // esta pantalla. El form vive en un componente hijo que solo se monta con
@@ -89,7 +54,7 @@ export function EditProfileScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  if (userLoading) return <FormScreenSkeleton idPrefix="edit-profile" onBack={() => router.back()} />;
+  if (userLoading) return <FormScreenSkeleton idPrefix="edit-profile" onBack={() => router.back()} title="Editar datos" />;
 
   if (!user) {
     return (
@@ -99,7 +64,7 @@ export function EditProfileScreen() {
         onBack={() => router.back()}
         onRetry={userError ? refetchUser : undefined}
         retrying={userFetching}
-        title="Editar perfil"
+        title="Editar datos"
       />
     );
   }
@@ -109,7 +74,6 @@ export function EditProfileScreen() {
 
 function EditProfileForm({ user }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const { updateUser } = useUserMutations();
   const { roles } = usePermissions(user.userId);
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
@@ -253,7 +217,7 @@ function EditProfileForm({ user }) {
           title="Editar datos"
         />
 
-        <TabBar active={activeTab} onChange={setActiveTab} tabs={visibleTabs} />
+        <TabBar active={activeTab} onChange={setActiveTab} scope="edit-profile-screen-tab" tabs={visibleTabs} />
 
         {activeTab === 'personal' && (
         <>
@@ -381,24 +345,7 @@ function EditProfileForm({ user }) {
         <LocationPicker onChange={handleLocationChange} value={locationValue} variant="card" />
         </SectionCard>
 
-        <Pressable
-          nativeID="edit-profile-screen-submit-button"
-          testID="edit-profile-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-          disabled={loading}
-          onPress={handleSubmit}
-        >
-          {loading ? (
-            <ActivityIndicator color={colors.onPrimary} size="small" />
-          ) : (
-            <>
-              <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="content-save" size={18} />
-              <Text nativeID="edit-profile-screen-submit-label" testID="edit-profile-screen-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}>
-                Guardar cambios
-              </Text>
-            </>
-          )}
-        </Pressable>
+        <SubmitButton className="mt-1" icon="content-save" idPrefix="edit-profile-screen-submit-button" label="Guardar cambios" level={canSubmit ? 'primary' : 'quiet'} loading={loading} onPress={handleSubmit} />
         </>
         )}
 
@@ -418,7 +365,6 @@ function EditProfileForm({ user }) {
 // propio botón de guardar, no redirige al confirmar (solo limpia los
 // campos), a diferencia del form de datos personales.
 function ChangePasswordSection({ userId }) {
-  const colors = useThemeColors();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -507,24 +453,7 @@ function ChangePasswordSection({ userId }) {
       <PasswordRequirementsList reqs={passwordReqs} />
       <StrengthBar password={newPassword} />
 
-      <Pressable
-        nativeID="edit-profile-screen-change-password-submit-button"
-        testID="edit-profile-screen-change-password-submit-button"
-        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-        disabled={loading}
-        onPress={handleSubmit}
-      >
-        {loading ? (
-          <ActivityIndicator color={colors.onPrimary} size="small" />
-        ) : (
-          <>
-            <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="lock-reset" size={18} />
-            <Text nativeID="edit-profile-screen-change-password-submit-label" testID="edit-profile-screen-change-password-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}>
-              Guardar contraseña
-            </Text>
-          </>
-        )}
-      </Pressable>
+      <SubmitButton className="mt-4" icon="lock-reset" idPrefix="edit-profile-screen-change-password-submit-button" label="Guardar contraseña" level={canSubmit ? 'primary' : 'quiet'} loading={loading} onPress={handleSubmit} />
     </SectionCard>
   );
 }

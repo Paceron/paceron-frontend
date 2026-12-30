@@ -58,8 +58,8 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
           onPress={onCancel}
           testID={`${idPrefix}-cancel`}
         >
-          <MaterialCommunityIcons color={colors.warn} name="calendar-remove-outline" size={16} />
-          <Text className={`${textClass} text-amber-700 dark:text-amber-400`} nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
+          <MaterialCommunityIcons color={colors.error} name="calendar-remove-outline" size={16} />
+          <Text className={`${textClass} text-rose-700 dark:text-rose-400`} nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
             Cancelar sesión
           </Text>
         </Pressable>

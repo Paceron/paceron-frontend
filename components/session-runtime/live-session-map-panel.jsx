@@ -41,7 +41,7 @@ export function LiveSessionMapPanel({ tracePoints, currentUserPhotoUrl, currentU
         <Pressable
           accessibilityHint="Agranda o reduce el mapa de la sesión"
           accessibilityLabel={fullscreen ? 'Salir de pantalla completa' : 'Ver mapa en pantalla completa'}
-          className="h-10 w-10 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
+          className="h-11 w-11 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
           nativeID="live-session-map-panel-fullscreen-button"
           onPress={onToggleFullscreen}
           testID="live-session-map-panel-fullscreen-button"
@@ -51,7 +51,7 @@ export function LiveSessionMapPanel({ tracePoints, currentUserPhotoUrl, currentU
         <Pressable
           accessibilityHint="Vuelve a centrar el mapa en tu posición actual"
           accessibilityLabel="Centrar mapa en mi posición"
-          className="h-10 w-10 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
+          className="h-11 w-11 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
           nativeID="live-session-map-panel-recenter-button"
           onPress={() => setRecenterSignal((v) => v + 1)}
           testID="live-session-map-panel-recenter-button"

@@ -14,10 +14,12 @@ import {
 // nativeID/testID propios en vez de heredar el prefijo del screen que lo
 // embebe.
 export function StrengthBar({ password }) {
+  const colors = useThemeColors();
   const score = getPasswordStrengthScore(password);
   const total = PASSWORD_REQUIREMENTS.length;
   const pct = Math.round((score / total) * 100);
-  const { label, color } = getPasswordStrengthMeta(score);
+  const { label, tone } = getPasswordStrengthMeta(score);
+  const color = colors[tone];
 
   return (
     <View className="mb-3 mt-2" nativeID="password-strength-bar" testID="password-strength-bar">
@@ -52,7 +54,7 @@ function RequirementRow({ id, met, label }) {
 // `reqs` es el resultado de checkPasswordRequirements(password).
 export function PasswordRequirementsList({ reqs }) {
   return (
-    <View className="mt-6 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-800 dark:bg-slate-900" nativeID="password-strength-requirements-list" testID="password-strength-requirements-list">
+    <View className="rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-800 dark:bg-slate-900" nativeID="password-strength-requirements-list" testID="password-strength-requirements-list">
       {PASSWORD_REQUIREMENTS.map((req) => (
         <RequirementRow key={req.id} id={req.id} label={req.label} met={reqs[req.id]} />
       ))}

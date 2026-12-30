@@ -13,7 +13,7 @@ export function TrainingsHistoryRowMenu({ onSelect, onDelete, onCompare }) {
     <View className="w-52 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="trainings-history-row-menu-panel" testID="trainings-history-row-menu-panel">
       {onCompare ? (
         <Pressable
-          className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+          className="min-h-[44px] flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
           nativeID="trainings-history-row-menu-compare"
           onPress={onCompare}
           testID="trainings-history-row-menu-compare"
@@ -25,7 +25,7 @@ export function TrainingsHistoryRowMenu({ onSelect, onDelete, onCompare }) {
         </Pressable>
       ) : null}
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+        className="min-h-[44px] flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="trainings-history-row-menu-select"
         onPress={onSelect}
         testID="trainings-history-row-menu-select"
@@ -36,7 +36,7 @@ export function TrainingsHistoryRowMenu({ onSelect, onDelete, onCompare }) {
         </Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+        className="min-h-[44px] flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="trainings-history-row-menu-delete"
         onPress={onDelete}
         testID="trainings-history-row-menu-delete"

@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
@@ -9,7 +8,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 import { Button } from '../shared/button.jsx';
-import { useThemeColors } from '../../theme/colors.js';
+import { IconButton } from '../shared/icon-button.jsx';
 
 // Desplaza TODO lo que sigue desde `fromDate` (inclusive) N días adelante
 // — no es "mover este día puntual", el backend corre todas las filas con
@@ -17,7 +16,6 @@ import { useThemeColors } from '../../theme/colors.js';
 // stepper +/- reusa el mismo patrón visual que la cantidad de días de un
 // plan (components/plans/training-plan-form-fields.jsx).
 export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDates = [] }) {
-  const colors = useThemeColors();
   const { shiftCalendar, isShifting } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
   const finishActivity = useCalendarActivityStore((state) => state.finishActivity);
@@ -40,14 +38,14 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
       if (!result.success) {
         notifyError();
         if (result.conflict) {
-          Toast.show({ type: 'error', text1: 'No pudimos desplazar', text2: result.message ?? 'El corrimiento chocaría con una fecha existente.' });
+          Toast.show({ type: 'error', text1: 'No pudimos correr los días', text2: result.message ?? 'Chocan con una fecha que ya tiene algo cargado. Probá con otra cantidad de días.' });
         } else {
-          Toast.show({ type: 'error', text1: 'No pudimos desplazar el calendario', text2: result.error });
+          Toast.show({ type: 'error', text1: 'No pudimos correr el calendario', text2: result.error });
         }
         return;
       }
       notifySuccess();
-      Toast.show({ type: 'success', text1: `Calendario desplazado ${days} día${days === 1 ? '' : 's'}` });
+      Toast.show({ type: 'success', text1: `Corriste el calendario ${days} día${days === 1 ? '' : 's'}` });
       if (result.sameTeamWarnings?.length > 0) {
         Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
@@ -67,7 +65,7 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
           testID="shift-day-modal-card"
         >
           <Text className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="shift-day-modal-title" testID="shift-day-modal-title">
-            Desplazar desde {formatDisplayDate(fromDate)}
+            Correr desde {formatDisplayDate(fromDate)}
           </Text>
           <Text className="mb-4 text-xs text-muted-light dark:text-slate-400" nativeID="shift-day-modal-hint" testID="shift-day-modal-hint">
             Corre este día y todos los que siguen la cantidad de días elegida.
@@ -75,30 +73,13 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
 
           <View className="mb-4 flex-row items-center justify-center gap-3" nativeID="shift-day-modal-stepper" testID="shift-day-modal-stepper">
             <IconTooltip idPrefix="shift-day-modal-decrement-button-tooltip" label="Menos días">
-              <Pressable
-                accessibilityLabel="Menos días"
-                className="h-11 w-11 items-center justify-center rounded-xl border border-line-light disabled:opacity-40 dark:border-slate-700"
-                disabled={days <= 1}
-                nativeID="shift-day-modal-decrement-button"
-                onPress={() => setDays((d) => Math.max(1, d - 1))}
-                testID="shift-day-modal-decrement-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="minus" size={18} />
-              </Pressable>
+              <IconButton disabled={days <= 1} icon="minus" idPrefix="shift-day-modal-decrement-button" label="Menos días" onPress={() => setDays((d) => Math.max(1, d - 1))} size={44} />
             </IconTooltip>
             <Text className="w-16 text-center text-2xl font-bold text-on-light dark:text-white" nativeID="shift-day-modal-days-value" testID="shift-day-modal-days-value">
               {days}
             </Text>
             <IconTooltip idPrefix="shift-day-modal-increment-button-tooltip" label="Más días">
-              <Pressable
-                accessibilityLabel="Más días"
-                className="h-10 w-10 items-center justify-center rounded-full border border-line-light dark:border-slate-700"
-                nativeID="shift-day-modal-increment-button"
-                onPress={() => setDays((d) => d + 1)}
-                testID="shift-day-modal-increment-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={18} />
-              </Pressable>
+              <IconButton icon="plus" idPrefix="shift-day-modal-increment-button" label="Más días" onPress={() => setDays((d) => d + 1)} size={44} />
             </IconTooltip>
           </View>
 
@@ -108,12 +89,12 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
 
           <View className="flex-row gap-3" nativeID="shift-day-modal-actions" testID="shift-day-modal-actions">
             <Button className="flex-1" idPrefix="shift-day-modal-cancel-button" label="Cancelar" onPress={onClose} />
-            <Button className="flex-1" idPrefix="shift-day-modal-confirm-button" label="Desplazar" level="primary" loading={isShifting} onPress={handleSubmit} />
+            <Button className="flex-1" idPrefix="shift-day-modal-confirm-button" label="Correr" level="primary" loading={isShifting} onPress={handleSubmit} />
           </View>
 
           {isShifting && (
             <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="shift-day-modal-processing-hint" testID="shift-day-modal-processing-hint">
-              Desplazando el calendario… puede demorar unos segundos.
+              Corriendo los días… puede demorar unos segundos.
             </Text>
           )}
         </Pressable>

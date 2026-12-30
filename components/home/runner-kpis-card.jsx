@@ -4,7 +4,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InlinePicker } from '../forms/fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
-import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
+import { KpisSkeleton } from './kpis-skeleton.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { KpiTile } from '../dashboard/kpi-tile.jsx';
 import { KpiTooltip } from '../dashboard/kpi-tooltip.jsx';
 import { MetricHelpSheet } from '../dashboard/metric-help-sheet.jsx';
@@ -20,7 +21,6 @@ import {
   buildPeriodTitle,
   formatRunnerKpiValue,
 } from '../../utils/runner-kpis.js';
-import { Button } from '../shared/button.jsx';
 
 // Fecha local del dispositivo en ISO. Se calcula una sola vez al montar: si el
 // Home cruza la medianoche, el período cambia recién en el próximo montaje o
@@ -134,8 +134,7 @@ export function RunnerKpisCard() {
   };
 
   // Sin `overflow-hidden`: los tooltips de las cards se dibujan fuera de la
-  // tarjeta y quedarían recortados. El overlay de carga compensa con su propio
-  // `rounded-2xl` (ver `DashboardLoadingOverlay`).
+  // tarjeta y quedarían recortados.
   return (
     <View
       className="relative rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface"
@@ -143,7 +142,6 @@ export function RunnerKpisCard() {
       style={{
         zIndex: openTooltip || infoTooltipOpen ? OPEN_TOOLTIP_CARD_Z_INDEX : 0,
         position: 'relative',
-        overflow: loading && !openTooltip && !infoTooltipOpen ? 'hidden' : 'visible',
       }}
       testID="runner-kpis-card"
     >
@@ -161,7 +159,7 @@ export function RunnerKpisCard() {
         >
           <RunnerKpisInfoTooltip onOpenChange={setInfoTooltipOpen} />
           <Text
-            className="mt-1 text-lg font-bold text-on-light dark:text-white"
+            className="mt-1 text-base font-bold text-on-light dark:text-white"
             nativeID="runner-kpis-title"
             testID="runner-kpis-title"
           >
@@ -221,29 +219,16 @@ export function RunnerKpisCard() {
         testID="runner-kpis-content"
       >
         {resolvedError ? (
-          <View
-            className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20"
-            nativeID="runner-kpis-error"
-            testID="runner-kpis-error"
-          >
-            <Text
-              className="text-sm font-semibold text-rose-800 dark:text-rose-300"
-              nativeID="runner-kpis-error-title"
-              testID="runner-kpis-error-title"
-            >
-              No pudimos cargar tus números
-            </Text>
-            <Text
-              className="mt-1 text-sm leading-5 text-rose-700 dark:text-rose-300"
-              nativeID="runner-kpis-error-message"
-              testID="runner-kpis-error-message"
-            >
-              {resolvedError.message}
-            </Text>
-            {resolvedError.retryable ? (
-              <Button className="mt-3 self-start" idPrefix="runner-kpis-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
-            ) : null}
+          <View className="mt-2" nativeID="runner-kpis-error" testID="runner-kpis-error">
+            <ErrorState
+              idPrefix="runner-kpis-error-state"
+              message={resolvedError.message}
+              onRetry={resolvedError.retryable ? () => refetch() : undefined}
+              retryId="runner-kpis-retry"
+            />
           </View>
+        ) : loading ? (
+          <KpisSkeleton cellClass={cellClass} count={rows.length} id="runner-kpis-loading" />
         ) : emptyPeriod ? (
           // Cuatro guiones no dicen nada: una sola línea que explica qué falta.
           <View className="mt-1 flex-row items-center gap-3 rounded-xl bg-surface-light-2 px-4 py-3.5 dark:bg-surface-2" nativeID="runner-kpis-empty" testID="runner-kpis-empty">
@@ -308,8 +293,6 @@ export function RunnerKpisCard() {
         )}
 
       </View>
-
-      <DashboardLoadingOverlay visible={loading} />
 
       <MetricHelpSheet
         id="runner-kpis-metric-help"

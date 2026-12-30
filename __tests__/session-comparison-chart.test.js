@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
+jest.mock('../providers/theme-provider.jsx', () => ({ useThemeMode: () => ({ colorScheme: 'light' }) }));
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../theme/colors.js', () => ({
   useThemeColors: () => ({ outlineVariant: '#ddd', onSurfaceVariant: '#666', surface: '#fff', onSurface: '#111', primary: '#0a0' }),

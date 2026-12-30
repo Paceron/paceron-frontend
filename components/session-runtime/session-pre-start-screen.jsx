@@ -330,11 +330,11 @@ function SessionPreStartScreenContent() {
           title="Sesión"
         />
         <SessionHero
-          figure={pendingSession.presencialTimeFrom || 'Sin horario'}
-          figureDetail={pendingSession.presencialTimeFrom && pendingSession.presencialTimeTo ? `hasta las ${pendingSession.presencialTimeTo}` : null}
+          figure={pendingSession.timeFrom?.slice(0, 5) || 'Sin horario'}
+          figureDetail={pendingSession.timeFrom && pendingSession.timeTo ? `hasta las ${pendingSession.timeTo.slice(0, 5)}` : null}
           idPrefix="session-pre-start-screen"
           label={sessionDayLabel(pendingSession.date)}
-          location={pendingSession.isPresencial ? pendingSession.presencialLocation : null}
+          location={pendingSession.isPresencial ? pendingSession.location : null}
           name={pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
           note={isWeb && !showReview ? 'Se inicia desde la app del teléfono, que usa el GPS.' : null}
           scope={[pendingSession.teamName, pendingSession.groupName, pendingSession.isPresencial ? 'Presencial' : 'Asíncrona']}

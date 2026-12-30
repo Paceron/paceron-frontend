@@ -22,7 +22,7 @@ function toISODate(date) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
-function RecentTrainingRow({ training, onPress }) {
+function RecentTrainingRow({ training, onPress, first }) {
   const colors = useThemeColors();
   const idPrefix = `recent-trainings-card-row-${training.sessionInstanceId}`;
   const durationLabel = formatClock(training.totals.actualDurationMs);
@@ -32,7 +32,7 @@ function RecentTrainingRow({ training, onPress }) {
     <Pressable
       accessibilityLabel={`Ver ${training.sessionName ?? 'entrenamiento'} del ${formatComparisonDate(training.date)}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-xl bg-surface-light-2 p-3 hover:opacity-90 active:opacity-90 dark:bg-slate-800"
+      className={`-mx-2 min-h-[56px] flex-row items-center gap-3 rounded-lg px-2 py-2 hover:bg-surface-light-2 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3 ${first ? '' : 'border-t border-line-light dark:border-slate-800'}`}
       nativeID={idPrefix}
       onPress={onPress}
       testID={idPrefix}
@@ -43,7 +43,7 @@ function RecentTrainingRow({ training, onPress }) {
           <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
             {formatComparisonDate(training.date)}
           </Text>
-          <Text className="text-faint-light dark:text-slate-600" nativeID={`${idPrefix}-sep`} testID={`${idPrefix}-sep`}>·</Text>
+          <Text className="text-faint-light dark:text-slate-500" nativeID={`${idPrefix}-sep`} testID={`${idPrefix}-sep`}>·</Text>
           <Text className="flex-1 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
             {training.sessionName}
           </Text>
@@ -83,47 +83,38 @@ export function RecentTrainingsCard() {
 
   if (loading) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card-loading" testID="recent-trainings-card-loading">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-loading-kicker" testID="recent-trainings-card-loading-kicker">
-          Tus entrenamientos recientes
-        </Text>
+      <HomeCard idPrefix="recent-trainings-card-loading" title="Entrenamientos recientes" titleId="recent-trainings-card-loading-kicker">
         <SkeletonPulse idPrefix="recent-trainings-card-loading-skeleton" nativeID="recent-trainings-card-loading-skeleton" testID="recent-trainings-card-loading-skeleton">
           <View className="gap-2" nativeID="recent-trainings-card-loading-body" testID="recent-trainings-card-loading-body">
-            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-1" rounded="rounded-xl" testID="recent-trainings-card-loading-row-1" width="100%" />
-            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-2" rounded="rounded-xl" testID="recent-trainings-card-loading-row-2" width="100%" />
-            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-3" rounded="rounded-xl" testID="recent-trainings-card-loading-row-3" width="100%" />
+            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-1" rounded="rounded-lg" testID="recent-trainings-card-loading-row-1" width="100%" />
+            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-2" rounded="rounded-lg" testID="recent-trainings-card-loading-row-2" width="100%" />
+            <SkeletonBlock height={56} nativeID="recent-trainings-card-loading-row-3" rounded="rounded-lg" testID="recent-trainings-card-loading-row-3" width="100%" />
           </View>
         </SkeletonPulse>
-      </View>
+      </HomeCard>
     );
   }
 
   if (error) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
-          Tus entrenamientos recientes
-        </Text>
+      <HomeCard idPrefix="recent-trainings-card" title="Entrenamientos recientes" titleId="recent-trainings-card-kicker">
         <ErrorState
           idPrefix="recent-trainings-card-error"
           message="No pudimos cargar tus entrenamientos recientes."
           onRetry={refetch}
         />
-      </View>
+      </HomeCard>
     );
   }
 
   const trainings = selectRecentFinishedTrainings(list?.sessions);
   if (trainings.length === 0) {
     return (
-      <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
-        <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
-          Tus entrenamientos recientes
-        </Text>
+      <HomeCard actionLabel="Calendario" idPrefix="recent-trainings-card-empty" onAction={() => router.push('/calendar')} title="Entrenamientos recientes" titleId="recent-trainings-card-empty-kicker">
         <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-empty-label" testID="recent-trainings-card-empty-label">
           Todavía no registraste entrenamientos en los últimos 90 días.
         </Text>
-      </View>
+      </HomeCard>
     );
   }
 
@@ -135,9 +126,10 @@ export function RecentTrainingsCard() {
   return (
     <HomeReveal delay={140} idPrefix="recent-trainings-card-reveal">
       <HomeCard actionLabel="Historial" idPrefix="recent-trainings-card" onAction={goToHistory} title="Entrenamientos recientes">
-        <View className="gap-2" nativeID="recent-trainings-card-list" testID="recent-trainings-card-list">
-          {trainings.map((training) => (
+        <View nativeID="recent-trainings-card-list" testID="recent-trainings-card-list">
+          {trainings.map((training, index) => (
             <RecentTrainingRow
+              first={index === 0}
               key={training.sessionInstanceId}
               onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${training.sessionInstanceId}`)}
               training={training}

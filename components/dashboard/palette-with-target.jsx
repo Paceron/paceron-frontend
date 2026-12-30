@@ -131,7 +131,7 @@ export function PaletteWithTarget({
             // FORMULAS (no es un agregado de tus series, no hay fórmula que
             // mostrar) -- el hint es la única explicación, y aclara eso mismo.
             hint: hasMetric(totals.target_speed_kph)
-              ? 'No se calcula a partir de tus resultados: es la velocidad objetivo cargada en el plan para este ejercicio, congelada al momento de asignarse (si el plan cambia después, esto no se actualiza).'
+              ? 'No sale de los resultados: es la velocidad objetivo cargada en el plan para este ejercicio al momento de asignarlo. Si el plan cambia después, no se actualiza.'
               : 'Este ejercicio no tiene velocidad esperada cargada.',
             // La tolerancia y las series son contexto de un cálculo; este
             // número es un valor del plan, no un agregado de tus series.
@@ -260,7 +260,7 @@ export function PaletteWithTarget({
 
         {seriesSamples && seriesSamples.length ? (
           <ChartGridItem
-            description="Cómo se reparten las velocidades de las series del período: la caja abarca el 50 % central de las marcas, la línea del medio es la mediana y los bigotes llegan hasta el resto (los valores atípicos quedan marcados fuera). Es la geometría de la misma distribución de la que sale la variación de velocidad del KPI."
+            description="Cómo se reparten las velocidades de las series del período: la caja abarca el 50 % central de las marcas, la línea del medio es la mediana y los bigotes llegan hasta el resto (los valores atípicos quedan marcados fuera). De esta misma dispersión sale la variación de velocidad."
             id={`${id}-box-card`}
             title="Distribución del ritmo por serie"
           >
@@ -274,7 +274,7 @@ export function PaletteWithTarget({
         ) : null}
 
         <ChartGridItem
-          description="El área apilada reparte cada período entre cumplió, cerca, no cumplió y sin dato sobre el total de series con objetivo de ese período; la línea que la recorre es el cumplimiento y el anillo, el total del rango. El eje vertical está fijo en 0–100 % para que dos períodos planos se comparen de verdad, y 'sin dato' se apila contra el techo porque es lo que no se pudo evaluar. Las bandas llegan calculadas por la API: el front no reclasifica nada."
+          description="El área apilada reparte cada período entre cumplió, cerca, no cumplió y sin dato sobre el total de series con objetivo de ese período; la línea que la recorre es el cumplimiento y el anillo, el total del rango. El eje vertical está fijo en 0–100 % para que dos períodos planos se comparen de verdad, y 'sin dato' se apila contra el techo porque es lo que no se pudo evaluar."
           id={`${id}-periods-card`}
           title="Cumplimiento por período"
         >
@@ -333,11 +333,11 @@ export function PaletteWithTarget({
 // sola no dice qué se está mirando. No recalcula nada; describe el mismo dato
 // que ya viene del backend.
 const DEFINITIONS = {
-  achieved_speed_kph: 'Tu ritmo de carrera en el período: un solo número que resume todas las series válidas, dándole más peso a las más largas.',
-  delta: 'Cuánto te acercaste o alejaste del objetivo, en porcentaje. Un valor positivo es una mejora respecto del objetivo; uno negativo, un resultado por debajo.',
-  compliance_rate: 'Qué parte de tus series con objetivo cargado lo cumplieron dentro de la tolerancia permitida.',
-  cv: 'Variación de velocidad: cuán parejas fueron tus velocidades entre series. Cuanto más bajo el porcentaje, más consistente fuiste.',
-  best_time_met_ms: 'Tu mejor tiempo entre las series que cumplieron el objetivo. Si ninguna lo cumplió, no hay marca que mostrar y ves «—».',
+  achieved_speed_kph: 'El ritmo de carrera del período: un solo número que resume todas las series válidas, con más peso para las más largas.',
+  delta: 'Cuánto se acercó o alejó el resultado del objetivo, en porcentaje. Positivo es mejor que el objetivo; negativo, por debajo.',
+  compliance_rate: 'Qué parte de las series con objetivo lo cumplieron dentro de la tolerancia permitida.',
+  cv: 'Cuán parejas fueron las velocidades entre series. Cuanto más bajo el porcentaje, más regular fue el ritmo.',
+  best_time_met_ms: 'El mejor tiempo entre las series que cumplieron el objetivo. Si ninguna lo cumplió, se muestra «—».',
 };
 
 // La fórmula de cada KPI, tal como la calcula el backend. Va en el tooltip y NO
@@ -348,7 +348,7 @@ const FORMULAS = {
   achieved_speed_kph: 'Velocidad ponderada por distancia: suma(distancia × velocidad) ÷ suma(distancia), sobre las series válidas del período.',
   distance_m: 'Suma de la distancia de las series válidas del período.',
   time_ms: 'Suma del tiempo alcanzado de las series válidas del período.',
-  best_time_met_ms: 'El menor tiempo entre las series que cumplieron el objetivo (met_target=true), con la tolerancia aplicada en la consulta.',
+  best_time_met_ms: 'El menor tiempo entre las series que cumplieron el objetivo, con la tolerancia aplicada.',
   delta: 'Diferencia contra el objetivo en porcentaje. Positivo es mejora: en el eje temporal el signo viene invertido.',
   compliance_rate: 'Series válidas que cumplen el objetivo según la tolerancia aplicada, sobre las series válidas que tienen objetivo cargado.',
   cv: 'Coeficiente de variación de la velocidad (σ ÷ μ) de las series válidas del período, expresado en porcentaje. Sin dato con menos de 2 series.',

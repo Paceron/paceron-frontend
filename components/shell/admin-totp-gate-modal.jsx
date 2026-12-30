@@ -94,25 +94,14 @@ export function AdminTotpGateModal({ visible, userId, onCancel, onVerified }) {
                   label="Cancelar"
                   onPress={handleClose}
                 />
-                <Pressable
-                  className={`h-11 flex-1 items-center justify-center rounded-xl ${!validateOtpCode(code) ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
-                  disabled={verifyMutation.isPending}
-                  nativeID="admin-totp-gate-modal-confirm-button"
+                <Button
+                  className="flex-1"
+                  idPrefix="admin-totp-gate-modal-confirm-button"
+                  label="Confirmar"
+                  level="primary"
+                  loading={verifyMutation.isPending}
                   onPress={handleConfirm}
-                  testID="admin-totp-gate-modal-confirm-button"
-                >
-                  {verifyMutation.isPending ? (
-                    <ActivityIndicator color={colors.onPrimary} size="small" />
-                  ) : (
-                    <Text
-                      className={`text-sm font-semibold ${!validateOtpCode(code) ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
-                      nativeID="admin-totp-gate-modal-confirm-label"
-                      testID="admin-totp-gate-modal-confirm-label"
-                    >
-                      Confirmar
-                    </Text>
-                  )}
-                </Pressable>
+                />
               </View>
             </>
           )}

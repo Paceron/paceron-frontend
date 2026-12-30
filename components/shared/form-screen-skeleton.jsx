@@ -1,25 +1,24 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ScreenCard } from './screen-card.jsx';
 import { SkeletonBlock, SkeletonPulse } from './skeleton.jsx';
 import { ErrorState } from './error-state.jsx';
 import { ScreenBackButton } from './screen-back-button.jsx';
+import { ScreenHeader } from './screen-header.jsx';
 
+// Mismo alto y ubicación que ScreenHeader, para que no salte al cargar.
 function FormScreenHeader({ idPrefix, onBack, title }) {
+  if (title) return <ScreenHeader idPrefix={idPrefix} onBack={onBack} title={title} />;
   return (
-    <View className="mb-6 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-      <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />
-      {title ? (
-        <Text className="text-xl text-on-light dark:text-white" nativeID={`${idPrefix}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${idPrefix}-title`}>
-          {title}
-        </Text>
-      ) : (
+    <View className="mb-5" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+      {onBack ? <ScreenBackButton className="mb-1.5" idPrefix={`${idPrefix}-back`} onPress={onBack} /> : null}
+      <View className="min-h-[44px] justify-center" nativeID={`${idPrefix}-header-row`} testID={`${idPrefix}-header-row`}>
         <SkeletonBlock height={24} nativeID={`${idPrefix}-title-skeleton`} testID={`${idPrefix}-title-skeleton`} width={150} />
-      )}
+      </View>
     </View>
   );
 }
 
-export function FormScreenSkeleton({ idPrefix = 'form-screen', onBack }) {
+export function FormScreenSkeleton({ idPrefix = 'form-screen', onBack, title }) {
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -30,10 +29,10 @@ export function FormScreenSkeleton({ idPrefix = 'form-screen', onBack }) {
     >
       <ScreenCard nativeID={`${idPrefix}-skeleton-card`} testID={`${idPrefix}-skeleton-card`}>
         <SkeletonPulse nativeID={`${idPrefix}-skeleton`} testID={`${idPrefix}-skeleton`}>
-          <FormScreenHeader idPrefix={`${idPrefix}-skeleton`} onBack={onBack} />
+          <FormScreenHeader idPrefix={`${idPrefix}-skeleton`} onBack={onBack} title={title} />
           {[0, 1].map((section) => (
             <View
-              className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface-2"
+              className="mb-5 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface"
               key={section}
               nativeID={`${idPrefix}-skeleton-section-${section}`}
               testID={`${idPrefix}-skeleton-section-${section}`}

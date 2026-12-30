@@ -1,8 +1,10 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { ErrorState } from '../shared/error-state.jsx';
+import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { FigureStrip } from '../shared/figure-strip.jsx';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAttemptDetail } from '../../hooks/use-attempt-detail.js';
 import { useTeam } from '../../hooks/use-teams.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -59,7 +61,11 @@ function formatAttemptDate(iso) {
 // debajo. Mismo esquema en mobile y web.
 function RouteAttemptDetailScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
+  const queryClient = useQueryClient();
+  const retry = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['attempt-detail-runner-session'] }),
+    queryClient.invalidateQueries({ queryKey: ['attempt-detail-feedback'] }),
+  ]);
   const params = useLocalSearchParams();
   const detail = useAttemptDetail({
     competitionId: params.competitionId,
@@ -125,16 +131,20 @@ function RouteAttemptDetailScreenContent() {
         title={justFinished ? '¡Terminaste!' : 'Intento'}
       />
 
-      {detail.status === 'pending' && (
-        <View className="flex-1 items-center justify-center gap-2" nativeID="route-attempt-detail-screen-pending" testID="route-attempt-detail-screen-pending">
-          <ActivityIndicator color={colors.accent} />
-          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="route-attempt-detail-screen-pending-label" testID="route-attempt-detail-screen-pending-label">
-            Este intento todavía no terminó o no se sincronizó.
-          </Text>
+      {detail.loading && (
+        <SkeletonPulse className="flex-1 gap-3" nativeID="route-attempt-detail-screen-loading" testID="route-attempt-detail-screen-loading">
+          <SkeletonBlock height={96} width="100%" />
+          <SkeletonBlock height={260} width="100%" />
+        </SkeletonPulse>
+      )}
+
+      {!detail.loading && detail.status === 'pending' && (
+        <View className="flex-1 justify-center" nativeID="route-attempt-detail-screen-pending" testID="route-attempt-detail-screen-pending">
+          <ErrorState idPrefix="route-attempt-detail-screen-pending-state" message="Este intento todavía no terminó o no se sincronizó." onRetry={retry} />
         </View>
       )}
 
-      {detail.status === 'not_found' && (
+      {!detail.loading && detail.status === 'not_found' && (
         <View className="flex-1 items-center justify-center" nativeID="route-attempt-detail-screen-not-found" testID="route-attempt-detail-screen-not-found">
           <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="route-attempt-detail-screen-not-found-label" testID="route-attempt-detail-screen-not-found-label">
             Este participante no tiene un intento registrado en esta competencia.
@@ -142,7 +152,7 @@ function RouteAttemptDetailScreenContent() {
         </View>
       )}
 
-      {(detail.status === 'local' || detail.status === 'synced') && (
+      {!detail.loading && (detail.status === 'local' || detail.status === 'synced') && (
         <View className="flex-1 gap-3" nativeID="route-attempt-detail-screen-content" testID="route-attempt-detail-screen-content">
           <FigureStrip
             className=""

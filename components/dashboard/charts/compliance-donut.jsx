@@ -5,7 +5,7 @@ import { BAND_LABELS, DASHBOARD_BANDS, donutSlices } from '../../../utils/dashbo
 import { formatMetric } from '../../../utils/dashboard-format.js';
 import { isWeb } from '../../../utils/platform.js';
 import { useThemeColors } from '../../../theme/colors.js';
-import { BAND_COLORS, BAND_DOT_CLASSES } from './band-tones.js';
+import { BAND_DOT_CLASSES, useBandColors } from './band-tones.js';
 import { BandLegend } from './chart-surface.jsx';
 
 // Reparto del período: un anillo con las cuatro bandas calculadas por el backend
@@ -24,6 +24,7 @@ import { BandLegend } from './chart-surface.jsx';
 // reconciliar el anillo con el KPI de cumplimiento.
 export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18, emptyMessage = 'Sin series con objetivo en el período' }) {
   const colors = useThemeColors();
+  const bandColors = useBandColors();
   const [active, setActive] = useState(null);
   const radius = Math.max(0, (size - thickness) / 2);
   const center = size / 2;
@@ -69,7 +70,7 @@ export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18,
                   nativeID={`${id}-slice-${slice.band}`}
                   opacity={active && active !== slice.band ? 0.35 : 1}
                   r={radius}
-                  stroke={BAND_COLORS[slice.band] ?? BAND_COLORS.unknown}
+                  stroke={bandColors[slice.band] ?? bandColors.unknown}
                   strokeDasharray={[slice.length, Math.max(0, ring.circumference - slice.length)]}
                   strokeDashoffset={-slice.start}
                   strokeWidth={thickness}
@@ -138,7 +139,7 @@ export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18,
                 <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${id}-center-value`} testID={`${id}-center-value`}>
                   {activeSlice.count}
                 </Text>
-                <Text className="text-[11px]" nativeID={`${id}-center-share`} testID={`${id}-center-share`} style={{ color: BAND_COLORS[activeSlice.band] ?? colors.onSurfaceVariant }}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-center-share`} testID={`${id}-center-share`}>
                   {formatMetric(activeSlice.share, '%')}
                 </Text>
               </>

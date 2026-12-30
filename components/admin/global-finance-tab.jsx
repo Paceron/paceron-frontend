@@ -11,6 +11,7 @@ import { SectionCard } from '../forms/section-card.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { PaymentsDueCard } from '../profile/payments-due-card.jsx';
 import { ProgressBar } from '../shared/progress-bar.jsx';
+import { Collapsible } from '../shared/collapsible.jsx';
 import { PaymentsChartCard, PaymentsHero } from '../profile/payments-dashboard.jsx';
 
 // Cuántos meses corre la ventana del gráfico cada flecha, mismo valor que
@@ -129,22 +130,24 @@ function TrainerRow({ trainer, amount, maxAmount, isOpen, onToggle }) {
         </Text>
       </Pressable>
 
-      {isOpen && teams.length > 0 && (
-        <View className="ml-5 mt-2 gap-3 border-l border-line-light pl-3 dark:border-slate-700" nativeID={`${id}-teams`} testID={`${id}-teams`}>
-          {teams.map(({ team, amount: teamAmount }) => (
-            <View key={team.teamId} nativeID={`${id}-team-${team.teamId}`} testID={`${id}-team-${team.teamId}`}>
-              <View className="mb-1 flex-row items-baseline justify-between gap-3" nativeID={`${id}-team-${team.teamId}-header`} testID={`${id}-team-${team.teamId}-header`}>
-                <Text className="flex-1 text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${id}-team-${team.teamId}-name`} numberOfLines={1} testID={`${id}-team-${team.teamId}-name`}>
-                  {team.teamName || 'Equipo eliminado'}
-                </Text>
-                <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID={`${id}-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`${id}-team-${team.teamId}-gross`}>
-                  {teamAmount.missing ? 's/d' : `${formatArs(teamAmount.value)}${teamAmount.partial ? '*' : ''}`}
-                </Text>
+      {teams.length > 0 && (
+        <Collapsible expanded={isOpen} idPrefix={`${id}-collapse`}>
+          <View className="ml-5 mt-2 gap-3 border-l border-line-light pl-3 dark:border-slate-700" nativeID={`${id}-teams`} testID={`${id}-teams`}>
+            {teams.map(({ team, amount: teamAmount }) => (
+              <View key={team.teamId} nativeID={`${id}-team-${team.teamId}`} testID={`${id}-team-${team.teamId}`}>
+                <View className="mb-1 flex-row items-baseline justify-between gap-3" nativeID={`${id}-team-${team.teamId}-header`} testID={`${id}-team-${team.teamId}-header`}>
+                  <Text className="flex-1 text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${id}-team-${team.teamId}-name`} numberOfLines={1} testID={`${id}-team-${team.teamId}-name`}>
+                    {team.teamName || 'Equipo eliminado'}
+                  </Text>
+                  <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID={`${id}-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`${id}-team-${team.teamId}-gross`}>
+                    {teamAmount.missing ? 's/d' : `${formatArs(teamAmount.value)}${teamAmount.partial ? '*' : ''}`}
+                  </Text>
+                </View>
+                <ProgressBar nativeID={`${id}-team-${team.teamId}-bar`} percent={((teamAmount.value ?? 0) / maxTeamAmount) * 100} testID={`${id}-team-${team.teamId}-bar`} tone="accent" />
               </View>
-              <ProgressBar nativeID={`${id}-team-${team.teamId}-bar`} percent={((teamAmount.value ?? 0) / maxTeamAmount) * 100} testID={`${id}-team-${team.teamId}-bar`} tone="accent" />
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        </Collapsible>
       )}
     </View>
   );

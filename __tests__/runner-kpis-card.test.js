@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
+jest.mock('../components/shared/skeleton.jsx', () => ({ SkeletonBlock: () => null }));
 jest.mock('../theme/colors.js', () => ({
   useThemeColors: () => ({ onSurfaceVariant: '#666', warning: '#b45309' }),
 }));

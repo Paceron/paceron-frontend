@@ -83,20 +83,7 @@ export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, on
 
           <View className="mt-5 flex-row gap-3" nativeID="team-group-picker-modal-actions" testID="team-group-picker-modal-actions">
             <Button className="flex-1" idPrefix="team-group-picker-modal-cancel-button" label="Cancelar" onPress={handleClose} />
-            <Pressable
-              accessibilityLabel="Ir al calendario del grupo"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !teamId || !groupId }}
-              className={`h-11 flex-1 items-center justify-center rounded-xl hover:bg-primary-hover active:bg-primary-press ${teamId && groupId ? 'bg-primary' : 'bg-surface-light-3 dark:bg-slate-700'}`}
-              disabled={!teamId || !groupId}
-              nativeID="team-group-picker-modal-confirm-button"
-              onPress={handleConfirm}
-              testID="team-group-picker-modal-confirm-button"
-            >
-              <Text className={`text-sm font-semibold ${teamId && groupId ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID="team-group-picker-modal-confirm-label" testID="team-group-picker-modal-confirm-label">
-                Ir
-              </Text>
-            </Pressable>
+            <Button accessibilityLabel="Ir al calendario del grupo" className="flex-1" disabled={!teamId || !groupId} idPrefix="team-group-picker-modal-confirm-button" label="Ir" level="primary" onPress={handleConfirm} />
           </View>
         </Pressable>
       </Pressable>

@@ -3,7 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { Button } from './button.jsx';
 
-export function ErrorState({ idPrefix, message, onRetry, retrying = false }) {
+export function ErrorState({ idPrefix, message, onRetry, retrying = false, retryId = `${idPrefix}-retry-button` }) {
   const colors = useThemeColors();
 
   return (
@@ -13,7 +13,7 @@ export function ErrorState({ idPrefix, message, onRetry, retrying = false }) {
         {message}
       </Text>
       {onRetry ? (
-        <Button className="mt-3" icon="refresh" idPrefix={`${idPrefix}-retry-button`} label="Reintentar" loading={retrying} onPress={onRetry} size="sm" />
+        <Button className="mt-3" icon="refresh" idPrefix={retryId} label="Reintentar" loading={retrying} onPress={onRetry} size="sm" />
       ) : null}
     </View>
   );

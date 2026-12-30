@@ -43,6 +43,8 @@ export function useCompetitions(teamId, { status, groupId } = {}) {
     hasUnseen: query.data?.hasUnseen ?? false,
     loading: query.isLoading,
     error: query.error ?? null,
+    refetch: query.refetch,
+    fetching: query.isFetching,
   };
 }
 

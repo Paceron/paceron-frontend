@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -14,6 +13,7 @@ import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
 import { SectionCard } from '../forms/section-card.jsx';
+import { CheckboxField } from '../forms/checkbox-field.jsx';
 import { useTeamGeneralInfoForm } from '../../hooks/use-team-general-info-form.js';
 import { useTeamConfiguration } from '../../hooks/use-team-configuration.js';
 import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
@@ -130,94 +130,39 @@ function EditTeamForm({ team, teamId }) {
           </SectionCard>
 
           <SectionCard icon="shield-account-outline" title="Privacidad" variant="nested">
-            <Pressable
-              accessibilityLabel="Mostrar los grupos a los corredores"
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: showGroupsToRunners }}
-              className="flex-row items-start gap-3 py-1"
-              nativeID="edit-team-show-groups-checkbox"
-              onPress={() => setShowGroupsToRunners((v) => !v)}
-              testID="edit-team-show-groups-checkbox"
-            >
-              <View
-                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${
-                  showGroupsToRunners ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'
-                }`}
-                nativeID="edit-team-show-groups-checkbox-box"
-                testID="edit-team-show-groups-checkbox-box"
-              >
-                {showGroupsToRunners && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
-              </View>
-              <View className="flex-1" nativeID="edit-team-show-groups-checkbox-text" testID="edit-team-show-groups-checkbox-text">
-                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-show-groups-checkbox-label" testID="edit-team-show-groups-checkbox-label">
-                  Mostrar los grupos a los corredores
-                </Text>
-                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-show-groups-checkbox-hint" testID="edit-team-show-groups-checkbox-hint">
-                  Van a poder ver a qué grupo pertenece cada compañero de equipo. La sección Grupos sigue siendo solo para vos.
-                </Text>
-              </View>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Visible en búsqueda"
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: visible }}
-              className="mt-4 flex-row items-start gap-3 py-1"
-              nativeID="edit-team-visible-checkbox"
-              onPress={() => setVisible((v) => !v)}
-              testID="edit-team-visible-checkbox"
-            >
-              <View
-                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${visible ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
-                nativeID="edit-team-visible-checkbox-box"
-                testID="edit-team-visible-checkbox-box"
-              >
-                {visible && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
-              </View>
-              <View className="flex-1" nativeID="edit-team-visible-checkbox-text" testID="edit-team-visible-checkbox-text">
-                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-visible-checkbox-label" testID="edit-team-visible-checkbox-label">
-                  Visible en búsqueda
-                </Text>
-                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-visible-checkbox-hint" testID="edit-team-visible-checkbox-hint">
-                  Aparece en los resultados cuando un corredor busca equipos para unirse.
-                </Text>
-              </View>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Acepta solicitudes de ingreso"
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: isPublic }}
-              className="mt-4 flex-row items-start gap-3 py-1"
-              nativeID="edit-team-is-public-checkbox"
-              onPress={() => setIsPublic((v) => !v)}
-              testID="edit-team-is-public-checkbox"
-            >
-              <View
-                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${isPublic ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
-                nativeID="edit-team-is-public-checkbox-box"
-                testID="edit-team-is-public-checkbox-box"
-              >
-                {isPublic && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
-              </View>
-              <View className="flex-1" nativeID="edit-team-is-public-checkbox-text" testID="edit-team-is-public-checkbox-text">
-                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-is-public-checkbox-label" testID="edit-team-is-public-checkbox-label">
-                  Acepta solicitudes de ingreso
-                </Text>
-                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-is-public-checkbox-hint" testID="edit-team-is-public-checkbox-hint">
-                  Si está apagado, el equipo puede seguir siendo visible en la búsqueda pero nadie va a poder pedir unirse: se entra solo por invitación.
-                </Text>
-              </View>
-            </Pressable>
-
-            <SubmitButton
-              className="mt-5"
-              idPrefix="edit-team-save-button"
-              label="Guardar cambios"
-              loading={submitting}
-              onPress={handleSubmit}
-            />
+            <CheckboxField checked={showGroupsToRunners} idPrefix="edit-team-show-groups-checkbox" onChange={setShowGroupsToRunners}>
+              <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-show-groups-checkbox-title" testID="edit-team-show-groups-checkbox-title">
+                Mostrar los grupos a los corredores
+              </Text>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-show-groups-checkbox-hint" testID="edit-team-show-groups-checkbox-hint">
+                Van a poder ver a qué grupo pertenece cada compañero de equipo. La sección Grupos sigue siendo solo para vos.
+              </Text>
+            </CheckboxField>
+            <CheckboxField checked={visible} idPrefix="edit-team-visible-checkbox" onChange={setVisible}>
+              <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-visible-checkbox-title" testID="edit-team-visible-checkbox-title">
+                Visible en búsqueda
+              </Text>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-visible-checkbox-hint" testID="edit-team-visible-checkbox-hint">
+                Aparece en los resultados cuando un corredor busca equipos para unirse.
+              </Text>
+            </CheckboxField>
+            <CheckboxField checked={isPublic} idPrefix="edit-team-is-public-checkbox" onChange={setIsPublic}>
+              <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-is-public-checkbox-title" testID="edit-team-is-public-checkbox-title">
+                Acepta solicitudes de ingreso
+              </Text>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-is-public-checkbox-hint" testID="edit-team-is-public-checkbox-hint">
+                Si está apagado, el equipo puede seguir siendo visible en la búsqueda pero nadie va a poder pedir unirse: se entra solo por invitación.
+              </Text>
+            </CheckboxField>
           </SectionCard>
+
+          <SubmitButton
+            className="mt-1"
+            idPrefix="edit-team-save-button"
+            label="Guardar cambios"
+            loading={submitting}
+            onPress={handleSubmit}
+          />
         </ScreenCard>
       </ScrollView>
       </PageReveal>

@@ -7,7 +7,7 @@ import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -81,7 +81,7 @@ const CONNECTION_META = {
   open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
-  closed: { label: 'Sin conexión', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
+  closed: { label: 'Sin conexión', dot: 'bg-line-strong-light dark:bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
 };
 
 function ConnectionBanner({ status }) {
@@ -223,9 +223,10 @@ const DragToFinishButton = forwardRef(function DragToFinishButton({ onTrigger, i
   // Hint de "esto se arrastra" -- ver route-attempt-live-screen.jsx para el
   // detalle. Amplitud/tamaño más chicos acá (thumb 48px, no 64px).
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(6, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(6, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 18], [1, 0], 'clamp'),
@@ -448,7 +449,7 @@ function TrainerSessionLiveScreenContent() {
   // presencial, no una zona fija arbitraria -- el auto-encuadre (efecto de
   // abajo) sigue ajustando a partir de acá a medida que se suman corredores.
   // Sin ubicación cargada, cae al mismo default de siempre.
-  const meetingPoint = pendingSession?.presencialLocation;
+  const meetingPoint = pendingSession?.location;
   const initialCameraCenter = meetingPoint?.lng != null && meetingPoint?.lat != null
     ? [meetingPoint.lng, meetingPoint.lat]
     : [-58.4, -34.6];
@@ -515,7 +516,7 @@ function TrainerSessionLiveScreenContent() {
     handleFinish();
   };
 
-  if (!pendingSession) return null;
+  if (!pendingSession) return <Redirect href="/" />;
 
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="trainer-session-live-root" testID="trainer-session-live-root">
@@ -667,7 +668,7 @@ function TrainerSessionLiveScreenContent() {
         confirmLabel={unfinished.length > 0 ? 'Finalizar igual' : 'Finalizar sesión'}
         description={
           unfinished.length > 0
-            ? `Todavía hay ${unfinished.length} corredor${unfinished.length === 1 ? '' : 'es'} que no completó su sesión: ${unfinished.map((p) => p.name).join(', ')}. Al finalizar se cierra la sesión para TODOS los corredores -- quedan registrados hasta donde llegaron, el resto sin registro. ¿Finalizar igual?`
+            ? `${unfinished.length === 1 ? 'Hay 1 corredor que no completó' : `Hay ${unfinished.length} corredores que no completaron`} su sesión: ${unfinished.map((p) => p.name).join(', ')}. Al finalizar se cierra la sesión para todos. Lo que falte queda sin registro.`
             : 'Se va a cerrar la sesión para todos los corredores. ¿Confirmás finalizar?'
         }
         idPrefix="trainer-session-live-finish-confirm"

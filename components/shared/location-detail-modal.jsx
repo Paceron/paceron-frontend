@@ -1,14 +1,12 @@
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { getAddressDetailRows } from '../../utils/location-address-format.js';
+import { IconButton } from './icon-button.jsx';
 
 // Compartido entre location-picker.jsx (nativo) y location-picker.web.jsx
 // -- cada uno tiene su propia implementación del mapa/picker (split de
 // plataforma, Metro resuelve .web.jsx antes que .jsx en web) pero esta
 // pieza no depende de maplibre, así que no hace falta duplicarla.
 export function LocationDetailModal({ visible, onClose, value }) {
-  const colors = useThemeColors();
   const rows = getAddressDetailRows(value);
 
   return (
@@ -25,9 +23,7 @@ export function LocationDetailModal({ visible, onClose, value }) {
               <Text className="text-base font-bold text-on-light dark:text-white" nativeID="location-picker-detail-modal-title" testID="location-picker-detail-modal-title">
                 Detalle de la ubicación
               </Text>
-              <Pressable nativeID="location-picker-detail-modal-close-button" onPress={onClose} testID="location-picker-detail-modal-close-button">
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-              </Pressable>
+              <IconButton icon="close" idPrefix="location-picker-detail-modal-close-button" label="Cerrar" onPress={onClose} size={44} variant="ghost" />
             </View>
             <Text className="mb-3 text-sm text-muted-light dark:text-slate-300" nativeID="location-picker-detail-modal-full-label" testID="location-picker-detail-modal-full-label">
               {value?.rawLabel || value?.label || 'Sin dirección resuelta.'}

@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useDashboardLeaderboard } from '../../hooks/use-dashboard-leaderboard.js';
 import { formatMetric, hasMetric } from '../../utils/dashboard-format.js';
 import { LOW_COMPLIANCE } from '../../utils/roster-view.js';
+import { ErrorState } from '../shared/error-state.jsx';
 import { Button } from '../shared/button.jsx';
 import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
@@ -16,13 +17,13 @@ const fullName = (item) => [item.name, item.surname].filter(Boolean).join(' ') |
 // para el entrenador; el corredor no puede leer el ranking.
 export function LowComplianceCard({ scope, teamId, className = '' }) {
   const router = useRouter();
-  const { items, loading, failed } = useDashboardLeaderboard({ ...scope, sort: 'compliance_rate', order: 'asc', pageSize: SHOWN });
+  const { items, loading, failed, refetch } = useDashboardLeaderboard({ ...scope, sort: 'compliance_rate', order: 'asc', pageSize: SHOWN });
   const rows = items.filter((item) => hasMetric(item.compliance_rate)).slice(0, SHOWN);
-  if (failed) return null;
   return (
     <View className={className} nativeID={`${ID}-slot`} testID={`${ID}-slot`}>
       <ChartCard action={<Button idPrefix={`${ID}-all`} label="Ver equipo" onPress={() => router.replace(`/teams/${teamId}?tab=corredores`)} size="sm" />} id={ID} title="Menor cumplimiento">
-        {loading ? <SkeletonBlock height={150} nativeID={`${ID}-loading`} rounded="rounded-xl" testID={`${ID}-loading`} width="100%" />
+        {failed ? <ErrorState idPrefix={`${ID}-error`} message="No pudimos cargar el cumplimiento de tus corredores." onRetry={refetch} />
+          : loading ? <SkeletonBlock height={150} nativeID={`${ID}-loading`} rounded="rounded-xl" testID={`${ID}-loading`} width="100%" />
           : rows.length === 0 ? <Text className="py-3 text-sm text-muted-light dark:text-slate-400" nativeID={`${ID}-empty`} testID={`${ID}-empty`}>Nadie tiene series con objetivo en este período.</Text>
             : rows.map((item, index) => {
               const id = `${ID}-${item.athlete_user_id ?? item.user_id ?? index}`;

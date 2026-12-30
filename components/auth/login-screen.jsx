@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -10,14 +10,17 @@ import { validateEmailFormat, isDisposableEmail } from '../../utils/email-valida
 import { normalizeAuthReturnTo } from '../../utils/auth-return-to.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { prefetchHomeCriticalQueries } from '../../utils/home-prefetch.js';
-import { AuthCardShell } from './auth-card-shell.jsx';
 import { AuthField } from './auth-field.jsx';
+import { AuthLink } from './auth-link.jsx';
+import { AuthShell, useAuthLeave } from './auth-shell.jsx';
 import { AuthSubmitButton } from './auth-submit-button.jsx';
 
 // --- Login form ---
 
 function LoginForm() {
   const router = useRouter();
+  const leave = useAuthLeave();
+  const passwordRef = useRef(null);
   const params = useLocalSearchParams();
   const returnTo = normalizeAuthReturnTo(params.returnTo);
   const queryClient = useQueryClient();
@@ -82,7 +85,7 @@ function LoginForm() {
       if (result.success) {
         const { activeRole: nextRole, userId: nextUserId } = useAuthStore.getState();
         setLoading(false);
-        router.replace(returnTo);
+        leave(() => router.replace(returnTo));
         void prefetchHomeCriticalQueries(queryClient, { role: nextRole, userId: nextUserId });
         setTimeout(() => {
           Toast.show({ type: 'success', text1: '¡Bienvenido de nuevo!', text2: 'Iniciaste sesión correctamente.' });
@@ -90,7 +93,7 @@ function LoginForm() {
       } else {
         Toast.show({
           type: 'error',
-          text1: 'Error',
+          text1: 'No pudimos iniciar sesión',
           text2: result.error || 'El email o la contraseña son incorrectos.',
         });
       }
@@ -107,11 +110,6 @@ function LoginForm() {
 
   return (
     <>
-      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-2 text-2xl text-on-light dark:text-white" nativeID="login-screen-form-title" testID="login-screen-form-title">Iniciar sesión</Text>
-      <Text className="mb-8 text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-form-subtitle" testID="login-screen-form-subtitle">
-        Ingresá tus credenciales para acceder a Paceron.
-      </Text>
-
       {/* Email */}
       <AuthField
         autoCapitalize="none"
@@ -122,7 +120,7 @@ function LoginForm() {
         label="Email"
         onBlur={handleEmailBlur}
         onChangeText={handleEmailChange}
-        onSubmitEditing={() => {}}
+        onSubmitEditing={() => passwordRef.current?.focus()}
         returnKeyType="next"
         success={emailOk}
         textContentType="emailAddress"
@@ -142,6 +140,7 @@ function LoginForm() {
         autoComplete="password"
         error={passwordError}
         idPrefix="login-screen-password"
+        inputRef={passwordRef}
         label="Contraseña"
         onBlur={handlePasswordBlur}
         onChangeText={handlePasswordChange}
@@ -152,7 +151,7 @@ function LoginForm() {
         value={password}
         className="mb-6"
         trailing={
-          <Pressable accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} accessibilityRole="button" accessibilityState={{ checked: showPassword }} className="rounded-lg px-3 hover:bg-surface-light-3 dark:hover:bg-slate-800" onPress={() => setShowPassword((v) => !v)} nativeID="login-screen-password-toggle-button" testID="login-screen-password-toggle-button">
+          <Pressable accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} accessibilityRole="button" accessibilityState={{ checked: showPassword }} className="mr-1 h-10 w-10 items-center justify-center rounded-lg hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800" hitSlop={4} onPress={() => setShowPassword((v) => !v)} nativeID="login-screen-password-toggle-button" testID="login-screen-password-toggle-button">
             <MaterialCommunityIcons
               color={colors.onSurfaceVariant}
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -166,23 +165,10 @@ function LoginForm() {
           error (AuthField ya anima su propio layout) — este wrapper hace que
           el conjunto de abajo también se reacomode animado, en vez de saltar. */}
       <Animated.View layout={LinearTransition.duration(200)} nativeID="login-screen-actions" testID="login-screen-actions">
-        {/* Submit button */}
-        <AuthSubmitButton className="mb-4" idPrefix="login-screen" label="Ingresar" loading={loading} onPress={handleSubmit} />
+        <AuthSubmitButton idPrefix="login-screen" label="Ingresar" loading={loading} onPress={handleSubmit} />
 
-        {/* Forgot password */}
-        <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push('/forgot-password')} nativeID="login-screen-forgot-password-button" testID="login-screen-forgot-password-button">
-          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-forgot-password-label" testID="login-screen-forgot-password-label">
-            ¿Olvidaste tu contraseña?
-          </Text>
-        </Pressable>
-
-        {/* Register link */}
-        <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/register' : { pathname: '/register', params: { returnTo } })} nativeID="login-screen-register-link-button" testID="login-screen-register-link-button">
-          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-register-link-label" testID="login-screen-register-link-label">
-            ¿No tenés cuenta?{' '}
-            <Text className="font-semibold text-accent-deep dark:text-primary" nativeID="login-screen-register-link-emphasis" testID="login-screen-register-link-emphasis">Registrate</Text>
-          </Text>
-        </Pressable>
+        <AuthLink className="mt-3" idPrefix="login-screen-forgot-password" onPress={() => leave(() => router.push('/forgot-password'))} question="¿Olvidaste tu contraseña?" />
+        <AuthLink action="Registrate" idPrefix="login-screen-register-link" onPress={() => leave(() => router.push(returnTo === '/' ? '/register' : { pathname: '/register', params: { returnTo } }))} question="¿No tenés cuenta?" />
       </Animated.View>
     </>
   );
@@ -192,8 +178,8 @@ function LoginForm() {
 
 export function LoginScreen() {
   return (
-    <AuthCardShell cardClassName="max-w-md p-8">
+    <AuthShell aside="La semana de tu equipo te está esperando" subtitle="Entrá con tu email y tu contraseña." title="Iniciar sesión">
       <LoginForm />
-    </AuthCardShell>
+    </AuthShell>
   );
 }

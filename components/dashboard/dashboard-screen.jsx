@@ -42,7 +42,7 @@ import { DashboardMetricsPanel } from './dashboard-metrics-panel.jsx';
 import { DashboardUtilityPanel } from './dashboard-utility-panel.jsx';
 import { DashboardLoadingOverlay } from './dashboard-loading-overlay.jsx';
 import { ExportActions } from './export-actions.jsx';
-import { FiltersBar } from './filters-bar.jsx';
+import { FiltersActions, FiltersBar } from './filters-bar.jsx';
 import { LeaderboardTable } from './leaderboard-table.jsx';
 import { QualityBanner } from './quality-banner.jsx';
 import { SessionExerciseComparison } from './session-exercise-comparison.jsx';
@@ -574,6 +574,7 @@ export function DashboardScreen({ teamId }) {
       groupId={groupId}
       groups={filtersData?.groups ?? []}
       hasActiveFilters={activeFilterCount > 0}
+      hideActions={isNarrow}
       kind={kind}
       kinds={availableKinds}
       loading={filtersQuery.loading}
@@ -670,6 +671,7 @@ export function DashboardScreen({ teamId }) {
                 metricsError={metricsError}
                 metricsLoading={metricsLoading}
                 onRetry={filtersQuery.refetch}
+                onRetryMetrics={summaryQuery.refetch}
                 onResetFilters={resetFilters}
                 onWidenRange={widenRange}
                 seriesCount={summary?.series_count ?? null}
@@ -685,10 +687,13 @@ export function DashboardScreen({ teamId }) {
                     filtersContent={filtersContent}
                     id="dashboard-utility"
                     onOpenFilters={() => setMobileFiltersOpen(true)}
+                    qualityAlert={needsAttention(summary.data_quality)}
                     qualityBadge={qualityBadge(summary.data_quality)}
                     qualityContent={hasQualityNotes(summary.data_quality) ? (
                       <View
-                        className="rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20"
+                        className={needsAttention(summary.data_quality)
+                          ? 'rounded-xl border border-amber-300 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/20'
+                          : 'rounded-xl bg-surface-light-2 p-3 dark:bg-surface-2'}
                         nativeID="dashboard-quality-callout"
                         testID="dashboard-quality-callout"
                       >
@@ -700,11 +705,16 @@ export function DashboardScreen({ teamId }) {
                       </Text>
                     )}
                   />
-                  <DashboardFiltersSheet onClose={() => setMobileFiltersOpen(false)} visible={mobileFiltersOpen}>
+                  <DashboardFiltersSheet
+                    footer={<FiltersActions applyDisabled={applyDisabled} hasActiveFilters={activeFilterCount > 0} onApply={applyFiltersAndCloseSheet} onClear={resetFiltersAndCloseSheet} />}
+                    onClose={() => setMobileFiltersOpen(false)}
+                    visible={mobileFiltersOpen}
+                  >
                     {filtersContent}
                   </DashboardFiltersSheet>
 
-                  <DashboardBody id={isTrainer ? 'dashboard-trainer' : 'dashboard-runner'}>
+                  {/* Sin series no hay nada que medir: alcanza con los filtros y el vacío. */}
+                  {summary.series_count ? <DashboardBody id={isTrainer ? 'dashboard-trainer' : 'dashboard-runner'}>
                     {/* El ranking del equipo NO va en la pantalla de métricas:
                         vive en la pestaña Leaderboard del detalle de equipo. La
                         única copia que queda en Rendimiento es la página del PDF
@@ -724,7 +734,7 @@ export function DashboardScreen({ teamId }) {
                       summary={summary}
                       timeseries={timeseries}
                     />
-                  </DashboardBody>
+                  </DashboardBody> : null}
                 </View>
               ) : null}
             </View>
@@ -797,9 +807,8 @@ export function DashboardScreen({ teamId }) {
         label={currentDashboardTab === 'comparison'
           ? (periodComparisonLoading ? 'Comparando períodos…' : 'Cargando comparación…')
           : 'Cargando métricas…'}
-        visible={currentDashboardTab === 'metrics'
-          ? applying || filtersQuery.loading || metricsLoading
-          : filtersQuery.loading || comparisonLoading || periodComparisonLoading}
+        // La carga inicial la cubren los esqueletos; el velo es para "Filtrar" y "Comparar".
+        visible={currentDashboardTab === 'metrics' ? applying : comparisonLoading || periodComparisonLoading}
       />
     </View>
   );
@@ -816,6 +825,7 @@ function ScreenBody({
   metricsError,
   seriesCount,
   onRetry,
+  onRetryMetrics,
   onResetFilters,
   onWidenRange,
 }) {
@@ -826,7 +836,7 @@ function ScreenBody({
   // propio componente y no se muestra un rango inventado.
   if (!hasDateRange) return <StateOnboarding isTrainer={isTrainer} />;
   if (metricsLoading) return <StateSkeleton />;
-  if (metricsError) return <DashboardErrorState error={metricsError} onResetFilters={onResetFilters} />;
+  if (metricsError) return <DashboardErrorState error={metricsError} onResetFilters={onResetFilters} onRetry={onRetryMetrics} />;
   // Sin series en el período el filtro es válido pero no hay nada que mostrar.
   // `series_count` es el de las series VÁLIDAS: un período con filas que no se
   // pueden calcular tampoco tiene indicadores que enseñar.
@@ -966,6 +976,11 @@ function qualityBadge(quality) {
   const legacy = Number(quality?.legacy_sessions) || 0;
   if (legacy > 0) return `${legacy} ${legacy === 1 ? 'histórica' : 'históricas'}`;
   return null;
+}
+
+// Las sesiones históricas solas son una nota, no un aviso.
+function needsAttention(quality) {
+  return qualityDefects(quality) > 0 || Boolean(quality && hasInsufficientData(quality));
 }
 
 // ¿Hay algo que avisar? Un panel "Calidad de los datos" vacío es ruido: los

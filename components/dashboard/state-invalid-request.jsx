@@ -13,14 +13,12 @@ import { resolveDashboardError } from '../../utils/dashboard-error-codes.js';
 // resolver solos en el próximo ciclo, sin pedirle nada al usuario.
 export function StateInvalidRequest({ id = 'dashboard-state-invalid', error, onFix, onResetTolerance, onResetParam }) {
   const resolved = resolveDashboardError(error);
-  const message = resolved.message;
-  const code = resolved.code ? ` (código ${resolved.code})` : '';
 
   return (
     <DashboardState
       icon="filter-alert-outline"
       id={id}
-      message={`${message}${code}`}
+      message={resolved.message}
       title="Revisá el filtro del período"
       tone="warning"
     >

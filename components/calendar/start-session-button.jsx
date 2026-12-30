@@ -18,7 +18,7 @@ import { AthletePickerModal } from '../team/athlete-picker-modal.jsx';
 //   corredor mobile entra al pre-start (que ramifica según estado runner_session);
 //   corredor web entra directo a la revisión (el modo se decide por estado);
 //   entrenador (web) abre el selector de corredor antes de entrar.
-function RunnerReviewWebButton({ assignment, userId, fill }) {
+function RunnerReviewWebButton({ assignment, userId, fill, onNavigate }) {
   const router = useRouter();
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
   const { runnerSession, loading } = useRunnerSession(assignment.sessionInstance?.id, userId);
@@ -41,6 +41,7 @@ function RunnerReviewWebButton({ assignment, userId, fill }) {
       groupName: assignment.groupName ?? null,
     };
     setReviewSlot(slot);
+    onNavigate?.();
     // Params en la URL además del store -- un F5 en web no debería mandar a
     // home (bug real, 2026-10-05).
     router.push({ pathname: '/training-session-review', params: buildReviewSlotNavParams(slot) });
@@ -51,7 +52,7 @@ function RunnerReviewWebButton({ assignment, userId, fill }) {
   );
 }
 
-function TrainerReviewButton({ assignment, teamId, fill }) {
+function TrainerReviewButton({ assignment, teamId, fill, onNavigate }) {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
@@ -83,6 +84,7 @@ function TrainerReviewButton({ assignment, teamId, fill }) {
       groupName: assignment.groupName ?? null,
     };
     setReviewSlot(slot);
+    onNavigate?.();
     router.push({ pathname: '/training-session-review', params: buildReviewSlotNavParams(slot) });
   };
 
@@ -101,7 +103,7 @@ function TrainerReviewButton({ assignment, teamId, fill }) {
   );
 }
 
-export function StartSessionButton({ assignment, role, teamId, fill }) {
+export function StartSessionButton({ assignment, role, teamId, fill, onNavigate }) {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
@@ -140,6 +142,7 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
       if (assignment.isPresencial) {
         const handleOpenSummary = () => {
           setPendingSession(assignment);
+          onNavigate?.();
           // Params en la URL (no solo el store en memoria) -- un F5 en web
           // reinicia el store, y sin esto la pantalla no tenía de dónde
           // reconstruir qué sesión mostrar (bug real, 2026-10-05).
@@ -152,13 +155,14 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
       // Async: sin concepto de sesión en vivo del entrenador -- mobile sigue
       // sin botón acá, web sigue con el selector de corredor por atleta.
       if (!isWeb) return null;
-      return <TrainerReviewButton assignment={assignment} fill={fill} teamId={teamId} />;
+      return <TrainerReviewButton assignment={assignment} fill={fill} onNavigate={onNavigate} teamId={teamId} />;
     }
-    if (isWeb) return <RunnerReviewWebButton assignment={assignment} fill={fill} userId={userId} />;
+    if (isWeb) return <RunnerReviewWebButton assignment={assignment} fill={fill} onNavigate={onNavigate} userId={userId} />;
     // Corredor mobile: entra al pre-start, que ramifica Play vs Registro según
     // el estado runner_session (ver session-pre-start-screen.jsx).
     const handleReviewFromNative = () => {
       setPendingSession(assignment);
+      onNavigate?.();
       router.push('/training-session');
     };
     return (
@@ -175,6 +179,7 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
   // session-pre-start-screen.jsx/trainer-session-pre-start-screen.jsx).
   const handlePress = () => {
     setPendingSession(assignment);
+    onNavigate?.();
     // Params en la URL además del store -- mismo motivo que el resumen del
     // entrenador (bug real, 2026-10-05): un F5 en web vacía el store.
     const navParams = buildPendingSessionNavParams(assignment);

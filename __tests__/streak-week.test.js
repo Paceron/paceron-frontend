@@ -22,6 +22,11 @@ describe('getWeekDates', () => {
     ]);
   });
 
+  test('de noche la semana usa la fecha local, no la UTC', () => {
+    expect(getWeekDates(0, new Date(2026, 9, 18, 23, 30))[6]).toBe('2026-10-18');
+    expect(getWeekDates(0, new Date(2026, 9, 12, 0, 15))[0]).toBe('2026-10-12');
+  });
+
   test('semana que cruza fin de mes', () => {
     const wednesday = new Date('2026-11-04T12:00:00');
     expect(getWeekDates(0, wednesday)[0]).toBe('2026-11-02');

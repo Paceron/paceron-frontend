@@ -5,14 +5,14 @@ import { Image } from 'expo-image';
 // fuente genérico o iniciales (que leerían como avatar de persona). El
 // padre (AvatarPicker) ya recorta a `rounded-full`, así que el overflow de
 // la imagen se clip automático sin lógica extra acá.
-export function TeamPlaceholderArt({ size }) {
+export function TeamPlaceholderArt({ size, idPrefix = 'team-placeholder-art' }) {
   return (
     <Image
       accessibilityLabel="Equipo sin ícono"
-      nativeID="team-placeholder-art"
+      nativeID={idPrefix}
       source={require('../../assets/team-placeholder.jpeg')}
       style={{ height: size, width: size }}
-      testID="team-placeholder-art"
+      testID={idPrefix}
     />
   );
 }

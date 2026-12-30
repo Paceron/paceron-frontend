@@ -3,6 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Col, Row } from '../forms/fields.jsx';
 import { SearchablePickerField } from '../forms/searchable-picker-field.jsx';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from '../shared/button.jsx';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 
 // Los tres selectores de la cascada Equipo → Grupo → Sesión.
@@ -46,9 +47,9 @@ export function AttendanceSelectionPanel({
   notice,
   pendingSelectionCount,
   resolvingLink = false,
+  onRetry,
 }) {
   const colors = useThemeColors();
-  const tooltipOpen = false;
   const renderSessionMeta = buildSessionMeta(idPrefix);
   const hint = resolveHint({
     resolvingLink,
@@ -67,7 +68,7 @@ export function AttendanceSelectionPanel({
   });
 
   return (
-    <View nativeID={`${idPrefix}-panel-wrapper`} style={{ zIndex: tooltipOpen ? 10 : 0 }} testID={`${idPrefix}-panel-wrapper`}>
+    <View nativeID={`${idPrefix}-panel-wrapper`} testID={`${idPrefix}-panel-wrapper`}>
       <View className="mb-4 rounded-2xl border border-line-light bg-surface-light px-4 pb-3 pt-4 dark:border-slate-800 dark:bg-surface" nativeID={`${idPrefix}-panel`} testID={`${idPrefix}-panel`}>
       {/* Row/Col de components/forms/fields.jsx: los tres son campos
         relacionados, así que en web (>=1024px) quedan en fila y en mobile se
@@ -125,12 +126,12 @@ export function AttendanceSelectionPanel({
       {notice ? (
         <View
           accessibilityRole="alert"
-          className="mb-3 flex-row gap-2 rounded-xl bg-amber-50 px-3 py-2.5 dark:bg-amber-500/10"
+          className="mb-3 flex-row gap-2 rounded-xl bg-rose-50 px-3 py-2.5 dark:bg-rose-500/10"
           nativeID={`${idPrefix}-notice`}
           testID={`${idPrefix}-notice`}
         >
-          <MaterialCommunityIcons color={colors.warn} name="alert-circle-outline" size={18} />
-          <Text className="flex-1 text-sm text-amber-900 dark:text-amber-200" nativeID={`${idPrefix}-notice-text`} testID={`${idPrefix}-notice-text`}>
+          <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={18} />
+          <Text className="flex-1 text-sm text-rose-800 dark:text-rose-300" nativeID={`${idPrefix}-notice-text`} testID={`${idPrefix}-notice-text`}>
             {notice}
           </Text>
         </View>
@@ -141,7 +142,7 @@ export function AttendanceSelectionPanel({
         que el paso siguiente de la cascada no se puede elegir. Nunca hay dos a
         la vez, así que hay un solo nativeID y el DOM no ensucia ids. */}
       {hint ? (
-        <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-hint`} testID={`${idPrefix}-hint`}>
+        <View className="flex-row flex-wrap items-center gap-2" nativeID={`${idPrefix}-hint`} testID={`${idPrefix}-hint`}>
             <Text
             className={`text-sm ${hint.tone === 'error' ? 'text-rose-700 dark:text-rose-400' : 'text-muted-light dark:text-slate-400'}`}
             nativeID={`${idPrefix}-hint-text`}
@@ -149,6 +150,9 @@ export function AttendanceSelectionPanel({
           >
             {hint.text}
           </Text>
+          {hint.tone === 'error' && onRetry ? (
+            <Button icon="refresh" idPrefix={`${idPrefix}-hint-retry-button`} label="Reintentar" onPress={onRetry} size="sm" />
+          ) : null}
         </View>
       ) : null}
 
@@ -241,7 +245,7 @@ function resolveHint({
   sessionInstanceId,
 }) {
   if (teamsError) {
-    return { tone: 'error', text: 'No pudimos cargar tus equipos. Revisá la conexión y volvé a intentar.' };
+    return { tone: 'error', text: 'No pudimos cargar tus equipos. Revisá la conexión.' };
   }
   if (resolvingLink) {
     return { tone: 'neutral', text: 'Resolviendo la sesión del link…' };

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { Text, View } from 'react-native';
+import Animated, { FadeInDown, FadeOutDown, useReducedMotion } from 'react-native-reanimated';
 import { filterAndSortRows } from '../../utils/attendance-rows.js';
 import { AttendanceGridSkeleton } from './attendance-grid-skeleton.jsx';
 import { AttendanceMetricCards } from './attendance-metric-cards.jsx';
 import { AttendanceRow } from './attendance-row.jsx';
+import { SearchField } from '../shared/search-field.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { Button } from '../shared/button.jsx';
 
 // Grilla de asistencia de la sesión elegida: las tres tarjetas de métricas, el
-// buscador, el orden, la barra de guardado masivo y las filas.
+// buscador, el orden y las filas.
 //
 // Es presentacional a propósito — no pide nada, no muta nada del servidor. Las
 // marcas y las mutaciones viven en la pantalla; este componente solo decide qué
@@ -33,13 +33,10 @@ export function AttendanceGrid({
   selectedIds,
   onToggle,
   onRequestDelete,
-  onSave,
   onRetry,
   onRefresh,
-  isSaving,
   idPrefix,
 }) {
-  const colors = useThemeColors();
   const [query, setQuery] = useState('');
   const [sortOrder, setSortOrder] = useState('asc');
 
@@ -77,8 +74,6 @@ export function AttendanceGrid({
     );
   }
 
-  const markedCount = selectedIds.size;
-
   return (
     <View nativeID={`${idPrefix}-root`} testID={`${idPrefix}-root`}>
       <AttendanceMetricCards idPrefix={`${idPrefix}-metrics`} summary={summary} />
@@ -99,34 +94,20 @@ export function AttendanceGrid({
           que se cae del lado visible. */}
       <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
-        <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-800" nativeID={`${idPrefix}-search-box`} testID={`${idPrefix}-search-box`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-          <TextInput
-            accessibilityLabel={`Filtrar corredores por nombre. Se muestran ${visibleRows.length} de ${rows.length}`}
-            autoCapitalize="none"
-            autoCorrect={false}
-            className="flex-1 text-sm text-on-light outline-none dark:text-white"
-            nativeID={`${idPrefix}-search-input`}
-            onChangeText={setQuery}
-            placeholder="Filtrar por nombre"
-            placeholderTextColor={colors.onSurfaceVariant}
-            returnKeyType="search"
-            testID={`${idPrefix}-search-input`}
-            value={query}
-          />
-          {isFiltering ? (
-            <IconTooltip idPrefix={`${idPrefix}-search-clear-tooltip`} label="Limpiar el filtro">
-              <Pressable
-                accessibilityLabel="Limpiar el filtro"
-                nativeID={`${idPrefix}-search-clear`}
-                onPress={() => setQuery('')}
-                testID={`${idPrefix}-search-clear`}
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close-circle" size={16} />
-              </Pressable>
-            </IconTooltip>
-          ) : null}
-        </View>
+        <SearchField
+          accessibilityLabel={`Filtrar corredores por nombre. Se muestran ${visibleRows.length} de ${rows.length}`}
+          autoCapitalize="none"
+          autoCorrect={false}
+          boxId={`${idPrefix}-search-box`}
+          className="flex-1"
+          clearId={`${idPrefix}-search-clear`}
+          clearTooltipId={`${idPrefix}-search-clear-tooltip`}
+          inputId={`${idPrefix}-search-input`}
+          onChangeText={setQuery}
+          placeholder="Filtrar por nombre"
+          returnKeyType="search"
+          value={query}
+        />
 
         {/* Ícono + texto, y el texto dice el estado ACTUAL ("A–Z" = está de A a
             Z ahora), no una etiqueta del botón ("Ordenar"), que no diría en qué
@@ -148,6 +129,7 @@ export function AttendanceGrid({
             idPrefix={`${idPrefix}-sort-toggle`}
             label={sortOrder === 'asc' ? 'A–Z' : 'Z–A'}
             level="outline"
+            size="lg"
             onPress={() => setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))}
           />
         </IconTooltip>
@@ -162,11 +144,9 @@ export function AttendanceGrid({
             reemplazado por un spinner y deshabilitado, así que dos toques
             seguidos no disparan dos refetches.
 
-            `h-11` para empatar la altura con el buscador y el de orden, y
-            `w-11` porque no tiene texto: solo el ícono, así que el
-            `accessibilityLabel` es lo que le da nombre a los lectores de
+            No tiene texto, así que el `accessibilityLabel` es lo que le da nombre a los lectores de
             pantalla, y `busy` hace que "está actualizando" sea anunciable. */}
-        <Button accessibilityLabel="Actualizar la asistencia de la sesión" icon="refresh" idPrefix={`${idPrefix}-refresh-button`} loading={isRefetching} onPress={onRefresh} />
+        <Button accessibilityLabel="Actualizar la asistencia de la sesión" icon="refresh" idPrefix={`${idPrefix}-refresh-button`} loading={isRefetching} onPress={onRefresh} size="lg" />
       </View>
 
       <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-rows-count`} testID={`${idPrefix}-rows-count`}>
@@ -196,15 +176,29 @@ export function AttendanceGrid({
         </View>
       )}
       </View>
-      {markedCount > 0 ? (
-        <View className="mt-3 flex-row items-center justify-between gap-3 rounded-2xl border border-line-strong-light bg-surface-light px-4 py-3 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-save-bar`} testID={`${idPrefix}-save-bar`}>
+    </View>
+  );
+}
+
+// Va fuera del ScrollView de la pantalla: queda fija al pie sin tapar filas.
+export function AttendanceSaveBar({ count, onSave, isSaving, idPrefix }) {
+  const reducedMotion = useReducedMotion();
+  return (
+    <Animated.View
+      entering={reducedMotion ? undefined : FadeInDown.duration(220)}
+      exiting={reducedMotion ? undefined : FadeOutDown.duration(200)}
+      nativeID={`${idPrefix}-save-bar-animated`}
+      testID={`${idPrefix}-save-bar-animated`}
+    >
+      <View className="border-t border-line-strong-light bg-surface-light px-4 py-3 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-save-bar`} testID={`${idPrefix}-save-bar`}>
+        <View className="w-full max-w-[1280px] flex-row items-center justify-between gap-3 self-center" nativeID={`${idPrefix}-save-bar-row`} testID={`${idPrefix}-save-bar-row`}>
           <View className="min-w-0 flex-1" nativeID={`${idPrefix}-save-bar-text-wrapper`} testID={`${idPrefix}-save-bar-text-wrapper`}>
-            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-save-bar-count`} testID={`${idPrefix}-save-bar-count`}>{markedCount === 1 ? '1 corredor marcado' : `${markedCount} corredores marcados`}</Text>
+            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-save-bar-count`} testID={`${idPrefix}-save-bar-count`}>{count === 1 ? '1 corredor marcado' : `${count} corredores marcados`}</Text>
             <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-save-bar-hint`} testID={`${idPrefix}-save-bar-hint`}>Todavía no se guardó</Text>
           </View>
-          <Button accessibilityLabel={`Guardar la asistencia de ${markedCount} ${markedCount === 1 ? 'corredor' : 'corredores'}`} idPrefix={`${idPrefix}-save-button`} label="Guardar asistencia" level="primary" loading={isSaving} onPress={onSave} />
+          <Button accessibilityLabel={`Guardar la asistencia de ${count} ${count === 1 ? 'corredor' : 'corredores'}`} idPrefix={`${idPrefix}-save-button`} label="Guardar asistencia" level="primary" loading={isSaving} onPress={onSave} />
         </View>
-      ) : null}
-    </View>
+      </View>
+    </Animated.View>
   );
 }

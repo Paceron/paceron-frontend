@@ -4,6 +4,7 @@ export function AuthSubmitButton({ className = '', idPrefix, label, loading = fa
   return (
     <Button
       accessibilityState={{ busy: loading, disabled: loading }}
+      className={className}
       idPrefix={`${idPrefix}-submit-button`}
       label={label}
       level="primary"

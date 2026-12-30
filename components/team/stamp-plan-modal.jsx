@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
@@ -18,6 +19,7 @@ import { useCalendarActivityStore } from '../../store/calendar-activity-store.js
 import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { validateCalendarDayFieldsTimeWindow } from '../../utils/calendar-day-fields-validation.js';
 import { Button } from '../shared/button.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 
 // Resumen de la fila colapsada: con N actividades (E18.4 — antes mostraba
 // una sola, leída de un shape plano que ya no existe) se listan sus
@@ -68,6 +70,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
           <Pressable
             accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a reemplazar. Tocá para conservar'}
             className={`rounded-xl px-2 py-0.5 ${excluded ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            hitSlop={12}
             nativeID={`${idPrefix}-conflict-badge`}
             onPress={() => onToggleExclude(day.sequenceNo)}
             testID={`${idPrefix}-conflict-badge`}
@@ -84,6 +87,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
       </View>
 
       {expanded && !excluded && hasActivities && (
+        <Reveal idPrefix={`${idPrefix}-expanded-reveal`}>
         <View className="mt-2 gap-3" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
           {day.activities.map((activity, activityIndex) => {
             const activityIdPrefix = `${idPrefix}-activity-${activity.position}`;
@@ -118,6 +122,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
             );
           })}
         </View>
+        </Reveal>
       )}
     </View>
   );
@@ -130,7 +135,8 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
 // una — no hay paso "Continuar" separado, el selector de plan queda fijo
 // arriba y el preview aparece scrolleable debajo apenas hay un plan.
 export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }) {
-  const { plans } = useTrainingPlans(ownerId);
+  const { plans, loading: loadingPlans } = useTrainingPlans(ownerId);
+  const router = useRouter();
   const { sessions } = useSessions(ownerId);
   const { clearDay, createAssignment, stampPlan, isStamping } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
@@ -263,7 +269,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         if (stampResult.presencialCollision) {
           Toast.show({ type: 'error', text1: 'Colisión presencial', text2: stampResult.message ?? 'Choca con un grupo de otro equipo.' });
         } else if (stampResult.conflict) {
-          Toast.show({ type: 'error', text1: 'El calendario cambió', text2: 'Volvé a revisar el preview antes de guardar.' });
+          Toast.show({ type: 'error', text1: 'El calendario cambió', text2: 'Volvé a revisar la vista previa antes de guardar.' });
         } else {
           Toast.show({ type: 'error', text1: 'No pudimos estampar el plan', text2: stampResult.error });
         }
@@ -299,7 +305,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         if (!clearResult.success) {
           touchedFailed = true;
           notifyError();
-          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: clearResult.error });
+          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${formatDisplayDate(day.date)}`, text2: clearResult.error });
           setTouchedProgress({ done: i + 1, total: touchedDays.length });
           continue;
         }
@@ -327,7 +333,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
             // el día lo más completo posible. Cortar acá lo dejaría más roto.
             touchedFailed = true;
             notifyError();
-            Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
+            Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${formatDisplayDate(day.date)}`, text2: result.error });
           }
         }
         setTouchedProgress({ done: i + 1, total: touchedDays.length });
@@ -382,7 +388,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
 
             {plan ? (
               <>
-                <ScrollView className="mt-3 max-h-96" nativeID="stamp-plan-modal-preview-scroll" testID="stamp-plan-modal-preview-scroll">
+                <ScrollView className="mt-3 max-h-96" keyboardShouldPersistTaps="handled" nativeID="stamp-plan-modal-preview-scroll" style={{ flexGrow: 0, flexShrink: 1 }} testID="stamp-plan-modal-preview-scroll">
                   <View className="gap-2" nativeID="stamp-plan-modal-preview-list" testID="stamp-plan-modal-preview-list">
                     {draftDays.map((day) => (
                       <StampPreviewRow
@@ -398,30 +404,38 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                     ))}
                   </View>
                 </ScrollView>
-                <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
-                  <Button className="flex-1" idPrefix="stamp-plan-modal-cancel-button" label="Cancelar" onPress={handleClose} />
-                  <Button
-                    className="flex-1"
-                    disabled={saving || isStamping}
-                    idPrefix="stamp-plan-modal-save-button"
-                    label="Guardar"
-                    level="primary"
-                    loading={saving || isStamping}
-                    onPress={handleSave}
-                  />
-                </View>
-
-                {(saving || isStamping) && (
-                  <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
-                    {touchedProgress
-                      ? `Ajustando día ${touchedProgress.done} de ${touchedProgress.total}…`
-                      : `Estampando ${draftDays.length} día${draftDays.length === 1 ? '' : 's'}… puede demorar unos segundos.`}
-                  </Text>
-                )}
               </>
+            ) : !loadingPlans && plans.length === 0 ? (
+              <View className="items-center gap-3 py-4" nativeID="stamp-plan-modal-no-plans" testID="stamp-plan-modal-no-plans">
+                <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-no-plans-label" testID="stamp-plan-modal-no-plans-label">
+                  Todavía no tenés planes para estampar.
+                </Text>
+                <Button icon="plus" idPrefix="stamp-plan-modal-create-plan-button" label="Crear plan" level="tonal" onPress={() => { onClose(); router.push('/training-plans/create'); }} />
+              </View>
             ) : (
               <Text className="mt-4 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-empty-hint" testID="stamp-plan-modal-empty-hint">
-                Elegí un plan para ver el preview de los días.
+                Elegí un plan para ver la vista previa de los días.
+              </Text>
+            )}
+
+            <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
+              <Button className="flex-1" idPrefix="stamp-plan-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+              <Button
+                className="flex-1"
+                disabled={!plan}
+                idPrefix="stamp-plan-modal-save-button"
+                label="Guardar"
+                level="primary"
+                loading={saving || isStamping}
+                onPress={handleSave}
+              />
+            </View>
+
+            {(saving || isStamping) && (
+              <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
+                {touchedProgress
+                  ? `Ajustando día ${touchedProgress.done} de ${touchedProgress.total}…`
+                  : `Estampando ${draftDays.length} día${draftDays.length === 1 ? '' : 's'}… puede demorar unos segundos.`}
               </Text>
             )}
           </View>

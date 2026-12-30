@@ -29,7 +29,7 @@ function CreateTrainingPlanScreenContent() {
   const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
-  const isDirty = useFormDirty({ name: form.name, description: form.description, dayCount: form.days.length });
+  const isDirty = useFormDirty({ name: form.name, description: form.description, days: form.days });
   const { confirmVisible, guardedClose, confirmDiscard, cancelDiscard, bypassGuard } = useUnsavedChangesGuard(isDirty);
 
   const handleSubmit = async () => {

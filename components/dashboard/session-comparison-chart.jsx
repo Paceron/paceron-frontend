@@ -5,14 +5,21 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { barPath, dotPoints, linePath } from '../../utils/dashboard-chart.js';
 import { formatDelta, formatMetric } from '../../utils/dashboard-format.js';
 import { buildDashboardComparisonChartPoints } from '../../utils/dashboard-session-options.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { ChartCard, ChartSurface } from './charts/chart-surface.jsx';
 
-export const SESSION_SIDE_COLORS = { a: '#8cc63e', b: '#38bdf8' };
+const SIDE_COLORS = { light: { a: '#3c6b12', b: '#0284c7' }, dark: { a: '#8cc63e', b: '#38bdf8' } };
+
+export function useSessionSideColors() {
+  const { colorScheme } = useThemeMode();
+  return SIDE_COLORS[colorScheme === 'dark' ? 'dark' : 'light'];
+}
 
 export function SessionComparisonChart({ id = 'dashboard-session-comparison-chart', a, b, distanceDeltaM, units }) {
   const colors = useThemeColors();
+  const sideColors = useSessionSideColors();
   const [selectedKey, setSelectedKey] = useState(null);
   const [hoveredKey, setHoveredKey] = useState(null);
   const points = useMemo(() => buildDashboardComparisonChartPoints(a, b), [a, b]);
@@ -116,7 +123,7 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
                           fill="none"
                           key={`${id}-speed-line-${side}`}
                           nativeID={`${id}-speed-line-${side}`}
-                          stroke={SESSION_SIDE_COLORS[side]}
+                          stroke={sideColors[side]}
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeOpacity={0.75}
@@ -128,7 +135,7 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
                     {chart.points.map((dot) => {
                       const entry = dot.item;
                       const key = `${entry.side}-${entry.index}`;
-                      const pointColor = SESSION_SIDE_COLORS[entry.side];
+                      const pointColor = sideColors[entry.side];
                       const selectedPoint = selectedKey === key || hoveredKey === key;
                       return entry.side === 'a' ? (
                         <Circle
@@ -210,8 +217,8 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
           </Text>
         )}
         <View className="mt-2 flex-row flex-wrap gap-x-4 gap-y-2" nativeID={`${id}-speed-legend`} testID={`${id}-speed-legend`}>
-          <LegendItem id={`${id}-legend-a`} color={SESSION_SIDE_COLORS.a} label="A" marker="circle" />
-          <LegendItem id={`${id}-legend-b`} color={SESSION_SIDE_COLORS.b} label="B" marker="square" />
+          <LegendItem id={`${id}-legend-a`} color={sideColors.a} label="A" marker="circle" />
+          <LegendItem id={`${id}-legend-b`} color={sideColors.b} label="B" marker="square" />
         </View>
         <View className="mt-2 flex-row flex-wrap gap-2" nativeID={`${id}-point-controls`} testID={`${id}-point-controls`}>
           {series.map((entry) => {
@@ -294,13 +301,14 @@ function DistanceComparisonCard({ id, a, b, delta, units }) {
   const colors = useThemeColors();
   const [selectedSide, setSelectedSide] = useState(null);
   const [hoveredSide, setHoveredSide] = useState(null);
+  const sideColors = useSessionSideColors();
   const values = [a?.total_distance_m ?? null, b?.total_distance_m ?? null];
   const activeSide = hoveredSide ?? selectedSide;
   const activeValue = activeSide === 'a' ? values[0] : activeSide === 'b' ? values[1] : null;
 
   return (
     <ChartCard
-      description="Distancia sumada por el backend sobre las series válidas de cada sesión."
+      description="Distancia total de las series válidas de cada sesión."
       icon="map-marker-distance"
       id={`${id}-card`}
       title="Distancia total"
@@ -312,7 +320,7 @@ function DistanceComparisonCard({ id, a, b, delta, units }) {
             <View className="gap-1" nativeID={`${id}-rows`} testID={`${id}-rows`}>
               {rects.map((rect, index) => {
                 const letter = index === 0 ? 'A' : 'B';
-                const color = index === 0 ? SESSION_SIDE_COLORS.a : SESSION_SIDE_COLORS.b;
+                const color = index === 0 ? sideColors.a : sideColors.b;
                 const shown = values[index];
                 return (
                   <Pressable

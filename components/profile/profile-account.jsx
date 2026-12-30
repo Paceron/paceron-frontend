@@ -36,7 +36,7 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
   const wide = useContentIsWide();
   const mpStatus = useMpConnectStatus();
   const mp = mpConnectionState(mpStatus);
-  const { summary, loading: summaryLoading, failed } = useReceivedPaymentsSummary();
+  const { summary, loading: summaryLoading, failed, refetch: refetchSummary } = useReceivedPaymentsSummary();
   const [confirmTier, setConfirmTier] = useState(false);
   const { current } = selectCurrentAndPrevious(summary?.monthly);
   const collected = monthTileContent(current, 'net');
@@ -70,7 +70,9 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
       detail: mpStatus.failed ? 'No pudimos consultar la conexión.' : mp.detail,
       warn: !mpStatus.failed && mp.state !== 'connected',
       loading: mpStatus.loading,
-      action: !mpStatus.loading && !mpStatus.failed && mp.state !== 'connected' ? <Button idPrefix="profile-screen-mp-connect" label="Conectar" onPress={() => router.push('/profile/activate-trainer')} size="sm" /> : null,
+      action: mpStatus.loading ? null
+        : mpStatus.failed ? <Button icon="refresh" idPrefix="profile-screen-mp-retry" label="Reintentar" onPress={() => mpStatus.refetch()} size="sm" />
+          : mp.state !== 'connected' ? <Button idPrefix="profile-screen-mp-connect" label="Conectar" onPress={() => router.push('/profile/activate-trainer')} size="sm" /> : null,
     },
     {
       id: 'collected',
@@ -79,7 +81,9 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
       detail: failed ? 'No pudimos cargar tus cobros.' : owed?.count ? `${formatArs(owed.netAmount ?? 0)} adeudado en ${formatInstallmentCount(owed.count)}` : 'Sin cuotas adeudadas',
       warn: Boolean(owed?.count),
       loading: summaryLoading,
-      action: <Button idPrefix="profile-payments-card-see-all" label="Ver finanzas" onPress={() => router.push('/profile/payments?from=profile')} size="sm" />,
+      action: failed
+        ? <Button icon="refresh" idPrefix="profile-payments-card-retry" label="Reintentar" onPress={() => refetchSummary()} size="sm" />
+        : <Button idPrefix="profile-payments-card-see-all" label="Ver finanzas" onPress={() => router.push('/profile/payments?from=profile')} size="sm" />,
     },
   ].filter(Boolean);
 

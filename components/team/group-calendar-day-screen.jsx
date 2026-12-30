@@ -26,6 +26,9 @@ import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
 import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
@@ -47,10 +50,10 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   // useUser(userId) — evita una vuelta de red extra antes de poder
   // arrancar el fetch de grupos/sesiones, mismo valor.
   const userId = useAuthStore((s) => s.userId);
-  const { groups, loading: loadingGroups } = useGroups(teamId, userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const group = groups.find((g) => g.id === groupId);
   const { sessions } = useSessions(userId);
-  const { assignments, loading: loadingDay } = useGroupCalendar(groupId, date, date);
+  const { assignments, loading: loadingDay, error: dayError, refetch: refetchDay } = useGroupCalendar(groupId, date, date);
   const { createAssignment, isCreating, updateAssignment, isUpdating, deleteAssignment, isDeleting, clearDay, isClearingDay } = useGroupCalendarMutations(groupId);
   const isUpserting = isCreating || isUpdating;
 
@@ -109,6 +112,8 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   const [cancelReason, setCancelReason] = useState('');
   const [cancelPromptVisible, setCancelPromptVisible] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  // 'delete' (la asignación elegida) o 'clear' (el día entero).
+  const [confirmingRemoval, setConfirmingRemoval] = useState(null);
 
   // Sembrado único por asignación elegida -- resetKey = selectedId (o
   // 'new' para alta) hace que useFormDirty recapture el snapshot base
@@ -294,6 +299,17 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     bypassGuard(() => router.back());
   };
 
+  const askRemoval = (target) => {
+    notifyWarning();
+    setConfirmingRemoval(target);
+  };
+
+  const handleConfirmRemoval = async () => {
+    if (confirmingRemoval === 'clear') await handleClearDay();
+    else await handleDeleteSelected();
+    setConfirmingRemoval(null);
+  };
+
   const handleOpenCancelPrompt = () => {
     notifyWarning();
     setCancelPromptVisible(true);
@@ -319,6 +335,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     ? [{ id: KEEP_CURRENT_SESSION, name: 'Mantener sesión actual (sin cambios)' }, ...sessions.map((s) => ({ id: s.id, name: s.name }))]
     : sessions.map((s) => ({ id: s.id, name: s.name }));
   const canCancelSession = selectedAssignment?.kind === 'training';
+  const selectedName = selectedAssignment?.sessionInstance?.name || selectedAssignment?.otherName || KIND_LABELS[selectedAssignment?.kind] || 'esta asignación';
   // Mismo criterio que el backend (calendar_service.go#isCalendarDayClosed,
   // ver utils/calendar-day-closed.js) -- solo mira la fecha, el segundo
   // argumento es vestigial (Ruling C de la Tarea 6).
@@ -326,6 +343,17 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
   if (loadingGroups || loadingDay) {
     return <FormScreenSkeleton idPrefix="group-calendar-day" onBack={() => router.back()} />;
+  }
+
+  const loadFailed = (groupsError && !group) || (dayError && assignments.length === 0);
+
+  if (loadFailed) {
+    return (
+      <View className="flex-1 justify-center gap-3 bg-paper px-6 dark:bg-ink" nativeID="group-calendar-day-load-error" testID="group-calendar-day-load-error">
+        <ErrorState idPrefix="group-calendar-day-error-state" message="No pudimos cargar este día." onRetry={() => { refetchGroups(); refetchDay(); }} />
+        <Button className="self-center" idPrefix="group-calendar-day-load-error-back-button" label="Volver" onPress={() => router.back()} />
+      </View>
+    );
   }
 
   if (!group) {
@@ -358,20 +386,18 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
           />
 
           <SectionCard icon="calendar-blank-outline" title={`Asignaciones de ${group.name}`} variant="nested">
-            <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} />
+            <DayGrid groups={groups} assignments={assignments} onSelectAssignment={handleSelectAssignment} />
 
             <View className="mt-4 flex-row gap-3" nativeID="group-calendar-day-screen-toolbar" testID="group-calendar-day-screen-toolbar">
-              <Pressable
-                className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-accent-deep dark:border-primary px-3 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15 ${!isCreatingNew ? '' : 'bg-primary-tint dark:bg-primary/15'}`}
-                nativeID="group-calendar-day-screen-add-button"
+              <Button
+                accessibilityState={{ selected: isCreatingNew }}
+                className="flex-1"
+                icon="plus"
+                idPrefix="group-calendar-day-screen-add-button"
+                label="Nueva asignación"
+                level="tonal"
                 onPress={handleStartNew}
-                testID="group-calendar-day-screen-add-button"
-              >
-                <MaterialCommunityIcons color={colors.accent} name="plus" size={16} />
-                <Text className="text-xs font-semibold text-primary" nativeID="group-calendar-day-screen-add-button-label" testID="group-calendar-day-screen-add-button-label">
-                  Nueva asignación
-                </Text>
-              </Pressable>
+              />
               {assignments.length > 0 && !closed && (
                 <Button
                   className="flex-1"
@@ -380,7 +406,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                   label="Vaciar día"
                   level="dangerQuiet"
                   loading={isClearingDay}
-                  onPress={handleClearDay}
+                  onPress={() => askRemoval('clear')}
                 />
               )}
             </View>
@@ -481,6 +507,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                   icon="calendar-remove-outline"
                   idPrefix="group-calendar-day-cancel-session-button"
                   label="Cancelar esta sesión"
+                  level="dangerQuiet"
                   onPress={handleOpenCancelPrompt}
                   size="lg"
                 />
@@ -495,7 +522,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                   label="Borrar esta asignación"
                   level="dangerQuiet"
                   loading={isDeleting}
-                  onPress={handleDeleteSelected}
+                  onPress={() => askRemoval('delete')}
                   size="lg"
                 />
               )}
@@ -544,6 +571,19 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
           </Pressable>
         </Pressable>
       </Modal>
+
+      <ConfirmDestructiveModal
+        confirmLabel={confirmingRemoval === 'clear' ? 'Vaciar día' : 'Borrar asignación'}
+        description={confirmingRemoval === 'clear'
+          ? `Vas a borrar ${assignments.length === 1 ? 'la asignación' : `las ${assignments.length} asignaciones`} del ${formatDisplayDate(date)} (1 día). No se puede deshacer.`
+          : `Vas a borrar "${selectedName}" del ${formatDisplayDate(date)}. El resto del día no cambia. No se puede deshacer.`}
+        idPrefix="group-calendar-day-remove-confirm"
+        loading={isClearingDay || isDeleting}
+        onCancel={() => setConfirmingRemoval(null)}
+        onConfirm={handleConfirmRemoval}
+        title={confirmingRemoval === 'clear' ? '¿Vaciar el día?' : '¿Borrar la asignación?'}
+        visible={confirmingRemoval !== null}
+      />
 
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </>

@@ -9,6 +9,7 @@ import { useAdminUsersList, useAdminUserMutations } from '../../hooks/use-admin-
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
+import { ConfirmModal } from '../shared/confirm-modal.jsx';
 import { USER_STATUS_OPTIONS, userStatusMeta } from '../../utils/user-account-status.js';
 import { AdminUserRow, AdminUsersHeader } from './admin-user-row.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
@@ -144,22 +145,30 @@ export function AdminUsersTab() {
         visible={Boolean(statusTarget)}
       />
 
-      <ConfirmDestructiveModal
-        confirmLabel={adminToggleTarget?.roles.includes('admin') ? 'Quitar rol' : 'Dar rol'}
-        description={
-          adminToggleTarget
-            ? adminToggleTarget.roles.includes('admin')
-              ? `${adminToggleTarget.name} ${adminToggleTarget.surname} va a perder el acceso al modo administración.`
-              : `${adminToggleTarget.name} ${adminToggleTarget.surname} va a poder entrar al modo administración y gestionar la plataforma.`
-            : ''
-        }
-        idPrefix="admin-users-admin-toggle-modal"
-        loading={grantAdmin.isPending || revokeAdmin.isPending}
-        onCancel={() => setAdminToggleTarget(null)}
-        onConfirm={handleConfirmAdminToggle}
-        title={adminToggleTarget?.roles.includes('admin') ? '¿Quitar el rol de administrador?' : '¿Dar el rol de administrador?'}
-        visible={Boolean(adminToggleTarget)}
-      />
+      {/* Otorgar no borra nada: solo quitar va en rojo. */}
+      {adminToggleTarget?.roles.includes('admin') ? (
+        <ConfirmDestructiveModal
+          confirmLabel="Quitar rol"
+          description={`${adminToggleTarget.name} ${adminToggleTarget.surname} va a perder el acceso al modo administración.`}
+          idPrefix="admin-users-admin-toggle-modal"
+          loading={revokeAdmin.isPending}
+          onCancel={() => setAdminToggleTarget(null)}
+          onConfirm={handleConfirmAdminToggle}
+          title="¿Quitar el rol de administrador?"
+          visible
+        />
+      ) : (
+        <ConfirmModal
+          confirmLabel="Dar rol"
+          description={adminToggleTarget ? `${adminToggleTarget.name} ${adminToggleTarget.surname} va a poder entrar al modo administración y gestionar la plataforma.` : ''}
+          idPrefix="admin-users-admin-toggle-modal"
+          loading={grantAdmin.isPending}
+          onCancel={() => setAdminToggleTarget(null)}
+          onConfirm={handleConfirmAdminToggle}
+          title="¿Dar el rol de administrador?"
+          visible={Boolean(adminToggleTarget)}
+        />
+      )}
     </View>
   );
 }

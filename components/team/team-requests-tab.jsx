@@ -9,6 +9,7 @@ import { useTeamJoinRequests, useJoinRequestMutations } from '../../hooks/use-jo
 import { ListRow } from '../shared/list-row.jsx';
 import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { Button } from '../shared/button.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 
 // Solicitudes de ingreso, arriba de la lista de la pestaña Corredores y solo
 // para el entrenador dueño — aceptar/rechazar, tap directo sin modal de
@@ -86,6 +87,7 @@ export function TeamJoinRequestsSection({ teamId }) {
   if (loading || requests.length === 0) return null;
 
   return (
+    <Reveal idPrefix="team-requests-reveal">
     <View className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 dark:border-[#4a3413] dark:bg-[#221a0e]" nativeID="team-requests-section" testID="team-requests-section">
       {requests.map((request, index) => (
         <JoinRequestRow
@@ -99,5 +101,6 @@ export function TeamJoinRequestsSection({ teamId }) {
         />
       ))}
     </View>
+    </Reveal>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
+import { useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
@@ -25,6 +26,7 @@ import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ListRow } from '../shared/list-row.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
 import { SessionHero, SessionPlan, sessionDayLabel } from './session-hero.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
@@ -63,6 +65,11 @@ function TrainerSessionPreStartScreenContent() {
   const teamId = pendingSession?.teamId ?? null;
   const groupId = pendingSession?.groupId ?? null;
   const { members, loading: rosterLoading, error: rosterError } = useTeamRoster(teamId, groupId ? [groupId] : []);
+  const queryClient = useQueryClient();
+  const retryRoster = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['team-users', teamId] }),
+    queryClient.invalidateQueries({ queryKey: ['group-users'] }),
+  ]);
   const trainerUserId = useAuthStore((s) => s.userId);
   const { user: trainerUser } = useUser(trainerUserId);
   // El entrenador puede figurar en el roster del grupo (es dueño del equipo,
@@ -135,11 +142,11 @@ function TrainerSessionPreStartScreenContent() {
           title="Sesión"
         />
         <SessionHero
-          figure={pendingSession.presencialTimeFrom || 'Sin horario'}
-          figureDetail={pendingSession.presencialTimeFrom && pendingSession.presencialTimeTo ? `hasta las ${pendingSession.presencialTimeTo}` : null}
+          figure={pendingSession.timeFrom?.slice(0, 5) || 'Sin horario'}
+          figureDetail={pendingSession.timeFrom && pendingSession.timeTo ? `hasta las ${pendingSession.timeTo.slice(0, 5)}` : null}
           idPrefix="trainer-session-pre-start-screen"
           label={sessionDayLabel(pendingSession.date)}
-          location={pendingSession.presencialLocation}
+          location={pendingSession.location}
           name={pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
           note={isWeb ? 'Se abre desde la app del teléfono, que usa el GPS.' : null}
           scope={[pendingSession.teamName, pendingSession.groupName, 'Presencial']}
@@ -165,7 +172,7 @@ function TrainerSessionPreStartScreenContent() {
                 />
               ) : null}
               {rosterLoading ? <ActivityIndicator color={colors.accent} size="small" />
-                : rosterError ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-error" testID="trainer-session-pre-start-screen-participants-error">No pudimos cargar los participantes.</Text>
+                : rosterError ? <ErrorState idPrefix="trainer-session-pre-start-screen-participants-error" message="No pudimos cargar los participantes." onRetry={retryRoster} />
                   : sortedMembers.length === 0 ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-empty" testID="trainer-session-pre-start-screen-participants-empty">Todavía no hay corredores en este grupo.</Text>
                     : visibleMembers.map((member) => {
                       const rowId = `trainer-session-pre-start-screen-participant-${member.userId}`;

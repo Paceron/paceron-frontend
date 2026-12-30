@@ -62,7 +62,7 @@ export function VoiceAnnotationControls({ text, onAppendText }) {
   return (
     <View nativeID="session-review-voice-controls" testID="session-review-voice-controls">
       <View className="flex-row flex-wrap items-center gap-2" nativeID="session-review-voice-controls-row" testID="session-review-voice-controls-row">
-        <Button disabled={!dictationEnabled} icon={dictation.listening ? 'stop' : 'microphone-outline'} idPrefix="session-review-voice-dictate-button" label={dictation.listening ? 'Terminar dictado' : 'Dictar'} level={dictation.listening ? 'danger' : 'quiet'} onPress={handleToggleDictation} size="sm" />
+        <Button disabled={!dictationEnabled} icon={dictation.listening ? 'stop' : 'microphone-outline'} idPrefix="session-review-voice-dictate-button" label={dictation.listening ? 'Terminar dictado' : 'Dictar'} level={dictation.listening ? 'tonal' : 'quiet'} onPress={handleToggleDictation} size="sm" />
         <Button disabled={!hasText && !speaking} icon={speaking ? 'stop' : 'volume-high'} idPrefix="session-review-voice-speak-button" label={speaking ? 'Detener' : 'Escuchar'} onPress={handleToggleSpeak} size="sm" />
         {dictation.listening ? <Text className="min-w-0 flex-1 text-xs text-muted-light dark:text-slate-400" nativeID="session-review-voice-controls-hint" testID="session-review-voice-controls-hint">{dictation.interim ? `“${dictation.interim}”` : 'Escuchando…'}</Text> : null}
       </View>

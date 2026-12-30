@@ -26,6 +26,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ListRow } from '../shared/list-row.jsx';
 import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 
 function PendingInviteRow({ groupName, invite, first }) {
   const slug = invite.email.replace(/[^a-z0-9]+/gi, '-');
@@ -46,7 +47,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
   const { user } = useUser(userId);
   const { team, loading: loadingTeam } = useTeam(teamId);
   const { groups } = useGroups(teamId, user?.userId);
-  const { invitations, loading: loadingInvitations } = useTeamInvitations(teamId);
+  const { invitations, loading: loadingInvitations, error: invitationsError, refetch: refetchInvitations, fetching: fetchingInvitations } = useTeamInvitations(teamId);
   const { sendInvite } = useInvitationMutations();
 
   const [draftInvites, setDraftInvites] = useState([]);
@@ -133,7 +134,9 @@ function InviteTeamMembersScreenContent({ teamId }) {
         </SectionCard>
 
         <SectionCard scope="invite-pending" title="Invitaciones enviadas">
-          {invitations.length === 0 ? (
+          {invitationsError && invitations.length === 0 ? (
+            <ErrorState idPrefix="invite-pending-error" message="No pudimos cargar las invitaciones." onRetry={refetchInvitations} retrying={fetchingInvitations} />
+          ) : invitations.length === 0 ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="invite-pending-empty" testID="invite-pending-empty">
               Todavía no invitaste a nadie a este equipo.
             </Text>

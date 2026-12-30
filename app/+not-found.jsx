@@ -1,36 +1,25 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../theme/colors.js';
 import { PaceronBrand } from '../components/brand/paceron-brand.jsx';
+import { Button } from '../components/shared/button.jsx';
+import { PageReveal } from '../components/shared/page-reveal.jsx';
 
 export default function NotFoundScreen() {
   const router = useRouter();
-  const colors = useThemeColors();
 
   return (
-    <SafeAreaView className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" edges={['top', 'bottom']} nativeID="not-found-screen" testID="not-found-screen">
-      <PaceronBrand size={16} style={{ marginBottom: 24 }} />
-
-      <View className="mb-5 h-16 w-16 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID="not-found-screen-icon-wrapper" testID="not-found-screen-icon-wrapper">
-        <MaterialCommunityIcons color={colors.accent} name="map-marker-question-outline" size={32} />
-      </View>
-
-      <Text className="mb-2 text-center text-xl font-bold text-on-light dark:text-white" nativeID="not-found-screen-title" testID="not-found-screen-title">Página no encontrada</Text>
-      <Text className="mb-8 max-w-sm text-center text-sm leading-5 text-muted-light dark:text-slate-400" nativeID="not-found-screen-subtitle" testID="not-found-screen-subtitle">
-        La ruta que buscás no existe o cambió de lugar.
-      </Text>
-
-      <Pressable
-        className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 hover:bg-primary-hover active:bg-primary-press"
-        nativeID="not-found-screen-home-button"
-        onPress={() => router.replace('/')}
-        testID="not-found-screen-home-button"
-      >
-        <MaterialCommunityIcons color={colors.onPrimary} name="home-outline" size={16} />
-        <Text className="text-sm font-semibold text-on-primary" nativeID="not-found-screen-home-button-label" testID="not-found-screen-home-button-label">Volver al inicio</Text>
-      </Pressable>
+    <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="not-found-screen" testID="not-found-screen">
+      <PageReveal idPrefix="not-found-screen-page-reveal">
+        <SafeAreaView className="flex-1 items-center justify-center px-6" edges={[]} nativeID="not-found-screen-content" testID="not-found-screen-content">
+          <PaceronBrand size={16} style={{ marginBottom: 24 }} />
+          <Text accessibilityRole="header" className="mb-2 text-center text-2xl text-on-light dark:text-white" nativeID="not-found-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="not-found-screen-title">Página no encontrada</Text>
+          <Text className="mb-8 max-w-sm text-center text-sm leading-5 text-muted-light dark:text-slate-400" nativeID="not-found-screen-subtitle" testID="not-found-screen-subtitle">
+            La ruta que buscás no existe o cambió de lugar.
+          </Text>
+          <Button icon="home-outline" idPrefix="not-found-screen-home-button" label="Volver al inicio" level="primary" onPress={() => router.replace('/')} />
+        </SafeAreaView>
+      </PageReveal>
     </SafeAreaView>
   );
 }

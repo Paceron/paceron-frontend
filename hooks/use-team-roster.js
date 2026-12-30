@@ -72,5 +72,7 @@ export function useTeamRoster(teamId, groupIds = [], { enabled = true } = {}) {
     })
     .filter(Boolean);
 
-  return { members, loading, error };
+  const refetch = () => Promise.all([teamUsersQuery.refetch(), ...groupUsersQueries.map((q) => q.refetch()), usersQuery.refetch()]);
+
+  return { members, loading, error, refetch };
 }
