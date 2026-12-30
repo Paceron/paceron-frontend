@@ -3,7 +3,7 @@ import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 
-export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', onBack = null }) {
+export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', onBack = null, tabs = false }) {
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -16,10 +16,10 @@ export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', 
         <ScreenHeader backLabel="Mi perfil" idPrefix={idPrefix} onBack={onBack ?? undefined} title="Finanzas" />
 
         <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>
-          <View className="mb-5 flex-row gap-2" nativeID={`${idPrefix}-tabs`} testID={`${idPrefix}-tabs`}>
+          {tabs ? <View className="mb-5 flex-row gap-2" nativeID={`${idPrefix}-tabs`} testID={`${idPrefix}-tabs`}>
             <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-1`} rounded="rounded-xl" testID={`${idPrefix}-tab-1`} width={110} />
             <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-2`} rounded="rounded-xl" testID={`${idPrefix}-tab-2`} width={110} />
-          </View>
+          </View> : null}
 
           <SkeletonBlock height={150} nativeID={`${idPrefix}-chart`} rounded="rounded-2xl" testID={`${idPrefix}-chart`} width="100%" />
 

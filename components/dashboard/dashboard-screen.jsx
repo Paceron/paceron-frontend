@@ -31,6 +31,7 @@ import {
 import { defaultDashboardDateRange } from '../../utils/date-field-format.js';
 import { defaultGranularity, rangeText } from '../../utils/dashboard-filter-bar.js';
 import { availableMetricKinds } from '../../utils/dashboard-filter-cascade.js';
+import { isSameId } from '../../utils/id-match.js';
 import { resolveDashboardRange } from '../../utils/dashboard-range.js';
 import { ComparisonStrip } from './comparison-strip.jsx';
 import { DashboardBody } from './dashboard-body.jsx';
@@ -79,6 +80,7 @@ export function DashboardScreen({ teamId }) {
   const isNarrow = useIsNarrowWeb();
   const activeRole = useAuthStore((state) => state.activeRole);
   const isTrainer = activeRole === 'trainer';
+  const userId = useAuthStore((state) => state.userId);
   const [activeDashboardTab, setActiveDashboardTab] = useState('metrics');
   // Sub-pestaña de Métricas (KPIs | Gráficos). Vive acá y no solo dentro del
   // panel porque decide qué queries se habilitan: los KPIs se cargan al entrar,
@@ -136,11 +138,14 @@ export function DashboardScreen({ teamId }) {
     setApplied((current) => ({ ...current, kind: '' }));
   }, [applied.kind, exercises, filtersData]);
 
+  // El corredor ve sus series. Quien administra el equipo y está mirando como
+  // corredor no figura entre los corredores: ahí no hay series propias que pedir.
+  const ownAthleteId = (filtersData?.athletes ?? []).some((athlete) => isSameId(athlete.id, userId)) ? userId : null;
   const scope = useMemo(
     () => ({
       teamId,
       groupId: applied.groupId || null,
-      athleteUserId: applied.athleteUserId || null,
+      athleteUserId: isTrainer ? applied.athleteUserId || null : ownAthleteId,
       exerciseId: applied.exerciseId || null,
       // `kind` y `exercise_id` son excluyentes en el backend
       // (resolveExerciseFilter): con un ejercicio elegido, el tipo ya viene
@@ -154,7 +159,7 @@ export function DashboardScreen({ teamId }) {
       to: applied.to,
       tolerance: DEFAULT_TOLERANCE,
     }),
-    [teamId, applied, appliedRange],
+    [teamId, applied, appliedRange, isTrainer, ownAthleteId],
   );
 
   // `from` es obligatorio en los cinco GET de métricas (MISSING_FROM es uno de los
@@ -606,7 +611,7 @@ function ScreenBody({
   onResetFilters,
   filtered,
 }) {
-  if (filtersLoading) return <StateSkeleton />;
+  if (filtersLoading) return <StateSkeleton filters />;
   if (error) return <DashboardErrorState error={error} onRetry={onRetry} />;
   // `date_range: null` es "el scope no tiene ninguna sesión registrada", que es
   // un estado distinto de "hay datos acotados" — por eso el primer uso tiene su

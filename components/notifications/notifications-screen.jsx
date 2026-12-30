@@ -138,9 +138,10 @@ function MyJoinRequestsSection() {
 function TrainerPendingRequestsSection() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
-  const { teams } = useTeams();
+  const { teams, loading: loadingTeams } = useTeams();
   const administeredTeamIds = selectAdministeredTeams(teams, userId).map((t) => t.id);
-  const { byTeamId, loading, error, refetch } = useTeamsJoinRequestsMap(administeredTeamIds);
+  const { byTeamId, loading: loadingRequests, error, refetch } = useTeamsJoinRequestsMap(administeredTeamIds);
+  const loading = loadingTeams || loadingRequests;
 
   const allPending = administeredTeamIds.flatMap((teamId) => byTeamId.get(teamId) ?? []);
 

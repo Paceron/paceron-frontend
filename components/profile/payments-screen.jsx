@@ -247,6 +247,7 @@ function PaymentsScreenContent() {
   if (permissionsLoading) {
     return (
       <PaymentsScreenSkeleton
+        tabs={activeRole === 'trainer'}
         onBack={from === 'profile' ? () => router.back() : null}
       />
     );

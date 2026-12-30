@@ -304,8 +304,12 @@ Compacta, cada ícono muestra su nombre con el mouse o el teclado. Notificacione
 ### Estados
 Toda vista con datos define cuatro: cargando (`Skeleton`), vacío (con la acción que lo resuelve), error (`ErrorState`, con reintento) y con datos.
 
+**Esperas.** La silueta de carga tiene la forma de lo que viene (`skeleton.jsx`). Si ya había algo en pantalla, se deja atenuado con una línea que avanza (`updating-region.jsx`), nunca un velo encima. No se dice "no tenés nada" hasta saberlo. Una foto aparece sobre las iniciales, sin hueco (`photo-layer.jsx`).
+
 ### Motion
 De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-motion`. La portada puede llegar a 800 ms en sus escenas y tiene una animación continua, la pista; ninguna otra pantalla.
+
+Cambiar de rol es cambiar de andarivel: el color del rol nuevo entra desde su lado, dice quién sos ahora y sigue de largo (`role-switch-overlay.jsx`, cerca de un segundo).
 
 ## Do's and Don'ts
 

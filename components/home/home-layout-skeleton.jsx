@@ -1,23 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
-import { useThemeColors } from '../../theme/colors.js';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { isWeb } from '../../utils/platform.js';
 
 // Cubre el Home mientras carga, con la misma grilla que cada rol: las tarjetas
 // reales siguen montadas debajo para que sus consultas arranquen.
-//
-// El color va por `style`: no se puede depender de que NativeWind aplique clases
-// sobre el Animated.View del shimmer.
 export function HomeLayoutSkeleton({ visible, role = 'runner', idPrefix = 'home-loading' }) {
-  const colors = useThemeColors();
   const wide = useContentIsWide();
 
   if (!visible) return null;
 
-  const blockStyle = { backgroundColor: colors.surfaceContainerHigh, borderRadius: 16 };
   const block = (id, height) => (
-    <SkeletonBlock height={height} nativeID={`${idPrefix}-skeleton-${id}`} rounded="rounded-2xl" style={blockStyle} testID={`${idPrefix}-skeleton-${id}`} width="100%" />
+    <SkeletonBlock height={height} nativeID={`${idPrefix}-skeleton-${id}`} rounded="rounded-2xl" testID={`${idPrefix}-skeleton-${id}`} width="100%" />
   );
   // Dos tercios y un tercio; en angosto, una debajo de la otra.
   const columns = (main, side) => (
@@ -43,7 +37,7 @@ export function HomeLayoutSkeleton({ visible, role = 'runner', idPrefix = 'home-
         testID={`${idPrefix}-skeleton-content`}
       >
         <SkeletonPulse className="gap-4" nativeID={`${idPrefix}-skeleton-pulse`} testID={`${idPrefix}-skeleton-pulse`}>
-          <SkeletonBlock height={32} nativeID={`${idPrefix}-skeleton-greeting`} rounded="rounded-lg" style={{ ...blockStyle, borderRadius: 8 }} testID={`${idPrefix}-skeleton-greeting`} width="52%" />
+          <SkeletonBlock height={32} nativeID={`${idPrefix}-skeleton-greeting`} rounded="rounded-lg" testID={`${idPrefix}-skeleton-greeting`} width="52%" />
           {block('banner', 150)}
           {role === 'trainer' ? (
             <>
