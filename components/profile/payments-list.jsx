@@ -2,8 +2,9 @@ import { Text, View } from 'react-native';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { Button } from '../shared/button.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
+import { PaymentsHistoryItems } from './payments-history-list.jsx';
 import { InfoHint } from '../dashboard/info-hint.jsx';
-import { HISTORY_COLUMNS, HISTORY_COLUMNS_NARROW, PaymentRow, RECEIVED_COLUMNS, RECEIVED_COLUMNS_NARROW } from './payment-row.jsx';
+import { PaymentRow, RECEIVED_COLUMNS, RECEIVED_COLUMNS_NARROW } from './payment-row.jsx';
 
 const EMPTY_TEXT = {
   received: 'Todavía no hay cobros para mostrar.',
@@ -15,8 +16,8 @@ const FILTERED_EMPTY_TEXT = {
   history: 'No hay pagos con estos filtros.',
 };
 
-// Lista paginada de pagos: una tabla con encabezado en todos los anchos. En web
-// angosta y nativo lleva menos columnas (ver *_COLUMNS_NARROW en payment-row.jsx).
+// Lista paginada. Los cobros van en tabla (en angosto con menos columnas, ver
+// payment-row.jsx); los pagos propios, agrupados por año.
 export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadingMore, failed, onRetry, isWide, onReceipt, receiptBusyId, onClearFilters }) {
   const scope = `payments-list-${variant}`;
 
@@ -41,10 +42,17 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
     );
   }
 
-  const received = variant === 'received';
-  const wideColumns = received ? RECEIVED_COLUMNS : HISTORY_COLUMNS;
-  const narrowColumns = received ? RECEIVED_COLUMNS_NARROW : HISTORY_COLUMNS_NARROW;
-  const columns = isWide ? wideColumns : narrowColumns;
+  const more = hasMore ? <Button className="mt-3 self-center" idPrefix={`${scope}-load-more`} label="Cargar más" loading={loadingMore} onPress={loadMore} /> : null;
+  if (variant === 'history') {
+    return (
+      <View nativeID={scope} testID={scope}>
+        <PaymentsHistoryItems items={items} onReceipt={onReceipt} partial={hasMore || Boolean(onClearFilters)} receiptBusyId={receiptBusyId} />
+        {more}
+      </View>
+    );
+  }
+
+  const columns = isWide ? RECEIVED_COLUMNS : RECEIVED_COLUMNS_NARROW;
   const compact = !isWide;
 
   return (
@@ -63,11 +71,11 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
           ))}
         </View>
         {items.map((payment) => (
-          <PaymentRow key={payment.id} isWide={isWide} onReceipt={onReceipt} payment={payment} receiptBusy={receiptBusyId === payment.id} variant={variant} />
+          <PaymentRow key={payment.id} isWide={isWide} payment={payment} />
         ))}
       </View>
 
-      {hasMore ? <Button className="mt-3 self-center" idPrefix={`${scope}-load-more`} label="Cargar más" loading={loadingMore} onPress={loadMore} /> : null}
+      {more}
     </View>
   );
 }

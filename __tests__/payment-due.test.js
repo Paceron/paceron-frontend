@@ -1,4 +1,4 @@
-import { HOME_DUE_WINDOW_DAYS, dueCardVariant, dueTone, homeDuePayments, isPayableUpcoming, paymentProfileForRole, payRouteFor } from '../utils/payment-due.js';
+import { HOME_DUE_WINDOW_DAYS, dueCardVariant, dueTone, dueWhen, homeDuePayments, isPayableUpcoming, owedSummary, payRouteFor, paymentProfileForRole, paymentsByYear } from '../utils/payment-due.js';
 
 const NOW = new Date('2026-11-03T15:00:00Z');
 const item = (over) => ({ key: 'k', type: 'trainer_payment', teamId: 7, dueDate: '2026-11-20T00:00:00Z', overdue: false, ...over });
@@ -80,5 +80,30 @@ describe('paymentProfileForRole', () => {
     expect(paymentProfileForRole('trainer')).toBe('entrenador');
     expect(paymentProfileForRole('runner')).toBe('corredor');
     expect(paymentProfileForRole(undefined)).toBe('corredor');
+  });
+});
+
+describe('lo que se debe, en palabras', () => {
+  const now = new Date('2026-12-30T15:00:00Z');
+  const item = (dueDate, extra = {}) => ({ dueDate, amount: 5000, title: 'Animals', overdue: new Date(dueDate) < now, overdueCount: 0, ...extra });
+  test('dueWhen habla de días y corta en hora argentina', () => {
+    expect(dueWhen(item('2026-12-30T20:00:00Z'), now)).toBe('Vence hoy');
+    expect(dueWhen(item('2026-12-31T20:00:00Z'), now)).toBe('Vence mañana');
+    expect(dueWhen(item('2027-01-09T20:00:00Z'), now)).toBe('Vence en 10 días');
+    expect(dueWhen(item('2027-03-09T20:00:00Z'), now)).toBe('Vence el 09/03/2027');
+    expect(dueWhen(item('2026-12-29T20:00:00Z'), now)).toBe('Venció ayer');
+    expect(dueWhen(item('2026-10-23T12:00:00Z', { overdueCount: 3 }), now)).toBe('3 cuotas vencidas, desde el 23/10/2026');
+    expect(dueWhen({}, now)).toBe('');
+  });
+  test('owedSummary suma solo lo que apura', () => {
+    expect(owedSummary([item('2026-12-20T12:00:00Z'), item('2027-01-02T12:00:00Z'), item('2027-03-02T12:00:00Z')], now)).toMatchObject({ tone: 'due', label: 'Próximos pagos', amount: 10000, detail: '2 cuotas' });
+    expect(owedSummary([item('2027-03-09T20:00:00Z')], now)).toMatchObject({ tone: 'ok', label: 'Estás al día', amount: null, detail: 'Lo próximo es Animals: vence el 09/03/2027.' });
+    expect(owedSummary([], now).detail).toBe('No tenés cuotas por pagar.');
+  });
+  test('paymentsByYear no muestra un total que puede ser parcial', () => {
+    const pay = (createdAt, status = 'approved') => ({ createdAt, status, amount: 100 });
+    const list = [pay('2026-12-01T12:00:00Z'), pay('2026-11-01T12:00:00Z', 'rejected'), pay('2025-11-01T12:00:00Z')];
+    expect(paymentsByYear(list).map((g) => [g.year, g.items.length, g.total])).toEqual([[2026, 2, 100], [2025, 1, 100]]);
+    expect(paymentsByYear(list, { partial: true }).map((g) => g.total)).toEqual([100, null]);
   });
 });

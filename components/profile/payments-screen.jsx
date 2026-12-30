@@ -30,7 +30,7 @@ import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PaymentsChartCard, PaymentsHero, PaymentsMonthAccount, PaymentsTeamsCard } from './payments-dashboard.jsx';
 import { PaymentsFilters, PaymentsHistoryFilters } from './payments-filters.jsx';
 import { PaymentsList } from './payments-list.jsx';
-import { PaymentsUpcomingCard } from './payments-upcoming-card.jsx';
+import { PaymentsOwedCard } from './payments-owed-card.jsx';
 import { PaymentsScreenSkeleton } from './payments-screen-skeleton.jsx';
 
 // Cuántos meses corre la ventana del gráfico cada flecha: los mismos que muestra.
@@ -338,11 +338,15 @@ function PaymentsScreenContent() {
             </View>
           </>
         ) : (
-          <>
-            <PaymentsUpcomingCard confirmingKey={confirmingKey} failed={upcoming.failed} items={upcoming.items} loading={upcoming.loading} onPay={startUpcomingCheckout} onRetry={() => upcoming.refetch()} payingKey={payingKey} />
-            <PaymentsHistoryFilters isWide={isWide} onChangeStatus={setHistoryStatus} onChangeType={setHistoryType} showSubscriptions={isTrainer} status={historyStatus} type={historyType} />
-            {list}
-          </>
+          <View className={isWide ? 'flex-row items-start gap-5' : ''} nativeID="payments-screen-history-columns" testID="payments-screen-history-columns">
+            <View className={isWide ? 'w-[400px]' : ''} nativeID="payments-screen-owed" testID="payments-screen-owed">
+              <PaymentsOwedCard confirmingKey={confirmingKey} failed={upcoming.failed} items={upcoming.items} loading={upcoming.loading} onPay={startUpcomingCheckout} onRetry={() => upcoming.refetch()} payingKey={payingKey} />
+            </View>
+            <View className={isWide ? 'min-w-0 flex-1' : ''} nativeID="payments-screen-history" testID="payments-screen-history">
+              <PaymentsHistoryFilters isWide={isWide} onChangeStatus={setHistoryStatus} onChangeType={setHistoryType} showSubscriptions={isTrainer} status={historyStatus} type={historyType} />
+              {list}
+            </View>
+          </View>
         )}
 
         {checkoutData && (

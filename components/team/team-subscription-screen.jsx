@@ -168,7 +168,8 @@ function TeamSubscriptionScreenContent({ teamId }) {
     Toast.show({ type: 'error', text1: 'Error en el checkout', text2: error?.message });
   };
 
-  const isFree = !membershipFee;
+  // Que hoy no cobre no borra lo que ya se debía: eso se sigue pudiendo pagar.
+  const isFree = !membershipFee && !hasDebt && !nextInstallment;
 
   return (
     <PageReveal idPrefix="team-subscription-screen-page-reveal">
@@ -217,22 +218,22 @@ function TeamSubscriptionScreenContent({ teamId }) {
             </SkeletonPulse>
           ) : isFree ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
-              {hasDebt
-                ? 'El equipo ya no cobra cuota mensual, pero te quedaron cuotas anteriores sin pagar. Desde la app no se pueden pagar: consultalo con tu entrenador.'
-                : 'Este equipo no cobra cuota mensual. No tenés nada que pagar.'}
+              Este equipo no cobra cuota mensual. No tenés nada que pagar.
             </Text>
           ) : (
             <View nativeID="team-subscription-screen-detail" testID="team-subscription-screen-detail">
               <StatusBadge hasDebt={hasDebt} status={status} />
 
-              <View className="mt-4 flex-row items-baseline gap-1" nativeID="team-subscription-screen-price-row" testID="team-subscription-screen-price-row">
-                <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
-                  {formatMonthlyFee(membershipFee)}
-                </Text>
-                <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
-                  /mes
-                </Text>
-              </View>
+              {membershipFee ? (
+                <View className="mt-4 flex-row items-baseline gap-1" nativeID="team-subscription-screen-price-row" testID="team-subscription-screen-price-row">
+                  <Text className="text-3xl font-bold text-on-light dark:text-white" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
+                    {formatMonthlyFee(membershipFee)}
+                  </Text>
+                  <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
+                    /mes
+                  </Text>
+                </View>
+              ) : null}
 
               <View className="mt-4 border-t border-line-light pt-2 dark:border-slate-800" nativeID="team-subscription-screen-details" testID="team-subscription-screen-details">
                 <DetailRow id="paid" label="Cuotas pagadas" value={String(paidInstallments)} />
@@ -246,7 +247,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
 
               {hasDebt && (
                 <Text className="mt-3 text-[13px] font-semibold leading-5 text-amber-800 dark:text-amber-400" nativeID="team-subscription-screen-debt-hint" testID="team-subscription-screen-debt-hint">
-                  Tu cuota está vencida. Mientras tengas deuda no vas a poder salir del equipo.
+                  {membershipFee ? 'Tu cuota está vencida.' : 'El equipo ya no cobra, pero te quedó una cuota de antes sin pagar.'} Mientras tengas deuda no vas a poder salir del equipo.
                 </Text>
               )}
 

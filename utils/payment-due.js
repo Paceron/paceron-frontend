@@ -2,6 +2,8 @@
 // GET /payments/upcoming (toUpcomingPaymentModel): la próxima cuota sin pagar
 // de cada equipo y de cada tier del usuario.
 
+import { formatDueDate } from './payments-summary.js';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // El corredor ya no tiene tiers (Gap 42 del backend: su monetización es por
@@ -56,4 +58,47 @@ export function payRouteFor(item) {
   }
   if (item.teamId == null) return null;
   return { pathname: '/teams/[teamId]/subscription', params: { teamId: String(item.teamId), pay: '1' } };
+}
+
+// Cuándo vence, dicho como lo diría una persona. El día se corta en hora
+// argentina, igual que formatDueDate.
+export function dueWhen(item, now = new Date()) {
+  const dayOf = (time) => Math.floor((time - 3 * 60 * 60 * 1000) / DAY_MS);
+  const due = item?.dueDate ? new Date(item.dueDate).getTime() : NaN;
+  if (!Number.isFinite(due)) return '';
+  const days = dayOf(due) - dayOf(now.getTime());
+  if (item.overdueCount > 1) return `${item.overdueCount} cuotas vencidas, desde el ${formatDueDate(item.dueDate)}`;
+  if (days < 0) return days === -1 ? 'Venció ayer' : `Venció hace ${-days} días`;
+  if (days === 0) return 'Vence hoy';
+  if (days === 1) return 'Vence mañana';
+  return days <= 30 ? `Vence en ${days} días` : `Vence el ${formatDueDate(item.dueDate)}`;
+}
+
+// Lo que se dice arriba de todo en Pagos: si hay algo que pagar ya, cuánto; si
+// no, que está al día y cuándo es lo próximo. El monto es el de la cuota que sigue
+// en cada equipo: con varias vencidas no alcanza para ponerse al día, y no lo dice.
+export function owedSummary(items, now = new Date()) {
+  const list = items ?? [];
+  const current = list.filter((item) => dueTone(item, now) !== 'normal');
+  if (current.length) {
+    return { tone: 'due', label: current.length === 1 ? 'Próximo pago' : 'Próximos pagos', amount: current.reduce((sum, item) => sum + (Number(item.amount) || 0), 0), detail: current.length === 1 ? dueWhen(current[0], now) : `${current.length} cuotas` };
+  }
+  const next = list[0];
+  return { tone: 'ok', label: 'Estás al día', amount: null, detail: next ? `Lo próximo es ${next.title || 'una cuota'}: ${dueWhen(next, now).toLowerCase()}.` : 'No tenés cuotas por pagar.' };
+}
+
+// Pagos agrupados por año, con lo pagado en cada uno. El total sale solo si el
+// año está completo: con páginas sin cargar o filtros puestos sería otro número.
+export function paymentsByYear(items, { partial = false } = {}) {
+  const groups = [];
+  (items ?? []).forEach((item) => {
+    const year = new Date(item.createdAt).getFullYear();
+    const last = groups[groups.length - 1];
+    if (last?.year === year) last.items.push(item);
+    else groups.push({ year, items: [item] });
+  });
+  return groups.map((group, index) => ({
+    ...group,
+    total: partial && index === groups.length - 1 ? null : group.items.filter((item) => item.status === 'approved').reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
+  }));
 }
