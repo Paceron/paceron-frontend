@@ -328,7 +328,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
     if (!trimmed) return null;
     const ms = parseClockToMs(trimmed);
     if (ms == null) {
-      setError(`${label}: usá dígitos — el formato se arma solo (ej. 330 → 3:30).`);
+      setError(`${label}: escribí solo números, por ejemplo 330 para 3:30.`);
       return undefined;
     }
     return ms;

@@ -11,7 +11,7 @@ import { isWeb } from '../../utils/platform.js';
 // que labels largos ocupen dos líneas en la grilla angosta del Home sin
 // truncarse. Los defaults conservan el uso del dashboard.
 //
-// NO reusa `components/shared/stat-tile.jsx`: ese no tiene slot de unidad, ni
+// Pieza propia y no `FigureStrip`: ese no tiene slot de unidad, ni
 // delta, ni veredicto —meterlos ahí sería agregar props que ninguna de sus
 // pantallas actuales necesita, y el resultado sería el mismo componente con la
 // mitad de las ramas muertas.

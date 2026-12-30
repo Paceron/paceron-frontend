@@ -375,7 +375,7 @@ export function DashboardScreen({ teamId }) {
     ].filter(Boolean);
 
     return {
-      title: selectedExercise?.name ? `Rendimiento — ${selectedExercise.name}` : 'Rendimiento del período',
+      title: selectedExercise?.name ? `Rendimiento, ${selectedExercise.name}` : 'Rendimiento del período',
       subtitle: describeScope(isTrainer, selectedExercise, effectiveKind),
       filters,
       meta: [

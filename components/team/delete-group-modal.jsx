@@ -38,7 +38,7 @@ export function DeleteGroupModal({ visible, groupName, onCancel, onConfirm }) {
           </View>
 
           <Text nativeID="delete-group-modal-description" testID="delete-group-modal-description" className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300">
-            Vas a eliminar &quot;{groupName}&quot; de forma permanente. Los corredores de este grupo pasan al grupo principal — esta acción no se puede deshacer.
+            Vas a eliminar &quot;{groupName}&quot; de forma permanente. Los corredores de este grupo pasan al grupo principal. No se puede deshacer.
           </Text>
 
           <View nativeID="delete-group-modal-actions" testID="delete-group-modal-actions" className="flex-row gap-3">

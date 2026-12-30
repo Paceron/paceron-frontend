@@ -39,7 +39,7 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
   // es un anti-patrón de React — puede disparar el warning "Cannot
   // update a component while rendering a different component").
   useEffect(() => {
-    if (!session.token) onError?.(new Error('Sesión inválida — no se pudo abrir el checkout.'));
+    if (!session.token) onError?.(new Error('No se pudo abrir el pago. Volvé a iniciar sesión.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

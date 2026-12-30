@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, TextInput, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { validateEmailFormat } from '../../utils/email-validators.js';
@@ -81,7 +80,6 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="invite-member-modal-backdrop" onPress={handleClose} testID="invite-member-modal-backdrop">
         <Pressable className="relative w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="invite-member-modal-card" onPress={() => {}} ref={cardRef} testID="invite-member-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="invite-member-modal-header" testID="invite-member-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="account-plus" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="invite-member-modal-title" testID="invite-member-modal-title">
               Invitar corredor
             </Text>

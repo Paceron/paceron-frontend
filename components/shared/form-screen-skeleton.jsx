@@ -33,7 +33,7 @@ export function FormScreenSkeleton({ idPrefix = 'form-screen', onBack }) {
           <FormScreenHeader idPrefix={`${idPrefix}-skeleton`} onBack={onBack} />
           {[0, 1].map((section) => (
             <View
-              className="mb-4 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-slate-700 dark:bg-surface-2"
+              className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface-2"
               key={section}
               nativeID={`${idPrefix}-skeleton-section-${section}`}
               testID={`${idPrefix}-skeleton-section-${section}`}

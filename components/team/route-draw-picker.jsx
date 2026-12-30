@@ -233,9 +233,9 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
             nativeID="route-draw-picker-meta-label"
             testID="route-draw-picker-meta-label"
           >
-            {formatMeters(picker.limitStatus.totalMeters)} · {picker.limitStatus.vertexCount} punto(s)
-            {picker.limitStatus.exceedsLength ? ' — supera 100km' : ''}
-            {picker.limitStatus.exceedsVertices ? ' — supera 500 puntos' : ''}
+            {formatMeters(picker.limitStatus.totalMeters)} · {picker.limitStatus.vertexCount} puntos
+            {picker.limitStatus.exceedsLength ? ', supera los 100 km' : ''}
+            {picker.limitStatus.exceedsVertices ? ', supera los 500 puntos' : ''}
           </Text>
         </View>
 

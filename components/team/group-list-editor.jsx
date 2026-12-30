@@ -42,7 +42,7 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
 
       <View className="gap-2" nativeID="group-list-editor-list" testID="group-list-editor-list">
         <View
-          className="flex-row items-center gap-3 rounded-xl border border-primary/30 bg-primary-tint-subtle px-4 py-3 dark:border-primary/20 dark:bg-primary/10"
+          className="flex-row items-center gap-3 rounded-xl border border-line-light px-4 py-3 dark:border-slate-700"
           nativeID="group-list-editor-default-row"
           testID="group-list-editor-default-row"
         >
@@ -54,14 +54,9 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
               <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="group-list-editor-default-row-name" testID="group-list-editor-default-row-name">
                 Grupo principal
               </Text>
-              <View className="rounded-full bg-primary/15 px-2 py-0.5 dark:bg-primary/25" nativeID="group-list-editor-default-row-badge" testID="group-list-editor-default-row-badge">
-                <Text className="text-[11px] font-semibold text-accent-deep dark:text-primary" nativeID="group-list-editor-default-row-badge-label" testID="group-list-editor-default-row-badge-label">
-                  Fijo
-                </Text>
-              </View>
             </View>
             <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="group-list-editor-default-row-hint" testID="group-list-editor-default-row-hint">
-              Se crea automáticamente con el equipo — todo corredor sin grupo elegido cae acá.
+              Se crea con el equipo. Los corredores sin grupo elegido van acá.
             </Text>
           </View>
         </View>
@@ -69,7 +64,7 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
         {groups.map((group) => (
             <View
               key={group.id}
-              className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+              className="flex-row items-center gap-3 rounded-xl border border-line-light px-4 py-3 dark:border-slate-700"
               nativeID={`group-list-editor-row-${group.id}`}
               testID={`group-list-editor-row-${group.id}`}
             >

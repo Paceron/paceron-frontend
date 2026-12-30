@@ -37,7 +37,6 @@ export function TeamInfoModal({ visible, onClose, ownerName, description, requir
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="team-info-modal-backdrop" onPress={onClose} testID="team-info-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="team-info-modal-card" onPress={() => {}} testID="team-info-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="team-info-modal-header" testID="team-info-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="information-outline" size={20} />
             <Text className="flex-1 text-base font-bold text-on-light dark:text-white" nativeID="team-info-modal-title" testID="team-info-modal-title">
               Sobre el equipo
             </Text>

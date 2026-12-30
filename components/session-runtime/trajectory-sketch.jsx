@@ -88,7 +88,7 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
           ● Inicio — ● Fin
         </Text>
         <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID="session-review-trajectory-legend-dims" testID="session-review-trajectory-legend-dims">
-          {formatMeters(metersWide)} × {formatMeters(metersTall)} · {pointCount} punto(s)
+          {formatMeters(metersWide)} × {formatMeters(metersTall)} · {pointCount} puntos
         </Text>
       </View>
     </View>

@@ -35,7 +35,7 @@ export function AchievementDetailModal({ achievement, visible, onClose }) {
                 grande de cerrar". */}
             <IconTooltip idPrefix="achievement-detail-modal-close-button-tooltip" label="Cerrar" position="bottom">
               <Pressable
-                className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
+                className="h-11 w-11 items-center justify-center rounded-xl bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
                 nativeID="achievement-detail-modal-close-button"
                 onPress={onClose}
                 testID="achievement-detail-modal-close-button"
@@ -100,7 +100,7 @@ export function AchievementDetailModal({ achievement, visible, onClose }) {
               ) : (
                 <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="achievement-detail-modal-once-locked" testID="achievement-detail-modal-once-locked">
                   Todavía no lo desbloqueaste
-                  {achievement.threshold != null ? ` — llevás ${achievement.count ?? 0} de ${achievement.threshold}.` : '.'}
+                  {achievement.threshold != null ? `: llevás ${achievement.count ?? 0} de ${achievement.threshold}.` : '.'}
                 </Text>
               )}
             </View>

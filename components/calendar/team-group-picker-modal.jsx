@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { Button } from '../shared/button.jsx';
@@ -13,7 +11,6 @@ import { Button } from '../shared/button.jsx';
 // de eso, solo ahorra el paso manual de ir a Equipos → el equipo → el
 // grupo → Calendario.
 export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, onConfirm, initialTeamId = '', initialGroupId = '' }) {
-  const colors = useThemeColors();
   const [teamId, setTeamId] = useState(initialTeamId);
   const [groupId, setGroupId] = useState(initialGroupId);
   const { groups: groupOptions, loading: groupsLoading, error: groupsError } = useGroups(teamId || null, userId);
@@ -55,7 +52,6 @@ export function TeamGroupPickerModal({ visible, onClose, teamOptions, userId, on
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="team-group-picker-modal-backdrop" onPress={handleClose} testID="team-group-picker-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="team-group-picker-modal-card" onPress={() => {}} testID="team-group-picker-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="team-group-picker-modal-header" testID="team-group-picker-modal-header">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-edit" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="team-group-picker-modal-title" testID="team-group-picker-modal-title">
               Ir al calendario de un grupo
             </Text>

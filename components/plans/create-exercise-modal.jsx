@@ -147,7 +147,6 @@ function ExerciseInfoBox({ idPrefix, onDismiss, onNeverShow }) {
 // salvo nombre), pero dejaba burden al usuario y dejaba campos sin sentido
 // (velocidad en una elongación).
 export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { createExercise, updateExercise } = useExerciseMutations();
   const isEditing = Boolean(exercise);
@@ -322,7 +321,6 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
         <Pressable className="absolute inset-0" nativeID="create-exercise-modal-backdrop" onPress={handleClose} testID="create-exercise-modal-backdrop" />
         <View className="max-h-[90%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-exercise-modal-card" testID="create-exercise-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="create-exercise-modal-header" testID="create-exercise-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name={isEditing ? 'pencil-outline' : 'dumbbell'} size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-exercise-modal-title" testID="create-exercise-modal-title">
               {isEditing ? 'Editar ejercicio' : 'Nuevo ejercicio'}
             </Text>

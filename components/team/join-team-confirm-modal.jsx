@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { Button } from '../shared/button.jsx';
-import { useThemeColors } from '../../theme/colors.js';
 
 // Confirmación antes de pedir unirse a un equipo que COBRA. No cobra nada acá:
 // el pago recién es posible cuando el entrenador acepta la solicitud, porque la
@@ -14,7 +12,6 @@ import { useThemeColors } from '../../theme/colors.js';
 // Equipos gratis no lo abren (ver team-search-screen.jsx) — el flujo de unirse
 // queda idéntico a como era.
 export function JoinTeamConfirmModal({ visible, teamName, membershipFee, onCancel, onConfirm }) {
-  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   const handleConfirm = async () => {
@@ -34,7 +31,6 @@ export function JoinTeamConfirmModal({ visible, teamName, membershipFee, onCance
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="join-team-confirm-modal-backdrop" onPress={handleCancel} testID="join-team-confirm-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="join-team-confirm-modal-card" onPress={() => {}} testID="join-team-confirm-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="join-team-confirm-modal-header" testID="join-team-confirm-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="cash-multiple" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="join-team-confirm-modal-title" testID="join-team-confirm-modal-title">
               Este equipo tiene cuota
             </Text>

@@ -18,12 +18,9 @@ import { Button } from '../shared/button.jsx';
 const ID_PREFIX = 'team-search-preview-modal';
 
 function InfoPill({ colors, icon, label, value, tone = 'neutral', idPrefix }) {
-  const toneClass = tone === 'warning'
-    ? 'border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20'
-    : tone === 'success'
-      ? 'border-accent-deep/40 bg-primary-tint dark:border-primary/40 dark:bg-primary/15'
-      : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
-  const iconColor = tone === 'warning' ? '#d97706' : tone === 'success' ? '#059669' : colors.onSurfaceVariant;
+  const warning = tone === 'warning';
+  const toneClass = warning ? 'border-amber-300 bg-amber-50 dark:border-[#4a3413] dark:bg-[#221a0e]' : 'border-line-light dark:border-slate-700';
+  const iconColor = warning ? colors.warn : colors.onSurfaceVariant;
   return (
     <View className={`min-w-[46%] flex-1 flex-row items-center gap-2 rounded-xl border px-3 py-2 ${toneClass}`} nativeID={idPrefix} testID={idPrefix}>
       <MaterialCommunityIcons color={iconColor} name={icon} size={18} />
@@ -97,32 +94,11 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                 <AvatarPicker accessibilityLabel={`Ícono de ${data?.name ?? 'equipo'}`} idPrefix={`${ID_PREFIX}-avatar`} placeholder="team" size={96} uri={data?.iconUrl} />
               )}
               {data?.iconUrl ? <View className="absolute inset-0 bg-black/25" nativeID={`${ID_PREFIX}-banner-scrim`} testID={`${ID_PREFIX}-banner-scrim`} /> : null}
-              <IconButton className="absolute right-3 top-3" icon="close" idPrefix={`${ID_PREFIX}-close`} label="Cerrar detalle del equipo" onPress={onClose} size={32} variant="neutral" />
+              <IconButton className="absolute right-3 top-3" icon="close" idPrefix={`${ID_PREFIX}-close`} label="Cerrar detalle del equipo" onPress={onClose} size={44} variant="neutral" />
             </View>
 
             <View className="px-4 pt-3" nativeID={`${ID_PREFIX}-body`} testID={`${ID_PREFIX}-body`}>
-              <View className="flex-row flex-wrap items-center gap-1.5" nativeID={`${ID_PREFIX}-badges`} testID={`${ID_PREFIX}-badges`}>
-                <View className="rounded-full bg-primary-tint px-2 py-0.5 dark:bg-primary/15" nativeID={`${ID_PREFIX}-level-badge`} testID={`${ID_PREFIX}-level-badge`}>
-                  <Text className="text-[11px] font-bold text-accent-deep dark:text-primary" nativeID={`${ID_PREFIX}-level-label`} testID={`${ID_PREFIX}-level-label`}>
-                    {levelName}
-                  </Text>
-                </View>
-                {data?.isPublic ? (
-                  <View className="rounded-full bg-primary-tint px-2 py-0.5 dark:bg-primary/15" nativeID={`${ID_PREFIX}-public-badge`} testID={`${ID_PREFIX}-public-badge`}>
-                    <Text className="text-[11px] font-semibold text-on-primary-tint dark:text-primary" nativeID={`${ID_PREFIX}-public-label`} testID={`${ID_PREFIX}-public-label`}>
-                      Acepta solicitudes
-                    </Text>
-                  </View>
-                ) : (
-                  <View className="rounded-full bg-surface-light-2 px-2 py-0.5 dark:bg-slate-800" nativeID={`${ID_PREFIX}-private-badge`} testID={`${ID_PREFIX}-private-badge`}>
-                    <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`${ID_PREFIX}-private-label`} testID={`${ID_PREFIX}-private-label`}>
-                      Solo por invitación
-                    </Text>
-                  </View>
-                )}
-              </View>
-
-              <Text className="mt-2 text-xl font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
+              <Text className="text-xl text-on-light dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
                 {data?.name ?? 'Equipo'}
               </Text>
               {location ? (
@@ -134,8 +110,10 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                 </View>
               ) : null}
 
+              <Text className="mt-1 text-sm text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-level`} testID={`${ID_PREFIX}-level`}>{[levelName, data?.isPublic ? 'acepta solicitudes' : 'se entra por invitación'].filter(Boolean).join(', ')}</Text>
+
               <View className="mt-3 flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-info-grid`} testID={`${ID_PREFIX}-info-grid`}>
-                <InfoPill colors={colors} icon="account-tie-outline" idPrefix={`${ID_PREFIX}-trainer`} label="Entrenador" value={data?.ownerName ?? '—'} />
+                <InfoPill colors={colors} icon="account-tie-outline" idPrefix={`${ID_PREFIX}-trainer`} label="Entrenador" value={data?.ownerName ?? 'Sin dato'} />
                 <InfoPill colors={colors} icon="account-group-outline" idPrefix={`${ID_PREFIX}-members`} label="Corredores" value={`${memberCount}${maxMembers ? ` / ${maxMembers}` : ''}`} />
                 <InfoPill colors={colors} icon="cash-multiple" idPrefix={`${ID_PREFIX}-fee`} label="Mensualidad" value={membershipFee == null ? 'A confirmar' : formatMonthlyFee(membershipFee)} />
                 <InfoPill
@@ -174,7 +152,7 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                 ) : (
                   <View className="flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-groups-list`} testID={`${ID_PREFIX}-groups-list`}>
                     {groups.map((group) => (
-                      <View className="flex-row items-center gap-1.5 rounded-full border border-line-light bg-surface-light-2 px-2.5 py-1 dark:border-slate-700 dark:bg-slate-900" key={group.id} nativeID={`${ID_PREFIX}-group-${group.id}`} testID={`${ID_PREFIX}-group-${group.id}`}>
+                      <View className="flex-row items-center gap-1.5 rounded-lg bg-surface-light-2 px-2.5 py-1 dark:border-slate-700 dark:bg-slate-900" key={group.id} nativeID={`${ID_PREFIX}-group-${group.id}`} testID={`${ID_PREFIX}-group-${group.id}`}>
                         <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={13} />
                         <Text className="text-xs font-medium text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-group-${group.id}-label`} testID={`${ID_PREFIX}-group-${group.id}-label`}>
                           {group.name}
@@ -195,7 +173,7 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
                 ) : (
                   <View className="flex-row flex-wrap gap-2" nativeID={`${ID_PREFIX}-roster-list`} testID={`${ID_PREFIX}-roster-list`}>
                     {members.slice(0, 8).map((member) => (
-                      <View className="flex-row items-center gap-1.5 rounded-full border border-line-light bg-surface-light-2 px-2 py-1 dark:border-slate-700 dark:bg-slate-900" key={member.id} nativeID={`${ID_PREFIX}-member-${member.id}`} testID={`${ID_PREFIX}-member-${member.id}`}>
+                      <View className="flex-row items-center gap-1.5 rounded-lg bg-surface-light-2 px-2 py-1 dark:border-slate-700 dark:bg-slate-900" key={member.id} nativeID={`${ID_PREFIX}-member-${member.id}`} testID={`${ID_PREFIX}-member-${member.id}`}>
                         <AvatarPicker fallbackIcon="account" idPrefix={`${ID_PREFIX}-member-${member.id}-avatar`} size={20} uri={member.photoUrl} />
                         <Text className="max-w-[150px] text-xs text-on-light dark:text-slate-200" nativeID={`${ID_PREFIX}-member-${member.id}-label`} numberOfLines={1} testID={`${ID_PREFIX}-member-${member.id}-label`}>
                           {member.name}

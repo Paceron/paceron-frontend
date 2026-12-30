@@ -11,7 +11,7 @@ export function AchievementsGridSkeleton({ columnClass }) {
       {Array.from({ length: 6 }).map((_, index) => {
         const idPrefix = `achievements-tab-skeleton-card-${index}`;
         return (
-          <View className={`${columnClass} rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-800/50`} key={idPrefix} nativeID={idPrefix} testID={idPrefix}>
+          <View className={`${columnClass} rounded-2xl border border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-slate-800/50`} key={idPrefix} nativeID={idPrefix} testID={idPrefix}>
             <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
               <View className="h-6 w-6 rounded-full bg-surface-light-3 dark:bg-slate-600" nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`} />
               <SkeletonLine className="h-3 flex-1 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix={`${idPrefix}-title`} />
@@ -32,7 +32,7 @@ export function StreaksTabSkeleton() {
         {[0, 1].map((index) => {
           const idPrefix = `streaks-tab-skeleton-card-${index}`;
           return (
-            <View className="flex-1 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-slate-700 dark:bg-slate-800/50" key={idPrefix} nativeID={idPrefix} testID={idPrefix}>
+            <View className="flex-1 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-slate-800/50" key={idPrefix} nativeID={idPrefix} testID={idPrefix}>
               <SkeletonLine className="h-6 w-20 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix={`${idPrefix}-value`} />
               <SkeletonLine className="mt-3 h-3 w-3/4 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix={`${idPrefix}-title`} />
               <SkeletonLine className="mt-3 h-2 w-1/2 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix={`${idPrefix}-best`} />
@@ -40,7 +40,7 @@ export function StreaksTabSkeleton() {
           );
         })}
       </View>
-      <View className="mt-5 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-slate-700 dark:bg-slate-800/50" nativeID="streaks-tab-skeleton-week" testID="streaks-tab-skeleton-week">
+      <View className="mt-5 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-slate-800/50" nativeID="streaks-tab-skeleton-week" testID="streaks-tab-skeleton-week">
         <SkeletonLine className="h-3 w-28 rounded bg-surface-light-3 dark:bg-slate-600" idPrefix="streaks-tab-skeleton-week-title" />
         <View className="mt-4 flex-row justify-between gap-1" nativeID="streaks-tab-skeleton-week-days" testID="streaks-tab-skeleton-week-days">
           {Array.from({ length: 7 }).map((_, index) => (

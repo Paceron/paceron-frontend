@@ -1,4 +1,9 @@
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { formatMeters } from '../../utils/distance.js';
+import { formatClock } from '../../utils/time.js';
+import { SessionHero } from '../session-runtime/session-hero.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { FigureStrip } from '../shared/figure-strip.jsx';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
@@ -8,6 +13,7 @@ import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { useSessionComparison } from '../../hooks/use-activity-comparison.js';
 import {
   formatComparisonDate,
+  formatCompliance,
   formatPace,
   formatSchedule,
   kindLabel,
@@ -17,8 +23,6 @@ import {
   sessionStatusLabel,
   setActualLabel,
   setDeviationLabel,
-  totalsDistanceLabel,
-  totalsDurationLabel,
 } from '../../utils/comparison-format.js';
 import { buildSessionComparisonCsv, sessionComparisonFileName } from '../../utils/comparison-csv.js';
 import { buildSessionComparisonHtml } from '../../utils/comparison-pdf-html.js';
@@ -29,7 +33,6 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
 import { ComparisonExportButtons } from './comparison-export-buttons.jsx';
-import { Button } from '../shared/button.jsx';
 
 // Detalle "planificado vs realizado" de una sesión (Gap 35): cada ejercicio
 // con su objetivo y cada serie con lo hecho, la desviación y su cumplimiento.
@@ -37,17 +40,18 @@ import { Button } from '../shared/button.jsx';
 // no pierda la pantalla. Se llega desde el resumen, desde el menú de una fila
 // del historial o al terminar la ejecución.
 
-const STATUS_ICON = { completed: 'check-circle', skipped: 'skip-next-circle-outline', unregistered: 'circle-outline' };
-const STATUS_COLOR = { completed: '#8cc63e', skipped: '#f59e0b', unregistered: '#94a3b8' };
+const STATUS_ICON = { completed: 'check-circle-outline', skipped: 'skip-next-circle-outline', unregistered: 'circle-outline' };
+const STATUS_COLOR = { completed: 'accent', skipped: 'onSurfaceVariant', unregistered: 'onSurfaceVariant' };
 
 function SetRow({ set, planned, isWide, idPrefix, hideCompliance }) {
+  const colors = useThemeColors();
   const id = `${idPrefix}-set-${set.setNumber}`;
   const deviation = setDeviationLabel(set);
   const pace = formatPace(set.paceSecPerKm);
   return (
     <View className={`border-t border-line-light py-2.5 dark:border-slate-800 ${isWide ? 'flex-row items-center gap-3' : 'gap-1'}`} nativeID={id} testID={id}>
       <View className={`flex-row items-center gap-2 ${isWide ? 'w-28' : ''}`} nativeID={`${id}-number`} testID={`${id}-number`}>
-        <MaterialCommunityIcons color={STATUS_COLOR[set.status] ?? '#94a3b8'} name={STATUS_ICON[set.status] ?? 'circle-outline'} size={16} />
+        <MaterialCommunityIcons color={colors[STATUS_COLOR[set.status] ?? 'onSurfaceVariant']} name={STATUS_ICON[set.status] ?? 'circle-outline'} size={16} />
         <Text className="text-sm font-semibold text-on-light dark:text-slate-100" nativeID={`${id}-number-text`} testID={`${id}-number-text`}>
           Serie {set.setNumber}{set.extra ? ' (extra)' : ''}
         </Text>
@@ -86,8 +90,8 @@ function ExerciseCard({ exercise, isWide, index }) {
   // el mismo número -- se oculta el de la fila para no repetirlo.
   const hasSingleRealSet = exercise.sets.filter((s) => !s.extra).length === 1;
   return (
-    <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID={id} testID={id}>
-      <View className="mb-1 flex-row items-start justify-between gap-3" nativeID={`${id}-header`} testID={`${id}-header`}>
+    <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID={id} testID={id}>
+      <View className="mb-3 flex-row items-start justify-between gap-3" nativeID={`${id}-header`} testID={`${id}-header`}>
         <View className="min-w-0 flex-1" nativeID={`${id}-title`} testID={`${id}-title`}>
           <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-role`} testID={`${id}-role`}>
             {roleLabel(exercise.role)}
@@ -131,17 +135,25 @@ function SessionComparisonContent() {
       showsVerticalScrollIndicator={false}
       testID="session-comparison-scroll"
     >
-      <ScreenCard maxWidthClassName="max-w-4xl" nativeID="session-comparison-container" testID="session-comparison-container">
+      <ScreenCard maxWidthClassName="max-w-[1000px]" nativeID="session-comparison-container" testID="session-comparison-container">
         <ScreenHeader
+          actions={comparison ? (
+            <ComparisonExportButtons
+              buildCsv={() => buildSessionComparisonCsv(comparison)}
+              buildPdfHtml={() => buildSessionComparisonHtml(comparison)}
+              fileBaseName={sessionComparisonFileName(comparison, '').replace(/\.$/, '')}
+              idPrefix="session-comparison-export"
+            />
+          ) : null}
           backLabel="Comparación"
           idPrefix="session-comparison"
           onBack={goBack}
-          title="Sesión"
+          title="Plan y realidad"
         />
 
         {loading ? (
           <SkeletonPulse className="gap-4" nativeID="session-comparison-loading" testID="session-comparison-loading">
-            <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="session-comparison-loading-summary" testID="session-comparison-loading-summary">
+            <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="session-comparison-loading-summary" testID="session-comparison-loading-summary">
               <SkeletonBlock height={11} width="48%" />
               <SkeletonBlock className="mt-2" height={20} width="64%" />
               <SkeletonBlock className="mt-3" height={12} width="82%" />
@@ -157,56 +169,26 @@ function SessionComparisonContent() {
             ))}
           </SkeletonPulse>
         ) : error ? (
-          <View className="items-center rounded-2xl border border-rose-200 bg-surface-light p-6 dark:border-rose-900/50 dark:bg-surface" nativeID="session-comparison-error" testID="session-comparison-error">
-            <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={28} />
-            <Text className="mt-2 text-center text-sm font-semibold text-on-light dark:text-slate-100" nativeID="session-comparison-error-title" testID="session-comparison-error-title">
-              {notFound ? 'No encontramos esta sesión' : 'No pudimos armar la comparación'}
-            </Text>
-            <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="session-comparison-error-message" testID="session-comparison-error-message">
-              {notFound ? 'Puede que se haya reasignado o borrado.' : error.message}
-            </Text>
-            {notFound ? null : (
-              <Button className="mt-4" idPrefix="session-comparison-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
-            )}
-          </View>
+          <ErrorState idPrefix="session-comparison-error" message={notFound ? 'No encontramos esta sesión. Puede que se haya reasignado o borrado.' : `No pudimos armar la comparación. ${error.message}`} onRetry={notFound ? undefined : () => refetch()} />
         ) : comparison ? (
           <View className="gap-4" nativeID="session-comparison-content" testID="session-comparison-content">
-            <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="session-comparison-summary" testID="session-comparison-summary">
-              <View className={isWide ? 'flex-row items-center justify-between gap-4' : 'gap-3'} nativeID="session-comparison-summary-row" testID="session-comparison-summary-row">
-                <View className="min-w-0 flex-1" nativeID="session-comparison-summary-info" testID="session-comparison-summary-info">
-                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="session-comparison-date" testID="session-comparison-date">
-                    {formatComparisonDate(comparison.date)}{schedule ? ` · ${schedule}` : ''} · {sessionStatusLabel(comparison.status)}
-                  </Text>
-                  <Text className="mt-0.5 text-lg font-bold text-on-light dark:text-white" nativeID="session-comparison-name" testID="session-comparison-name">
-                    {comparison.sessionName}
-                  </Text>
-                  <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-comparison-meta" testID="session-comparison-meta">
-                    {[comparison.teamName, comparison.groupName, comparison.kinds.map(kindLabel).join(', ')].filter(Boolean).join(' · ')}
-                  </Text>
-                  <Text className="mt-2 text-sm text-on-light dark:text-slate-200" nativeID="session-comparison-duration" testID="session-comparison-duration">
-                    Duración planificada vs real: {totalsDurationLabel(comparison.totals)}
-                  </Text>
-                  <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-comparison-distance" testID="session-comparison-distance">
-                    Distancia planificada vs real: {comparison.totals.plannedDistanceM == null && comparison.totals.actualDistanceM === 0 ? 'no aplica' : totalsDistanceLabel(comparison.totals)}
-                  </Text>
-                  <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-comparison-sets" testID="session-comparison-sets">
-                    Series: {comparison.totals.completedSets} completadas, {comparison.totals.skippedSets} salteadas, {comparison.totals.unregisteredSets} sin registro de {comparison.totals.plannedSets}
-                  </Text>
-                </View>
-                <View className={isWide ? 'items-end gap-3' : 'gap-3'} nativeID="session-comparison-summary-side" testID="session-comparison-summary-side">
-                  <View className="items-start" nativeID="session-comparison-pct" testID="session-comparison-pct">
-                    <Text className="mb-1 text-xs text-muted-light dark:text-slate-400" nativeID="session-comparison-pct-label" testID="session-comparison-pct-label">Cumplimiento</Text>
-                    <ComplianceBadge idPrefix="session-comparison-pct" pct={comparison.compliancePct} size="lg" />
-                  </View>
-                  <ComparisonExportButtons
-                    buildCsv={() => buildSessionComparisonCsv(comparison)}
-                    buildPdfHtml={() => buildSessionComparisonHtml(comparison)}
-                    fileBaseName={sessionComparisonFileName(comparison, '').replace(/\.$/, '')}
-                    idPrefix="session-comparison-export"
-                  />
-                </View>
-              </View>
-            </View>
+            <SessionHero
+              figure={formatCompliance(comparison.compliancePct)}
+              idPrefix="session-comparison"
+              label="Cumplimiento"
+              name={comparison.sessionName}
+              note={`${formatComparisonDate(comparison.date)}${schedule ? `, ${schedule}` : ''}. ${sessionStatusLabel(comparison.status)}.`}
+              scope={[comparison.teamName, comparison.groupName, comparison.kinds.map(kindLabel).join(', ')]}
+            />
+            <FigureStrip
+              className="-mt-1"
+              idPrefix="session-comparison-totals"
+              items={[
+                { id: 'duration', label: 'Duración', value: formatClock(comparison.totals.actualDurationMs ?? 0), detail: comparison.totals.plannedDurationMs != null ? `Plan: ${formatClock(comparison.totals.plannedDurationMs)}` : null },
+                { id: 'distance', label: 'Distancia', value: comparison.totals.plannedDistanceM == null && comparison.totals.actualDistanceM === 0 ? 'No aplica' : formatMeters(comparison.totals.actualDistanceM ?? 0), detail: comparison.totals.plannedDistanceM != null ? `Plan: ${formatMeters(comparison.totals.plannedDistanceM)}` : null },
+                { id: 'sets', label: 'Series completadas', value: `${comparison.totals.completedSets}/${comparison.totals.plannedSets}`, detail: [comparison.totals.skippedSets ? `${comparison.totals.skippedSets} ${comparison.totals.skippedSets === 1 ? 'salteada' : 'salteadas'}` : null, comparison.totals.unregisteredSets ? `${comparison.totals.unregisteredSets} sin registro` : null].filter(Boolean).join(', ') || null },
+              ]}
+            />
 
             {comparison.exercises.map((exercise, index) => (
               <ExerciseCard exercise={exercise} index={index} isWide={isWide} key={exercise.exerciseInstanceId} />

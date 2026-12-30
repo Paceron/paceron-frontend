@@ -88,7 +88,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
       </View>
       <Text className="text-base font-semibold text-white/80" nativeID="route-attempt-live-countdown-overlay-label" testID="route-attempt-live-countdown-overlay-label">Empezamos en</Text>
       <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-countdown-overlay-value" testID="route-attempt-live-countdown-overlay-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-xl border border-white/30 px-4" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
+      <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="route-attempt-live-countdown-overlay-cancel-label" testID="route-attempt-live-countdown-overlay-cancel-label">Cancelar inicio</Text>
       </Pressable>
     </View>

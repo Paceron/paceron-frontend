@@ -38,7 +38,7 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
             <Pressable
               accessibilityLabel="Quitar actividad"
               accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-full hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
+              className="h-11 w-11 items-center justify-center rounded-xl hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               nativeID={`${idPrefix}-remove-button`}
               onPress={onRemove}
               testID={`${idPrefix}-remove-button`}

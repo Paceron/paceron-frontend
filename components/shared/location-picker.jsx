@@ -23,7 +23,7 @@ function PreviewActions({ colors, hasDetail, onShowDetail, onEdit, onClear, alig
         <IconTooltip idPrefix="location-picker-preview-detail-button-tooltip" label="Ver detalle" position={tooltipPosition}>
           <Pressable
             accessibilityLabel="Ver detalle"
-            className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
+            className="h-11 w-11 items-center justify-center rounded-xl active:opacity-60"
             nativeID="location-picker-preview-detail-button"
             onPress={onShowDetail}
             testID="location-picker-preview-detail-button"
@@ -35,7 +35,7 @@ function PreviewActions({ colors, hasDetail, onShowDetail, onEdit, onClear, alig
       <IconTooltip idPrefix="location-picker-preview-edit-button-tooltip" label="Cambiar ubicación" position={tooltipPosition}>
         <Pressable
           accessibilityLabel="Cambiar ubicación"
-          className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
+          className="h-11 w-11 items-center justify-center rounded-xl active:opacity-60"
           nativeID="location-picker-preview-edit-button"
           onPress={onEdit}
           testID="location-picker-preview-edit-button"
@@ -46,7 +46,7 @@ function PreviewActions({ colors, hasDetail, onShowDetail, onEdit, onClear, alig
       <IconTooltip idPrefix="location-picker-preview-clear-button-tooltip" label="Quitar ubicación" position={tooltipPosition}>
         <Pressable
           accessibilityLabel="Quitar ubicación"
-          className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
+          className="h-11 w-11 items-center justify-center rounded-xl active:opacity-60"
           nativeID="location-picker-preview-clear-button"
           onPress={onClear}
           testID="location-picker-preview-clear-button"

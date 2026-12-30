@@ -66,7 +66,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
         </Pressable>
         {existingDay && (
           <Pressable
-            accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a pisar — tocar para conservar'}
+            accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a reemplazar. Tocá para conservar'}
             className={`rounded-xl px-2 py-0.5 ${excluded ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
             nativeID={`${idPrefix}-conflict-badge`}
             onPress={() => onToggleExclude(day.sequenceNo)}
@@ -77,7 +77,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
               nativeID={`${idPrefix}-conflict-badge-label`}
               testID={`${idPrefix}-conflict-badge-label`}
             >
-              {excluded ? 'Se conserva' : 'Se pisa'}
+              {excluded ? 'Se conserva' : 'Se reemplaza'}
             </Text>
           </Pressable>
         )}
@@ -340,7 +340,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         Toast.show({ type: 'success', text1: 'Plan estampado' });
       }
       if (stampResult.sameTeamWarnings?.length > 0) {
-        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
       bypassGuard(onClose);
     } finally {
@@ -364,7 +364,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
               Estampar plan desde {formatDisplayDate(startDate)}
             </Text>
             <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
-              Una fecha marcada &ldquo;Se pisa&rdquo; se vacía por completo antes de escribir el contenido del plan — no se fusiona con lo que ya tenía. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
+              Una fecha marcada &ldquo;Se reemplaza&rdquo; pierde lo que tenía y queda con el contenido del plan. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
             </Text>
 
             {error && (

@@ -1,7 +1,5 @@
 import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { InputField } from '../forms/fields.jsx';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
@@ -17,7 +15,6 @@ import { Button } from '../shared/button.jsx';
 // devuelve success. Feedback de éxito (toast) queda a cargo del caller,
 // no del modal — el modo staged no quiere toast, el modo real sí.
 export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [] }) {
-  const colors = useThemeColors();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -78,7 +75,6 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
         <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-group-modal-backdrop" onPress={handleClose} testID="create-group-modal-backdrop">
           <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-group-modal-card" onPress={() => {}} testID="create-group-modal-card">
             <View className="mb-4 flex-row items-center gap-2" nativeID="create-group-modal-header" testID="create-group-modal-header">
-              <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={20} />
               <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-group-modal-title" testID="create-group-modal-title">
                 Nuevo grupo
               </Text>

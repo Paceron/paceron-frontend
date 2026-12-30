@@ -78,7 +78,7 @@ export function CalendarDayFields({
             </Text>
           ) : (
             <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-session-hint`} testID={`${idPrefix}-session-hint`}>
-              Guardar instancia una copia congelada de la sesión elegida — editarla después en el catálogo no la va a afectar.
+              Se guarda una copia de la sesión: si después la cambiás en el catálogo, este día no cambia.
             </Text>
           )}
           <ResponsiveSelectField label="Sesión del catálogo" onChange={onSessionIdChange} options={sessionOptions} placeholder="Elegí una sesión" value={sessionId} />

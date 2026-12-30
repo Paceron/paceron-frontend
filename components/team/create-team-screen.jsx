@@ -156,9 +156,9 @@ function CreateTeamScreenContent() {
       type: 'success',
       text1: 'Equipo creado',
       text2: result.addressWarning
-        ? 'La dirección no se pudo guardar — podés agregarla después desde Editar equipo.'
+        ? 'La dirección no se pudo guardar. Podés agregarla después desde Editar equipo.'
         : inviteFailures > 0
-          ? `${inviteFailures} de ${invitedEmails.length} invitaciones no se pudieron enviar — podés reintentar desde la pantalla de invitar.`
+          ? `${inviteFailures} de ${invitedEmails.length} invitaciones no se pudieron enviar. Podés reintentar desde Invitar corredores.`
           : undefined,
     });
 
@@ -195,7 +195,7 @@ function CreateTeamScreenContent() {
         {step === 2 && (
           <SectionCard icon="account-multiple" title="Grupos del equipo" variant="nested">
             <Text className="mb-8 text-sm text-muted-light dark:text-slate-400" nativeID="create-team-groups-hint" testID="create-team-groups-hint">
-              Opcional — podés omitir este paso y crear grupos más adelante.
+              Opcional. Podés crear grupos más adelante.
             </Text>
 
             <GroupListEditor groups={groups} onChange={setGroups} onRemove={handleRemoveGroup} />

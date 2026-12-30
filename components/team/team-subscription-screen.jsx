@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { StatusTag } from '../shared/status-tag.jsx';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
@@ -36,20 +36,10 @@ function formatIsoDate(iso) {
 }
 
 function StatusBadge({ status, hasDebt }) {
-  const meta = hasDebt
-    ? { label: 'Cuota vencida', icon: 'alert-circle', className: 'border-rose-200 bg-rose-50 dark:border-rose-900/40 dark:bg-rose-900/20', textClassName: 'text-rose-700 dark:text-rose-400', color: '#e11d48' }
-    : status === 'active'
-      ? { label: 'Membresía activa', icon: 'check-circle', className: 'border-accent-deep/40 bg-primary-tint dark:border-primary/40 dark:bg-primary/15', textClassName: 'text-on-primary-tint dark:text-primary', color: '#059669' }
-      : { label: 'Pago pendiente', icon: 'clock-outline', className: 'border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/20', textClassName: 'text-amber-700 dark:text-amber-400', color: '#d97706' };
-
-  return (
-    <View className={`flex-row items-center gap-2 self-start rounded-full border px-3 py-1.5 ${meta.className}`} nativeID="team-subscription-status-badge" testID="team-subscription-status-badge">
-      <MaterialCommunityIcons color={meta.color} name={meta.icon} size={15} />
-      <Text className={`text-xs font-semibold ${meta.textClassName}`} nativeID="team-subscription-status-badge-label" testID="team-subscription-status-badge-label">
-        {meta.label}
-      </Text>
-    </View>
-  );
+  const meta = hasDebt ? { label: 'Cuota vencida', tone: 'warn', icon: 'alert-circle-outline' }
+    : status === 'active' ? { label: 'Al día', tone: 'ok' }
+      : { label: 'Pago pendiente', tone: 'warn', icon: 'clock-outline' };
+  return <View className="flex-row" nativeID="team-subscription-status" testID="team-subscription-status"><StatusTag icon={meta.icon} idPrefix="team-subscription-status-badge" label={meta.label} tone={meta.tone} /></View>;
 }
 
 function DetailRow({ id, label, value }) {
@@ -198,7 +188,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
         />
 
         {confirming && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="team-subscription-confirming-banner" testID="team-subscription-confirming-banner">
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="team-subscription-confirming-banner" testID="team-subscription-confirming-banner">
             <ActivityIndicator color={colors.accent} />
             <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="team-subscription-confirming-banner-label" testID="team-subscription-confirming-banner-label">
               Confirmando pago…

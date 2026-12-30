@@ -49,7 +49,7 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
       notifySuccess();
       Toast.show({ type: 'success', text1: `Calendario desplazado ${days} día${days === 1 ? '' : 's'}` });
       if (result.sameTeamWarnings?.length > 0) {
-        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
       onClose();
     } finally {
@@ -77,7 +77,7 @@ export function ShiftDayModal({ visible, onClose, groupId, fromDate, activityDat
             <IconTooltip idPrefix="shift-day-modal-decrement-button-tooltip" label="Menos días">
               <Pressable
                 accessibilityLabel="Menos días"
-                className="h-10 w-10 items-center justify-center rounded-full border border-line-light disabled:opacity-40 dark:border-slate-700"
+                className="h-11 w-11 items-center justify-center rounded-xl border border-line-light disabled:opacity-40 dark:border-slate-700"
                 disabled={days <= 1}
                 nativeID="shift-day-modal-decrement-button"
                 onPress={() => setDays((d) => Math.max(1, d - 1))}

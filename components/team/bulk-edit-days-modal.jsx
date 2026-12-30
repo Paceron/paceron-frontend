@@ -110,7 +110,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
       notifySuccess();
       Toast.show({ type: 'success', text1: `${dates.length} día${dates.length === 1 ? '' : 's'} actualizados` });
       if (result.sameTeamWarnings?.length > 0) {
-        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
       onSuccess();
       onClose();
@@ -135,7 +135,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
               Editar {dates.length} día{dates.length === 1 ? '' : 's'}
             </Text>
             <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
-              Se agrega esta asignación a cada fecha elegida — lo que ya tengan cargado no se toca.
+              Se agrega esta asignación a cada fecha elegida. Lo que ya tengan cargado no se toca.
             </Text>
 
             {error && (

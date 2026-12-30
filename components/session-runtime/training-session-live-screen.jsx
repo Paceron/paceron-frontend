@@ -47,7 +47,7 @@ const CONNECTION_META = {
   open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
-  closed: { label: 'Sin conexión — guardando localmente', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
+  closed: { label: 'Sin conexión: se guarda en el teléfono', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
 };
 
 function ConnectionBanner({ status }) {
@@ -226,7 +226,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
     <View className="absolute inset-0 z-20 items-center justify-center rounded-3xl bg-black/70" nativeID="training-session-live-countdown-overlay" testID="training-session-live-countdown-overlay">
       <Text className="text-base font-semibold text-white/80" nativeID="training-session-live-countdown-label" testID="training-session-live-countdown-label">Empezamos en</Text>
       <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-countdown-value" testID="training-session-live-countdown-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-xl border border-white/30 px-4" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
+      <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="training-session-live-countdown-cancel-label" testID="training-session-live-countdown-cancel-label">Cancelar inicio</Text>
       </Pressable>
     </View>
@@ -302,13 +302,11 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
 }
 
 function FinishSummaryModal({ summary, onClose, visible }) {
-  const colors = useThemeColors();
   return (
     <Modal animationType="fade" nativeID="training-session-live-finish-set-modal" onRequestClose={onClose} testID="training-session-live-finish-set-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-finish-set-modal-backdrop" onPress={onClose} testID="training-session-live-finish-set-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-finish-set-modal-card" onPress={() => {}} testID="training-session-live-finish-set-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="training-session-live-finish-set-modal-header" testID="training-session-live-finish-set-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="flag-checkered" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-finish-set-modal-title" testID="training-session-live-finish-set-modal-title">Serie finalizada</Text>
           </View>
           <View className="gap-2" nativeID="training-session-live-finish-set-modal-rows" testID="training-session-live-finish-set-modal-rows">

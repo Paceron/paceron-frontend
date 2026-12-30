@@ -256,7 +256,7 @@ export function SearchablePickerField({
                   teclado abierto el backdrop puede quedar fuera de la vista. */}
                 <Pressable
                   accessibilityLabel="Cerrar"
-                  className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
+                  className="h-11 w-11 items-center justify-center rounded-xl active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
                   nativeID={`${idPrefix}-modal-close-button`}
                   onPress={closePicker}
                   testID={`${idPrefix}-modal-close-button`}

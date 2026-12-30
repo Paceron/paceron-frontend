@@ -17,7 +17,7 @@ export function sessionDayLabel(date) {
 export function SessionHero({ idPrefix, label, figure, figureDetail = null, name, scope = [], location = null, status = null, note = null }) {
   const wide = useContentIsWide();
   const id = `${idPrefix}-hero`;
-  const compactFigure = String(figure).length > 5;
+  const compactFigure = String(figure).length > 6;
   return (
     <View className={`mb-5 rounded-2xl bg-hero p-5 ${wide ? 'flex-row items-center' : ''}`} nativeID={id} testID={id}>
       <View className={wide ? 'pr-6' : ''} nativeID={`${id}-figure`} testID={`${id}-figure`}>

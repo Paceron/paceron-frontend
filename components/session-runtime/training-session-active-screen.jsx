@@ -310,7 +310,7 @@ function CountdownOverlay({ value, onCancelCountdown }) {
 
       <Text className="text-base font-semibold text-white/80" nativeID="countdown-overlay-label" testID="countdown-overlay-label">Empezamos en</Text>
       <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="countdown-overlay-value" testID="countdown-overlay-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-xl border border-white/30 px-4" nativeID="countdown-overlay-cancel" onPress={onCancelCountdown} testID="countdown-overlay-cancel">
+      <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="countdown-overlay-cancel" onPress={onCancelCountdown} testID="countdown-overlay-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="countdown-overlay-cancel-label" testID="countdown-overlay-cancel-label">Cancelar inicio</Text>
       </Pressable>
     </View>
@@ -388,13 +388,11 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, busy }
 }
 
 function FinishSummaryModal({ summary, onClose, visible }) {
-  const colors = useThemeColors();
   return (
     <Modal animationType="fade" nativeID="finish-set-modal" onRequestClose={onClose} testID="finish-set-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="finish-set-modal-backdrop" onPress={onClose} testID="finish-set-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="finish-set-modal-card" onPress={() => {}} testID="finish-set-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="finish-set-modal-header" testID="finish-set-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="flag-checkered" size={20} />
             <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="finish-set-modal-title" testID="finish-set-modal-title">Serie finalizada</Text>
           </View>
           <View className="gap-2" nativeID="finish-set-modal-rows" testID="finish-set-modal-rows">

@@ -97,7 +97,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
         // storage. Lo honesto es ofrecer la hoja de compartir, que es lo que
         // `Share` hace bien en las dos plataformas.
         await shareAttendanceQr(result.uri, {
-          dialogTitle: 'Asistencia — Paceron',
+          dialogTitle: 'Asistencia en Paceron',
           html: await buildHtml(),
         });
         notifySuccess();
@@ -118,7 +118,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
       const html = await buildHtml();
       const printed = await printAttendanceQr(html);
       if ('printed' in printed) return;
-      await shareAttendanceQr(printed.uri, { dialogTitle: 'Asistencia — Paceron', html });
+      await shareAttendanceQr(printed.uri, { dialogTitle: 'Asistencia en Paceron', html });
       notifySuccess();
     } catch (_actionError) {
       notifyError();
@@ -178,7 +178,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
             </View>
             <Pressable
               accessibilityLabel="Cerrar"
-              className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
+              className="h-11 w-11 items-center justify-center rounded-xl active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
               nativeID="attendance-qr-modal-close"
               onPress={onClose}
               testID="attendance-qr-modal-close"

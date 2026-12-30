@@ -8,7 +8,7 @@ import { Button } from './button.jsx';
 // El componente NO dispara `notifyWarning()`: eso lo hace el caller en su
 // propio `useEffect`, para que el shell no decida cuándo vibrar.
 //
-// `idPrefix` es requerido por la misma razón que en `StatTile` — la regla
+// `idPrefix` es requerido porque la regla
 // `local/require-native-id` exige ids y hardcodearlos haría colisionar dos
 // modales destructivos en el mismo árbol, que es justo el caso de uso para el
 // que se extrae.

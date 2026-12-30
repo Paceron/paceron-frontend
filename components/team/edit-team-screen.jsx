@@ -101,7 +101,7 @@ function EditTeamForm({ team, teamId }) {
     Toast.show({
       type: 'success',
       text1: 'Equipo actualizado',
-      text2: result.addressWarning ? 'La dirección no se pudo guardar — probá de nuevo más tarde.' : undefined,
+      text2: result.addressWarning ? 'La dirección no se pudo guardar. Probá de nuevo más tarde.' : undefined,
     });
     bypassGuard(() => router.back());
   };
@@ -205,7 +205,7 @@ function EditTeamForm({ team, teamId }) {
                   Acepta solicitudes de ingreso
                 </Text>
                 <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-is-public-checkbox-hint" testID="edit-team-is-public-checkbox-hint">
-                  Si está apagado, el equipo puede seguir siendo visible en la búsqueda pero nadie va a poder pedir unirse — solo por invitación.
+                  Si está apagado, el equipo puede seguir siendo visible en la búsqueda pero nadie va a poder pedir unirse: se entra solo por invitación.
                 </Text>
               </View>
             </Pressable>

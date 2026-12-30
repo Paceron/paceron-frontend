@@ -1,4 +1,5 @@
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { StatusTag } from '../shared/status-tag.jsx';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { IconButton } from '../shared/icon-button.jsx';
@@ -31,18 +32,8 @@ function DetailField({ icon, iconColor, label, value, idPrefix }) {
   );
 }
 
-function InfoBadge({ colors, icon, label, idPrefix, tone = 'neutral' }) {
-  const toneClass = tone === 'success'
-    ? 'bg-primary-tint text-on-primary-tint dark:bg-primary/15 dark:text-primary'
-    : 'bg-surface-light-2 text-on-light dark:bg-slate-800 dark:text-slate-200';
-  return (
-    <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${toneClass}`} nativeID={idPrefix} testID={idPrefix}>
-      <MaterialCommunityIcons color={tone === 'success' ? '#059669' : colors.onSurfaceVariant} name={icon} size={13} />
-      <Text className="text-[11px] font-semibold" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-        {label}
-      </Text>
-    </View>
-  );
+function InfoBadge({ icon, label, idPrefix, tone = 'neutral' }) {
+  return <StatusTag icon={icon} idPrefix={idPrefix} label={label} tone={tone === 'success' ? 'accent' : 'neutral'} />;
 }
 
 // Perfil de un corredor del equipo, a pedido -- gateado por el caller
@@ -81,10 +72,10 @@ export function RunnerDetailModal({ visible, onClose, userId, joinedAt, groupNam
               <IconButton icon="close" iconSize={18} idPrefix="runner-detail-modal-close-button" label="Cerrar" onPress={onClose} size={32} variant="neutral" />
             </View>
             <View className="mt-3 flex-row flex-wrap gap-1.5" nativeID="runner-detail-modal-badges" testID="runner-detail-modal-badges">
-              <InfoBadge colors={colors} icon="account-group-outline" idPrefix="runner-detail-modal-group-badge" label={display(groupName)} />
-              <InfoBadge colors={colors} icon="credit-card-check-outline" idPrefix="runner-detail-modal-status-badge" label={display(subscriptionLabel)} tone={subscriptionConfigured ? 'success' : 'neutral'} />
+              <InfoBadge icon="account-group-outline" idPrefix="runner-detail-modal-group-badge" label={display(groupName)} />
+              <InfoBadge icon="credit-card-check-outline" idPrefix="runner-detail-modal-status-badge" label={display(subscriptionLabel)} tone={subscriptionConfigured ? 'success' : 'neutral'} />
               {joinedAt ? (
-                <InfoBadge colors={colors} icon="calendar-clock" idPrefix="runner-detail-modal-seniority-badge" label={formatRelativeTime(joinedAt)} />
+                <InfoBadge icon="calendar-clock" idPrefix="runner-detail-modal-seniority-badge" label={formatRelativeTime(joinedAt)} />
               ) : null}
             </View>
           </View>

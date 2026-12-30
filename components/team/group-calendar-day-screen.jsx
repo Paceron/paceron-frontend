@@ -233,7 +233,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     notifySuccess();
     Toast.show({ type: 'success', text1: 'Asignación guardada' });
     if (result.sameTeamWarnings?.length > 0) {
-      Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+      Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
     }
     // Deja la asignación recién creada/editada seleccionada en vez de
     // volver atrás -- con N asignaciones por día, "guardar y volver"
@@ -406,7 +406,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                     nativeID="group-calendar-day-closed-banner-label"
                     testID="group-calendar-day-closed-banner-label"
                   >
-                    Este día ya pasó (o ya arrancó) — queda como historial, no se puede editar ni vaciar.
+                    Este día ya pasó o ya arrancó. Queda como historial y no se puede cambiar.
                     {canCancelSession ? ' Podés cancelar la sesión asignada si hace falta.' : ''}
                   </Text>
                 </View>
