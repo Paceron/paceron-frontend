@@ -1,7 +1,7 @@
 // Geometría de los gráficos del dashboard de rendimiento. Puro a propósito
 // (sin React ni SVG) para poder testearlo con Jest: el componente solo pega lo
 // que sale de acá. Mismo criterio que utils/payments-chart.js y
-// utils/trajectory.js — la parte con más chances de error (ejes, escalas, NaN
+// utils/calendar-board.js — la parte con más chances de error (ejes, escalas, NaN
 // cuando todos los valores son iguales) es justamente la testeable.
 //
 // Regla que atraviesa TODAS las funciones del archivo: nada devuelve NaN y nada
