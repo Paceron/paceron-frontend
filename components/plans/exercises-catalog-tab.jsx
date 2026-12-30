@@ -117,6 +117,7 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
 // atado a un breakpoint deja hueco en cuanto el contenedor real no coincide
 // con él (bug reportado 2026-12-07, mismo síntoma que el de 2026-09-15).
 function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, selectionMode, selected, onToggleSelected, width }) {
+  const colors = useThemeColors();
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const idPrefix = `exercise-catalog-row-${exercise.id}`;
   const statLine = buildExerciseStatLine(exercise);
@@ -142,7 +143,7 @@ function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, 
               onPress={() => onToggleSelected(exercise.id)}
               testID={`${idPrefix}-checkbox`}
             >
-              <MaterialCommunityIcons color={selected ? '#8cc63e' : '#94a3b8'} name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} />
+              <MaterialCommunityIcons color={selected ? colors.accent : '#94a3b8'} name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={22} />
             </Pressable>
           </IconTooltip>
         ) : (

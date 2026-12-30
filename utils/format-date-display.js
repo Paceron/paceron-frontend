@@ -2,11 +2,11 @@ import { LocaleConfig } from 'react-native-calendars';
 import '../config/calendarLocale.js';
 
 // Convierte YYYY-MM-DD (formato interno que usa toda la lógica de
-// calendario) a DD-MM-YYYY para mostrar en UI.
+// calendario) a DD/MM/YYYY para mostrar en UI.
 export function formatDisplayDate(isoDate) {
   if (!isoDate) return '';
   const [year, month, day] = isoDate.split('-');
-  return `${day}-${month}-${year}`;
+  return `${day}/${month}/${year}`;
 }
 
 function parseISODate(isoDate) {

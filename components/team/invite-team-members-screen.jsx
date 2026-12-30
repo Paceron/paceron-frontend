@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -127,12 +127,12 @@ function InviteTeamMembersScreenContent({ teamId }) {
       testID="invite-team-screen-scroll"
     >
       <ScreenCard nativeID="invite-team-screen-container" testID="invite-team-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="invite-team-screen-header" testID="invite-team-screen-header">
-          <ScreenBackButton idPrefix="invite-team-screen-back" onPress={() => guardedClose(() => router.back())} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="invite-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="invite-team-screen-title">
-            Invitar corredores
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel={team?.name ?? 'Equipo'}
+          idPrefix="invite-team-screen"
+          onBack={() => guardedClose(() => router.back())}
+          title="Invitar corredores"
+        />
 
         <SectionCard icon="email-check-outline" title="Solicitudes pendientes" variant="nested">
           {invitations.length === 0 ? (

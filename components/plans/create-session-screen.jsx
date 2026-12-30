@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -14,10 +14,10 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
-import { Button } from '../shared/button.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 
 function CreateSessionScreenContent() {
   const router = useRouter();
@@ -54,13 +54,13 @@ function CreateSessionScreenContent() {
       <SessionDragProvider>
         <PageReveal idPrefix="create-session-screen-page-reveal">
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="create-session-screen-root" testID="create-session-screen-root">
-          <ScreenCard nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
-            <View className="mb-4 flex-row items-center gap-2" nativeID="create-session-screen-header" testID="create-session-screen-header">
-              <ScreenBackButton idPrefix="create-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-on-light dark:text-white" nativeID="create-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-session-screen-title">
-                Nueva sesión
-              </Text>
-            </View>
+          <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
+            <ScreenHeader
+              backLabel="Catálogo"
+              idPrefix="create-session-screen"
+              onBack={() => guardedClose(() => router.back())}
+              title="Nueva sesión"
+            />
 
             <SessionFormBody
               catalogExercises={catalogExercises}
@@ -81,15 +81,12 @@ function CreateSessionScreenContent() {
               visible
             />
 
-            <Button
+            <SubmitButton
               className="mb-4 mt-2"
-              icon="check"
               idPrefix="create-session-screen-save-button"
               label="Crear sesión"
-              level="primary"
               loading={submitting}
               onPress={handleSubmit}
-              size="lg"
             />
           </ScreenCard>
         </View>

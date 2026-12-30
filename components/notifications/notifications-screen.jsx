@@ -8,7 +8,6 @@ import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
-import { goBackOr } from '../../utils/go-back.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser } from '../../hooks/use-user.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
@@ -19,7 +18,7 @@ import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { formatRelativeTime } from '../../utils/relative-time.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -335,12 +334,10 @@ function NotificationsScreenContent() {
       testID="notifications-screen-scroll"
     >
       <ScreenCard nativeID="notifications-screen-container" testID="notifications-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="notifications-screen-header" testID="notifications-screen-header">
-          <ScreenBackButton idPrefix="notifications-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="notifications-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="notifications-screen-title">
-            Notificaciones
-          </Text>
-        </View>
+        <ScreenHeader
+          idPrefix="notifications-screen"
+          title="Notificaciones"
+        />
 
         <SectionCard collapsed={invitationsCollapsed} collapsible icon="email-outline" onToggle={() => setInvitationsCollapsed((v) => !v)} scope="notifications-invitations-section" title="Invitaciones recibidas" variant="nested">
           {loadingInvitations ? (

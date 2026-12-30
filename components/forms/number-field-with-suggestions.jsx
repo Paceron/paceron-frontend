@@ -71,8 +71,8 @@ export function NumberFieldWithSuggestions({
   // valor.
   const compactWeb = dense && isWeb;
   const inputPadding = compactWeb ? 'px-2' : 'px-4';
-  const boxHeight = compactWeb ? 'min-h-8' : 'min-h-12';
-  const toggleClass = compactWeb ? 'h-8 w-9' : 'h-11 w-11';
+  const boxHeight = compactWeb ? 'min-h-10' : 'min-h-12';
+  const toggleClass = compactWeb ? 'h-10 w-9' : 'h-11 w-11';
 
   const choose = (number) => {
     onChange(formatDecimal(number));

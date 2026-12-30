@@ -24,7 +24,7 @@ import { buildSessionComparisonCsv, sessionComparisonFileName } from '../../util
 import { buildSessionComparisonHtml } from '../../utils/comparison-pdf-html.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
@@ -132,12 +132,12 @@ function SessionComparisonContent() {
       testID="session-comparison-scroll"
     >
       <ScreenCard maxWidthClassName="max-w-4xl" nativeID="session-comparison-container" testID="session-comparison-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="session-comparison-header" testID="session-comparison-header">
-          <ScreenBackButton idPrefix="session-comparison-back" onPress={goBack} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="session-comparison-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-comparison-title">
-            Sesión
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel="Comparación"
+          idPrefix="session-comparison"
+          onBack={goBack}
+          title="Sesión"
+        />
 
         {loading ? (
           <SkeletonPulse className="gap-4" nativeID="session-comparison-loading" testID="session-comparison-loading">

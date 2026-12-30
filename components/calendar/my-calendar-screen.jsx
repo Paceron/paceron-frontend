@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
@@ -29,7 +29,7 @@ import { AssignmentDetailModal, DayDetailModal } from './day-detail-modal.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 
 const TRAININGS_TABS = [
   { id: 'calendario', label: 'Calendario', icon: 'calendar-month-outline' },
@@ -37,7 +37,6 @@ const TRAININGS_TABS = [
 ];
 
 function MyCalendarScreenContent() {
-  const router = useRouter();
   const { date: deepLinkDate } = useLocalSearchParams();
   const colors = useThemeColors();
   const queryClient = useQueryClient();
@@ -179,13 +178,11 @@ function MyCalendarScreenContent() {
         showsVerticalScrollIndicator={false}
         testID="my-calendar-screen-scroll"
       >
-      <ScreenCard nativeID="my-calendar-screen-container" testID="my-calendar-screen-container">
-        <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-header" testID="my-calendar-screen-header">
-          <ScreenBackButton idPrefix="my-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="my-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="my-calendar-screen-title">
-            Entrenamientos
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="my-calendar-screen-container" testID="my-calendar-screen-container">
+        <ScreenHeader
+          idPrefix="my-calendar-screen"
+          title="Entrenamientos"
+        />
 
         <SectionTabBar active={activeTab} idPrefix="my-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
 

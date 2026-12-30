@@ -124,7 +124,7 @@ export function PaymentsUpcomingCard({ items, loading, failed, onRetry, onPay, p
                 {onPay ? (
                   confirmingKey === item.key ? (
                     <View className="h-8 flex-row items-center gap-1.5 rounded-full bg-primary/20 px-2.5" nativeID={`${id}-pay-confirming`} testID={`${id}-pay-confirming`}>
-                      <ActivityIndicator color="#8cc63e" size="small" />
+                      <ActivityIndicator color={colors.accent} size="small" />
                       <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`${id}-pay-confirming-label`} testID={`${id}-pay-confirming-label`}>
                         Confirmando…
                       </Text>

@@ -36,7 +36,7 @@ import { TrainerCalendarSummary } from './trainer-calendar-summary.jsx';
 import { UpcomingTrainingsGrid } from './upcoming-trainings-grid.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 
 const TRAININGS_TABS = [
   { id: 'calendario', label: 'Calendario', icon: 'calendar-month-outline' },
@@ -215,14 +215,11 @@ function AdministeredCalendarScreenContent() {
         showsVerticalScrollIndicator={false}
         testID="administered-calendar-screen-scroll"
       >
-      <ScreenCard nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
-        <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="administered-calendar-screen-header" testID="administered-calendar-screen-header">
-          <ScreenBackButton idPrefix="administered-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="administered-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="administered-calendar-screen-title">
-            Entrenamientos
-          </Text>
-          <View className="flex-1" nativeID="administered-calendar-screen-header-spacer" testID="administered-calendar-screen-header-spacer" />
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
+        <ScreenHeader
+          idPrefix="administered-calendar-screen"
+          title="Entrenamientos"
+        />
 
         <SectionTabBar active={activeTab} idPrefix="administered-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
 

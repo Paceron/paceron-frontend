@@ -44,7 +44,7 @@ export function PaymentsSummaryCard() {
     // spinner centrado en vez de tres esqueletos de tiles.
     body = (
       <View className="items-center justify-center py-10" nativeID="profile-payments-card-loading" testID="profile-payments-card-loading">
-        <ActivityIndicator color="#8cc63e" nativeID="profile-payments-card-loading-spinner" size="large" testID="profile-payments-card-loading-spinner" />
+        <ActivityIndicator color={colors.accent} nativeID="profile-payments-card-loading-spinner" size="large" testID="profile-payments-card-loading-spinner" />
       </View>
     );
   } else if (failed) {

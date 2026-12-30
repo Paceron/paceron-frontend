@@ -14,6 +14,7 @@ import {
 import { SessionExercisePanel } from './session-exercise-panel.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 const SESSION_ROLE_OPTIONS = SESSION_ROLE_ORDER.map((role) => ({ id: role, name: SESSION_ROLE_META[role].label }));
 
@@ -88,6 +89,7 @@ export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-covera
 }
 
 export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, catalogLoading = false, onChangeExercise, onChangeRole, onRemove }) {
+  const colors = useThemeColors();
   const [isSeries, setIsSeries] = useState(entry.repeatCount > 1);
   const [removing, setRemoving] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -193,7 +195,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
           onPress={handleToggleSeries}
           testID={`${idPrefix}-series-toggle`}
         >
-          <MaterialCommunityIcons color={isSeries ? '#8cc63e' : '#94a3b8'} name="repeat-variant" size={16} />
+          <MaterialCommunityIcons color={isSeries ? colors.accent : '#94a3b8'} name="repeat-variant" size={16} />
           <Text className={`text-xs font-semibold ${isSeries ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-series-toggle-label`} testID={`${idPrefix}-series-toggle-label`}>
             Serie repetida
           </Text>

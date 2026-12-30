@@ -12,7 +12,7 @@ export function TeamDetailSkeleton({ idPrefix = 'team-detail-skeleton', onBack }
       showsVerticalScrollIndicator={false}
       testID={`${idPrefix}-scroll`}
     >
-      <ScreenCard nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
         <ScreenBackButton className="mb-6" idPrefix={`${idPrefix}-back`} onPress={onBack} />
 
         <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>

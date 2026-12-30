@@ -23,7 +23,7 @@ import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 
@@ -175,23 +175,14 @@ function CreateTeamScreenContent() {
       contentContainerClassName="px-4 py-6"
       showsVerticalScrollIndicator={false}
     >
-      <ScreenCard nativeID="create-team-screen-container" testID="create-team-screen-container">
-        <View nativeID="create-team-screen-header" testID="create-team-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="create-team-screen-back" onPress={() => guardedClose(() => router.back())} />
-          <View nativeID="create-team-screen-title-group" testID="create-team-screen-title-group">
-            <Text
-              nativeID="create-team-screen-title"
-              testID="create-team-screen-title"
-              style={{ fontFamily: 'Orbitron_700Bold' }}
-              className="text-xl text-on-light dark:text-white"
-            >
-              Crear equipo
-            </Text>
-            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="create-team-screen-step-indicator" testID="create-team-screen-step-indicator">
-              Paso {step} de {TOTAL_STEPS} · {STEP_TITLES[step]}
-            </Text>
-          </View>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[880px]" nativeID="create-team-screen-container" testID="create-team-screen-container">
+        <ScreenHeader
+          backLabel="Equipos"
+          idPrefix="create-team-screen"
+          onBack={() => guardedClose(() => router.back())}
+          subtitle={`Paso ${step} de ${TOTAL_STEPS} · ${STEP_TITLES[step]}`}
+          title="Crear equipo"
+        />
 
         {step === 1 && (
           <SectionCard icon="account-group" title="Datos del equipo" variant="nested">

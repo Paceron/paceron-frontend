@@ -12,7 +12,7 @@ export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', 
       showsVerticalScrollIndicator={false}
       testID={`${idPrefix}-scroll`}
     >
-      <ScreenCard maxWidthClassName="max-w-5xl" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
         <View className="mb-6 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
           {onBack ? (
             <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />

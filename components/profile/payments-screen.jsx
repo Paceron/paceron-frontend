@@ -256,7 +256,7 @@ function PaymentsScreenContent() {
       showsVerticalScrollIndicator={false}
       testID="payments-screen-scroll"
     >
-      <ScreenCard maxWidthClassName="max-w-5xl" nativeID="payments-screen-container" testID="payments-screen-container">
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="payments-screen-container" testID="payments-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="payments-screen-header" testID="payments-screen-header">
           {from === 'profile' ? (
             <ScreenBackButton idPrefix="payments-screen-back" onPress={() => router.back()} />

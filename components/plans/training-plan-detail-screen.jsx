@@ -583,7 +583,7 @@ function TrainingPlanDetailScreenContent({ planId }) {
       showsVerticalScrollIndicator={false}
       testID="training-plan-detail-screen-scroll"
     >
-      <ScreenCard nativeID="training-plan-detail-screen-container" testID="training-plan-detail-screen-container">
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="training-plan-detail-screen-container" testID="training-plan-detail-screen-container">
         <Pressable
           className="mb-6 flex-row items-center gap-1.5 self-start py-1 pr-1 hover:opacity-70 active:opacity-70"
           nativeID="training-plan-detail-back-button"

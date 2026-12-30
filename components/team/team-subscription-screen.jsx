@@ -18,7 +18,7 @@ import { formatMonthlyFee, formatArs } from '../../utils/currency.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { notifySuccess } from '../../utils/haptics.js';
 import { SectionCard } from '../forms/section-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
@@ -190,17 +190,17 @@ function TeamSubscriptionScreenContent({ teamId }) {
       testID="team-subscription-screen-scroll"
     >
       <View className={`w-full self-center ${isWeb ? 'max-w-2xl' : ''}`} nativeID="team-subscription-screen-container" testID="team-subscription-screen-container">
-      <ScreenCard nativeID="team-subscription-screen-card" testID="team-subscription-screen-card">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="team-subscription-screen-header" testID="team-subscription-screen-header">
-          <ScreenBackButton idPrefix="team-subscription-screen-back" onPress={() => router.replace(`/teams/${teamId}`)} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="team-subscription-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-subscription-screen-title">
-            Mi cuota
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[880px]" nativeID="team-subscription-screen-card" testID="team-subscription-screen-card">
+        <ScreenHeader
+          backLabel="Equipo"
+          idPrefix="team-subscription-screen"
+          onBack={() => router.replace(`/teams/${teamId}`)}
+          title="Mi cuota"
+        />
 
         {confirming && (
           <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="team-subscription-confirming-banner" testID="team-subscription-confirming-banner">
-            <ActivityIndicator color="#8cc63e" />
+            <ActivityIndicator color={colors.accent} />
             <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="team-subscription-confirming-banner-label" testID="team-subscription-confirming-banner-label">
               Confirmando pago…
             </Text>

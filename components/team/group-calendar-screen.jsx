@@ -39,7 +39,7 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 
@@ -420,13 +420,9 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         showsVerticalScrollIndicator={false}
         testID="group-calendar-screen-scroll"
       >
-      <ScreenCard nativeID="group-calendar-screen-container" testID="group-calendar-screen-container">
-        <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="group-calendar-screen-header" testID="group-calendar-screen-header">
-          <ScreenBackButton idPrefix="group-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="group-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-screen-title">
-            Calendario de {group?.name ?? '...'}
-          </Text>
-          {selectionActive ? (
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="group-calendar-screen-container" testID="group-calendar-screen-container">
+        <ScreenHeader
+          actions={<>{selectionActive ? (
             <View className="ml-auto flex-row items-center gap-2" nativeID="group-calendar-screen-selection-bar" testID="group-calendar-screen-selection-bar">
               <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">
                 {selectedDates.size} seleccionado{selectedDates.size === 1 ? '' : 's'}
@@ -467,8 +463,12 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
                 </Pressable>
               </IconTooltip>
             </View>
-          ) : null}
-        </View>
+          ) : null}</>}
+          backLabel="Equipo"
+          idPrefix="group-calendar-screen"
+          onBack={() => router.back()}
+          title={`Calendario de ${group?.name ?? '...'}`}
+        />
 
         {/* Accesos directos al catálogo -- la pantalla solo tenía el
             calendario y sus operaciones, sin salida hacia dónde se define

@@ -22,7 +22,7 @@ import { formatArs } from '../../utils/currency.js';
 import { formatTierName as formatTierDisplayName } from '../../utils/tier-name.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { CancelPendingPaymentModal } from '../shared/cancel-pending-payment-modal.jsx';
 // Sin extensión a propósito: Metro solo aplica resolución por
@@ -112,7 +112,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
       <View className="mt-auto pt-4" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
         {isCurrent ? (
           <View className="h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-current-badge`} testID={`${idPrefix}-current-badge`}>
-            <MaterialCommunityIcons color="#8cc63e" name="check-circle" size={16} />
+            <MaterialCommunityIcons color={colors.accent} name="check-circle" size={16} />
             <Text className="text-xs font-semibold text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-current-badge-label`} testID={`${idPrefix}-current-badge-label`}>
               Tier actual
             </Text>
@@ -418,13 +418,13 @@ export function TierUpgradeScreen() {
       refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
     >
-      <ScreenCard nativeID="tier-upgrade-screen-container" testID="tier-upgrade-screen-container">
-        <View nativeID="tier-upgrade-screen-header" testID="tier-upgrade-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="tier-upgrade-screen-back" onPress={() => router.replace('/profile')} />
-          <Text nativeID="tier-upgrade-screen-title" testID="tier-upgrade-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
-            Seleccionar Tier
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="tier-upgrade-screen-container" testID="tier-upgrade-screen-container">
+        <ScreenHeader
+          backLabel="Mi perfil"
+          idPrefix="tier-upgrade-screen"
+          onBack={() => router.replace('/profile')}
+          title="Seleccionar Tier"
+        />
 
         {showPendingBanner && (
           <PendingPaymentBanner

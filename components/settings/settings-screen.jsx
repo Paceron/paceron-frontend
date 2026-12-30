@@ -11,7 +11,7 @@ import { useUser, useUserMutations } from '../../hooks/use-user.js';
 import { toUpdatePayload } from '../../services/normalizers.js';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
@@ -107,12 +107,10 @@ function SettingsScreenContent() {
       testID="settings-screen-scroll"
     >
       <ScreenCard nativeID="settings-screen-container" testID="settings-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="settings-screen-header" testID="settings-screen-header">
-          <ScreenBackButton idPrefix="settings-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="settings-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="settings-screen-title">
-            Ajustes
-          </Text>
-        </View>
+        <ScreenHeader
+          idPrefix="settings-screen"
+          title="Ajustes"
+        />
 
         <SectionCard icon="palette-outline" title="Apariencia" variant="nested">
           <View className="flex-row items-center gap-3" nativeID="settings-screen-theme-row" testID="settings-screen-theme-row">

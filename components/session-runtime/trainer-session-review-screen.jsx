@@ -45,6 +45,7 @@ const STATUS_META = {
 
 
 function ParticipantRow({ participant, idPrefix, onPress }) {
+  const colors = useThemeColors();
   const meta = STATUS_META[participant.runnerStatus ?? 'none'];
   const rowId = `${idPrefix}-participant-${participant.userId}`;
   const statusLoading = Boolean(participant.statusLoading);
@@ -55,7 +56,7 @@ function ParticipantRow({ participant, idPrefix, onPress }) {
         {participant.name}
       </Text>
       {statusLoading ? (
-        <ActivityIndicator color="#8cc63e" nativeID={`${rowId}-status-loading`} size="small" testID={`${rowId}-status-loading`} />
+        <ActivityIndicator color={colors.accent} nativeID={`${rowId}-status-loading`} size="small" testID={`${rowId}-status-loading`} />
       ) : (
         <View className={`rounded-full px-2.5 py-1 ${meta.bg}`} nativeID={`${rowId}-status`} testID={`${rowId}-status`}>
           <Text className={`text-[11px] font-semibold ${meta.text}`} nativeID={`${rowId}-status-label`} testID={`${rowId}-status-label`}>{meta.label}</Text>
@@ -238,7 +239,7 @@ function TrainerSessionReviewScreenContent() {
           <View className="gap-2" nativeID="trainer-session-review-screen-participants-list" testID="trainer-session-review-screen-participants-list">
             {rosterLoading ? (
               <View className="flex-row items-center gap-2 py-2" nativeID="trainer-session-review-screen-participants-loading" testID="trainer-session-review-screen-participants-loading">
-                <ActivityIndicator color="#8cc63e" size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
                 <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-loading-label" testID="trainer-session-review-screen-participants-loading-label">
                   Cargando participantes…
                 </Text>

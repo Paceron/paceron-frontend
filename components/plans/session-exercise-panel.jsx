@@ -26,6 +26,7 @@ import { IconButton } from '../shared/icon-button.jsx';
 // sin acciones de editar/eliminar (esto no es el catálogo real, es un
 // selector para arrastrar a la sesión).
 function PanelExerciseCard({ exercise, onAdd }) {
+  const colors = useThemeColors();
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const statLine = buildExerciseStatLine(exercise);
   const idPrefix = `session-exercise-panel-card-${exercise.id}`;
@@ -57,7 +58,7 @@ function PanelExerciseCard({ exercise, onAdd }) {
             {statLine || meta.label}
           </Text>
         </View>
-        <MaterialCommunityIcons color="#8cc63e" name="plus-circle" size={20} />
+        <MaterialCommunityIcons color={colors.accent} name="plus-circle" size={20} />
       </Pressable>
     </GestureDetector>
   );
@@ -71,6 +72,7 @@ function PanelExerciseCard({ exercise, onAdd }) {
 // parejas) — justify-center además centra el contenido cuando el
 // nombre entra en 1 sola línea.
 function PanelExerciseCardCompact({ exercise, onAdd }) {
+  const colors = useThemeColors();
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const idPrefix = `session-exercise-panel-card-compact-${exercise.id}`;
   const suppressPressRef = useSessionDragPressGuard();
@@ -90,7 +92,7 @@ function PanelExerciseCardCompact({ exercise, onAdd }) {
         onPress={handleAdd}
         testID={idPrefix}
       >
-        <MaterialCommunityIcons color="#8cc63e" name="plus-circle" size={16} style={{ position: 'absolute', right: 6, top: 6 }} />
+        <MaterialCommunityIcons color={colors.accent} name="plus-circle" size={16} style={{ position: 'absolute', right: 6, top: 6 }} />
         <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.bg}`} nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
           <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
         </View>

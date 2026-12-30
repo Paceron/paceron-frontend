@@ -81,8 +81,8 @@ export function CalendarDateField({
     : touched
     ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
     : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
-  const controlHeightClass = compactControl ? 'h-8' : 'h-11';
-  const calendarButtonClass = compactControl ? 'h-8 w-8' : 'h-11 w-11';
+  const controlHeightClass = compactControl ? 'h-10' : 'h-12';
+  const calendarButtonClass = compactControl ? 'h-10 w-10' : 'h-12 w-11';
   const calendarIconSize = compactControl ? 16 : 19;
   const navigationButtonClass = isWeb ? 'h-9 w-9' : 'h-11 w-11';
   const dayButtonClass = isWeb ? 'h-9 w-9' : 'h-11 w-11';

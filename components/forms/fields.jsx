@@ -26,11 +26,11 @@ export const FIELD_LABEL = 'mb-1.5 text-sm font-semibold text-on-light dark:text
 // SelectWithCreateField más alto que el select de al lado.
 export const SELECT_CLASS = 'min-h-12 flex-1 px-4 py-2 text-sm text-on-light dark:text-white rounded-xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Igual que SELECT_CLASS pero con el mismo alto que DateField/DurationField
-// en modo `dense` (h-8 px-3, ver más abajo) -- antes `dense` en SelectField
+// en modo `dense` (h-10 px-3, ver más abajo) -- antes `dense` en SelectField
 // solo achicaba el margen del wrapper (mb-3 vs mb-5), la caja del <select>
 // quedaba siempre en min-h-12 sin importar el prop, así que un select "dense"
-// al lado de un DateField dense (h-8) no quedaba parejo.
-const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-on-light dark:text-white rounded-xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
+// al lado de un DateField dense (h-10) no quedaba parejo.
+const SELECT_CLASS_DENSE = 'h-10 flex-1 px-3 py-1 text-sm text-on-light dark:text-white rounded-xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Variante sin caja para selects incrustados en contextos que ya tienen
 // su propio fondo/borde (ej. el header de mes/año del calendario) — solo
 // texto + la flechita propia que se agrega al lado, sin duplicar chrome.
@@ -266,7 +266,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={`${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`}
+        className={`${dense ? 'h-10 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`}
         disabled={disabled}
         onPress={() => setPickerVisible(true)}
         nativeID={`date-field-${slug}-trigger`}
@@ -738,7 +738,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
     ? 'h-8 flex-row items-center justify-center gap-1 rounded-lg border border-line-light bg-surface-light-2 px-2.5 dark:border-slate-700 dark:bg-slate-900'
     : plain
     ? 'h-8 flex-row items-center gap-1'
-    : `${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`;
+    : `${dense ? 'h-10 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`;
 
   return (
     <View className={className ?? (dense ? 'mb-3' : 'mb-5')} nativeID={`picker-field-${slug}`} testID={`picker-field-${slug}`}>

@@ -28,7 +28,7 @@ import { JoinTeamConfirmModal } from './join-team-confirm-modal.jsx';
 import { TeamSearchPreviewModal } from './team-search-preview-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 
@@ -207,13 +207,13 @@ function TeamSearchScreenContent() {
   return (
     <PageReveal idPrefix="team-search-screen-page-reveal">
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="team-search-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} showsVerticalScrollIndicator={false} testID="team-search-screen-scroll">
-      <ScreenCard nativeID="team-search-screen-container" testID="team-search-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="team-search-screen-header" testID="team-search-screen-header">
-          <ScreenBackButton idPrefix="team-search-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="team-search-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-search-screen-title">
-            Buscar equipos
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="team-search-screen-container" testID="team-search-screen-container">
+        <ScreenHeader
+          backLabel="Equipos"
+          idPrefix="team-search-screen"
+          onBack={() => router.back()}
+          title="Buscar equipos"
+        />
 
         <SectionCard collapsed={filtersCollapsed} collapsible icon="magnify" onToggle={() => setFiltersCollapsed((v) => !v)} scope="team-search-filters-section" title="Filtros" variant="nested">
           <View className="flex-row items-center gap-2" nativeID="team-search-quick-row" testID="team-search-quick-row">

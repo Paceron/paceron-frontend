@@ -12,7 +12,7 @@ import { formatStopwatch } from '../../utils/time.js';
 import { LiveTrajectoryMap } from './live-trajectory-map';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 
@@ -173,16 +173,12 @@ function RouteAttemptDetailScreenContent() {
           </Text>
         </View>
       ) : (
-        <View className="mb-3 flex-row items-center gap-2" nativeID="route-attempt-detail-screen-header" testID="route-attempt-detail-screen-header">
-          <ScreenBackButton idPrefix="route-attempt-detail-screen-back" onPress={goToCompetitions} />
-          {/* Sin Orbitron -- pedido real 2026-10-21, se veía mal en mobile.
-              Ese font queda reservado para displays numéricos (cronómetro),
-              no para títulos de texto -- mismo tratamiento que
-              team-detail-screen.jsx/session-review-screen.jsx. */}
-          <Text className="text-xl text-on-light dark:text-white" nativeID="route-attempt-detail-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="route-attempt-detail-screen-title">
-            Detalle de intento
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel="Competencia"
+          idPrefix="route-attempt-detail-screen"
+          onBack={goToCompetitions}
+          title="Detalle de intento"
+        />
       )}
 
       {detail.status === 'pending' && (

@@ -259,7 +259,7 @@ function TrainerSessionPreStartScreenContent() {
           <View className="gap-2" nativeID="trainer-session-pre-start-screen-participants-list" testID="trainer-session-pre-start-screen-participants-list">
             {rosterLoading ? (
               <View className="flex-row items-center gap-2 py-2" nativeID="trainer-session-pre-start-screen-participants-loading" testID="trainer-session-pre-start-screen-participants-loading">
-                <ActivityIndicator color="#8cc63e" size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
                 <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-loading-label" testID="trainer-session-pre-start-screen-participants-loading-label">
                   Cargando participantes…
                 </Text>

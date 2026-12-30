@@ -488,6 +488,7 @@ function FinishSummaryModal({ summary, onClose, visible }) {
 // recién cuando la sincronización terminó sin errores: el detalle se arma con
 // lo que ya llegó al backend, y con series sin subir mostraría de menos.
 function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClose, onCompare }) {
+  const colors = useThemeColors();
   const [syncing, setSyncing] = useState(false);
   const [result, setResult] = useState(null);
   const startedRef = useRef(false);
@@ -542,7 +543,7 @@ function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClo
           <View className="mt-4 h-11 items-center justify-center rounded-xl bg-surface-light-2 dark:bg-slate-900/60" nativeID="session-complete-modal-sync-status" testID="session-complete-modal-sync-status">
             {syncing ? (
               <View className="flex-row items-center gap-2" nativeID="session-complete-modal-sync-progress" testID="session-complete-modal-sync-progress">
-                <ActivityIndicator color="#8cc63e" size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
                 <Text className="text-sm font-medium text-muted-light dark:text-slate-300" nativeID="session-complete-modal-sync-progress-label" testID="session-complete-modal-sync-progress-label">Sincronizando…</Text>
               </View>
             ) : result ? (
@@ -568,7 +569,7 @@ function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClo
               onPress={onCompare}
               testID="session-complete-modal-compare-button"
             >
-              <MaterialCommunityIcons color="#8cc63e" name="scale-balance" size={18} />
+              <MaterialCommunityIcons color={colors.accent} name="scale-balance" size={18} />
               <Text className="text-sm font-semibold text-on-primary-tint dark:text-primary" nativeID="session-complete-modal-compare-label" testID="session-complete-modal-compare-label">
                 Ver comparación con lo planificado
               </Text>
@@ -1027,6 +1028,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
 }
 
 function TrainingSessionActiveScreenContent() {
+  const colors = useThemeColors();
   useKeepAwake('training-session-active');
   const router = useRouter();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
@@ -1256,7 +1258,7 @@ function TrainingSessionActiveScreenContent() {
     return (
       <MobileOnlyRoute>
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-active-screen-loading" testID="training-session-active-screen-loading">
-          <ActivityIndicator color="#8cc63e" size="large" />
+          <ActivityIndicator color={colors.accent} size="large" />
           <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-active-screen-loading-label" testID="training-session-active-screen-loading-label">
             {bootError ? 'No pudimos preparar la sesión' : 'Preparando la sesión…'}
           </Text>

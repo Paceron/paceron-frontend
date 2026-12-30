@@ -13,7 +13,7 @@ import { resolveMpConnectErrorText } from '../../utils/mp-connect-messages.js';
 import { MpConnectButton } from '../payments/mp-connect-button';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { ActivateTrainerPasswordModal } from './activate-trainer-password-modal.jsx';
 
@@ -80,12 +80,12 @@ export function ActivateTrainerScreen() {
       extraScrollHeight={24}
     >
       <ScreenCard nativeID="activate-trainer-screen-container" testID="activate-trainer-screen-container">
-        <View nativeID="activate-trainer-screen-header" testID="activate-trainer-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="activate-trainer-screen-back" onPress={() => router.replace('/profile')} />
-          <Text nativeID="activate-trainer-screen-title" testID="activate-trainer-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
-            Activar perfil de entrenador
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel="Mi perfil"
+          idPrefix="activate-trainer-screen"
+          onBack={() => router.replace('/profile')}
+          title="Activar perfil de entrenador"
+        />
 
         <SectionCard icon="whistle" title="Activar perfil de entrenador" variant="amber">
           <Text nativeID="activate-trainer-screen-description" testID="activate-trainer-screen-description" className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isMobile } from '../../utils/platform.js';
@@ -22,7 +22,7 @@ import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { AttendanceGrid } from './attendance-grid.jsx';
 import { AttendanceQrModal } from './attendance-qr-modal.jsx';
@@ -579,8 +579,8 @@ function AttendanceCascade() {
         showsVerticalScrollIndicator={false}
         testID={`${ID_PREFIX}-scroll`}
       >
-        <ScreenCard maxWidthClassName="max-w-4xl" nativeID={`${ID_PREFIX}-container`} testID={`${ID_PREFIX}-container`}>
-          <ScreenHeader />
+        <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${ID_PREFIX}-container`} testID={`${ID_PREFIX}-container`}>
+          <ScreenHeader idPrefix={ID_PREFIX} title="Asistencia" />
 
           <AttendanceSelectionPanel
             groupId={groupId}
@@ -732,30 +732,6 @@ function AttendanceCascade() {
   );
 }
 
-function ScreenHeader() {
-  const router = useRouter();
-
-  // La pantalla es alcanzable por URL directa, así que `router.back()` a secas
-  // puede no tener a dónde volver. Mismo criterio que
-  // auth-card-shell.jsx:37-43.
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
-  };
-
-  return (
-    <View className="mb-6 flex-row items-center gap-2" nativeID={`${ID_PREFIX}-header`} testID={`${ID_PREFIX}-header`}>
-      <ScreenBackButton idPrefix={`${ID_PREFIX}-back`} onPress={handleBack} />
-      <Text className="text-xl text-on-light dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
-        Asistencia
-      </Text>
-    </View>
-  );
-}
-
 // Aviso de rol (tarea 4.8). Sin grilla, sin selector y sin botón de QR, como
 // pide el escenario "El QR no está disponible para un corredor".
 function TrainerOnlyNotice({ hasTrainerRole }) {
@@ -763,8 +739,8 @@ function TrainerOnlyNotice({ hasTrainerRole }) {
 
   return (
     <View className="flex-1 bg-paper px-4 py-8 dark:bg-ink" nativeID={`${ID_PREFIX}-trainer-only-root`} testID={`${ID_PREFIX}-trainer-only-root`}>
-      <ScreenCard maxWidthClassName="max-w-4xl" nativeID={`${ID_PREFIX}-trainer-only-container`} testID={`${ID_PREFIX}-trainer-only-container`}>
-        <ScreenHeader />
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${ID_PREFIX}-trainer-only-container`} testID={`${ID_PREFIX}-trainer-only-container`}>
+        <ScreenHeader idPrefix={ID_PREFIX} title="Asistencia" />
 
         {/* Tono anidado (`bg-slate-50`/`dark:bg-surface-2`), no el mismo tono
             que el `ScreenCard` que la envuelve -- de lo contrario sería una

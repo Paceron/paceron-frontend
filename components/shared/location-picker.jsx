@@ -124,7 +124,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
             >
               <Camera initialViewState={{ center: [value.lng, value.lat], zoom: 14 }} />
               <Marker anchor="bottom" lngLat={[value.lng, value.lat]}>
-                <MaterialCommunityIcons color="#8cc63e" name="map-marker" size={isCard ? 28 : 22} />
+                <MaterialCommunityIcons color={colors.accent} name="map-marker" size={isCard ? 28 : 22} />
               </Marker>
             </Map>
           </View>

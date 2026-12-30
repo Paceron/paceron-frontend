@@ -37,6 +37,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
 
 const ROW_STATUS = {
@@ -805,15 +806,12 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
               <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text>
             )}
 
-            <Button
+            <SubmitButton
               disabled={!editing}
-              icon="content-save-outline"
               idPrefix="session-review-detail-save-button"
               label="Guardar serie"
-              level="primary"
               loading={saving}
               onPress={handleSave}
-              size="lg"
             />
 
             {!editing && (

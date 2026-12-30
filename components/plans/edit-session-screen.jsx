@@ -17,11 +17,12 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
 
 function EditSessionScreenContent({ sessionId }) {
@@ -88,13 +89,13 @@ function EditSessionForm({ session }) {
       <SessionDragProvider>
         <PageReveal idPrefix="edit-session-screen-page-reveal">
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="edit-session-screen-root" testID="edit-session-screen-root">
-          <ScreenCard nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
-            <View className="mb-4 flex-row items-center gap-2" nativeID="edit-session-screen-header" testID="edit-session-screen-header">
-              <ScreenBackButton idPrefix="edit-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-on-light dark:text-white" nativeID="edit-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-session-screen-title">
-                Editar sesión
-              </Text>
-            </View>
+          <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
+            <ScreenHeader
+              backLabel="Catálogo"
+              idPrefix="edit-session-screen"
+              onBack={() => guardedClose(() => router.back())}
+              title="Editar sesión"
+            />
 
             <SessionFormBody
               catalogExercises={catalogExercises}
@@ -116,15 +117,12 @@ function EditSessionForm({ session }) {
               visible={false}
             />
 
-            <Button
+            <SubmitButton
               className="mb-4 mt-2"
-              icon="check"
               idPrefix="edit-session-screen-save-button"
               label="Guardar cambios"
-              level="primary"
               loading={submitting}
               onPress={handleSubmit}
-              size="lg"
             />
           </ScreenCard>
         </View>

@@ -38,7 +38,7 @@ function RequirementRow({ id, met, label }) {
   return (
     <View className="mb-1 flex-row items-center gap-2" nativeID={`password-strength-requirement-${id}`} testID={`password-strength-requirement-${id}`}>
       <MaterialCommunityIcons
-        color={met ? '#8cc63e' : colors.onSurfaceVariant}
+        color={met ? colors.accent : colors.onSurfaceVariant}
         name={met ? 'check-circle' : 'circle-outline'}
         size={14}
       />

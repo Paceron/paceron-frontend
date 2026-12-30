@@ -4,7 +4,6 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
-import { goBackOr } from '../../utils/go-back.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -17,7 +16,7 @@ import { usePageReveal } from '../../hooks/use-page-reveal.js';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SessionsCatalogTab } from './sessions-catalog-tab.jsx';
 import { ExercisesCatalogTab } from './exercises-catalog-tab.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
@@ -35,6 +34,7 @@ const TABS = [
 ];
 
 function PlanRow({ plan, onPress }) {
+  const colors = useThemeColors();
   // dayCount es autoritativo (§8.6) -- plan.days puede traer menos
   // entradas que eso (sequence_no sin fila = slot vacío/"Descanso").
   // La cuenta de entrenamientos mira las ACTIVIDADES de cada slot, no
@@ -49,7 +49,7 @@ function PlanRow({ plan, onPress }) {
       testID={`training-plan-row-${plan.id}`}
     >
       <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`training-plan-row-${plan.id}-icon`} testID={`training-plan-row-${plan.id}-icon`}>
-        <MaterialCommunityIcons color="#8cc63e" name="clipboard-text-outline" size={18} />
+        <MaterialCommunityIcons color={colors.accent} name="clipboard-text-outline" size={18} />
       </View>
       <View className="flex-1" nativeID={`training-plan-row-${plan.id}-info`} testID={`training-plan-row-${plan.id}-info`}>
         <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`training-plan-row-${plan.id}-name`} numberOfLines={1} testID={`training-plan-row-${plan.id}-name`}>
@@ -116,7 +116,6 @@ function PlansTab() {
 }
 
 function TrainingPlansScreenContent() {
-  const router = useRouter();
   const colors = useThemeColors();
   // `?tab=` para deep-linkear a una pestaña puntual (ej. desde el
   // calendario de un grupo) -- solo al montar, lazy initializer de
@@ -148,14 +147,12 @@ function TrainingPlansScreenContent() {
       showsVerticalScrollIndicator={false}
       testID="training-plans-screen-scroll"
     >
-      <ScreenCard nativeID="training-plans-screen-container" testID="training-plans-screen-container">
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="training-plans-screen-container" testID="training-plans-screen-container">
         <Reveal idPrefix="training-plans-header-reveal">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="training-plans-screen-header" testID="training-plans-screen-header">
-          <ScreenBackButton idPrefix="training-plans-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="training-plans-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-plans-screen-title">
-            Catálogo
-          </Text>
-        </View>
+        <ScreenHeader
+          idPrefix="training-plans-screen"
+          title="Catálogo"
+        />
         </Reveal>
 
         <Reveal delay={40} idPrefix="training-plans-tabs-reveal">

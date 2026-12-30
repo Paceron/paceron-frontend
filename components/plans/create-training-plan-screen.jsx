@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { isWeb } from '../../utils/platform.js';
@@ -14,9 +14,9 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { Button } from '../shared/button.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 
 function CreateTrainingPlanScreenContent() {
   const router = useRouter();
@@ -58,24 +58,21 @@ function CreateTrainingPlanScreenContent() {
         showsVerticalScrollIndicator={false}
         testID="create-training-plan-screen-scroll"
       >
-        <ScreenCard nativeID="create-training-plan-screen-container" testID="create-training-plan-screen-container">
-          <View className="mb-6 flex-row items-center gap-2" nativeID="create-training-plan-screen-header" testID="create-training-plan-screen-header">
-          <ScreenBackButton idPrefix="create-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-on-light dark:text-white" nativeID="create-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-training-plan-screen-title">
-              Crear plan de entrenamiento
-            </Text>
-          </View>
+        <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="create-training-plan-screen-container" testID="create-training-plan-screen-container">
+          <ScreenHeader
+            backLabel="Catálogo"
+            idPrefix="create-training-plan-screen"
+            onBack={() => guardedClose(() => router.back())}
+            title="Crear plan de entrenamiento"
+          />
 
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />
 
-          <Button
-            icon="check"
+          <SubmitButton
             idPrefix="create-training-plan-save-button"
             label="Crear plan"
-            level="primary"
             loading={submitting}
             onPress={handleSubmit}
-            size="lg"
           />
         </ScreenCard>
       </ScrollView>

@@ -65,7 +65,7 @@ export function AchievementsScreen() {
       refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       testID="achievements-screen-root"
     >
-      <ScreenCard nativeID="achievements-screen-container" testID="achievements-screen-container">
+      <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="achievements-screen-container" testID="achievements-screen-container">
         <Reveal idPrefix="achievements-header-reveal">
           <Text className="mb-6 text-2xl text-on-light dark:text-white" nativeID="achievements-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="achievements-screen-title">
             Logros

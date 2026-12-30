@@ -107,7 +107,7 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
               onPress={() => onToggleSelected(group.id)}
               testID={`${idPrefix}-checkbox`}
             >
-              <MaterialCommunityIcons color={selected ? '#8cc63e' : '#94a3b8'} name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} />
+              <MaterialCommunityIcons color={selected ? colors.accent : '#94a3b8'} name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'} size={20} />
             </Pressable>
           </IconTooltip>
         ) : (

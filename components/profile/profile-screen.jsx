@@ -236,6 +236,7 @@ function MpConnectionField({ fullWidth = false }) {
 }
 
 function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, paying, confirming, loading }) {
+  const colors = useThemeColors();
   const isNarrowWeb = useIsNarrowWeb();
   const isDesktopWeb = isWeb && !isNarrowWeb;
   const renewal = subscription?.subscriptionStatus === 'active' && subscription?.tier?.paymentRequired && subscription?.installmentId ? subscription : null;
@@ -251,7 +252,7 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
     <SectionCard icon="whistle" title="Configuración de Membresía" variant="nested">
       {panelLoading ? (
         <View className="items-center justify-center py-10" nativeID="profile-screen-membership-loading" testID="profile-screen-membership-loading">
-          <ActivityIndicator color="#8cc63e" nativeID="profile-screen-membership-loading-spinner" size="large" testID="profile-screen-membership-loading-spinner" />
+          <ActivityIndicator color={colors.accent} nativeID="profile-screen-membership-loading-spinner" size="large" testID="profile-screen-membership-loading-spinner" />
         </View>
       ) : (
         <>
@@ -303,7 +304,7 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
                 </Text>
                 {confirming ? (
                   <View className="h-9 flex-row items-center gap-2 rounded-full bg-primary/20 px-3" nativeID="profile-screen-renewal-confirming" testID="profile-screen-renewal-confirming">
-                  <ActivityIndicator color="#8cc63e" nativeID="profile-screen-renewal-confirming-spinner" size="small" testID="profile-screen-renewal-confirming-spinner" />
+                  <ActivityIndicator color={colors.accent} nativeID="profile-screen-renewal-confirming-spinner" size="small" testID="profile-screen-renewal-confirming-spinner" />
                     <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="profile-screen-renewal-confirming-label" testID="profile-screen-renewal-confirming-label">Confirmando pago…</Text>
                   </View>
                 ) : (
@@ -390,7 +391,7 @@ function DangerZone({ onDelete, hasTrainerRole, onDeactivateTrainer }) {
 function ProfileSkeleton() {
   return (
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen-skeleton" testID="profile-screen-skeleton">
-      <ScreenCard nativeID="profile-screen-skeleton-content" testID="profile-screen-skeleton-content">
+      <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="profile-screen-skeleton-content" testID="profile-screen-skeleton-content">
         <SkeletonBlock height={28} nativeID="profile-screen-skeleton-title" rounded="rounded-lg" testID="profile-screen-skeleton-title" width={140} />
         <View className="mt-6 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-skeleton-header" testID="profile-screen-skeleton-header">
           <View className="flex-row items-center gap-4" nativeID="profile-screen-skeleton-header-row" testID="profile-screen-skeleton-header-row">
@@ -604,7 +605,7 @@ export function ProfileScreen() {
   return (
     <PageReveal idPrefix="profile-screen-page-reveal">
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} testID="profile-screen">
-      <ScreenCard nativeID="profile-screen-content" testID="profile-screen-content">
+      <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="profile-screen-content" testID="profile-screen-content">
         <Text
           style={{ fontFamily: 'Orbitron_700Bold' }}
           className="mb-6 text-2xl text-on-light dark:text-white"

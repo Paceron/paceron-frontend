@@ -131,7 +131,7 @@ function LoginForm() {
           <View className="px-3" nativeID="login-screen-email-status-icon-wrapper" testID="login-screen-email-status-icon-wrapper">
             {emailError
               ? <MaterialCommunityIcons color="#ef4444" name="alert-circle-outline" size={18} />
-              : <MaterialCommunityIcons color="#8cc63e" name="check-circle-outline" size={18} />
+              : <MaterialCommunityIcons color={colors.accent} name="check-circle-outline" size={18} />
             }
           </View>
         )}

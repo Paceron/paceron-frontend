@@ -15,8 +15,9 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
 
 // Separado en dos componentes (igual que EditTeamScreen): este resuelve
@@ -95,24 +96,21 @@ function EditTrainingPlanForm({ plan, planId }) {
         showsVerticalScrollIndicator={false}
         testID="edit-training-plan-screen-scroll"
       >
-        <ScreenCard nativeID="edit-training-plan-screen-container" testID="edit-training-plan-screen-container">
-          <View className="mb-6 flex-row items-center gap-2" nativeID="edit-training-plan-screen-header" testID="edit-training-plan-screen-header">
-            <ScreenBackButton idPrefix="edit-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-on-light dark:text-white" nativeID="edit-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-training-plan-screen-title">
-              Editar plan
-            </Text>
-          </View>
+        <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="edit-training-plan-screen-container" testID="edit-training-plan-screen-container">
+          <ScreenHeader
+            backLabel="Plan"
+            idPrefix="edit-training-plan-screen"
+            onBack={() => guardedClose(() => router.back())}
+            title="Editar plan"
+          />
 
           <TrainingPlanFormFields form={form} />
 
-          <Button
-            icon="check"
+          <SubmitButton
             idPrefix="edit-training-plan-save-button"
             label="Guardar cambios"
-            level="primary"
             loading={submitting}
             onPress={handleSubmit}
-            size="lg"
           />
         </ScreenCard>
       </ScrollView>

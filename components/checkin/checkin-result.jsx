@@ -3,6 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../shared/button.jsx';
+import { useThemeColors } from '../../theme/colors.js';
 
 // Fondo del overlay: el mismo gris del asset, por el mismo motivo que en
 // checkin-waiting-overlay.jsx (D4). Acá importa más todavía: el ícono de
@@ -23,6 +24,7 @@ const MESSAGES = {
 };
 
 export function CheckinResult({ visible, outcome, onAccept }) {
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   if (!visible) return null;
@@ -45,7 +47,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
       >
         <View className="items-center" nativeID="checkin-result-icon-wrapper" testID="checkin-result-icon-wrapper">
           <MaterialCommunityIcons
-            color={isSuccess ? '#8cc63e' : '#ef4444'}
+            color={isSuccess ? colors.accent : '#ef4444'}
             name={conf.icon}
             size={56}
           />

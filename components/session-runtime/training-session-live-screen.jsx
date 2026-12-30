@@ -911,7 +911,7 @@ function TrainingSessionLiveScreenContent() {
     return (
       <MobileOnlyRoute>
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-live-loading" testID="training-session-live-loading">
-          <ActivityIndicator color="#8cc63e" size="large" />
+          <ActivityIndicator color={colors.accent} size="large" />
           <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-loading-label" testID="training-session-live-loading-label">
             {bootError ? 'No pudimos preparar la sesión' : 'Preparando la sesión…'}
           </Text>
@@ -1060,7 +1060,7 @@ function TrainingSessionLiveScreenContent() {
                 onPress={handleOpenComparison}
                 testID="training-session-live-complete-modal-compare-button"
               >
-                {openingComparison ? <ActivityIndicator color="#8cc63e" size="small" /> : <MaterialCommunityIcons color="#8cc63e" name="scale-balance" size={18} />}
+                {openingComparison ? <ActivityIndicator color={colors.accent} size="small" /> : <MaterialCommunityIcons color={colors.accent} name="scale-balance" size={18} />}
                 <Text className="text-sm font-semibold text-on-primary-tint dark:text-primary" nativeID="training-session-live-complete-modal-compare-label" testID="training-session-live-complete-modal-compare-label">
                   Ver comparación con lo planificado
                 </Text>

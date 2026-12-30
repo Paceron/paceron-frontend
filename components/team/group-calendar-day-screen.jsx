@@ -25,8 +25,9 @@ import { notifySuccess, notifyError, notifyWarning } from '../../utils/haptics.j
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
+import { SubmitButton } from '../shared/submit-button.jsx';
 import { Button } from '../shared/button.jsx';
 
 const EMPTY_FORM = {
@@ -349,12 +350,12 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
         testID="group-calendar-day-screen-scroll"
       >
         <ScreenCard nativeID="group-calendar-day-screen-container" testID="group-calendar-day-screen-container">
-          <View className="mb-6 flex-row items-center gap-2" nativeID="group-calendar-day-screen-header" testID="group-calendar-day-screen-header">
-            <ScreenBackButton idPrefix="group-calendar-day-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-on-light dark:text-white" nativeID="group-calendar-day-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-day-screen-title">
-              {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
-            </Text>
-          </View>
+          <ScreenHeader
+            backLabel="Calendario del grupo"
+            idPrefix="group-calendar-day-screen"
+            onBack={() => guardedClose(() => router.back())}
+            title={`${formatWeekdayLabel(date)}, ${formatDisplayDate(date)}`}
+          />
 
           <SectionCard icon="calendar-blank-outline" title={`Asignaciones de ${group.name}`} variant="nested">
             <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} />
@@ -466,15 +467,12 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 sessionOptions={sessionOptions}
               />
 
-              <Button
+              <SubmitButton
                 disabled={closed}
-                icon="check"
                 idPrefix="group-calendar-day-save-button"
                 label="Guardar"
-                level="primary"
                 loading={isUpserting}
                 onPress={handleSubmit}
-                size="lg"
               />
 
               {canCancelSession && (

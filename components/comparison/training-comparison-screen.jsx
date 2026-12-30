@@ -32,7 +32,7 @@ import { DateField } from '../forms/fields.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { StatTile } from '../shared/stat-tile.jsx';
 import { ComplianceBadge } from './compliance-badge.jsx';
@@ -141,13 +141,13 @@ function TrainingComparisonContent() {
       showsVerticalScrollIndicator={false}
       testID="training-comparison-scroll"
     >
-      <ScreenCard maxWidthClassName="max-w-5xl" nativeID="training-comparison-container" testID="training-comparison-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="training-comparison-header" testID="training-comparison-header">
-          <ScreenBackButton idPrefix="training-comparison-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))} />
-          <Text className="text-xl text-on-light dark:text-white" nativeID="training-comparison-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-comparison-title">
-            Comparar
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="training-comparison-container" testID="training-comparison-container">
+        <ScreenHeader
+          backLabel="Entrenamientos"
+          idPrefix="training-comparison"
+          onBack={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))}
+          title="Comparar"
+        />
 
         <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="training-comparison-intro" testID="training-comparison-intro">
           Lo que hiciste contra lo que tenías planificado. Cada serie suma según el tiempo (o la distancia) que hiciste, hasta un 100 %; las salteadas o sin registro cuentan 0.

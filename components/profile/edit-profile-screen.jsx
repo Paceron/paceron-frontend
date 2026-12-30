@@ -23,7 +23,7 @@ import { LocationPicker } from '../shared/location-picker';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { PasswordRequirementsList, StrengthBar } from '../forms/password-strength.jsx';
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
@@ -246,12 +246,12 @@ function EditProfileForm({ user }) {
       extraScrollHeight={24}
     >
       <ScreenCard nativeID="edit-profile-screen-container" testID="edit-profile-screen-container">
-        <View nativeID="edit-profile-screen-header" testID="edit-profile-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="edit-profile-screen-back" onPress={() => guardedClose(() => router.replace('/profile'))} />
-          <Text nativeID="edit-profile-screen-title" testID="edit-profile-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
-            Editar datos
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel="Mi perfil"
+          idPrefix="edit-profile-screen"
+          onBack={() => guardedClose(() => router.replace('/profile'))}
+          title="Editar datos"
+        />
 
         <TabBar active={activeTab} onChange={setActiveTab} tabs={visibleTabs} />
 
