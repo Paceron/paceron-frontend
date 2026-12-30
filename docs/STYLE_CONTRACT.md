@@ -1,5 +1,7 @@
 # Style Contract — Convenciones de UI
 
+> **Reemplazado por [`DESIGN.md`](../DESIGN.md) (2026-12-24).** Se conserva como referencia de lo ya construido; si se contradicen, manda `DESIGN.md`.
+
 Este documento describe las reglas visuales que deben seguir todos los componentes del frontend.
 
 ---

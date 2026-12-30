@@ -51,9 +51,10 @@ window.FIN = (function () {
     },
 
     months,
+    // Suma de los seis meses de la ventana.
     teams: [
-      { name: 'Runners Mendoza', net: 143700, approved: 9, pending: 2, rejected: 1 },
-      { name: 'Trail Norte', net: 35850, approved: 3, pending: 1, rejected: 0 },
+      { name: 'Runners Mendoza', net: 612300, approved: 43, pending: 2, rejected: 1 },
+      { name: 'Trail Norte', net: 171450, approved: 12, pending: 1, rejected: 0 },
     ],
 
     // "Por cobrar este mes": obligaciones sin pagar (no intentos de pago).
@@ -73,13 +74,13 @@ window.FIN = (function () {
       },
     },
 
-    // Cobros: la columna "Monto" es el neto; los no aprobados no tienen neto
-    // informado y muestran "—". Los cobros no llevan comprobante (solo Pagos).
+    // Cobros: la columna "Monto" es el neto que calcula el backend. Los cobros
+    // no llevan comprobante (solo Pagos).
     received: [
       { date: '28/11/2026', payer: 'Lucía Fernández', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #5', status: 'Aprobado', tone: 'ok', net: 14250, gross: 15000 },
       { date: '27/11/2026', payer: 'Martín Gómez', team: 'Trail Norte', concept: 'Membresía de Trail Norte, cuota #4', status: 'Aprobado', tone: 'ok', net: 20900, gross: 22000 },
-      { date: '26/11/2026', payer: 'Valentina Díaz', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #5', status: 'En proceso', tone: 'wait', net: null, gross: 15000 },
-      { date: '25/11/2026', payer: 'Sofía Rodríguez', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #5', status: 'Rechazado', tone: 'bad', net: null, gross: 15000 },
+      { date: '26/11/2026', payer: 'Valentina Díaz', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #5', status: 'En proceso', tone: 'wait', net: 14250, gross: 15000 },
+      { date: '25/11/2026', payer: 'Sofía Rodríguez', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #5', status: 'Rechazado', tone: 'bad', net: 14250, gross: 15000 },
       { date: '24/11/2026', payer: 'Tomás Martínez', team: 'Runners Mendoza', concept: 'Membresía de Runners Mendoza, cuota #4', status: 'Aprobado', tone: 'ok', net: 14250, gross: 15000 },
     ],
     receivedTotal: 12,
@@ -97,7 +98,7 @@ window.FIN = (function () {
     // equipo propio y de cada tier. El tono sale del vencimiento.
     upcoming: {
       trainer: [
-        { type: 'subscription', title: 'Premium', subtitle: 'Suscripción de entrenador', installment: 8, amount: 12000, due: '05/12/2026', tone: 'soon', toneText: 'vence' },
+        { type: 'subscription', title: 'Premium', subtitle: 'Suscripción de entrenador', installment: 9, amount: 12000, due: '05/12/2026', tone: 'soon', toneText: 'vence' },
       ],
       runner: [
         { type: 'team', title: 'Atletas del Río', subtitle: 'Membresía mensual', installment: 6, amount: 15000, due: '05/12/2026', tone: 'soon', toneText: 'vence' },
@@ -185,7 +186,7 @@ window.FIN = (function () {
     return `<div class="fi-window">
       <button class="fi-window-arrow" data-noop aria-label="Ver los 6 meses anteriores"${data.prevWindow ? '' : ' disabled'}>${window.PACERON ? window.PACERON.icon('chevron-left', 'icon-sm') : '‹'}</button>
       <span class="fi-window-label">${data.range}</span>
-      <button class="fi-window-arrow" data-noop aria-label="Ver los 6 meses siguientes"${data.nextWindow ? '' : ' disabled'}>${window.PACERON ? window.PACERON.icon('chevron-right', 'icon-sm') : '›'}</button>
+      <button class="fi-window-arrow" data-noop aria-label="Ver los 6 meses siguientes"${data.nextWindow ? '' : ' disabled'}>${window.PACERON ? window.PACERON.icon('chevron', 'icon-sm') : '›'}</button>
     </div>`;
   };
 

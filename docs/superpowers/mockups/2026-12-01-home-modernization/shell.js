@@ -5,18 +5,24 @@
   const role = q.get('role') === 'runner' ? 'runner' : 'trainer';
   const theme = q.get('theme') === 'light' || q.get('theme') === 'dark' ? q.get('theme') : (body.dataset.defaultTheme || 'dark');
   const screen = q.get('screen') || 'home';
+  // Una dirección puede fusionar dos vistas y ocultar la que sobra (`hideIn`).
+  const visibleView = (v) => (!v.roles || v.roles.includes(role)) && !(v.hideIn || []).includes(dir);
   const meta = (window.SCREENS_META || []).find((m) => m.id === screen) || { id: 'home', label: 'Inicio' };
-  const views = (meta.views || []).filter((v) => !v.roles || v.roles.includes(role));
+  const views = (meta.views || []).filter(visibleView);
   const view = views.some((v) => v.id === q.get('view')) ? q.get('view') : (views[0] ? views[0].id : '');
 
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.role = role;
   document.documentElement.dataset.dir = dir;
+  // Anotaciones de diseño (`data-doc`): ocultas salvo que se pidan.
+  const notes = q.get('notes') === '1';
+  if (notes) document.documentElement.dataset.notes = '1';
   if (q.get('menu') === '1') body.dataset.menu = 'open';
   document.title = `${meta.label} · Paceron ${dir}`;
 
   const ICONS = {
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
     arrow: '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
@@ -40,6 +46,7 @@
     user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     camera: '<path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z"/><circle cx="12" cy="13" r="3.2"/>',
     whistle: '<circle cx="8" cy="14" r="5"/><path d="M12.5 11H21v4h-5.5"/><path d="M3 10h5"/>',
+    mobile: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     phone: '<path d="M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/>',
     lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
@@ -73,6 +80,8 @@
     run: '<circle cx="14" cy="5" r="2"/><path d="m9 20 2.5-5-2-2 1-4 3 2 3 1"/><path d="m13.5 15 3 5"/>',
     info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
     stop: '<circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    spark: '<path d="M12 3.5c.7 4.6 3.4 7.3 8 8-4.6.7-7.3 3.4-8 8-.7-4.6-3.4-7.3-8-8 4.6-.7 7.3-3.4 8-8Z"/><path d="M19 3v4M17 5h4"/>',
+    shield: '<path d="M12 3 5 6v5.5c0 4.5 3 7.8 7 9.5 4-1.7 7-5 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
     walk: '<circle cx="13" cy="4.2" r="1.7"/><path d="m11 21 1.6-5.4-2.2-2.2.9-4.2 2.8 1.6 1.8 2.6"/><path d="m14.6 15.6 2.4 5.4"/><path d="M8.6 21h2.6"/>',
     yoga: '<circle cx="12" cy="4.4" r="1.7"/><path d="M12 8v4.5"/><path d="M6.5 20 12 12.5 17.5 20"/><path d="M4 11.5h16"/>',
     speedometer: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M12 4v1.6M4.7 8.6l1.4.8M19.3 8.6l-1.4.8"/>',
@@ -86,6 +95,8 @@
 
   window.PACERON = window.PACERON || {};
   PACERON.icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  // «12 de 18» con su barra: la proporción se ve sin hacer la cuenta.
+  PACERON.part = (done, total) => `<span class="bar part" role="img" aria-label="${Math.round((done / total) * 100)} %"><span style="width:${(done / total) * 100}%"></span></span>`;
   PACERON.ring = (value, size = 68, stroke = 7) => {
     const r = (size - stroke - 2) / 2;
     const c = 2 * Math.PI * r;
@@ -98,7 +109,9 @@
   PACERON.href = (target, nextView) => {
     const p = new URLSearchParams({ screen: target, role, theme });
     const targetMeta = (window.SCREENS_META || []).find((m) => m.id === target);
-    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter((v) => !v.roles || v.roles.includes(role));
+    const targetViews = (targetMeta && targetMeta.views ? targetMeta.views : []).filter(visibleView);
+    if (notes) p.set('notes', '1');
+    if (q.get('side')) p.set('side', q.get('side'));
     if (nextView) p.set('view', nextView);
     else if (targetViews.length) p.set('view', targetViews[0].id);
     return `?${p.toString()}`;
@@ -118,6 +131,9 @@
 
   const navHtml = NAV.map((item) => `<a href="${PACERON.href(item.id)}"${item.id === activeId ? ' aria-current="page"' : ''}>${PACERON.icon(item.icon, 'icon-sm')}${item.label}</a>`).join('');
 
+  // Asistente y Administración solo están en la propuesta, para el entrenador.
+  const modules = dir === 'paceron' && role === 'trainer';
+
   const drawerHtml = `
     <div class="drawer-veil" data-drawer-close>
       <aside class="drawer" role="dialog" aria-label="Menú">
@@ -128,11 +144,12 @@
             <small>${d.user.role} · ${d.team.name}</small>
           </div>
         </div>
-        <nav>${navHtml}</nav>
+        <nav>${navHtml}${modules ? `<a href="${PACERON.href('assistant')}"${screen === 'assistant' ? ' aria-current="page"' : ''}>${PACERON.icon('spark', 'icon-sm')}Asistente IA</a>` : ''}</nav>
         <div class="drawer-foot">
           <a href="${PACERON.href('home')}&role=${role === 'trainer' ? 'runner' : 'trainer'}">${PACERON.icon('switch', 'icon-sm')}Cambiar a ${role === 'trainer' ? 'corredor' : 'entrenador'}</a>
           <a href="?${new URLSearchParams({ screen, role, theme: theme === 'dark' ? 'light' : 'dark' })}">${PACERON.icon(theme === 'dark' ? 'sun' : 'moon', 'icon-sm')}Tema ${theme === 'dark' ? 'claro' : 'oscuro'}</a>
           <a href="${PACERON.href('profile')}">${PACERON.icon('user', 'icon-sm')}Ver perfil</a>
+          ${modules ? `<a href="${PACERON.href('admin')}">${PACERON.icon('shield', 'icon-sm')}Administración</a>` : ''}
           <a href="#" data-noop>${PACERON.icon('logout', 'icon-sm')}Cerrar sesión</a>
         </div>
       </aside>
@@ -147,6 +164,7 @@
       </a>
       <nav class="nav" aria-label="Principal">${navHtml}</nav>
       <div class="top-actions">
+        ${modules ? `<a class="icon-btn" href="${PACERON.href('assistant')}" aria-label="Asistente IA"${screen === 'assistant' ? ' aria-current="page"' : ''}>${PACERON.icon('spark')}</a>` : ''}
         <button class="icon-btn" aria-label="Notificaciones">${PACERON.icon('bell')}<span class="dot"></span></button>
         <a class="user-pill" href="${PACERON.href('profile')}">
           <span class="avatar">${d.user.initials}</span>
@@ -154,6 +172,42 @@
         </a>
       </div>
     </header>`;
+
+  // Paceron: barra lateral. Ancha o compacta desde 1200 px (se recuerda);
+  // siempre compacta entre 700 y 1199, y en el teléfono, el menú desplegable.
+  const sideWide = window.matchMedia('(min-width: 1200px)');
+  const readSide = () => {
+    if (q.get('side')) return q.get('side');
+    try { return localStorage.getItem('paceron-side') || 'wide'; } catch { return 'wide'; }
+  };
+  let sidePref = readSide();
+  const applySide = () => {
+    const wide = sideWide.matches && sidePref !== 'mini';
+    document.documentElement.dataset.side = wide ? 'wide' : 'mini';
+    document.querySelectorAll('[data-side-toggle]').forEach((el) => {
+      el.setAttribute('aria-expanded', String(wide));
+      el.setAttribute('aria-label', wide ? 'Contraer el menú' : 'Expandir el menú');
+      el.dataset.tip = wide ? 'Contraer' : 'Expandir';
+    });
+  };
+  const sideLink = (item) => `<a class="side-item" href="${item.href}" aria-label="${item.label}" data-tip="${item.label}"${item.on ? ' aria-current="page"' : ''}>${PACERON.icon(item.icon, '')}<span>${item.label}</span>${item.dot ? '<i class="side-dot"></i>' : ''}</a>`;
+  const otherRole = role === 'trainer' ? 'corredor' : 'entrenador';
+  const sideHtml = dir === 'paceron' ? `<aside class="side" aria-label="Menú principal">
+      <div class="side-top">
+        <a class="brand" href="${PACERON.href('home')}" aria-label="Paceron, ir a Inicio"><img src="assets/paceron-symbol-transparent.png" alt=""><span>Paceron</span></a>
+        <button class="side-item side-toggle" data-side-toggle>${PACERON.icon('panel', '')}</button>
+      </div>
+      <nav class="side-nav" aria-label="Principal">${NAV.map((item) => sideLink({ ...item, href: PACERON.href(item.id), on: item.id === activeId })).join('')}</nav>
+      ${modules ? `<nav class="side-nav is-more" aria-label="Herramientas">${sideLink({ label: 'Asistente IA', icon: 'spark', href: PACERON.href('assistant'), on: screen === 'assistant' })}${sideLink({ label: 'Administración', icon: 'shield', href: PACERON.href('admin'), on: screen === 'admin' })}</nav>` : ''}
+      <div class="side-foot">
+        <button class="side-item" data-noop aria-label="Notificaciones, hay sin leer" data-tip="Notificaciones">${PACERON.icon('bell', '')}<span>Notificaciones</span><i class="side-dot"></i></button>
+        ${sideLink({ label: `Tema ${theme === 'dark' ? 'claro' : 'oscuro'}`, icon: theme === 'dark' ? 'sun' : 'moon', href: `?${new URLSearchParams({ screen, view, role, theme: theme === 'dark' ? 'light' : 'dark' })}` })}
+        <div class="side-user">
+          <a href="${PACERON.href('profile')}" aria-label="Mi perfil" data-tip="Mi perfil"${screen === 'profile' ? ' aria-current="page"' : ''}><span class="avatar">${d.user.initials}</span><span class="meta"><b>${d.user.name}</b><small>${d.user.role}</small></span></a>
+          <a class="side-role" href="?${new URLSearchParams({ screen: 'home', role: role === 'trainer' ? 'runner' : 'trainer', theme })}" aria-label="Cambiar a ${otherRole}" data-tip="Cambiar a ${otherRole}">${PACERON.icon('switch', '')}</a>
+        </div>
+      </div>
+    </aside>` : '';
 
   const renderer = (window.SCREENS[dir] || {})[screen];
   const ctx = { dir, role, theme, screen, view, d, meta };
@@ -167,9 +221,48 @@
       </section>`;
 
   const app = document.getElementById('app');
-  app.innerHTML = `${sprite}${drawerHtml}${headerHtml}<main class="main">${content}</main>`;
+  app.innerHTML = `${sprite}${drawerHtml}${sideHtml}${headerHtml}<main class="main">${content}</main>`;
+
+  if (sideHtml) {
+    applySide();
+    sideWide.addEventListener('change', applySide);
+  }
+
+  // El avatar toma el color del grupo de esa persona (vista del entrenador).
+  if (role === 'trainer' && window.TEAM) {
+    const byInitials = Object.fromEntries(window.TEAM.trainer.roster.map((r) => [r.initials, r.group]));
+    app.querySelectorAll('main .avatar').forEach((el) => {
+      const group = byInitials[el.textContent.trim()];
+      if (group) el.dataset.g = { General: 1, Avanzado: 2 }[group];
+    });
+  }
+
+  // Pestañas que no entran: la activa queda a la vista.
+  app.querySelectorAll('main .tabs').forEach((tabs) => {
+    const on = tabs.querySelector('[aria-current]');
+    if (on && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = on.getBoundingClientRect().left - tabs.getBoundingClientRect().left - 24;
+  });
+
+  // Pista: título y pestañas viven en una banda verde continua con la barra.
+  const pageEl = app.querySelector('.main > .page');
+  if (dir === 'pista' && pageEl) {
+    const inBand = '.cg-back, .page-head, .p-head, .tm-head, .pf-tabs, .cg-bar, .fi-bar, .tm-bar:has(> .tabs)';
+    const band = document.createElement('div');
+    band.className = 'band';
+    while (pageEl.firstElementChild && pageEl.firstElementChild.matches(inBand)) band.append(pageEl.firstElementChild);
+    if (band.children.length) pageEl.prepend(band);
+  }
 
   app.addEventListener('click', (event) => {
+    if (event.target.closest('[data-side-toggle]')) {
+      // En tablet no hay lugar para la versión ancha: se abre por encima.
+      if (!sideWide.matches) { body.dataset.menu = 'open'; return; }
+      sidePref = document.documentElement.dataset.side === 'wide' ? 'mini' : 'wide';
+      try { localStorage.setItem('paceron-side', sidePref); } catch { /* sin almacenamiento, dura lo que la página */ }
+      document.documentElement.dataset.sideAnim = '1';
+      applySide();
+      return;
+    }
     if (event.target.closest('[data-menu-open]')) {
       body.dataset.menu = 'open';
       return;
@@ -177,6 +270,14 @@
     if (event.target.closest('[data-drawer-close]') && !event.target.closest('.drawer')) {
       delete body.dataset.menu;
       return;
+    }
+    // Panel de filtros y calidad: se abre desde la flecha o desde sus pestañas.
+    const util = event.target.closest('.pf-util-toggle, .pf-utab');
+    if (util) {
+      const panel = util.closest('.pf-util');
+      panel.classList.toggle('is-collapsed', util.matches('.pf-utab') ? false : undefined);
+      const toggle = panel.querySelector('.pf-util-toggle');
+      if (toggle) toggle.setAttribute('aria-expanded', String(!panel.classList.contains('is-collapsed')));
     }
     if (event.target.closest('[data-noop]')) event.preventDefault();
   });

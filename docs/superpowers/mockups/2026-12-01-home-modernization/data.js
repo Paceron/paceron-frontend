@@ -183,8 +183,8 @@ window.PACERON.data = {
       { label: 'Velocidad media', value: '10,8', unit: 'km/h' },
     ],
     competitions: [
-      { name: 'Desafío 10K', state: 'Activa', progress: '2 de 3 intentos', days: 4 },
-      { name: 'Ruta del Parque', state: 'Pendiente', progress: 'Empieza el 6 dic', days: 5 },
+      { name: 'Distancia', state: 'Activa', progress: 'Más distancia', days: 19 },
+      { name: 'Trayectoria de 8 km', state: 'Pendiente', progress: 'Empieza el 6 dic', days: 5 },
     ],
     recent: [
       { date: 'Hoy 07:00', title: 'Fondo suave', meta: '8,4 km · 52 min', tone: 'done' },

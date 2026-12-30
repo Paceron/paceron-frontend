@@ -8,7 +8,6 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 /* Barra de vistas */
 .fi-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .fi-note { color: var(--muted); font-size: 12px; }
-.fi-stamp { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .fi-title-note { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 750; }
 .fi-intro { max-width: 96ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -17,7 +16,7 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
   display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px;
   border: 1px solid var(--line); border-radius: 9px; background: var(--surface);
 }
-.fi-select .k { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .05em; }
+.fi-select .k { color: var(--muted); font-size: 11px; font-weight: 650; }
 .fi-select b { font-size: 12px; font-weight: 800; }
 .fi-select .icon { width: 14px; height: 14px; color: var(--muted); }
 .fi-scope { margin-top: 12px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
@@ -28,7 +27,7 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
   border-radius: var(--radius); background: var(--surface-2);
 }
 .fi-filters-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.fi-field .k { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.fi-field .k { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-field .box {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 38px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px;
@@ -42,8 +41,12 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 .fi-kpi-card { display: grid; gap: 12px; align-content: start; }
 .fi-kpi-card .section-head { flex-wrap: wrap; gap: 8px; }
 .fi-tile-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fi-tile { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.fi-tile .k, .fi-tile-k { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.fi-tile { display: flex; gap: 10px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+.fi-tile[data-tone='warn'] { background: var(--warn-tint); }
+.fi-tile[data-tone='warn'] :is(.v, .fi-ic) { color: var(--warn); }
+.fi-tile[data-tone='bad'] { background: var(--danger-soft); }
+.fi-tile[data-tone='bad'] :is(.v, .fi-ic) { color: var(--danger); }
+.fi-tile .k, .fi-tile-k { color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-tile .v { margin-top: 5px; font-size: 22px; font-weight: 820; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-tile .s { margin-top: 5px; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 .fi-kpi-main { display: grid; gap: 4px; align-content: start; }
@@ -62,15 +65,14 @@ html[data-theme='dark'] { --fi-pending: #fbbf24; --fi-grid: rgba(148, 163, 184, 
 }
 
 /* Por cobrar este mes */
-.fi-due-card, .fi-pista-due, .fi-pulso-due { display: grid; gap: 12px; }
+.fi-due-card, .fi-pista-due { display: grid; gap: 12px; }
 .fi-due-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .fi-due-col {
-  padding: 12px; border-radius: 12px; border: 1px solid var(--warn-line);
+  padding: 14px; border-radius: 12px;
   background: var(--warn-tint);
 }
 .fi-due-col[data-tone='overdue'] {
-  border-color: color-mix(in srgb, #f43f5e 38%, transparent);
-  background: color-mix(in srgb, #f43f5e 8%, var(--surface));
+  background: var(--danger-soft);
 }
 .fi-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 4px; }
 .fi-due-head > span:first-child { font-size: 12.5px; font-weight: 800; }
@@ -119,7 +121,7 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 }
 .fi-col.is-current .fi-val.is-coll { color: var(--text); font-weight: 800; }
 .fi-val.is-pending { color: var(--fi-pending); font-weight: 800; }
-.fi-m { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-align: center; text-transform: uppercase; }
+.fi-m { color: var(--muted); font-size: 12px; font-weight: 650; text-align: center; }
 .fi-col.is-current .fi-m { color: var(--accent-deep); }
 .fi-window { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .fi-panel-head .fi-window { margin-bottom: 0; }
@@ -140,7 +142,7 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
   width: auto; padding: 12px 13px; align-self: start;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
 }
-.fi-detail-title { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.fi-detail-title { display: block; margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-detail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 2px 0; font-size: 12px; }
 .fi-detail-row span { min-width: 0; }
 .fi-detail-row > span { color: var(--muted); }
@@ -153,7 +155,7 @@ html[data-theme='dark'] .fi-due-col[data-tone="overdue"] .fi-row-end small { col
 .fi-facts-row { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .fi-facts-row div { min-width: 0; }
 .fi-facts-row b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.fi-facts-row span { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+.fi-facts-row span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 650; }
 
 /* Cobros por equipo */
 .fi-teams-card { min-width: 0; }
@@ -215,10 +217,10 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-upcoming-row .fi-row-end > b { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- Pista ---------- */
-.fi-kicker { color: var(--muted); font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.fi-kicker { color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-pista-top {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px;
-  padding: 18px; border: 1px solid var(--line); border-radius: 16px;
+  padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
 }
 .fi-pista-block { min-width: 0; }
 .fi-big { margin-top: 8px; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.045em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -226,8 +228,7 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-subline { margin-top: 10px; color: var(--muted); font-size: 12.5px; }
 .fi-up { color: var(--accent-deep); font-weight: 800; }
 .fi-pista-debt {
-  padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--text) 4%, transparent);
+  padding: 0 0 0 20px; border-left: 1px solid var(--line);
 }
 .fi-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .fi-debt-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
@@ -235,14 +236,14 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-debt-row span { color: var(--text); font-size: 12.5px; font-weight: 650; }
 .fi-debt-row span small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 500; }
 .fi-debt-row b { font-size: 19px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.fi-block-head .fi-select, .fi-hero-debt-head .fi-select { margin-left: auto; }
+.fi-block-head .fi-select { margin-left: auto; }
 
 .fi-pista-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .fi-pista-top + .fi-pista-due { margin-top: 0; }
 
-.fi-lanes { padding: 0 16px 6px; }
+.card.fi-lanes { padding: 0 16px 6px; }
 .fi-lane { display: grid; grid-template-columns: 76px minmax(0, 1fr) 132px 100px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-.fi-lane-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.fi-lane-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
 .fi-lane .right { text-align: right; }
 .fi-date { color: var(--muted); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fi-d-short { display: none; }
@@ -264,38 +265,11 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 .fi-hero-main { min-width: 0; }
 .fi-hero-value { margin-top: 6px; font-size: clamp(34px, 4.2vw, 46px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .fi-hero-meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
-.fi-hero-delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-top: 12px; }
-.fi-trend {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  color: var(--accent-deep); font-size: 12px; font-weight: 800;
-}
-.fi-trend .icon { width: 15px; height: 15px; }
-.fi-hero-delta b { font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.fi-hero-delta small { color: var(--muted); font-size: 11.5px; }
-.fi-hero-debt { display: grid; align-content: start; min-width: 0; }
-.fi-hero-debt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
-.fi-pulso-due { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.fi-pulso-due-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
-
-.fi-prows { padding: 0 16px 6px; }
-.fi-prow { display: grid; grid-template-columns: 38px minmax(0, 1fr) 132px 100px; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-.fi-prow-head { padding: 9px 0; border-top: 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.fi-prow-head span { text-align: left; }
-.fi-prow-head .right { text-align: right; }
 .fi-pmark {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
   background: var(--surface-2); color: var(--accent-deep);
 }
-.fi-pwho { min-width: 0; }
-.fi-pwho b { display: block; font-size: 13px; font-weight: 750; }
-.fi-pwho small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
-.fi-pmoney { text-align: right; }
-.fi-pmoney b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.fi-pmoney small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
-.fi-pmoney .fi-receipt { justify-content: flex-end; margin-top: 2px; }
-.fi-pstate { text-align: right; }
 
 .fi-next {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
@@ -326,7 +300,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
 
 @media (max-width: 1100px) {
   .fi-hero { grid-template-columns: minmax(0, 1fr); }
-  .fi-hero-debt { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--line); }
   .fi-pista-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .fi-pista .split > aside { order: -1; }
 }
@@ -342,7 +315,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-lane { grid-template-columns: 48px minmax(0, 1fr) 120px 92px; }
   .fi-d-full { display: none; }
   .fi-d-short { display: inline; }
-  .fi-prow { grid-template-columns: 38px minmax(0, 1fr) 120px 92px; }
 }
 
 @media (max-width: 760px) {
@@ -355,12 +327,6 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-lane > .fi-money { grid-area: money; }
   .fi-lane > .fi-state { grid-area: state; text-align: right; }
   .fi-lane-head { display: none; }
-  .fi-prow { grid-template-columns: 34px minmax(0, 1fr) 108px; grid-template-areas: "mark who money" "mark who state"; row-gap: 4px; }
-  .fi-prow > .avatar, .fi-prow > .fi-pmark { grid-area: mark; }
-  .fi-prow > .fi-pwho { grid-area: who; }
-  .fi-prow > .fi-pmoney { grid-area: money; }
-  .fi-prow > .fi-pstate { grid-area: state; text-align: right; }
-  .fi-prow-head { display: none; }
   .fi-next { align-items: stretch; }
   .fi-next-end { justify-content: space-between; }
 }
@@ -369,11 +335,8 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-chart { height: 148px; }
   .fi-col:not(.is-current) .fi-val { display: none; }
   .fi-val.is-pending { display: none; }
-  .fi-lanes, .fi-prows { padding: 0 12px 4px; }
+  .card.fi-lanes { padding: 0 12px 4px; }
   .fi-lane { grid-template-columns: 44px minmax(0, 1fr) 96px; }
-  .fi-prow { grid-template-columns: 30px minmax(0, 1fr) 98px; gap: 10px; }
-  .fi-prow > .avatar { width: 30px; height: 30px; font-size: 11px; }
-  .fi-prow > .fi-pmark { width: 30px; height: 30px; }
   .fi-tile .v { font-size: 20px; }
   .fi-states span:last-child { max-width: none; }
 }
@@ -389,3 +352,27 @@ html[data-theme='dark'] .fi-upcoming-row[data-tone='overdue'] .due { color: var(
   .fi-next { flex-direction: column; }
   .fi-next-end .btn { width: 100%; }
 }
+
+/* En la columna lateral los vencimientos se apilan. */
+.split-wide > aside .fi-due-cols { grid-template-columns: minmax(0, 1fr); }
+/* Los filtros ya viven en el panel plegable: sin segunda caja alrededor. */
+.fold .fi-filters { padding: 0; border: 0; background: none; }
+.fi-pista .fold .fi-filters:not(.fi-filters-2) { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.fi-pista .fold .cal-select { display: flex; }
+.fi-pista .fold .cal-select .icon { margin-left: auto; }
+.fi-pista .fi-debt-row span small { color: color-mix(in srgb, var(--text) 80%, transparent); }
+.fi-pista-debt .fi-kicker { color: color-mix(in srgb, var(--text) 78%, transparent); }
+@media (max-width: 600px) {
+  .fold .fi-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fi-pista .fold .fi-filters.fi-filters { grid-template-columns: minmax(0, 1fr); }
+  .fi-receipt { min-height: 44px; }
+}
+
+.fi-tile[data-tone] .fi-ic { background: none; width: 22px; }
+.fi-upcoming-row .fi-ic { background: none; color: var(--warn); width: 24px; }
+/* Paceron: lo cobrado manda, sobre el verde profundo. */
+html[data-dir='paceron'] .fi-kpis > :first-child { border-color: transparent; }
+html[data-dir='paceron'] .fi-kpis > :first-child .fi-kpi-value { font-size: 44px; }
+
+.is-bad { color: var(--danger); }
+@media (max-width: 767px) { .fi-pista-debt { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); } }

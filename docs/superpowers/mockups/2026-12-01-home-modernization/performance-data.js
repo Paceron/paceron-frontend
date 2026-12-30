@@ -21,7 +21,7 @@ window.PERF = (function () {
   };
 
   return {
-    period: '14/11/2026 → 13/12/2026',
+    period: '31/10/2026 al 29/11/2026',
     periodShort: 'Últimos 30 días',
     granularity: 'Por semana',
     granularities: ['Por sesión', 'Por semana', 'Por mes', 'Por trimestre'],
@@ -42,8 +42,8 @@ window.PERF = (function () {
       distanceTo: '8',
       timeFrom: '',
       timeTo: '',
-      from: '14/11/2026',
-      to: '13/12/2026',
+      from: '31/10/2026',
+      to: '29/11/2026',
       count: 7,
       scope: 'Ritmo continuo · Rodaje suave 8K',
     },
@@ -57,8 +57,8 @@ window.PERF = (function () {
         { label: 'Velocidad esperada', value: '11,5', unit: 'km/h', note: 'Objetivo del plan, congelado al asignarse' },
         { label: 'Delta contra objetivo', value: '−2,6', unit: '%', note: 'Positivo es mejora', big: true },
         { label: 'Cumplimiento de series', value: '83,3', unit: '%', note: '20 de 24 series con objetivo' },
-        { label: 'Variación de velocidad', value: '8,4', unit: '%', note: '(Consistencia) · menos es mejor' },
-        { label: 'Mejor tiempo cumplido', value: '41:52', unit: '', note: 'Rodaje suave 8K · 28/11/2026' },
+        { label: 'Variación de velocidad', value: '8,4', unit: '%', note: 'Menos es más parejo' },
+        { label: 'Mejor tiempo cumplido', value: '41:52', unit: '', note: 'Rodaje suave 8K · 14/11/2026' },
       ],
       radar: [
         { axis: 'Ritmo', v: 97, raw: '11,2 / 11,5 km/h' },
@@ -68,11 +68,11 @@ window.PERF = (function () {
         { axis: 'Progresión', v: 66, raw: '+3,2 % vs período anterior' },
       ],
       buckets: [
-        { label: '15/11', achieved: 10.4, target: 11.5, compliance: 60, counts: { met: 3, near: 1, missed: 1, unknown: 0 } },
-        { label: '22/11', achieved: 11.0, target: 11.5, compliance: 100, counts: { met: 5, near: 0, missed: 0, unknown: 0 } },
-        { label: '29/11', achieved: 10.6, target: 11.5, compliance: 80, counts: { met: 4, near: 1, missed: 0, unknown: 0 } },
-        { label: '06/12', achieved: 11.1, target: 11.5, compliance: 100, counts: { met: 5, near: 0, missed: 0, unknown: 0 } },
-        { label: '13/12', achieved: 10.9, target: 11.5, compliance: 75, counts: { met: 3, near: 0, missed: 0, unknown: 1 } },
+        { label: '01/11', achieved: 10.4, target: 11.5, compliance: 60, counts: { met: 3, near: 1, missed: 1, unknown: 0 } },
+        { label: '08/11', achieved: 11.0, target: 11.5, compliance: 100, counts: { met: 5, near: 0, missed: 0, unknown: 0 } },
+        { label: '15/11', achieved: 10.6, target: 11.5, compliance: 80, counts: { met: 4, near: 1, missed: 0, unknown: 0 } },
+        { label: '22/11', achieved: 11.1, target: 11.5, compliance: 100, counts: { met: 5, near: 0, missed: 0, unknown: 0 } },
+        { label: '29/11', achieved: 10.9, target: 11.5, compliance: 75, counts: { met: 3, near: 0, missed: 0, unknown: 1 } },
       ],
       bands: { met: 20, near: 2, missed: 1, unknown: 1 },
       series: [
@@ -83,26 +83,20 @@ window.PERF = (function () {
         { time: 2705, speed: 10.7 }, { time: 2551, speed: 11.3 },
       ],
       quality,
-      comparison: {
-        range: '14/11/2026 → 13/12/2026 contra el período anterior de la misma longitud',
-        verdict: 'Mejoró',
-        rows: [
-          { label: 'Series', previous: '21 series', value: '+3' },
-          { label: 'Distancia', previous: '43,1 km', value: '+11,8 %' },
-          { label: 'Ritmo', previous: '10,4 km/h', value: '+3,8 %' },
-          { label: 'Cumplimiento', previous: '79,1 %', value: '+4,2 pp' },
-          { label: 'Mejor tiempo', previous: '43:30', value: '−3,8 %' },
-        ],
-        current: 'Período actual: 24 series',
-      },
+      // GET /dashboard/leaderboard con el mismo alcance, de menor a mayor.
+      lowest: [
+        { name: 'Nicolás López', initials: 'NL', sessions: 2, rate: '50,0 %' },
+        { name: 'Diego Herrera', initials: 'DH', sessions: 3, rate: '75,0 %' },
+        { name: 'Martín Gómez', initials: 'MG', sessions: 4, rate: '80,0 %' },
+      ],
       ab: {
         a: {
-          group: 'Avanzado', athlete: 'Lucía Fernández', date: '28/11/2026', exercise: 'Rodaje suave 8K',
+          group: 'Avanzado', athlete: 'Lucía Fernández', date: '14/11/2026', exercise: 'Rodaje suave 8K',
           registered: 4, valid: 4, best: '41:52', worst: '44:10', speed: '11,5 km/h', distance: '8,1 km',
           rpe: '7,0 / 10', sets: [11.2, 11.8, 11.4, 11.6],
         },
         b: {
-          group: 'Avanzado', athlete: 'Lucía Fernández', date: '05/12/2026', exercise: 'Rodaje suave 8K',
+          group: 'Avanzado', athlete: 'Lucía Fernández', date: '21/11/2026', exercise: 'Rodaje suave 8K',
           registered: 4, valid: 3, best: '40:12', worst: '42:38', speed: '11,9 km/h', distance: '8,2 km',
           rpe: '6,5 / 10', sets: [11.9, 12.0, 11.7, 12.1],
         },
@@ -119,8 +113,8 @@ window.PERF = (function () {
         { label: 'Velocidad esperada', value: '11,5', unit: 'km/h', note: 'Objetivo del plan, congelado al asignarse' },
         { label: 'Delta contra objetivo', value: '+0,9', unit: '%', note: 'Positivo es mejora', big: true },
         { label: 'Cumplimiento de series', value: '75,0', unit: '%', note: '9 de 12 series con objetivo' },
-        { label: 'Variación de velocidad', value: '6,9', unit: '%', note: '(Consistencia) · menos es mejor' },
-        { label: 'Mejor tiempo cumplido', value: '39:48', unit: '', note: 'Rodaje suave 8K · 05/12/2026' },
+        { label: 'Variación de velocidad', value: '6,9', unit: '%', note: 'Menos es más parejo' },
+        { label: 'Mejor tiempo cumplido', value: '39:48', unit: '', note: 'Rodaje suave 8K · 21/11/2026' },
       ],
       radar: [
         { axis: 'Ritmo', v: 100, raw: '11,6 / 11,5 km/h' },
@@ -130,10 +124,10 @@ window.PERF = (function () {
         { axis: 'Progresión', v: 75, raw: '+4,9 % vs período anterior' },
       ],
       buckets: [
-        { label: '22/11', achieved: 11.0, target: 11.8, compliance: 100, counts: { met: 3, near: 0, missed: 0, unknown: 0 } },
-        { label: '29/11', achieved: 11.6, target: 11.8, compliance: 67, counts: { met: 2, near: 1, missed: 0, unknown: 0 } },
-        { label: '06/12', achieved: 11.9, target: 11.8, compliance: 100, counts: { met: 3, near: 0, missed: 0, unknown: 0 } },
-        { label: '13/12', achieved: 11.2, target: 11.8, compliance: 33, counts: { met: 1, near: 0, missed: 1, unknown: 1 } },
+        { label: '08/11', achieved: 11.0, target: 11.8, compliance: 100, counts: { met: 3, near: 0, missed: 0, unknown: 0 } },
+        { label: '15/11', achieved: 11.6, target: 11.8, compliance: 67, counts: { met: 2, near: 1, missed: 0, unknown: 0 } },
+        { label: '22/11', achieved: 11.9, target: 11.8, compliance: 100, counts: { met: 3, near: 0, missed: 0, unknown: 0 } },
+        { label: '29/11', achieved: 11.2, target: 11.8, compliance: 33, counts: { met: 1, near: 0, missed: 1, unknown: 1 } },
       ],
       bands: { met: 9, near: 1, missed: 1, unknown: 1 },
       series: [
@@ -143,15 +137,14 @@ window.PERF = (function () {
         { time: 2455, speed: 11.7 }, { time: 2418, speed: 11.9 }, { time: 2566, speed: 11.2 },
       ],
       quality,
-      comparison: null,
       ab: {
         a: {
-          group: 'General', athlete: 'Sofía Rodríguez', date: '21/11/2026', exercise: 'Rodaje suave 8K',
+          group: 'General', athlete: 'Sofía Rodríguez', date: '07/11/2026', exercise: 'Rodaje suave 8K',
           registered: 4, valid: 3, best: '42:36', worst: '45:02', speed: '11,2 km/h', distance: '8,0 km',
           rpe: '7,5 / 10', sets: [10.9, 11.5, 11.2, null],
         },
         b: {
-          group: 'General', athlete: 'Sofía Rodríguez', date: '05/12/2026', exercise: 'Rodaje suave 8K',
+          group: 'General', athlete: 'Sofía Rodríguez', date: '21/11/2026', exercise: 'Rodaje suave 8K',
           registered: 4, valid: 4, best: '41:08', worst: '43:20', speed: '11,6 km/h', distance: '8,1 km',
           rpe: '6,0 / 10', sets: [11.4, 11.8, 11.5, 11.7],
         },

@@ -9,7 +9,7 @@
 <body>
   <header class="board-head">
     <h1>Modernización de Paceron</h1>
-    <p class="board-sub">Tres direcciones · diez pantallas · foco 1:1.</p>
+    <p class="board-sub">Cuatro direcciones · diez pantallas · foco 1:1.</p>
     <div class="board-meta">Datos de ejemplo · 2026.12.01</div>
   </header>
 
@@ -22,6 +22,7 @@
             <button type="button" data-value="base"><span class="seg-index">01</span>Base</button>
             <button type="button" data-value="pista"><span class="seg-index">02</span>Pista</button>
             <button type="button" data-value="pulso"><span class="seg-index">03</span>Pulso</button>
+            <button type="button" data-value="paceron"><span class="seg-index">04</span>Paceron</button>
           </div>
         </div>
         <div class="control-actions">
@@ -59,6 +60,13 @@
             <button type="button" data-value="390">390</button>
             <button type="button" data-value="768">768</button>
             <button type="button" data-value="1280">1280</button>
+          </div>
+        </div>
+        <div class="control-set">
+          <span class="control-label" id="doc-label">Anotaciones</span>
+          <div class="segmented" data-control="doc" role="group" aria-labelledby="doc-label">
+            <button type="button" data-value="0">No</button>
+            <button type="button" data-value="1">Sí</button>
           </div>
         </div>
       </div>
@@ -121,6 +129,7 @@
             <button type="button" data-value="base">Base</button>
             <button type="button" data-value="pista">Pista</button>
             <button type="button" data-value="pulso">Pulso</button>
+            <button type="button" data-value="paceron">Paceron</button>
           </div>
         </div>
         <div class="focus-field focus-field--screen">
@@ -188,68 +197,119 @@
     const VARIANTS = {
       base: {
         thesis: 'El producto que ya existe, con la jerarquía y la densidad corregidas. Sirve para comparar mejoras sin cambiar de mundo visual.',
-        change: 'Mismos tokens, cards, iconos y tipografía. Cambia la composición: una columna principal, un margen de señales y acciones más cerca del dato.',
+        change: 'Mismos tokens, cards, íconos y tipografía. Cambia la composición: lista y detalle lado a lado, una sola acción principal por vista y los filtros plegados.',
         risk: 'Si se parece demasiado, las mejoras se leen como ajustes menores. La ganancia está en el orden, no en el impacto.',
         chip: 'Familiar · Evolución',
         defaultTheme: 'light',
       },
       pista: {
         thesis: 'La operación se lee como una pista: tiempo grande, sesión próxima y agenda en carriles. Menos tarjetas, más ritmo horizontal.',
-        change: 'Reemplaza el card kit por bandas, líneas y un bloque de tiempo. El resumen del equipo queda en un margen.',
+        change: 'Reemplaza las cards por bandas y carriles: un casillero por día en los planes, una fila por ejercicio o corredor y un bloque de tiempo en Inicio.',
         risk: 'Es la dirección más densa en mobile; el corredor necesita jerarquía propia para no sentirse en una vista de entrenador recortada.',
         chip: 'Entrenador primero · Operación',
         defaultTheme: 'dark',
       },
       pulso: {
-        thesis: 'El Home como señal de actividad: una línea de siete días, un próximo entrenamiento dominante y métricas sin adornos.',
-        change: 'Introduce momentum semanal y lleva la agenda a una retícula compacta. El hero deja de ser una card genérica.',
+        thesis: 'Cada pantalla abre con un panel de tinta que contesta una sola pregunta, y lo demás se ordena por ese número.',
+        change: 'El número que importa va grande y primero: la semana, cuántos vinieron, qué se usa más. Las listas se ordenan por ese dato.',
         risk: 'El pulso no puede ser decorativo: si no representa datos reales, compite con el dashboard y agrega ruido.',
         chip: 'Corredor primero · Momentum',
         defaultTheme: 'dark',
       },
+      paceron: {
+        thesis: 'La propuesta de DESIGN.md: Base como esqueleto, la composición de Pista y el orden de Pulso.',
+        change: 'Todas las pantallas tienen composición propia y suma Asistente IA y Administración. Solo la comparación A/B parte de Base, con sus botones y colores.',
+        risk: 'Mezcla ideas de las otras tres: si no se respeta DESIGN.md pantalla por pantalla, pierde unidad.',
+        chip: 'Propuesta · DESIGN.md',
+        defaultTheme: 'light',
+      },
+    };
+
+    // Lo que la dirección Paceron rediseña; el resto lo hereda de Base.
+    const PACERON_NOTES = {
+      home: 'Rediseñada. La próxima sesión y su acción van primero y, pegado, lo que espera un pago o una respuesta: lo adeudado, la cuota, solicitudes y cruces. Después la semana; el resumen o la racha, al final. En desktop la acción es la que funciona en web; en 390, la de la app.',
+      'team:roster': 'Rediseñada. El entrenador ve cuota y actividad por corredor, con vencidos arriba. El corredor solo ve nombre, antigüedad y grupo.',
+      'performance:metrics': 'Rediseñada. KPIs y gráficos en una sola vista, con filtros cerrados. «Menor cumplimiento» es una tarjeta nueva sobre un endpoint que ya existe. El perfil lleva radar para ver la forma y barras para leer el valor.',
+      'team:groups': 'Rediseñada. Cada grupo a lo ancho: cuántos son, cumplimiento, distancia y próxima sesión, y sus corredores ordenados del que menos cumple al que más. Sale del ranking que el dueño ya consulta.',
+      'team:leaderboard': 'Rediseñada. Al lado del total se lee cuánto falta para alcanzar al de arriba.',
+      'team:competitions': 'Rediseñada. La lista y, al lado, la elegida con su ranking, sin modales: el ranking ya trae a todos los participantes y cada corredor abre sus intentos en el lugar. Sin nombre propio, porque la app no lo guarda. El corredor ve primero su puesto.',
+      'team:new-competition': 'Los campos del modal de la app en una pantalla: el mapa y los participantes necesitan lugar. Cada tipo explica cómo se gana. La que crea un corredor queda por aprobar.',
+      'finances:received': 'Rediseñada. Lo cobrado, lo adeudado y lo rechazado en un solo bloque; después la tabla y al costado lo que falta cobrar. Lo vencido va en ámbar: el rojo queda para lo rechazado.',
+      'finances:history': 'Rediseñada. La próxima cuota arriba y la tabla con el comprobante en cada fila.',
+      'history:list': 'Rediseñada. La fecha se dice una vez por día y las series completas se comparan con una barra. Filtros cerrados, con su conteo.',
+      profile: 'Rediseñada. Pagos, plan y Mercado Pago en una franja; los datos en tres columnas; las bajas al final, en renglones y sin tarjeta roja.',
+      'calendar:month': 'Rediseñada. Al lado del mes se ve el día elegido, sin modal. Lo que no entra se cuenta («+1 más») y se avisa cuando dos presenciales se superponen, como el jueves 3.',
+      'calendar:week': 'Rediseñada. Siete columnas en 1280, con sus referencias, y una lista por día en angosto. La cancelada queda visible y tachada.',
+      'calendar:day': 'Rediseñada. Lista en orden, sin horas vacías, con las acciones al lado y los próximos días al costado. Reemplaza también a la vista Detalle.',
+      'attendance:registro': 'Rediseñada. Primero quienes faltan confirmar, y el QR siempre a la vista en desktop. Solo hay «Asistió» y «Sin confirmar», como en la app.',
+      'attendance:seleccion': 'Rediseñada. La sesión de ahora queda a un toque, en lugar de tres selectores, y las demás en una sola lista con su asistencia. Sale del calendario que la app ya consulta.',
+      'assistant:chat': 'Módulo nuevo sobre la rama del asistente. Respuestas en texto plano y ancho de lectura; el razonamiento queda plegado. El tipo se distingue por ícono y etiqueta.',
+      'assistant:new': 'Conversación vacía, con las tres sugerencias que ya tiene la rama.',
+      'assistant:waiting': 'La respuesta no llega por partes. Muestra el tiempo, permite cancelar y se guarda aunque se salga de la pantalla: está decidido y falta en la rama. El límite de 2 minutos supone que el modelo corre en GPU.',
+      'assistant:error': 'La pregunta no se pierde y se puede reintentar. Hoy la rama borra el borrador.',
+      'assistant:history': 'Mirar en 390 o 768: el listado ocupa la pantalla. En 1280 va siempre al costado.',
+      'admin:overview': 'Estado de la plataforma y qué atender primero. Conectados, altas y sesiones ya están en la app; tickets y últimos cambios esperan su endpoint. El menú agrupado reemplaza las 8 pestañas actuales.',
+      'admin:users': 'Ya existe. Mismos datos y filtros, con las tres acciones en un menú en lugar de tres íconos por fila. Tu propia fila no tiene acciones.',
+      'admin:user-status': 'El botón nombra la acción y usa rojo cuando bloquea o suspende. Qué implican Pausada e Inactiva hay que confirmarlo con backend.',
+      'admin:support': 'Lista y conversación a la vez; en 390, tocar un ticket abre la vista Ticket. Sigue el spec: todavía no tiene backend.',
+      'admin:ticket': 'Mirar en 390: el ticket ocupa la pantalla y se vuelve con un enlace. En 1280 es igual a Soporte.',
+      'admin:plans': 'Ya existe como lista con modal; acá la edición queda al lado. El orden es de solo lectura, porque el backend no lo edita. Un precio nuevo se cobra recién al renovar.',
+      'admin:access': 'Ya existe. Matriz de permisos por plan, con la columna de corredor bloqueada. Solo «Crear equipos» es un permiso real; los demás nombres son de ejemplo.',
+      'admin:finance': 'Ya existe, reusando Finanzas del entrenador. Cada entrenador se despliega en sus equipos.',
+      'admin:operations': 'Ya existe. Conectados en los últimos 5 minutos; de las sesiones en vivo la app solo conoce la cantidad.',
+      'admin:tos': 'Versiones con su aceptación. El backend ya existe, la pantalla no. Publicar obliga a todos los usuarios a volver a aceptar.',
+      'system': 'Los botones con sus estados, las etiquetas y los colores de la propuesta. Es una referencia, no una pantalla de la app.',
+      'catalog:plans': 'Rediseñada. El plan elegido se ve por semanas, con presencial en relleno y asíncrona punteada. Tocar un día muestra sus ejercicios. En el teléfono, la lista y el detalle son dos pantallas.',
+      'catalog:sessions': 'Rediseñada. Cada sesión se reconoce por el color y el nombre de su ejercicio principal, ordenadas por uso. Al lado, sus partes en orden y los planes que la usan.',
+      'catalog:exercises': 'Rediseñada. Una sola lista por tipo, con los valores en columna y cuánto se usa cada uno. Al lado, el ejercicio y las sesiones que lo incluyen. Seleccionar varios se ve con Anotaciones.',
+      'history:comparison': 'Rediseñada. El cumplimiento del rango encabeza la pantalla y cada sesión se compara con su plan. La de hoy sin terminar no cuenta en el promedio.',
+      'history:detail': 'Rediseñada. Cada serie con su plan y lo hecho en columnas. «Sin objetivo» no es cero, y las series de más se marcan aparte.',
+      'session:prestart': 'Rediseñada. La sesión y su acción en un bloque verde, el plan debajo. Los demás estados se ven con Anotaciones.',
+      'session:review': 'Rediseñada. Las series en filas planas, con la edición en el mismo lugar.',
+      'session:live': 'Rediseñada, mirar en 390. Lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque la app no tiene sesión en vivo en web.',
     };
 
     const NOTES = {
       home: 'Qué ve primero cada rol al abrir la app y cuánto tarda en saber qué hacer hoy.',
-      calendar: 'Filtros equipo/grupo, grilla y detalle del día: cruces, cancelaciones y acciones por asignación.',
-      history: 'Filtros por equipo, grupo, fecha, ejercicio y corredor; filas por sesión con series, menú y selección. La comparación suma promedio, sesión de hoy sin terminar y detalle por serie.',
-      team: 'Identidad del equipo, roster con búsqueda, leaderboard y competencias: el equipo como unidad de trabajo.',
-      performance: 'Pestañas Métricas, Gráficos y Comparación. Filtros en borrador con su panel de Calidad, seis KPIs por paleta, radar de cinco ejes, grilla de gráficos colapsable y comparación A/B. El corredor no elige corredor ni ve ranking ni comparación por período.',
-      catalog: 'Planes, sesiones y ejercicios: detalle del plan, uso directo, búsqueda y selección, borrado con aviso y altas como pantalla propia (plan y sesión) o modal (ejercicio). La asignación vive en el calendario.',
-      attendance: 'Los dos estados reales — elegir sesión y registrar — y una alternativa a la cascada de tres selects en cada dirección.',
-      finances: 'Cobros y pagos en dos pestañas: ventana de 6 meses, deuda por período, vencimientos y comprobantes. Qué cambia para el corredor.',
-      profile: 'Identidad, rol activo, membresía y accesos, completos. Con entrenador activo: MP (conectada, vencida o no conectada), tier, cuota y cobros; con corredor: pagos y CTA de activación. Datos, accesos y bajas; el alias de pagos ya no aparece.',
-      session: 'Previo (sala de espera, Play, cerrada por el entrenador o Registro), en vivo (mapa, serie, cronómetro, GPS, pausa/saltear/finalizar, sincronización) y revisión (series planificadas vs registradas, edición, validaciones y resumen del entrenador).',
+      calendar: 'Los próximos entrenamientos con su horario y lugar. Los cruces y las cancelaciones se ven sin abrir nada.',
+      history: 'Los registros con lo que se cumplió de lo planificado. Filtros plegados, con el conteo de los aplicados.',
+      team: 'El equipo como unidad de trabajo: quiénes son, cómo están y qué hay para resolver.',
+      performance: 'KPIs y gráficos en una sola vista. Los filtros no consultan nada hasta tocar Filtrar.',
+      catalog: 'Lo que el entrenador arma y reutiliza. Un plan se asigna desde el calendario del grupo.',
+      attendance: 'Llegar a la sesión y confirmar quién vino, con el QR a la vista. Solo hay «Asistió» y «Sin confirmar».',
+      finances: 'Qué entró, quién debe y qué vence. Todos los montos son netos.',
+      profile: 'Quién soy, qué pago y qué cobro. La próxima cuota va arriba y es la única acción principal.',
+      session: 'Antes, durante y después de entrenar. En vivo existe solo en la app.',
     };
 
     const VIEW_NOTES = {
-      'calendar:month': 'Mes: carga por día, cruces y cancelados; los filtros de equipo y grupo viven arriba.',
-      'calendar:week': 'Semana: agenda por día con hora, grupo y estado; tocar un día abre su detalle.',
-      'calendar:day': 'Día: grilla horaria y todas las asignaciones, con acciones según el rol.',
-      'calendar:detail': 'Detalle del día: cada asignación con horario, lugar, participantes y acciones.',
-      'history:list': 'Historial: filtros, filas por sesión + corredor, menú, selección múltiple y estados.',
-      'history:comparison': 'Comparación: rango, tipo y equipo; el promedio excluye la sesión de hoy sin terminar.',
-      'history:detail': 'Detalle: ejercicio y serie, objetivo, desviación, series extra y exportación.',
-      'finances:received': 'Cobros: ventana de 6 meses, deuda por período, vencimientos y neto por cobro.',
-      'finances:history': 'Pagos: intentos, estado y comprobante solo de los aprobados.',
-      'performance:metrics': 'Métricas: seis KPIs por paleta y radar de cinco ejes; filtros en borrador y Calidad.',
-      'performance:charts': 'Gráficos: grilla colapsable con previews, maximizar y granularidad.',
-      'performance:comparison': 'Comparación A/B: fechas propias, delta y velocidad por serie, con exportación.',
-      'attendance:registro': 'Registro: elegir sesión y registrar con QR, PDF o compartir.',
-      'attendance:seleccion': 'Selección: alternativa a la cascada de selects para llegar a la sesión.',
-      'catalog:plans': 'Planes: días, sesiones y resumen; detalle y acceso al alta en pantalla propia.',
-      'catalog:sessions': 'Sesiones: ejercicios por rol, uso directo en planes, borrado con confirmación y alta en pantalla propia.',
-      'catalog:exercises': 'Ejercicios: búsqueda, tipo, uso en sesiones, selección múltiple y alta rápida en modal.',
-      'catalog:new-plan': 'Alta de plan: identidad, duración y días con actividades, en una pantalla propia.',
-      'catalog:new-session': 'Alta de sesión: ejercicios con rol, series y descanso, en una pantalla propia.',
-      'catalog:new-exercise': 'Alta de ejercicio: modal con los campos que define el tipo.',
-      'team:roster': 'Roster: búsqueda, estado y acciones por corredor.',
-      'team:groups': 'Grupos: composición, entrenador y acciones del grupo.',
-      'team:leaderboard': 'Leaderboard: ranking del equipo y período activo.',
-      'team:competitions': 'Competencias: intentos, cupo y estado.',
-      'session:prestart': 'Previo: sala de espera, Play, cierre del entrenador o Registro de Sesión.',
-      'session:live': 'En vivo: mapa, serie, cronómetro, GPS y cierre por deslizamiento.',
-      'session:review': 'Revisión: series planificadas vs registradas, edición y validaciones.',
+      'calendar:month': 'Carga de cada día, con cruces y canceladas a la vista. Lo que no entra se cuenta.',
+      'calendar:week': 'Los siete días con hora, grupo y estado. Tocar un día abre su detalle.',
+      'calendar:day': 'Las asignaciones del día en orden, con las acciones que corresponden al rol.',
+      'calendar:detail': 'Todo lo de un día: horario, lugar, participantes y acciones de cada asignación.',
+      'history:list': 'El nombre abre el registro. La selección múltiple, el menú de la fila y los estados se ven con Anotaciones.',
+      'history:comparison': 'Planificado contra realizado en un rango. La sesión de hoy sin terminar no cuenta en el promedio. Se llega desde el Historial.',
+      'history:detail': 'Cada serie contra su objetivo. «Sin objetivo» no es cero, y las series de más se marcan aparte.',
+      'finances:received': 'Seis meses de cobros en neto, lo adeudado y lo que vence este mes.',
+      'finances:history': 'Cada intento de pago con su estado. Solo los aprobados tienen comprobante.',
+      'performance:metrics': 'KPIs y gráficos juntos, con los filtros cerrados. «Menor cumplimiento» es una tarjeta nueva sobre un endpoint que ya existe.',
+      'performance:comparison': 'Dos períodos con fechas propias y la diferencia entre ambos.',
+      'attendance:registro': 'Cuántos vinieron, a quiénes falta confirmar y el QR para que se registren solos.',
+      'attendance:seleccion': 'Elegir la sesión desde la lista del día, en lugar de tres selectores en cascada.',
+      'catalog:plans': 'La lista y el plan elegido en la misma vista. Pista y Pulso muestran la forma del plan con un casillero por día.',
+      'catalog:sessions': 'Base compara por rol del ejercicio, Pista los pone en carril y Pulso ordena por cuánto se usa cada sesión.',
+      'catalog:exercises': 'Buscar, ver el tipo y saber en cuántas sesiones se usa. Seleccionar varios se ve con Anotaciones.',
+      'catalog:new-plan': 'Se navega entre días sin una página eterna. El costado muestra cómo va quedando el plan.',
+      'catalog:new-session': 'El catálogo de ejercicios queda al lado para sumar y ordenar. En el teléfono es una tira, como hoy en la app.',
+      'catalog:new-exercise': 'Un modal sobre la lista. El tipo decide qué campos se piden.',
+      'team:roster': 'El entrenador ve cuota y actividad por corredor. El corredor ve solo nombre, antigüedad y grupo.',
+      'team:groups': 'Quiénes están en cada grupo y qué se puede hacer con él.',
+      'team:leaderboard': 'El ranking del período, con la posición propia siempre a la vista.',
+      'team:competitions': 'Las competencias abiertas, con los intentos que quedan.',
+      'system': 'Botones con sus estados, pestañas, etiquetas y colores. Cambiar de dirección para comparar; no es una pantalla de la app.',
+      'session:prestart': 'Qué se va a hacer y si ya se puede empezar. Los demás estados se ven con Anotaciones.',
+      'session:live': 'Mirar en 390: lo principal entra sin scroll. En 768 y 1280 se ve el aviso, porque no existe en web.',
+      'session:review': 'Lo registrado contra lo planificado, serie por serie, con la edición en el mismo lugar.',
     };
 
     const sizes = { 390: { w: 390, h: 844 }, 768: { w: 768, h: 1024 }, 1280: { w: 1280, h: 900 } };
@@ -276,6 +336,7 @@
         : VARIANTS[initialVariant].defaultTheme,
       width: initialWidth,
       themeExplicit: params.has('theme'),
+      doc: params.get('doc') === '1' ? '1' : '0',
       zoom: '100',
     };
 
@@ -290,12 +351,12 @@
     const screenViews = $('screen-views');
 
     function availableScreens() {
-      return meta.filter((m) => !m.roles || m.roles.includes(state.role));
+      return meta.filter((m) => (!m.roles || m.roles.includes(state.role)) && (!m.onlyIn || m.onlyIn.includes(state.variant)));
     }
 
     function viewsOf(screenId) {
       const m = meta.find((x) => x.id === screenId);
-      return (m && m.views ? m.views : []).filter((v) => !v.roles || v.roles.includes(state.role));
+      return (m && m.views ? m.views : []).filter((v) => (!v.roles || v.roles.includes(state.role)) && !(v.hideIn || []).includes(state.variant));
     }
 
     function currentScreen() {
@@ -316,6 +377,7 @@
 
     function urlFor(target = state.screen, view = state.view) {
       const p = new URLSearchParams({ screen: target, role: state.role, theme: state.theme });
+      if (state.doc === '1') p.set('notes', '1');
       const v = (viewsOf(target).some((x) => x.id === view) ? view : (viewsOf(target)[0] || {}).id);
       if (v) p.set('view', v);
       return `variant-${state.variant}.html?${p.toString()}`;
@@ -400,7 +462,9 @@
     }
 
     function noteForCurrentView() {
-      return VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      const note = VIEW_NOTES[`${state.screen}:${state.view}`] || VIEW_NOTES[state.screen] || NOTES[state.screen] || '';
+      if (state.variant !== 'paceron') return note;
+      return PACERON_NOTES[`${state.screen}:${state.view}`] || PACERON_NOTES[state.screen] || `Parte de Base, con los botones y colores de la propuesta. ${note}`;
     }
 
     function renderNotes() {
@@ -441,6 +505,7 @@
     function syncHash() {
       const p = new URLSearchParams({ variant: state.variant, screen: state.screen, role: state.role, theme: state.theme, width: state.width });
       if (state.view) p.set('view', state.view);
+      if (state.doc === '1') p.set('doc', '1');
       history.replaceState(null, '', `#${p.toString()}`);
     }
 

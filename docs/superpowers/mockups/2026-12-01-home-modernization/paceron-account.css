@@ -1,0 +1,118 @@
+/* Paceron — Finanzas, Historial y Perfil. */
+
+/* ---------- tablas ---------- */
+.pc-table .pc-card-head { margin: 0; padding: 14px 18px 8px; }
+.pc-table .table th { font-size: 12px; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.pc-table .table :is(th, td):first-child { padding-left: 18px; }
+.pc-table .table :is(th, td):last-child { padding-right: 18px; }
+.pc-table .table td { height: 52px; padding-block: 6px; font-size: 13px; }
+.pc-table .table tbody tr:hover { background: var(--surface-2); }
+.pc-table td b { font-weight: 700; }
+.pc-table td a:hover { text-decoration: underline; }
+.pc-table .is-narrow { display: none; }
+.pc-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+
+/* ---------- finanzas ---------- */
+.pc-money { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0; }
+.pc-money > div { display: grid; gap: 6px; padding-left: 28px; border-left: 1px solid var(--hero-line); }
+.pc-money > div:first-child { padding-left: 0; border-left: 0; }
+.pc-money span, .pc-money small { font-size: 13px; }
+.pc-money > div > b { font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.035em; }
+.pc-money > .is-main > b { font-size: 50px; line-height: 1; letter-spacing: -.05em; }
+.pc-money .is-owed { color: #fbbf24; }
+.pc-fin .row small.is-owed { color: var(--warn); font-weight: 650; }
+.pc-card .fi-window { margin: 0; }
+.pc-ledger { margin: 0; }
+.pc-ledger > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px; }
+.pc-ledger dt { color: var(--muted); }
+.pc-ledger dd { font-weight: 700; }
+.pc-ledger .is-total { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line-strong); }
+.pc-ledger .is-total dt { color: var(--text); font-weight: 700; }
+.pc-ledger .is-total dd { font-size: 17px; }
+.pc-due.is-wide { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.pc-due.is-wide footer { gap: 20px; }
+
+/* ---------- historial ---------- */
+.is-history .table tbody tr:not(.is-first) td:first-child { border-top-color: transparent; }
+.is-history .pc-rate .hs-meter { width: 84px; }
+
+/* ---------- perfil ---------- */
+.pc-photo { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: rgba(243, 250, 245, .14); font-size: 26px; font-weight: 800; }
+.pc-photo i { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #f3faf5; color: #12402b; }
+.pc-id .pc-hero-copy { gap: 3px; }
+.pc-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.pc-cells > div { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 16px 18px; border-left: 1px solid var(--line); }
+.pc-cells > div:first-child { border-left: 0; }
+.pc-cells dt, .pc-cells small { color: var(--muted); font-size: 12.5px; }
+.pc-cells dd { margin: 4px 0 2px; font-size: 21px; font-weight: 750; letter-spacing: -.03em; }
+.pc-cells :is(.btn, .pc-link) { margin-top: auto; }
+.pc-cells small { margin-bottom: 14px; }
+.pc-data { display: grid; grid-template-columns: 1.35fr 1fr 1.35fr; gap: 0; }
+.pc-data section { padding: 2px 24px; border-left: 1px solid var(--line); }
+.pc-data section:first-child { padding-left: 0; border-left: 0; }
+.pc-data h2 { margin-bottom: 12px; font-size: 15px; font-weight: 750; }
+.pc-data dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; }
+.pc-data section:nth-child(2) dl { grid-template-columns: minmax(0, 1fr); }
+.pc-data dt { color: var(--muted); font-size: 12px; }
+.pc-data dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+.pc-leave > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-top: 1px solid var(--line-strong); }
+.pc-leave b, .pc-leave p span { display: block; }
+.pc-leave b { font-size: 13.5px; }
+.pc-leave p span { color: var(--muted); font-size: 12.5px; }
+.pc-leave .btn { flex-shrink: 0; }
+
+@container main (max-width: 960px) {
+  .is-history .table :is(th, td):is(:nth-child(4), :nth-child(5)) { display: none; }
+  .pc-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; }
+  .pc-cells > div:nth-child(odd) { border-left: 0; }
+  .pc-cells > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .pc-data { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pc-data section { padding: 18px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  .pc-data section:first-child { padding-top: 0; border-top: 0; }
+  .pc-data section:nth-child(2) dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-money { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); row-gap: 16px; }
+  .pc-money > div { padding-left: 20px; }
+  .pc-money .pc-select { grid-column: 2; margin-left: 20px; justify-self: start; }
+  .pc-money > .is-main > b { font-size: 38px; }
+}
+@media (max-width: 600px) {
+  .pc-table .table thead { display: none; }
+  .pc-table .table, .pc-table .table tbody { display: block; }
+  .pc-table .table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 11px 16px; border-top: 1px solid var(--line); }
+  .pc-table .table td, .pc-table .table td:first-child, .pc-table .table td:last-child { display: block; height: auto; padding: 0; border: 0; }
+  .pc-table .is-narrow { display: block; color: var(--muted); font-size: 12px; }
+  .pc-table:not(.is-history) .table td:nth-child(3), .pc-table:not(.is-history) .table td:nth-child(4) { display: none; }
+  .pc-table:not(.is-history) .table td:nth-child(1) { grid-row: 2; color: var(--muted); font-size: 12px; }
+  .pc-table:not(.is-history) .table td:nth-child(2) { grid-row: 1; }
+  .pc-table:not(.is-history) .table td:nth-child(6) { grid-area: 1 / 2; }
+  .pc-table:not(.is-history) .table td:nth-child(5) { grid-area: 2 / 2; justify-self: end; }
+  .pc-table.is-paid .table td:nth-child(5) { grid-area: 3 / 1; justify-self: start; }
+  .pc-table.is-paid .table td:nth-child(7) { grid-area: 2 / 2 / span 2; justify-self: end; }
+  .pc-fin aside > :first-child { order: -1; }
+  .is-history .table tr { grid-template-columns: 42px minmax(0, 1fr) 68px 44px; gap: 2px 8px; padding: 11px 4px 11px 14px; }
+  .is-history .table td:is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) { display: none !important; }
+  .is-history .table tr:not(.is-first) { border-top-color: transparent; }
+  .is-history .table td:nth-child(2) { position: relative; }
+  .is-history .table td:nth-child(2) a::after { position: absolute; inset: -5px 0; content: ''; }
+  .is-history .pc-rate { flex-direction: column; align-items: flex-end; gap: 5px; }
+  .is-history .pc-rate .hs-meter { order: 1; width: 68px; }
+  .pc-table.is-paid .btn { min-height: 44px; }
+  .pc-more .btn { min-height: 44px; }
+  .pc-money { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .pc-money > .is-main { grid-column: 1 / -1; padding: 0 0 16px; border-bottom: 1px solid var(--hero-line); }
+  .pc-money > div { padding: 0; border-left: 0; }
+  .pc-money > .is-main > b { font-size: 44px; }
+  .pc-money .pc-select { grid-column: 1; margin: 0; }
+  .pc-due.is-wide { flex-wrap: wrap; }
+  .pc-due.is-wide footer { width: 100%; }
+  .pc-id { grid-template-columns: auto minmax(0, 1fr); }
+  .pc-photo { width: 64px; height: 64px; font-size: 20px; }
+  .pc-id .pc-hero-actions { grid-column: 1 / -1; }
+  .pc-cells { grid-template-columns: minmax(0, 1fr); }
+  .pc-cells > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; border-left: 0; }
+  .pc-cells > div + div { border-top: 1px solid var(--line); }
+  .pc-cells > div > :is(dt, dd, small) { grid-column: 1; margin-bottom: 0; }
+  .pc-cells > div > :is(.btn, .pc-link) { grid-area: 1 / 2 / span 3; align-self: center; margin: 0; min-height: 44px; }
+  .pc-leave > div { padding-inline: 4px; }
+  .pc-leave .btn { min-height: 44px; }
+}

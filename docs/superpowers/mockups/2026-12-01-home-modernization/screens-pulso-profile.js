@@ -6,6 +6,7 @@
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (target, view) => window.PACERON.href(target, view);
   const P = window.PROFILE;
+  const U = window.PULSO;
 
   function switchRole(p) {
     if (!p.hasTrainerRole) {
@@ -30,10 +31,6 @@
         <div class="pru-who">
           <h2>${p.name}</h2>
           <p>${p.email}</p>
-          <div class="pru-badges"><span class="pill pill-accent">${p.status}</span></div>
-        </div>
-        <div class="pru-actions">
-          <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
         </div>
       </div>
       <div class="pru-hero-foot">
@@ -42,92 +39,45 @@
     </div>`;
   }
 
-  function monthBand(p) {
+  const line = (label, value, note = '', action = '') => `<div><p><small>${label}</small><b class="num">${value}</b>${note ? `<small>${note}</small>` : ''}</p>${action}</div>`;
+
+  function money(p) {
     if (p.hasTrainerRole) {
       const f = p.finance;
-      return `<section class="pru-band">
-        <div class="u-title"><h2>Tu mes</h2><a href="${href('finances', 'received')}">Ver finanzas ${icon('chevron', 'icon-sm')}</a></div>
-        <div class="pru-stats">
-          <div class="pru-stat"><div class="value">${f.collected}<small>${f.collectedCount} cuotas</small></div><div class="label">${f.collectedLabel}</div><div class="sub">Neto ${f.net}</div></div>
-          <div class="pru-stat"><div class="value is-up">${f.mom}<small>${f.momPct}</small></div><div class="label">${f.momLabel}</div><div class="sub">${f.momCounts}</div></div>
-          <div class="pru-stat"><div class="value">${f.pendingCount} · ${f.rejectedCount}</div><div class="label">Cuotas pendientes · rechazadas</div><div class="sub">del mes en curso</div></div>
-        </div>
-        <p class="pru-note">Los montos son netos: bruto menos la comisión de Paceron (5%).</p>
-      </section>`;
+      return U.panel('Noviembre', `<div class="u-facts">
+        ${line('Cobrado, neto', f.collected, `${f.collectedCount} cuotas, ${f.mom} contra octubre`)}
+        ${line('Adeudado', `<span class="is-owed">${f.owed}</span>`, `${f.owedCount} cuotas sin pagar`)}</div>`, U.link('Finanzas', href('finances', 'received')));
     }
-    const pay = p.payments;
-    return `<section class="pru-band">
-      <div class="u-title"><h2>Historial de pagos</h2><a href="${href('finances', 'history')}">Ver todo ${icon('chevron', 'icon-sm')}</a></div>
-      <p class="pru-note">Tus pagos de suscripción y a entrenadores, con su estado y el comprobante en PDF. Último pago: ${pay.last} · ${pay.fee}</p>
-    </section>`;
+    const n = p.next;
+    return U.panel('Próxima cuota', `<div class="u-facts">${line(`${n.team}, cuota ${n.number}`, n.amount, `Vence ${n.due}`, `<button class="btn btn-primary btn-sm" data-noop>Pagar cuota</button>`)}</div>`, U.link('Pagos', href('finances', 'history')));
   }
 
   function membership(p) {
     const m = p.membership;
-    return `<div class="card pru-member">
-      <div class="section-head"><h2 class="card-title">${icon('whistle', 'icon-sm')} Configuración de Membresía</h2></div>
-      <div class="pru-member-grid">
-        <div class="pru-member-cell">
-          <span class="pr-k">Mercado Pago</span>
-          <b class="is-ok">${icon('check-circle', 'icon-sm')} ${p.mp.label}</b>
-          <small>${p.mp.detail}</small>
-        </div>
-        <div class="pru-member-cell">
-          <span class="pr-k">Tier actual</span>
-          <b>${m.tier}</b>
-          <button class="btn btn-ghost btn-sm" data-noop>${m.action}</button>
-        </div>
-        <div class="pru-member-cell">
-          <span class="pr-k">Próxima cuota · Nro ${m.renewal.number}</span>
-          <b>${m.renewal.amount}</b>
-          <small>vence ${m.renewal.due}</small>
-          <button class="btn btn-primary btn-sm" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button>
-        </div>
-      </div>
-    </div>`;
+    return U.panel('Membresía', `<div class="u-facts">
+        ${line(`Suscripción, cuota ${m.renewal.number}`, m.renewal.amount, `Vence ${m.renewal.due}`, '<button class="btn btn-primary btn-sm" data-noop>Pagar cuota</button>')}
+        ${line('Tier actual', m.tier, '', `<button class="btn btn-quiet btn-sm" data-noop>${m.action}</button>`)}
+        ${line('Mercado Pago', p.mp.label, p.mp.detail)}</div>`);
   }
 
-  function dataCard(title, ic, fields, cols) {
-    return `<div class="card">
-      <div class="section-head"><h2 class="card-title">${icon(ic, 'icon-sm')} ${title}</h2></div>
-      <div class="pru-fields${cols === 3 ? ' is-3' : ''}">${fields.map(([k, v]) => `<div class="pru-field"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-    </div>`;
-  }
+  const group = (title, fields) => `<section><h3>${title}</h3><dl>${fields.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`;
+  const data = (p) => U.panel('Tus datos', `<div class="u-data">${group('Personales', p.personal)}${group('Contacto', p.contact)}${group('Dirección', p.address)}</div>`,
+    `<button class="btn btn-quiet btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>`);
 
-  function danger(p) {
-    return `<div class="card pru-danger">
-      <div class="section-head"><h2 class="card-title">${icon('alert', 'icon-sm')} Zona de peligro</h2></div>
-      ${p.hasTrainerRole ? `<div class="pru-danger-block">
-        <b>Perfil de entrenador</b>
-        <p>Volvés a quedar solo con el perfil de corredor. Podés reactivarlo cuando quieras.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('whistle', 'icon-sm')} Dar de baja perfil de entrenador</button>
-      </div>` : ''}
-      <div class="pru-danger-block">
-        <b>Cuenta</b>
-        <p>Desactiva tu acceso a Paceron. Podés solicitar la reactivación más adelante.</p>
-        <button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('trash', 'icon-sm')} Borrar cuenta</button>
-      </div>
-    </div>`;
-  }
+  // Dar de baja es raro y definitivo: al final, en renglones, sin tarjeta roja.
+  const account = (p) => U.panel('Cuenta', `<div class="u-facts is-account">
+      ${p.hasTrainerRole ? `<div><p><b>Perfil de entrenador</b><small>Volvés a quedar solo como corredor. Podés reactivarlo cuando quieras.</small></p><button class="btn btn-quiet is-danger btn-sm" data-noop>Dar de baja</button></div>` : ''}
+      <div><p><b>Tu cuenta</b><small>Perdés el acceso a Paceron. Podés pedir la reactivación más adelante.</small></p><button class="btn btn-quiet is-danger btn-sm" data-noop>Borrar cuenta</button></div></div>`);
 
   S.pulso = Object.assign(S.pulso || {}, {
     profile(ctx) {
       const p = P[ctx.role];
       return `<section class="page pr pr-pulso">
-        <header class="u-head">
-          <div>
-            <span class="stamp">Cuenta · ${p.captured}</span>
-            <h1>Mi perfil</h1>
-          </div>
-        </header>
+        <div class="page-head"><div><h1>Mi perfil</h1></div></div>
         ${hero(p)}
-        ${monthBand(p)}
-        ${p.hasTrainerRole ? membership(p) : ''}
-        <div class="pru-grid">
-          ${dataCard('Datos personales', 'user', p.personal)}
-          ${dataCard('Contacto', 'phone', p.contact)}
-          <div class="pru-wide">${dataCard('Dirección', 'pin', p.address, 3)}</div>
-          <div class="pru-wide">${danger(p)}</div>
+        <div class="u-cols is-side-first">
+          <div class="stack">${data(p)}${account(p)}</div>
+          <div class="stack">${p.hasTrainerRole ? membership(p) : ''}${money(p)}</div>
         </div>
       </section>`;
     },

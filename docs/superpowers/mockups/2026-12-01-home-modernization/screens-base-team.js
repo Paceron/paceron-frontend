@@ -1,211 +1,105 @@
-// Equipo — dirección Base: el detalle real del equipo.
-// Encabezado con identidad y acciones icono, aviso de membresía del corredor,
-// pestañas Corredores / Grupos / Leaderboard / Competencias / Rendimiento, y
-// solicitudes de ingreso arriba del roster (como en la app). Sin tarjetas de
-// resumen ni columnas de adherencia: esos números no viven en esta pantalla.
+// Equipo — dirección Base: el detalle real del equipo, con el roster como tabla.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
   const icon = (n, c) => window.PACERON.icon(n, c);
   const href = (v) => window.PACERON.href('team', v);
-
-  const meta = (ctx) => (ctx.role === 'trainer' ? window.TEAM.meta : window.TEAM.runnerMeta);
-  const eyebrow = (ctx, t) => (ctx.role === 'trainer' ? `Equipo · desde ${t.since}` : `Equipo · grupo ${t.group}`);
+  const T = window.TEAM;
+  const mine = (ctx) => (ctx.role === 'trainer' ? T.trainer : T.runner);
+  const meta = (ctx) => (ctx.role === 'trainer' ? T.meta : T.runnerMeta);
 
   function header(ctx) {
     const t = meta(ctx);
     const trainer = ctx.role === 'trainer';
-    const initials = t.team.split(' ').filter((w) => w[0] === w[0].toUpperCase()).map((w) => w[0]).slice(0, 2).join('');
     return `<header class="card tm-head">
-      <span class="tm-crest" aria-hidden="true">${initials}</span>
+      <span class="tm-crest" aria-hidden="true">${t.initials}</span>
       <div>
-        <span class="tm-eyebrow">${eyebrow(ctx, t)}</span>
-        <div class="tm-title"><h1>${t.team}</h1><span class="pill pill-accent">${t.status}</span></div>
-        <p class="tm-meta">${icon('pin', 'icon-sm')}${t.location} · ${t.members} corredores · ${t.groups} ${t.groups === 1 ? 'grupo' : 'grupos'}</p>
+        <h1>${t.team}</h1>
+        <p class="tm-meta">${t.location} · ${t.members} corredores · ${window.CAL.plural(t.groups, 'grupo', 'grupos')}</p>
       </div>
       <div class="tm-head-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('info', 'icon-sm')} Sobre el equipo</button>
+        <button class="btn btn-quiet btn-sm" data-noop>${icon('info', 'icon-sm')} Sobre el equipo</button>
         ${trainer
           ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>
-             <button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar equipo">${icon('trash', 'icon-sm')}</button>`
-          : `<button class="btn btn-ghost btn-sm is-danger" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
+             <button class="btn btn-primary btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>`
+          : `<button class="btn btn-quiet btn-sm" data-noop>${icon('logout', 'icon-sm')} Salir del grupo</button>`}
       </div>
     </header>`;
   }
 
   function subscription(ctx) {
     if (ctx.role !== 'runner') return '';
-    const s = window.TEAM.runner.subscription;
+    const s = T.runner.subscription;
     return `<div class="tm-banner">
-      <div class="who">
-        <span class="badge">${icon('card', 'icon-sm')}</span>
-        <div><b>Membresía ${s.state.toLowerCase()}</b><small>Próxima cuota · vence ${s.next} · ${s.fee}</small></div>
-      </div>
-      <button class="btn btn-ghost btn-sm" data-noop>Ver membresía</button>
+      <div class="who"><span class="badge">${icon('card', 'icon-sm')}</span>
+        <div><b>Membresía al día</b><small>Próxima cuota: ${s.fee}, vence el ${s.next}</small></div></div>
+      <button class="btn btn-tonal btn-sm" data-noop>Pagar cuota</button>
     </div>`;
   }
 
   function bar(ctx, view) {
-    const trainer = ctx.role === 'trainer';
-    const items = [
-      ['roster', 'Corredores'],
-      ['groups', 'Grupos', trainer],
-      ['leaderboard', 'Leaderboard'],
-      ['competitions', 'Competencias'],
-      ['performance', 'Rendimiento'],
-    ];
-    const seg = items
-      .filter(([, , only]) => only === undefined || only === true)
-      .map(([v, label]) => `<a href="${v === 'performance' ? window.PACERON.href('performance', 'metrics') : href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`)
-      .join('');
-    return `<div class="tm-bar">
-      <div class="cal-seg" role="group" aria-label="Vista">${seg}</div>
-      <div class="page-actions">
-        ${trainer
-          ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('send', 'icon-sm')} Invitar</button>
-             <button class="icon-btn" data-noop aria-label="Ver solicitudes pendientes">${icon('bell', 'icon-sm')}<span class="dot"></span></button>`
-          : ''}
-      </div>
-    </div>`;
+    const items = [['roster', 'Corredores'], ctx.role === 'trainer' && ['groups', 'Grupos'], ['leaderboard', 'Leaderboard'], ['competitions', 'Competencias'], ['performance', 'Rendimiento']].filter(Boolean);
+    return `<div class="tm-bar"><div class="tabs" role="group" aria-label="Vista">${items.map(([v, label]) => `<a href="${v === 'performance' ? window.PACERON.href('performance', 'metrics') : href(v)}" ${v === view ? 'aria-current="true"' : ''}>${label}</a>`).join('')}</div></div>`;
   }
 
-  function tools(ctx, rows) {
-    const trainer = ctx.role === 'trainer';
-    return `<div class="b-tools">
-      <label class="tm-search">${icon('search', 'icon-sm')}
-        <input type="search" placeholder="${trainer ? 'Buscar corredor por nombre o mail' : 'Buscar corredor por nombre'}" aria-label="Buscar corredor">
-      </label>
-      <div class="tm-chip is-select" role="button" tabindex="0"><span>Grupo</span><b>Todos</b>${icon('chevron-down', 'icon-sm')}</div>
-    </div>`;
+  function requests() {
+    return `<div class="tm-requests">${T.trainer.requests.map((r) => `<div class="tm-request">
+        <span class="avatar">${r.initials}</span>
+        <div class="grow"><b>${r.name} quiere entrar al equipo</b><small>${r.email} · ${r.when}</small></div>
+        <div class="page-actions"><button class="btn btn-quiet btn-sm" data-noop>Rechazar</button><button class="btn btn-tonal btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button></div>
+      </div>`).join('')}</div>`;
   }
 
-  function requests(ctx) {
-    if (ctx.role !== 'trainer') return '';
-    const rows = window.TEAM.trainer.requests;
-    if (!rows.length) return '';
-    return `<div class="card b-panel">
-      <div class="b-panel-head">
-        <span class="b-panel-icon">${icon('bell', 'icon-sm')}</span>
-        <b>Solicitudes de ingreso</b>
-        <span class="pill pill-accent">${rows.length} pendiente</span>
-      </div>
-      <div class="b-panel-body">
-        ${rows.map((r) => `<div class="b-item">
-          <span class="avatar">${r.initials}</span>
-          <div class="b-item-main"><b>${r.name}</b><small>${r.email} · ${r.group} · ${r.when}</small></div>
-          <div class="b-item-actions">
-            <button class="btn btn-ghost btn-sm" data-noop>Rechazar</button>
-            <button class="btn btn-primary btn-sm" data-noop>${icon('check', 'icon-sm')} Aceptar</button>
-          </div>
-        </div>`).join('')}
-      </div>
-    </div>`;
-  }
+  const search = () => `<label class="tm-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar por nombre o email" aria-label="Buscar corredor"></label>`;
+  const menu = (r) => `<button class="tm-more" data-noop aria-label="Acciones de ${r.name}">${icon('more', 'icon-sm')}</button>`;
+
+  // Compañeros: lo que un corredor puede ver.
+  const mates = () => `<div class="card"><div class="section-head"><h2 class="card-title">Tus compañeros</h2></div>
+      <div class="tm-mates">${T.runner.roster.map((r) => `<div><span class="avatar${r.you ? ' accent' : ''}">${r.initials}</span><p><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${r.since} en el equipo · General</small></p></div>`).join('')}</div></div>`;
+
+  const compActions = (c, trainer) => {
+    if (c.state === 'pending') return trainer ? `<button class="btn btn-quiet btn-sm" data-noop>Rechazar</button><button class="btn btn-tonal btn-sm" data-noop>${icon('check', 'icon-sm')} Aprobar</button>` : '<button class="btn btn-quiet btn-sm" data-noop>Cancelar propuesta</button>';
+    return `<button class="btn btn-quiet btn-sm" data-noop>Participantes</button><button class="btn btn-quiet btn-sm" data-noop>Ranking</button>${c.route ? '<button class="btn btn-quiet btn-sm" data-noop>Intentos</button>' : ''}${c.route && !trainer ? `<button class="btn btn-primary btn-sm ss-app" data-noop>${icon('play', 'icon-sm')} Correr</button>` : ''}`;
+  };
+  const compTabs = (list) => `<div class="cal-seg tm-comp-tabs" role="group" aria-label="Estado"><a href="#" data-noop aria-current="true">Activas: ${list.filter((c) => c.state === 'active').length}</a><a href="#" data-noop>Pendientes: ${list.filter((c) => c.state === 'pending').length}</a><a href="#" data-noop>Finalizadas</a></div>`;
+  const newComp = () => `<button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>`;
+  const pickers = () => `<div class="tm-fields"><div class="tm-field"><span class="k">Métrica</span><span class="box">Distancia${icon('chevron-down', 'icon-sm')}</span></div><div class="tm-field"><span class="k">Período</span><span class="box">Este mes${icon('chevron-down', 'icon-sm')}</span></div></div>`;
+
+  const panel = (ic, title, body, action = '') => `<div class="card b-panel"><div class="b-panel-head"><span class="b-panel-icon">${icon(ic, 'icon-sm')}</span><b>${title}</b>${action ? `<span class="b-panel-action">${action}</span>` : ''}</div><div class="b-panel-body">${body}</div></div>`;
 
   function roster(ctx) {
-    const rows = (ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner).roster;
-    const trainer = ctx.role === 'trainer';
-    return `${requests(ctx)}
-      <div class="card b-panel">
-        <div class="b-panel-head">
-          <span class="b-panel-icon">${icon('users', 'icon-sm')}</span>
-          <b>Corredores</b>
-          <span class="pill">${rows.length}</span>
-        </div>
-        <div class="b-panel-body">
-          ${tools(ctx, rows)}
-          <div class="b-people">
-            ${rows.map((r) => `<div class="b-person${r.you ? ' is-you' : ''}">
-              <span class="avatar">${r.initials}</span>
-              <div class="b-person-main">
-                <b>${r.name}${r.you ? ' · Vos' : ''}</b>
-                <small>${r.group}</small>
-              </div>
-              ${r.status === 'Activo' ? '<span class="pill pill-accent">Activo</span>' : ''}
-              <button class="icon-btn" data-noop aria-label="Acciones de ${r.name}">${icon('more', 'icon-sm')}</button>
-            </div>`).join('')}
-          </div>
-        </div>
-      </div>`;
+    if (ctx.role !== 'trainer') return mates();
+    const rows = T.trainer.roster;
+    return `${requests()}${panel('users', `Corredores (${rows.length})`, `
+      <div class="tm-tools">${search()}<button class="tm-chip" data-noop>Todos los grupos ${icon('chevron-down', 'icon-sm')}</button><button class="tm-chip" data-noop>${icon('alert', 'icon-sm')} Cuota vencida: ${T.owed}</button><span class="count">Actividad de los últimos 30 días</span></div>
+      <table class="table tm-table"><thead><tr><th>Corredor</th><th>Grupo</th><th>Cuota</th><th class="right">Sesiones</th><th class="right">Cumplimiento</th><th>En el equipo</th><th><span class="tm-sr">Acciones</span></th></tr></thead>
+      <tbody>${rows.map((r) => `<tr><td><span class="tm-person"><span class="avatar">${r.initials}</span><span><b>${r.name}</b><small>${r.email}</small></span></span></td><td>${window.CAL.grp(r.group)}</td><td>${T.pill(r.sub)}</td><td class="right num">${r.sessions ?? '–'}</td><td class="right num">${r.rate == null ? '–' : `${r.rate} %`}</td><td>${r.since}</td><td>${menu(r)}</td></tr>`).join('')}</tbody></table>
+      <div class="tm-stack">${rows.map((r) => `<div><span class="avatar">${r.initials}</span><p><b>${r.name}</b><small>${r.group} · ${r.sessions == null ? 'sin actividad' : `${r.sessions} ses. · ${r.rate} %`}</small></p>${T.pill(r.sub)}${menu(r)}</div>`).join('')}</div>`)}`;
   }
 
   function groups() {
-    return `<div class="card b-panel">
-      <div class="b-panel-head">
-        <span class="b-panel-icon">${icon('users', 'icon-sm')}</span>
-        <b>Grupos</b>
-        <button class="btn btn-ghost btn-sm b-panel-action" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button>
-      </div>
-      <div class="b-panel-body">
-        ${window.TEAM.trainer.groups.map((g, i) => `<div class="b-group">
-          <div class="b-group-head">
-            <span class="b-group-icon">${icon('users', 'icon-sm')}</span>
-            <div class="b-group-main">
-              <b>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</b>
-              <small>${g.members} corredores · ${g.level}</small>
-            </div>
-            <div class="b-group-actions">
-              <button class="icon-btn" data-noop aria-label="Ver calendario de ${g.name}">${icon('calendar', 'icon-sm')}</button>
-              <button class="icon-btn" data-noop aria-label="Editar grupo ${g.name}">${icon('edit', 'icon-sm')}</button>
-              ${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar grupo ${g.name}">${icon('trash', 'icon-sm')}</button>`}
-            </div>
-          </div>
-          ${i === 0 ? `<div class="b-group-members">
-            ${window.TEAM.trainer.roster.filter((r) => r.group === g.name).slice(0, 3).map((r) => `<span class="b-member"><span class="avatar sm">${r.initials}</span>${r.name.split(' ')[0]}</span>`).join('')}
-            <span class="b-more">+${g.members - 3} más</span>
-          </div>` : ''}
-        </div>`).join('')}
-      </div>
-    </div>`;
+    return panel('users', 'Grupos', T.trainer.groups.map((g) => {
+      const list = T.trainer.roster.filter((r) => r.group === g.name);
+      return `<div class="b-group"${window.CAL.groupAttr(g.name)}><div class="b-group-head"><span class="b-group-icon num">${g.members}</span>
+          <div class="b-group-main"><b>${g.name}${g.default ? ' <span class="pill pill-accent">Principal</span>' : ''}</b><small>corredores · Próxima: ${g.next}</small></div>
+          <div class="b-group-actions"><button class="btn btn-quiet btn-sm" data-noop>${icon('calendar', 'icon-sm')} Calendario</button><button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>${g.default ? '' : `<button class="icon-btn tm-icon-danger" data-noop aria-label="Eliminar ${g.name}">${icon('trash', 'icon-sm')}</button>`}</div></div>
+        <div class="b-group-members">${list.map((r) => `<span class="b-member"><span class="avatar">${r.initials}</span>${r.name}</span>`).join('')}</div></div>`;
+    }).join(''), `<button class="btn btn-tonal btn-sm" data-noop>${icon('plus', 'icon-sm')} Agregar grupo</button>`);
   }
 
   function leaderboard(ctx) {
-    const rows = (ctx.role === 'trainer' ? window.TEAM.trainer : window.TEAM.runner).leaderboard;
-    return `<div class="card b-panel">
-      <div class="b-panel-head">
-        <span class="b-panel-icon">${icon('trophy', 'icon-sm')}</span>
-        <b>Leaderboard</b>
-      </div>
-      <div class="b-panel-body">
-        <div class="b-filters">
-          <label class="b-field"><span class="k">Métrica</span><span class="box">Mejor tiempo ${icon('chevron-down', 'icon-sm')}</span></label>
-          <label class="b-field"><span class="k">Período</span><span class="box">Mes ${icon('chevron-down', 'icon-sm')}</span></label>
-        </div>
-        <p class="b-range">${icon('calendar', 'icon-sm')} 01/12/2026 – 31/12/2026</p>
-        <div class="b-rank">
-          ${rows.map((r) => `<div class="b-rank-row${r.you ? ' is-you' : ''}">
-            <span class="b-rank-pos">${r.pos}</span>
-            <span class="avatar">${r.initials}</span>
-            <div class="b-rank-main"><b>${r.name}${r.you ? ' · Vos' : ''}</b><small>${r.group}</small></div>
-            <b class="num">${r.time}</b>
-          </div>`).join('')}
-        </div>
-      </div>
-    </div>`;
+    return panel('trophy', 'Leaderboard', `${pickers()}<div class="tm-board">${mine(ctx).leaderboard.map((r) => `<div class="${r.you ? 'is-you' : ''}"><b class="num">${r.pos}</b><span class="avatar">${r.initials}</span><span class="who"><b>${r.name}${r.you ? ' (vos)' : ''}</b><small>${T.groupOf(r.name)}</small></span><span class="bar" aria-hidden="true"><span style="width:${r.pct}%"></span></span><b class="num">${r.value}</b></div>`).join('')}</div>`);
   }
 
   function competitions(ctx) {
     const trainer = ctx.role === 'trainer';
-    const list = (trainer ? window.TEAM.trainer : window.TEAM.runner).competitions;
-    return `<div class="b-panel-head is-bare">
-        <div class="b-panel-title"><span class="b-panel-icon">${icon('flag', 'icon-sm')}</span><b>Competencias</b><span class="b-panel-sub">${list.length} competencias</span></div>
-        ${trainer ? `<button class="btn btn-primary btn-sm b-panel-action" data-noop>${icon('plus', 'icon-sm')} Nueva competencia</button>` : ''}
-      </div>
-      <div class="grid-2">${list.map((c) => `
-        <div class="card tm-comp">
-          <div class="head"><h2>${c.name}</h2><span class="pill ${c.state === 'Activa' ? 'pill-accent' : ''}">${c.state}</span></div>
-          <div class="meta">${c.dates} · ${c.metric} · ${c.goal}</div>
-          <div class="foot"><span>${icon('users', 'icon-sm')}${c.participants} de ${c.total} anotados</span><span>${icon('flag', 'icon-sm')}${c.attempts} intentos</span></div>
-          <div class="page-actions">
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('users', 'icon-sm')} Participantes</button>
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('trophy', 'icon-sm')} Ranking</button>
-            ${trainer
-              ? `<button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button>`
-              : `<button class="btn ${c.joined ? 'btn-ghost' : 'btn-primary'} btn-sm" data-noop>${c.joined ? 'Ver intentos' : 'Unirme'}</button>`}
-          </div>
-        </div>`).join('')}</div>`;
+    const list = mine(ctx).competitions;
+    const card = (c) => `<div class="card tm-comp"><div class="head"><h2>${c.name}</h2><small>${c.left}</small></div>
+      <div class="meta">${c.kind} · ${c.detail} · ${c.dates} · ${c.participants} participantes</div><div class="tm-lead"><small>Va primero</small><b>${c.leader}</b></div><div class="page-actions">${compActions(c, trainer)}</div></div>`;
+    return `<div class="tm-bar">${compTabs(list)}${newComp()}</div>${T.pendingRows(list, trainer)}<div class="grid-2">${list.filter((c) => c.state === 'active').map(card).join('')}</div>`;
   }
 
   const views = { roster, groups, leaderboard, competitions };
+  T.baseViews = views;
 
   S.base = Object.assign(S.base || {}, {
     team(ctx) {

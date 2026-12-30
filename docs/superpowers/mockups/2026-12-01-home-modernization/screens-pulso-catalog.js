@@ -1,28 +1,13 @@
-// Catálogo — dirección Pulso: qué tanto se usa lo que está armado. Métricas de
-// adopción arriba, tarjetas por plan y el uso de cada sesión y ejercicio.
+// Catálogo — dirección Pulso: qué tanto se usa lo que está
+// armado. Lo más usado primero y lo que nadie usa, aparte.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
-  const icon = (n, c) => window.PACERON.icon(n, c);
-  const href = (v) => window.PACERON.href('catalog', v);
-  const C = window.CATALOG.trainer;
-  const KINDS = {
-    liviano: { icon: 'walk', cls: 'k-liviano' },
-    elongacion: { icon: 'yoga', cls: 'k-elongacion' },
-    ritmo_continuo: { icon: 'speedometer', cls: 'k-ritmo' },
-    velocidad_tiempo: { icon: 'speedometer-slow', cls: 'k-vel-tiempo' },
-    velocidad_distancia: { icon: 'speedometer-medium', cls: 'k-vel-distancia' },
-  };
-  const VIEWS = [
-    { id: 'plans', label: 'Planes' },
-    { id: 'sessions', label: 'Sesiones' },
-    { id: 'exercises', label: 'Ejercicios' },
-  ];
-  const CREATE = window.CATALOG_CREATE;
+  const K = window.CATALOG_CREATE;
+  const { C, icon, plural } = K;
   const PLAN_PRESET = {
     name: 'Progresión 10K',
     description: 'Diez días de volumen con dos descansos y una salida larga.',
     days: 10, session: 'Tempo run', from: '19:00', to: '20:00', place: 'Parque Central',
-    sub: 'Definí el bloque y lo que pasa en cada día. Las actividades se pueden cambiar sin rearmar el plan.',
   };
   const SESSION_PRESET = {
     name: 'Tempo run',
@@ -32,246 +17,52 @@
       { role: 'main', name: 'Tempo 20 min', repeat: 2, rest: '2:00' },
       { role: 'cooldown', name: 'Estiramientos post', repeat: 1, rest: '0:00' },
     ],
-    sub: 'Una sesión lista para reutilizar: sus ejercicios y roles viajan a todos los planes que la usan.',
   };
   const EXERCISE_PRESET = {
-    name: 'Movilidad de tobillo', kind: 'elongacion', kinds: KINDS,
+    name: 'Movilidad de tobillo', kind: 'elongacion',
     fields: [
       { label: 'Tiempo', value: '5 min', req: 'Opcional' },
       { label: 'Grupo muscular', value: 'Gemelos (pantorrillas)', req: 'Obligatorio', chevron: true },
     ],
   };
 
-  const kindOf = (name) => C.exercises.find((e) => e.name === name);
-  const plural = window.CATALOG.plural;
-  const SELECTED = ['Trote suave', 'Cuestas largas'];
-  const checkbox = (on) => `<span class="cg-checkbox${on ? ' is-on' : ''}">${on ? icon('check', 'icon-xs') : ''}</span>`;
-  const usageText = (n, one, many) => (n > 0
-    ? `<span class="cg-link">Usado en ${n} ${n === 1 ? one : many}</span>`
-    : `<span class="cg-link" aria-disabled="true">Usado en 0 ${many}</span>`);
+  const head = (view) => `<div class="page-head"><div><h1>Catálogo</h1></div><div class="page-actions">${view === 'exercises' ? K.selectButton() : ''}${K.create(view)}</div></div>
+    <div class="cg-bar">${K.seg(view)}${view === 'exercises' ? K.search() : ''}</div>`;
 
-  function kindChip(name, iconOnly = false) {
-    const e = kindOf(name);
-    const k = KINDS[e.kind];
-    return `<span class="cg-kind ${k.cls}${iconOnly ? ' is-icon' : ''}">${icon(k.icon, 'icon-xs')}<span>${C.kindLabels[e.kind]}</span></span>`;
-  }
-
-  const exerciseLabel = (entry) => (entry.repeat > 1 ? `${entry.repeat}× ${entry.name}` : entry.name);
-
-  function bar(view) {
-    const seg = VIEWS.map((v) => `<a href="${href(v.id)}" ${v.id === view ? 'aria-current="true"' : ''}>${v.label}</a>`).join('');
-    return `<div class="cg-bar">
-      ${view === 'exercises'
-        ? `<label class="cg-search">${icon('search', 'icon-sm')}<input type="search" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio"></label>`
-        : `<span class="cg-hint">Biblioteca del equipo</span>`}
-      <div class="page-actions"><div class="cal-seg" role="group" aria-label="Tipo de contenido">${seg}</div></div>
-    </div>`;
-  }
-
-  function headActions(view) {
-    if (view === 'sessions') return `<a class="btn btn-primary btn-sm" href="${href('new-session')}">${icon('plus', 'icon-sm')} Crear sesión</a>`;
-    if (view === 'exercises') return `<button class="btn btn-ghost btn-sm is-on" aria-pressed="true" data-noop>Seleccionar</button><a class="btn btn-primary btn-sm" href="${href('new-exercise')}">${icon('plus', 'icon-sm')} Crear ejercicio</a>`;
-    return `<a class="btn btn-primary btn-sm" href="${href('new-plan')}">${icon('plus', 'icon-sm')} Crear plan</a>`;
-  }
-
-  function planCards() {
-    return `<div class="cg-grid">${C.plans.map((p) => `<div class="cg-card${p.name === C.detail.name ? ' is-selected' : ''}">
-      <div class="top"><h3>${p.name}</h3><span class="cg-icon-btn">${icon('chevron', 'icon-sm')}</span></div>
-      <div class="cg-tags"><span class="cg-tag">Actualizado ${p.updated}</span>${p.stats.presencial ? `<span class="cg-tag">${plural(p.stats.presencial, 'presencial', 'presenciales')}</span>` : ''}${p.stats.restDays ? `<span class="cg-tag">${plural(p.stats.restDays, 'descanso', 'descansos')}</span>` : ''}</div>
-      <div class="nums">
-        <div><span class="k">Días</span><b>${p.stats.days}</b></div>
-        <div><span class="k">Sesiones</span><b>${p.stats.sessions.length}</b></div>
-        <div><span class="k">Actividades</span><b>${p.stats.activities}</b></div>
-      </div>
-    </div>`).join('')}</div>`;
-  }
-
-  function planDetail() {
+  function plans() {
     const p = C.detail;
-    const sessionRows = p.stats.sessions.map((name) => {
-      const days = p.days.filter((d) => d.activities.some((a) => a.session === name)).map((d) => d.n);
-      const count = p.days.reduce((n, d) => n + d.activities.filter((a) => a.session === name).length, 0);
-      const presencial = p.days.reduce((n, d) => n + d.activities.filter((a) => a.session === name && a.presencial).length, 0);
-      return `<div class="cg-row"><div class="cg-row-main"><b>${name}</b><small>${days.length === 1 ? 'Día' : 'Días'} ${days.join(', ')} · ${plural(count, 'actividad', 'actividades')}${presencial ? ` · ${plural(presencial, 'presencial', 'presenciales')}` : ''}</small></div>${kindChip(C.sessions.find((s) => s.name === name).exercises[1].name)}</div>`;
-    }).join('');
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head">
-        <div><span class="cg-kicker">Detalle del plan</span><h2>${p.name}<small>${p.stats.days} días · ${p.updated}</small></h2></div>
-        <div class="cg-actions"><button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar</button><button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button><button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Borrar</button></div>
-      </div>
-      <div class="cg-chips"><span class="cg-chip is-accent">${plural(p.stats.activities, 'actividad', 'actividades')}</span><span class="cg-chip">${plural(p.stats.presencial, 'presencial', 'presenciales')}</span><span class="cg-chip">${plural(p.stats.async, 'asíncrona', 'asíncronas')}</span><span class="cg-chip">${plural(p.stats.restDays, 'descanso', 'descansos')}</span></div>
-      <p class="cg-desc">${p.description}</p>
-      <div class="cg-meta"><span>Creado por <b>${C.owner}</b></span><span>Un día puede tener varias actividades</span></div>
-      <div class="cg-detail-stack">
-        <div>
-          <div class="cg-subhead"><b>Sesiones incluidas</b><span>${plural(p.stats.sessions.length, 'sesión', 'sesiones')}</span></div>
-          <div class="cg-rows">${sessionRows}</div>
-        </div>
-        <div>
-          <div class="cg-subhead"><b>Días</b><div class="cal-seg cg-toggle" role="group" aria-label="Vista de días"><a aria-current="true">Lista</a><a>Calendario</a></div></div>
-          <div class="cg-days">${p.days.map((day) => {
-            if (!day.activities.length) return `<div class="cg-day is-rest"><span class="cg-day-n">Día ${day.n}</span><div class="cg-day-main"><b>Descanso</b><small>Sin actividades</small></div></div>`;
-            return `<div class="cg-day"><span class="cg-day-n">Día ${day.n}</span><div class="cg-day-main">${day.activities.map((a) => `<div><b>${a.kind === 'training' ? a.session : a.name}</b><small>${a.kind === 'training' ? (a.presencial ? `Presencial ${a.from}–${a.to} · ${a.place}` : 'Asíncrona') : 'Otra actividad'}</small></div>`).join('')}${day.n === 1 ? `<div class="cg-roles">${C.sessions[0].exercises.map((entry) => `<div class="cg-role r-${entry.role}"><span class="k">${C.roleLabels[entry.role]}</span><span class="cg-role-body"><b>${exerciseLabel(entry)}</b></span></div>`).join('')}</div>` : ''}</div></div>`;
-          }).join('')}</div>
-        </div>
-      </div>
-    </div>`;
-  }
-
-  function sessionLanes() {
-    const preview = C.sessions[1];
-    return `<div class="card cg-lanes">${C.sessions.map((s) => `<div class="cg-lane${s.name === preview.name ? ' is-selected' : ''}">
-      <span class="cg-badge">${icon('book')}</span>
-      <div class="cg-who"><b>${s.name}</b><small>${s.description}</small><div class="cg-tags">${s.exercises.map((e) => `<span class="cg-tag"><b>${exerciseLabel(e)}</b> · ${C.roleLabels[e.role]}</span>`).join('')}<span class="cg-tag cg-only-narrow">${plural(s.usedInPlans.length, 'plan', 'planes')}</span></div></div>
-      <div class="cg-uses"><b>${s.usedInPlans.length}</b><small>${s.usedInPlans.length === 1 ? 'plan' : 'planes'}</small><div class="cg-use-bar"><span style="width:${Math.round((s.usedInPlans.length / 4) * 100)}%"></span></div></div>
-      <span class="cg-icon-btn">${icon('more', 'icon-sm')}</span>
-    </div>`).join('')}</div>`;
-  }
-
-  function sessionPreview() {
-    const s = C.sessions[1];
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Vista previa</span><h2>${s.name}<small>${s.usedInPlans.length} planes</small></h2></div><div class="cg-actions">${usageText(s.usedInPlans.length, 'plan', 'planes')}<span class="cg-icon-btn">${icon('more', 'icon-sm')}</span></div></div>
-      <p class="cg-desc">${s.description}</p>
-      <div class="cg-rows">${C.roleOrder.map((role) => s.exercises.filter((e) => e.role === role).map((e) => `<div class="cg-row"><span class="cg-chip">${C.roleLabels[role]}</span><div class="cg-row-main"><b>${exerciseLabel(e)}</b><small>${kindOf(e.name).detail}</small></div>${kindChip(e.name)}</div>`).join('')).join('')}</div>
-      <p class="cg-note">Series y descanso se editan por ejercicio; el orden se cambia arrastrando la fila.</p>
-      <div class="cg-menu"><span>${icon('edit', 'icon-sm')} Editar</span><span>${icon('copy', 'icon-sm')} Clonar</span><span class="danger">${icon('trash', 'icon-sm')} Eliminar</span></div>
-      <p class="cg-note">El menú de la fila ofrece las mismas acciones; clonar no toca el original.</p>
-    </div>`;
-  }
-
-  function exerciseCards() {
-    return `<div class="cg-grid">${C.exercises.map((e) => {
-      const selected = SELECTED.includes(e.name);
-      return `<div class="cg-card${selected ? ' is-selected' : ''}">
-      <div class="top">${kindChip(e.name)}${checkbox(selected)}</div>
-      <div><h3>${e.name}</h3><p class="sub">${e.detail}</p></div>
-      ${usageText(e.usedInSessions.length, 'sesión', 'sesiones')}
-    </div>`;
-    }).join('')}</div>`;
-  }
-
-  function bulkBar() {
-    return `<div class="cg-bulk">
-      <div class="cg-bulk-info">
-        ${checkbox(true)}
-        <div><b>2 seleccionados</b><small>Trote suave · Cuestas largas</small></div>
-      </div>
-      <div class="cg-bulk-actions">
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('copy', 'icon-sm')} Clonar</button>
-        <button class="btn btn-ghost btn-sm" data-noop>${icon('book', 'icon-sm')} Adjuntar a sesión</button>
-        <button class="btn is-danger btn-sm" data-noop>${icon('trash', 'icon-sm')} Eliminar</button>
-        <span class="cg-link">Cancelar</span>
-      </div>
-    </div>`;
-  }
-
-  function plansView() {
-    return `<div class="split">
-        <div class="stack">${planCards()}${planDetail()}</div>
-        <aside class="stack">${stampCard()}${statesCard('plans')}</aside>
+    return `<div class="cg-grid cg-plans">${C.plans.map((x) => `<div class="cg-card${x === p ? ' is-selected' : ''}">
+        <div class="top"><a class="cg-name" href="${K.href('plans')}"${x === p ? ' aria-current="true"' : ''}>${x.name}</a>${K.more(x.name)}</div>
+        <p class="cg-big"><b>${x.stats.days}</b> días, ${plural(x.stats.sessions.length, 'sesión', 'sesiones')}</p>
+        ${K.strip(x)}
+      </div>`).join('')}</div>${K.legend()}
+      <div class="card cg-panel">
+        <div class="cg-panel-head"><div><h2>${p.name}</h2><p class="cg-desc">${p.description}</p></div>${K.planActions()}</div>
+        ${K.daysHead()}${K.days(p)}
       </div>`;
   }
 
-  function sessionsView() {
-    return `<div class="split">
-        <div class="stack">${sessionLanes()}${sessionPreview()}${deleteUsageCard()}</div>
-        <aside class="stack">${statesCard('sessions')}</aside>
-      </div>`;
+  // Lista ordenada por uso, con lo que no se usa aparte.
+  function ranked(items, usedIn, row, cls = '') {
+    const sorted = [...items].sort((a, b) => b[usedIn].length - a[usedIn].length);
+    const idle = sorted.filter((x) => !x[usedIn].length);
+    return `<div class="card cg-lanes${cls}">${sorted.filter((x) => x[usedIn].length).map(row).join('')}</div>
+      ${idle.length ? `<section><h2 class="cg-sectitle">Sin usar</h2><div class="card cg-lanes${cls}">${idle.map(row).join('')}</div></section>` : ''}`;
+  }
+  const use = (n, max, one, many) => `<div class="cg-uses"><b>${n}</b><small>${n === 1 ? one : many}</small><div class="cg-use-bar"><span style="width:${Math.round((n / max) * 100)}%"></span></div></div>`;
+
+  function sessions() {
+    const now = C.sessions[1];
+    return `<div class="cg-split"><div class="stack">${ranked(C.sessions, 'usedInPlans', (s) => `<div class="cg-lane${s === now ? ' is-selected' : ''}">
+        ${use(s.usedInPlans.length, C.plans.length, 'plan', 'planes')}
+        <div class="cg-who"><a class="cg-name" href="${K.href('sessions')}"${s === now ? ' aria-current="true"' : ''}>${s.name}</a><small>${s.exercises.map(K.exLabel).join(', ')}</small></div>${K.more(s.name)}
+      </div>`)}</div>${K.preview(now)}</div>`;
   }
 
-  function exercisesView() {
-    return `<div class="split">
-        <div class="stack">
-          ${bulkBar()}
-          ${exerciseCards()}
-          <p class="cg-note">Eliminar en bloque avisa en cuántas sesiones se usa cada ejercicio y pide confirmar.</p>
-        </div>
-        <aside class="stack">${statesCard('exercises')}</aside>
-      </div>`;
-  }
+  const exercises = () => `${K.bulkBar()}<div class="stack">${ranked(C.exercises, 'usedInSessions', (e) => `<div class="cg-lane${K.isSelected(e.name) ? ' is-selected' : ''}">
+      ${use(e.usedInSessions.length, C.sessions.length, 'sesión', 'sesiones')}
+      <div class="cg-who"><b>${e.name}</b><small>${e.detail}</small></div><div class="cg-lane-end">${K.kindChip(e.name)}${K.checkbox(e.name)}</div>
+    </div>`, ' is-two')}</div>`;
 
-
-  function stampCard() {
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Asignación</span><h2>Del plan al calendario</h2></div></div>
-      <p class="cg-desc">La sesión de cada día se elige en el calendario del grupo; «Estampar plan» copia el plan completo desde una fecha y avisa si pisa contenido.</p>
-      <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
-    </div>`;
-  }
-
-
-  function deleteUsageCard() {
-    const s = C.sessions[1];
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Borrado</span><h2>Eliminar ${s.name}</h2></div></div>
-      <p class="cg-desc">Se elimina de forma permanente. Esta acción no se puede deshacer.</p>
-      <div class="cg-warn"><b>Está en uso en ${s.usedInPlans.length} planes:</b><ul>${s.usedInPlans.map((n) => `<li>• ${n}</li>`).join('')}</ul><div class="cg-check"><i></i><span>Entiendo que esta sesión va a dejar de estar en esos planes.</span></div></div>
-      <div class="cg-form-foot"><span class="btn btn-ghost btn-sm">Cancelar</span><span class="btn cg-danger btn-sm">Eliminar</span></div>
-    </div>`;
-  }
-
-
-  function statesCard(view) {
-    const states = view === 'plans'
-      ? [
-        { title: 'Cargando', body: 'Tarjetas en esqueleto.', skel: true },
-        { title: 'Vacío', body: 'Todavía no creaste ningún plan de entrenamiento.', link: 'Crear plan' },
-        { title: 'Error del detalle', body: 'No pudimos cargar este plan.', link: 'Reintentar' },
-        { title: 'No encontrado', body: 'No encontramos este plan.', link: 'Volver' },
-      ]
-      : view === 'sessions'
-        ? [
-          { title: 'Cargando', body: 'Carriles en esqueleto.', skel: true },
-          { title: 'Vacío', body: 'Todavía no creaste ninguna sesión.', link: 'Crear sesión' },
-          { title: 'Error', body: 'No pudimos cargar tus sesiones.', link: 'Reintentar' },
-        ]
-        : [
-          { title: 'Cargando', body: 'Tarjetas en esqueleto.', skel: true },
-          { title: 'Vacío', body: 'Todavía no creaste ningún ejercicio.', link: 'Crear ejercicio' },
-          { title: 'Sin coincidencias', body: 'Ningún ejercicio coincide con la búsqueda.', link: 'Limpiar búsqueda' },
-          { title: 'Error', body: 'No pudimos cargar tus ejercicios.', link: 'Reintentar' },
-        ];
-    return `<div class="card cg-panel">
-      <div class="cg-panel-head"><div><span class="cg-kicker">Estados</span><h2>Qué puede aparecer</h2></div></div>
-      <div class="cg-states">${states.map((s) => `<div class="cg-state"><b>${s.title}</b><p>${s.body}</p>${s.skel ? '<div class="cg-skel"><i></i><i></i><i></i></div>' : ''}${s.link ? `<span class="cg-link">${s.link}</span>` : ''}</div>`).join('')}</div>
-    </div>`;
-  }
-
-  S.pulso = Object.assign(S.pulso || {}, {
-    catalog(ctx) {
-      const role = ctx.role;
-      const view = ctx.view || 'plans';
-      if (role !== 'trainer') {
-        return `<section class="page cg cg-pulso">
-          <div class="page-head"><div><h1>Catálogo</h1><p class="sub">Biblioteca del entrenador</p></div></div>
-          <div class="card cg-fallback">
-            <span class="cg-fallback-icon">${icon('book', 'icon-lg')}</span>
-            <div>
-              <span class="cg-kicker">Solo entrenador</span>
-              <h2>El catálogo lo arma tu entrenador</h2>
-              <p>Acá viven los planes, las sesiones y los ejercicios del equipo. Como corredor, tus entrenamientos aparecen en el calendario y en tu historial.</p>
-              <div class="cg-fallback-actions">
-                <a class="btn btn-primary btn-sm" href="${window.PACERON.href('calendar', 'month')}">${icon('calendar', 'icon-sm')} Abrir calendario</a>
-                <a class="btn btn-ghost btn-sm" href="${window.PACERON.href('history', 'list')}">${icon('activity', 'icon-sm')} Ver historial</a>
-              </div>
-            </div>
-          </div>
-        </section>`;
-      }
-      if (view === 'new-plan') return CREATE.planPage('pulso', PLAN_PRESET);
-      if (view === 'new-session') return CREATE.sessionPage('pulso', SESSION_PRESET);
-      const listView = view === 'new-exercise' ? 'exercises' : view;
-      const body = listView === 'sessions' ? sessionsView() : listView === 'exercises' ? exercisesView() : plansView();
-      const modal = view === 'new-exercise' ? CREATE.exerciseModal('pulso', EXERCISE_PRESET) : '';
-      return `<section class="page cg cg-pulso">
-        <div class="page-head">
-          <div><span class="cg-kicker">Runners Mendoza · solo entrenador</span><h1>Catálogo</h1><p class="sub">Planes, sesiones y ejercicios del equipo, con el uso que tiene cada pieza.</p></div>
-          <div class="page-actions">${headActions(listView)}</div>
-        </div>
-        ${bar(listView)}
-        ${body}${modal}
-      </section>`;
-    },
-  });
+  S.pulso = Object.assign(S.pulso || {}, { catalog: K.screen('pulso', { head, views: { plans, sessions, exercises }, plan: PLAN_PRESET, session: SESSION_PRESET, exercise: EXERCISE_PRESET }) });
 })();

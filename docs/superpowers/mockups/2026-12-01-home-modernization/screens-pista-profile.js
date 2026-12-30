@@ -1,6 +1,6 @@
 // Perfil — dirección Pista: la cuenta como ficha operativa.
-// Identidad en una banda, cuatro hechos en columnas y los datos, la
-// membresía, los accesos y la baja como carriles horizontales.
+// Identidad en una banda, lo que se paga y se cobra enseguida, y los datos,
+// los accesos y la baja como carriles horizontales.
 (function () {
   const S = (window.SCREENS = window.SCREENS || {});
   const icon = (n, c) => window.PACERON.icon(n, c);
@@ -8,21 +8,14 @@
   const P = window.PROFILE;
 
   function facts(p) {
-    const items = p.hasTrainerRole
-      ? [
-        ['Cobrado · noviembre', p.finance.collected, `${p.finance.collectedCount} cuotas · neto ${p.finance.net}`, ''],
-        ['vs octubre', p.finance.mom, `${p.finance.momPct} · ${p.finance.momCounts}`, 'up'],
-        ['Cuotas pendientes', p.finance.pendingCount, 'por cobrar', 'warn'],
-        ['Rechazadas', p.finance.rejectedCount, 'del mes en curso', 'warn'],
-      ]
-      : [
-        ['Pagos aprobados', p.payments.approved, 'en total', ''],
-        ['Último pago', p.payments.last, 'aprobado', ''],
-        ['Cuota del equipo', p.payments.fee, 'por mes', ''],
-        ['Membresía', p.payments.membership, 'sin deuda', 'ok'],
-      ];
-    return `<div class="prp-facts">${items.map(([k, v, s, tone]) => `
-      <div class="prp-fact"><span class="prp-k">${k}</span><b${tone ? ` data-tone="${tone}"` : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>`;
+    const f = p.finance;
+    const items = [
+      ['Cobrado en noviembre, neto', f.collected, `${f.collectedCount} cuotas`, ''],
+      ['Contra octubre', f.mom, f.momPct, 'up'],
+      ['Adeudado', f.owed, `${f.owedCount} cuotas sin pagar`, 'warn'],
+    ];
+    return block('Finanzas', `<a class="prp-link" href="${href('finances', 'received')}">Ver finanzas ${icon('chevron', 'icon-sm')}</a>`, `<div class="prp-band3">${items.map(([k, v, s, tone]) => `
+      <div class="prp-cell"><span class="prp-k">${k}</span><b${tone ? ` data-tone="${tone}"` : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>`);
   }
 
   function switchRole(p) {
@@ -47,7 +40,7 @@
       <div class="prp-id-main">
         <b>${p.name}</b>
         <small>${p.email}</small>
-        <div class="prp-id-tags"><span class="pill pill-accent">${p.status}</span><span class="prp-id-role">${p.role}${p.tier ? ` · ${p.tier}` : ''}</span></div>
+        <div class="prp-id-tags"><span class="prp-id-role">${p.role}${p.tier ? ` · ${p.tier}` : ''}</span></div>
       </div>
       <div class="prp-id-actions">
         <span class="prp-k">Rol activo</span>
@@ -77,7 +70,7 @@
 
   function membership(p) {
     const m = p.membership;
-    return block('Membresía', `<a class="prp-link" href="${href('finances', 'received')}">Finanzas ${icon('chevron', 'icon-sm')}</a>`, `
+    return block('Tu membresía', '', `
       <div class="prp-band3">
         <div class="prp-cell">
           <span class="prp-k">Mercado Pago</span>
@@ -98,13 +91,16 @@
       </div>`, true);
   }
 
-  function payments() {
+  function payments(p) {
+    const n = p.next;
     return `<section class="prp-payband">
       <div class="prp-payband-copy">
-        <h2>Pagos</h2>
-        <p class="prp-note">Tus pagos a entrenadores, con su estado y el comprobante en PDF.</p>
+        <h2>Próxima cuota</h2>
+        <p class="prp-pay-amount"><b>${n.amount}</b> vence ${n.due}</p>
+        <p class="prp-note">${n.team}, cuota ${n.number}</p>
       </div>
-      <a class="btn btn-ghost btn-sm" href="${href('finances', 'history')}">${icon('file', 'icon-sm')} Ver historial</a>
+      <a class="btn btn-quiet btn-sm" href="${href('finances', 'history')}">${icon('file', 'icon-sm')} Ver historial</a>
+      <button class="btn btn-primary btn-sm" data-noop>${icon('card', 'icon-sm')} Pagar cuota</button>
     </section>`;
   }
 
@@ -120,17 +116,17 @@
 
   function baja(p) {
     return `<section class="prp-baja">
-      <div class="prp-blockhead"><h2>Baja</h2><span class="prp-k">Requiere confirmación</span></div>
+      <div class="prp-blockhead"><h2>Baja</h2></div>
       <div class="prp-baja-grid">
         ${p.hasTrainerRole ? `<div class="prp-baja-col">
           <b>Perfil de entrenador</b>
           <p>Volvés a quedar solo con el perfil de corredor. Podés reactivarlo cuando quieras.</p>
-          <button class="btn btn-ghost btn-sm is-danger" data-noop>Dar de baja perfil de entrenador</button>
+          <button class="btn btn-quiet is-danger btn-sm" data-noop>Dar de baja perfil de entrenador</button>
         </div>` : ''}
         <div class="prp-baja-col">
           <b>Cuenta</b>
           <p>Desactiva tu acceso a Paceron. Podés solicitar la reactivación más adelante.</p>
-          <button class="btn btn-ghost btn-sm is-danger" data-noop>Borrar cuenta</button>
+          <button class="btn btn-quiet is-danger btn-sm" data-noop>Borrar cuenta</button>
         </div>
       </div>
     </section>`;
@@ -142,18 +138,15 @@
       return `<section class="page pr pr-pista">
         <header class="p-head">
           <div>
-            <span class="stamp">Perfil · ${p.captured}</span>
             <h1>Mi perfil</h1>
           </div>
           <div class="page-actions">
-            <button class="btn btn-ghost btn-sm" data-noop>${icon('camera', 'icon-sm')} Cambiar foto</button>
-            <button class="btn btn-primary btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
+            <button class="btn btn-ghost btn-sm" data-noop>${icon('edit', 'icon-sm')} Editar datos</button>
           </div>
         </header>
         ${idbar(p)}
-        ${facts(p)}
+        ${p.hasTrainerRole ? membership(p) + facts(p) : payments(p)}
         ${dataBlocks(p)}
-        ${p.hasTrainerRole ? membership(p) : payments()}
         ${account()}
         ${baja(p)}
       </section>`;

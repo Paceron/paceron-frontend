@@ -35,7 +35,7 @@
     const width = 300;
     const cx = width / 2;
     const cy = size / 2;
-    const radius = Math.min(size / 2 - 34, 88);
+    const radius = Math.min(size / 2 - 34, 80);
     const count = points.length;
     const ratio = (value) => Math.min(1, Math.max(0.04, value / 100));
     const at = (index, value) => {
@@ -66,7 +66,7 @@
       .map((point, index) => {
         const angle = -Math.PI / 2 + (index * 2 * Math.PI) / count;
         const rawX = cx + Math.cos(angle) * (radius + 20);
-        const x = Math.min(width - 76, Math.max(76, rawX));
+        const x = Math.min(width - 70, Math.max(70, rawX));
         const y = cy + Math.sin(angle) * (radius + 20);
         const text = finite(point.v) === null ? `${point.axis} · s/d` : point.axis;
         const anchor = x < cx - 6 ? 'end' : x > cx + 6 ? 'start' : 'middle';
@@ -317,6 +317,31 @@
         <span>${max} %</span>
       </div>
     </div>`;
+  };
+
+  // Corredores con menor cumplimiento del alcance aplicado (solo entrenador).
+  P.lowestCompliance = () => `<div class="pf-chart pf-lowest">
+      <div class="pf-chart-head"><div class="pf-chart-heading">${P.icon('users', 'icon-sm')}<span class="pf-chart-title">Menor cumplimiento</span></div>
+        <div class="pf-chart-acts"><a class="pr-link" href="${P.href('team', 'roster')}">Ver todos ${P.icon('chevron', 'icon-sm')}</a></div></div>
+      <div class="list">${window.PERF.trainer.lowest.map((r) => `<a class="row" href="${P.href('team', 'roster')}"><span class="avatar">${r.initials}</span><span class="row-main"><b>${r.name}</b><small>${r.sessions} sesiones</small></span><b class="num${parseFloat(r.rate) < 80 ? ' is-owed' : ''}">${r.rate}</b></a>`).join('')}</div>
+    </div>`;
+
+  // Dos sesiones en una sola tabla: cada fila se lee de izquierda a derecha y
+  // termina en la diferencia, sin saltar entre dos columnas separadas.
+  P.abTable = (ab, trainer) => {
+    const num = (v) => (/^\d+:\d+$/.test(v) ? v.split(':').reduce((t, x) => t * 60 + Number(x), 0) : parseFloat(v.replace(',', '.')));
+    const diff = (a, b) => {
+      const n = num(b) - num(a);
+      const sign = n > 0 ? '+' : n < 0 ? '−' : '';
+      const abs = Math.abs(n);
+      if (/:/.test(a)) return `${sign}${Math.floor(abs / 60)}:${String(Math.round(abs % 60)).padStart(2, '0')}`;
+      return `${sign}${decimals(abs)}${a.replace(/^[\d,]+/, '').replace(/ \/ 10$/, '')}`;
+    };
+    const rows = [['Velocidad media', 'speed'], ['Mejor serie', 'best'], ['Peor serie', 'worst'], ['Distancia total', 'distance'], ['Esfuerzo (RPE)', 'rpe']];
+    const side = (k) => `<th><span class="pf-ab-mark" data-side="${k}">${k.toUpperCase()}</span><button class="pf-ab-pick" data-noop aria-label="Cambiar la sesión ${k.toUpperCase()}">${ab[k].date}${P.icon('chevron-down', 'icon-sm')}</button><small>${ab[k].valid} de ${ab[k].registered} series válidas</small></th>`;
+    return `<p class="pf-ab-context">${[trainer ? ab.a.athlete : null, ab.a.group, ab.a.exercise].filter(Boolean).join(' · ')}</p>
+      <table class="pf-ab-table"><thead><tr><th></th>${side('a')}${side('b')}<th>Diferencia<small>B respecto de A</small></th></tr></thead>
+      <tbody>${rows.map(([label, k], i) => `<tr${i ? '' : ' class="is-lead"'}><th scope="row">${label}</th><td>${ab.a[k]}</td><td>${ab.b[k]}</td><td class="diff">${diff(ab.a[k], ab.b[k])}${k === 'speed' ? `<small>${ab.delta.pct}</small>` : ''}</td></tr>`).join('')}</tbody></table>`;
   };
 
   P.decimals = decimals;

@@ -8,17 +8,13 @@
 // /profile/activate-trainer (Mercado Pago + activación), /profile/tier-upgrade
 // y /profile/payments (pantalla de Finanzas del mockup).
 window.PROFILE = (function () {
-  const captured = '01 dic 2026';
-
   const trainer = {
     name: 'Demo Paceron',
     initials: 'DM',
     email: 'demo@paceron.com',
     role: 'Entrenador',
-    status: 'Activo',
     hasTrainerRole: true,
     tier: 'Premium',
-    captured,
     personal: [
       ['Nombre', 'Demo'],
       ['Apellido', 'Paceron'],
@@ -43,19 +39,16 @@ window.PROFILE = (function () {
     membership: {
       tier: 'Premium',
       action: 'Cambiar tier',
-      renewal: { number: 9, amount: '$ 12.000', due: '01/12/2026' },
+      renewal: { number: 9, amount: '$ 12.000', due: '05/12/2026' },
     },
+    // Todo en neto, como en Finanzas.
     finance: {
-      collectedLabel: 'Cobrado en noviembre',
-      collected: '$ 189.000',
+      collected: '$ 179.550',
       collectedCount: 12,
-      net: '$ 179.550',
-      momLabel: 'vs octubre',
-      mom: '+$ 13.000',
+      mom: '+$ 12.350',
       momPct: '+7%',
-      momCounts: '12 cuotas vs 11',
-      dueLabel: 'Cuotas pendientes · rechazadas',
-      pendingCount: 3,
+      owed: '$ 46.550',
+      owedCount: 3,
       rejectedCount: 1,
     },
   };
@@ -65,10 +58,8 @@ window.PROFILE = (function () {
     initials: 'LF',
     email: 'corredor@paceron.com',
     role: 'Corredor',
-    status: 'Activo',
     hasTrainerRole: false,
     tier: null,
-    captured,
     personal: [
       ['Nombre', 'Lucía'],
       ['Apellido', 'Fernández'],
@@ -88,12 +79,8 @@ window.PROFILE = (function () {
       // El backend puede devolver el contacto vacío: el perfil muestra "—".
       ['Teléfono de contacto', '—'],
     ],
-    payments: {
-      approved: 3,
-      last: '01/11/2026',
-      membership: 'Al día',
-      fee: '$ 15.000',
-    },
+    // GET /payments/upcoming: la próxima cuota sin pagar de cada equipo.
+    next: { team: 'Atletas del Río', number: 6, amount: '$ 15.000', due: '05/12/2026' },
   };
 
   return { trainer, runner };
