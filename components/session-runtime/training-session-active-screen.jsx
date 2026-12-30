@@ -18,6 +18,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionReviewStore } from '../../store/session-review-store.js';
 import { useSessionSyncStore } from '../../store/session-sync-store.js';
 import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
+import { plannedTarget } from '../../utils/session-plan.js';
 import { isWeb } from '../../utils/platform.js';
 import { formatStopwatch, toIsoUtc } from '../../utils/time.js';
 import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
@@ -537,7 +538,7 @@ function OverviewView({ sets, run, onOpenSet, onCancel }) {
   );
 }
 
-function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, totalSeriesForExercise, onAdvance, onBack, onCancelConfirmed, onDataChanged, onPhaseChange }) {
+function SeriesView({ set, target, runId, gpsEnabled, distance, getCurrentDistance, totalSeriesForExercise, onAdvance, onBack, onCancelConfirmed, onDataChanged, onPhaseChange }) {
   const stopwatch = useStopwatch();
   const [phase, setPhase] = useState(() => (set.status === 'started' && !set.ended_at ? 'paused' : 'ready'));
   const [countdown, setCountdown] = useState(3);
@@ -789,6 +790,7 @@ function SeriesView({ set, runId, gpsEnabled, distance, getCurrentDistance, tota
         <SeriesReadout
           distance={distance}
           exerciseName={set.exercise_name}
+          target={target}
           hint={phase === 'ready' ? 'Al iniciar hay una cuenta de 3 segundos.' : null}
           idPrefix={idPrefix}
           number={set.set_number + 1}
@@ -1128,6 +1130,7 @@ function TrainingSessionActiveScreenContent() {
               onPhaseChange={(phase) => { activePhaseRef.current = phase; }}
               runId={run.id}
               set={currentSet}
+              target={plannedTarget(pendingSession, currentSet)}
               totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
             />
           ) : (

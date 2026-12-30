@@ -16,6 +16,7 @@ test('ordena por hora y deja sin horario al final', () => {
 });
 
 test('textos de una asignación', () => {
+  expect(assignmentTimeRange({ timeFrom: '00:01:00', timeTo: '23:59:00' })).toBe('Todo el día');
   expect(assignmentTimeRange({ timeFrom: '07:00:00', timeTo: '08:00:00' })).toBe('07:00 a 08:00');
   expect(assignmentTimeRange({ timeFrom: '07:00' })).toBe('07:00');
   expect(assignmentTimeRange({})).toBe('Sin horario');

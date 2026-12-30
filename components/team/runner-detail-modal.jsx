@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useThemeColors } from '../../theme/colors.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -7,6 +8,7 @@ import { formatKm, formatPct } from '../../utils/roster-view.js';
 import { DetailField } from '../shared/detail-field.jsx';
 import { GroupLabel } from '../shared/group-label.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
+import { PhotoViewerModal } from '../shared/photo-viewer-modal.jsx';
 import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
 
@@ -40,6 +42,7 @@ function ActivityFigures({ stats }) {
 // (`phone`), no el de emergencia. `fee` es la entrada de SUBSCRIPTION_META.
 export function RunnerDetailModal({ visible, onClose, userId, name, joinedAt, groupName, groupColorIndex = null, fee = null, stats, showActivity = false }) {
   const colors = useThemeColors();
+  const [photoOpen, setPhotoOpen] = useState(false);
   const { user, loading } = useUser(visible ? userId : null);
   const fullName = user ? [user.name, user.surname].filter(Boolean).join(' ').replace(/\s+/g, ' ') : name;
   const age = user ? calculateAge(user.birthDate) : null;
@@ -51,7 +54,10 @@ export function RunnerDetailModal({ visible, onClose, userId, name, joinedAt, gr
         <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-black/50" nativeID={`${ID}-backdrop`} onPress={onClose} testID={`${ID}-backdrop`} />
         <View className="relative max-h-[88%] w-full max-w-md overflow-hidden rounded-2xl border border-line-light bg-surface-light shadow-xl dark:border-slate-700 dark:bg-surface" nativeID={`${ID}-card`} testID={`${ID}-card`}>
           <View className="flex-row items-center gap-3.5 border-b border-line-light p-5 pr-3 dark:border-slate-800" nativeID={`${ID}-identity`} testID={`${ID}-identity`}>
-            <PersonAvatar colorIndex={groupColorIndex} idPrefix={`${ID}-avatar`} name={fullName} size={56} uri={user?.photoUrl} />
+            <Pressable accessibilityLabel={`Ver la foto de ${fullName}`} accessibilityRole="button" className="rounded-full hover:opacity-90 active:opacity-70" disabled={!user?.photoUrl} nativeID={`${ID}-photo`} onPress={() => setPhotoOpen(true)} testID={`${ID}-photo`}>
+              <PersonAvatar colorIndex={groupColorIndex} idPrefix={`${ID}-avatar`} name={fullName} size={64} uri={user?.photoUrl} />
+            </Pressable>
+            <PhotoViewerModal accessibilityLabel={`Foto de ${fullName}`} idPrefix={`${ID}-viewer`} onClose={() => setPhotoOpen(false)} title={fullName} uri={user?.photoUrl} visible={photoOpen} />
             <View className="min-w-0 flex-1" nativeID={`${ID}-identity-text`} testID={`${ID}-identity-text`}>
               <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${ID}-name`} numberOfLines={2} testID={`${ID}-name`}>{fullName || '—'}</Text>
               <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-1" nativeID={`${ID}-tags`} testID={`${ID}-tags`}>

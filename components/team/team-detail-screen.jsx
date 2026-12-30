@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -13,6 +12,7 @@ import { useUser, usePermissions } from '../../hooks/use-user.js';
 import { useTeam, useTeamMutations } from '../../hooks/use-teams.js';
 import { useGroups, useGroupMutations } from '../../hooks/use-groups.js';
 import { useInvitationMutations } from '../../hooks/use-invitations.js';
+import { usePhotoUpload } from '../../hooks/use-photo-upload.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
 import { useTeamSubscriptions } from '../../hooks/use-team-subscriptions.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
@@ -122,42 +122,14 @@ function TeamDetailScreenContent({ teamId }) {
   // Corredores avisa que hay alguna esperando.
   const { requests: joinRequests } = useTeamJoinRequests(team?.id, { enabled: canDeleteTeam });
   const hasPendingRequests = canDeleteTeam && joinRequests.length > 0;
-  const [iconUploading, setIconUploading] = useState(false);
-
-  const handlePickIcon = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Toast.show({ type: 'error', text1: 'Permiso necesario', text2: 'Habilitá el acceso a tus fotos para elegir una imagen.' });
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
-    if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-      Toast.show({ type: 'error', text1: 'La imagen es muy grande', text2: 'El máximo es 5MB.' });
-      return;
-    }
-    setIconUploading(true);
-    const uploadResult = await uploadTeamIcon({ teamId: team.id, uri: asset.uri, mimeType: asset.mimeType });
-    setIconUploading(false);
-    if (!uploadResult.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos subir el ícono', text2: uploadResult.error });
-    }
-  };
-
-  const handleRemoveIcon = async () => {
-    setIconUploading(true);
-    const result = await deleteTeamIcon(team.id);
-    setIconUploading(false);
-    if (!result.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos borrar el ícono', text2: result.error });
-    }
-  };
+  const icon = usePhotoUpload({
+    noun: 'foto del equipo',
+    remove: () => deleteTeamIcon(team.id),
+    upload: async (file) => {
+      const result = await uploadTeamIcon({ teamId: team.id, ...file });
+      return { ...result, url: result.iconUrl };
+    },
+  });
 
   const { members: allMembers, loading: loadingRoster, error: rosterError, refetch: refetchRoster } = useTeamRoster(team?.id, groups.map((g) => g.id));
   const { hasUnseen: competitionsHasUnseen } = useCompetitions(team?.id);
@@ -568,9 +540,11 @@ function TeamDetailScreenContent({ teamId }) {
             <AvatarPicker
               accessibilityLabel={`Ícono de ${team.name}`}
               idPrefix="team-detail-photo"
-              loading={iconUploading}
-              onPick={canDeleteTeam ? handlePickIcon : undefined}
-              onRemove={canDeleteTeam ? handleRemoveIcon : undefined}
+              error={icon.error}
+              loading={icon.busy}
+              onPick={canDeleteTeam ? icon.pick : undefined}
+              onRemove={canDeleteTeam ? icon.clear : undefined}
+              previewUri={icon.preview}
               placeholder="team"
               size={56}
               uri={team.iconUrl}

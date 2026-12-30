@@ -86,7 +86,7 @@ export function SetsOverview({ idPrefix, run, sets, activeSetId = null, onOpenSe
 
 // La serie que se está corriendo. El tiempo manda: se tiene que leer en
 // movimiento y al sol.
-export function SeriesReadout({ idPrefix, exerciseName, number, total, phase, timer, distance = null, warning = null, hint = null }) {
+export function SeriesReadout({ idPrefix, exerciseName, number, total, phase, timer, target = null, distance = null, warning = null, hint = null }) {
   return (
     <View className="flex-1 rounded-2xl bg-hero p-5" nativeID={`${idPrefix}-readout`} testID={`${idPrefix}-readout`}>
       <View className="flex-row items-center justify-between gap-3" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>
@@ -94,6 +94,7 @@ export function SeriesReadout({ idPrefix, exerciseName, number, total, phase, ti
         <Text accessibilityLiveRegion="polite" className="text-sm font-semibold text-on-hero" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phase}</Text>
       </View>
       <Text className="mt-1 text-[22px] font-bold leading-7 text-on-hero" nativeID={`${idPrefix}-exercise-name`} numberOfLines={2} testID={`${idPrefix}-exercise-name`}>{exerciseName}</Text>
+      {target ? <Text className="mt-0.5 text-[17px] font-semibold text-muted-hero" nativeID={`${idPrefix}-target`} testID={`${idPrefix}-target`}>{target}</Text> : null}
       <View className="flex-1 items-center justify-center" nativeID={`${idPrefix}-timer-area`} testID={`${idPrefix}-timer-area`}>
         <Text adjustsFontSizeToFit className="text-[56px] font-extrabold leading-[64px] text-on-hero" nativeID={`${idPrefix}-timer`} numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-timer`}>{timer}</Text>
         {distance != null ? <Text className="text-[34px] font-bold leading-[42px] text-on-hero" nativeID={`${idPrefix}-gps-label`} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-gps-label`}>{formatMeters(distance)}</Text> : null}

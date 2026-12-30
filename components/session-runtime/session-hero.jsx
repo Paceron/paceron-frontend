@@ -5,7 +5,6 @@ import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-d
 import { openLocationInMaps } from '../../utils/maps-link.js';
 import { shortPlaceLabel } from '../../utils/location-address-format.js';
 import { formatDMY } from '../../utils/datetime-parts.js';
-import { SectionCard } from '../forms/section-card.jsx';
 
 export function sessionDayLabel(date) {
   if (!date) return null;
@@ -39,29 +38,5 @@ export function SessionHero({ idPrefix, label, figure, figureDetail = null, name
         {note ? <Text className="mt-2 text-[13px] leading-[18px] text-muted-hero" nativeID={`${id}-note`} testID={`${id}-note`}>{note}</Text> : null}
       </View>
     </View>
-  );
-}
-
-// Lo que hay que hacer, en orden.
-export function SessionPlan({ idPrefix, exercises }) {
-  const series = exercises.reduce((total, exercise) => total + (exercise.repeatCount ?? 1), 0);
-  const id = `${idPrefix}-plan`;
-  return (
-    <SectionCard
-      action={<Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-count`} testID={`${id}-count`}>{series} {series === 1 ? 'serie' : 'series'}</Text>}
-      scope={id}
-      title="Plan de la sesión"
-    >
-      {exercises.length ? exercises.map((exercise, index) => {
-        const rowId = `${id}-exercise-${exercise.id}`;
-        const repeat = exercise.repeatCount ?? 1;
-        return (
-          <View className={`flex-row items-baseline justify-between gap-4 border-line-light py-3 dark:border-slate-800 ${index ? 'border-t' : ''}`} key={exercise.id} nativeID={rowId} testID={rowId}>
-            <Text className="min-w-0 flex-1 text-[15px] font-bold text-on-light dark:text-white" nativeID={`${rowId}-name`} testID={`${rowId}-name`}>{exercise.name}</Text>
-            <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${rowId}-detail`} testID={`${rowId}-detail`}>{repeat} {repeat === 1 ? 'serie' : 'series'}{exercise.restMinutes ? `, descanso ${exercise.restMinutes} min` : ''}</Text>
-          </View>
-        );
-      }) : <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>Esta sesión no tiene ejercicios cargados.</Text>}
-    </SectionCard>
   );
 }

@@ -25,6 +25,7 @@ import { useUser } from '../../hooks/use-user.js';
 import { SessionMessagesModal } from './session-messages-modal.jsx';
 import { LiveSessionMapPanel } from './live-session-map-panel.jsx';
 import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
+import { plannedTarget } from '../../utils/session-plan.js';
 import { formatStopwatch } from '../../utils/time.js';
 import { formatMeters } from '../../utils/distance.js';
 import { getUserInitials } from '../../utils/user-initials.js';
@@ -363,6 +364,7 @@ function LiveOverviewView({ sets, run, activeSetId, onOpenSet, onCancel, onOpenM
 }
 
 function LiveSeriesView({
+  target,
   set,
   totalSeriesForExercise,
   activePhase,
@@ -520,6 +522,7 @@ function LiveSeriesView({
         <SeriesReadout
           distance={distance}
           exerciseName={set.exercise_name}
+          target={target}
           hint={set.status === 'pending' ? 'Al iniciar hay una cuenta de 3 segundos.' : null}
           idPrefix={idPrefix}
           number={set.set_number + 1}
@@ -841,6 +844,7 @@ function TrainingSessionLiveScreenContent() {
               onSkipSeries={handleSkipSet}
               onStart={startSet}
               set={currentSet}
+              target={plannedTarget(pendingSession, currentSet)}
               totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
               wallMs={stopwatchWallMs}
             />

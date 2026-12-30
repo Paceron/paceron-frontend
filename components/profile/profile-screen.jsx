@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -15,6 +14,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
 import { getUserInitials } from '../../utils/user-initials.js';
 import { getCountryName, getProvinceName } from '../../data/locations.js';
+import { usePhotoUpload } from '../../hooks/use-photo-upload.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { PAYMENT_HISTORY_KEYS } from '../../hooks/use-payment-history.js';
 import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
@@ -40,14 +40,14 @@ function display(value) {
 const STATUS_LABEL = { active: 'Activo', inactive: 'Inactivo', pause: 'En pausa', blocked: 'Bloqueado', suspended: 'Suspendido' };
 
 // El bloque verde de la pantalla: quién sos y con qué rol estás mirando la app.
-function HeaderPanel({ user, fullName, roleLine, onEdit, photoUploading, onPickPhoto, onRemovePhoto }) {
+function HeaderPanel({ user, fullName, roleLine, onEdit, photo }) {
   const wide = useContentIsWide();
   // Una cuenta activa es lo normal: solo se nombra el estado si es otro.
   const status = user.status && user.status !== 'active' ? (STATUS_LABEL[user.status] ?? user.status) : null;
   return (
     <View className={`mb-4 gap-4 rounded-2xl bg-hero p-5 ${wide ? 'flex-row items-center' : ''}`} nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
       <View className="min-w-0 flex-1 flex-row items-center gap-4" nativeID="profile-screen-identity" testID="profile-screen-identity">
-        <AvatarPicker accessibilityLabel="Foto de perfil" fallbackIcon="account" idPrefix="profile-screen-avatar" initials={getUserInitials(user)} loading={photoUploading} onPick={onPickPhoto} onRemove={onRemovePhoto} size={72} uri={user.photoUrl} />
+        <AvatarPicker accessibilityLabel="Foto de perfil" fallbackIcon="account" idPrefix="profile-screen-avatar" initials={getUserInitials(user)} error={photo.error} loading={photo.busy} onPick={photo.pick} onRemove={photo.clear} previewUri={photo.preview} size={72} uri={user.photoUrl} />
         <View className="min-w-0 flex-1" nativeID="profile-screen-identity-text" testID="profile-screen-identity-text">
           <Text className="text-[22px] font-bold leading-7 text-on-hero" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>
           <Text className="mt-0.5 text-sm text-on-hero" nativeID="profile-screen-email" numberOfLines={1} testID="profile-screen-email">{display(user.email)}</Text>
@@ -121,7 +121,13 @@ export function ProfileScreen() {
   const showPayments = hasTrainerRole && activeRole === 'trainer';
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmTrainerOpen, setConfirmTrainerOpen] = useState(false);
-  const [photoUploading, setPhotoUploading] = useState(false);
+  const photo = usePhotoUpload({
+    remove: deletePhoto,
+    upload: async (file) => {
+      const result = await uploadPhoto(file);
+      return { ...result, url: result.photoUrl };
+    },
+  });
   // Checkout de renovación: `checkoutData` es la preferencia ya creada (el
   // brick solo se monta si tiene preferenceId + publicKey), `processingPayment`
   // es la espera del POST /payments/preference y `confirming` la ventana
@@ -246,48 +252,13 @@ export function ProfileScreen() {
     }
   };
 
-  const handlePickPhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Toast.show({ type: 'error', text1: 'Permiso necesario', text2: 'Habilitá el acceso a tus fotos para elegir una imagen.' });
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
-    if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-      Toast.show({ type: 'error', text1: 'La imagen es muy grande', text2: 'El máximo es 5MB.' });
-      return;
-    }
-    setPhotoUploading(true);
-    const uploadResult = await uploadPhoto({ uri: asset.uri, mimeType: asset.mimeType });
-    setPhotoUploading(false);
-    if (!uploadResult.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos subir la foto', text2: uploadResult.error });
-    }
-  };
-
-  const handleRemovePhoto = async () => {
-    setPhotoUploading(true);
-    const result = await deletePhoto();
-    setPhotoUploading(false);
-    if (!result.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos borrar la foto', text2: result.error });
-    }
-  };
-
   return (
     <PageReveal idPrefix="profile-screen-page-reveal">
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} testID="profile-screen">
       <ScreenCard maxWidthClassName="max-w-[1080px]" nativeID="profile-screen-content" testID="profile-screen-content">
         <ScreenHeader idPrefix="profile-screen" title="Mi perfil" />
 
-        <HeaderPanel fullName={fullName} onEdit={handleEdit} onPickPhoto={handlePickPhoto} onRemovePhoto={handleRemovePhoto} photoUploading={photoUploading} roleLine={showPayments ? `Entrenador, plan ${formatTierName(trainerTier, 'Base')}` : 'Corredor'} user={user} />
+        <HeaderPanel fullName={fullName} onEdit={handleEdit} photo={photo} roleLine={showPayments ? `Entrenador, plan ${formatTierName(trainerTier, 'Base')}` : 'Corredor'} user={user} />
 
         <View className="mb-5" nativeID="profile-screen-role-switch-row" testID="profile-screen-role-switch-row"><RoleSwitchToggle wide /></View>
 

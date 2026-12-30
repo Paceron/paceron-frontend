@@ -1,5 +1,4 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
@@ -10,6 +9,7 @@ import { useTeamRoster } from '../../hooks/use-team-roster.js';
 import { formatMonthlyFee } from '../../utils/currency.js';
 import { getCountryName, getProvinceName } from '../../data/locations.js';
 import { LEVEL_OPTIONS } from './team-general-info-fields.jsx';
+import { PhotoLayer } from '../shared/photo-layer.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
 import { DetailField } from '../shared/detail-field.jsx';
@@ -67,18 +67,8 @@ export function TeamSearchPreviewModal({ visible, team, onClose, onRequest, requ
         <View className="relative max-h-[92%] w-full max-w-2xl overflow-hidden rounded-2xl border border-line-light bg-surface-light shadow-2xl dark:border-slate-700 dark:bg-surface" nativeID={`${ID_PREFIX}-card`} testID={`${ID_PREFIX}-card`}>
           <ScrollView contentContainerClassName="pb-4" nativeID={`${ID_PREFIX}-scroll`} showsVerticalScrollIndicator={false} testID={`${ID_PREFIX}-scroll`}>
             <View className="relative h-40 w-full items-center justify-center overflow-hidden bg-primary-tint-subtle dark:bg-primary/10" nativeID={`${ID_PREFIX}-banner`} testID={`${ID_PREFIX}-banner`}>
-              {data?.iconUrl ? (
-                <Image
-                  accessibilityLabel={`Foto de ${data?.name ?? 'equipo'}`}
-                  contentFit="cover"
-                  nativeID={`${ID_PREFIX}-banner-image`}
-                  source={{ uri: data.iconUrl }}
-                  style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
-                  testID={`${ID_PREFIX}-banner-image`}
-                />
-              ) : (
-                <AvatarPicker accessibilityLabel={`Ícono de ${data?.name ?? 'equipo'}`} idPrefix={`${ID_PREFIX}-avatar`} placeholder="team" size={96} uri={data?.iconUrl} />
-              )}
+              <AvatarPicker accessibilityLabel={`Ícono de ${data?.name ?? 'equipo'}`} idPrefix={`${ID_PREFIX}-avatar`} placeholder="team" size={96} />
+              <PhotoLayer accessibilityLabel={`Foto de ${data?.name ?? 'equipo'}`} idPrefix={`${ID_PREFIX}-banner-image`} uri={data?.iconUrl} />
               {data?.iconUrl ? <View className="absolute inset-0 bg-black/25" nativeID={`${ID_PREFIX}-banner-scrim`} testID={`${ID_PREFIX}-banner-scrim`} /> : null}
               <IconButton className="absolute right-3 top-3" icon="close" idPrefix={`${ID_PREFIX}-close`} label="Cerrar detalle del equipo" onPress={onClose} size={44} variant="neutral" />
             </View>

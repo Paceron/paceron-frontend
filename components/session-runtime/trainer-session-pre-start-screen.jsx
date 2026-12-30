@@ -28,7 +28,8 @@ import { ListRow } from '../shared/list-row.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
-import { SessionHero, SessionPlan, sessionDayLabel } from './session-hero.jsx';
+import { SessionHero, sessionDayLabel } from './session-hero.jsx';
+import { SessionPlan } from './session-plan.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { Button } from '../shared/button.jsx';
 

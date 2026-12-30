@@ -32,6 +32,8 @@ export function assignmentTimeRange(assignment) {
   const from = hhmm(assignment.timeFrom);
   const to = hhmm(assignment.timeTo);
   if (!from) return 'Sin horario';
+  // Así se carga una sesión sin hora fija.
+  if (from <= '00:01' && to === '23:59') return 'Todo el día';
   return to ? `${from} a ${to}` : from;
 }
 

@@ -1029,6 +1029,15 @@ export function toSessionInstanceModel(dto) {
       repeatCount: e.repeat_count ?? 1,
       restMinutes: e.rest_minutes ?? 0,
       sourceExerciseId: e.exercise_id != null ? String(e.exercise_id) : null,
+      // Lo que hay que hacer en cada serie (utils/session-plan.js).
+      kind: e.kind ?? null,
+      description: e.description || null,
+      intensity: e.intensity ?? null,
+      minutes: e.minutes ?? null,
+      distanceM: e.distance_m ?? null,
+      speedKph: e.speed_kph ?? null,
+      muscleGroup: e.muscle_group || null,
+      videoUrl: e.video_url || null,
     })),
     // Gap 26 -- SOLO el detalle standalone (GET /session-instances/:id) los
     // setea (ApplyPresencialState); la copia embebida del calendario nunca
