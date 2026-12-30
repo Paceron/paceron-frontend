@@ -1,37 +1,11 @@
 import { Modal, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { DetailField } from '../shared/detail-field.jsx';
 import { IconButton } from '../shared/icon-button.jsx';
-
-const DASH = '—';
-function display(value) {
-  return value && String(value).trim() ? String(value) : DASH;
-}
-
-function InfoField({ icon, iconColor, label, value, idPrefix }) {
-  return (
-    <View className="mb-4 flex-row items-start gap-2.5" nativeID={idPrefix} testID={idPrefix}>
-      <View className="mt-0.5 h-7 w-7 items-center justify-center rounded-full bg-surface-light-2 dark:bg-slate-800" nativeID={`${idPrefix}-icon-wrapper`} testID={`${idPrefix}-icon-wrapper`}>
-        <MaterialCommunityIcons color={iconColor} name={icon} size={15} />
-      </View>
-      <View className="min-w-0 flex-1" nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
-        <Text className="mb-1 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-          {label}
-        </Text>
-        <Text className="text-sm leading-5 text-on-light dark:text-slate-200" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
-          {value}
-        </Text>
-      </View>
-    </View>
-  );
-}
 
 // "Sobre el equipo" -- antes vivía como card suelta en la pestaña General
 // (ya borrada, ver team-detail-screen.jsx). Mismo contenido, movido a un
 // modal accesible desde el botón "i" del header, al lado de editar/salir.
 export function TeamInfoModal({ visible, onClose, ownerName, description, requirements }) {
-  const colors = useThemeColors();
-
   return (
     <Modal animationType="fade" nativeID="team-info-modal" onRequestClose={onClose} testID="team-info-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="team-info-modal-backdrop" onPress={onClose} testID="team-info-modal-backdrop">
@@ -40,12 +14,12 @@ export function TeamInfoModal({ visible, onClose, ownerName, description, requir
             <Text className="flex-1 text-base font-bold text-on-light dark:text-white" nativeID="team-info-modal-title" testID="team-info-modal-title">
               Sobre el equipo
             </Text>
-            <IconButton icon="close" iconSize={18} idPrefix="team-info-modal-close-button" label="Cerrar" onPress={onClose} size={32} />
+            <IconButton icon="close" iconSize={18} idPrefix="team-info-modal-close-button" label="Cerrar" onPress={onClose} size={44} />
           </View>
 
-          <InfoField icon="account-tie-outline" iconColor={colors.accent} idPrefix="team-info-modal-owner" label="Entrenador a cargo" value={display(ownerName)} />
-          <InfoField icon="text-box-outline" iconColor={colors.onSurfaceVariant} idPrefix="team-info-modal-description" label="Descripción" value={display(description)} />
-          <InfoField icon="clipboard-check-outline" iconColor="#d97706" idPrefix="team-info-modal-requirements" label="Requisitos de pertenencia" value={display(requirements)} />
+          <DetailField idPrefix="team-info-modal-owner" label="Entrenador a cargo" value={ownerName} />
+          <DetailField idPrefix="team-info-modal-description" label="Descripción" value={description} />
+          <DetailField idPrefix="team-info-modal-requirements" label="Requisitos de pertenencia" value={requirements} />
         </Pressable>
       </Pressable>
     </Modal>

@@ -130,6 +130,7 @@ function AdministeredCalendarScreenContent() {
       >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
         <ScreenHeader
+          className="mb-2"
           idPrefix="administered-calendar-screen"
           title="Entrenamientos"
         />

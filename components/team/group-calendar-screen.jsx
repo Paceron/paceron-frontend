@@ -282,7 +282,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
           backLabel="Equipo"
           idPrefix="group-calendar-screen"
           onBack={() => router.back()}
-          subtitle={canManage ? 'Tocá un día para asignarle algo o ver lo que tiene.' : null}
+          subtitle={canManage ? 'Tocá un día para asignarle algo o ver lo que tiene. Los días pasados no se editan.' : null}
           title={group?.name ?? 'Calendario'}
         />
 

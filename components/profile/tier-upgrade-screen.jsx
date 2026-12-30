@@ -99,7 +99,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
           <Button
             idPrefix={`${idPrefix}-upgrade-button`}
             label={isCurrentPremium ? 'Pasar a este plan' : (tier.paymentRequired ? 'Mejorar plan' : 'Pasar a este plan')}
-            level="primary"
+            level="tonal"
             loading={loading}
             onPress={() => {
               const downgrade = isCurrentPremium && !String(tier.name ?? '').toLowerCase().includes('premium');

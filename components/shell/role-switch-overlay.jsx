@@ -8,7 +8,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 // enterAdminMode/exitAdminMode) — es un tercer destino que esta misma
 // animación reusa tal cual, índigo para distinguirlo de los dos colores de
 // negocio sin competir con ninguno.
-const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#f59e0b', admin: '#4f46e5' };
+const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#286447', admin: '#4f46e5' };
 const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle', admin: 'shield-crown-outline' };
 
 // Pantallas cuyo contenido se adapta al rol activo en vez de romperse —

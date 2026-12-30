@@ -274,7 +274,7 @@ function PaymentsScreenContent() {
       testID="payments-screen-scroll"
     >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="payments-screen-container" testID="payments-screen-container">
-        <ScreenHeader backLabel="Mi perfil" idPrefix="payments-screen" onBack={from === 'profile' ? () => router.back() : undefined} title="Finanzas" />
+        <ScreenHeader backLabel="Mi perfil" className="mb-2" idPrefix="payments-screen" onBack={from === 'profile' ? () => router.back() : undefined} title="Finanzas" />
 
         {isTrainer ? <TabBar active={activeTab} onChange={setTab} scope="payments-screen-tabs" tabs={TRAINER_TABS} /> : null}
 

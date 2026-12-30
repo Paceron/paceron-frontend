@@ -171,7 +171,7 @@ function HistoryRow({ payment, isWide, id, date, onReceipt, busy }) {
           <View className="w-full" nativeID={`${id}-detail`} testID={`${id}-detail`}>
             <CellText compact id={`${id}-detail-text`} lines={3} strong>{payment.type === 'subscription' ? detail : `${payment.team?.name || 'Equipo'}${payment.installmentNumber ? `, cuota ${payment.installmentNumber}` : ''}`}</CellText>
             <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} numberOfLines={2} testID={`${id}-subtitle`}>
-              {`${paymentTypeLabel(payment.type)} · ${method}`}
+              {[paymentTypeLabel(payment.type), method].filter((text) => text && text !== '—').join(' · ')}
             </Text>
           </View>
         ),

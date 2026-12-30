@@ -136,6 +136,18 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
 
 // --- Vista A: lista de ejercicios/series ---
 
+// Los ejercicios de una sola serie van juntos en una tarjeta, uno por renglón:
+// una tarjeta con título para cada uno era casi todo aire. Los de varias series
+// siguen con la suya.
+function groupReviewBlocks(model) {
+  return model.reduce((blocks, exercise) => {
+    const last = blocks[blocks.length - 1];
+    if (exercise.rows.length === 1 && last?.[0].rows.length === 1) last.push(exercise);
+    else blocks.push([exercise]);
+    return blocks;
+  }, []);
+}
+
 function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, refreshing, onRefresh, ensureRunnerSession }) {
   const colors = useThemeColors();
   const router = useRouter();
@@ -159,6 +171,24 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
   const skipped = rows.filter((row) => row.status === 'skipped').length;
   const missing = rows.length - done - skipped;
   const athleteFullName = athleteUser ? `${athleteUser.name ?? ''} ${athleteUser.surname ?? ''}`.trim() : null;
+
+  const renderRow = (exercise, row, first, title) => {
+    const meta = ROW_STATUS[row.status] ?? ROW_STATUS.unregistered;
+    const { durationMs, distanceMeters } = row.feedback ?? {};
+    const figures = [durationMs != null ? formatClock(durationMs) : null, distanceMeters != null ? formatMeters(distanceMeters) : null].filter(Boolean);
+    return (
+      <ListRow
+        accessibilityLabel={`${exercise.exerciseName}, serie ${row.setNumber}, ${meta.label}`}
+        detail={figures.length ? figures.join(', ') : meta.label}
+        first={first}
+        idPrefix={`session-review-exercise-${exercise.exerciseId}-set-${row.setNumber}`}
+        key={`${exercise.exerciseId}-${row.setNumber}`}
+        leading={<MaterialCommunityIcons color={colors[meta.color]} name={meta.icon} size={20} />}
+        onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })}
+        title={title}
+      />
+    );
+  };
 
   return (
     <View className="flex-1 bg-paper dark:bg-ink" nativeID="session-review-screen-root" testID="session-review-screen-root">
@@ -200,36 +230,27 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
           <View className="items-center justify-center py-12" nativeID="session-review-screen-loading" testID="session-review-screen-loading">
             <ActivityIndicator color={colors.accent} />
           </View>
-        ) : reviewModel.map((exercise) => {
-          const exerciseId = `session-review-exercise-${exercise.exerciseId}`;
-          const canBulkSave = exercise.rows.filter((row) => row.status === 'completed' || row.status === 'unregistered').length > 1;
-          const bulkOpen = bulkExerciseId === exercise.exerciseId;
+        ) : groupReviewBlocks(reviewModel).map((block) => {
+          const first = block[0];
+          const exerciseId = `session-review-exercise-${first.exerciseId}`;
+          if (first.rows.length === 1) {
+            return (
+              <View className="mb-5 rounded-2xl border border-line-light bg-surface-light px-4 py-1.5 dark:border-slate-800 dark:bg-surface" key={first.exerciseId} nativeID={`${exerciseId}-singles`} testID={`${exerciseId}-singles`}>
+                {block.map((exercise, index) => renderRow(exercise, exercise.rows[0], index === 0, exercise.exerciseName))}
+              </View>
+            );
+          }
+          const canBulkSave = first.rows.filter((row) => row.status === 'completed' || row.status === 'unregistered').length > 1;
+          const bulkOpen = bulkExerciseId === first.exerciseId;
           return (
             <SectionCard
-              action={canBulkSave && !bulkOpen ? <Button idPrefix={`${exerciseId}-bulk-toggle`} label="Cargar todas juntas" onPress={() => setBulkExerciseId(exercise.exerciseId)} size="sm" /> : null}
-              key={exercise.exerciseId}
+              action={canBulkSave && !bulkOpen ? <Button idPrefix={`${exerciseId}-bulk-toggle`} label="Cargar todas juntas" onPress={() => setBulkExerciseId(first.exerciseId)} size="sm" /> : null}
+              key={first.exerciseId}
               scope={exerciseId}
-              title={exercise.exerciseName}
+              title={first.exerciseName}
             >
-              {bulkOpen ? <ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={exercise} onClose={() => setBulkExerciseId(null)} slot={slot} /> : null}
-              {exercise.rows.map((row, index) => {
-                const meta = ROW_STATUS[row.status] ?? ROW_STATUS.unregistered;
-                const rowId = `${exerciseId}-set-${row.setNumber}`;
-                const { durationMs, distanceMeters } = row.feedback ?? {};
-                const figures = [durationMs != null ? formatClock(durationMs) : null, distanceMeters != null ? formatMeters(distanceMeters) : null].filter(Boolean);
-                return (
-                  <ListRow
-                    accessibilityLabel={`Serie ${row.setNumber}, ${meta.label}`}
-                    detail={figures.length ? figures.join(', ') : meta.label}
-                    first={index === 0}
-                    idPrefix={rowId}
-                    key={row.setNumber}
-                    leading={<MaterialCommunityIcons color={colors[meta.color]} name={meta.icon} size={20} />}
-                    onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })}
-                    title={`Serie ${row.setNumber}`}
-                  />
-                );
-              })}
+              {bulkOpen ? <ExerciseBulkSave ensureRunnerSession={ensureRunnerSession} exercise={first} onClose={() => setBulkExerciseId(null)} slot={slot} /> : null}
+              {first.rows.map((row, index) => renderRow(first, row, index === 0, `Serie ${row.setNumber}`))}
             </SectionCard>
           );
         })}

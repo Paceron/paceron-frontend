@@ -14,12 +14,15 @@ function GroupCard({ group, groups, members, activity, canManage, deleting, onCa
   const wide = useContentIsWide();
   const id = `team-detail-group-${group.id}`;
   const summary = summarizeGroup(members, activity);
-  const figures = [
+  // Sin actividad no se repite "Sin datos" en cada cifra y en cada corredor: se dice una vez.
+  const active = summary.compliance != null || summary.distanceKm != null;
+  const figures = active ? [
     { key: 'members', label: members.length === 1 ? 'Corredor' : 'Corredores', value: members.length },
     { key: 'rate', label: 'Cumplimiento promedio', value: formatPct(summary.compliance) ?? 'Sin datos' },
     { key: 'low', label: `Bajo ${LOW_COMPLIANCE} %`, value: summary.low, warn: summary.low > 0 },
     { key: 'distance', label: 'Distancia, 30 días', value: formatKm(summary.distanceKm, 0) ?? 'Sin datos' },
-  ];
+  ] : [];
+  const idle = members.length === 0 ? 'Todavía no tiene corredores.' : `${members.length} ${members.length === 1 ? 'corredor' : 'corredores'}, sin actividad en los últimos 30 días.`;
 
   return (
     <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID={id} testID={id}>
@@ -44,14 +47,15 @@ function GroupCard({ group, groups, members, activity, canManage, deleting, onCa
         ) : null}
       </View>
 
-      <View className="mt-3 flex-row flex-wrap" nativeID={`${id}-figures`} testID={`${id}-figures`}>
+      {active ? null : <Text className="mt-2 text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-idle`} testID={`${id}-idle`}>{idle}</Text>}
+      {active ? <View className="mt-3 flex-row flex-wrap" nativeID={`${id}-figures`} testID={`${id}-figures`}>
         {figures.map((f) => (
           <View className={`py-1.5 pr-3 ${wide ? 'w-1/4' : 'w-1/2'}`} key={f.key} nativeID={`${id}-figure-${f.key}`} testID={`${id}-figure-${f.key}`}>
             <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-figure-${f.key}-label`} testID={`${id}-figure-${f.key}-label`}>{f.label}</Text>
             <Text className={`mt-0.5 text-[21px] font-bold ${f.warn ? 'text-amber-700 dark:text-amber-400' : 'text-on-light dark:text-white'}`} nativeID={`${id}-figure-${f.key}-value`} testID={`${id}-figure-${f.key}-value`}>{f.value}</Text>
           </View>
         ))}
-      </View>
+      </View> : null}
 
       {members.length ? (
         <View className="mt-3 flex-row flex-wrap border-t border-line-light pt-1.5 dark:border-slate-800" nativeID={`${id}-members`} testID={`${id}-members`}>
@@ -62,7 +66,7 @@ function GroupCard({ group, groups, members, activity, canManage, deleting, onCa
               <View className={`min-h-[46px] flex-row items-center gap-2.5 pr-6 ${wide ? 'w-1/4' : 'w-full'}`} key={member.id} nativeID={memberId} testID={memberId}>
                 <PersonAvatar colorIndex={groupColorIndex(group.id, groups)} idPrefix={`${memberId}-avatar`} name={member.name} size={32} uri={member.photoUrl} />
                 <Text className="min-w-0 flex-1 text-[13px] text-on-light dark:text-slate-200" nativeID={`${memberId}-name`} numberOfLines={1} testID={`${memberId}-name`}>{member.name}</Text>
-                <Text className={`text-[13px] font-bold ${rate != null && rate < LOW_COMPLIANCE ? 'text-amber-700 dark:text-amber-400' : rate == null ? 'text-muted-light dark:text-slate-400' : 'text-on-light dark:text-white'}`} nativeID={`${memberId}-rate`} testID={`${memberId}-rate`}>{formatPct(rate) ?? 'Sin datos'}</Text>
+                {active ? <Text className={`text-[13px] font-bold ${rate != null && rate < LOW_COMPLIANCE ? 'text-amber-700 dark:text-amber-400' : rate == null ? 'text-muted-light dark:text-slate-400' : 'text-on-light dark:text-white'}`} nativeID={`${memberId}-rate`} testID={`${memberId}-rate`}>{formatPct(rate) ?? 'Sin datos'}</Text> : null}
               </View>
             );
           })}

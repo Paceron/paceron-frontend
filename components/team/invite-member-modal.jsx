@@ -88,7 +88,7 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
           <View className="gap-3" nativeID="invite-member-modal-fields" testID="invite-member-modal-fields">
             <View nativeID="invite-member-modal-email-wrapper" testID="invite-member-modal-email-wrapper">
               <View
-                className={`h-12 flex-row items-center rounded-xl border ${error ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900' : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'}`}
+                className={`h-12 flex-row items-center rounded-xl border ${error ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'}`}
                 nativeID="invite-member-modal-email-input-wrapper"
                 ref={inputWrapperRef}
                 testID="invite-member-modal-email-input-wrapper"
@@ -119,7 +119,6 @@ export function InviteMemberModal({ visible, onClose, onSubmit, groups = [], exi
             {groups.length > 1 && (
               <ResponsiveSelectField
                 className="mb-0"
-                dense
                 hideErrorRow
                 label="Grupo"
                 onChange={setGroupId}

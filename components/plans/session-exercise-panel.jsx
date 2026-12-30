@@ -152,7 +152,7 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
           </Text>
         ) : (
           <ScrollView
-            contentContainerClassName="gap-2 py-1"
+            contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
             horizontal
             nativeID="session-exercise-panel-list"
             ref={stripScrollRef}

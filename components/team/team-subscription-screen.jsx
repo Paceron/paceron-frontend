@@ -213,7 +213,9 @@ function TeamSubscriptionScreenContent({ teamId }) {
             </SkeletonPulse>
           ) : isFree ? (
             <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
-              Este equipo no cobra cuota mensual. No tenés nada que pagar.
+              {hasDebt
+                ? 'El equipo ya no cobra cuota mensual, pero te quedaron cuotas anteriores sin pagar. Desde la app no se pueden pagar: consultalo con tu entrenador.'
+                : 'Este equipo no cobra cuota mensual. No tenés nada que pagar.'}
             </Text>
           ) : (
             <View nativeID="team-subscription-screen-detail" testID="team-subscription-screen-detail">

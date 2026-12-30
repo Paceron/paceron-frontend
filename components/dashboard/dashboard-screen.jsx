@@ -635,7 +635,7 @@ export function DashboardScreen({ teamId }) {
     // ScrollView queda con alto cero en nativo.
     <View nativeID="dashboard-screen" testID="dashboard-screen">
       <View nativeID="dashboard-screen-container" testID="dashboard-screen-container">
-        <View className="flex-row flex-wrap-reverse items-start justify-between gap-x-3" nativeID="dashboard-screen-header" testID="dashboard-screen-header">
+        <View className={isNarrow ? '' : 'flex-row items-start justify-between gap-x-3'} nativeID="dashboard-screen-header" testID="dashboard-screen-header">
         <View className={isNarrow ? 'w-full' : 'min-w-0 flex-1'} nativeID="dashboard-screen-tabs" testID="dashboard-screen-tabs">
         {/* Va dentro de una pestaña del equipo: otra barra subrayada igual
             debajo de la primera no dejaba ver cuál manda. */}

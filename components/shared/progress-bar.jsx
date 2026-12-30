@@ -10,7 +10,8 @@ export function ProgressBar({ percent, nativeID, testID, tone = 'primary' }) {
   const colors = useThemeColors();
   const clamped = Math.min(100, Math.max(0, percent));
   const reducedMotion = useReducedMotion();
-  const progress = useSharedValue(clamped / 100);
+  // Entra desde cero: la barra se llena al aparecer, no solo cuando cambia.
+  const progress = useSharedValue(reducedMotion ? clamped / 100 : 0);
 
   useEffect(() => {
     progress.value = reducedMotion ? clamped / 100 : withTiming(clamped / 100, { duration: 420, easing: Easing.out(Easing.cubic) });

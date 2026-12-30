@@ -96,6 +96,7 @@ function MyCalendarScreenContent() {
       >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="my-calendar-screen-container" testID="my-calendar-screen-container">
         <ScreenHeader
+          className="mb-2"
           idPrefix="my-calendar-screen"
           title="Entrenamientos"
         />

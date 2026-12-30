@@ -2524,3 +2524,17 @@ en vivo.
 > PR #149 del backend. El alta del front lo pide siempre. Contra un backend sin ese cambio
 > el campo se ignora y las competencias se muestran con el título armado ("Trayectoria de
 > 1,20 km", "Entrenamientos realizados"), igual que las anteriores a este cambio.
+
+## Gap 49 — un equipo que deja de cobrar deja cuotas vencidas imposibles de pagar
+
+Encontrado el 2026-12-30 con datos reales. Si el entrenador pasa la cuota a 0 y un corredor
+debía meses anteriores, los endpoints se contradicen:
+
+- `GET /payments/upcoming` y el resumen de cobros siguen reclamando esas cuotas.
+- `GET /users/{id}/teams/{team_id}/subscription` devuelve `membership_fee: 0`,
+  `has_debt: true` y ninguna `next_installment`, así que no hay nada que pagar.
+- `has_debt` además impide que el corredor salga del equipo.
+
+Falta decidir qué pasa con esa deuda: cancelarla al pasar la cuota a 0, o devolver la
+`next_installment` para que se pueda pagar. Mientras tanto "Mi cuota" lo explica en vez de decir
+que no hay nada que pagar.

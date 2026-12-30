@@ -51,6 +51,7 @@ import { useTeamSubscription } from '../../hooks/use-team-subscription.js';
 import { TeamInfoModal } from './team-info-modal.jsx';
 import { RunnerDetailModal } from './runner-detail-modal.jsx';
 import { RunnerActionsMenu, RunnerRoster, SUBSCRIPTION_META, TrainerRoster } from './team-roster.jsx';
+import { groupColorIndex } from '../../utils/group-color.js';
 import { TeamGroups } from './team-groups.jsx';
 import { Button } from '../shared/button.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
@@ -666,10 +667,14 @@ function TeamDetailScreenContent({ teamId }) {
       />
 
       <RunnerDetailModal
-        groupName={groups.find((g) => g.id === runnerDetailMember?.groupId)?.name ?? '—'}
+        fee={isTrainerView ? SUBSCRIPTION_META[runnerDetailMember?.subscriptionStatus] : null}
+        groupColorIndex={runnerDetailMember ? groupColorIndex(runnerDetailMember.groupId, groups) : null}
+        groupName={groups.find((g) => g.id === runnerDetailMember?.groupId)?.name}
         joinedAt={runnerDetailMember?.joinedAt}
         onClose={() => setRunnerDetailMember(null)}
-        subscriptionLabel={SUBSCRIPTION_META[runnerDetailMember?.subscriptionStatus]?.label ?? 'Sin datos'}
+        name={runnerDetailMember?.name}
+        showActivity={isTrainerView}
+        stats={activityByUserId.get(String(runnerDetailMember?.userId))}
         userId={runnerDetailMember?.userId}
         visible={Boolean(runnerDetailMember)}
       />

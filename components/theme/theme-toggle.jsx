@@ -70,14 +70,14 @@ export function ThemeToggle() {
             justifyContent: 'center',
             backgroundColor: isDark ? '#020617' : '#ffffff',
             borderWidth: 1,
-            borderColor: isDark ? 'green' : '#f59e0b',
+            borderColor: isDark ? '#334155' : '#dcdfd8',
           },
           THUMB_SHADOW,
           thumbStyle,
         ]}
       >
         <MaterialCommunityIcons
-          color={isDark ? '#8cc63e' : '#f59e0b'}
+          color={isDark ? '#8cc63e' : '#3c6b12'}
           name={isDark ? 'weather-night' : 'weather-sunny'}
           size={14}
         />

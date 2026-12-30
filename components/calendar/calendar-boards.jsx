@@ -58,7 +58,7 @@ function DayNumber({ day, isToday, muted, id }) {
   );
 }
 
-const MonthCell = memo(function MonthCell({ day, assignments, groups, isToday, wide, selected, dimmed, pending, locked, onPress, first }) {
+const MonthCell = memo(function MonthCell({ day, assignments, groups, isToday, wide, selected, dimmed, pending, onPress, first }) {
   const colors = useThemeColors();
   const dark = useThemeMode().colorScheme === 'dark';
   const ref = useRef(null);
@@ -81,7 +81,7 @@ const MonthCell = memo(function MonthCell({ day, assignments, groups, isToday, w
     >
       <View className={`flex-row items-center ${wide ? 'mb-1 justify-between' : ''}`} nativeID={`${id}-header`} testID={`${id}-header`}>
         <DayNumber day={day.day} id={id} isToday={isToday} muted={!day.inMonth} />
-        {wide && conflict ? <MaterialCommunityIcons color={colors.warn} name="alert-outline" size={16} /> : wide && locked && day.inMonth ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={13} /> : null}
+        {wide && conflict ? <MaterialCommunityIcons color={colors.warn} name="alert-outline" size={16} /> : null}
       </View>
       {pending ? <ActivityIndicator color={colors.accent} nativeID={`${id}-pending`} size="small" testID={`${id}-pending`} /> : wide ? (
         <View className="gap-1" nativeID={`${id}-list`} testID={`${id}-list`}>
