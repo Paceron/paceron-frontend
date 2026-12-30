@@ -31,22 +31,22 @@ function WeekDayCard({ assignments, date, isNarrow, isToday, onPress }) {
     <Pressable
       accessibilityLabel={`${formatWeekdayLabel(date)}, ${formatShortDate(date)}: ${assignments.length} ${assignments.length === 1 ? 'asignación' : 'asignaciones'}`}
       accessibilityRole="button"
-      className={`min-w-0 rounded-xl border active:opacity-80 ${isNarrow ? 'w-full p-2.5' : 'min-h-[200px] flex-1 p-3'} ${isToday ? 'border-primary bg-primary-tint-subtle dark:border-primary dark:bg-primary/10' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-surface'}`}
+      className={`min-w-0 rounded-xl border active:opacity-80 ${isNarrow ? 'w-full p-2.5' : 'min-h-[200px] flex-1 p-3'} ${isToday ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:border-primary dark:bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface'}`}
       nativeID={`aggregated-week-day-${date}`}
       onPress={onPress}
       testID={`aggregated-week-day-${date}`}
     >
       <View className="flex-row items-center justify-between gap-1.5" nativeID={`aggregated-week-day-${date}-header`} testID={`aggregated-week-day-${date}-header`}>
-        <Text className={`text-[11px] font-semibold uppercase tracking-wide ${isToday ? 'text-[#3c6b12] dark:text-primary' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`aggregated-week-day-${date}-weekday`} testID={`aggregated-week-day-${date}-weekday`}>
+        <Text className={`text-[11px] font-semibold ${isToday ? 'text-accent-deep dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`aggregated-week-day-${date}-weekday`} testID={`aggregated-week-day-${date}-weekday`}>
           {formatWeekdayLabel(date, { short: true })}
         </Text>
-        <Text className={`text-base font-bold ${isToday ? 'text-[#3c6b12] dark:text-primary' : 'text-slate-800 dark:text-slate-100'}`} nativeID={`aggregated-week-day-${date}-number`} testID={`aggregated-week-day-${date}-number`}>
+        <Text className={`text-base font-bold ${isToday ? 'text-accent-deep dark:text-primary' : 'text-on-light dark:text-slate-100'}`} nativeID={`aggregated-week-day-${date}-number`} testID={`aggregated-week-day-${date}-number`}>
           {Number(date.slice(8, 10))}
         </Text>
       </View>
 
       {assignments.length === 0 ? (
-        <Text className="mt-2 text-[11px] text-slate-400 dark:text-slate-500" nativeID={`aggregated-week-day-${date}-empty`} testID={`aggregated-week-day-${date}-empty`}>
+        <Text className="mt-2 text-[11px] text-muted-light dark:text-slate-500" nativeID={`aggregated-week-day-${date}-empty`} testID={`aggregated-week-day-${date}-empty`}>
           Libre
         </Text>
       ) : (
@@ -65,25 +65,25 @@ function WeekDayCard({ assignments, date, isNarrow, isToday, onPress }) {
                   style={{ backgroundColor: KIND_DOT_COLORS[assignment.kind] ?? colors.onSurfaceVariant }}
                   testID={`aggregated-week-day-${date}-assignment-${assignment.id}-dot`}
                 />
-                <Text className="text-[11px] font-semibold text-slate-600 dark:text-slate-300" nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-time`} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-time`}>
+                <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-time`} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-time`}>
                   {assignmentTime(assignment)}
                 </Text>
                 {assignment.isPresencial ? (
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={12} />
                 ) : null}
               </View>
-              <Text className={`text-xs font-semibold text-slate-800 dark:text-slate-100 ${assignment.kind === 'cancelled' ? 'line-through' : ''}`} nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-title`} numberOfLines={2} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-title`}>
+              <Text className={`text-xs font-semibold text-on-light dark:text-slate-100 ${assignment.kind === 'cancelled' ? 'line-through' : ''}`} nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-title`} numberOfLines={2} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-title`}>
                 {assignmentTitle(assignment)}
               </Text>
               {isNarrow ? (
-                <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-scope`} numberOfLines={1} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-scope`}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`aggregated-week-day-${date}-assignment-${assignment.id}-scope`} numberOfLines={1} testID={`aggregated-week-day-${date}-assignment-${assignment.id}-scope`}>
                   {assignment.teamName} · {assignment.groupName}
                 </Text>
               ) : null}
             </View>
           ))}
           {hidden > 0 ? (
-            <Text className="text-[11px] font-semibold text-slate-500 dark:text-slate-400" nativeID={`aggregated-week-day-${date}-overflow`} testID={`aggregated-week-day-${date}-overflow`}>
+            <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`aggregated-week-day-${date}-overflow`} testID={`aggregated-week-day-${date}-overflow`}>
               +{hidden} más
             </Text>
           ) : null}
@@ -101,7 +101,7 @@ export function AggregatedWeekView({ daysByDate, loading, onDayPress, weekStart 
 
   if (loading) {
     return (
-      <View className={`rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface ${isNarrow ? 'p-2' : 'p-3'}`} nativeID="aggregated-week-view-loading" testID="aggregated-week-view-loading">
+      <View className={`rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface ${isNarrow ? 'p-2' : 'p-3'}`} nativeID="aggregated-week-view-loading" testID="aggregated-week-view-loading">
         <SkeletonPulse className={isNarrow ? 'gap-2' : 'flex-row gap-3'} nativeID="aggregated-week-view-loading-pulse" testID="aggregated-week-view-loading-pulse">
           {days.map((day) => (
             <SkeletonBlock
@@ -120,7 +120,7 @@ export function AggregatedWeekView({ daysByDate, loading, onDayPress, weekStart 
 
   return (
     <View
-      className={`rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface ${isNarrow ? 'gap-2 p-2' : 'flex-row gap-3 p-3'}`}
+      className={`rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface ${isNarrow ? 'gap-2 p-2' : 'flex-row gap-3 p-3'}`}
       nativeID="aggregated-week-view"
       testID="aggregated-week-view"
     >

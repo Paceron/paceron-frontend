@@ -15,7 +15,7 @@ import { IconButton } from '../shared/icon-button.jsx';
 import { AssignmentDetailOverlay } from '../calendar/assignment-detail-overlay.jsx';
 
 const idPrefix = 'group-day-content-modal';
-const PILL_TEXT_CLASS = 'text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200';
+const PILL_TEXT_CLASS = 'text-xs font-semibold text-on-light dark:text-slate-200';
 
 // Mismo lookup que day-grid.jsx/day-detail-modal.jsx -- `rest` sigue
 // siendo un kind vivo (ver CLAUDE.md §7.3) y esta función había perdido
@@ -38,28 +38,28 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
   const exerciseCount = assignment.sessionInstance?.exercises?.length ?? 0;
 
   return (
-    <View className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-surface" nativeID={panelId} testID={panelId}>
+    <View className="overflow-hidden rounded-xl border border-line-light bg-surface-light shadow-xl dark:border-slate-700 dark:bg-surface" nativeID={panelId} testID={panelId}>
       <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${panelId}-content`} testID={`${panelId}-content`}>
       <View className="flex-row items-start gap-2" nativeID={`${panelId}-header`} testID={`${panelId}-header`}>
-        <Text className={`flex-1 text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${panelId}-title`} testID={`${panelId}-title`}>
+        <Text className={`flex-1 text-sm font-bold text-on-light dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${panelId}-title`} testID={`${panelId}-title`}>
           {isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabelFor(assignment))}
         </Text>
         <IconButton icon="close" idPrefix={`${panelId}-close`} label="Cerrar detalle" onPress={onClose} size={28} variant="neutral" />
       </View>
       {isCancelled && assignment.cancelledReason && (
-        <Text className="mt-1 text-xs text-red-700 dark:text-red-300" nativeID={`${panelId}-reason`} testID={`${panelId}-reason`}>
+        <Text className="mt-1 text-xs text-rose-700 dark:text-rose-300" nativeID={`${panelId}-reason`} testID={`${panelId}-reason`}>
           {assignment.cancelledReason}
         </Text>
       )}
       {!isCancelled && exerciseCount > 0 && (
-        <Text className="mt-0.5 text-xs text-slate-600 dark:text-slate-300" nativeID={`${panelId}-session-count`} testID={`${panelId}-session-count`}>
+        <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-300" nativeID={`${panelId}-session-count`} testID={`${panelId}-session-count`}>
           {exerciseCount} ejercicio{exerciseCount === 1 ? '' : 's'}
         </Text>
       )}
       {assignment.isPresencial && (
         <View className="mt-2 flex-row items-center gap-1.5" nativeID={`${panelId}-presencial`} testID={`${panelId}-presencial`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-          <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${panelId}-presencial-label`} testID={`${panelId}-presencial-label`}>
+          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${panelId}-presencial-label`} testID={`${panelId}-presencial-label`}>
             {assignment.timeFrom}–{assignment.timeTo}
             {assignment.location?.label ? ` · ${assignment.location.label}` : ''}
           </Text>
@@ -67,7 +67,7 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
       )}
       </View>
 
-      <View className="gap-2 border-t border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID={`${panelId}-action-section`} testID={`${panelId}-action-section`}>
+      <View className="gap-2 border-t border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-surface" nativeID={`${panelId}-action-section`} testID={`${panelId}-action-section`}>
       <View className="w-full" nativeID={`${panelId}-start-session-slot`} testID={`${panelId}-start-session-slot`}>
         <StartSessionButton assignment={assignment} role="trainer" teamId={teamId} />
       </View>
@@ -75,7 +75,7 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
       <View className="flex-row gap-2" nativeID={`${panelId}-actions`} testID={`${panelId}-actions`}>
         <Pressable
           accessibilityRole="button"
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light bg-surface-light-2 px-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
           nativeID={`${panelId}-edit`}
           onPress={() => onEdit(assignment)}
           testID={`${panelId}-edit`}
@@ -88,13 +88,13 @@ function SelectedAssignmentPanel({ assignment, teamId, closed, onEdit, onCancel,
         {isTraining && !closed && (
           <Pressable
             accessibilityRole="button"
-            className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-amber-200 bg-amber-100 px-2 active:opacity-70 dark:border-amber-800 dark:bg-amber-900/30"
+            className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-100 px-2 active:opacity-70 dark:border-amber-800 dark:bg-amber-900/30"
             nativeID={`${panelId}-cancel`}
             onPress={() => onCancel(assignment)}
             testID={`${panelId}-cancel`}
           >
             <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={14} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400" nativeID={`${panelId}-cancel-label`} numberOfLines={1} testID={`${panelId}-cancel-label`}>
+            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-400" nativeID={`${panelId}-cancel-label`} numberOfLines={1} testID={`${panelId}-cancel-label`}>
               Cancelar sesión
             </Text>
           </Pressable>
@@ -119,7 +119,7 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
   const isNarrowWeb = useIsNarrowWeb();
   const isWideLayout = isWeb && !isNarrowWeb;
   const pillWidthClass = isWideLayout ? 'w-[48%]' : 'w-full';
-  const pillClass = `${pillWidthClass} h-9 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 px-2 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800`;
+  const pillClass = `${pillWidthClass} h-9 flex-row items-center justify-center gap-1.5 rounded-full border border-line-light px-2 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800`;
   const [selected, setSelected] = useState(null);
 
   const list = assignments ?? [];
@@ -168,12 +168,12 @@ export function GroupDayContentModal({ visible, assignments, date, teamId, group
       <View className="relative flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-overlay`} testID={`${idPrefix}-overlay`}>
         <Pressable className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={handleClose} testID={`${idPrefix}-backdrop`} />
         <View
-          className={`relative max-h-[85%] w-full rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-surface ${isWideLayout ? 'max-w-xl' : 'max-w-md'}`}
+          className={`relative max-h-[85%] w-full rounded-2xl border border-line-light bg-surface-light shadow-xl dark:border-slate-700 dark:bg-surface ${isWideLayout ? 'max-w-xl' : 'max-w-md'}`}
           nativeID={`${idPrefix}-card`}
           testID={`${idPrefix}-card`}
         >
           <ScrollView contentContainerClassName="gap-2 p-4" nativeID={`${idPrefix}-scroll`} testID={`${idPrefix}-scroll`}>
-            <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
               {formatWeekdayLabel(date, { short: true })}, {formatDisplayDate(date)}
             </Text>
 

@@ -26,7 +26,7 @@ const RING_STROKE = 6;
 // (lo tiene arriba). Si esta lo centrara y los otros dos no, el ícono de los
 // StatTile dejaría de alinearse con el anillo. El placeholder de carga sí lo
 // necesita, y lo pone explícito.
-const CARD_SHELL = 'flex-1 items-center rounded-2xl border border-slate-200 px-1.5 py-4 dark:border-slate-700';
+const CARD_SHELL = 'flex-1 items-center rounded-2xl border border-line-light px-1.5 py-4 dark:border-slate-700';
 
 // El acento del gradiente se queda solo en la tarjeta del %: es la que D6
 // quiere como elemento protagonista de la fila, y las otras dos son
@@ -99,7 +99,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
             icon="account-check-outline"
             idPrefix={`${idPrefix}-attended`}
             label="Asistentes"
-            surface="bg-slate-100 dark:bg-surface-2"
+            surface="bg-surface-light-2 dark:bg-surface-2"
             value={showCount(attended)}
           />
         </Pressable>
@@ -111,7 +111,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
             icon="account-clock-outline"
             idPrefix={`${idPrefix}-not-confirmed`}
             label="Sin confirmar"
-            surface="bg-slate-100 dark:bg-surface-2"
+            surface="bg-surface-light-2 dark:bg-surface-2"
             value={showCount(notConfirmed)}
           />
         </Pressable>
@@ -175,7 +175,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
                   cy={ring.cy}
                   fill="none"
                   r={ring.radius}
-                  stroke={colors.primary}
+                  stroke={colors.accent}
                   strokeDasharray={ring.strokeDasharray}
                   strokeDashoffset={ring.strokeDashoffset}
                   strokeLinecap="round"
@@ -186,7 +186,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
           </Svg>
 
           <Text
-            className={`text-sm font-bold ${overRoster ? 'text-amber-700 dark:text-amber-400' : 'text-slate-900 dark:text-white'}`}
+            className={`text-sm font-bold ${overRoster ? 'text-amber-700 dark:text-amber-400' : 'text-on-light dark:text-white'}`}
             nativeID={`${idPrefix}-rate-value`}
             numberOfLines={1}
             testID={`${idPrefix}-rate-value`}
@@ -194,7 +194,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
             {rate === null ? '—' : RATE_FORMATTER.format(rate)}
             {rate !== null ? (
               <Text
-                className="text-[9px] font-semibold"
+                className="text-[11px] font-semibold"
                 nativeID={`${idPrefix}-rate-unit`}
                 testID={`${idPrefix}-rate-unit`}
               >
@@ -205,7 +205,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
         </View>
 
         <Text
-          className="mt-1.5 text-center text-[11px] leading-4 text-slate-500 dark:text-slate-400"
+          className="mt-1.5 text-center text-[11px] leading-4 text-muted-light dark:text-slate-400"
           nativeID={`${idPrefix}-rate-label`}
           testID={`${idPrefix}-rate-label`}
         >
@@ -216,7 +216,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
            asistencias — se anotan, no se esconden. */}
         {rate === null ? (
           <Text
-            className="mt-0.5 text-center text-[10px] leading-3 text-slate-500 dark:text-slate-400"
+            className="mt-0.5 text-center text-[11px] leading-3 text-muted-light dark:text-slate-400"
             nativeID={`${idPrefix}-rate-unknown`}
             testID={`${idPrefix}-rate-unknown`}
           >
@@ -225,7 +225,7 @@ export function AttendanceMetricCards({ summary, idPrefix }) {
         ) : null}
         {overRoster ? (
           <Text
-            className="mt-0.5 text-center text-[10px] leading-3 text-amber-600 dark:text-amber-400"
+            className="mt-0.5 text-center text-[11px] leading-3 text-amber-700 dark:text-amber-400"
             nativeID={`${idPrefix}-rate-over-roster`}
             testID={`${idPrefix}-rate-over-roster`}
           >

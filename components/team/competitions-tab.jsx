@@ -41,7 +41,7 @@ const STATUS_META = {
   pending_approval: { label: 'Pendiente de aprobación', bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400' },
   active: { label: 'Activa', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
   finished: { label: 'Finalizada', bg: 'bg-sky-50 dark:bg-sky-900/20', text: 'text-sky-700 dark:text-sky-400' },
-  rejected: { label: 'Rechazada', bg: 'bg-slate-200 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-300' },
+  rejected: { label: 'Rechazada', bg: 'bg-surface-light-3 dark:bg-slate-800', text: 'text-muted-light dark:text-slate-300' },
 };
 
 // 3 cajones por status -- separa "qué está pasando ahora" (activas) de
@@ -78,7 +78,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
       <View className="flex-row flex-wrap items-center gap-1.5" nativeID={`${idPrefix}-route-status`} testID={`${idPrefix}-route-status`}>
         <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-route-status-caption-row`} testID={`${idPrefix}-route-status-caption-row`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="flag-outline" size={14} />
-          <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-status-caption`} testID={`${idPrefix}-route-status-caption`}>
+          <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-status-caption`} testID={`${idPrefix}-route-status-caption`}>
             Estado:
           </Text>
         </View>
@@ -91,7 +91,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
       {creatorName && (
         <View className="flex-row items-start gap-1.5" nativeID={`${idPrefix}-route-creator`} testID={`${idPrefix}-route-creator`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-edit-outline" size={14} style={{ marginTop: 1 }} />
-          <Text className="flex-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-creator-label`} testID={`${idPrefix}-route-creator-label`}>
+          <Text className="flex-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-creator-label`} testID={`${idPrefix}-route-creator-label`}>
             Creador: {creatorName}
           </Text>
         </View>
@@ -100,7 +100,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
         <View className="flex-row flex-wrap items-center gap-1.5" nativeID={`${idPrefix}-route-start`} testID={`${idPrefix}-route-start`}>
           <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-route-start-label-group`} testID={`${idPrefix}-route-start-label-group`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-start-address-caption`} testID={`${idPrefix}-route-start-address-caption`}>
+            <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-start-address-caption`} testID={`${idPrefix}-route-start-address-caption`}>
               Punto de inicio:
             </Text>
           </View>
@@ -111,7 +111,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
             style={{ flexShrink: 1 }}
             testID={`${idPrefix}-route-start-address`}
           >
-            <Text className="text-sm font-semibold text-[#3c6b12] underline dark:text-primary" nativeID={`${idPrefix}-route-start-address-label`} testID={`${idPrefix}-route-start-address-label`}>
+            <Text className="text-sm font-semibold text-accent-deep underline dark:text-primary" nativeID={`${idPrefix}-route-start-address-label`} testID={`${idPrefix}-route-start-address-label`}>
               {addressLabel}
             </Text>
           </Pressable>
@@ -119,7 +119,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
       )}
       {winner && (
         <View className="flex-row flex-wrap items-center gap-1.5" nativeID={`${idPrefix}-route-winner`} testID={`${idPrefix}-route-winner`}>
-          <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-winner-caption`} testID={`${idPrefix}-route-winner-caption`}>
+          <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-winner-caption`} testID={`${idPrefix}-route-winner-caption`}>
             Ganador:
           </Text>
           {winner.kind === 'winner' ? (
@@ -130,7 +130,7 @@ function RouteDetailSection({ idPrefix, competition, members, creatorName }) {
               </Text>
             </View>
           ) : (
-            <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-route-winner-text`} testID={`${idPrefix}-route-winner-text`}>
+            <Text className="text-sm text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-route-winner-text`} testID={`${idPrefix}-route-winner-text`}>
               {winner.text}
             </Text>
           )}
@@ -247,7 +247,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
   const hasActions = canViewParticipants || canApproveReject || isOwnPendingProposal || canClose || canViewRanking || (canRunBase && !isWeb);
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
       <Animated.View
         nativeID={`${idPrefix}-highlight`}
         pointerEvents="none"
@@ -258,15 +258,15 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
         {canExpand ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-down' : 'chevron-right'} size={18} style={{ marginTop: 2 }} /> : null}
         <View className="flex-1" nativeID={`${idPrefix}-header-text`} testID={`${idPrefix}-header-text`}>
           <View className="flex-row items-start gap-1.5" nativeID={`${idPrefix}-title-row`} testID={`${idPrefix}-title-row`}>
-            <MaterialCommunityIcons color={colors.primary} name={COMPETITION_TYPE_ICON[competition.type] ?? 'trophy-variant'} size={16} style={{ marginTop: 1 }} />
-            <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
+            <MaterialCommunityIcons color={colors.accent} name={COMPETITION_TYPE_ICON[competition.type] ?? 'trophy-variant'} size={16} style={{ marginTop: 1 }} />
+            <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
               {competition.name ?? buildCompetitionName(competition)}
             </Text>
           </View>
           {datesLabel && (
             <View className="mt-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-dates`} testID={`${idPrefix}-dates`}>
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-range" size={13} />
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-dates-label`} testID={`${idPrefix}-dates-label`}>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-dates-label`} testID={`${idPrefix}-dates-label`}>
                 {datesLabel}
               </Text>
             </View>
@@ -276,14 +276,14 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
               {competition.status === 'active' && (
                 <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-route-meta-start`} testID={`${idPrefix}-route-meta-start`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-start" size={13} />
-                  <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-meta-start-label`} testID={`${idPrefix}-route-meta-start-label`}>
+                  <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-meta-start-label`} testID={`${idPrefix}-route-meta-start-label`}>
                     Desde: {formatCompetitionDate(competition.startAt)}
                   </Text>
                 </View>
               )}
               <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-route-meta-attempts`} testID={`${idPrefix}-route-meta-attempts`}>
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="counter" size={13} />
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-route-meta-attempts-label`} testID={`${idPrefix}-route-meta-attempts-label`}>
+                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-route-meta-attempts-label`} testID={`${idPrefix}-route-meta-attempts-label`}>
                   Intentos: {attemptsLabel}
                 </Text>
               </View>
@@ -300,7 +300,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
         {showRowMeta && (
           <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-status-group`} testID={`${idPrefix}-status-group`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="flag-outline" size={13} />
-            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-status-caption`} testID={`${idPrefix}-status-caption`}>
+            <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-status-caption`} testID={`${idPrefix}-status-caption`}>
               Estado:
             </Text>
             <View className={`rounded-full px-2 py-0.5 ${statusMeta.bg}`} nativeID={`${idPrefix}-status`} testID={`${idPrefix}-status`}>
@@ -314,23 +314,23 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
         {hasActions && (
           <View className="ml-auto flex-row items-center gap-1.5" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
             <IconTooltip align="end" idPrefix={`${idPrefix}-participants-tooltip`} label="Participantes" position="bottom">
-              <Pressable className="h-8 flex-row items-center justify-center gap-1 rounded-full bg-slate-100 px-2 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-participants-button`} onPress={() => onOpenParticipants(competition)} testID={`${idPrefix}-participants-button`}>
+              <Pressable className="h-8 flex-row items-center justify-center gap-1 rounded-xl bg-surface-light-2 px-2 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-participants-button`} onPress={() => onOpenParticipants(competition)} testID={`${idPrefix}-participants-button`}>
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-group" size={18} />
-                <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-participants-count`} testID={`${idPrefix}-participants-count`}>
+                <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-participants-count`} testID={`${idPrefix}-participants-count`}>
                   {participantCount}
                 </Text>
               </Pressable>
             </IconTooltip>
             {canViewRanking && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-ranking-tooltip`} label="Ver ranking" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-ranking-button`} onPress={() => onOpenRanking(competition)} testID={`${idPrefix}-ranking-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-ranking-button`} onPress={() => onOpenRanking(competition)} testID={`${idPrefix}-ranking-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="podium" size={18} />
                 </Pressable>
               </IconTooltip>
             )}
             {canViewRanking && competition.type === 'route' && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-attempts-tooltip`} label="Ver todos los intentos" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-attempts-button`} onPress={() => onOpenAttempts(competition)} testID={`${idPrefix}-attempts-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 active:opacity-70 dark:bg-slate-800" hitSlop={6} nativeID={`${idPrefix}-attempts-button`} onPress={() => onOpenAttempts(competition)} testID={`${idPrefix}-attempts-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="format-list-bulleted" size={18} />
                 </Pressable>
               </IconTooltip>
@@ -347,7 +347,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
                   </Pressable>
                 </IconTooltip>
                 <IconTooltip align="end" idPrefix={`${idPrefix}-reject-tooltip`} label="Rechazar" position="bottom">
-                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-reject-button`} onPress={() => onReject(competition.id)} testID={`${idPrefix}-reject-button`}>
+                  <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-rose-100 active:opacity-70 disabled:opacity-60 dark:bg-rose-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-reject-button`} onPress={() => onReject(competition.id)} testID={`${idPrefix}-reject-button`}>
                     {busyAction === 'reject' ? (
                       <ActivityIndicator color="#ef4444" size="small" />
                     ) : (
@@ -359,7 +359,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             )}
             {isOwnPendingProposal && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-cancel-tooltip`} label="Cancelar propuesta" position="bottom">
-                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-red-100 active:opacity-70 disabled:opacity-60 dark:bg-red-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-cancel-button`} onPress={() => onCancel(competition.id)} testID={`${idPrefix}-cancel-button`}>
+                <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-rose-100 active:opacity-70 disabled:opacity-60 dark:bg-rose-900/30" disabled={busy} hitSlop={6} nativeID={`${idPrefix}-cancel-button`} onPress={() => onCancel(competition.id)} testID={`${idPrefix}-cancel-button`}>
                   {busyAction === 'cancel' ? (
                     <ActivityIndicator color="#ef4444" size="small" />
                   ) : (
@@ -382,7 +382,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
             {canRunBase && !isWeb && (
               <IconTooltip align="end" idPrefix={`${idPrefix}-run-tooltip`} label={runTooltipLabel} position="bottom">
                 <Pressable className="h-8 w-8 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15 active:opacity-70 disabled:opacity-60" disabled={busy || !canPlayNow} hitSlop={6} nativeID={`${idPrefix}-run-button`} onPress={() => onRun(competition)} testID={`${idPrefix}-run-button`}>
-                  <MaterialCommunityIcons color={colors.primary} name="play" size={18} />
+                  <MaterialCommunityIcons color={colors.accent} name="play" size={18} />
                 </Pressable>
               </IconTooltip>
             )}
@@ -393,7 +393,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
       {showRowMeta && creatorName && (
         <View className="ml-6 mt-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-creator`} testID={`${idPrefix}-creator`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-edit-outline" size={14} />
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-creator-label`} testID={`${idPrefix}-creator-label`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-creator-label`} testID={`${idPrefix}-creator-label`}>
             Creador: {creatorName}
           </Text>
         </View>
@@ -402,7 +402,7 @@ function CompetitionRow({ competition, members, ownerId, ownerName, isTrainerVie
       {winner && competition.type === 'metric' && (
         <View className="ml-6 mt-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-winner`} testID={`${idPrefix}-winner`}>
           {winner.kind === 'winner' ? <MaterialCommunityIcons color="#d97706" name="trophy" size={14} /> : null}
-          <Text className={`text-xs ${winner.kind === 'winner' ? 'font-semibold text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${idPrefix}-winner-text`} testID={`${idPrefix}-winner-text`}>
+          <Text className={`text-xs ${winner.kind === 'winner' ? 'font-semibold text-amber-700 dark:text-amber-400' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-winner-text`} testID={`${idPrefix}-winner-text`}>
             {winner.kind === 'winner' ? `Ganador: ${winner.text}` : winner.text}
           </Text>
         </View>
@@ -653,7 +653,7 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
     <SectionCard
       headerRight={(
         <IconTooltip align="end" idPrefix="competitions-tab-create-tooltip" label="Nueva competencia" position="bottom">
-          <Pressable className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80" nativeID="competitions-tab-create-button" onPress={() => setCreateVisible(true)} testID="competitions-tab-create-button">
+          <Pressable className="h-9 w-9 items-center justify-center rounded-full bg-primary active:bg-primary-press" nativeID="competitions-tab-create-button" onPress={() => setCreateVisible(true)} testID="competitions-tab-create-button">
             <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={20} />
           </Pressable>
         </IconTooltip>
@@ -688,7 +688,7 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
       {loading && (
         <SkeletonPulse className="gap-2" nativeID="competitions-tab-loading" testID="competitions-tab-loading">
           {[0, 1, 2].map((index) => (
-            <View className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900" key={index} nativeID={`competitions-tab-loading-row-${index}`} testID={`competitions-tab-loading-row-${index}`}>
+            <View className="rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900" key={index} nativeID={`competitions-tab-loading-row-${index}`} testID={`competitions-tab-loading-row-${index}`}>
               <View className="flex-row items-center gap-2" nativeID={`competitions-tab-loading-row-${index}-header`} testID={`competitions-tab-loading-row-${index}-header`}>
                 <SkeletonBlock height={16} rounded="rounded-full" width={16} />
                 <SkeletonBlock height={16} width="52%" />
@@ -708,13 +708,13 @@ export function CompetitionsTab({ teamId, teamName, members, groups, ownerId, ow
       )}
 
       {!loading && error && (
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="competitions-tab-error" testID="competitions-tab-error">
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="competitions-tab-error" testID="competitions-tab-error">
           No pudimos cargar las competencias.
         </Text>
       )}
 
       {!loading && !error && visibleList.length === 0 && (
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="competitions-tab-empty" testID="competitions-tab-empty">
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="competitions-tab-empty" testID="competitions-tab-empty">
           {EMPTY_MESSAGE[subTab]}
         </Text>
       )}

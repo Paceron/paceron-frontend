@@ -58,33 +58,33 @@ function SessionActionsMenu({ session, onEdit, onClone, onDelete }) {
   const colors = useThemeColors();
 
   return (
-    <View className="w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="session-catalog-menu-panel" testID="session-catalog-menu-panel">
+    <View className="w-48 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="session-catalog-menu-panel" testID="session-catalog-menu-panel">
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="session-catalog-menu-edit"
         onPress={() => onEdit(session)}
         testID="session-catalog-menu-edit"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="session-catalog-menu-edit-label" testID="session-catalog-menu-edit-label">Editar</Text>
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-catalog-menu-edit-label" testID="session-catalog-menu-edit-label">Editar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="session-catalog-menu-clone"
         onPress={() => onClone(session)}
         testID="session-catalog-menu-clone"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="session-catalog-menu-clone-label" testID="session-catalog-menu-clone-label">Clonar</Text>
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="session-catalog-menu-clone-label" testID="session-catalog-menu-clone-label">Clonar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="session-catalog-menu-delete"
         onPress={() => onDelete(session)}
         testID="session-catalog-menu-delete"
       >
         <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-        <Text className="text-sm text-red-600 dark:text-red-400" nativeID="session-catalog-menu-delete-label" testID="session-catalog-menu-delete-label">Eliminar</Text>
+        <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-catalog-menu-delete-label" testID="session-catalog-menu-delete-label">Eliminar</Text>
       </Pressable>
     </View>
   );
@@ -94,14 +94,14 @@ function SessionRow({ session, usedIn, onOpenMenu, onShowUsage, containerRef }) 
   const idPrefix = `session-catalog-row-${session.id}`;
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
       <View className="flex-row items-center gap-3" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
         <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
             {session.name}
           </Text>
           {session.description?.trim() ? (
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-description`} numberOfLines={1} testID={`${idPrefix}-description`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-description`} numberOfLines={1} testID={`${idPrefix}-description`}>
               {session.description}
             </Text>
           ) : null}
@@ -112,7 +112,7 @@ function SessionRow({ session, usedIn, onOpenMenu, onShowUsage, containerRef }) 
           onPress={() => onShowUsage(session, usedIn)}
           testID={`${idPrefix}-usage-button`}
         >
-          <Text className={`text-xs ${usedIn.length > 0 ? 'font-semibold text-[#3c6b12] underline dark:text-primary' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${idPrefix}-usage-label`} testID={`${idPrefix}-usage-label`}>
+          <Text className={`text-xs ${usedIn.length > 0 ? 'font-semibold text-accent-deep underline dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-usage-label`} testID={`${idPrefix}-usage-label`}>
             Usado en {usedIn.length} {usedIn.length === 1 ? 'plan' : 'planes'}
           </Text>
         </Pressable>
@@ -191,18 +191,18 @@ export function SessionsCatalogTab() {
           <ErrorState idPrefix="sessions-catalog-error" message="No pudimos cargar tus sesiones." onRetry={retry} />
         ) : sessions.length === 0 ? (
           <View className="items-center gap-3 py-4" nativeID="sessions-catalog-empty-state" testID="sessions-catalog-empty-state">
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="sessions-catalog-empty" testID="sessions-catalog-empty">
               Todavía no creaste ninguna sesión.
             </Text>
             <Pressable
               accessibilityRole="button"
-              className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
               nativeID="sessions-catalog-empty-create-button"
               onPress={() => (isWeb ? setModalSession(null) : router.push('/training-plans/sessions/create'))}
               testID="sessions-catalog-empty-create-button"
             >
               <MaterialCommunityIcons color="#111518" name="plus" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="sessions-catalog-empty-create-label" testID="sessions-catalog-empty-create-label">
+              <Text className="text-xs font-semibold text-on-primary" nativeID="sessions-catalog-empty-create-label" testID="sessions-catalog-empty-create-label">
                 Crear sesión
               </Text>
             </Pressable>

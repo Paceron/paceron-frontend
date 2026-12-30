@@ -23,8 +23,8 @@ function AchievementCard({ achievement, columnClass }) {
   const unlocked = isAchievementUnlocked(achievement);
   const cardClass = unlocked
     ? 'border-primary/40 bg-primary-tint-subtle dark:border-primary/30 dark:bg-primary/10'
-    : 'border-slate-200 bg-slate-100/70 dark:border-slate-700/60 dark:bg-slate-800/50';
-  const iconColor = unlocked ? colors.primary : colors.onSurfaceVariant;
+    : 'border-line-light bg-surface-light-2 dark:border-slate-700/60 dark:bg-slate-800/50';
+  const iconColor = unlocked ? colors.accent : colors.onSurfaceVariant;
 
   return (
     <>
@@ -43,12 +43,12 @@ function AchievementCard({ achievement, columnClass }) {
           <View style={unlocked ? undefined : { opacity: 0.5 }} nativeID={`${idPrefix}-icon-wrap`} testID={`${idPrefix}-icon-wrap`}>
             <MaterialCommunityIcons color={iconColor} name={resolveAchievementIconName(achievement.iconName)} size={22} />
           </View>
-          <Text className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
+          <Text className="flex-1 text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
             {achievement.name}
           </Text>
         </View>
         {achievement.levelName && (
-          <Text className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-level`} testID={`${idPrefix}-level`}>
+          <Text className="mt-1 text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-level`} testID={`${idPrefix}-level`}>
             {achievement.levelName}
           </Text>
         )}
@@ -60,18 +60,18 @@ function AchievementCard({ achievement, columnClass }) {
         {achievement.progressPercent != null && (
           <View className="mt-2" nativeID={`${idPrefix}-progress`} testID={`${idPrefix}-progress`}>
             <ProgressBar nativeID={`${idPrefix}-progress-bar`} percent={achievement.progressPercent} testID={`${idPrefix}-progress-bar`} />
-            <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-next-level`} testID={`${idPrefix}-next-level`}>
+            <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-next-level`} testID={`${idPrefix}-next-level`}>
               Próximo: {achievement.nextLevelName}
             </Text>
           </View>
         )}
         {achievement.family === 'counter' && (
-          <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-count`} testID={`${idPrefix}-count`}>
+          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-count`} testID={`${idPrefix}-count`}>
             {achievement.count ?? 0} veces
           </Text>
         )}
         {achievement.unlockedAt && (
-          <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-unlocked`} testID={`${idPrefix}-unlocked`}>
+          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-unlocked`} testID={`${idPrefix}-unlocked`}>
             Desbloqueado {achievement.unlockedAt.slice(0, 10)}
           </Text>
         )}

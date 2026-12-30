@@ -48,7 +48,7 @@ export function Gauge({ id, value, target, unit, label, targetCaption }) {
                   d={geometry.progressPath}
                   fill="none"
                   nativeID={`${id}-progress`}
-                  stroke={colors.primary}
+                  stroke={colors.accent}
                   strokeLinecap="round"
                   strokeWidth={STROKE}
                   testID={`${id}-progress`}
@@ -81,10 +81,10 @@ export function Gauge({ id, value, target, unit, label, targetCaption }) {
           );
         }}
       </ChartSurface>
-      <Text className="-mt-6 text-xl font-bold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
+      <Text className="-mt-6 text-xl font-bold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
         {hasMetric(value) ? formatMetric(value, unit) : EMPTY_METRIC}
       </Text>
-      <Text className="mt-1 text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-caption`} testID={`${id}-caption`}>
+      <Text className="mt-1 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-caption`} testID={`${id}-caption`}>
         {targetCaption ?? (hasBoth ? `Objetivo ${formatMetric(target, unit)}` : 'Sin objetivo de ritmo cargado')}
       </Text>
     </View>

@@ -33,7 +33,7 @@ export function TeamGeneralInfoFields({ form, maxAllowed, minimumFee, idPrefix, 
       <View className="mb-5 mt-2" nativeID="team-general-info-fields-location-section" testID="team-general-info-fields-location-section">
         <Text className={FIELD_LABEL} nativeID="team-general-info-fields-location-label" testID="team-general-info-fields-location-label">Ubicación del equipo</Text>
         {form.isLegacyAddress && (
-          <Text className="mb-1.5 text-xs text-slate-500 dark:text-slate-400" nativeID="team-general-info-fields-legacy-address-hint" testID="team-general-info-fields-legacy-address-hint">
+          <Text className="mb-1.5 text-xs text-muted-light dark:text-slate-400" nativeID="team-general-info-fields-legacy-address-hint" testID="team-general-info-fields-legacy-address-hint">
             Dirección actual: {form.legacyAddressLabel}. Elegí un punto en el mapa para actualizarla con mayor precisión.
           </Text>
         )}

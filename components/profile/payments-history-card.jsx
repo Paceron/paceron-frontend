@@ -13,12 +13,12 @@ export function PaymentsHistoryCard() {
 
   const seeAll = (
     <Pressable
-      className="flex-row items-center gap-1 rounded-full px-2 py-1 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+      className="flex-row items-center gap-1 rounded-xl px-2 py-1 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
       nativeID="profile-payments-history-card-see-all"
       onPress={() => router.push('/profile/payments?from=profile')}
       testID="profile-payments-history-card-see-all"
     >
-      <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="profile-payments-history-card-see-all-label" testID="profile-payments-history-card-see-all-label">
+      <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="profile-payments-history-card-see-all-label" testID="profile-payments-history-card-see-all-label">
         Ver todo
       </Text>
       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
@@ -27,7 +27,7 @@ export function PaymentsHistoryCard() {
 
   return (
     <SectionCard headerRight={seeAll} icon="receipt-text-outline" scope="profile-payments-history-card" title="Historial de pagos" variant="nested">
-      <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="profile-payments-history-card-text" testID="profile-payments-history-card-text">
+      <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="profile-payments-history-card-text" testID="profile-payments-history-card-text">
         Tus pagos de suscripción y a entrenadores, con su estado y el comprobante en PDF.
       </Text>
     </SectionCard>

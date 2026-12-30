@@ -10,18 +10,18 @@ import { formatLastSeen } from '../../utils/last-seen.js';
 function OnlineUserRow({ user }) {
   const id = `admin-operations-online-row-${user.userId}`;
   return (
-    <View className="flex-row items-center justify-between gap-3 border-b border-slate-200/60 py-2.5 dark:border-slate-800/60" nativeID={id} testID={id}>
+    <View className="flex-row items-center justify-between gap-3 border-b border-line-light py-2.5 dark:border-slate-800/60" nativeID={id} testID={id}>
       <View className="flex-1" nativeID={`${id}-info`} testID={`${id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
           {user.name} {user.surname}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-email`} numberOfLines={1} testID={`${id}-email`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-email`} numberOfLines={1} testID={`${id}-email`}>
           {user.email}
         </Text>
       </View>
       <View className="flex-row items-center gap-1.5" nativeID={`${id}-last-seen`} testID={`${id}-last-seen`}>
         <View className="h-2 w-2 rounded-full bg-emerald-500" nativeID={`${id}-last-seen-dot`} testID={`${id}-last-seen-dot`} />
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-last-seen-text`} testID={`${id}-last-seen-text`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-last-seen-text`} testID={`${id}-last-seen-text`}>
           {formatLastSeen(user.lastSeenAt)}
         </Text>
       </View>
@@ -44,10 +44,10 @@ export function OperationsTab() {
   return (
     <SectionCard icon="monitor-eye" scope="admin-operations" title="Supervisión operativa">
       <View className="mb-4 flex-row items-center gap-2" nativeID="admin-operations-header" testID="admin-operations-header">
-        <Text className="flex-1 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-operations-description" testID="admin-operations-description">
+        <Text className="flex-1 text-sm text-muted-light dark:text-slate-400" nativeID="admin-operations-description" testID="admin-operations-description">
           Usuarios con actividad en los últimos {windowMinutes} minutos.
         </Text>
-        {refreshing && !loading && <ActivityIndicator color={colors.primary} size="small" />}
+        {refreshing && !loading && <ActivityIndicator color={colors.accent} size="small" />}
       </View>
 
       {loading ? (
@@ -61,7 +61,7 @@ export function OperationsTab() {
           No pudimos cargar los usuarios conectados.
         </Text>
       ) : !users.length ? (
-        <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-operations-empty" testID="admin-operations-empty">
+        <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-operations-empty" testID="admin-operations-empty">
           No hay nadie conectado ahora mismo.
         </Text>
       ) : (
@@ -75,7 +75,7 @@ export function OperationsTab() {
       {totalPages > 1 && (
         <View className="mt-3 flex-row items-center justify-center gap-3" nativeID="admin-operations-pagination" testID="admin-operations-pagination">
           <Pressable
-            className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="h-9 w-9 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
             disabled={page <= 1}
             nativeID="admin-operations-page-prev"
             onPress={() => setPage((p) => Math.max(1, p - 1))}
@@ -83,11 +83,11 @@ export function OperationsTab() {
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-left" size={20} />
           </Pressable>
-          <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="admin-operations-page-label" testID="admin-operations-page-label">
+          <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="admin-operations-page-label" testID="admin-operations-page-label">
             Página {page} de {totalPages}
           </Text>
           <Pressable
-            className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="h-9 w-9 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
             disabled={page >= totalPages}
             nativeID="admin-operations-page-next"
             onPress={() => setPage((p) => Math.min(totalPages, p + 1))}

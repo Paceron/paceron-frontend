@@ -56,13 +56,13 @@ export function ChartCard({ id, title, icon = 'chart-line', description, subtitl
   const colors = useThemeColors();
 
   return (
-    <View className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
+    <View className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
       <View className="mb-1 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <MaterialCommunityIcons color={colors.primary} name={icon} size={16} />
+        <MaterialCommunityIcons color={colors.accent} name={icon} size={16} />
         {/* La "i" va pegada al título, no al borde derecho del header: por eso el
             que se estira es este grupo (y el texto se encoge antes que el ícono). */}
         <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-heading`} testID={`${id}-heading`}>
-          <Text className="min-w-0 shrink text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+          <Text className="min-w-0 shrink text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
             {title}
           </Text>
           {description ? <InfoHint description={description} id={`${id}-info`} title={title} /> : null}
@@ -70,7 +70,7 @@ export function ChartCard({ id, title, icon = 'chart-line', description, subtitl
         {action ? <View nativeID={`${id}-action`} testID={`${id}-action`}>{action}</View> : null}
       </View>
       {subtitle ? (
-        <Text className="mb-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
+        <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
           {subtitle}
         </Text>
       ) : null}
@@ -97,7 +97,7 @@ export function BandLegend({ id, items = [], activeId = null, onActive }) {
           <>
             <View className={`h-2 w-2 rounded-full ${item.dotClass}`} nativeID={`${id}-${item.id}-dot`} testID={`${id}-${item.id}-dot`} />
             <Text
-              className={`text-[11px] ${isActive ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}
+              className={`text-[11px] ${isActive ? 'font-bold text-on-light dark:text-white' : 'text-muted-light dark:text-slate-300'}`}
               nativeID={`${id}-${item.id}-label`}
               testID={`${id}-${item.id}-label`}
             >

@@ -25,7 +25,7 @@ function ToastCard({ type, text1, text2, onPress }) {
     <View className="z-toast w-full items-center px-4" nativeID="paceron-toast" testID="paceron-toast">
       <Pressable
         accessibilityRole="button"
-        className="w-full max-w-md flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg dark:border-slate-700 dark:bg-surface"
+        className="w-full max-w-md flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light p-4 shadow-lg dark:border-slate-700 dark:bg-surface"
         nativeID="paceron-toast-card"
         // onPress del toast (ej. notificación en foreground, ver
         // use-push-notifications.js) llega acá vía la librería — antes se
@@ -41,10 +41,10 @@ function ToastCard({ type, text1, text2, onPress }) {
         </View>
         <View className="flex-1" nativeID="paceron-toast-text-wrapper" testID="paceron-toast-text-wrapper">
           {text1 ? (
-            <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID="paceron-toast-title" testID="paceron-toast-title">{text1}</Text>
+            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="paceron-toast-title" testID="paceron-toast-title">{text1}</Text>
           ) : null}
           {text2 ? (
-            <Text className="mt-0.5 text-xs leading-4 text-slate-500 dark:text-slate-400" nativeID="paceron-toast-subtitle" testID="paceron-toast-subtitle">{text2}</Text>
+            <Text className="mt-0.5 text-xs leading-4 text-muted-light dark:text-slate-400" nativeID="paceron-toast-subtitle" testID="paceron-toast-subtitle">{text2}</Text>
           ) : null}
         </View>
       </Pressable>

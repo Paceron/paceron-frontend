@@ -9,7 +9,7 @@ export function AppLoadingScreen() {
 
   return (
     <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="app-loading-screen" testID="app-loading-screen">
-      <ActivityIndicator color={colors.primary} size="small" />
+      <ActivityIndicator color={colors.accent} size="small" />
     </View>
   );
 }

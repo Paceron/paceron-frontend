@@ -34,7 +34,7 @@ function DueColumn({ block, title, tone, empty, amountMode, id }) {
   const total = amountMode === 'net' ? block?.netAmount : block?.amount;
   const overdue = tone === 'overdue';
   return (
-    <View className={`flex-1 border rounded-xl p-3 bg-slate-50 dark:bg-slate-900 border-slate-300 dark:border-slate-700`} nativeID={id} testID={id}>
+    <View className={`flex-1 border rounded-xl p-3 bg-surface-light-2 dark:bg-slate-900 border-line-strong-light dark:border-slate-700`} nativeID={id} testID={id}>
       <View className={`mb-2 flex-row items-baseline justify-between gap-3`} nativeID={`${id}-header`} testID={`${id}-header`}>
         <Text className={`text-base px-2 font-semibold ${overdue ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${id}-title`} testID={`${id}-title`}>
           {title}
@@ -45,7 +45,7 @@ function DueColumn({ block, title, tone, empty, amountMode, id }) {
         </Text>
       </View>
       {!block?.items?.length ? (
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>{empty}</Text>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>{empty}</Text>
       ) : (
         <ScrollView className="" nativeID={`${id}-items-scroll`} testID={`${id}-items-scroll`}>
           {block.items.map((item) => (
@@ -56,7 +56,7 @@ function DueColumn({ block, title, tone, empty, amountMode, id }) {
               testID={`${id}-item-${item.key}`}
             >
               <View className="flex-1" nativeID={`${id}-item-${item.key}-main`} testID={`${id}-item-${item.key}-main`}>
-                <Text className="text-sm font-medium text-slate-800 dark:text-slate-100" nativeID={`${id}-item-${item.key}-payer`} numberOfLines={1} testID={`${id}-item-${item.key}-payer`}>
+                <Text className="text-sm font-medium text-on-light dark:text-slate-100" nativeID={`${id}-item-${item.key}-payer`} numberOfLines={1} testID={`${id}-item-${item.key}-payer`}>
                   {item.payerName || 'Corredor'}
                 </Text>
                 <Text className={`text-xs ${overdue ? 'text-rose-900 dark:text-rose-100' : 'text-amber-900 dark:text-amber-100'}`} nativeID={`${id}-item-${item.key}-meta`} numberOfLines={1} testID={`${id}-item-${item.key}-meta`}>
@@ -64,7 +64,7 @@ function DueColumn({ block, title, tone, empty, amountMode, id }) {
                 </Text>
               </View>
               <View className="items-end" nativeID={`${id}-item-${item.key}-side`} testID={`${id}-item-${item.key}-side`}>
-                <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${id}-item-${item.key}-amount`} style={TABULAR} testID={`${id}-item-${item.key}-amount`}>
+                <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-item-${item.key}-amount`} style={TABULAR} testID={`${id}-item-${item.key}-amount`}>
                   {itemAmountLabel(item, amountMode)}
                 </Text>
                 <Text className={`text-xs ${overdue ? 'text-rose-900 dark:text-rose-100' : 'text-amber-900 dark:text-amber-100'}`} nativeID={`${id}-item-${item.key}-due`} testID={`${id}-item-${item.key}-due`}>

@@ -58,10 +58,10 @@ export function NumberFieldWithSuggestions({
   }, [parsed, inList, suggestions]);
 
   const borderColor = disabled
-    ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
+    ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
     : error
-      ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
-      : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900';
+      ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
+      : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
   // En web, la variante `dense` se usa dentro de grupos de dos campos (los
   // rangos del dashboard) y el toggle de 44 px + el padding de 16 px dejaban al
   // input sin ancho visible. En táctil se mantienen los 44 px de touch target;
@@ -98,7 +98,7 @@ export function NumberFieldWithSuggestions({
           // intrínseco del <input> — y en web ese ancho es de ~20 caracteres,
           // suficiente para empujar el botón de sugerencias fuera de la caja. Es
           // el mismo motivo por el que InputField lo hace con su stepper.
-          className={`min-w-0 flex-1 ${inputPadding} text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white`}
+          className={`min-w-0 flex-1 ${inputPadding} text-sm text-on-light outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white`}
           editable={!disabled}
           keyboardType="decimal-pad"
           nativeID={`${idPrefix}-input`}
@@ -109,7 +109,7 @@ export function NumberFieldWithSuggestions({
           value={value ?? ''}
         />
         {unit ? (
-          <Text className="pr-1 text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-unit`} testID={`${idPrefix}-unit`}>
+          <Text className="pr-1 text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-unit`} testID={`${idPrefix}-unit`}>
             {unit}
           </Text>
         ) : null}
@@ -127,7 +127,7 @@ export function NumberFieldWithSuggestions({
           testID={`${idPrefix}-suggestions-toggle`}
         >
           <MaterialCommunityIcons
-            color={disabled ? colors.onSurfaceVariant : colors.primary}
+            color={disabled ? colors.onSurfaceVariant : colors.accent}
             name={open ? 'chevron-up' : 'chevron-down'}
             size={20}
           />
@@ -156,8 +156,8 @@ export function NumberFieldWithSuggestions({
                 aria-selected={isSelected}
                 className={`flex-row items-center gap-1 rounded-lg border px-2.5 py-1.5 active:opacity-70 ${
                   isSelected
-                    ? 'border-primary bg-primary/10'
-                    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'
+                    ? 'border-accent-deep dark:border-primary bg-primary/10'
+                    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'
                 }`}
                 key={chipIds}
                 nativeID={chipIds}
@@ -165,9 +165,9 @@ export function NumberFieldWithSuggestions({
                 role="option"
                 testID={chipIds}
               >
-                {isSelected ? <MaterialCommunityIcons color={colors.primary} name="check" size={14} /> : null}
+                {isSelected ? <MaterialCommunityIcons color={colors.accent} name="check" size={14} /> : null}
                 <Text
-                  className={`text-xs font-semibold ${isSelected ? 'text-on-primary-tint dark:text-primary' : 'text-slate-700 dark:text-slate-200'}`}
+                  className={`text-xs font-semibold ${isSelected ? 'text-on-primary-tint dark:text-primary' : 'text-on-light dark:text-slate-200'}`}
                   nativeID={`${chipIds}-label`}
                   testID={`${chipIds}-label`}
                 >
@@ -181,7 +181,7 @@ export function NumberFieldWithSuggestions({
 
       <View className="h-5" nativeID={`${idPrefix}-error-row`} testID={`${idPrefix}-error-row`}>
         {error ? (
-          <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
+          <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
             {error}
           </Text>
         ) : null}

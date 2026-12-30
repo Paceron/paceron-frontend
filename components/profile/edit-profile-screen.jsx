@@ -52,15 +52,15 @@ function TabBar({ active, onChange, tabs }) {
           <Pressable
             key={tab.id}
             className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 ${
-              isActive ? 'bg-primary-tint-subtle dark:bg-primary/10' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+              isActive ? 'bg-primary-tint-subtle dark:bg-primary/10' : 'hover:bg-surface-light-3 dark:hover:bg-slate-800'
             }`}
             nativeID={`edit-profile-screen-tab-${tab.id}`}
             onPress={() => onChange(tab.id)}
             testID={`edit-profile-screen-tab-${tab.id}`}
           >
-            <MaterialCommunityIcons name={tab.icon} size={16} color={isActive ? colors.primary : colors.onSurfaceVariant} />
+            <MaterialCommunityIcons name={tab.icon} size={16} color={isActive ? colors.accent : colors.onSurfaceVariant} />
             <Text
-              className={`text-sm ${isActive ? 'font-semibold text-[#3c6b12] dark:text-primary' : 'font-medium text-slate-700 dark:text-slate-200'}`}
+              className={`text-sm ${isActive ? 'font-semibold text-accent-deep dark:text-primary' : 'font-medium text-on-light dark:text-slate-200'}`}
               nativeID={`edit-profile-screen-tab-${tab.id}-label`}
               testID={`edit-profile-screen-tab-${tab.id}-label`}
             >
@@ -247,7 +247,7 @@ function EditProfileForm({ user }) {
       <ScreenCard nativeID="edit-profile-screen-container" testID="edit-profile-screen-container">
         <View nativeID="edit-profile-screen-header" testID="edit-profile-screen-header" className="mb-6 flex-row items-center gap-2">
           <ScreenBackButton idPrefix="edit-profile-screen-back" onPress={() => guardedClose(() => router.replace('/profile'))} />
-          <Text nativeID="edit-profile-screen-title" testID="edit-profile-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
+          <Text nativeID="edit-profile-screen-title" testID="edit-profile-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
             Editar datos
           </Text>
         </View>
@@ -373,7 +373,7 @@ function EditProfileForm({ user }) {
 
         <SectionCard icon="map-marker" title="Dirección">
         {isLegacyAddress && (
-          <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-legacy-address-hint" testID="edit-profile-screen-legacy-address-hint">
+          <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="edit-profile-screen-legacy-address-hint" testID="edit-profile-screen-legacy-address-hint">
             Dirección actual: {legacyAddressLabel}. Elegí un punto en el mapa para actualizarla con mayor precisión.
           </Text>
         )}
@@ -383,7 +383,7 @@ function EditProfileForm({ user }) {
         <Pressable
           nativeID="edit-profile-screen-submit-button"
           testID="edit-profile-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
           disabled={loading}
           onPress={handleSubmit}
         >
@@ -392,7 +392,7 @@ function EditProfileForm({ user }) {
           ) : (
             <>
               <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="content-save" size={18} />
-              <Text nativeID="edit-profile-screen-submit-label" testID="edit-profile-screen-submit-label" className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}>
+              <Text nativeID="edit-profile-screen-submit-label" testID="edit-profile-screen-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}>
                 Guardar cambios
               </Text>
             </>
@@ -509,7 +509,7 @@ function ChangePasswordSection({ userId }) {
       <Pressable
         nativeID="edit-profile-screen-change-password-submit-button"
         testID="edit-profile-screen-change-password-submit-button"
-        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
         disabled={loading}
         onPress={handleSubmit}
       >
@@ -518,7 +518,7 @@ function ChangePasswordSection({ userId }) {
         ) : (
           <>
             <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="lock-reset" size={18} />
-            <Text nativeID="edit-profile-screen-change-password-submit-label" testID="edit-profile-screen-change-password-submit-label" className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}>
+            <Text nativeID="edit-profile-screen-change-password-submit-label" testID="edit-profile-screen-change-password-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}>
               Guardar contraseña
             </Text>
           </>
@@ -542,7 +542,7 @@ function TotpSection({ userId }) {
 
   return (
     <SectionCard icon="shield-key-outline" title="Verificación en dos pasos">
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-totp-description" testID="edit-profile-screen-totp-description">
+      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="edit-profile-screen-totp-description" testID="edit-profile-screen-totp-description">
         Protegé el ingreso al modo administración con un código de 6 dígitos que
         genera una app autenticadora en tu teléfono (Google Authenticator, Authy,
         1Password, etc.).
@@ -550,7 +550,7 @@ function TotpSection({ userId }) {
 
       {loading && (
         <View className="items-center py-4" nativeID="edit-profile-screen-totp-loading" testID="edit-profile-screen-totp-loading">
-          <ActivityIndicator color={colors.primary} size="small" />
+          <ActivityIndicator color={colors.accent} size="small" />
         </View>
       )}
 
@@ -558,19 +558,19 @@ function TotpSection({ userId }) {
         <View nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-profile-screen-totp-status-badge-row" testID="edit-profile-screen-totp-status-badge-row">
             <MaterialCommunityIcons color="#16a34a" name="shield-check" size={18} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
               Activada
             </Text>
           </View>
 
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 hover:opacity-90"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:bg-primary-press hover:bg-primary-hover"
             nativeID="edit-profile-screen-totp-reconfigure-button"
             onPress={() => setReconfiguring(true)}
             testID="edit-profile-screen-totp-reconfigure-button"
           >
             <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
+            <Text className="text-sm font-semibold text-on-primary" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
               Reconfigurar
             </Text>
           </Pressable>
@@ -580,7 +580,7 @@ function TotpSection({ userId }) {
       {!loading && !reconfiguring && !active && (
         <View className="flex-row items-start gap-2" nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-off-outline" size={18} />
-          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+          <Text className="flex-1 text-sm text-muted-light dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
             Todavía no configuraste la verificación en dos pasos. Te la vamos a pedir la primera vez que entres al modo administración.
           </Text>
         </View>

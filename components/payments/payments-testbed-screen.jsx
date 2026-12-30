@@ -90,7 +90,7 @@ function PaymentsTestbedScreenContent() {
       <View className={`w-full self-center ${isWeb ? 'max-w-3xl' : ''}`} nativeID="payments-testbed-screen-container" testID="payments-testbed-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="payments-testbed-screen-header" testID="payments-testbed-screen-header">
           <ScreenBackButton idPrefix="payments-testbed-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="payments-testbed-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-testbed-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="payments-testbed-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-testbed-screen-title">
             Testbed de pagos
           </Text>
         </View>
@@ -101,14 +101,14 @@ function PaymentsTestbedScreenContent() {
           <ResponsiveSelectField dense label="Concept" onChange={setConcept} options={CONCEPT_OPTIONS} value={concept} />
 
           <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${creating ? 'opacity-60' : ''}`}
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${creating ? 'opacity-60' : ''}`}
             disabled={creating}
             nativeID="payments-testbed-create-preference-button"
             onPress={handleCreatePreference}
             testID="payments-testbed-create-preference-button"
           >
             {creating ? <ActivityIndicator color={colors.onPrimary} /> : (
-              <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="payments-testbed-create-preference-button-label" testID="payments-testbed-create-preference-button-label">
+              <Text className="text-sm font-semibold text-on-primary" nativeID="payments-testbed-create-preference-button-label" testID="payments-testbed-create-preference-button-label">
                 Crear preferencia
               </Text>
             )}
@@ -129,7 +129,7 @@ function PaymentsTestbedScreenContent() {
 
         {lastPayment && (
           <SectionCard icon="code-json" title="Última respuesta de pago">
-            <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID="payments-testbed-last-payment" testID="payments-testbed-last-payment">
+            <Text className="text-xs text-muted-light dark:text-slate-300" nativeID="payments-testbed-last-payment" testID="payments-testbed-last-payment">
               {JSON.stringify(lastPayment, null, 2)}
             </Text>
           </SectionCard>

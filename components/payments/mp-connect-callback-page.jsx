@@ -67,27 +67,27 @@ export function MpConnectCallbackPage() {
             size={40}
           />
           <Text
-            className="text-center text-lg font-semibold text-slate-900 dark:text-white"
+            className="text-center text-lg font-semibold text-on-light dark:text-white"
             nativeID="mp-connect-callback-page-title"
             testID="mp-connect-callback-page-title"
           >
             {result.title}
           </Text>
           <Text
-            className="text-center text-sm leading-5 text-slate-600 dark:text-slate-300"
+            className="text-center text-sm leading-5 text-muted-light dark:text-slate-300"
             nativeID="mp-connect-callback-page-detail"
             testID="mp-connect-callback-page-detail"
           >
             {result.detail}
           </Text>
           <Pressable
-            className="mt-2 h-11 flex-row items-center justify-center rounded-full bg-primary px-6 hover:opacity-90 active:opacity-80"
+            className="mt-2 h-11 flex-row items-center justify-center rounded-xl bg-primary px-6 hover:bg-primary-hover active:bg-primary-press"
             nativeID="mp-connect-callback-page-back-button"
             onPress={() => router.replace('/profile/activate-trainer')}
             testID="mp-connect-callback-page-back-button"
           >
             <Text
-              className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+              className="text-sm font-semibold text-on-primary"
               nativeID="mp-connect-callback-page-back-label"
               testID="mp-connect-callback-page-back-label"
             >

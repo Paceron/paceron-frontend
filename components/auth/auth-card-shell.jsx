@@ -75,15 +75,15 @@ export function AuthCardShell({ cardClassName = 'max-w-md p-8', children }) {
         extraScrollHeight={24}
       >
         <Animated.View style={[{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 48 }, animatedStyle]} nativeID="auth-card-shell-animated-wrapper" testID="auth-card-shell-animated-wrapper">
-          <View className={`w-full ${cardClassName} rounded-2xl bg-white dark:border dark:border-surface-2 dark:bg-surface`} nativeID="auth-card-shell-card" testID="auth-card-shell-card">
+          <View className={`w-full ${cardClassName} rounded-2xl bg-surface-light dark:border dark:border-surface-2 dark:bg-surface`} nativeID="auth-card-shell-card" testID="auth-card-shell-card">
             <Pressable
-              className="-ml-2 mb-4 flex-row items-center gap-1.5 self-start rounded-lg px-2 py-1.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="-ml-2 mb-4 flex-row items-center gap-1.5 self-start rounded-lg px-2 py-1.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               onPress={handleBack}
               nativeID="auth-card-shell-back-button"
               testID="auth-card-shell-back-button"
             >
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={16} />
-              <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="auth-card-shell-back-button-label" testID="auth-card-shell-back-button-label">Volver</Text>
+              <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="auth-card-shell-back-button-label" testID="auth-card-shell-back-button-label">Volver</Text>
             </Pressable>
 
             <View className="mb-8 items-center" nativeID="auth-card-shell-logo-wrapper" testID="auth-card-shell-logo-wrapper">

@@ -35,16 +35,16 @@ function EditSessionScreenContent({ sessionId }) {
   if (!session) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="edit-session-not-found" testID="edit-session-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="edit-session-not-found-label" testID="edit-session-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-session-not-found-label" testID="edit-session-not-found-label">
           No encontramos esta sesión.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="edit-session-not-found-back-button"
           onPress={() => router.back()}
           testID="edit-session-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-session-not-found-back-button-label" testID="edit-session-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-session-not-found-back-button-label" testID="edit-session-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -100,7 +100,7 @@ function EditSessionForm({ session }) {
           <ScreenCard nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
             <View className="mb-4 flex-row items-center gap-2" nativeID="edit-session-screen-header" testID="edit-session-screen-header">
               <ScreenBackButton idPrefix="edit-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-session-screen-title">
+              <Text className="text-xl text-on-light dark:text-white" nativeID="edit-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-session-screen-title">
                 Editar sesión
               </Text>
             </View>
@@ -121,12 +121,12 @@ function EditSessionForm({ session }) {
               onReorder={form.onReorder}
               onSetDescription={form.setDescription}
               onSetName={form.setName}
-              refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+              refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
               visible={false}
             />
 
             <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
               disabled={submitting}
               nativeID="edit-session-screen-save-button"
               onPress={handleSubmit}
@@ -137,7 +137,7 @@ function EditSessionForm({ session }) {
               ) : (
                 <>
                   <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-session-screen-save-button-label" testID="edit-session-screen-save-button-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="edit-session-screen-save-button-label" testID="edit-session-screen-save-button-label">
                     Guardar cambios
                   </Text>
                 </>

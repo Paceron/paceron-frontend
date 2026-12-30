@@ -59,7 +59,7 @@ function CreateSessionScreenContent() {
           <ScreenCard nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
             <View className="mb-4 flex-row items-center gap-2" nativeID="create-session-screen-header" testID="create-session-screen-header">
               <ScreenBackButton idPrefix="create-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-slate-900 dark:text-white" nativeID="create-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-session-screen-title">
+              <Text className="text-xl text-on-light dark:text-white" nativeID="create-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-session-screen-title">
                 Nueva sesión
               </Text>
             </View>
@@ -84,7 +84,7 @@ function CreateSessionScreenContent() {
             />
 
             <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
               disabled={submitting}
               nativeID="create-session-screen-save-button"
               onPress={handleSubmit}
@@ -95,7 +95,7 @@ function CreateSessionScreenContent() {
               ) : (
                 <>
                   <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-session-screen-save-button-label" testID="create-session-screen-save-button-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-session-screen-save-button-label" testID="create-session-screen-save-button-label">
                     Crear sesión
                   </Text>
                 </>

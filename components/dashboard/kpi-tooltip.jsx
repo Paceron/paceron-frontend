@@ -292,7 +292,7 @@ export function KpiTooltip({
           {resolvedDefinition ? (
             <View nativeID={`${id}-bubble-definition-block`} testID={`${id}-bubble-definition-block`}>
               <Text
-                className="text-[10px] font-semibold uppercase tracking-wide text-green-200"
+                className="text-[11px] font-semibold text-green-200"
                 nativeID={`${id}-bubble-definition-label`}
                 testID={`${id}-bubble-definition-label`}
               >
@@ -306,7 +306,7 @@ export function KpiTooltip({
           {formula ? (
             <View className={resolvedDefinition ? 'mt-2' : ''} nativeID={`${id}-bubble-formula-block`} testID={`${id}-bubble-formula-block`}>
               <Text
-                className="text-[10px] font-semibold uppercase tracking-wide text-green-200"
+                className="text-[11px] font-semibold text-green-200"
                 nativeID={`${id}-bubble-formula-label`}
                 testID={`${id}-bubble-formula-label`}
               >

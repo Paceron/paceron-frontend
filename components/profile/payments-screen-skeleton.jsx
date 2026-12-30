@@ -18,7 +18,7 @@ export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', 
             <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />
           ) : null}
           <Text
-            className="text-xl text-slate-900 dark:text-white"
+            className="text-xl text-on-light dark:text-white"
             nativeID={`${idPrefix}-title`}
             style={{ fontFamily: 'Orbitron_700Bold' }}
             testID={`${idPrefix}-title`}

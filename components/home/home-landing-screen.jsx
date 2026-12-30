@@ -8,7 +8,7 @@ import { HERO_CONTENT, FEATURES, AI_PANEL_CONTENT, AUDIENCE_CARDS } from './land
 function FeatureCard({ icon, title, description, colors }) {
   return (
     <View
-      className="flex-1 min-w-[280px] rounded-2xl bg-slate-100 p-6 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
+      className="flex-1 min-w-[280px] rounded-2xl bg-surface-light-2 p-6 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
       nativeID={`home-landing-screen-feature-card-${icon}`}
       testID={`home-landing-screen-feature-card-${icon}`}
     >
@@ -18,10 +18,10 @@ function FeatureCard({ icon, title, description, colors }) {
           nativeID={`home-landing-screen-feature-icon-${icon}`}
           testID={`home-landing-screen-feature-icon-${icon}`}
         >
-          <MaterialCommunityIcons color={colors.primary} name={icon} size={24} />
+          <MaterialCommunityIcons color={colors.accent} name={icon} size={24} />
         </View>
         <Text
-          className="m-3 ml-4 text-lg font-bold text-slate-900 dark:text-white"
+          className="m-3 ml-4 text-lg font-bold text-on-light dark:text-white"
           nativeID={`home-landing-screen-feature-title-${icon}`}
           testID={`home-landing-screen-feature-title-${icon}`}
         >
@@ -29,7 +29,7 @@ function FeatureCard({ icon, title, description, colors }) {
         </Text>
       </View>
       <Text
-        className="text-sm leading-6 text-slate-500 dark:text-slate-400"
+        className="text-sm leading-6 text-muted-light dark:text-slate-400"
         nativeID={`home-landing-screen-feature-description-${icon}`}
         testID={`home-landing-screen-feature-description-${icon}`}
       >
@@ -73,7 +73,7 @@ export function HomeLandingScreen() {
           testID="home-landing-screen-hero"
         >
           <View
-            className="-mt-6 mb-16 items-center p-14 rounded-full transition-all duration-500 bg-slate-100 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 shadow-md hover:shadow-2xl shadow-slate-600 dark:shadow-slate-500 hover:shadow-lime-600 dark:hover:shadow-lime-500"
+            className="-mt-6 mb-16 items-center p-14 rounded-full transition-all duration-500 bg-surface-light-2 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 hover:shadow-2xl dark:shadow-slate-500 hover:shadow-lime-600 dark:hover:shadow-lime-500"
             nativeID="home-landing-screen-hero-brand"
             testID="home-landing-screen-hero-brand"
           >
@@ -81,7 +81,7 @@ export function HomeLandingScreen() {
           </View>
 
           <Text
-            className="mb-6 text-center text-5xl font-bold leading-tight text-slate-900 dark:text-white"
+            className="mb-6 text-center text-5xl font-bold leading-tight text-on-light dark:text-white"
             nativeID="home-landing-screen-hero-title"
             testID="home-landing-screen-hero-title"
           >
@@ -89,7 +89,7 @@ export function HomeLandingScreen() {
           </Text>
 
           <Text
-            className="mb-10 max-w-2xl text-center text-lg leading-7 text-slate-500 dark:text-slate-400"
+            className="mb-10 max-w-2xl text-center text-lg leading-7 text-muted-light dark:text-slate-400"
             nativeID="home-landing-screen-hero-description"
             testID="home-landing-screen-hero-description"
           >
@@ -102,13 +102,13 @@ export function HomeLandingScreen() {
             testID="home-landing-screen-hero-actions"
           >
             <Pressable
-              className="h-12 flex-row items-center gap-2 rounded-full bg-primary px-8 shadow-md hover:opacity-90 active:opacity-80"
+              className="h-12 flex-row items-center gap-2 rounded-xl bg-primary px-8 hover:bg-primary-hover active:bg-primary-press"
               nativeID="home-landing-screen-hero-primary-cta"
               testID="home-landing-screen-hero-primary-cta"
               onPress={() => router.push('/register')}
             >
               <Text
-                className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+                className="text-sm font-semibold text-on-primary"
                 nativeID="home-landing-screen-hero-primary-cta-label"
                 testID="home-landing-screen-hero-primary-cta-label"
               >
@@ -117,13 +117,13 @@ export function HomeLandingScreen() {
               <MaterialCommunityIcons color={colors.onPrimary} name="arrow-right" size={18} />
             </Pressable>
             <Pressable
-              className="h-12 flex-row items-center gap-2 rounded-full px-8 shadow-md bg-slate-200 dark:bg-slate-700 hover:bg-slate-100 active:opacity-80 dark:hover:bg-surface-2"
+              className="h-12 flex-row items-center gap-2 rounded-xl px-8 bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
               nativeID="home-landing-screen-hero-secondary-cta"
               testID="home-landing-screen-hero-secondary-cta"
               onPress={() => router.push('/login')}
             >
               <Text
-                className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200"
+                className="text-sm font-semibold text-on-light dark:text-slate-200"
                 nativeID="home-landing-screen-hero-secondary-cta-label"
                 testID="home-landing-screen-hero-secondary-cta-label"
               >
@@ -145,7 +145,7 @@ export function HomeLandingScreen() {
         </View>
 
         <View
-          className="mb-16 overflow-hidden rounded-2xl bg-slate-50 p-12 dark:bg-slate-800/60 hover:bg-green-50 dark:hover:bg-lime-900 transition-all"
+          className="mb-16 overflow-hidden rounded-2xl bg-surface-light-2 p-12 dark:bg-slate-800/60 hover:bg-green-50 dark:hover:bg-lime-900 transition-all"
           nativeID="home-landing-screen-ai-panel"
           testID="home-landing-screen-ai-panel"
         >
@@ -164,9 +164,9 @@ export function HomeLandingScreen() {
                 nativeID="home-landing-screen-ai-panel-badge"
                 testID="home-landing-screen-ai-panel-badge"
               >
-                <MaterialCommunityIcons color={colors.primary} name="creation" size={16} />
+                <MaterialCommunityIcons color={colors.accent} name="creation" size={16} />
                 <Text
-                  className="text-xs font-semibold uppercase tracking-wider text-[#3c6b12] dark:text-primary"
+                  className="text-xs font-semibold text-accent-deep dark:text-primary"
                   nativeID="home-landing-screen-ai-panel-badge-label"
                   testID="home-landing-screen-ai-panel-badge-label"
                 >
@@ -174,14 +174,14 @@ export function HomeLandingScreen() {
                 </Text>
               </View>
               <Text
-                className="mb-4 text-4xl font-bold leading-tight text-slate-900 dark:text-white"
+                className="mb-4 text-4xl font-bold leading-tight text-on-light dark:text-white"
                 nativeID="home-landing-screen-ai-panel-title"
                 testID="home-landing-screen-ai-panel-title"
               >
                 {AI_PANEL_CONTENT.title}
               </Text>
               <Text
-                className="mb-4 max-w-lg text-base leading-7 text-slate-500 dark:text-slate-400"
+                className="mb-4 max-w-lg text-base leading-7 text-muted-light dark:text-slate-400"
                 nativeID="home-landing-screen-ai-panel-description"
                 testID="home-landing-screen-ai-panel-description"
               >
@@ -193,7 +193,7 @@ export function HomeLandingScreen() {
               nativeID="home-landing-screen-ai-panel-icon"
               testID="home-landing-screen-ai-panel-icon"
             >
-              <MaterialCommunityIcons color={colors.primary} name="brain" size={200} />
+              <MaterialCommunityIcons color={colors.accent} name="brain" size={200} />
             </View>
           </View>
         </View>
@@ -206,7 +206,7 @@ export function HomeLandingScreen() {
           {AUDIENCE_CARDS.map((card) => (
             <View
               key={card.icon}
-              className="flex-1 rounded-2xl bg-slate-100 p-8 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
+              className="flex-1 rounded-2xl bg-surface-light-2 p-8 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
               nativeID={`home-landing-screen-audience-card-${card.icon}`}
               testID={`home-landing-screen-audience-card-${card.icon}`}
             >
@@ -216,10 +216,10 @@ export function HomeLandingScreen() {
                   nativeID={`home-landing-screen-audience-icon-${card.icon}`}
                   testID={`home-landing-screen-audience-icon-${card.icon}`}
                 >
-                  <MaterialCommunityIcons color={colors.primary} name={card.icon} size={24} />
+                  <MaterialCommunityIcons color={colors.accent} name={card.icon} size={24} />
                 </View>
                 <Text
-                  className="m-3 ml-4 text-lg font-bold text-slate-900 dark:text-white"
+                  className="m-3 ml-4 text-lg font-bold text-on-light dark:text-white"
                   nativeID={`home-landing-screen-audience-title-${card.icon}`}
                   testID={`home-landing-screen-audience-title-${card.icon}`}
                 >
@@ -227,7 +227,7 @@ export function HomeLandingScreen() {
                 </Text>
               </View>
               <Text
-                className="text-sm leading-6 text-slate-500 dark:text-slate-400"
+                className="text-sm leading-6 text-muted-light dark:text-slate-400"
                 nativeID={`home-landing-screen-audience-description-${card.icon}`}
                 testID={`home-landing-screen-audience-description-${card.icon}`}
               >
@@ -239,7 +239,7 @@ export function HomeLandingScreen() {
       </View>
 
       <View
-        className="border-t border-slate-200 bg-white py-10 dark:border-slate-800 dark:bg-surface-2"
+        className="border-t border-line-light bg-surface-light py-10 dark:border-slate-800 dark:bg-surface-2"
         nativeID="home-landing-screen-footer"
         testID="home-landing-screen-footer"
       >
@@ -250,7 +250,7 @@ export function HomeLandingScreen() {
         >
           <PaceronBrand size={16} />
           <Text
-            className="text-sm text-slate-400"
+            className="text-sm text-muted-light"
             nativeID="home-landing-screen-footer-copyright"
             testID="home-landing-screen-footer-copyright"
           >

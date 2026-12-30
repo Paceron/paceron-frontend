@@ -94,10 +94,10 @@ export function RadarChart({ id, summary, units, label }) {
               {shape.path ? (
                 <Path
                   d={shape.path}
-                  fill={colors.primary}
+                  fill={colors.accent}
                   fillOpacity={0.25}
                   nativeID={`${id}-polygon`}
-                  stroke={colors.primary}
+                  stroke={colors.accent}
                   strokeWidth={2}
                   testID={`${id}-polygon`}
                 />
@@ -107,7 +107,7 @@ export function RadarChart({ id, summary, units, label }) {
                   <Circle
                     cx={point.x}
                     cy={point.y}
-                    fill={colors.primary}
+                    fill={colors.accent}
                     key={point.id}
                     nativeID={`${id}-vertex-${point.id}`}
                     r={3.5}

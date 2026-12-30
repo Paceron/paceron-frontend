@@ -14,7 +14,7 @@ export function CalendarViewToggle({ onChange, value, idPrefix = 'calendar-view-
   return (
     <View
       accessibilityRole="tablist"
-      className="flex-row self-start rounded-full bg-slate-100 p-0.5 dark:bg-slate-800"
+      className="flex-row self-start rounded-full bg-surface-light-2 p-0.5 dark:bg-slate-800"
       nativeID={idPrefix}
       role="tablist"
       testID={idPrefix}
@@ -27,7 +27,7 @@ export function CalendarViewToggle({ onChange, value, idPrefix = 'calendar-view-
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             aria-selected={isActive}
-            className={`h-8 flex-row items-center gap-1 rounded-full px-2.5 active:opacity-70 ${isActive ? 'bg-white dark:bg-slate-700' : ''}`}
+            className={`h-8 flex-row items-center gap-1 rounded-xl px-2.5 active:opacity-70 ${isActive ? 'bg-surface-light dark:bg-slate-700' : ''}`}
             key={option.id}
             nativeID={`${idPrefix}-${option.id}`}
             onPress={() => onChange(option.id)}
@@ -40,7 +40,7 @@ export function CalendarViewToggle({ onChange, value, idPrefix = 'calendar-view-
               size={14}
             />
             <Text
-              className={`text-xs font-semibold ${isActive ? 'text-[#3c6b12] dark:text-primary' : 'text-slate-600 dark:text-slate-300'}`}
+              className={`text-xs font-semibold ${isActive ? 'text-accent-deep dark:text-primary' : 'text-muted-light dark:text-slate-300'}`}
               nativeID={`${idPrefix}-${option.id}-label`}
               testID={`${idPrefix}-${option.id}-label`}
             >

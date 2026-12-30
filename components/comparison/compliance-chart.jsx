@@ -49,7 +49,7 @@ export function ComplianceChart({ sessions, onSelectSession }) {
       ) : null}
       {!sessions?.length ? (
         <View className="absolute inset-0 items-center justify-center" nativeID="compliance-chart-empty" pointerEvents="none" testID="compliance-chart-empty">
-          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="compliance-chart-empty-text" testID="compliance-chart-empty-text">
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="compliance-chart-empty-text" testID="compliance-chart-empty-text">
             Sin sesiones en este rango
           </Text>
         </View>

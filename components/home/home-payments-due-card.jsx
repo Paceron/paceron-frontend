@@ -17,7 +17,7 @@ export function HomePaymentsDueCard() {
   const due = homeDuePayments(items);
   if (due.length === 0 && loading) {
     return (
-      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="home-payments-due-loading" testID="home-payments-due-loading">
+      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="home-payments-due-loading" testID="home-payments-due-loading">
         <SkeletonPulse nativeID="home-payments-due-skeleton" testID="home-payments-due-skeleton">
           <SkeletonBlock height={18} nativeID="home-payments-due-skeleton-title" testID="home-payments-due-skeleton-title" width="42%" />
           <SkeletonBlock

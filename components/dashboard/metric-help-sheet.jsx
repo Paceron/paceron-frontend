@@ -59,7 +59,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
             una hoja pegada al borde inferior. En mobile ocupa el ancho
             disponible menos el padding. */}
         <SafeAreaView
-          className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface"
+          className="w-full max-w-3xl overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface"
           edges={['top', 'bottom']}
           nativeID={`${id}-sheet`}
           style={{ maxHeight: '88%' }}
@@ -68,13 +68,13 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
           {/* Encabezado fijo: el título y la X no se van con el scroll, que es
               lo que se espera de una ventana de lectura larga. */}
           <View
-            className="flex-row items-center gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-700"
+            className="flex-row items-center gap-2 border-b border-line-light px-4 py-3 dark:border-slate-700"
             nativeID={`${id}-header`}
             testID={`${id}-header`}
           >
-            <MaterialCommunityIcons color={colors.primary} name="book-open-variant" size={19} />
+            <MaterialCommunityIcons color={colors.accent} name="book-open-variant" size={19} />
             <Text
-              className="flex-1 text-base font-bold text-slate-900 dark:text-white"
+              className="flex-1 text-base font-bold text-on-light dark:text-white"
               nativeID={`${id}-title`}
               numberOfLines={2}
               testID={`${id}-title`}
@@ -84,7 +84,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
             <Pressable
               accessibilityLabel="Cerrar la ayuda"
               accessibilityRole="button"
-              className="h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:active:bg-slate-800"
+              className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-light-3 dark:active:bg-slate-800"
               hitSlop={4}
               nativeID={`${id}-close`}
               onPress={onClose}
@@ -107,7 +107,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
               testID={`${id}-body`}
             >
               <Text
-                className="text-sm leading-6 text-slate-700 dark:text-slate-200"
+                className="text-sm leading-6 text-on-light dark:text-slate-200"
                 nativeID={`${id}-summary`}
                 testID={`${id}-summary`}
               >
@@ -117,7 +117,7 @@ export function MetricHelpSheet({ metricId, onClose, id = 'metric-help' }) {
               {metric.sections.map((section, index) => renderSection(section, index, id))}
 
               <Text
-                className="mt-6 text-[11px] leading-4 text-slate-500 dark:text-slate-400"
+                className="mt-6 text-[11px] leading-4 text-muted-light dark:text-slate-400"
                 nativeID={`${id}-footer`}
                 testID={`${id}-footer`}
               >
@@ -138,7 +138,7 @@ function renderSection(section, index, id) {
     case 'heading':
       return (
         <Text
-          className="mt-5 text-[11px] font-bold uppercase tracking-wide text-green-800 dark:text-primary"
+          className="mt-5 text-[11px] font-bold text-green-800 dark:text-primary"
           key={base}
           nativeID={base}
           testID={base}
@@ -169,18 +169,18 @@ function renderSection(section, index, id) {
       return (
         <View className="mt-3" key={base} nativeID={base} testID={base}>
           <View
-            className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700"
+            className="overflow-hidden rounded-xl border border-line-light dark:border-slate-700"
             nativeID={`${base}-table`}
             testID={`${base}-table`}
           >
             <View
-              className="flex-row bg-slate-100 dark:bg-slate-800"
+              className="flex-row bg-surface-light-2 dark:bg-slate-800"
               nativeID={`${base}-head`}
               testID={`${base}-head`}
             >
               {section.columns.map((column, columnIndex) => (
                 <Text
-                  className={`${columnIndex === 0 ? 'text-left' : 'flex-1 text-right'} px-1.5 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300`}
+                  className={`${columnIndex === 0 ? 'text-left' : 'flex-1 text-right'} px-1.5 py-1.5 text-[11px] font-bold text-muted-light dark:text-slate-300`}
                   key={`${base}-column-${columnIndex}`}
                   nativeID={`${base}-column-${columnIndex}`}
                   style={columnIndex === 0 ? FIRST_COLUMN_STYLE : undefined}
@@ -192,14 +192,14 @@ function renderSection(section, index, id) {
             </View>
             {section.rows.map((row, rowIndex) => (
               <View
-                className={`flex-row border-t border-slate-200 dark:border-slate-700 ${rowIndex % 2 === 1 ? 'bg-slate-50 dark:bg-slate-900/40' : ''}`}
+                className={`flex-row border-t border-line-light dark:border-slate-700 ${rowIndex % 2 === 1 ? 'bg-surface-light-2 dark:bg-slate-900/40' : ''}`}
                 key={`${base}-row-${rowIndex}`}
                 nativeID={`${base}-row-${rowIndex}`}
                 testID={`${base}-row-${rowIndex}`}
               >
                 {row.map((cell, cellIndex) => (
                   <Text
-                    className={`${cellIndex === 0 ? 'text-left font-semibold' : 'flex-1 text-right'} px-1.5 py-1.5 text-[11px] leading-4 text-slate-800 dark:text-slate-100`}
+                    className={`${cellIndex === 0 ? 'text-left font-semibold' : 'flex-1 text-right'} px-1.5 py-1.5 text-[11px] leading-4 text-on-light dark:text-slate-100`}
                     key={`${base}-row-${rowIndex}-cell-${cellIndex}`}
                     nativeID={`${base}-row-${rowIndex}-cell-${cellIndex}`}
                     style={cellIndex === 0 ? FIRST_COLUMN_STYLE : undefined}
@@ -213,7 +213,7 @@ function renderSection(section, index, id) {
           </View>
           {section.note ? (
             <Text
-              className="mt-1.5 text-[11px] leading-4 text-slate-500 dark:text-slate-400"
+              className="mt-1.5 text-[11px] leading-4 text-muted-light dark:text-slate-400"
               nativeID={`${base}-note`}
               testID={`${base}-note`}
             >
@@ -239,7 +239,7 @@ function renderSection(section, index, id) {
                 testID={`${base}-item-${itemIndex}-number`}
               >
                 <Text
-                  className="text-[10px] font-bold text-white"
+                  className="text-[11px] font-bold text-white"
                   nativeID={`${base}-item-${itemIndex}-number-text`}
                   testID={`${base}-item-${itemIndex}-number-text`}
                 >
@@ -247,7 +247,7 @@ function renderSection(section, index, id) {
                 </Text>
               </View>
               <Text
-                className="flex-1 text-[13px] leading-5 text-slate-700 dark:text-slate-200"
+                className="flex-1 text-[13px] leading-5 text-on-light dark:text-slate-200"
                 nativeID={`${base}-item-${itemIndex}-text`}
                 testID={`${base}-item-${itemIndex}-text`}
               >
@@ -276,13 +276,13 @@ function renderSection(section, index, id) {
                 •
               </Text>
               <Text
-                className="flex-1 text-[13px] leading-5 text-slate-700 dark:text-slate-200"
+                className="flex-1 text-[13px] leading-5 text-on-light dark:text-slate-200"
                 nativeID={`${base}-item-${itemIndex}-text`}
                 testID={`${base}-item-${itemIndex}-text`}
               >
                 {item.label ? (
                   <Text
-                    className="font-semibold text-slate-900 dark:text-white"
+                    className="font-semibold text-on-light dark:text-white"
                     nativeID={`${base}-item-${itemIndex}-label`}
                     testID={`${base}-item-${itemIndex}-label`}
                   >
@@ -299,14 +299,14 @@ function renderSection(section, index, id) {
     case 'note':
       return (
         <View
-          className="mt-3 rounded-xl border-l-2 border-green-600 bg-slate-50 px-3 py-2 dark:border-primary dark:bg-slate-800/60"
+          className="mt-3 rounded-xl border-l-2 border-green-600 bg-surface-light-2 px-3 py-2 dark:border-primary dark:bg-slate-800/60"
           key={base}
           nativeID={base}
           testID={base}
         >
           {section.title ? (
             <Text
-              className="text-[11px] font-bold uppercase tracking-wide text-green-800 dark:text-primary"
+              className="text-[11px] font-bold text-green-800 dark:text-primary"
               nativeID={`${base}-title`}
               testID={`${base}-title`}
             >
@@ -314,7 +314,7 @@ function renderSection(section, index, id) {
             </Text>
           ) : null}
           <Text
-            className="mt-0.5 text-[12px] leading-5 text-slate-700 dark:text-slate-200"
+            className="mt-0.5 text-[12px] leading-5 text-on-light dark:text-slate-200"
             nativeID={`${base}-text`}
             testID={`${base}-text`}
           >
@@ -327,7 +327,7 @@ function renderSection(section, index, id) {
     default:
       return (
         <Text
-          className="mt-2.5 text-[13px] leading-5 text-slate-700 dark:text-slate-200"
+          className="mt-2.5 text-[13px] leading-5 text-on-light dark:text-slate-200"
           key={base}
           nativeID={base}
           testID={base}

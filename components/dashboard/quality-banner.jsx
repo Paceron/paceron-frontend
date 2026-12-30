@@ -79,7 +79,7 @@ export function QualityBanner({ id = 'dashboard-quality', quality }) {
       {isLegacyNote(quality) ? (
         <View className="mt-1 flex-row items-start gap-2" nativeID={`${id}-legacy`} testID={`${id}-legacy`}>
           <MaterialCommunityIcons color="#6b7280" name="information-outline" size={15} style={{ marginTop: 1 }} />
-          <Text className="flex-1 text-[11px] leading-4 text-slate-600 dark:text-slate-400" nativeID={`${id}-legacy-text`} testID={`${id}-legacy-text`}>
+          <Text className="flex-1 text-[11px] leading-4 text-muted-light dark:text-slate-400" nativeID={`${id}-legacy-text`} testID={`${id}-legacy-text`}>
             {`${quality.legacy_sessions} ${quality.legacy_sessions === 1 ? 'serie' : 'series'} sin registro en la sesión del corredor: se incluyen igual en los indicadores de arriba.`}
           </Text>
         </View>

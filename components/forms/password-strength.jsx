@@ -21,7 +21,7 @@ export function StrengthBar({ password }) {
 
   return (
     <View className="mb-3 mt-2" nativeID="password-strength-bar" testID="password-strength-bar">
-      <View className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" nativeID="password-strength-bar-track" testID="password-strength-bar-track">
+      <View className="h-1.5 w-full overflow-hidden rounded-full bg-surface-light-2 dark:bg-slate-800" nativeID="password-strength-bar-track" testID="password-strength-bar-track">
         <View style={{ width: `${pct}%`, backgroundColor: color }} className="h-full rounded-full" nativeID="password-strength-bar-fill" testID="password-strength-bar-fill" />
       </View>
       {password.length > 0 && (
@@ -42,7 +42,7 @@ function RequirementRow({ id, met, label }) {
         name={met ? 'check-circle' : 'circle-outline'}
         size={14}
       />
-      <Text className={`text-xs ${met ? 'text-on-primary-tint dark:text-primary' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`password-strength-requirement-${id}-label`} testID={`password-strength-requirement-${id}-label`}>
+      <Text className={`text-xs ${met ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`password-strength-requirement-${id}-label`} testID={`password-strength-requirement-${id}-label`}>
         {label}
       </Text>
     </View>
@@ -52,7 +52,7 @@ function RequirementRow({ id, met, label }) {
 // `reqs` es el resultado de checkPasswordRequirements(password).
 export function PasswordRequirementsList({ reqs }) {
   return (
-    <View className="mt-6 rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900" nativeID="password-strength-requirements-list" testID="password-strength-requirements-list">
+    <View className="mt-6 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-800 dark:bg-slate-900" nativeID="password-strength-requirements-list" testID="password-strength-requirements-list">
       {PASSWORD_REQUIREMENTS.map((req) => (
         <RequirementRow key={req.id} id={req.id} label={req.label} met={reqs[req.id]} />
       ))}

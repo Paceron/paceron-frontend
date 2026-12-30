@@ -128,7 +128,7 @@ export function AuthenticatedHomeScreen() {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="authenticated-home-screen-root"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         testID="authenticated-home-screen-root"
       >
         <HomeRevealProvider phase={revealState.phase} revealKey={revealState.revealKey}>
@@ -157,7 +157,7 @@ export function AuthenticatedHomeScreen() {
                 de pantalla que amerite su propia card. */}
             <HomeReveal idPrefix="authenticated-home-greeting-reveal">
               <Text
-                className="mb-4 text-2xl text-slate-900 dark:text-white"
+                className="mb-4 text-2xl text-on-light dark:text-white"
                 nativeID="authenticated-home-screen-greeting"
                 style={{ fontFamily: 'Orbitron_700Bold' }}
                 testID="authenticated-home-screen-greeting"

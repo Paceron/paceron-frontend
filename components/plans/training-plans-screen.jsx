@@ -42,7 +42,7 @@ function PlanRow({ plan, onPress }) {
 
   return (
     <Pressable
-      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+      className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
       nativeID={`training-plan-row-${plan.id}`}
       onPress={onPress}
       testID={`training-plan-row-${plan.id}`}
@@ -51,10 +51,10 @@ function PlanRow({ plan, onPress }) {
         <MaterialCommunityIcons color="#8cc63e" name="clipboard-text-outline" size={18} />
       </View>
       <View className="flex-1" nativeID={`training-plan-row-${plan.id}-info`} testID={`training-plan-row-${plan.id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`training-plan-row-${plan.id}-name`} numberOfLines={1} testID={`training-plan-row-${plan.id}-name`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`training-plan-row-${plan.id}-name`} numberOfLines={1} testID={`training-plan-row-${plan.id}-name`}>
           {plan.name}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`training-plan-row-${plan.id}-meta`} testID={`training-plan-row-${plan.id}-meta`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`training-plan-row-${plan.id}-meta`} testID={`training-plan-row-${plan.id}-meta`}>
           {plan.dayCount} días · {trainingActivitiesCount} {trainingActivitiesCount === 1 ? 'sesión' : 'sesiones'} de entrenamiento
         </Text>
       </View>
@@ -92,18 +92,18 @@ function PlansTab() {
         </View>
       ) : plans.length === 0 ? (
         <View className="items-center gap-3 py-4" nativeID="training-plans-empty-state" testID="training-plans-empty-state">
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-plans-empty" testID="training-plans-empty">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-plans-empty" testID="training-plans-empty">
             Todavía no creaste ningún plan de entrenamiento.
           </Text>
           <Pressable
             accessibilityRole="button"
-            className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+            className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
             nativeID="training-plans-empty-create-button"
             onPress={() => router.push('/training-plans/create')}
             testID="training-plans-empty-create-button"
           >
             <MaterialCommunityIcons color="#111518" name="plus" size={16} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="training-plans-empty-create-label" testID="training-plans-empty-create-label">
+            <Text className="text-xs font-semibold text-on-primary" nativeID="training-plans-empty-create-label" testID="training-plans-empty-create-label">
               Crear plan
             </Text>
           </Pressable>
@@ -148,7 +148,7 @@ function TrainingPlansScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="training-plans-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="training-plans-screen-scroll"
     >
@@ -156,7 +156,7 @@ function TrainingPlansScreenContent() {
         <Reveal idPrefix="training-plans-header-reveal">
         <View className="mb-6 flex-row items-center gap-2" nativeID="training-plans-screen-header" testID="training-plans-screen-header">
           <ScreenBackButton idPrefix="training-plans-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="training-plans-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-plans-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="training-plans-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-plans-screen-title">
             Catálogo
           </Text>
         </View>

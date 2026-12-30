@@ -88,19 +88,19 @@ export function ResetPasswordScreen() {
     <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
       <Text
         style={{ fontFamily: 'Orbitron_700Bold' }}
-        className="mb-1 text-center text-2xl text-slate-900 dark:text-white"
+        className="mb-1 text-center text-2xl text-on-light dark:text-white"
         nativeID="reset-password-screen-title"
         testID="reset-password-screen-title"
       >
         Ingresá el código
       </Text>
       <Text
-        className="mb-8 pt-1 text-center text-sm text-slate-500 dark:text-slate-400"
+        className="mb-8 pt-1 text-center text-sm text-muted-light dark:text-slate-400"
         nativeID="reset-password-screen-subtitle"
         testID="reset-password-screen-subtitle"
       >
         Ingresá el código de 6 dígitos que enviamos a{' '}
-        <Text className="font-semibold text-slate-700 dark:text-slate-200" nativeID="reset-password-screen-subtitle-email" testID="reset-password-screen-subtitle-email">
+        <Text className="font-semibold text-on-light dark:text-slate-200" nativeID="reset-password-screen-subtitle-email" testID="reset-password-screen-subtitle-email">
           {email}
         </Text>
         {' '}junto con tu nueva contraseña. El código vence a los 10 minutos.
@@ -155,8 +155,8 @@ export function ResetPasswordScreen() {
         nativeID="reset-password-screen-resend-button"
         testID="reset-password-screen-resend-button"
       >
-        {resending ? <ActivityIndicator color={colors.primary} size="small" /> : null}
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="reset-password-screen-resend-label" testID="reset-password-screen-resend-label">
+        {resending ? <ActivityIndicator color={colors.accent} size="small" /> : null}
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="reset-password-screen-resend-label" testID="reset-password-screen-resend-label">
           {resending
             ? 'Reenviando…'
             : resendCooldown > 0

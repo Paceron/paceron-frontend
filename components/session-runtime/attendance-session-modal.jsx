@@ -111,25 +111,25 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
     <Modal animationType="fade" nativeID={`${idPrefix}-modal`} onRequestClose={handleRequestClose} testID={`${idPrefix}-modal`} transparent visible={visible}>
       <Pressable className={`flex-1 bg-black/50 ${isWeb ? 'items-center justify-center px-4' : 'items-end'}`} nativeID={`${idPrefix}-backdrop`} onPress={handleRequestClose} testID={`${idPrefix}-backdrop`}>
         <Pressable
-          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'h-full w-full max-w-lg bg-white dark:bg-surface'}
+          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'h-full w-full max-w-lg bg-surface-light dark:bg-surface'}
           nativeID={`${idPrefix}-card`}
           onPress={() => {}}
           testID={`${idPrefix}-card`}
         >
           <SafeAreaView className={isWeb ? 'flex-1' : 'flex-1 p-4'} edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
             <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
                 Asistencia
               </Text>
               <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
                 <Pressable
-                  className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
+                  className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
                   nativeID={`${idPrefix}-qr-button`}
                   onPress={() => setQrModalVisible(true)}
                   testID={`${idPrefix}-qr-button`}
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-qr-button-label`} testID={`${idPrefix}-qr-button-label`}>
+                  <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-qr-button-label`} testID={`${idPrefix}-qr-button-label`}>
                     Mostrar QR
                   </Text>
                 </Pressable>

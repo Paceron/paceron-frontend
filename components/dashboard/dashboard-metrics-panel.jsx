@@ -64,7 +64,7 @@ export function DashboardMetricsPanel({
           ref={capturePageRefFor?.(`${id}-kpis-page`)}
           testID={`${id}-kpis-page`}
         >
-          <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-report-kpis-title`} testID={`${id}-report-kpis-title`}>
+          <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-report-kpis-title`} testID={`${id}-report-kpis-title`}>
             KPIs
           </Text>
           <PaletteSwitch {...paletteProps} section="kpis" />

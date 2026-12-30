@@ -246,7 +246,7 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
   }, [recenterSignal]);
 
   return (
-    <View className="h-full w-full overflow-hidden rounded-2xl border-2 border-gray-200" nativeID="live-trajectory-map-wrapper" testID="live-trajectory-map-wrapper">
+    <View className="h-full w-full overflow-hidden rounded-2xl border-2 border-line-light" nativeID="live-trajectory-map-wrapper" testID="live-trajectory-map-wrapper">
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
     </View>
   );

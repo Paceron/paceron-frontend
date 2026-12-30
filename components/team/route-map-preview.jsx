@@ -117,12 +117,12 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
             </View>
             {addressLabel && (
               <Pressable
-                className="mt-1 max-w-full rounded-md bg-white px-2 py-0.5"
+                className="mt-1 max-w-full rounded-md bg-surface-light px-2 py-0.5"
                 nativeID={`${idPrefix}-address`}
                 onPress={() => openLocationInMaps({ lat: point[1], lng: point[0] })}
                 testID={`${idPrefix}-address`}
               >
-                <Text className="text-[10px] font-medium text-[#3c6b12] underline dark:text-primary" nativeID={`${idPrefix}-address-label`} numberOfLines={1} testID={`${idPrefix}-address-label`}>
+                <Text className="text-[11px] font-medium text-accent-deep underline dark:text-primary" nativeID={`${idPrefix}-address-label`} numberOfLines={1} testID={`${idPrefix}-address-label`}>
                   {addressLabel}
                 </Text>
               </Pressable>
@@ -208,7 +208,7 @@ export function RouteMapPreview({ coordinates, interactive = false, nativeID, te
   const endAddressLabel = interactive ? (endAddress?.label ?? (endAddressLoading ? 'Resolviendo dirección…' : null)) : null;
 
   return (
-    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-gray-200" nativeID={nativeID} testID={testID}>
+    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-line-light" nativeID={nativeID} testID={testID}>
       <Map
         attribution={false}
         doubleTapHoldZoom={false}

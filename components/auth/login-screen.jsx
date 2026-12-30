@@ -107,8 +107,8 @@ function LoginForm() {
 
   return (
     <>
-      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-2 text-2xl text-slate-900 dark:text-white" nativeID="login-screen-form-title" testID="login-screen-form-title">Iniciar sesión</Text>
-      <Text className="mb-8 text-sm text-slate-500 dark:text-slate-400" nativeID="login-screen-form-subtitle" testID="login-screen-form-subtitle">
+      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-2 text-2xl text-on-light dark:text-white" nativeID="login-screen-form-title" testID="login-screen-form-title">Iniciar sesión</Text>
+      <Text className="mb-8 text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-form-subtitle" testID="login-screen-form-subtitle">
         Ingresá tus credenciales para acceder a Paceron.
       </Text>
 
@@ -152,7 +152,7 @@ function LoginForm() {
         value={password}
         className="mb-6"
         trailing={
-          <Pressable accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} accessibilityRole="button" accessibilityState={{ checked: showPassword }} className="rounded-lg px-3 hover:bg-slate-100 dark:hover:bg-slate-800" onPress={() => setShowPassword((v) => !v)} nativeID="login-screen-password-toggle-button" testID="login-screen-password-toggle-button">
+          <Pressable accessibilityLabel={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} accessibilityRole="button" accessibilityState={{ checked: showPassword }} className="rounded-lg px-3 hover:bg-surface-light-3 dark:hover:bg-slate-800" onPress={() => setShowPassword((v) => !v)} nativeID="login-screen-password-toggle-button" testID="login-screen-password-toggle-button">
             <MaterialCommunityIcons
               color={colors.onSurfaceVariant}
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
@@ -171,16 +171,16 @@ function LoginForm() {
 
         {/* Forgot password */}
         <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push('/forgot-password')} nativeID="login-screen-forgot-password-button" testID="login-screen-forgot-password-button">
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="login-screen-forgot-password-label" testID="login-screen-forgot-password-label">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-forgot-password-label" testID="login-screen-forgot-password-label">
             ¿Olvidaste tu contraseña?
           </Text>
         </Pressable>
 
         {/* Register link */}
         <Pressable className="items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/register' : { pathname: '/register', params: { returnTo } })} nativeID="login-screen-register-link-button" testID="login-screen-register-link-button">
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="login-screen-register-link-label" testID="login-screen-register-link-label">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="login-screen-register-link-label" testID="login-screen-register-link-label">
             ¿No tenés cuenta?{' '}
-            <Text className="font-semibold text-[#3c6b12] dark:text-primary" nativeID="login-screen-register-link-emphasis" testID="login-screen-register-link-emphasis">Registrate</Text>
+            <Text className="font-semibold text-accent-deep dark:text-primary" nativeID="login-screen-register-link-emphasis" testID="login-screen-register-link-emphasis">Registrate</Text>
           </Text>
         </Pressable>
       </Animated.View>

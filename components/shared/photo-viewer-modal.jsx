@@ -63,20 +63,20 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
 
       <View accessibilityViewIsModal className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-container`} pointerEvents="box-none" testID={`${idPrefix}-container`}>
         <Pressable
-          className="w-full max-w-md overflow-hidden rounded-2xl bg-white dark:bg-surface"
+          className="w-full max-w-md overflow-hidden rounded-2xl bg-surface-light dark:bg-surface"
           nativeID={`${idPrefix}-card`}
           onPress={() => {}}
           testID={`${idPrefix}-card`}
         >
           {Boolean(title) && (
-            <View className="border-b border-slate-200 px-4 py-3 dark:border-slate-700" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-              <Text className="text-base font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={1} testID={`${idPrefix}-title`}>
+            <View className="border-b border-line-light px-4 py-3 dark:border-slate-700" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+              <Text className="text-base font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={1} testID={`${idPrefix}-title`}>
                 {title}
               </Text>
             </View>
           )}
 
-          <View className="aspect-square w-full items-center justify-center bg-slate-100 dark:bg-slate-800" nativeID={`${idPrefix}-image-wrapper`} testID={`${idPrefix}-image-wrapper`}>
+          <View className="aspect-square w-full items-center justify-center bg-surface-light-2 dark:bg-slate-800" nativeID={`${idPrefix}-image-wrapper`} testID={`${idPrefix}-image-wrapper`}>
             {showImage ? (
               <Image
                 accessibilityLabel={accessibilityLabel}
@@ -98,7 +98,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
             {editable && (
               <Pressable
                 accessibilityLabel="Cambiar foto"
-                className={`h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary px-4 hover:opacity-90 active:opacity-80 ${loading ? 'opacity-60' : ''}`}
+                className={`h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
                 disabled={loading}
                 nativeID={`${idPrefix}-change-button`}
                 onPress={handleChange}
@@ -109,7 +109,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
                 ) : (
                   <>
                     <MaterialCommunityIcons color={colors.onPrimary} name="camera" size={18} />
-                    <Text className="text-sm font-semibold text-[#111518]" nativeID={`${idPrefix}-change-label`} testID={`${idPrefix}-change-label`}>
+                    <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-change-label`} testID={`${idPrefix}-change-label`}>
                       Cambiar foto
                     </Text>
                   </>
@@ -120,7 +120,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
             {showRemove && (
               <Pressable
                 accessibilityLabel="Quitar foto"
-                className={`h-11 flex-row items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 px-4 hover:bg-red-100 active:opacity-80 dark:border-red-900 dark:bg-red-900/20 dark:hover:bg-red-900/30 ${loading ? 'opacity-60' : ''}`}
+                className={`h-11 flex-row items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 hover:bg-rose-100 active:opacity-80 dark:border-rose-900 dark:bg-rose-900/20 dark:hover:bg-rose-900/30 ${loading ? 'opacity-60' : ''}`}
                 disabled={loading}
                 nativeID={`${idPrefix}-remove-button`}
                 onPress={handleRemove}
@@ -131,7 +131,7 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
                 ) : (
                   <>
                     <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                    <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID={`${idPrefix}-remove-label`} testID={`${idPrefix}-remove-label`}>
+                    <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-remove-label`} testID={`${idPrefix}-remove-label`}>
                       Quitar
                     </Text>
                   </>
@@ -141,13 +141,13 @@ export function PhotoViewerModal({ visible, onClose, uri, editable = false, onCh
 
             <Pressable
               accessibilityLabel="Cerrar"
-              className="h-11 flex-row items-center justify-center gap-2 rounded-full bg-slate-100 px-4 hover:bg-slate-200 active:opacity-80 dark:bg-slate-800 dark:hover:bg-slate-700"
+              className="h-11 flex-row items-center justify-center gap-2 rounded-xl bg-surface-light-2 px-4 hover:bg-surface-light-3 active:opacity-80 dark:bg-slate-800 dark:hover:bg-slate-700"
               nativeID={`${idPrefix}-close-button`}
               onPress={onClose}
               testID={`${idPrefix}-close-button`}
             >
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>
                 Cerrar
               </Text>
             </Pressable>

@@ -35,12 +35,12 @@ function SectionErrorState({ idPrefix, message, onRetry }) {
       </Text>
       <Pressable
         accessibilityLabel="Reintentar"
-        className="h-9 self-start items-center justify-center rounded-full border border-slate-300 px-4 active:opacity-70 dark:border-slate-600"
+        className="h-9 self-start items-center justify-center rounded-xl border border-line-strong-light px-4 active:opacity-70 dark:border-slate-600"
         nativeID={`${idPrefix}-retry-button`}
         onPress={onRetry}
         testID={`${idPrefix}-retry-button`}
       >
-        <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-retry-label`} testID={`${idPrefix}-retry-label`}>
+        <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-retry-label`} testID={`${idPrefix}-retry-label`}>
           Reintentar
         </Text>
       </Pressable>
@@ -65,7 +65,7 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
   return (
     <Animated.View nativeID={`received-invitation-${slug}-exit`} style={exitStyle} testID={`received-invitation-${slug}-exit`}>
     <View
-      className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+      className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`received-invitation-${slug}`}
       testID={`received-invitation-${slug}`}
     >
@@ -77,21 +77,21 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
         onPress={onPreview}
         testID={`received-invitation-${slug}-team`}
       >
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`received-invitation-${slug}-team-label`} testID={`received-invitation-${slug}-team-label`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`received-invitation-${slug}-team-label`} testID={`received-invitation-${slug}-team-label`}>
           {invite.teamName ?? 'Equipo'}
         </Text>
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={16} />
       </Pressable>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`received-invitation-${slug}-meta`} testID={`received-invitation-${slug}-meta`}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`received-invitation-${slug}-meta`} testID={`received-invitation-${slug}-meta`}>
         {invite.inviterName ? `Invitado por ${invite.inviterName} · ` : 'Invitado '}
         {formatRelativeTime(invite.createdAt).toLowerCase()}
       </Text>
       {isPaid ? (
         <View className="mb-2 mt-1 flex-row items-baseline gap-1" nativeID={`received-invitation-${slug}-fee-row`} testID={`received-invitation-${slug}-fee-row`}>
-          <Text className="text-xs font-bold text-[#3c6b12] dark:text-primary" nativeID={`received-invitation-${slug}-fee`} testID={`received-invitation-${slug}-fee`}>
+          <Text className="text-xs font-bold text-accent-deep dark:text-primary" nativeID={`received-invitation-${slug}-fee`} testID={`received-invitation-${slug}-fee`}>
             {formatMonthlyFee(membershipFee)}
           </Text>
-          <Text className="text-[10px] font-medium text-slate-500 dark:text-slate-400" nativeID={`received-invitation-${slug}-fee-period`} testID={`received-invitation-${slug}-fee-period`}>
+          <Text className="text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`received-invitation-${slug}-fee-period`} testID={`received-invitation-${slug}-fee-period`}>
             /mes · se paga al aceptar
           </Text>
         </View>
@@ -100,7 +100,7 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
       )}
       <View className="flex-row gap-2" nativeID={`received-invitation-${slug}-actions`} testID={`received-invitation-${slug}-actions`}>
         <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80 disabled:opacity-60"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
           disabled={responding}
           nativeID={`received-invitation-${slug}-accept-button`}
           onPress={() => runExit(onAccept)}
@@ -109,14 +109,14 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
           {respondingAction === 'accept' ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
             <>
               <MaterialCommunityIcons color={colors.onPrimary} name="check" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`received-invitation-${slug}-accept-button-label`} testID={`received-invitation-${slug}-accept-button-label`}>
+              <Text className="text-xs font-semibold text-on-primary" nativeID={`received-invitation-${slug}-accept-button-label`} testID={`received-invitation-${slug}-accept-button-label`}>
                 Aceptar
               </Text>
             </>
           )}
         </Pressable>
         <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
           disabled={responding}
           nativeID={`received-invitation-${slug}-reject-button`}
           onPress={() => runExit(onReject)}
@@ -125,7 +125,7 @@ function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPr
           {respondingAction === 'reject' ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
             <>
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID={`received-invitation-${slug}-reject-button-label`} testID={`received-invitation-${slug}-reject-button-label`}>
+              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`received-invitation-${slug}-reject-button-label`} testID={`received-invitation-${slug}-reject-button-label`}>
                 Rechazar
               </Text>
             </>
@@ -147,28 +147,28 @@ function SentJoinRequestRow({ request, onCancel, cancelling }) {
   return (
     <Animated.View nativeID={`sent-join-request-${request.id}-exit`} style={exitStyle} testID={`sent-join-request-${request.id}-exit`}>
     <View
-      className="flex-row items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+      className="flex-row items-center justify-between gap-2 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`sent-join-request-${request.id}`}
       testID={`sent-join-request-${request.id}`}
     >
       <View className="flex-1" nativeID={`sent-join-request-${request.id}-info`} testID={`sent-join-request-${request.id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`sent-join-request-${request.id}-team`} testID={`sent-join-request-${request.id}-team`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`sent-join-request-${request.id}-team`} testID={`sent-join-request-${request.id}-team`}>
           {request.teamName ?? 'Equipo'}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`sent-join-request-${request.id}-status`} testID={`sent-join-request-${request.id}-status`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`sent-join-request-${request.id}-status`} testID={`sent-join-request-${request.id}-status`}>
           {STATUS_LABEL[request.status] ?? request.status} · {formatRelativeTime(request.createdAt).toLowerCase()}
         </Text>
       </View>
       {request.status === 'pending' && (
         <Pressable
-          className="h-9 flex-row items-center justify-center rounded-full border border-slate-200 px-3 hover:bg-slate-100 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="h-9 flex-row items-center justify-center rounded-xl border border-line-light px-3 hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
           disabled={cancelling}
           nativeID={`sent-join-request-${request.id}-cancel-button`}
           onPress={() => runExit(onCancel)}
           testID={`sent-join-request-${request.id}-cancel-button`}
         >
           {cancelling ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`sent-join-request-${request.id}-cancel-label`} testID={`sent-join-request-${request.id}-cancel-label`}>
+            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`sent-join-request-${request.id}-cancel-label`} testID={`sent-join-request-${request.id}-cancel-label`}>
               Cancelar
             </Text>
           )}
@@ -208,7 +208,7 @@ function MyJoinRequestsSection() {
       ) : error ? (
         <SectionErrorState idPrefix="my-join-requests" message="No pudimos cargar tus solicitudes." onRetry={refetch} />
       ) : requests.length === 0 ? (
-        <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="my-join-requests-empty" testID="my-join-requests-empty">
+        <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="my-join-requests-empty" testID="my-join-requests-empty">
           No enviaste solicitudes para unirte a ningún equipo.
         </Text>
       ) : (
@@ -251,24 +251,24 @@ function TrainerPendingRequestsSection() {
       ) : error ? (
         <SectionErrorState idPrefix="trainer-pending-requests" message="No pudimos cargar las solicitudes." onRetry={refetch} />
       ) : allPending.length === 0 ? (
-        <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-pending-requests-empty" testID="trainer-pending-requests-empty">
+        <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="trainer-pending-requests-empty" testID="trainer-pending-requests-empty">
           No tenés solicitudes de ingreso pendientes.
         </Text>
       ) : (
         <View className="gap-2" nativeID="trainer-pending-requests-list" testID="trainer-pending-requests-list">
           {allPending.map((request) => (
             <Pressable
-              className="flex-row items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+              className="flex-row items-center justify-between gap-2 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
               key={request.id}
               nativeID={`trainer-pending-request-${request.id}`}
               onPress={() => router.push(`/teams/${request.teamId}?tab=corredores`)}
               testID={`trainer-pending-request-${request.id}`}
             >
               <View className="flex-1" nativeID={`trainer-pending-request-${request.id}-info`} testID={`trainer-pending-request-${request.id}-info`}>
-                <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`trainer-pending-request-${request.id}-runner`} testID={`trainer-pending-request-${request.id}-runner`}>
+                <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`trainer-pending-request-${request.id}-runner`} testID={`trainer-pending-request-${request.id}-runner`}>
                   {request.runnerName ?? 'Corredor'}
                 </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`trainer-pending-request-${request.id}-team`} testID={`trainer-pending-request-${request.id}-team`}>
+                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`trainer-pending-request-${request.id}-team`} testID={`trainer-pending-request-${request.id}-team`}>
                   Quiere unirse a {request.teamName ?? 'tu equipo'}
                 </Text>
               </View>
@@ -357,14 +357,14 @@ function NotificationsScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="notifications-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="notifications-screen-scroll"
     >
       <ScreenCard nativeID="notifications-screen-container" testID="notifications-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="notifications-screen-header" testID="notifications-screen-header">
           <ScreenBackButton idPrefix="notifications-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="notifications-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="notifications-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="notifications-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="notifications-screen-title">
             Notificaciones
           </Text>
         </View>
@@ -377,7 +377,7 @@ function NotificationsScreenContent() {
           ) : invitationsError ? (
             <SectionErrorState idPrefix="received-invitations" message="No pudimos cargar las invitaciones." onRetry={refetchInvitations} />
           ) : myInvitations.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="received-invitations-empty" testID="received-invitations-empty">
+            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="received-invitations-empty" testID="received-invitations-empty">
               No tenés invitaciones pendientes.
             </Text>
           ) : (

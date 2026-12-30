@@ -23,19 +23,19 @@ export function FilterableSubtabs({ tabs, active, onChange, badges, scope, filte
           accessibilityLabel={expanded ? 'Ocultar filtros' : 'Mostrar filtros'}
           accessibilityRole="button"
           accessibilityState={{ expanded }}
-          className="flex-row items-center gap-1 rounded-full px-2.5 py-1 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+          className="flex-row items-center gap-1 rounded-xl px-2.5 py-1 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
           nativeID={`${scope}-filter-toggle`}
           onPress={() => setExpanded((v) => !v)}
           testID={`${scope}-filter-toggle`}
         >
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="filter-variant" size={18} />
           {filterCount > 0 && (
-            <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${scope}-filter-count`} testID={`${scope}-filter-count`}>{filterCount}</Text>
+            <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID={`${scope}-filter-count`} testID={`${scope}-filter-count`}>{filterCount}</Text>
           )}
         </Pressable>
       </View>
       <Collapsible expanded={expanded} idPrefix={`${scope}-filters`}>
-        <View className="mt-3 rounded-xl bg-slate-100 p-3 shadow-sm dark:bg-surface-2" nativeID={`${scope}-filter-panel`} testID={`${scope}-filter-panel`}>
+        <View className="mt-3 rounded-xl bg-surface-light-2 p-3 dark:bg-surface-2" nativeID={`${scope}-filter-panel`} testID={`${scope}-filter-panel`}>
           {filterContent}
         </View>
       </Collapsible>

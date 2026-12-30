@@ -44,7 +44,7 @@ function StatusBadge({ status, hasDebt }) {
   return (
     <View className={`flex-row items-center gap-2 self-start rounded-full border px-3 py-1.5 ${meta.className}`} nativeID="team-subscription-status-badge" testID="team-subscription-status-badge">
       <MaterialCommunityIcons color={meta.color} name={meta.icon} size={15} />
-      <Text className={`text-xs font-semibold uppercase tracking-wide ${meta.textClassName}`} nativeID="team-subscription-status-badge-label" testID="team-subscription-status-badge-label">
+      <Text className={`text-xs font-semibold ${meta.textClassName}`} nativeID="team-subscription-status-badge-label" testID="team-subscription-status-badge-label">
         {meta.label}
       </Text>
     </View>
@@ -54,10 +54,10 @@ function StatusBadge({ status, hasDebt }) {
 function DetailRow({ id, label, value }) {
   return (
     <View className="flex-row items-baseline justify-between gap-3 py-2" nativeID={`team-subscription-detail-${id}`} testID={`team-subscription-detail-${id}`}>
-      <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`team-subscription-detail-${id}-label`} testID={`team-subscription-detail-${id}-label`}>
+      <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`team-subscription-detail-${id}-label`} testID={`team-subscription-detail-${id}-label`}>
         {label}
       </Text>
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`team-subscription-detail-${id}-value`} testID={`team-subscription-detail-${id}-value`}>
+      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`team-subscription-detail-${id}-value`} testID={`team-subscription-detail-${id}-value`}>
         {value}
       </Text>
     </View>
@@ -184,7 +184,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="team-subscription-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="team-subscription-screen-scroll"
     >
@@ -192,15 +192,15 @@ function TeamSubscriptionScreenContent({ teamId }) {
       <ScreenCard nativeID="team-subscription-screen-card" testID="team-subscription-screen-card">
         <View className="mb-6 flex-row items-center gap-2" nativeID="team-subscription-screen-header" testID="team-subscription-screen-header">
           <ScreenBackButton idPrefix="team-subscription-screen-back" onPress={() => router.replace(`/teams/${teamId}`)} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="team-subscription-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-subscription-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="team-subscription-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-subscription-screen-title">
             Mi cuota
           </Text>
         </View>
 
         {confirming && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-transparent dark:bg-surface-2" nativeID="team-subscription-confirming-banner" testID="team-subscription-confirming-banner">
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="team-subscription-confirming-banner" testID="team-subscription-confirming-banner">
             <ActivityIndicator color="#8cc63e" />
-            <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="team-subscription-confirming-banner-label" testID="team-subscription-confirming-banner-label">
+            <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="team-subscription-confirming-banner-label" testID="team-subscription-confirming-banner-label">
               Confirmando pago…
             </Text>
           </View>
@@ -222,7 +222,7 @@ function TeamSubscriptionScreenContent({ teamId }) {
               </View>
             </SkeletonPulse>
           ) : isFree ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
+            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-free" testID="team-subscription-screen-free">
               Este equipo no tiene cuota mensual — tu membresía no requiere ningún pago.
             </Text>
           ) : (
@@ -230,15 +230,15 @@ function TeamSubscriptionScreenContent({ teamId }) {
               <StatusBadge hasDebt={hasDebt} status={status} />
 
               <View className="mt-4 flex-row items-baseline gap-1" nativeID="team-subscription-screen-price-row" testID="team-subscription-screen-price-row">
-                <Text className="text-2xl font-bold text-[#3c6b12] dark:text-primary" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
+                <Text className="text-2xl font-bold text-accent-deep dark:text-primary" nativeID="team-subscription-screen-price" testID="team-subscription-screen-price">
                   {formatMonthlyFee(membershipFee)}
                 </Text>
-                <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
+                <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-price-period" testID="team-subscription-screen-price-period">
                   /mes
                 </Text>
               </View>
 
-              <View className="mt-4 border-t border-slate-100 pt-2 dark:border-slate-800" nativeID="team-subscription-screen-details" testID="team-subscription-screen-details">
+              <View className="mt-4 border-t border-line-light pt-2 dark:border-slate-800" nativeID="team-subscription-screen-details" testID="team-subscription-screen-details">
                 <DetailRow id="paid" label="Cuotas pagadas" value={String(paidInstallments)} />
                 {nextInstallment && (
                   <DetailRow id="installment" label="Próxima cuota" value={`#${nextInstallment.installmentNumber} · ${formatArs(nextInstallment.installmentAmount)}`} />
@@ -256,25 +256,25 @@ function TeamSubscriptionScreenContent({ teamId }) {
 
               {nextInstallment ? (
                 <Pressable
-                  className={`mt-5 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${starting || confirming ? 'opacity-60' : ''}`}
+                  className={`mt-5 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${starting || confirming ? 'opacity-60' : ''}`}
                   disabled={starting || confirming}
                   nativeID="team-subscription-screen-pay-button"
                   onPress={startCheckout}
                   testID="team-subscription-screen-pay-button"
                 >
                   {starting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-subscription-screen-pay-button-label" testID="team-subscription-screen-pay-button-label">
+                    <Text className="text-xs font-semibold text-on-primary" nativeID="team-subscription-screen-pay-button-label" testID="team-subscription-screen-pay-button-label">
                       {isFirstPayment ? 'Completar primer pago' : 'Pagar cuota'}
                     </Text>
                   )}
                 </Pressable>
               ) : isActive ? (
-                <Text className="mt-4 text-sm text-slate-500 dark:text-slate-400" nativeID="team-subscription-screen-nothing-due" testID="team-subscription-screen-nothing-due">
+                <Text className="mt-4 text-sm text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-nothing-due" testID="team-subscription-screen-nothing-due">
                   No tenés cuotas pendientes por ahora.
                 </Text>
               ) : null}
 
-              <Text className="mt-4 text-xs leading-5 text-slate-500 dark:text-slate-400" nativeID="team-subscription-screen-recipient-hint" testID="team-subscription-screen-recipient-hint">
+              <Text className="mt-4 text-xs leading-5 text-muted-light dark:text-slate-400" nativeID="team-subscription-screen-recipient-hint" testID="team-subscription-screen-recipient-hint">
                 Tu pago va a la cuenta de Mercado Pago del entrenador del equipo.
               </Text>
             </View>

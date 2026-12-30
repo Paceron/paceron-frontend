@@ -35,15 +35,15 @@ export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, 
     <Modal animationType="fade" nativeID="bulk-delete-exercises-modal" onRequestClose={handleCancel} testID="bulk-delete-exercises-modal" transparent visible={visible}>
       <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="bulk-delete-exercises-modal-container" testID="bulk-delete-exercises-modal-container">
         <Pressable className="absolute inset-0" nativeID="bulk-delete-exercises-modal-backdrop" onPress={handleCancel} testID="bulk-delete-exercises-modal-backdrop" />
-        <View className="w-full max-w-md rounded-2xl border border-red-300 bg-white p-6 shadow-xl dark:border-red-900/50 dark:bg-surface" nativeID="bulk-delete-exercises-modal-card" testID="bulk-delete-exercises-modal-card">
+        <View className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="bulk-delete-exercises-modal-card" testID="bulk-delete-exercises-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="bulk-delete-exercises-modal-header" testID="bulk-delete-exercises-modal-header">
             <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={20} />
-            <Text className="text-lg font-bold text-red-700 dark:text-red-400" nativeID="bulk-delete-exercises-modal-title" testID="bulk-delete-exercises-modal-title">
+            <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="bulk-delete-exercises-modal-title" testID="bulk-delete-exercises-modal-title">
               Eliminar {items.length} ejercicio{items.length === 1 ? '' : 's'}
             </Text>
           </View>
 
-          <Text className="mb-4 text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="bulk-delete-exercises-modal-description" testID="bulk-delete-exercises-modal-description">
+          <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="bulk-delete-exercises-modal-description" testID="bulk-delete-exercises-modal-description">
             Esta acción no se puede deshacer.
           </Text>
 
@@ -69,16 +69,16 @@ export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, 
 
           <View className="flex-row gap-3" nativeID="bulk-delete-exercises-modal-actions" testID="bulk-delete-exercises-modal-actions">
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={loading}
               nativeID="bulk-delete-exercises-modal-cancel-button"
               onPress={handleCancel}
               testID="bulk-delete-exercises-modal-cancel-button"
             >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="bulk-delete-exercises-modal-cancel-label" testID="bulk-delete-exercises-modal-cancel-label">Cancelar</Text>
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="bulk-delete-exercises-modal-cancel-label" testID="bulk-delete-exercises-modal-cancel-label">Cancelar</Text>
             </Pressable>
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full bg-red-600 hover:opacity-90 active:opacity-80 disabled:opacity-50"
+              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 hover:opacity-90 active:opacity-80 disabled:opacity-50"
               disabled={loading || (hasUsage && !understood)}
               nativeID="bulk-delete-exercises-modal-confirm-button"
               onPress={handleConfirm}
@@ -87,7 +87,7 @@ export function BulkDeleteExercisesModal({ visible, items, withUsage, onCancel, 
               {loading ? (
                 <ActivityIndicator color="#ffffff" size="small" />
               ) : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="bulk-delete-exercises-modal-confirm-label" testID="bulk-delete-exercises-modal-confirm-label">Eliminar</Text>
+                <Text className="text-sm font-semibold text-white" nativeID="bulk-delete-exercises-modal-confirm-label" testID="bulk-delete-exercises-modal-confirm-label">Eliminar</Text>
               )}
             </Pressable>
           </View>

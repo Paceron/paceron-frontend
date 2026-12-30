@@ -45,7 +45,7 @@ function CancelledCard({ session, onPress }) {
 
   return (
     <Pressable
-      className="relative flex-row items-center overflow-hidden rounded-2xl bg-red-600 p-4 hover:opacity-90 active:opacity-90 dark:bg-red-800"
+      className="relative flex-row items-center overflow-hidden rounded-2xl bg-red-600 p-4 hover:opacity-90 active:opacity-90 dark:bg-rose-800"
       nativeID={idPrefix}
       onPress={onPress}
       testID={idPrefix}
@@ -55,7 +55,7 @@ function CancelledCard({ session, onPress }) {
       </View>
 
       <View className="flex-1 pr-3" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-white/80" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+        <Text className="text-xs font-semibold text-white/80" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
           Cancelado · {formatDisplayDate(session.date)}
         </Text>
         <Text className="mt-0.5 text-sm font-bold text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
@@ -125,8 +125,8 @@ export function NextTrainingBannerView({ state }) {
           propósito, es una card-CTA real que lleva a "Iniciar
           entrenamiento", no una card informativa más. */}
       {loading && (
-        <View className="items-center justify-center rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="next-training-banner-loading" testID="next-training-banner-loading">
-          <ActivityIndicator color={colors.primary} nativeID="next-training-banner-loading-indicator" testID="next-training-banner-loading-indicator" />
+        <View className="items-center justify-center rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="next-training-banner-loading" testID="next-training-banner-loading">
+          <ActivityIndicator color={colors.accent} nativeID="next-training-banner-loading-indicator" testID="next-training-banner-loading-indicator" />
         </View>
       )}
 
@@ -135,8 +135,8 @@ export function NextTrainingBannerView({ state }) {
         En un futuro se podra ver un componente para redirigir a la busqueda de equipos o a la asignacion de entrenamientos segun el rol.
       */}
       {/* {!loading && !nextTraining && (
-        <View className="items-center justify-center rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="next-training-banner-empty" testID="next-training-banner-empty">
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="next-training-banner-empty-label" testID="next-training-banner-empty-label">
+        <View className="items-center justify-center rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="next-training-banner-empty" testID="next-training-banner-empty">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="next-training-banner-empty-label" testID="next-training-banner-empty-label">
             No tenés entrenamientos programados.
           </Text>
         </View>
@@ -441,7 +441,7 @@ function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFe
 
   return (
     <Pressable
-      className="relative overflow-hidden rounded-2xl bg-green-200 shadow-sm hover:opacity-90 active:opacity-90 dark:bg-green-800"
+      className="relative overflow-hidden rounded-2xl bg-green-200 hover:opacity-90 active:opacity-90 dark:bg-green-800"
       nativeID={idPrefix}
       onPress={onPress}
       style={isCarousel && uniformHeight > 0 ? { height: uniformHeight } : undefined}
@@ -470,11 +470,11 @@ function NextTrainingHeroCard({ session, onPress, colorScheme, bounceStyle, isFe
             testID={`${idPrefix}-reveal`}
           >
             <View className="mb-1 flex-row items-center gap-1" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
-              <Text className="text-[10px] font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
+              <Text className="text-[11px] font-semibold text-on-light dark:text-slate-300" nativeID={`${idPrefix}-kicker`} testID={`${idPrefix}-kicker`}>
                 Siguiente entrenamiento
               </Text>
               {isCarousel ? (
-                <Text className="text-[10px] font-bold uppercase tracking-wide text-green-900 dark:text-green-100" nativeID={`${idPrefix}-position`} testID={`${idPrefix}-position`}>
+                <Text className="text-[11px] font-bold text-green-900 dark:text-green-100" nativeID={`${idPrefix}-position`} testID={`${idPrefix}-position`}>
                   {`(${carousel.currentIndex + 1}/${carousel.total})`}
                 </Text>
               ) : null}

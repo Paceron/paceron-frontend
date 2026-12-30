@@ -188,14 +188,14 @@ export function CreateCompetitionModal({ visible, onClose, onSubmit, members, gr
           />
           <View className="absolute inset-0 items-center justify-center px-4" nativeID="create-competition-modal-card-wrap" pointerEvents="box-none" testID="create-competition-modal-card-wrap">
           <View
-            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface"
+            className="w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface"
             nativeID="create-competition-modal-card"
             style={{ height: modalHeight, maxHeight: modalHeight }}
             testID="create-competition-modal-card"
           >
             <View className="mb-4 shrink-0 flex-row items-center gap-2" nativeID="create-competition-modal-header" testID="create-competition-modal-header">
-              <MaterialCommunityIcons color={colors.primary} name="sword-cross" size={20} />
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="create-competition-modal-title" testID="create-competition-modal-title">
+              <MaterialCommunityIcons color={colors.accent} name="sword-cross" size={20} />
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-competition-modal-title" testID="create-competition-modal-title">
                 Nueva competencia
               </Text>
             </View>
@@ -259,7 +259,7 @@ export function CreateCompetitionModal({ visible, onClose, onSubmit, members, gr
                   />
                 )}
 
-                <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="create-competition-modal-participants-label" testID="create-competition-modal-participants-label">
+                <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="create-competition-modal-participants-label" testID="create-competition-modal-participants-label">
                   Participantes ({selectedIds.length})
                 </Text>
                 <View className="gap-1" nativeID="create-competition-modal-participants-list" testID="create-competition-modal-participants-list">
@@ -267,14 +267,14 @@ export function CreateCompetitionModal({ visible, onClose, onSubmit, members, gr
                     const checked = selectedIds.includes(member.userId);
                     return (
                       <Pressable
-                        className="flex-row items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+                        className="flex-row items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
                         key={member.userId}
                         nativeID={`create-competition-modal-member-${member.userId}`}
                         onPress={() => toggleMember(member.userId)}
                         testID={`create-competition-modal-member-${member.userId}`}
                       >
-                        <MaterialCommunityIcons color={checked ? colors.primary : colors.onSurfaceVariant} name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} />
-                        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`create-competition-modal-member-${member.userId}-name`} testID={`create-competition-modal-member-${member.userId}-name`}>
+                        <MaterialCommunityIcons color={checked ? colors.accent : colors.onSurfaceVariant} name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={18} />
+                        <Text className="text-sm text-on-light dark:text-slate-200" nativeID={`create-competition-modal-member-${member.userId}-name`} testID={`create-competition-modal-member-${member.userId}-name`}>
                           {member.name}
                         </Text>
                       </Pressable>
@@ -288,30 +288,30 @@ export function CreateCompetitionModal({ visible, onClose, onSubmit, members, gr
                 2026-10-15: "mueve el espacio reservado a errores abajo de
                 todo del form por encima de los botones de cancelar/crear". */}
             {error && (
-              <Text className="mt-3 shrink-0 text-xs text-red-600 dark:text-red-400" nativeID="create-competition-modal-error" testID="create-competition-modal-error">
+              <Text className="mt-3 shrink-0 text-xs text-rose-700 dark:text-rose-400" nativeID="create-competition-modal-error" testID="create-competition-modal-error">
                 {error}
               </Text>
             )}
 
             <View className="mt-3 shrink-0 flex-row gap-3" nativeID="create-competition-modal-actions" testID="create-competition-modal-actions">
               <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
                 disabled={submitting}
                 nativeID="create-competition-modal-cancel-button"
                 onPress={handleClose}
                 testID="create-competition-modal-cancel-button"
               >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="create-competition-modal-cancel-label" testID="create-competition-modal-cancel-label">Cancelar</Text>
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-competition-modal-cancel-label" testID="create-competition-modal-cancel-label">Cancelar</Text>
               </Pressable>
               <Pressable
-                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
                 disabled={submitting}
                 nativeID="create-competition-modal-confirm-button"
                 onPress={handleSubmit}
                 testID="create-competition-modal-confirm-button"
               >
                 {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-competition-modal-confirm-label" testID="create-competition-modal-confirm-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-competition-modal-confirm-label" testID="create-competition-modal-confirm-label">
                     Crear
                   </Text>
                 )}

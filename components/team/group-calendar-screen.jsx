@@ -142,14 +142,14 @@ function CalendarDayCell({ date, state, isToday, isPast, assignments, containerR
   const borderClass = isOtherMonth
     ? `${hoverFx} border-2 border-transparent bg-transparent`
     : selected
-      ? `${hoverFx} border-4 border-primary bg-transparent`
+      ? `${hoverFx} border-4 border-accent-deep dark:border-primary bg-transparent`
       : isMenuOpen
         ? `${hoverFx} border-4 border-blue-200 bg-blue-100 dark:border-blue-600 dark:bg-blue-500`
         : isToday
-          ? `${hoverFx} border-2 border-dashed border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
+          ? `${hoverFx} border-2 border-dashed border-accent-deep dark:border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
           : isPlainFilledDay
             ? `${hoverFx} border-2 ${KIND_FILLED_CLASS[representative.kind] ?? KIND_FILLED_CLASS.other} dark:hover:bg-opacity-60`
-            : `${hoverFx} border-2 border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
+            : `${hoverFx} border-2 border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
 
   const cell = (
     <Pressable
@@ -162,14 +162,14 @@ function CalendarDayCell({ date, state, isToday, isPast, assignments, containerR
       testID={`group-calendar-day-${date.dateString}`}
     >
       <Text
-        className={`text-base font-bold ${isOtherMonth ? 'text-slate-300 dark:text-slate-600' : isToday ? 'font-bold text-green-900 dark:text-primary' : 'text-slate-700 dark:text-slate-200'}`}
+        className={`text-base font-bold ${isOtherMonth ? 'text-faint-light dark:text-slate-600' : isToday ? 'font-bold text-green-900 dark:text-primary' : 'text-on-light dark:text-slate-200'}`}
         nativeID={`group-calendar-day-${date.dateString}-label`}
         testID={`group-calendar-day-${date.dateString}-label`}
       >
         {date.day}
       </Text>
       {pending && (
-        <ActivityIndicator color={colors.primary} nativeID={`group-calendar-day-${date.dateString}-pending`} size="small" testID={`group-calendar-day-${date.dateString}-pending`} />
+        <ActivityIndicator color={colors.accent} nativeID={`group-calendar-day-${date.dateString}-pending`} size="small" testID={`group-calendar-day-${date.dateString}-pending`} />
       )}
       {!pending && hasContent && (
         <CalendarAssignmentDots
@@ -183,7 +183,7 @@ function CalendarDayCell({ date, state, isToday, isPast, assignments, containerR
           dotSize={12}
           idPrefix={`group-calendar-day-${date.dateString}`}
           iconSize={16}
-          presencialIconColor={isPlainFilledDay ? (isDark ? '#f0fff0' : '#006400') : colors.primary}
+          presencialIconColor={isPlainFilledDay ? (isDark ? '#f0fff0' : '#006400') : colors.accent}
         />
       )}
       {!pending && closedForSelection && !isOtherMonth && (
@@ -400,16 +400,16 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
   if (!loadingGroups && !group) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="group-calendar-not-found" testID="group-calendar-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="group-calendar-not-found-label" testID="group-calendar-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="group-calendar-not-found-label" testID="group-calendar-not-found-label">
           No encontramos este grupo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="group-calendar-not-found-back-button"
           onPress={() => router.back()}
           testID="group-calendar-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-not-found-back-button-label" testID="group-calendar-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-not-found-back-button-label" testID="group-calendar-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -424,25 +424,25 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="group-calendar-screen-scroll"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         showsVerticalScrollIndicator={false}
         testID="group-calendar-screen-scroll"
       >
       <ScreenCard nativeID="group-calendar-screen-container" testID="group-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="group-calendar-screen-header" testID="group-calendar-screen-header">
           <ScreenBackButton idPrefix="group-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="group-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="group-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-screen-title">
             Calendario de {group?.name ?? '...'}
           </Text>
           {selectionActive ? (
             <View className="ml-auto flex-row items-center gap-2" nativeID="group-calendar-screen-selection-bar" testID="group-calendar-screen-selection-bar">
-              <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">
+              <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="group-calendar-screen-selection-count" testID="group-calendar-screen-selection-count">
                 {selectedDates.size} seleccionado{selectedDates.size === 1 ? '' : 's'}
               </Text>
               <IconTooltip idPrefix="group-calendar-screen-bulk-clear-button-tooltip" label="Vaciar en lote">
                 <Pressable
                   accessibilityLabel="Vaciar en lote"
-                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
+                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
                   disabled={selectionClosedClass === true || isBulkClearing}
                   nativeID="group-calendar-screen-bulk-clear-button"
                   onPress={handleBulkClear}
@@ -454,7 +454,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
               <IconTooltip idPrefix="group-calendar-screen-bulk-edit-button-tooltip" label="Editar en lote">
                 <Pressable
                   accessibilityLabel="Editar en lote"
-                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
+                  className={`h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800 ${selectionClosedClass === true ? 'opacity-40' : ''}`}
                   disabled={selectionClosedClass === true}
                   nativeID="group-calendar-screen-bulk-edit-button"
                   onPress={() => setBulkEditModalVisible(true)}
@@ -466,7 +466,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
               <IconTooltip idPrefix="group-calendar-screen-selection-exit-button-tooltip" label="Salir de selección">
                 <Pressable
                   accessibilityLabel="Salir de selección"
-                  className="h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800"
                   nativeID="group-calendar-screen-selection-exit-button"
                   onPress={handleExitSelection}
                   testID="group-calendar-screen-selection-exit-button"
@@ -489,14 +489,14 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
           <View className="mb-4 flex-row flex-wrap gap-2" nativeID="group-calendar-catalog-links" testID="group-calendar-catalog-links">
             {CATALOG_QUICK_LINKS.map((link) => (
               <Pressable
-                className="flex-row items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 hover:bg-slate-50 active:opacity-70 dark:border-slate-700 dark:bg-surface dark:hover:bg-slate-800"
+                className="flex-row items-center gap-1.5 rounded-xl border border-line-light bg-surface-light px-3 py-1.5 hover:bg-surface-light-2 active:opacity-70 dark:border-slate-700 dark:bg-surface dark:hover:bg-slate-800"
                 key={link.id}
                 nativeID={`group-calendar-catalog-link-${link.id}`}
                 onPress={() => router.push(`/training-plans?tab=${link.id}`)}
                 testID={`group-calendar-catalog-link-${link.id}`}
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name={link.icon} size={14} />
-                <Text className="text-xs font-medium text-slate-600 dark:text-slate-300" nativeID={`group-calendar-catalog-link-${link.id}-label`} testID={`group-calendar-catalog-link-${link.id}-label`}>
+                <Text className="text-xs font-medium text-muted-light dark:text-slate-300" nativeID={`group-calendar-catalog-link-${link.id}-label`} testID={`group-calendar-catalog-link-${link.id}-label`}>
                   {link.label}
                 </Text>
               </Pressable>
@@ -507,7 +507,7 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
         <CalendarKindLegend counts={monthCounts} idPrefix="group-calendar-kind-legend" />
 
         <View
-          className="relative mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-2 dark:border-transparent dark:bg-surface"
+          className="relative mt-4 rounded-2xl border border-line-light bg-surface-light-2 p-2 dark:border-transparent dark:bg-surface"
           nativeID="group-calendar-month-view"
           testID="group-calendar-month-view"
         >
@@ -548,33 +548,33 @@ function GroupCalendarScreenContent({ teamId, groupId }) {
                 calendarBackground: 'transparent',
                 textSectionTitleColor: colors.onSurfaceVariant,
                 monthTextColor: colors.onSurface,
-                arrowColor: colors.primary,
-                todayTextColor: colors.primary,
+                arrowColor: colors.accent,
+                todayTextColor: colors.accent,
                 textDisabledColor: colors.onSurfaceVariant,
                 textMonthFontFamily: 'Orbitron_700Bold',
               }}
             />
           </CalendarFadeIn>
-          {loadingDays && <CalendarLoadingSkeleton idPrefix="group-calendar-month" surfaceClassName="bg-slate-50 dark:bg-surface" />}
+          {loadingDays && <CalendarLoadingSkeleton idPrefix="group-calendar-month" surfaceClassName="bg-surface-light-2 dark:bg-surface" />}
         </View>
 
         {groups.length > 1 && (
           <View className="mt-4" nativeID="group-calendar-switch-group-section" testID="group-calendar-switch-group-section">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="group-calendar-switch-group-label" testID="group-calendar-switch-group-label">
+            <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="group-calendar-switch-group-label" testID="group-calendar-switch-group-label">
               Cambiar de grupo
             </Text>
             <View className="flex-row flex-wrap gap-2" nativeID="group-calendar-switch-group-list" testID="group-calendar-switch-group-list">
               {groups.filter((item) => item.id !== groupId).map((item) => (
                 <Pressable
                   accessibilityRole="button"
-                  className="flex-row items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 active:opacity-70 dark:border-slate-700 dark:bg-surface"
+                  className="flex-row items-center gap-1.5 rounded-xl border border-line-light bg-surface-light px-3 py-1.5 active:opacity-70 dark:border-slate-700 dark:bg-surface"
                   key={item.id}
                   nativeID={`group-calendar-switch-group-${item.id}`}
                   onPress={() => router.push(`/teams/${teamId}/groups/${item.id}/calendar`)}
                   testID={`group-calendar-switch-group-${item.id}`}
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={14} />
-                  <Text className="text-xs font-medium text-slate-700 dark:text-slate-200" nativeID={`group-calendar-switch-group-${item.id}-label`} testID={`group-calendar-switch-group-${item.id}-label`}>
+                  <Text className="text-xs font-medium text-on-light dark:text-slate-200" nativeID={`group-calendar-switch-group-${item.id}-label`} testID={`group-calendar-switch-group-${item.id}-label`}>
                     {item.name}
                   </Text>
                 </Pressable>

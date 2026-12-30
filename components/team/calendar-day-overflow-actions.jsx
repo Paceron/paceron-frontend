@@ -1,15 +1,15 @@
 import { Pressable, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-const MENU_CLASS = 'flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800';
+const MENU_CLASS = 'flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800';
 // Pill: mismo lenguaje visual que Editar/Estampar en GroupDayContentModal
 // (icono+texto centrado, borde redondeado) -- a diferencia de MENU_CLASS
 // (fila de dropdown, texto a la izquierda). Sin ancho propio -- el caller
 // decide 2 columnas (desktop, `w-[48%]`) o 1 sola apilada (mobile/web
 // angosta, `w-full`, texto largo como "Desplazar desde acá" no entraba en
 // 48% de un modal angosto, 2026-11-11) vía `pillWidthClass`.
-const PILL_BASE_CLASS = 'h-9 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 px-2 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800';
-const PILL_TEXT_CLASS = 'text-xs font-semibold uppercase tracking-wide';
+const PILL_BASE_CLASS = 'h-9 flex-row items-center justify-center gap-1.5 rounded-full border border-line-light px-2 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800';
+const PILL_TEXT_CLASS = 'text-xs font-semibold';
 
 // Las 4 acciones menos frecuentes de un día del calendario de grupo --
 // compartidas entre CalendarDayMenu (día vacío/descanso, dropdown anclado
@@ -33,7 +33,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
           testID={`${idPrefix}-clear`}
         >
           <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-          <Text className={`${textClass} text-red-600 dark:text-red-400`} nativeID={`${idPrefix}-clear-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-clear-label`}>
+          <Text className={`${textClass} text-rose-700 dark:text-rose-400`} nativeID={`${idPrefix}-clear-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-clear-label`}>
             Vaciar día
           </Text>
         </Pressable>
@@ -60,7 +60,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
         testID={`${idPrefix}-select`}
       >
         <MaterialCommunityIcons color="#64748b" name="checkbox-marked-outline" size={16} />
-        <Text className={`${textClass} text-slate-700 dark:text-slate-200`} nativeID={`${idPrefix}-select-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-select-label`}>
+        <Text className={`${textClass} text-on-light dark:text-slate-200`} nativeID={`${idPrefix}-select-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-select-label`}>
           Seleccionar
         </Text>
       </Pressable>
@@ -72,7 +72,7 @@ export function CalendarDayOverflowActions({ hasContent, closed, isTraining, onC
         testID={`${idPrefix}-shift`}
       >
         <MaterialCommunityIcons color="#64748b" name="arrow-right-bold-outline" size={16} />
-        <Text className={`${textClass} text-slate-700 dark:text-slate-200`} nativeID={`${idPrefix}-shift-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-shift-label`}>
+        <Text className={`${textClass} text-on-light dark:text-slate-200`} nativeID={`${idPrefix}-shift-label`} numberOfLines={isPill ? 1 : undefined} testID={`${idPrefix}-shift-label`}>
           Desplazar desde acá
         </Text>
       </Pressable>

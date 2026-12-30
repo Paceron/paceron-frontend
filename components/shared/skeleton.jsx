@@ -34,7 +34,7 @@ export function SkeletonBlock({ width, height, rounded = 'rounded-lg', className
   const shimmerStyle = useShimmer();
   return (
     <Animated.View
-      className={`bg-slate-200 dark:bg-slate-700 ${rounded} ${className}`}
+      className={`bg-surface-light-3 dark:bg-slate-700 ${rounded} ${className}`}
       nativeID={nativeID}
       // `style` además del className: hay casos (ver CLAUDE.md, "Quirks
       // conocidos") donde className no se aplica a un Animated.View de

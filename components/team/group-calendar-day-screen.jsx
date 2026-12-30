@@ -329,16 +329,16 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   if (!group) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="group-calendar-day-not-found" testID="group-calendar-day-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="group-calendar-day-not-found-label" testID="group-calendar-day-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="group-calendar-day-not-found-label" testID="group-calendar-day-not-found-label">
           No encontramos este grupo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="group-calendar-day-not-found-back-button"
           onPress={() => router.back()}
           testID="group-calendar-day-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-not-found-back-button-label" testID="group-calendar-day-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-day-not-found-back-button-label" testID="group-calendar-day-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -359,7 +359,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
         <ScreenCard nativeID="group-calendar-day-screen-container" testID="group-calendar-day-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="group-calendar-day-screen-header" testID="group-calendar-day-screen-header">
             <ScreenBackButton idPrefix="group-calendar-day-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-slate-900 dark:text-white" nativeID="group-calendar-day-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-day-screen-title">
+            <Text className="text-xl text-on-light dark:text-white" nativeID="group-calendar-day-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-day-screen-title">
               {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
             </Text>
           </View>
@@ -369,19 +369,19 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
             <View className="mt-4 flex-row gap-3" nativeID="group-calendar-day-screen-toolbar" testID="group-calendar-day-screen-toolbar">
               <Pressable
-                className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-primary px-3 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15 ${!isCreatingNew ? '' : 'bg-primary-tint dark:bg-primary/15'}`}
+                className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-accent-deep dark:border-primary px-3 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15 ${!isCreatingNew ? '' : 'bg-primary-tint dark:bg-primary/15'}`}
                 nativeID="group-calendar-day-screen-add-button"
                 onPress={handleStartNew}
                 testID="group-calendar-day-screen-add-button"
               >
-                <MaterialCommunityIcons color={colors.primary} name="plus" size={16} />
-                <Text className="text-xs font-semibold uppercase tracking-wide text-primary" nativeID="group-calendar-day-screen-add-button-label" testID="group-calendar-day-screen-add-button-label">
+                <MaterialCommunityIcons color={colors.accent} name="plus" size={16} />
+                <Text className="text-xs font-semibold text-primary" nativeID="group-calendar-day-screen-add-button-label" testID="group-calendar-day-screen-add-button-label">
                   Nueva asignación
                 </Text>
               </Pressable>
               {assignments.length > 0 && !closed && (
                 <Pressable
-                  className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-red-300 hover:bg-red-50 active:opacity-70 dark:border-red-800 dark:hover:bg-red-900/20 ${isClearingDay ? 'opacity-60' : ''}`}
+                  className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-rose-300 hover:bg-rose-50 active:opacity-70 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isClearingDay ? 'opacity-60' : ''}`}
                   disabled={isClearingDay}
                   nativeID="group-calendar-day-clear-button"
                   onPress={handleClearDay}
@@ -392,7 +392,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                   ) : (
                     <>
                       <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-                      <Text className="text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
+                      <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
                         Vaciar día
                       </Text>
                     </>
@@ -412,13 +412,13 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {closed && (
                 <View
-                  className="mb-4 flex-row items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900"
+                  className="mb-4 flex-row items-start gap-2 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900"
                   nativeID="group-calendar-day-closed-banner"
                   testID="group-calendar-day-closed-banner"
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={16} />
                   <Text
-                    className="flex-1 text-xs text-slate-500 dark:text-slate-400"
+                    className="flex-1 text-xs text-muted-light dark:text-slate-400"
                     nativeID="group-calendar-day-closed-banner-label"
                     testID="group-calendar-day-closed-banner-label"
                   >
@@ -429,7 +429,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
               )}
 
               {error && (
-                <Text className="mb-4 text-xs text-red-500 dark:text-red-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
+                <Text className="mb-4 text-xs text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
               )}
 
               {collisionConflicts && (
@@ -444,12 +444,12 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 // entrenador necesita el horario de cada choque, por eso
                 // no se reusa un componente compartido.
                 <View
-                  className="mb-4 rounded-lg bg-red-50 px-3 py-2 dark:bg-red-900/20"
+                  className="mb-4 rounded-lg bg-rose-50 px-3 py-2 dark:bg-rose-900/20"
                   nativeID="group-calendar-day-collision"
                   testID="group-calendar-day-collision"
                 >
                   <Text
-                    className="text-xs font-semibold text-red-700 dark:text-red-400"
+                    className="text-xs font-semibold text-rose-700 dark:text-rose-400"
                     nativeID="group-calendar-day-collision-label"
                     testID="group-calendar-day-collision-label"
                   >
@@ -484,7 +484,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
               />
 
               <Pressable
-                className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isUpserting || closed ? 'opacity-60' : ''}`}
+                className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${isUpserting || closed ? 'opacity-60' : ''}`}
                 disabled={isUpserting || closed}
                 nativeID="group-calendar-day-save-button"
                 onPress={handleSubmit}
@@ -495,7 +495,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 ) : (
                   <>
                     <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                    <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
+                    <Text className="text-sm font-semibold text-on-primary" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
                       Guardar
                     </Text>
                   </>
@@ -518,7 +518,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {!isCreatingNew && (
                 <Pressable
-                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-red-300 hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
+                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-rose-300 hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
                   disabled={isDeleting || closed}
                   nativeID="group-calendar-day-delete-button"
                   onPress={handleDeleteSelected}
@@ -529,7 +529,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                   ) : (
                     <>
                       <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                      <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="group-calendar-day-delete-button-label" testID="group-calendar-day-delete-button-label">
+                      <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-delete-button-label" testID="group-calendar-day-delete-button-label">
                         Borrar esta asignación
                       </Text>
                     </>
@@ -557,7 +557,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
           testID="group-calendar-day-cancel-prompt-backdrop"
         >
           <Pressable
-            className="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface"
+            className="w-full max-w-md rounded-2xl border border-amber-300 bg-surface-light p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface"
             nativeID="group-calendar-day-cancel-prompt-card"
             onPress={() => {}}
             testID="group-calendar-day-cancel-prompt-card"
@@ -568,17 +568,17 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
             <InputField dense label="Motivo" multiline numberOfLines={2} onChange={setCancelReason} placeholder="Ej. Lluvia" value={cancelReason} />
             <View className="flex-row gap-3" nativeID="group-calendar-day-cancel-prompt-actions" testID="group-calendar-day-cancel-prompt-actions">
               <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
                 nativeID="group-calendar-day-cancel-prompt-cancel-button"
                 onPress={() => setCancelPromptVisible(false)}
                 testID="group-calendar-day-cancel-prompt-cancel-button"
               >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="group-calendar-day-cancel-prompt-cancel-label" testID="group-calendar-day-cancel-prompt-cancel-label">
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="group-calendar-day-cancel-prompt-cancel-label" testID="group-calendar-day-cancel-prompt-cancel-label">
                   Volver
                 </Text>
               </Pressable>
               <Pressable
-                className={`h-11 flex-1 items-center justify-center rounded-full bg-amber-600 hover:opacity-90 active:opacity-80 ${cancelling || !cancelReason.trim() ? 'opacity-60' : ''}`}
+                className={`h-11 flex-1 items-center justify-center rounded-xl bg-amber-600 hover:opacity-90 active:opacity-80 ${cancelling || !cancelReason.trim() ? 'opacity-60' : ''}`}
                 disabled={cancelling || !cancelReason.trim()}
                 nativeID="group-calendar-day-cancel-prompt-confirm-button"
                 onPress={handleConfirmCancel}
@@ -587,7 +587,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 {cancelling ? (
                   <ActivityIndicator color="#fff" size="small" />
                 ) : (
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="group-calendar-day-cancel-prompt-confirm-label" testID="group-calendar-day-cancel-prompt-confirm-label">
+                  <Text className="text-sm font-semibold text-white" nativeID="group-calendar-day-cancel-prompt-confirm-label" testID="group-calendar-day-cancel-prompt-confirm-label">
                     Confirmar
                   </Text>
                 )}

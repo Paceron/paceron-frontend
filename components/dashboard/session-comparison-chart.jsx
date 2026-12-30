@@ -205,7 +205,7 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
             }}
           </ChartSurface>
         ) : (
-          <Text className="py-8 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${id}-speed-empty`} testID={`${id}-speed-empty`}>
+          <Text className="py-8 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${id}-speed-empty`} testID={`${id}-speed-empty`}>
             No hay velocidad comparable en estas series.
           </Text>
         )}
@@ -222,13 +222,13 @@ export function SessionComparisonChart({ id = 'dashboard-session-comparison-char
                 accessibilityRole="button"
                 accessibilityState={{ selected: selectedKey === key }}
                 aria-pressed={selectedKey === key}
-                className={`rounded-lg border px-2.5 py-1.5 ${selectedKey === key ? 'border-slate-400 dark:border-slate-500' : 'border-slate-200 dark:border-slate-700'}`}
+                className={`rounded-lg border px-2.5 py-1.5 ${selectedKey === key ? 'border-line-strong-light dark:border-slate-500' : 'border-line-light dark:border-slate-700'}`}
                 key={key}
                 nativeID={`${id}-select-${key}`}
                 onPress={() => setSelectedKey((current) => (current === key ? null : key))}
                 testID={`${id}-select-${key}`}
               >
-                <Text className="text-xs text-slate-700 dark:text-slate-200" nativeID={`${id}-select-${key}-label`} testID={`${id}-select-${key}-label`}>
+                <Text className="text-xs text-on-light dark:text-slate-200" nativeID={`${id}-select-${key}-label`} testID={`${id}-select-${key}-label`}>
                   {entry.side.toUpperCase()} · {entry.point.set_number}
                 </Text>
               </Pressable>
@@ -250,7 +250,7 @@ function LegendItem({ id, color, label, marker }) {
       ) : (
         <View className="h-2.5 w-2.5 rounded-[3px]" nativeID={`${id}-marker`} style={{ backgroundColor: color }} testID={`${id}-marker`} />
       )}
-      <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${id}-label`} testID={`${id}-label`}>
+      <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-label`} testID={`${id}-label`}>
         {label}
       </Text>
     </View>
@@ -275,14 +275,14 @@ function SpeedPointTooltip({ id, entry, point, side, units }) {
       nativeID={id}
       testID={id}
     >
-      <View className="max-w-[190px] rounded-lg border border-slate-200 bg-white px-2.5 py-2 shadow-sm dark:border-slate-600 dark:bg-surface-2" nativeID={`${id}-box`} testID={`${id}-box`}>
-        <Text className="text-[11px] font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+      <View className="max-w-[190px] rounded-lg border border-line-light bg-surface-light px-2.5 py-2 dark:border-slate-600 dark:bg-surface-2" nativeID={`${id}-box`} testID={`${id}-box`}>
+        <Text className="text-[11px] font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
           {entry.side.toUpperCase()} · Serie {seriesPoint.set_number} · {side?.exercise_name ?? ''} · {side?.session_date ?? ''}
         </Text>
-        <Text className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300" nativeID={`${id}-details`} testID={`${id}-details`}>
+        <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-300" nativeID={`${id}-details`} testID={`${id}-details`}>
           {formatMetric(seriesPoint.speed_kph, units?.speed ?? 'km/h')} · {formatMetric(seriesPoint.distance_meters, units?.distance ?? 'm')}
         </Text>
-        <Text className="text-[11px] text-slate-600 dark:text-slate-300" nativeID={`${id}-duration`} testID={`${id}-duration`}>
+        <Text className="text-[11px] text-muted-light dark:text-slate-300" nativeID={`${id}-duration`} testID={`${id}-duration`}>
           Tiempo: {formatMetric(time, units?.duration ?? 'ms')}
         </Text>
       </View>
@@ -328,15 +328,15 @@ function DistanceComparisonCard({ id, a, b, delta, units }) {
                     onPress={() => setSelectedSide((current) => (current === letter.toLowerCase() ? null : letter.toLowerCase()))}
                     testID={`${id}-row-${letter.toLowerCase()}`}
                   >
-                    <Text className="w-4 text-xs font-bold text-slate-700 dark:text-slate-200" nativeID={`${id}-label-${letter.toLowerCase()}`} testID={`${id}-label-${letter.toLowerCase()}`}>
+                    <Text className="w-4 text-xs font-bold text-on-light dark:text-slate-200" nativeID={`${id}-label-${letter.toLowerCase()}`} testID={`${id}-label-${letter.toLowerCase()}`}>
                       {letter}
                     </Text>
-                    <View className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" nativeID={`${id}-track-${letter.toLowerCase()}`} testID={`${id}-track-${letter.toLowerCase()}`}>
+                    <View className="h-3 flex-1 overflow-hidden rounded-full bg-surface-light-2 dark:bg-slate-800" nativeID={`${id}-track-${letter.toLowerCase()}`} testID={`${id}-track-${letter.toLowerCase()}`}>
                       {rect.missing ? null : (
                         <View className="h-full rounded-full" nativeID={`${id}-bar-${letter.toLowerCase()}`} style={{ backgroundColor: color, width: rect.width }} testID={`${id}-bar-${letter.toLowerCase()}`} />
                       )}
                     </View>
-                    <Text className="w-20 text-right text-xs text-slate-700 dark:text-slate-200" nativeID={`${id}-value-${letter.toLowerCase()}`} testID={`${id}-value-${letter.toLowerCase()}`}>
+                    <Text className="w-20 text-right text-xs text-on-light dark:text-slate-200" nativeID={`${id}-value-${letter.toLowerCase()}`} testID={`${id}-value-${letter.toLowerCase()}`}>
                       {formatMetric(shown, units?.distance ?? 'm')}
                     </Text>
                   </Pressable>
@@ -347,18 +347,18 @@ function DistanceComparisonCard({ id, a, b, delta, units }) {
         }}
       </ChartSurface>
       {activeSide && activeValue !== null ? (
-        <View className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-tooltip`} testID={`${id}-tooltip`}>
-          <Text className="text-xs font-semibold text-slate-900 dark:text-white" nativeID={`${id}-tooltip-title`} testID={`${id}-tooltip-title`}>
+        <View className="mt-2 rounded-lg border border-line-light bg-surface-light-2 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-tooltip`} testID={`${id}-tooltip`}>
+          <Text className="text-xs font-semibold text-on-light dark:text-white" nativeID={`${id}-tooltip-title`} testID={`${id}-tooltip-title`}>
             Sesión {activeSide.toUpperCase()} · {formatMetric(activeValue, units?.distance ?? 'm')}
           </Text>
-          <Text className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300" nativeID={`${id}-tooltip-delta`} testID={`${id}-tooltip-delta`}>
+          <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-300" nativeID={`${id}-tooltip-delta`} testID={`${id}-tooltip-delta`}>
             Diferencia B − A: {formatDelta(delta, units?.distance ?? 'm')}
           </Text>
         </View>
       ) : null}
       <View className="mt-2 flex-row items-center gap-2" nativeID={`${id}-delta`} testID={`${id}-delta`}>
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="swap-horizontal" size={14} />
-        <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${id}-delta-label`} testID={`${id}-delta-label`}>
+        <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-delta-label`} testID={`${id}-delta-label`}>
           Diferencia B − A: {formatDelta(delta, units?.distance ?? 'm')}
         </Text>
       </View>

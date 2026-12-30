@@ -109,7 +109,7 @@ function SettingsScreenContent() {
       <ScreenCard nativeID="settings-screen-container" testID="settings-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="settings-screen-header" testID="settings-screen-header">
           <ScreenBackButton idPrefix="settings-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="settings-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="settings-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="settings-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="settings-screen-title">
             Ajustes
           </Text>
         </View>
@@ -126,9 +126,9 @@ function SettingsScreenContent() {
                 value={user.defaultTheme ?? 'dark'}
               />
             </View>
-            {savingTheme && <ActivityIndicator color={colors.primary} size="small" />}
+            {savingTheme && <ActivityIndicator color={colors.accent} size="small" />}
           </View>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="settings-screen-theme-hint" testID="settings-screen-theme-hint">
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="settings-screen-theme-hint" testID="settings-screen-theme-hint">
             Se aplica en este dispositivo ahora y queda guardado para cuando ingreses desde uno nuevo. No afecta el tema ya elegido en tus otros dispositivos.
           </Text>
         </SectionCard>
@@ -145,7 +145,7 @@ function SettingsScreenContent() {
             testID="settings-screen-invitations-checkbox"
           >
             <View
-              className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${user.allowTeamInvitations ? 'border-primary bg-primary' : 'border-slate-300 dark:border-slate-600'}`}
+              className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${user.allowTeamInvitations ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
               nativeID="settings-screen-invitations-checkbox-box"
               testID="settings-screen-invitations-checkbox-box"
             >
@@ -156,10 +156,10 @@ function SettingsScreenContent() {
               )}
             </View>
             <View className="flex-1" nativeID="settings-screen-invitations-checkbox-text" testID="settings-screen-invitations-checkbox-text">
-              <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="settings-screen-invitations-checkbox-label" testID="settings-screen-invitations-checkbox-label">
+              <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="settings-screen-invitations-checkbox-label" testID="settings-screen-invitations-checkbox-label">
                 Permitir invitaciones a equipos
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="settings-screen-invitations-checkbox-hint" testID="settings-screen-invitations-checkbox-hint">
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="settings-screen-invitations-checkbox-hint" testID="settings-screen-invitations-checkbox-hint">
                 Si lo desactivás, los entrenadores no van a poder invitarte a un equipo.
               </Text>
             </View>
@@ -173,7 +173,7 @@ function SettingsScreenContent() {
             onPress={() => setShowTerms(true)}
             testID="settings-screen-terms-row"
           >
-            <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="settings-screen-terms-row-label" testID="settings-screen-terms-row-label">
+            <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="settings-screen-terms-row-label" testID="settings-screen-terms-row-label">
               Términos y condiciones
             </Text>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={20} />

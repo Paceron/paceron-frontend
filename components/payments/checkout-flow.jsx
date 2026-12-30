@@ -99,8 +99,8 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
           (react-native-safe-area-context, no el SafeAreaView de 'react-native'
           -- ese es iOS-only/deprecado). */}
       <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="checkout-flow-modal-root" testID="checkout-flow-modal-root">
-        <View className="flex-row items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700" nativeID="checkout-flow-modal-header" testID="checkout-flow-modal-header">
-          <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID="checkout-flow-modal-title" testID="checkout-flow-modal-title">Checkout</Text>
+        <View className="flex-row items-center justify-between border-b border-line-light px-4 py-3 dark:border-slate-700" nativeID="checkout-flow-modal-header" testID="checkout-flow-modal-header">
+          <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="checkout-flow-modal-title" testID="checkout-flow-modal-title">Checkout</Text>
           <Pressable
             accessibilityLabel="Cerrar"
             className="p-1 hover:opacity-70 active:opacity-70"
@@ -114,16 +114,16 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
 
         {loadError ? (
           <View className="flex-1 items-center justify-center gap-4 px-6" nativeID="checkout-flow-modal-error" testID="checkout-flow-modal-error">
-            <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="checkout-flow-modal-error-label" testID="checkout-flow-modal-error-label">
+            <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkout-flow-modal-error-label" testID="checkout-flow-modal-error-label">
               No pudimos cargar el checkout.
             </Text>
             <Pressable
-              className="rounded-full bg-primary px-6 py-2.5 hover:opacity-90 active:opacity-80"
+              className="rounded-xl bg-primary px-6 py-2.5 hover:bg-primary-hover active:bg-primary-press"
               nativeID="checkout-flow-modal-retry-button"
               onPress={handleRetry}
               testID="checkout-flow-modal-retry-button"
             >
-              <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="checkout-flow-modal-retry-button-label" testID="checkout-flow-modal-retry-button-label">
+              <Text className="text-sm font-semibold text-on-primary" nativeID="checkout-flow-modal-retry-button-label" testID="checkout-flow-modal-retry-button-label">
                 Reintentar
               </Text>
             </Pressable>
@@ -149,7 +149,7 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
             />
             {loading && (
               <View className="absolute inset-0 items-center justify-center bg-paper dark:bg-ink" nativeID="checkout-flow-modal-loading" testID="checkout-flow-modal-loading">
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={colors.accent} />
               </View>
             )}
           </View>

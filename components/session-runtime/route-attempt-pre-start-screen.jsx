@@ -237,7 +237,7 @@ function RouteAttemptPreStartScreenContent() {
       <View className="flex-row items-center justify-between px-4 pt-2" nativeID="route-attempt-pre-start-screen-header-row" testID="route-attempt-pre-start-screen-header-row">
         <ScreenBackButton idPrefix="route-attempt-pre-start-screen-back" onPress={() => router.back()} />
         <Pressable
-          className="h-9 w-9 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800"
+          className="h-9 w-9 items-center justify-center rounded-full bg-surface-light-2 active:opacity-70 dark:bg-slate-800"
           nativeID="route-attempt-pre-start-screen-ranking-button"
           onPress={() => setRankingVisible(true)}
           testID="route-attempt-pre-start-screen-ranking-button"
@@ -247,21 +247,21 @@ function RouteAttemptPreStartScreenContent() {
       </View>
 
       <View className="items-center px-4 pb-2 pt-1" nativeID="route-attempt-pre-start-screen-title-block" testID="route-attempt-pre-start-screen-title-block">
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="route-attempt-pre-start-screen-date" testID="route-attempt-pre-start-screen-date">
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="route-attempt-pre-start-screen-date" testID="route-attempt-pre-start-screen-date">
           {formatWeekdayLabel(pendingSession.date)}, {formatDisplayDate(pendingSession.date)}
         </Text>
         <View className="mt-1.5 flex-row items-center gap-3" nativeID="route-attempt-pre-start-screen-meta-row" testID="route-attempt-pre-start-screen-meta-row">
           {pendingSession.teamName && (
             <View className="flex-row items-center gap-1" nativeID="route-attempt-pre-start-screen-team" testID="route-attempt-pre-start-screen-team">
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={16} />
-              <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="route-attempt-pre-start-screen-team-label" testID="route-attempt-pre-start-screen-team-label">
+              <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="route-attempt-pre-start-screen-team-label" testID="route-attempt-pre-start-screen-team-label">
                 {pendingSession.teamName}
               </Text>
             </View>
           )}
           <View className="flex-row items-center gap-1" nativeID="route-attempt-pre-start-screen-distance" testID="route-attempt-pre-start-screen-distance">
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-distance" size={16} />
-            <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="route-attempt-pre-start-screen-distance-label" testID="route-attempt-pre-start-screen-distance-label">
+            <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="route-attempt-pre-start-screen-distance-label" testID="route-attempt-pre-start-screen-distance-label">
               {formatMeters(totalMeters)}
             </Text>
           </View>
@@ -272,7 +272,7 @@ function RouteAttemptPreStartScreenContent() {
         <RouteMapPreview coordinates={routeAttempt.route?.coordinates ?? []} interactive nativeID="route-attempt-pre-start-screen-map" testID="route-attempt-pre-start-screen-map" />
       </View>
 
-      <View className="border-t border-slate-100 bg-white items-center gap-2 px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="route-attempt-pre-start-screen-footer" testID="route-attempt-pre-start-screen-footer">
+      <View className="border-t border-line-light bg-surface-light items-center gap-2 px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="route-attempt-pre-start-screen-footer" testID="route-attempt-pre-start-screen-footer">
         {isFarFromStart ? (
           <View className="flex-row items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 dark:bg-amber-900/20" nativeID="route-attempt-pre-start-screen-gps-hint-badge" testID="route-attempt-pre-start-screen-gps-hint-badge">
             <MaterialCommunityIcons color="#d97706" name="alert-circle-outline" size={14} />
@@ -281,13 +281,13 @@ function RouteAttemptPreStartScreenContent() {
             </Text>
           </View>
         ) : (
-          <Text className="px-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="route-attempt-pre-start-screen-gps-hint" testID="route-attempt-pre-start-screen-gps-hint">
+          <Text className="px-6 text-center text-xs text-muted-light dark:text-slate-400" nativeID="route-attempt-pre-start-screen-gps-hint" testID="route-attempt-pre-start-screen-gps-hint">
             {gpsHint}
           </Text>
         )}
         <Animated.View nativeID="route-attempt-pre-start-screen-play-button-pulse" style={pulseStyle} testID="route-attempt-pre-start-screen-play-button-pulse">
           <Pressable
-            className={`h-24 w-24 items-center justify-center rounded-full ${playState === 'ready' ? 'bg-primary active:opacity-80' : 'bg-slate-200 dark:bg-slate-800'}`}
+            className={`h-24 w-24 items-center justify-center rounded-full ${playState === 'ready' ? 'bg-primary active:bg-primary-press' : 'bg-surface-light-3 dark:bg-slate-800'}`}
             disabled={playState !== 'ready'}
             nativeID="route-attempt-pre-start-screen-play-button"
             onPress={handlePlay}

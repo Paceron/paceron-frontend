@@ -38,7 +38,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
       testID="checkin-result-overlay"
     >
       <View
-        className="w-full max-w-sm items-center rounded-2xl bg-white px-6 py-8 dark:bg-surface"
+        className="w-full max-w-sm items-center rounded-2xl bg-surface-light px-6 py-8 dark:bg-surface"
         nativeID="checkin-result-card"
         testID="checkin-result-card"
       >
@@ -52,7 +52,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
 
         <Text
           accessibilityLiveRegion="assertive"
-          className="mt-4 text-center text-lg font-bold text-slate-900 dark:text-white"
+          className="mt-4 text-center text-lg font-bold text-on-light dark:text-white"
           nativeID="checkin-result-title"
           testID="checkin-result-title"
         >
@@ -61,7 +61,7 @@ export function CheckinResult({ visible, outcome, onAccept }) {
 
         {outcome?.detail ? (
           <Text
-            className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400"
+            className="mt-2 text-center text-sm text-muted-light dark:text-slate-400"
             nativeID="checkin-result-detail"
             testID="checkin-result-detail"
           >
@@ -75,18 +75,18 @@ export function CheckinResult({ visible, outcome, onAccept }) {
             cuenta (D9). */}
         <Pressable
           accessibilityLabel="Aceptar y volver a escanear"
-          className="mt-6 h-12 w-full items-center justify-center rounded-full bg-primary px-6 active:opacity-80"
+          className="mt-6 h-12 w-full items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="checkin-result-accept-button"
           onPress={onAccept}
           testID="checkin-result-accept-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="checkin-result-accept-label" testID="checkin-result-accept-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="checkin-result-accept-label" testID="checkin-result-accept-label">
             Aceptar
           </Text>
         </Pressable>
 
         <Text
-          className="mt-3 px-1 text-center text-xs text-slate-500 dark:text-slate-400"
+          className="mt-3 px-1 text-center text-xs text-muted-light dark:text-slate-400"
           nativeID="checkin-result-hint"
           testID="checkin-result-hint"
         >

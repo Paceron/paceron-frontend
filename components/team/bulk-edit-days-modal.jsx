@@ -127,20 +127,20 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
       <Modal animationType="fade" nativeID="bulk-edit-days-modal" onRequestClose={handleClose} testID="bulk-edit-days-modal" transparent visible={visible}>
         <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="bulk-edit-days-modal-backdrop" onPress={handleClose} testID="bulk-edit-days-modal-backdrop">
           <Pressable
-            className="max-h-[85%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+            className="max-h-[85%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
             nativeID="bulk-edit-days-modal-card"
             onPress={() => {}}
             testID="bulk-edit-days-modal-card"
           >
-            <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
+            <Text className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
               Editar {dates.length} día{dates.length === 1 ? '' : 's'}
             </Text>
-            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
+            <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
               Se agrega esta asignación a cada fecha elegida — lo que ya tengan cargado no se toca.
             </Text>
 
             {error && (
-              <Text className="mb-2 text-xs text-red-600 dark:text-red-400" nativeID="bulk-edit-days-modal-error" testID="bulk-edit-days-modal-error">{error}</Text>
+              <Text className="mb-2 text-xs text-rose-700 dark:text-rose-400" nativeID="bulk-edit-days-modal-error" testID="bulk-edit-days-modal-error">{error}</Text>
             )}
 
             <CalendarDayFields
@@ -165,7 +165,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
             />
 
             <Pressable
-              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isBulkAssigning ? 'opacity-60' : ''}`}
+              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${isBulkAssigning ? 'opacity-60' : ''}`}
               disabled={isBulkAssigning}
               nativeID="bulk-edit-days-modal-save-button"
               onPress={handleSubmit}
@@ -174,14 +174,14 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
               {isBulkAssigning ? (
                 <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="bulk-edit-days-modal-save-button-label" testID="bulk-edit-days-modal-save-button-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="bulk-edit-days-modal-save-button-label" testID="bulk-edit-days-modal-save-button-label">
                   Guardar
                 </Text>
               )}
             </Pressable>
 
             {isBulkAssigning && (
-              <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-processing-hint" testID="bulk-edit-days-modal-processing-hint">
+              <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-processing-hint" testID="bulk-edit-days-modal-processing-hint">
                 Procesando {dates.length} día{dates.length === 1 ? '' : 's'}… puede demorar unos segundos.
               </Text>
             )}

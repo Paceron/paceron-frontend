@@ -161,23 +161,23 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
         testID="attendance-qr-modal-backdrop"
       >
         <Pressable
-          className="w-full max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-5 shadow-xl dark:border-slate-700 dark:bg-surface-2"
+          className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light-2 p-5 shadow-xl dark:border-slate-700 dark:bg-surface-2"
           nativeID="attendance-qr-modal-card"
           onPress={() => {}}
           testID="attendance-qr-modal-card"
         >
           <View className="mb-3 flex-row items-start" nativeID="attendance-qr-modal-header" testID="attendance-qr-modal-header">
             <View className="flex-1" nativeID="attendance-qr-modal-titles" testID="attendance-qr-modal-titles">
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="attendance-qr-modal-title" testID="attendance-qr-modal-title">
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="attendance-qr-modal-title" testID="attendance-qr-modal-title">
                 QR de asistencia
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="attendance-qr-modal-subtitle" testID="attendance-qr-modal-subtitle">
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="attendance-qr-modal-subtitle" testID="attendance-qr-modal-subtitle">
                 {[teamName, session?.name].filter(Boolean).join(' · ')}
               </Text>
             </View>
             <Pressable
               accessibilityLabel="Cerrar"
-              className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
               nativeID="attendance-qr-modal-close"
               onPress={onClose}
               testID="attendance-qr-modal-close"
@@ -186,10 +186,10 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
             </Pressable>
           </View>
 
-          <View className="items-center rounded-xl bg-slate-50 p-4 dark:bg-slate-900/60" nativeID="attendance-qr-modal-qr-box" testID="attendance-qr-modal-qr-box">
+          <View className="items-center rounded-xl bg-surface-light-2 p-4 dark:bg-slate-900/60" nativeID="attendance-qr-modal-qr-box" testID="attendance-qr-modal-qr-box">
             {loading ? (
               <View className="h-48 w-48 items-center justify-center" nativeID="attendance-qr-modal-loading" testID="attendance-qr-modal-loading">
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={colors.accent} />
               </View>
             ) : qrDataUri ? (
               <Image
@@ -208,7 +208,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
           </View>
 
           {error ? (
-            <Text className="mt-3 text-center text-sm text-red-600 dark:text-red-400" nativeID="attendance-qr-modal-error" testID="attendance-qr-modal-error">
+            <Text className="mt-3 text-center text-sm text-rose-700 dark:text-rose-400" nativeID="attendance-qr-modal-error" testID="attendance-qr-modal-error">
               {error}
             </Text>
           ) : null}
@@ -220,7 +220,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
           <View className="mt-4 gap-2" nativeID="attendance-qr-modal-actions" testID="attendance-qr-modal-actions">
             <Pressable
               accessibilityLabel="Descargar el QR como PDF"
-              className={`h-11 flex-row items-center justify-center gap-2 rounded-full active:opacity-80 ${busyAction || !qrDataUri ? 'bg-slate-400' : 'bg-primary'}`}
+              className={`h-11 flex-row items-center justify-center gap-2 rounded-full active:bg-primary-press ${busyAction || !qrDataUri ? 'bg-slate-400' : 'bg-primary'}`}
               disabled={Boolean(busyAction) || !qrDataUri}
               nativeID="attendance-qr-modal-download"
               onPress={handleDownload}
@@ -231,7 +231,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
               ) : (
                 <>
                   <MaterialCommunityIcons color={busyAction || !qrDataUri ? '#111518' : '#ffffff'} name="file-download-outline" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="attendance-qr-modal-download-label" testID="attendance-qr-modal-download-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="attendance-qr-modal-download-label" testID="attendance-qr-modal-download-label">
                     Descargar PDF
                   </Text>
                 </>
@@ -241,28 +241,28 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
             <View className="flex-row gap-2" nativeID="attendance-qr-modal-actions-row" testID="attendance-qr-modal-actions-row">
               <Pressable
                 accessibilityLabel="Compartir el QR como archivo"
-                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700 ${busyAction || !qrDataUri ? 'opacity-50' : ''}`}
+                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light active:opacity-70 dark:border-slate-700 ${busyAction || !qrDataUri ? 'opacity-50' : ''}`}
                 disabled={Boolean(busyAction) || !qrDataUri}
                 nativeID="attendance-qr-modal-share"
                 onPress={handleShare}
                 testID="attendance-qr-modal-share"
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="share-variant-outline" size={18} />
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="attendance-qr-modal-share-label" testID="attendance-qr-modal-share-label">
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="attendance-qr-modal-share-label" testID="attendance-qr-modal-share-label">
                   Compartir
                 </Text>
               </Pressable>
 
               <Pressable
                 accessibilityLabel="Enviar un aviso por WhatsApp. Ojo: el PDF no va adjunto, los enlaces de WhatsApp no pueden mandar archivos"
-                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700 ${busyAction ? 'opacity-50' : ''}`}
+                className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light active:opacity-70 dark:border-slate-700 ${busyAction ? 'opacity-50' : ''}`}
                 disabled={Boolean(busyAction)}
                 nativeID="attendance-qr-modal-whatsapp"
                 onPress={handleWhatsApp}
                 testID="attendance-qr-modal-whatsapp"
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whatsapp" size={18} />
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="attendance-qr-modal-whatsapp-label" testID="attendance-qr-modal-whatsapp-label">
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="attendance-qr-modal-whatsapp-label" testID="attendance-qr-modal-whatsapp-label">
                   WhatsApp
                 </Text>
               </Pressable>
@@ -274,7 +274,7 @@ export function AttendanceQrModal({ visible, onClose, teamName, session, teamId,
                 usuario que va a compartirlo es el que mira acá: si no está
                 escrito, manda a 20 corredores a buscar un archivo que nunca
                 llegó. */}
-            <Text className="px-1 pt-1 text-xs text-slate-500 dark:text-slate-400" nativeID="attendance-qr-modal-hint" testID="attendance-qr-modal-hint">
+            <Text className="px-1 pt-1 text-xs text-muted-light dark:text-slate-400" nativeID="attendance-qr-modal-hint" testID="attendance-qr-modal-hint">
               El botón de WhatsApp abre una conversación con el aviso: el PDF no se adjunta. Para mandarlo, usá &quot;Compartir&quot;.
             </Text>
           </View>

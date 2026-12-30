@@ -35,12 +35,12 @@ const VARIANTS = {
     detail: 'text-amber-700 dark:text-amber-400',
   },
   current: {
-    box: 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-surface-2',
+    box: 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-surface-2',
     icon: 'check-circle-outline',
     iconColor: '#16a34a',
-    title: 'text-slate-900 dark:text-white',
-    amount: 'text-slate-700 dark:text-slate-200',
-    detail: 'text-slate-500 dark:text-slate-400',
+    title: 'text-on-light dark:text-white',
+    amount: 'text-on-light dark:text-slate-200',
+    detail: 'text-muted-light dark:text-slate-400',
   },
 };
 
@@ -84,12 +84,12 @@ export function TeamSubscriptionPendingBanner({ hasDebt, isPendingFirstPayment, 
       </View>
       <Pressable
         accessibilityRole="button"
-        className="h-9 flex-row items-center justify-center rounded-full bg-primary px-4"
+        className="h-9 flex-row items-center justify-center rounded-xl bg-primary px-4"
         nativeID="team-subscription-pending-banner-button"
         onPress={onPay}
         testID="team-subscription-pending-banner-button"
       >
-        <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-subscription-pending-banner-button-label" testID="team-subscription-pending-banner-button-label">
+        <Text className="text-xs font-semibold text-on-primary" nativeID="team-subscription-pending-banner-button-label" testID="team-subscription-pending-banner-button-label">
           {content.buttonLabel}
         </Text>
       </Pressable>

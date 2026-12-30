@@ -6,7 +6,7 @@ import { usePermissions } from '../../hooks/use-user.js';
 import { formatTierName } from '../../utils/tier-name.js';
 
 const MUTED_ICON = '#94a3b8';
-const MUTED_TEXT = 'text-slate-500 dark:text-slate-400';
+const MUTED_TEXT = 'text-muted-light dark:text-slate-400';
 
 // Etiqueta corta del tier para el segmento del switch. `roles[].tier` trae
 // el nombre resuelto del tier (ej. "premium_entrenador", "base_entrenador",
@@ -51,13 +51,13 @@ function Segment({ id, wide, active, activeBg, activeIconColor, activeTextClass,
   // `onPress` cierra el panel al toque, así que el `:hover` pegado queda
   // oculto. `hover:bg-slate-300`/`dark:hover:bg-slate-600` se mantienen --
   // un fondo que queda pegado no se nota tanto como una animación en loop.
-  const colorClasses = active ? `${activeBg} border-transparent` : 'bg-transparent border-slate-300 dark:border-slate-600';
+  const colorClasses = active ? `${activeBg} border-transparent` : 'bg-transparent border-line-strong-light dark:border-slate-600';
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      className={`items-center rounded-full border px-3 hover:bg-slate-300 dark:hover:bg-slate-600 ${wide ? 'flex-1 py-4' : 'py-1.5'} ${colorClasses}`}
+      className={`items-center rounded-xl border px-3 hover:bg-surface-light-4 dark:hover:bg-slate-600 ${wide ? 'flex-1 py-4' : 'py-1.5'} ${colorClasses}`}
       nativeID={id}
       onPress={onPress}
       testID={id}
@@ -66,13 +66,13 @@ function Segment({ id, wide, active, activeBg, activeIconColor, activeTextClass,
         <MaterialCommunityIcons color={active ? activeIconColor : MUTED_ICON} name={icon} size={16} />
         <Text className={`text-xs font-semibold ${active ? activeTextClass : MUTED_TEXT}`} nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
         {wide && tier != null && (
-          <Text className={`text-[10px] font-medium uppercase tracking-wide opacity-70 ${active ? activeTextClass : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${id}-tier-inline`} testID={`${id}-tier-inline`}>
+          <Text className={`text-[11px] font-medium opacity-70 ${active ? activeTextClass : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-tier-inline`} testID={`${id}-tier-inline`}>
             · {tier}
           </Text>
         )}
       </View>
       {!wide && tier != null && (
-        <Text className={`text-[9px] font-medium uppercase tracking-wide ${active ? activeTextClass : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${id}-tier-stacked`} testID={`${id}-tier-stacked`}>
+        <Text className={`text-[11px] font-medium ${active ? activeTextClass : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-tier-stacked`} testID={`${id}-tier-stacked`}>
           {tier}
         </Text>
       )}
@@ -126,7 +126,7 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
   if (!hasTrainerRole) {
     return (
       <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-        <View className={`flex-row items-center rounded-full bg-slate-200/60 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
+        <View className={`flex-row items-center rounded-full bg-surface-light-2 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
           <Segment
             accessibilityLabel="Corredor"
             active
@@ -169,7 +169,7 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
 
   return (
     <View className={wide ? 'w-full items-center' : ''} nativeID={idPrefix} testID={idPrefix}>
-      <View className={`flex-row rounded-full bg-slate-200/60 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
+      <View className={`flex-row rounded-full bg-surface-light-2 p-1 dark:bg-slate-700/50 ${wide ? 'w-full' : ''}`} nativeID={`${idPrefix}-segments`} testID={`${idPrefix}-segments`}>
         <Segment
           accessibilityLabel="Corredor"
           active={runnerActive}
@@ -187,7 +187,7 @@ export function RoleSwitchToggle({ onClose, wide = false, idPrefix = 'role-switc
           active={trainerActive}
           activeBg="bg-amber-500/15"
           activeIconColor="#f59e0b"
-          activeTextClass="text-amber-600 dark:text-amber-400"
+          activeTextClass="text-amber-700 dark:text-amber-400"
           icon="whistle"
           id={`${idPrefix}-trainer-segment`}
           label="Entrenador"

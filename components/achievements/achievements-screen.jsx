@@ -62,12 +62,12 @@ export function AchievementsScreen() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="achievements-screen-root"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       testID="achievements-screen-root"
     >
       <ScreenCard nativeID="achievements-screen-container" testID="achievements-screen-container">
         <Reveal idPrefix="achievements-header-reveal">
-          <Text className="mb-6 text-2xl text-slate-900 dark:text-white" nativeID="achievements-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="achievements-screen-title">
+          <Text className="mb-6 text-2xl text-on-light dark:text-white" nativeID="achievements-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="achievements-screen-title">
             Logros
           </Text>
         </Reveal>

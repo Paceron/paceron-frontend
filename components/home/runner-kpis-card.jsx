@@ -135,7 +135,7 @@ export function RunnerKpisCard() {
   // `rounded-2xl` (ver `DashboardLoadingOverlay`).
   return (
     <View
-      className="relative mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface"
+      className="relative mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface"
       nativeID="runner-kpis-card"
       style={{
         zIndex: openTooltip || infoTooltipOpen ? OPEN_TOOLTIP_CARD_Z_INDEX : 0,
@@ -158,7 +158,7 @@ export function RunnerKpisCard() {
         >
           <RunnerKpisInfoTooltip onOpenChange={setInfoTooltipOpen} />
           <Text
-            className="mt-1 text-lg font-bold text-slate-900 dark:text-white"
+            className="mt-1 text-lg font-bold text-on-light dark:text-white"
             nativeID="runner-kpis-title"
             testID="runner-kpis-title"
           >
@@ -167,7 +167,7 @@ export function RunnerKpisCard() {
           {showRefreshing ? (
             <Text
               accessibilityLiveRegion="polite"
-              className="mt-1 text-xs text-slate-500 dark:text-slate-400"
+              className="mt-1 text-xs text-muted-light dark:text-slate-400"
               nativeID="runner-kpis-refreshing"
               testID="runner-kpis-refreshing"
             >
@@ -219,19 +219,19 @@ export function RunnerKpisCard() {
       >
         {resolvedError ? (
           <View
-            className="mt-2 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/40 dark:bg-red-950/20"
+            className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20"
             nativeID="runner-kpis-error"
             testID="runner-kpis-error"
           >
             <Text
-              className="text-sm font-semibold text-red-800 dark:text-red-300"
+              className="text-sm font-semibold text-rose-800 dark:text-rose-300"
               nativeID="runner-kpis-error-title"
               testID="runner-kpis-error-title"
             >
               No pudimos cargar tus números
             </Text>
             <Text
-              className="mt-1 text-sm leading-5 text-red-700 dark:text-red-300"
+              className="mt-1 text-sm leading-5 text-rose-700 dark:text-rose-300"
               nativeID="runner-kpis-error-message"
               testID="runner-kpis-error-message"
             >
@@ -240,13 +240,13 @@ export function RunnerKpisCard() {
             {resolvedError.retryable ? (
               <Pressable
                 accessibilityRole="button"
-                className="mt-3 h-11 flex-row items-center justify-center self-start rounded-full bg-primary px-5 active:opacity-80"
+                className="mt-3 h-11 flex-row items-center justify-center self-start rounded-xl bg-primary px-5 active:bg-primary-press"
                 nativeID="runner-kpis-retry"
                 onPress={() => refetch()}
                 testID="runner-kpis-retry"
               >
                 <Text
-                  className="text-sm font-semibold text-[#111518]"
+                  className="text-sm font-semibold text-on-primary"
                   nativeID="runner-kpis-retry-label"
                   testID="runner-kpis-retry-label"
                 >
@@ -312,7 +312,7 @@ export function RunnerKpisCard() {
 
         {!resolvedError && data && !data.has_data ? (
           <Text
-            className="mt-3 text-xs text-slate-500 dark:text-slate-400"
+            className="mt-3 text-xs text-muted-light dark:text-slate-400"
             nativeID="runner-kpis-empty"
             testID="runner-kpis-empty"
           >

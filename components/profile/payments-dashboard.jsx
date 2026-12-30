@@ -87,7 +87,7 @@ export function PaymentsDashboard({
         <Text className="flex-1 text-sm text-rose-700 dark:text-rose-300" nativeID="payments-dashboard-error-text" testID="payments-dashboard-error-text">
           No pudimos cargar el resumen de tus cobros.
         </Text>
-        <Pressable className="rounded-full bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="payments-dashboard-retry" onPress={onRetry} testID="payments-dashboard-retry">
+        <Pressable className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="payments-dashboard-retry" onPress={onRetry} testID="payments-dashboard-retry">
           <Text className="text-xs font-semibold text-rose-700 dark:text-rose-300" nativeID="payments-dashboard-retry-label" testID="payments-dashboard-retry-label">Reintentar</Text>
         </Pressable>
       </View>
@@ -115,7 +115,7 @@ export function PaymentsDashboard({
           <View nativeID="payments-dashboard-kpi-month" style={kpiBox} testID="payments-dashboard-kpi-month">
             <IconTooltip idPrefix="payments-kpi-month-tooltip" label="Monto cobrado en el mes actual" wrap>
               <Pressable nativeID="payments-kpi-month-trigger" style={{ flex: 1 }} testID="payments-kpi-month-trigger">
-                <StatTile hint={monthTile.hint} icon="cash-plus" idPrefix="payments-kpi" label={`Cobrado en ${formatMonthLong(current?.month)}`} layout="horizontal" surface="bg-slate-50 dark:bg-surface-2" value={monthTile.value} />
+                <StatTile hint={monthTile.hint} icon="cash-plus" idPrefix="payments-kpi" label={`Cobrado en ${formatMonthLong(current?.month)}`} layout="horizontal" surface="bg-surface-light-2 dark:bg-surface-2" value={monthTile.value} />
               </Pressable>
             </IconTooltip>
           </View>
@@ -128,7 +128,7 @@ export function PaymentsDashboard({
                   idPrefix="payments-kpi"
                   label={`vs ${formatMonthLong(previous?.month)}`}
                   layout="horizontal"
-                  surface="bg-slate-50 dark:bg-surface-2"
+                  surface="bg-surface-light-2 dark:bg-surface-2"
                   value={momTile.value}
                 />
               </Pressable>
@@ -148,7 +148,7 @@ export function PaymentsDashboard({
       >
         <View className="mb-4 flex-row flex-wrap items-center gap-2" nativeID="payments-dashboard-kpi-period" testID="payments-dashboard-kpi-period">
           <View className="flex-row items-center gap-2" nativeID="payments-dashboard-kpi-period-select" testID="payments-dashboard-kpi-period-select">
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="payments-dashboard-kpi-period-label" testID="payments-dashboard-kpi-period-label">Período:</Text>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="payments-dashboard-kpi-period-label" testID="payments-dashboard-kpi-period-label">Período:</Text>
             <View style={{ width: isWide ? 220 : 190 }} nativeID="payments-dashboard-kpi-period-select-field" testID="payments-dashboard-kpi-period-select-field">
               <ResponsiveSelectField
                 className=""
@@ -175,7 +175,7 @@ export function PaymentsDashboard({
                   idPrefix="payments-kpi"
                   label="Adeudado"
                   layout="horizontal"
-                  surface="bg-slate-50 dark:bg-surface-2"
+                  surface="bg-surface-light-2 dark:bg-surface-2"
                   value={pendingTile.value}
                 />
               </Pressable>
@@ -190,7 +190,7 @@ export function PaymentsDashboard({
                   idPrefix="payments-kpi"
                   label="Monto rechazado"
                   layout="horizontal"
-                  surface="bg-slate-50 dark:bg-surface-2"
+                  surface="bg-surface-light-2 dark:bg-surface-2"
                   value={rejectedTile.value}
                 />
               </Pressable>
@@ -212,7 +212,7 @@ export function PaymentsDashboard({
             ) : (
               <PaymentsMonthlyChart amountMode={AMOUNT_MODE} currentMonth={currentMonth} monthly={shown.monthly} points={points} />
             )}
-            <Text className="mt-3 text-xs leading-4 text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-net-note" testID="payments-dashboard-net-note">
+            <Text className="mt-3 text-xs leading-4 text-muted-light dark:text-slate-400" nativeID="payments-dashboard-net-note" testID="payments-dashboard-net-note">
               {`Neto = lo cobrado menos la comisión de Paceron.${netIncomplete ? ' * neto parcial · s/d sin datos de neto.' : ''}`}
             </Text>
           </SectionCard>
@@ -221,13 +221,13 @@ export function PaymentsDashboard({
         <View nativeID="payments-dashboard-teams-panel" style={isWide ? { flex: 2 } : undefined} testID="payments-dashboard-teams-panel">
           {teamsPanel ?? (
             <SectionCard icon="account-group" scope="payments-dashboard-teams-card" title="Cobros por equipo" variant="nested">
-              <Text className="-mt-2 mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-range" testID="payments-dashboard-teams-range">
+              <Text className="-mt-2 mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="payments-dashboard-teams-range" testID="payments-dashboard-teams-range">
                 {range}
               </Text>
               {windowLoading ? (
                 <SkeletonBlock height={60} nativeID="payments-dashboard-teams-skeleton" rounded="rounded-xl" testID="payments-dashboard-teams-skeleton" />
               ) : windowFailed ? null : teams.length === 0 ? (
-                <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="payments-dashboard-teams-empty" testID="payments-dashboard-teams-empty">
+                <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="payments-dashboard-teams-empty" testID="payments-dashboard-teams-empty">
                   Sin cobros en este período.
                 </Text>
               ) : (
@@ -235,17 +235,17 @@ export function PaymentsDashboard({
                   {teams.map(({ team, amount }) => (
                     <View key={team.teamId} nativeID={`payments-dashboard-team-${team.teamId}`} testID={`payments-dashboard-team-${team.teamId}`}>
                       <View className="mb-1.5 flex-row items-baseline justify-between gap-3" nativeID={`payments-dashboard-team-${team.teamId}-header`} testID={`payments-dashboard-team-${team.teamId}-header`}>
-                        <Text className="flex-1 text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID={`payments-dashboard-team-${team.teamId}-name`} numberOfLines={1} testID={`payments-dashboard-team-${team.teamId}-name`}>
+                        <Text className="flex-1 text-sm font-semibold text-on-light dark:text-slate-100" nativeID={`payments-dashboard-team-${team.teamId}-name`} numberOfLines={1} testID={`payments-dashboard-team-${team.teamId}-name`}>
                           {team.teamName || 'Equipo eliminado'}
                         </Text>
-                        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`payments-dashboard-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`payments-dashboard-team-${team.teamId}-gross`}>
+                        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`payments-dashboard-team-${team.teamId}-gross`} style={{ fontVariant: ['tabular-nums'] }} testID={`payments-dashboard-team-${team.teamId}-gross`}>
                           {amount.missing ? 's/d' : `${formatArs(amount.value)}${amount.partial ? '*' : ''}`}
                         </Text>
                       </View>
-                      <View className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800" nativeID={`payments-dashboard-team-${team.teamId}-track`} testID={`payments-dashboard-team-${team.teamId}-track`}>
+                      <View className="h-2 overflow-hidden rounded-full bg-surface-light-2 dark:bg-slate-800" nativeID={`payments-dashboard-team-${team.teamId}-track`} testID={`payments-dashboard-team-${team.teamId}-track`}>
                         <View className="h-2 rounded-full bg-primary" nativeID={`payments-dashboard-team-${team.teamId}-bar`} style={{ width: `${((amount.value ?? 0) / maxTeam) * 100}%` }} testID={`payments-dashboard-team-${team.teamId}-bar`} />
                       </View>
-                      <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`payments-dashboard-team-${team.teamId}-meta`} testID={`payments-dashboard-team-${team.teamId}-meta`}>
+                      <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`payments-dashboard-team-${team.teamId}-meta`} testID={`payments-dashboard-team-${team.teamId}-meta`}>
                         {team.approvedCount} {team.approvedCount === 1 ? 'cobro' : 'cobros'}
                         {team.pendingCount ? ` · ${team.pendingCount} pend.` : ''}
                         {team.rejectedCount ? ` · ${team.rejectedCount} rech.` : ''}
@@ -271,7 +271,7 @@ function WindowNav({ label, canPrev, canNext, onPrev, onNext }) {
         accessibilityState={{ disabled: !enabled }}
         // Clases fijas aunque cambie `enabled`: agregar/quitar pseudo-estados después
         // del primer render remonta el componente en nativo (ver CLAUDE.md, "Quirks").
-        className="rounded-full p-1.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="rounded-full p-1.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         disabled={!enabled}
         nativeID={id}
         onPress={onPress}
@@ -285,7 +285,7 @@ function WindowNav({ label, canPrev, canNext, onPrev, onNext }) {
   return (
     <View className="mb-3 flex-row items-center justify-between" nativeID="payments-dashboard-window" testID="payments-dashboard-window">
       {arrow('payments-dashboard-window-prev', 'chevron-left', canPrev, onPrev, 'Ver los 6 meses anteriores')}
-      <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="payments-dashboard-window-label" testID="payments-dashboard-window-label">
+      <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="payments-dashboard-window-label" testID="payments-dashboard-window-label">
         {label}
       </Text>
       {arrow('payments-dashboard-window-next', 'chevron-right', canNext, onNext, 'Ver los 6 meses siguientes')}
@@ -299,7 +299,7 @@ function WindowError({ onRetry }) {
       <Text className="text-sm text-rose-700 dark:text-rose-300" nativeID="payments-dashboard-window-error-text" testID="payments-dashboard-window-error-text">
         No pudimos cargar estos meses.
       </Text>
-      <Pressable className="rounded-full bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="payments-dashboard-window-retry" onPress={onRetry} testID="payments-dashboard-window-retry">
+      <Pressable className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="payments-dashboard-window-retry" onPress={onRetry} testID="payments-dashboard-window-retry">
         <Text className="text-xs font-semibold text-rose-700 dark:text-rose-300" nativeID="payments-dashboard-window-retry-label" testID="payments-dashboard-window-retry-label">Reintentar</Text>
       </Pressable>
     </View>

@@ -41,7 +41,7 @@ function PanelExerciseCard({ exercise, onAdd }) {
         accessibilityHint="Tocá para agregarlo a la sesión"
         accessibilityLabel={`Agregar ${exercise.name}`}
         accessibilityRole="button"
-        className="mb-2 flex-row items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
+        className="mb-2 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light-2 px-3 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
         nativeID={idPrefix}
         onPress={handleAdd}
         testID={idPrefix}
@@ -50,10 +50,10 @@ function PanelExerciseCard({ exercise, onAdd }) {
           <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
         </View>
         <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
             {exercise.name}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
             {statLine || meta.label}
           </Text>
         </View>
@@ -85,7 +85,7 @@ function PanelExerciseCardCompact({ exercise, onAdd }) {
         accessibilityHint="Tocá para agregarlo a la sesión"
         accessibilityLabel={`Agregar ${exercise.name}`}
         accessibilityRole="button"
-        className="relative h-20 w-28 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
+        className="relative h-20 w-28 items-center justify-center gap-1 rounded-xl border border-line-light bg-surface-light-2 px-2 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
         nativeID={idPrefix}
         onPress={handleAdd}
         testID={idPrefix}
@@ -94,7 +94,7 @@ function PanelExerciseCardCompact({ exercise, onAdd }) {
         <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.bg}`} nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
           <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
         </View>
-        <Text className="text-center text-[11px] font-medium text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
+        <Text className="text-center text-[11px] font-medium text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
           {exercise.name}
         </Text>
       </Pressable>
@@ -146,36 +146,36 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
 
         {showLoading ? (
           <View className="flex-row items-center gap-2 py-3" nativeID="session-exercise-panel-loading" testID="session-exercise-panel-loading">
-            <ActivityIndicator color={colors.primary} size="small" />
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
+            <ActivityIndicator color={colors.accent} size="small" />
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
               Cargando ejercicios…
             </Text>
           </View>
         ) : showError ? (
           <View className="py-3" nativeID="session-exercise-panel-error" testID="session-exercise-panel-error">
-            <Text className="text-sm text-red-600 dark:text-red-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
+            <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
               No pudimos cargar los ejercicios.
             </Text>
             <Pressable
               accessibilityLabel="Reintentar carga de ejercicios"
               accessibilityRole="button"
-              className="mt-2 self-start rounded-full border border-slate-300 px-3 py-1.5 active:opacity-70 dark:border-slate-600"
+              className="mt-2 self-start rounded-xl border border-line-strong-light px-3 py-1.5 active:opacity-70 dark:border-slate-600"
               nativeID="session-exercise-panel-retry-button"
               onPress={() => refetch?.()}
               testID="session-exercise-panel-retry-button"
             >
-              <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
+              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
                 Reintentar
               </Text>
             </Pressable>
           </View>
         ) : exercises.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
+          <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
             Todavía no creaste ningún ejercicio.
           </Text>
         ) : (
           <ScrollView
-            className="rounded-xl border border-slate-200 bg-slate-200/70 p-2 dark:border-slate-700 dark:bg-slate-950/60"
+            className="rounded-xl border border-line-light bg-surface-light-2 p-2 dark:border-slate-700 dark:bg-slate-950/60"
             contentContainerClassName="gap-2 px-2 py-2"
             horizontal
             nativeID="session-exercise-panel-list"
@@ -226,10 +226,10 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
         </IconTooltip>
       </View>
 
-      <View className="mb-3 h-10 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="session-exercise-panel-search-row" testID="session-exercise-panel-search-row">
+      <View className="mb-3 h-10 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="session-exercise-panel-search-row" testID="session-exercise-panel-search-row">
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
         <TextInput
-          className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+          className="flex-1 text-sm text-on-light outline-none dark:text-white"
           editable={!showLoading && !showError}
           nativeID="session-exercise-panel-search-input"
           onChangeText={setSearch}
@@ -240,34 +240,34 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
         />
       </View>
 
-      <View className="flex-1 rounded-xl border border-slate-200 bg-slate-200/70 p-2 dark:border-slate-700 dark:bg-slate-950/60" nativeID="session-exercise-panel-list" testID="session-exercise-panel-list">
+      <View className="flex-1 rounded-xl border border-line-light bg-surface-light-2 p-2 dark:border-slate-700 dark:bg-slate-950/60" nativeID="session-exercise-panel-list" testID="session-exercise-panel-list">
         {showLoading ? (
           <View className="flex-row items-center gap-2 py-3" nativeID="session-exercise-panel-loading" testID="session-exercise-panel-loading">
-            <ActivityIndicator color={colors.primary} size="small" />
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
+            <ActivityIndicator color={colors.accent} size="small" />
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
               Cargando ejercicios…
             </Text>
           </View>
         ) : showError ? (
           <View className="py-3" nativeID="session-exercise-panel-error" testID="session-exercise-panel-error">
-            <Text className="text-sm text-red-600 dark:text-red-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
+            <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
               No pudimos cargar los ejercicios.
             </Text>
             <Pressable
               accessibilityLabel="Reintentar carga de ejercicios"
               accessibilityRole="button"
-              className="mt-2 self-start rounded-full border border-slate-300 px-3 py-1.5 active:opacity-70 dark:border-slate-600"
+              className="mt-2 self-start rounded-xl border border-line-strong-light px-3 py-1.5 active:opacity-70 dark:border-slate-600"
               nativeID="session-exercise-panel-retry-button"
               onPress={() => refetch?.()}
               testID="session-exercise-panel-retry-button"
             >
-              <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
+              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
                 Reintentar
               </Text>
             </Pressable>
           </View>
         ) : filtered.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
+          <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
             Ningún ejercicio coincide.
           </Text>
         ) : (

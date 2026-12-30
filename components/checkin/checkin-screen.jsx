@@ -56,20 +56,20 @@ function PlatformNotice() {
       <ScreenCard maxWidthClassName="max-w-2xl" nativeID="checkin-web-container" padded={false} testID="checkin-web-container">
         <View className="px-6 py-10" nativeID="checkin-web-card" testID="checkin-web-card">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="cellphone" size={28} />
-          <Text className="mt-3 text-base font-bold text-slate-900 dark:text-white" nativeID="checkin-web-title" testID="checkin-web-title">
+          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID="checkin-web-title" testID="checkin-web-title">
             Registrar asistencia es una función de la app
           </Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400" nativeID="checkin-web-hint" testID="checkin-web-hint">
+          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-web-hint" testID="checkin-web-hint">
             El escaneo del QR de la sesión se hace con la cámara, y eso solo funciona en la app de Paceron. Abrí la app en el teléfono y escaneá el QR desde el menú.
           </Text>
           <Pressable
             accessibilityLabel="Volver al inicio"
-            className="mt-5 h-11 items-center justify-center rounded-full border border-slate-200 px-6 active:opacity-70 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="mt-5 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="checkin-web-back-button"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             testID="checkin-web-back-button"
           >
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="checkin-web-back-label" testID="checkin-web-back-label">Volver</Text>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-web-back-label" testID="checkin-web-back-label">Volver</Text>
           </Pressable>
         </View>
       </ScreenCard>
@@ -83,8 +83,8 @@ function CheckinLoading() {
 
   return (
     <View className="flex-1 items-center justify-center bg-paper px-4 dark:bg-ink" nativeID="checkin-loading-root" testID="checkin-loading-root">
-      <ActivityIndicator color={colors.primary} size="large" nativeID="checkin-loading-spinner" testID="checkin-loading-spinner" />
-      <Text className="mt-3 text-sm text-slate-500 dark:text-slate-400" nativeID="checkin-loading-label" testID="checkin-loading-label">
+      <ActivityIndicator color={colors.accent} size="large" nativeID="checkin-loading-spinner" testID="checkin-loading-spinner" />
+      <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-loading-label" testID="checkin-loading-label">
         Verificando tu perfil…
       </Text>
     </View>
@@ -102,26 +102,26 @@ function TrainerProfileNotice({ hasRunnerRole }) {
       <ScreenCard maxWidthClassName="max-w-2xl" nativeID="checkin-role-container" padded={false} testID="checkin-role-container">
         <View className="px-6 py-10" nativeID="checkin-role-card" testID="checkin-role-card">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whistle-outline" size={28} />
-          <Text className="mt-3 text-base font-bold text-slate-900 dark:text-white" nativeID="checkin-role-title" testID="checkin-role-title">
+          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID="checkin-role-title" testID="checkin-role-title">
             El registro por QR es del corredor
           </Text>
           {/* Los dos motivos reales necesitan acciones distintas: o el usuario
               tiene el rol y está mirando la app como entrenador (cambiar de
               perfil), o no lo tiene (pedirlo). Decir siempre "cambiá al
               perfil" sería un consejo imposible de seguir. */}
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400" nativeID="checkin-role-hint" testID="checkin-role-hint">
+          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="checkin-role-hint" testID="checkin-role-hint">
             {hasRunnerRole
               ? 'Estás mirando la app con el perfil de entrenador. Cambiá al perfil de corredor para registrar asistencia escaneando el QR.'
               : 'Necesitás un perfil de corredor para registrar asistencia escaneando el QR de la sesión.'}
           </Text>
           <Pressable
             accessibilityLabel="Volver al inicio"
-            className="mt-5 h-11 items-center justify-center rounded-full border border-slate-200 px-6 active:opacity-70 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="mt-5 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="checkin-role-back-button"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             testID="checkin-role-back-button"
           >
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="checkin-role-back-label" testID="checkin-role-back-label">Volver</Text>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-role-back-label" testID="checkin-role-back-label">Volver</Text>
           </Pressable>
         </View>
       </ScreenCard>

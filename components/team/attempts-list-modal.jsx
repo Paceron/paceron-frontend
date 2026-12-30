@@ -68,7 +68,7 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
       <View className="flex-1 bg-black/50" nativeID="attempts-list-modal-container" testID="attempts-list-modal-container">
         <Pressable className="absolute inset-0" nativeID="attempts-list-modal-backdrop" onPress={onClose} testID="attempts-list-modal-backdrop" />
         <View className="flex-1 items-center justify-center px-4" nativeID="attempts-list-modal-centering" pointerEvents="box-none" testID="attempts-list-modal-centering">
-          <View className="max-h-[80vh] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="attempts-list-modal-card" testID="attempts-list-modal-card">
+          <View className="max-h-[80vh] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="attempts-list-modal-card" testID="attempts-list-modal-card">
             <CompetitionModalHeader
               competition={competition}
               icon="format-list-bulleted"
@@ -83,7 +83,7 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
 
             {loading && attempts.length === 0 ? (
               <View className="items-center py-6" nativeID="attempts-list-modal-loading" testID="attempts-list-modal-loading">
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={colors.accent} />
               </View>
             ) : visibleError ? (
               <ErrorState
@@ -101,28 +101,28 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
                       <Pressable
                         accessibilityLabel={`Intento del ${formatAttemptDate(attempt.startedAt)}, ${formatMeters(attempt.distanceMeters ?? 0)} y ${formatStopwatch(attempt.durationMs ?? 0)}`}
                         accessibilityRole="button"
-                        className="flex-row items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 active:opacity-70 dark:bg-slate-900"
+                        className="flex-row items-center justify-between gap-2 rounded-xl bg-surface-light-2 px-3 py-2 active:opacity-70 dark:bg-slate-900"
                         key={attempt.sessionInstanceId}
                         nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}`}
                         onPress={() => handleOpenAttempt(attempt)}
                         testID={`attempts-list-modal-row-${attempt.sessionInstanceId}`}
                       >
                         <View className="flex-1" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-info`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-info`}>
-                          <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-date`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-date`}>
+                          <Text className="text-sm font-medium text-on-light dark:text-white" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-date`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-date`}>
                             {formatAttemptDate(attempt.startedAt)}
                           </Text>
-                          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-meta`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-meta`}>
+                          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-meta`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-meta`}>
                             {formatMeters(attempt.distanceMeters ?? 0)} · {formatStopwatch(attempt.durationMs ?? 0)}
                           </Text>
                         </View>
                         <View className="items-end gap-0.5" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance-wrap`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance-wrap`}>
-                          <Text className="text-sm font-semibold text-[#3c6b12] dark:text-primary" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance`}>
+                          <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-compliance`}>
                             {attempt.complianceRatio != null ? `${Math.round(attempt.complianceRatio)}%` : '—'}
                           </Text>
                           {isBest && (
                             <View className="flex-row items-center gap-0.5" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge`}>
                               <MaterialCommunityIcons color="#eab308" name="trophy" size={12} />
-                              <Text className="text-[10px] font-semibold text-amber-700 dark:text-amber-400" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge-label`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge-label`}>
+                              <Text className="text-[11px] font-semibold text-amber-700 dark:text-amber-400" nativeID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge-label`} testID={`attempts-list-modal-row-${attempt.sessionInstanceId}-badge-label`}>
                                 Mejor
                               </Text>
                             </View>
@@ -132,7 +132,7 @@ export function AttemptsListModal({ visible, onClose, competition, members, curr
                     );
                   })}
                   {attempts.length === 0 && (
-                    <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="attempts-list-modal-empty" testID="attempts-list-modal-empty">
+                    <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="attempts-list-modal-empty" testID="attempts-list-modal-empty">
                       Este corredor todavía no registró ningún intento.
                     </Text>
                   )}

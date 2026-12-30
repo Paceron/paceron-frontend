@@ -33,7 +33,7 @@ export const MOBILE_TOPBAR_HEIGHT = 60;
 function TopAppBar({ onTogglePress, open }) {
   return (
     <View
-      className="h-[60px] w-full flex-row items-center justify-center border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-surface"
+      className="h-[60px] w-full flex-row items-center justify-center border-b border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface"
       nativeID="mobile-topbar"
       style={{ zIndex: 70 }}
       testID="mobile-topbar"
@@ -149,13 +149,13 @@ function NavigationDrawer({ open, pathname, onClose }) {
         ]}
         testID="mobile-drawer-panel"
       >
-        <View className="flex-1 bg-white dark:bg-surface" nativeID="mobile-drawer" testID="mobile-drawer">
+        <View className="flex-1 bg-surface-light dark:bg-surface" nativeID="mobile-drawer" testID="mobile-drawer">
           <SafeAreaView className="flex-1" edges={['top', 'bottom']} nativeID="mobile-drawer-safe-area" testID="mobile-drawer-safe-area">
             <View className="flex-1" nativeID="mobile-drawer-body" style={{ paddingTop: 60 }} testID="mobile-drawer-body">
               {user ? (
                 <>
                   <Pressable
-                    className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-4 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                    className="flex-row items-center gap-3 border-b border-line-light px-5 py-4 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
                     nativeID="mobile-drawer-profile-row"
                     onPress={() => goTo('/profile')}
                     testID="mobile-drawer-profile-row"
@@ -169,7 +169,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
                       uri={user.photoUrl}
                     />
                     <View className="flex-1 flex-row items-center gap-2" nativeID="mobile-drawer-profile-info" testID="mobile-drawer-profile-info">
-                      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="mobile-drawer-user-name" testID="mobile-drawer-user-name">{user.name}</Text>
+                      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="mobile-drawer-user-name" testID="mobile-drawer-user-name">{user.name}</Text>
                       <RoleBadge role={activeRole} />
                     </View>
                     <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={20} />
@@ -177,49 +177,49 @@ function NavigationDrawer({ open, pathname, onClose }) {
 
                 </>
               ) : (
-                <View className="border-b border-slate-200 px-5 py-4 dark:border-slate-800" nativeID="mobile-drawer-guest-row" testID="mobile-drawer-guest-row">
+                <View className="border-b border-line-light px-5 py-4 dark:border-slate-800" nativeID="mobile-drawer-guest-row" testID="mobile-drawer-guest-row">
                   <Pressable
-                    className="h-11 items-center justify-center rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                    className="h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
                     nativeID="mobile-drawer-login-button"
                     onPress={() => { router.push('/login'); onClose(); }}
                     testID="mobile-drawer-login-button"
                   >
-                    <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="mobile-drawer-login-button-label" testID="mobile-drawer-login-button-label">Ingresar</Text>
+                    <Text className="text-sm font-semibold text-on-primary" nativeID="mobile-drawer-login-button-label" testID="mobile-drawer-login-button-label">Ingresar</Text>
                   </Pressable>
                 </View>
               )}
 
               {user && hasTrainerRole && (
-                <View className="items-center border-b border-slate-200 px-5 py-2 dark:border-slate-800" nativeID="mobile-drawer-role-switch-row" testID="mobile-drawer-role-switch-row">
+                <View className="items-center border-b border-line-light px-5 py-2 dark:border-slate-800" nativeID="mobile-drawer-role-switch-row" testID="mobile-drawer-role-switch-row">
                   <RoleSwitchToggle idPrefix="mobile-drawer-role-switch-toggle" onClose={onClose} wide />
                 </View>
               )}
 
               {user && hasPlatformAdminRole && (
                 <Pressable
-                  className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-3 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                  className="flex-row items-center gap-3 border-b border-line-light px-5 py-3 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
                   nativeID="mobile-drawer-admin-row"
                   onPress={handleEnterAdminMode}
                   testID="mobile-drawer-admin-row"
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-crown-outline" size={18} />
-                  <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-admin-label" testID="mobile-drawer-admin-label">Administración</Text>
+                  <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="mobile-drawer-admin-label" testID="mobile-drawer-admin-label">Administración</Text>
                 </Pressable>
               )}
 
               {user && (
-                <View className="flex-row border-b border-slate-200 dark:border-slate-800" nativeID="mobile-drawer-quick-actions-row" testID="mobile-drawer-quick-actions-row">
+                <View className="flex-row border-b border-line-light dark:border-slate-800" nativeID="mobile-drawer-quick-actions-row" testID="mobile-drawer-quick-actions-row">
                   <Pressable
-                    className="flex-1 flex-row items-center justify-center gap-2 border-r border-slate-200 py-2.5 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                    className="flex-1 flex-row items-center justify-center gap-2 border-r border-line-light py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
                     nativeID="mobile-drawer-settings-row"
                     onPress={() => goTo('/settings')}
                     testID="mobile-drawer-settings-row"
                   >
                     <MaterialCommunityIcons color={colors.onSurfaceVariant} name="cog-outline" size={18} />
-                    <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-settings-label" testID="mobile-drawer-settings-label">Ajustes</Text>
+                    <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="mobile-drawer-settings-label" testID="mobile-drawer-settings-label">Ajustes</Text>
                   </Pressable>
                   <Pressable
-                    className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' ? 'border-r border-slate-200 dark:border-slate-800' : ''}`}
+                    className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' ? 'border-r border-line-light dark:border-slate-800' : ''}`}
                     nativeID="mobile-drawer-notifications-row"
                     onPress={() => goTo('/notifications')}
                     testID="mobile-drawer-notifications-row"
@@ -230,14 +230,14 @@ function NavigationDrawer({ open, pathname, onClose }) {
                         <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID="mobile-drawer-notifications-badge" testID="mobile-drawer-notifications-badge" />
                       )}
                     </View>
-                    <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-notifications-label" testID="mobile-drawer-notifications-label">Notificaciones</Text>
+                    <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="mobile-drawer-notifications-label" testID="mobile-drawer-notifications-label">Notificaciones</Text>
                   </Pressable>
                   {/* Gamificación es un módulo pensado para corredores --
                       oculto para entrenador a propósito (pedido real,
                       2026-10-15), reversible: solo este guard de `activeRole`. */}
                   {activeRole === 'runner' && (
                     <Pressable
-                      className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+                      className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
                       nativeID="mobile-drawer-achievements-row"
                       onPress={() => goTo('/achievements')}
                       testID="mobile-drawer-achievements-row"
@@ -248,7 +248,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
                           <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID="mobile-drawer-achievements-badge" testID="mobile-drawer-achievements-badge" />
                         )}
                       </View>
-                      <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-achievements-label" testID="mobile-drawer-achievements-label">Logros</Text>
+                      <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="mobile-drawer-achievements-label" testID="mobile-drawer-achievements-label">Logros</Text>
                     </Pressable>
                   )}
                 </View>
@@ -265,20 +265,20 @@ function NavigationDrawer({ open, pathname, onClose }) {
                       <Pressable
                         key={route.name}
                         className={`mb-0.5 flex-row items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 active:opacity-90 ${
-                          isActive ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-transparent bg-transparent'
+                          isActive ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-transparent bg-transparent'
                         }`}
                         nativeID={`mobile-drawer-route-${route.name}`}
                         onPress={() => goTo(route.href)}
                         testID={`mobile-drawer-route-${route.name}`}
                       >
                         <MaterialCommunityIcons
-                          color={isActive ? colors.primary : colors.onSurfaceVariant}
+                          color={isActive ? colors.accent : colors.onSurfaceVariant}
                           name={route.icon ?? 'circle-small'}
                           size={22}
                         />
                         <Text
                           className={`text-sm font-semibold ${
-                            isActive ? 'text-on-primary-tint dark:text-primary' : 'text-slate-600 dark:text-slate-300'
+                            isActive ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-300'
                           }`}
                           nativeID={`mobile-drawer-route-label-${route.name}`}
                           testID={`mobile-drawer-route-label-${route.name}`}
@@ -291,10 +291,10 @@ function NavigationDrawer({ open, pathname, onClose }) {
                 </ScrollView>
               )}
 
-              <View className="flex-row items-center justify-between border-b border-t border-slate-200 px-5 py-2 dark:border-slate-800" nativeID="mobile-drawer-theme-row" testID="mobile-drawer-theme-row">
+              <View className="flex-row items-center justify-between border-b border-t border-line-light px-5 py-2 dark:border-slate-800" nativeID="mobile-drawer-theme-row" testID="mobile-drawer-theme-row">
                 <View className="flex-row items-center gap-3" nativeID="mobile-drawer-theme-label-group" testID="mobile-drawer-theme-label-group">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="theme-light-dark" size={20} />
-                  <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="mobile-drawer-theme-label" testID="mobile-drawer-theme-label">Tema</Text>
+                  <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="mobile-drawer-theme-label" testID="mobile-drawer-theme-label">Tema</Text>
                 </View>
                 <ThemeToggle />
               </View>
@@ -302,7 +302,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
               {user && (
                 <View className="p-3" nativeID="mobile-drawer-logout-row" testID="mobile-drawer-logout-row">
                   <Pressable
-                    className="flex-row items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-red-50 active:opacity-80 dark:hover:bg-red-900/20 disabled:opacity-60"
+                    className="flex-row items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-rose-50 active:opacity-80 dark:hover:bg-rose-900/20 disabled:opacity-60"
                     disabled={loggingOut}
                     nativeID="mobile-drawer-logout-button"
                     onPress={handleLogout}
@@ -313,7 +313,7 @@ function NavigationDrawer({ open, pathname, onClose }) {
                     ) : (
                       <MaterialCommunityIcons color={colors.error} name="logout" size={20} />
                     )}
-                    <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="mobile-drawer-logout-label" testID="mobile-drawer-logout-label">
+                    <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="mobile-drawer-logout-label" testID="mobile-drawer-logout-label">
                       {loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
                     </Text>
                   </Pressable>
@@ -335,7 +335,7 @@ export function AppMobileShell({ children, pathname }) {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-white dark:bg-surface"
+      className="flex-1 bg-surface-light dark:bg-surface"
       edges={isWeb ? ['top', 'left', 'right'] : ['top', 'bottom']}
       nativeID="app-mobile-shell"
       testID="app-mobile-shell"

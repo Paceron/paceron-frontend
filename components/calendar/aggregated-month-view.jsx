@@ -45,8 +45,8 @@ const AggregatedDayCell = memo(function AggregatedDayCell({ date, state, isToday
   const borderClass = isOtherMonth
     ? `${hoverFx} border-2 border-transparent bg-transparent`
     : isToday
-      ? `${hoverFx} border-2 border-dashed border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
-      : `${hoverFx} border-2 border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
+      ? `${hoverFx} border-2 border-dashed border-accent-deep dark:border-primary bg-green-100 dark:bg-green-800 dark:hover:bg-opacity-60`
+      : `${hoverFx} border-2 border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-opacity-60`;
 
   return (
     <Pressable
@@ -58,14 +58,14 @@ const AggregatedDayCell = memo(function AggregatedDayCell({ date, state, isToday
       testID={`aggregated-calendar-day-${date.dateString}`}
     >
       <Text
-        className={`text-base font-bold ${isOtherMonth ? 'text-slate-300 dark:text-slate-600' : isToday ? 'font-bold text-green-900 dark:text-primary' : 'text-slate-700 dark:text-slate-200'}`}
+        className={`text-base font-bold ${isOtherMonth ? 'text-faint-light dark:text-slate-600' : isToday ? 'font-bold text-green-900 dark:text-primary' : 'text-on-light dark:text-slate-200'}`}
         nativeID={`aggregated-calendar-day-${date.dateString}-label`}
         testID={`aggregated-calendar-day-${date.dateString}-label`}
       >
         {date.day}
       </Text>
       {pending && (
-        <ActivityIndicator color={colors.primary} nativeID={`aggregated-calendar-day-${date.dateString}-pending`} size="small" testID={`aggregated-calendar-day-${date.dateString}-pending`} />
+        <ActivityIndicator color={colors.accent} nativeID={`aggregated-calendar-day-${date.dateString}-pending`} size="small" testID={`aggregated-calendar-day-${date.dateString}-pending`} />
       )}
       {!pending && hasAssignments && (
         <CalendarAssignmentDots
@@ -73,7 +73,7 @@ const AggregatedDayCell = memo(function AggregatedDayCell({ date, state, isToday
           dotSize={9}
           idPrefix={`aggregated-calendar-day-${date.dateString}`}
           iconSize={12}
-          presencialIconColor={colors.primary}
+          presencialIconColor={colors.accent}
         />
       )}
       {!pending && severity && (
@@ -125,7 +125,7 @@ export const AggregatedMonthView = memo(function AggregatedMonthView({ currentMo
 
   return (
     <View
-      className="relative rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-surface"
+      className="relative rounded-2xl border border-line-light bg-surface-light p-2 dark:border-slate-700 dark:bg-surface"
       nativeID="aggregated-month-view"
       testID="aggregated-month-view"
     >
@@ -141,8 +141,8 @@ export const AggregatedMonthView = memo(function AggregatedMonthView({ currentMo
             calendarBackground: 'transparent',
             textSectionTitleColor: colors.onSurfaceVariant,
             monthTextColor: colors.onSurface,
-            arrowColor: colors.primary,
-            todayTextColor: colors.primary,
+            arrowColor: colors.accent,
+            todayTextColor: colors.accent,
             textDisabledColor: colors.onSurfaceVariant,
             textMonthFontFamily: 'Orbitron_700Bold',
           }}

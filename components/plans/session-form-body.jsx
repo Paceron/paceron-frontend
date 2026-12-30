@@ -46,11 +46,11 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
   };
 
   return (
-    <View className="h-8 flex-row items-center gap-1 rounded-full bg-slate-100 px-2 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
+    <View className="h-8 flex-row items-center gap-1 rounded-full bg-surface-light-2 px-2 dark:bg-slate-800" nativeID={idPrefix} testID={idPrefix}>
       <MaterialCommunityIcons color="#94a3b8" name={icon} size={14} />
       <TextInput
         accessibilityLabel={accessibilityLabel}
-        className="w-8 text-center text-xs text-slate-900 outline-none dark:text-white"
+        className="w-8 text-center text-xs text-on-light outline-none dark:text-white"
         keyboardType="number-pad"
         nativeID={`${idPrefix}-input`}
         onBlur={handleBlur}
@@ -59,7 +59,7 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
         testID={`${idPrefix}-input`}
         value={draft}
       />
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-suffix`} testID={`${idPrefix}-suffix`}>{suffix}</Text>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-suffix`} testID={`${idPrefix}-suffix`}>{suffix}</Text>
     </View>
   );
 }
@@ -126,7 +126,7 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
 
   return (
     <Animated.View nativeID={`${idPrefix}-exit`} pointerEvents={removing ? 'none' : 'auto'} style={exitStyle} testID={`${idPrefix}-exit`}>
-    <View className={`gap-2 rounded-xl mx-1 border border-l-8 px-3 py-2.5 shadow-sm ${ROLE_ROW_BG[entry.role] ?? 'bg-slate-50 dark:bg-slate-900'}`} nativeID={idPrefix} testID={idPrefix}>
+    <View className={`gap-2 rounded-xl mx-1 border border-l-8 px-3 py-2.5 ${ROLE_ROW_BG[entry.role] ?? 'bg-surface-light-2 dark:bg-slate-900'}`} nativeID={idPrefix} testID={idPrefix}>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-fields`} testID={`${idPrefix}-fields`}>
         <View className="w-36" nativeID={`${idPrefix}-role-select-wrapper`} testID={`${idPrefix}-role-select-wrapper`}>
           <ResponsiveSelectField
@@ -188,13 +188,13 @@ export function SessionExerciseRow({ idPrefix, entry, index, catalogExercises, c
           accessibilityLabel="Marcar como serie repetida"
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isSeries }}
-          className="flex-row items-center gap-1.5 rounded-full px-2.5 py-1"
+          className="flex-row items-center gap-1.5 rounded-xl px-2.5 py-1"
           nativeID={`${idPrefix}-series-toggle`}
           onPress={handleToggleSeries}
           testID={`${idPrefix}-series-toggle`}
         >
           <MaterialCommunityIcons color={isSeries ? '#8cc63e' : '#94a3b8'} name="repeat-variant" size={16} />
-          <Text className={`text-xs font-semibold ${isSeries ? 'text-on-primary-tint dark:text-primary' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${idPrefix}-series-toggle-label`} testID={`${idPrefix}-series-toggle-label`}>
+          <Text className={`text-xs font-semibold ${isSeries ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-series-toggle-label`} testID={`${idPrefix}-series-toggle-label`}>
             Serie repetida
           </Text>
         </Pressable>
@@ -243,14 +243,14 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
       <SessionExercisePanel horizontal onExerciseAdded={onExerciseDropped} />
 
       <Text className={`${FIELD_LABEL} mb-1 mt-3`} nativeID="session-form-body-exercises-header-label" testID="session-form-body-exercises-header-label">Ejercicios</Text>
-      <Text className="mb-2 text-xs text-slate-500 dark:text-slate-400" nativeID="session-form-body-drop-hint" testID="session-form-body-drop-hint">
+      <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID="session-form-body-drop-hint" testID="session-form-body-drop-hint">
         {isWeb ? 'Arrastrá un ejercicio del catálogo para sumarlo, o una fila para reordenarla.' : 'Mantené presionado un ejercicio del catálogo para sumarlo, o una fila para reordenarla.'}
       </Text>
 
       <SessionRoleCoverage exercises={exercises} />
 
       <View nativeID="session-form-body-exercises-drop-zone" ref={dropTargetRef} testID="session-form-body-exercises-drop-zone">
-        <View className={`h-[320px] rounded-xl border border-dashed bg-slate-200/60 dark:bg-slate-950/50 ${exercisesError ? 'border-red-400 dark:border-red-700' : 'border-slate-300 dark:border-slate-600'}`} nativeID="session-form-body-exercises-list" testID="session-form-body-exercises-list">
+        <View className={`h-[320px] rounded-xl border border-dashed bg-surface-light-2 dark:bg-slate-950/50 ${exercisesError ? 'border-rose-400 dark:border-rose-700' : 'border-line-strong-light dark:border-slate-600'}`} nativeID="session-form-body-exercises-list" testID="session-form-body-exercises-list">
           <ReorderProvider>
             <GestureScrollView
               contentContainerClassName="p-3 pb-5"
@@ -263,7 +263,7 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
               testID="session-form-body-exercises-scroll"
             >
               {exercises.length === 0 ? (
-                <Text className="p-2 text-xs text-slate-500 dark:text-slate-400" nativeID="session-form-body-exercises-empty" testID="session-form-body-exercises-empty">
+                <Text className="p-2 text-xs text-muted-light dark:text-slate-400" nativeID="session-form-body-exercises-empty" testID="session-form-body-exercises-empty">
                   Todavía no agregaste ejercicios.
                 </Text>
               ) : exercises.map((entry, index) => (
@@ -286,7 +286,7 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
         </View>
 
         {error && (
-          <Text className="mb-3 mt-2 text-xs text-red-600 dark:text-red-400" nativeID="session-form-body-error" testID="session-form-body-error">{error}</Text>
+          <Text className="mb-3 mt-2 text-xs text-rose-700 dark:text-rose-400" nativeID="session-form-body-error" testID="session-form-body-error">{error}</Text>
         )}
       </View>
     </ScrollView>

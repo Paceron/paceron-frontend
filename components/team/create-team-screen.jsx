@@ -40,20 +40,20 @@ function StepNav({ onBack, onNext, nextLabel, nextIcon = 'arrow-right', loading 
     <View className="mt-2 flex-row gap-3" nativeID="create-team-step-nav" testID="create-team-step-nav">
       {onBack && (
         <Pressable
-          className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
           disabled={loading}
           nativeID="create-team-step-back-button"
           onPress={onBack}
           testID="create-team-step-back-button"
         >
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID="create-team-step-back-button-label" testID="create-team-step-back-button-label">
+          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-team-step-back-button-label" testID="create-team-step-back-button-label">
             Atrás
           </Text>
         </Pressable>
       )}
       <Pressable
-        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${disabled || loading ? 'opacity-60' : ''}`}
+        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${disabled || loading ? 'opacity-60' : ''}`}
         disabled={disabled || loading}
         nativeID="create-team-step-next-button"
         onPress={onNext}
@@ -63,7 +63,7 @@ function StepNav({ onBack, onNext, nextLabel, nextIcon = 'arrow-right', loading 
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
           <>
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-team-step-next-button-label" testID="create-team-step-next-button-label">
+            <Text className="text-sm font-semibold text-on-primary" nativeID="create-team-step-next-button-label" testID="create-team-step-next-button-label">
               {nextLabel}
             </Text>
             <MaterialCommunityIcons color={colors.onPrimary} name={nextIcon} size={18} />
@@ -201,11 +201,11 @@ function CreateTeamScreenContent() {
               nativeID="create-team-screen-title"
               testID="create-team-screen-title"
               style={{ fontFamily: 'Orbitron_700Bold' }}
-              className="text-xl text-slate-900 dark:text-white"
+              className="text-xl text-on-light dark:text-white"
             >
               Crear equipo
             </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="create-team-screen-step-indicator" testID="create-team-screen-step-indicator">
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="create-team-screen-step-indicator" testID="create-team-screen-step-indicator">
               Paso {step} de {TOTAL_STEPS} · {STEP_TITLES[step]}
             </Text>
           </View>
@@ -221,7 +221,7 @@ function CreateTeamScreenContent() {
 
         {step === 2 && (
           <SectionCard icon="account-multiple" title="Grupos del equipo" variant="nested">
-            <Text className="mb-8 text-sm text-slate-500 dark:text-slate-400" nativeID="create-team-groups-hint" testID="create-team-groups-hint">
+            <Text className="mb-8 text-sm text-muted-light dark:text-slate-400" nativeID="create-team-groups-hint" testID="create-team-groups-hint">
               Opcional — podés omitir este paso y crear grupos más adelante.
             </Text>
 
@@ -238,7 +238,7 @@ function CreateTeamScreenContent() {
                 <IconTooltip idPrefix="create-team-invite-add-button-tooltip" label="Invitar corredor">
                   <Pressable
                     accessibilityLabel="Invitar corredor"
-                    className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
+                    className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
                     nativeID="create-team-invite-add-button"
                     onPress={() => setInviteModalVisible(true)}
                     testID="create-team-invite-add-button"

@@ -72,7 +72,7 @@ const SUBSCRIPTION_META = {
     icon: 'check-circle-outline', iconColor: '#3c6b12',
   },
   vencido: {
-    label: 'Vencido', bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-400',
+    label: 'Vencido', bg: 'bg-rose-50 dark:bg-rose-900/20', text: 'text-rose-700 dark:text-rose-400',
     icon: 'alert-circle-outline', iconColor: '#b91c1c',
   },
   en_prueba: {
@@ -92,7 +92,7 @@ const SUBSCRIPTION_STATUS_FROM_BACKEND = {
 
 const TEAM_STATUS_META = {
   activo: { label: 'Activo', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-  inactivo: { label: 'Inactivo', bg: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-300' },
+  inactivo: { label: 'Inactivo', bg: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-300' },
 };
 
 // Pestañas, en las dos plataformas (antes solo en web, mobile apilaba las
@@ -130,7 +130,7 @@ function SeniorityLine({ member, colors, idPrefix }) {
     <View className="mt-0.5 flex-row items-center gap-1" nativeID={`${idPrefix}-seniority`} testID={`${idPrefix}-seniority`}>
       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-outline" size={12} />
       <Text
-        className="text-xs text-slate-500 dark:text-slate-400"
+        className="text-xs text-muted-light dark:text-slate-400"
         nativeID={`${idPrefix}-seniority-label`}
         numberOfLines={1}
         testID={`${idPrefix}-seniority-label`}
@@ -205,37 +205,37 @@ function RunnerActionsMenu({ member, onExpel, onMove, onDetail }) {
   const colors = useThemeColors();
 
   return (
-    <View className="w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="team-detail-runner-menu-panel" testID="team-detail-runner-menu-panel">
+    <View className="w-52 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="team-detail-runner-menu-panel" testID="team-detail-runner-menu-panel">
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="team-detail-runner-menu-detail"
         onPress={() => onDetail(member)}
         testID="team-detail-runner-menu-detail"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="team-detail-runner-menu-detail-label" testID="team-detail-runner-menu-detail-label">
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="team-detail-runner-menu-detail-label" testID="team-detail-runner-menu-detail-label">
           Ver detalle
         </Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="team-detail-runner-menu-move"
         onPress={() => onMove(member)}
         testID="team-detail-runner-menu-move"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-switch-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="team-detail-runner-menu-move-label" testID="team-detail-runner-menu-move-label">
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="team-detail-runner-menu-move-label" testID="team-detail-runner-menu-move-label">
           Mover de grupo
         </Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="team-detail-runner-menu-remove"
         onPress={() => onExpel(member)}
         testID="team-detail-runner-menu-remove"
       >
         <MaterialCommunityIcons color="#ef4444" name="account-remove-outline" size={16} />
-        <Text className="text-sm text-red-600 dark:text-red-400" nativeID="team-detail-runner-menu-remove-label" testID="team-detail-runner-menu-remove-label">
+        <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="team-detail-runner-menu-remove-label" testID="team-detail-runner-menu-remove-label">
           Sacar del equipo
         </Text>
       </Pressable>
@@ -257,18 +257,18 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
 
   const avatar = (
     <View className="h-10 w-10 m-1 ml-2 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`team-detail-runner-${member.id}-avatar`} testID={`team-detail-runner-${member.id}-avatar`}>
-      <MaterialCommunityIcons color={colors.primary} name="account" size={20} />
+      <MaterialCommunityIcons color={colors.accent} name="account" size={20} />
     </View>
   );
 
   if (restricted) {
     const groupTag = showGroupTag && (
       <Tag
-        bg="bg-slate-200 dark:bg-slate-800"
+        bg="bg-surface-light-3 dark:bg-slate-800"
         label={groupName}
         nativeID={`team-detail-runner-${member.id}-group-tag`}
         testID={`team-detail-runner-${member.id}-group-tag`}
-        text="text-slate-700 dark:text-slate-200"
+        text="text-on-light dark:text-slate-200"
       />
     );
 
@@ -284,7 +284,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
 
     return (
       <RowContainer
-        className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 active:opacity-80 dark:border-slate-700 dark:bg-slate-900"
+        className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 active:opacity-80 dark:border-slate-700 dark:bg-slate-900"
         nativeID={`team-detail-runner-${member.id}`}
         testID={`team-detail-runner-${member.id}`}
         {...rowProps}
@@ -292,7 +292,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
         {avatar}
         <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
           <Text
-            className="text-sm font-semibold text-slate-900 dark:text-white"
+            className="text-sm font-semibold text-on-light dark:text-white"
             nativeID={`team-detail-runner-${member.id}-name`}
             numberOfLines={1}
             testID={`team-detail-runner-${member.id}-name`}
@@ -308,13 +308,13 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
 
   const groupTag = (
     <Tag
-      bg="bg-slate-200 dark:bg-slate-800"
+      bg="bg-surface-light-3 dark:bg-slate-800"
       icon="account-group-outline"
       iconColor="#334155"
       label={groupName}
       nativeID={`team-detail-runner-${member.id}-group-tag`}
       testID={`team-detail-runner-${member.id}-group-tag`}
-      text="text-slate-700 dark:text-slate-200"
+      text="text-on-light dark:text-slate-200"
     />
   );
   const subscriptionTag = subMeta ? (
@@ -331,7 +331,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
   const identity = (
     <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
       <Text
-        className="text-sm font-semibold text-slate-900 dark:text-white"
+        className="text-sm font-semibold text-on-light dark:text-white"
         nativeID={`team-detail-runner-${member.id}-name`}
         numberOfLines={1}
         testID={`team-detail-runner-${member.id}-name`}
@@ -339,7 +339,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
         {member.name}
       </Text>
       <Text
-        className="text-xs text-slate-500 dark:text-slate-400"
+        className="text-xs text-muted-light dark:text-slate-400"
         nativeID={`team-detail-runner-${member.id}-email`}
         numberOfLines={1}
         testID={`team-detail-runner-${member.id}-email`}
@@ -353,7 +353,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
   if (isDesktopWeb) {
     return (
       <View
-        className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900"
+        className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 p-2 dark:border-slate-700 dark:bg-slate-900"
         nativeID={`team-detail-runner-${member.id}`}
         testID={`team-detail-runner-${member.id}`}
       >
@@ -377,7 +377,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
   // fecha de nacimiento, ubicación y teléfono.
   return (
     <View
-      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900"
+      className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 p-2 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`team-detail-runner-${member.id}`}
       testID={`team-detail-runner-${member.id}`}
     >
@@ -392,7 +392,7 @@ function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpen
         {avatar}
         <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
           <Text
-            className="text-sm font-semibold text-slate-900 dark:text-white"
+            className="text-sm font-semibold text-on-light dark:text-white"
             nativeID={`team-detail-runner-${member.id}-name`}
             numberOfLines={1}
             testID={`team-detail-runner-${member.id}-name`}
@@ -421,7 +421,7 @@ function GroupMemberRow({ member, colors }) {
       <View className="flex-1 flex-row items-center gap-2" nativeID={`team-detail-group-member-${member.id}-identity`} testID={`team-detail-group-member-${member.id}-identity`}>
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account" size={16} />
         <Text
-          className="flex-1 text-sm text-slate-700 dark:text-slate-200"
+          className="flex-1 text-sm text-on-light dark:text-slate-200"
           nativeID={`team-detail-group-member-${member.id}-name`}
           numberOfLines={1}
           testID={`team-detail-group-member-${member.id}-name`}
@@ -449,18 +449,18 @@ function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete
   const header = (
     <>
       <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`team-detail-group-${group.id}-icon`} testID={`team-detail-group-${group.id}-icon`}>
-        <MaterialCommunityIcons color={colors.primary} name="account-multiple" size={18} />
+        <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={18} />
       </View>
       <View className="flex-1" nativeID={`team-detail-group-${group.id}-info`} testID={`team-detail-group-${group.id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`team-detail-group-${group.id}-name`} testID={`team-detail-group-${group.id}-name`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`team-detail-group-${group.id}-name`} testID={`team-detail-group-${group.id}-name`}>
           {group.name}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`team-detail-group-${group.id}-meta`} testID={`team-detail-group-${group.id}-meta`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`team-detail-group-${group.id}-meta`} testID={`team-detail-group-${group.id}-meta`}>
           {memberCount} {memberCount === 1 ? 'corredor' : 'corredores'}
         </Text>
         {group.description && (
           <Text
-            className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+            className="mt-0.5 text-xs text-muted-light dark:text-slate-400"
             nativeID={`team-detail-group-${group.id}-description`}
             numberOfLines={2}
             testID={`team-detail-group-${group.id}-description`}
@@ -512,7 +512,7 @@ function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete
 
   const memberList = memberCount > 0 && (
     <View
-      className="gap-0.5 border-t border-slate-200 px-4 py-2.5 dark:border-slate-700"
+      className="gap-0.5 border-t border-line-light px-4 py-2.5 dark:border-slate-700"
       nativeID={`team-detail-group-${group.id}-members`}
       testID={`team-detail-group-${group.id}-members`}
     >
@@ -525,7 +525,7 @@ function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete
   if (isWeb) {
     return (
       <View
-        className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+        className="rounded-xl border border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900"
         nativeID={`team-detail-group-${group.id}`}
         testID={`team-detail-group-${group.id}`}
       >
@@ -549,7 +549,7 @@ function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete
 
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+      className="rounded-xl border border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`team-detail-group-${group.id}`}
       testID={`team-detail-group-${group.id}`}
     >
@@ -921,16 +921,16 @@ function TeamDetailScreenContent({ teamId }) {
   if (!team) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="team-detail-not-found" testID="team-detail-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-not-found-label" testID="team-detail-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-not-found-label" testID="team-detail-not-found-label">
           No encontramos este equipo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="team-detail-not-found-back-button"
           onPress={() => goBackOr(router)}
           testID="team-detail-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-detail-not-found-back-button-label" testID="team-detail-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="team-detail-not-found-back-button-label" testID="team-detail-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -955,7 +955,7 @@ function TeamDetailScreenContent({ teamId }) {
             <IconTooltip idPrefix="team-detail-invite-pending-button-tooltip" label="Ver solicitudes pendientes">
               <Pressable
                 accessibilityLabel="Ver solicitudes pendientes"
-                className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
+                className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
                 nativeID="team-detail-invite-pending-button"
                 onPress={() => router.push(`/teams/${team.id}/invite`)}
                 testID="team-detail-invite-pending-button"
@@ -966,7 +966,7 @@ function TeamDetailScreenContent({ teamId }) {
             <IconTooltip idPrefix="team-detail-invite-button-tooltip" label="Invitar corredor">
               <Pressable
                 accessibilityLabel="Invitar corredor"
-                className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80"
+                className="h-9 w-9 items-center justify-center rounded-full bg-primary active:bg-primary-press"
                 nativeID="team-detail-invite-button"
                 onPress={() => setInviteModalVisible(true)}
                 testID="team-detail-invite-button"
@@ -982,7 +982,7 @@ function TeamDetailScreenContent({ teamId }) {
         {/* Sin corredores en el equipo (todavía, no por filtro) no tiene
             sentido mostrar el buscador — no hay nada para buscar. */}
         {(loadingRoster || members.length > 0) && (
-          <View className="mb-4 rounded-xl bg-slate-50 p-1 dark:bg-slate-800" nativeID="team-detail-search-row" testID="team-detail-search-row">
+          <View className="mb-4 rounded-xl bg-surface-light-2 p-1 dark:bg-slate-800" nativeID="team-detail-search-row" testID="team-detail-search-row">
             {/* Buscadores minimalistas (mismo criterio que
                 ExercisesCatalogTab): sin label propio, el texto vive como
                 placeholder adentro del campo — ninguno de los dos necesita
@@ -992,10 +992,10 @@ function TeamDetailScreenContent({ teamId }) {
                 label ni fila de error, pensado justo para esto. */}
             <Row narrowClassName="gap-3.5">
               <Col>
-                <View className="h-12 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="team-detail-search-input-wrapper" testID="team-detail-search-input-wrapper">
+                <View className="h-12 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="team-detail-search-input-wrapper" testID="team-detail-search-input-wrapper">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
                   <TextInput
-                    className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+                    className="flex-1 text-sm text-on-light outline-none dark:text-white"
                     nativeID="team-detail-search-input"
                     onChangeText={setSearch}
                     placeholder={isTrainerView ? 'Buscar corredor por nombre o mail' : 'Buscar corredor por nombre'}
@@ -1024,11 +1024,11 @@ function TeamDetailScreenContent({ teamId }) {
             ))}
           </View>
         ) : members.length === 0 ? (
-          <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-runners-empty" testID="team-detail-runners-empty">
+          <Text className="py-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-runners-empty" testID="team-detail-runners-empty">
             ¡Aún no hay corredores!
           </Text>
         ) : filteredMembers.length === 0 ? (
-          <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-runners-no-matches" testID="team-detail-runners-no-matches">
+          <Text className="py-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-runners-no-matches" testID="team-detail-runners-no-matches">
             No hay corredores que coincidan con los filtros.
           </Text>
         ) : (
@@ -1062,7 +1062,7 @@ function TeamDetailScreenContent({ teamId }) {
         <IconTooltip idPrefix="team-detail-add-group-button-tooltip" label="Agregar grupo">
         <Pressable
           accessibilityLabel="Agregar grupo"
-          className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80"
+          className="h-9 w-9 items-center justify-center rounded-full bg-primary active:bg-primary-press"
           nativeID="team-detail-add-group-button"
           onPress={() => setCreateGroupModalVisible(true)}
           testID="team-detail-add-group-button"
@@ -1109,7 +1109,7 @@ function TeamDetailScreenContent({ teamId }) {
       contentContainerClassName="px-4 py-6"
       nativeID="team-detail-screen-scroll"
       ref={scrollViewRef}
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="team-detail-screen-scroll"
     >
@@ -1132,7 +1132,7 @@ function TeamDetailScreenContent({ teamId }) {
           />
           <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
             <View className="mb-1 flex-row flex-wrap items-center gap-2" nativeID="team-detail-title-row" testID="team-detail-title-row">
-              <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white" nativeID="team-detail-name" testID="team-detail-name">
+              <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white" nativeID="team-detail-name" testID="team-detail-name">
                 {team.name}
               </Text>
               <Tag bg={statusMeta.bg} label={statusMeta.label} nativeID="team-detail-status-tag" testID="team-detail-status-tag" text={statusMeta.text} />
@@ -1140,7 +1140,7 @@ function TeamDetailScreenContent({ teamId }) {
             {locationLine ? (
               <View className="flex-row items-center gap-1" nativeID="team-detail-location-row" testID="team-detail-location-row">
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-                <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-location" testID="team-detail-location">
+                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-location" testID="team-detail-location">
                   {locationLine}
                 </Text>
               </View>

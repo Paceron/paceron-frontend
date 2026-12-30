@@ -26,7 +26,7 @@ export function PaymentsSummaryCard() {
 
   const seeAll = (
     <Pressable
-      className="flex-row items-center gap-1 rounded-full px-2 py-1 hover:bg-green-100 active:opacity-70 dark:hover:bg-green-900/30"
+      className="flex-row items-center gap-1 rounded-xl px-2 py-1 hover:bg-green-100 active:opacity-70 dark:hover:bg-green-900/30"
       nativeID="profile-payments-card-see-all"
       onPress={() => router.push('/profile/payments?from=profile')}
       testID="profile-payments-card-see-all"
@@ -53,14 +53,14 @@ export function PaymentsSummaryCard() {
         <Text className="flex-1 text-sm text-rose-700 dark:text-rose-300" nativeID="profile-payments-card-error-text" testID="profile-payments-card-error-text">
           No pudimos cargar tus cobros.
         </Text>
-        <Pressable className="rounded-full bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="profile-payments-card-retry" onPress={() => refetch()} testID="profile-payments-card-retry">
+        <Pressable className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID="profile-payments-card-retry" onPress={() => refetch()} testID="profile-payments-card-retry">
           <Text className="text-xs font-semibold text-rose-700 dark:text-rose-300" nativeID="profile-payments-card-retry-label" testID="profile-payments-card-retry-label">Reintentar</Text>
         </Pressable>
       </View>
     );
   } else if (isSummaryEmpty(summary)) {
     body = (
-      <Text className="py-2 text-sm leading-5 text-slate-500 dark:text-slate-400" nativeID="profile-payments-card-empty" testID="profile-payments-card-empty">
+      <Text className="py-2 text-sm leading-5 text-muted-light dark:text-slate-400" nativeID="profile-payments-card-empty" testID="profile-payments-card-empty">
         Todavía no recibiste cobros de tus equipos. En «Ver todo» también están tus pagos de suscripción.
       </Text>
     );

@@ -31,32 +31,32 @@ function RecentTrainingRow({ training, onPress }) {
     <Pressable
       accessibilityLabel={`Ver ${training.sessionName ?? 'entrenamiento'} del ${formatComparisonDate(training.date)}`}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-xl bg-slate-100 p-3 hover:opacity-90 active:opacity-90 dark:bg-slate-800"
+      className="flex-row items-center gap-3 rounded-xl bg-surface-light-2 p-3 hover:opacity-90 active:opacity-90 dark:bg-slate-800"
       nativeID={idPrefix}
       onPress={onPress}
       testID={idPrefix}
     >
-      <MaterialCommunityIcons color={colors.primary} name={training.isPresencial ? 'map-marker-radius' : 'run-fast'} size={18} />
+      <MaterialCommunityIcons color={colors.accent} name={training.isPresencial ? 'map-marker-radius' : 'run-fast'} size={18} />
       <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
         <View className="flex-row flex-wrap items-center gap-x-1.5 gap-y-0.5" nativeID={`${idPrefix}-primary`} testID={`${idPrefix}-primary`}>
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
             {formatComparisonDate(training.date)}
           </Text>
-          <Text className="text-slate-300 dark:text-slate-600" nativeID={`${idPrefix}-sep`} testID={`${idPrefix}-sep`}>·</Text>
-          <Text className="flex-1 text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
+          <Text className="text-faint-light dark:text-slate-600" nativeID={`${idPrefix}-sep`} testID={`${idPrefix}-sep`}>·</Text>
+          <Text className="flex-1 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
             {training.sessionName}
           </Text>
         </View>
         <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>
           {training.teamName && (
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-team`} numberOfLines={1} testID={`${idPrefix}-team`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-team`} numberOfLines={1} testID={`${idPrefix}-team`}>
               {training.teamName}
             </Text>
           )}
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-duration`} testID={`${idPrefix}-duration`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-duration`} testID={`${idPrefix}-duration`}>
             {durationLabel}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-distance`} testID={`${idPrefix}-distance`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-distance`} testID={`${idPrefix}-distance`}>
             {distanceLabel}
           </Text>
         </View>
@@ -83,8 +83,8 @@ export function RecentTrainingsCard() {
 
   if (loading) {
     return (
-      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card-loading" testID="recent-trainings-card-loading">
-        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-loading-kicker" testID="recent-trainings-card-loading-kicker">
+      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card-loading" testID="recent-trainings-card-loading">
+        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-loading-kicker" testID="recent-trainings-card-loading-kicker">
           Tus entrenamientos recientes
         </Text>
         <SkeletonPulse idPrefix="recent-trainings-card-loading-skeleton" nativeID="recent-trainings-card-loading-skeleton" testID="recent-trainings-card-loading-skeleton">
@@ -100,8 +100,8 @@ export function RecentTrainingsCard() {
 
   if (error) {
     return (
-      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
-        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
+      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
+        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
           Tus entrenamientos recientes
         </Text>
         <ErrorState
@@ -116,11 +116,11 @@ export function RecentTrainingsCard() {
   const trainings = selectRecentFinishedTrainings(list?.sessions);
   if (trainings.length === 0) {
     return (
-      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
-        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
+      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card-empty" testID="recent-trainings-card-empty">
+        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-empty-kicker" testID="recent-trainings-card-empty-kicker">
           Tus entrenamientos recientes
         </Text>
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-empty-label" testID="recent-trainings-card-empty-label">
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-empty-label" testID="recent-trainings-card-empty-label">
           Todavía no registraste entrenamientos en los últimos 90 días.
         </Text>
       </View>
@@ -134,8 +134,8 @@ export function RecentTrainingsCard() {
 
   return (
     <HomeReveal delay={140} idPrefix="recent-trainings-card-reveal">
-      <View className="mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
-      <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
+      <View className="mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface" nativeID="recent-trainings-card" testID="recent-trainings-card">
+      <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="recent-trainings-card-kicker" testID="recent-trainings-card-kicker">
         Tus entrenamientos recientes
       </Text>
       <View className="gap-2" nativeID="recent-trainings-card-list" testID="recent-trainings-card-list">
@@ -150,12 +150,12 @@ export function RecentTrainingsCard() {
       <Pressable
         accessibilityLabel="Ver historial de entrenamientos"
         accessibilityRole="button"
-        className="mt-2 flex-row items-center justify-center border border-slate-400 dark:border-slate-700 gap-1 rounded-full p-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="mt-2 flex-row items-center justify-center border border-line-strong-light dark:border-slate-700 gap-1 rounded-full p-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="recent-trainings-card-view-history"
         onPress={goToHistory}
         testID="recent-trainings-card-view-history"
       >
-        <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="recent-trainings-card-view-history-label" testID="recent-trainings-card-view-history-label">
+        <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="recent-trainings-card-view-history-label" testID="recent-trainings-card-view-history-label">
           Ver historial
         </Text>
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={14} />

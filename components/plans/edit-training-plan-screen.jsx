@@ -33,7 +33,7 @@ function EditTrainingPlanScreenContent({ planId }) {
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="edit-training-plan-loading" testID="edit-training-plan-loading">
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
@@ -41,16 +41,16 @@ function EditTrainingPlanScreenContent({ planId }) {
   if (!plan) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="edit-training-plan-not-found" testID="edit-training-plan-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="edit-training-plan-not-found-label" testID="edit-training-plan-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-training-plan-not-found-label" testID="edit-training-plan-not-found-label">
           No encontramos este plan.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="edit-training-plan-not-found-back-button"
           onPress={() => router.back()}
           testID="edit-training-plan-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-training-plan-not-found-back-button-label" testID="edit-training-plan-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-training-plan-not-found-back-button-label" testID="edit-training-plan-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -100,14 +100,14 @@ function EditTrainingPlanForm({ plan, planId }) {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="edit-training-plan-screen-scroll"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         showsVerticalScrollIndicator={false}
         testID="edit-training-plan-screen-scroll"
       >
         <ScreenCard nativeID="edit-training-plan-screen-container" testID="edit-training-plan-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="edit-training-plan-screen-header" testID="edit-training-plan-screen-header">
             <ScreenBackButton idPrefix="edit-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-training-plan-screen-title">
+            <Text className="text-xl text-on-light dark:text-white" nativeID="edit-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-training-plan-screen-title">
               Editar plan
             </Text>
           </View>
@@ -115,7 +115,7 @@ function EditTrainingPlanForm({ plan, planId }) {
           <TrainingPlanFormFields form={form} />
 
           <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
             disabled={submitting}
             nativeID="edit-training-plan-save-button"
             onPress={handleSubmit}
@@ -126,7 +126,7 @@ function EditTrainingPlanForm({ plan, planId }) {
             ) : (
               <>
                 <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-training-plan-save-button-label" testID="edit-training-plan-save-button-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="edit-training-plan-save-button-label" testID="edit-training-plan-save-button-label">
                   Guardar cambios
                 </Text>
               </>

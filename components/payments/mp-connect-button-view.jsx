@@ -32,7 +32,7 @@ export function MpConnectButtonView({ connected, loading, disabled, onPress }) {
   return (
     <Pressable
       className={`h-12 flex-row items-center justify-center gap-2 rounded-full hover:opacity-90 active:opacity-80 ${
-        inactive ? 'bg-slate-100 dark:bg-slate-800' : 'bg-[#009ee3]'
+        inactive ? 'bg-surface-light-2 dark:bg-slate-800' : 'bg-[#009ee3]'
       }`}
       disabled={inactive}
       nativeID="mp-connect-button"
@@ -50,7 +50,7 @@ export function MpConnectButtonView({ connected, loading, disabled, onPress }) {
           />
           <Text
             className={`text-sm font-semibold uppercase tracking-wide ${
-              inactive ? 'text-slate-500 dark:text-slate-400' : 'text-white'
+              inactive ? 'text-muted-light dark:text-slate-400' : 'text-white'
             }`}
             nativeID="mp-connect-button-label"
             testID="mp-connect-button-label"

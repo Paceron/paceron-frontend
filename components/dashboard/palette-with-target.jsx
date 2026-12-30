@@ -236,7 +236,7 @@ export function PaletteWithTarget({
       {!hasTarget(summary) ? (
         <View className="mt-1 flex-row items-center gap-1" nativeID={`${id}-no-target-note`} testID={`${id}-no-target-note`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={13} />
-          <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-no-target-note-text`} testID={`${id}-no-target-note-text`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-no-target-note-text`} testID={`${id}-no-target-note-text`}>
             El objetivo de este ejercicio no está cargado en el período.
           </Text>
         </View>
@@ -259,7 +259,7 @@ export function PaletteWithTarget({
           icon="gauge"
           id={`${id}-compliance-card`}
           preview={(
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-compliance-preview`} testID={`${id}-compliance-preview`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-compliance-preview`} testID={`${id}-compliance-preview`}>
               {`Cumplimiento ${formatMetric(totals.compliance_rate, units.compliance)}`}
             </Text>
           )}
@@ -284,7 +284,7 @@ export function PaletteWithTarget({
           id={`${id}-evolution-card`}
           mobileOrder={-1}
           preview={(
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
               {`${formatMetric(totals.achieved_speed_kph, units.speed)} · ${speedBuckets.length} ${speedBuckets.length === 1 ? 'período' : 'períodos'}`}
             </Text>
           )}
@@ -308,7 +308,7 @@ export function PaletteWithTarget({
             icon="chart-bell-curve"
             id={`${id}-box-card`}
             preview={(
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-box-preview`} testID={`${id}-box-preview`}>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-box-preview`} testID={`${id}-box-preview`}>
                 {`${seriesSamples.length} ${seriesSamples.length === 1 ? 'serie medida' : 'series medidas'}`}
               </Text>
             )}
@@ -328,7 +328,7 @@ export function PaletteWithTarget({
           icon="chart-donut-variant"
           id={`${id}-periods-card`}
           preview={(
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-periods-preview`} testID={`${id}-periods-preview`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-periods-preview`} testID={`${id}-periods-preview`}>
               {`${buckets.length} ${buckets.length === 1 ? 'período' : 'períodos'} con bandas`}
             </Text>
           )}

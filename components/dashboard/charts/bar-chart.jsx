@@ -44,7 +44,7 @@ export function BarChart({
   return (
     <View nativeID={`${id}-root`} testID={`${id}-root`}>
       {ordered.length === 0 ? (
-        <Text className="py-4 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="py-4 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           {emptyMessage}
         </Text>
       ) : null}
@@ -59,36 +59,36 @@ export function BarChart({
             nativeID={rowId}
             testID={rowId}
           >
-            <Text className="w-5 text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${rowId}-rank`} testID={`${rowId}-rank`}>
+            <Text className="w-5 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${rowId}-rank`} testID={`${rowId}-rank`}>
               {item.position ?? index + 1}
             </Text>
             <View className="flex-1" nativeID={`${rowId}-name-row`} testID={`${rowId}-name-row`}>
-              <Text className="text-sm text-slate-800 dark:text-slate-100" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
+              <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
                 {item.label}
               </Text>
               {item.sublabel ? (
-                <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${rowId}-sublabel`} testID={`${rowId}-sublabel`}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${rowId}-sublabel`} testID={`${rowId}-sublabel`}>
                   {item.sublabel}
                 </Text>
               ) : null}
             </View>
-            <View className="h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-surface-3" nativeID={`${rowId}-track`} testID={`${rowId}-track`} style={{ width: BAR_WIDTH }}>
+            <View className="h-3 overflow-hidden rounded-full bg-surface-light-3 dark:bg-surface-3" nativeID={`${rowId}-track`} testID={`${rowId}-track`} style={{ width: BAR_WIDTH }}>
               <View
                 className="h-full rounded-full"
                 nativeID={`${rowId}-bar`}
                 testID={`${rowId}-bar`}
-                style={{ width: Math.max(bar?.length ?? 0, bar?.value === 0 ? 2 : 0), backgroundColor: podium ? colors.primary : colors.outlineVariant }}
+                style={{ width: Math.max(bar?.length ?? 0, bar?.value === 0 ? 2 : 0), backgroundColor: podium ? colors.accent : colors.outlineVariant }}
               />
             </View>
             <View className="w-20 flex-row items-center justify-end gap-1" nativeID={`${rowId}-value-row`} testID={`${rowId}-value-row`}>
-              {podium ? <MaterialCommunityIcons color={colors.primary} name="podium-gold" size={13} /> : null}
-              <Text className="text-xs font-semibold text-slate-800 dark:text-slate-100" nativeID={`${rowId}-value`} testID={`${rowId}-value`}>
+              {podium ? <MaterialCommunityIcons color={colors.accent} name="podium-gold" size={13} /> : null}
+              <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID={`${rowId}-value`} testID={`${rowId}-value`}>
                 {hasMetric(item.value) ? formatMetric(item.value, unit) : EMPTY_METRIC}
               </Text>
             </View>
             {item.isSelf ? (
               <View className="rounded-full bg-primary px-2 py-0.5" nativeID={`${rowId}-self-badge`} testID={`${rowId}-self-badge`}>
-                <Text className="text-[10px] font-bold text-[#111518]" nativeID={`${rowId}-self-label`} testID={`${rowId}-self-label`}>
+                <Text className="text-[11px] font-bold text-on-primary" nativeID={`${rowId}-self-label`} testID={`${rowId}-self-label`}>
                   {selfLabel}
                 </Text>
               </View>

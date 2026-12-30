@@ -224,13 +224,13 @@ export function TrainingsHistoryTab({ role }) {
         )}
         <View className="w-full" nativeID="trainings-history-tab-sort-section" testID="trainings-history-tab-sort-section">
           <Pressable
-            className="h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="trainings-history-tab-order-toggle"
             onPress={toggleOrder}
             testID="trainings-history-tab-order-toggle"
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name={order === 'desc' ? 'sort-descending' : 'sort-ascending'} size={20} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-order-toggle-label" testID="trainings-history-tab-order-toggle-label">
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainings-history-tab-order-toggle-label" testID="trainings-history-tab-order-toggle-label">
               {order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'}
             </Text>
           </Pressable>
@@ -238,7 +238,7 @@ export function TrainingsHistoryTab({ role }) {
       </FilterPanel>
 
       {dateRangeError && (
-        <Text className="mb-3 text-xs text-red-600 dark:text-red-400" nativeID="trainings-history-tab-date-range-error" testID="trainings-history-tab-date-range-error">
+        <Text className="mb-3 text-xs text-rose-700 dark:text-rose-400" nativeID="trainings-history-tab-date-range-error" testID="trainings-history-tab-date-range-error">
           {dateRangeError}
         </Text>
       )}
@@ -248,12 +248,12 @@ export function TrainingsHistoryTab({ role }) {
       {role === 'runner' && (
         <Pressable
           accessibilityLabel="Comparar entrenamientos planificados y realizados"
-          className="mb-4 h-11 flex-row items-center justify-center gap-2 rounded-xl border border-primary bg-primary-tint hover:opacity-90 active:opacity-80 dark:bg-primary/15"
+          className="mb-4 h-11 flex-row items-center justify-center gap-2 rounded-xl border border-accent-deep dark:border-primary bg-primary-tint hover:opacity-90 active:opacity-80 dark:bg-primary/15"
           nativeID="trainings-history-tab-compare-button"
           onPress={() => router.push('/training-comparison')}
           testID="trainings-history-tab-compare-button"
         >
-          <MaterialCommunityIcons color={colors.primary} name="scale-balance" size={18} />
+          <MaterialCommunityIcons color={colors.accent} name="scale-balance" size={18} />
           <Text className="text-sm font-semibold text-on-primary-tint dark:text-primary" nativeID="trainings-history-tab-compare-button-label" testID="trainings-history-tab-compare-button-label">
             Comparar entrenamientos
           </Text>
@@ -261,15 +261,15 @@ export function TrainingsHistoryTab({ role }) {
       )}
 
       {selectionMode && (
-        <View className="mb-3 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-selection-bar" testID="trainings-history-tab-selection-bar">
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-selection-count" testID="trainings-history-tab-selection-count">
+        <View className="mb-3 flex-row items-center justify-between rounded-xl border border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-selection-bar" testID="trainings-history-tab-selection-bar">
+          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainings-history-tab-selection-count" testID="trainings-history-tab-selection-count">
             {selectedIds.size} seleccionado{selectedIds.size === 1 ? '' : 's'}
           </Text>
           <View className="flex-row items-center gap-2" nativeID="trainings-history-tab-selection-actions" testID="trainings-history-tab-selection-actions">
             <IconTooltip idPrefix="trainings-history-tab-bulk-delete-button-tooltip" label="Eliminar seleccionados">
               <Pressable
                 accessibilityLabel="Eliminar seleccionados"
-                className="h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800"
                 disabled={selectedIds.size === 0}
                 nativeID="trainings-history-tab-bulk-delete-button"
                 onPress={() => setBulkDeleteVisible(true)}
@@ -281,7 +281,7 @@ export function TrainingsHistoryTab({ role }) {
             <IconTooltip idPrefix="trainings-history-tab-selection-exit-button-tooltip" label="Salir de selección">
               <Pressable
                 accessibilityLabel="Salir de selección"
-                className="h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="h-9 w-9 items-center justify-center rounded-full hover:bg-surface-light-3 dark:hover:bg-slate-800"
                 nativeID="trainings-history-tab-selection-exit-button"
                 onPress={handleExitSelection}
                 testID="trainings-history-tab-selection-exit-button"
@@ -298,9 +298,9 @@ export function TrainingsHistoryTab({ role }) {
       ) : error && sessionGroups.length === 0 ? (
         <ErrorState idPrefix="trainings-history-tab-error" message="No pudimos cargar el historial." onRetry={refetch} />
       ) : sessionGroups.length === 0 ? (
-        <View className="items-center rounded-2xl border border-slate-200 bg-white p-8 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-empty" testID="trainings-history-tab-empty">
+        <View className="items-center rounded-2xl border border-line-light bg-surface-light p-8 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-empty" testID="trainings-history-tab-empty">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="history" size={32} />
-          <Text className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="trainings-history-tab-empty-label" testID="trainings-history-tab-empty-label">
+          <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="trainings-history-tab-empty-label" testID="trainings-history-tab-empty-label">
             {role === 'trainer' && !filterTeamId ? 'Elegí un equipo para ver su historial.' : 'Todavía no hay registros para estos filtros.'}
           </Text>
         </View>
@@ -321,16 +321,16 @@ export function TrainingsHistoryTab({ role }) {
           ))}
           {hasMore && (
             <Pressable
-              className="mt-2 h-11 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="mt-2 h-11 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={isFetching}
               nativeID="trainings-history-tab-load-more-button"
               onPress={loadMore}
               testID="trainings-history-tab-load-more-button"
             >
               {isFetching ? (
-                <ActivityIndicator color={colors.primary} size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
               ) : (
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-load-more-label" testID="trainings-history-tab-load-more-label">Cargar más</Text>
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="trainings-history-tab-load-more-label" testID="trainings-history-tab-load-more-label">Cargar más</Text>
               )}
             </Pressable>
           )}

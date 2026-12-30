@@ -82,13 +82,13 @@ export function ActivateTrainerScreen() {
       <ScreenCard nativeID="activate-trainer-screen-container" testID="activate-trainer-screen-container">
         <View nativeID="activate-trainer-screen-header" testID="activate-trainer-screen-header" className="mb-6 flex-row items-center gap-2">
           <ScreenBackButton idPrefix="activate-trainer-screen-back" onPress={() => router.replace('/profile')} />
-          <Text nativeID="activate-trainer-screen-title" testID="activate-trainer-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
+          <Text nativeID="activate-trainer-screen-title" testID="activate-trainer-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
             Activar perfil de entrenador
           </Text>
         </View>
 
         <SectionCard icon="whistle" title="Activar perfil de entrenador" variant="amber">
-          <Text nativeID="activate-trainer-screen-description" testID="activate-trainer-screen-description" className="mb-5 text-sm leading-5 text-slate-600 dark:text-slate-300">
+          <Text nativeID="activate-trainer-screen-description" testID="activate-trainer-screen-description" className="mb-5 text-sm leading-5 text-muted-light dark:text-slate-300">
             Vas a poder gestionar equipos, planificar entrenamientos y alternar entre tu perfil de corredor y de
             entrenador cuando quieras.
           </Text>
@@ -96,7 +96,7 @@ export function ActivateTrainerScreen() {
         </SectionCard>
 
         <SectionCard icon="link-variant" title="Cobros con Mercado Pago" variant="amber">
-          <Text nativeID="activate-trainer-screen-mp-description" testID="activate-trainer-screen-mp-description" className="mb-4 text-sm leading-5 text-slate-600 dark:text-slate-300">
+          <Text nativeID="activate-trainer-screen-mp-description" testID="activate-trainer-screen-mp-description" className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300">
             Conectá tu cuenta de Mercado Pago para poder cobrar las mensualidades de tu equipo. El pago del corredor se
             divide automáticamente entre vos y Paceron, sin que tengas que hacer nada.
           </Text>
@@ -106,7 +106,7 @@ export function ActivateTrainerScreen() {
               <Text nativeID="activate-trainer-screen-mp-status-error-text" testID="activate-trainer-screen-mp-status-error-text" className="flex-1 text-xs leading-4 text-rose-700 dark:text-rose-300">
                 No pudimos verificar si tu cuenta está conectada. Puede ser un problema momentáneo de conexión.
               </Text>
-              <Pressable nativeID="activate-trainer-screen-mp-status-retry" testID="activate-trainer-screen-mp-status-retry" className="rounded-full bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" onPress={() => refetchMpStatus()}>
+              <Pressable nativeID="activate-trainer-screen-mp-status-retry" testID="activate-trainer-screen-mp-status-retry" className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" onPress={() => refetchMpStatus()}>
                 <Text nativeID="activate-trainer-screen-mp-status-retry-label" testID="activate-trainer-screen-mp-status-retry-label" className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                   Reintentar
                 </Text>
@@ -126,17 +126,17 @@ export function ActivateTrainerScreen() {
         <Pressable
           nativeID="activate-trainer-screen-submit-button"
           testID="activate-trainer-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-amber-500 hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-amber-500 hover:opacity-90' : 'bg-surface-light-2 dark:bg-slate-800'} active:opacity-80`}
           onPress={handleSubmit}
         >
           <MaterialCommunityIcons color={canSubmit ? '#ffffff' : colors.onSurfaceVariant} name="whistle" size={18} />
-          <Text nativeID="activate-trainer-screen-submit-label" testID="activate-trainer-screen-submit-label" className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`}>
+          <Text nativeID="activate-trainer-screen-submit-label" testID="activate-trainer-screen-submit-label" className={`text-sm font-semibold ${canSubmit ? 'text-white' : 'text-muted-light dark:text-slate-400'}`}>
             Activar
           </Text>
         </Pressable>
 
         {missingHint ? (
-          <Text nativeID="activate-trainer-screen-missing-hint" testID="activate-trainer-screen-missing-hint" className="mt-3 text-center text-xs leading-4 text-slate-500 dark:text-slate-400">
+          <Text nativeID="activate-trainer-screen-missing-hint" testID="activate-trainer-screen-missing-hint" className="mt-3 text-center text-xs leading-4 text-muted-light dark:text-slate-400">
             {missingHint}
           </Text>
         ) : null}

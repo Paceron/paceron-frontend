@@ -18,7 +18,7 @@ function completionMeta(group) {
     return { color: 'text-emerald-700 dark:text-emerald-400', icon: 'check-circle', iconColor: '#047857' };
   }
   if (group.completedCount === 0) {
-    return { color: 'text-slate-500 dark:text-slate-400', icon: 'skip-next-circle-outline', iconColor: '#64748b' };
+    return { color: 'text-muted-light dark:text-slate-400', icon: 'skip-next-circle-outline', iconColor: '#64748b' };
   }
   return { color: 'text-amber-700 dark:text-amber-400', icon: 'circle-slice-5', iconColor: '#b45309' };
 }
@@ -41,7 +41,7 @@ function MenuToggle({ group, onOpenMenu, containerRef, idPrefix }) {
       <Pressable
         ref={ref}
         accessibilityLabel="Más opciones"
-        className="shrink-0 rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
+        className="shrink-0 rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
         nativeID={idPrefix}
         onPress={handlePress}
         testID={idPrefix}
@@ -67,7 +67,7 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
 
   return (
     <Pressable
-      className={`gap-1.5 rounded-xl border p-2.5 ${selected ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-surface'}`}
+      className={`gap-1.5 rounded-xl border p-2.5 ${selected ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface'}`}
       nativeID={idPrefix}
       onPress={handlePress}
       testID={idPrefix}
@@ -79,17 +79,17 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
             session-review-screen-title-row). */}
         <View className="flex-1 flex-row flex-wrap items-center gap-x-1.5 gap-y-0.5" nativeID={`${idPrefix}-primary`} testID={`${idPrefix}-primary`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name={group.isPresencial ? 'map-marker-radius' : 'run-fast'} size={14} />
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
             {formatDisplayDate(group.date)}
           </Text>
-          <Text className="text-slate-300 dark:text-slate-600" nativeID={`${idPrefix}-sep-session`} testID={`${idPrefix}-sep-session`}>·</Text>
-          <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
+          <Text className="text-faint-light dark:text-slate-600" nativeID={`${idPrefix}-sep-session`} testID={`${idPrefix}-sep-session`}>·</Text>
+          <Text className="text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-session-name`} numberOfLines={1} testID={`${idPrefix}-session-name`}>
             {group.sessionName ?? 'Sesión eliminada'}
           </Text>
           {role === 'trainer' && (
             <>
-              <Text className="text-slate-300 dark:text-slate-600" nativeID={`${idPrefix}-sep-athlete`} testID={`${idPrefix}-sep-athlete`}>·</Text>
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-athlete-name`} numberOfLines={1} testID={`${idPrefix}-athlete-name`}>
+              <Text className="text-faint-light dark:text-slate-600" nativeID={`${idPrefix}-sep-athlete`} testID={`${idPrefix}-sep-athlete`}>·</Text>
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-athlete-name`} numberOfLines={1} testID={`${idPrefix}-athlete-name`}>
                 {group.athleteName ?? 'Corredor'}
               </Text>
             </>
@@ -119,7 +119,7 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
         {role !== 'trainer' && group.teamName && (
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-team`} testID={`${idPrefix}-team`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={13} />
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-team-label`} numberOfLines={1} testID={`${idPrefix}-team-label`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-team-label`} numberOfLines={1} testID={`${idPrefix}-team-label`}>
               {group.teamName}
             </Text>
           </View>
@@ -127,7 +127,7 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
         {group.groupName && (
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={13} />
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-group-label`} numberOfLines={1} testID={`${idPrefix}-group-label`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-group-label`} numberOfLines={1} testID={`${idPrefix}-group-label`}>
               {group.groupName}
             </Text>
           </View>
@@ -135,7 +135,7 @@ export function TrainingsHistoryRow({ group, role, selectionMode, selected, onTo
         {(group.totalDurationMs > 0 || group.totalDistanceMeters > 0) && (
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-metrics`} testID={`${idPrefix}-metrics`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="timer-outline" size={13} />
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-metrics-label`} testID={`${idPrefix}-metrics-label`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-metrics-label`} testID={`${idPrefix}-metrics-label`}>
               {[group.totalDurationMs > 0 ? formatClock(group.totalDurationMs) : null, group.totalDistanceMeters > 0 ? formatMeters(group.totalDistanceMeters) : null]
                 .filter(Boolean)
                 .join(' · ')}

@@ -33,7 +33,7 @@ export function ProfileRadarCard({ id, summary, kind, title = 'Perfil del equipo
 
   if (palette.case === PALETTE_CASES.withoutTarget) {
     return (
-      <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-no-radar`} testID={`${id}-no-radar`}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-no-radar`} testID={`${id}-no-radar`}>
         Sin objetivo cargado no hay radar: la mayoría de los ejes no se pueden normalizar contra nada.
       </Text>
     );
@@ -86,7 +86,7 @@ export function ProfileRadarCard({ id, summary, kind, title = 'Perfil del equipo
           polígono. Las barritas se acotan al ancho del grupo de arriba para que
           las dos piezas se lean como una sola columna: a ancho completo de card
           quedaban descolgadas del gráfico. */}
-      <View className="mt-4 border-t border-slate-200 pt-4 dark:border-slate-700" nativeID={`${id}-bars`} testID={`${id}-bars`}>
+      <View className="mt-4 border-t border-line-light pt-4 dark:border-slate-700" nativeID={`${id}-bars`} testID={`${id}-bars`}>
         <View
           className="w-full self-center"
           nativeID={`${id}-bars-column`}

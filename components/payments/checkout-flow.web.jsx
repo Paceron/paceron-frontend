@@ -33,9 +33,9 @@ export function CheckoutFlow({ preferenceId, publicKey, amount, installmentId, m
   return (
     <Modal animationType="fade" nativeID="checkout-flow-modal" onRequestClose={onCancel} testID="checkout-flow-modal" transparent visible>
       <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="checkout-flow-modal-backdrop" testID="checkout-flow-modal-backdrop">
-        <View className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="checkout-flow-modal-card" style={{ maxHeight: maxCardHeight }} testID="checkout-flow-modal-card">
+        <View className="w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="checkout-flow-modal-card" style={{ maxHeight: maxCardHeight }} testID="checkout-flow-modal-card">
           <View className="mb-3 flex-row items-center justify-between" nativeID="checkout-flow-modal-header" testID="checkout-flow-modal-header">
-            <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID="checkout-flow-modal-title" testID="checkout-flow-modal-title">
+            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="checkout-flow-modal-title" testID="checkout-flow-modal-title">
               Checkout
             </Text>
             <IconTooltip idPrefix="checkout-flow-modal-close-button-tooltip" label="Cerrar">

@@ -278,7 +278,7 @@ export function SessionDropIndicator() {
     <Animated.View
       nativeID="session-drop-indicator"
       style={[
-        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
+        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.accent, shadowColor: colors.accent, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
         style,
       ]}
       testID="session-drop-indicator"
@@ -477,7 +477,7 @@ export function ReorderDropIndicator() {
     <Animated.View
       nativeID="session-reorder-drop-indicator"
       style={[
-        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
+        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.accent, shadowColor: colors.accent, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
         style,
       ]}
       testID="session-reorder-drop-indicator"
@@ -732,7 +732,7 @@ export function ReorderableRow({ index, itemCount, onReorder, children, scrollVi
     right: 8,
     height: 3,
     borderRadius: 999,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     zIndex: 20,
   };
 
@@ -758,7 +758,7 @@ export function ReorderableRow({ index, itemCount, onReorder, children, scrollVi
         <Animated.View
           nativeID={`reorderable-exercise-row-${index}-active-outline`}
           pointerEvents="none"
-          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderColor: colors.primary, borderRadius: 12, zIndex: 15 }, activeOutlineStyle]}
+          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderColor: colors.accent, borderRadius: 12, zIndex: 15 }, activeOutlineStyle]}
           testID={`reorderable-exercise-row-${index}-active-outline`}
         />
         <Animated.View
@@ -845,7 +845,7 @@ function DragGhost() {
             gap: 8,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: colors.primary,
+            borderColor: colors.accent,
             backgroundColor: colors.surface,
             paddingHorizontal: 12,
             paddingVertical: 8,
@@ -860,10 +860,10 @@ function DragGhost() {
           <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
         </View>
         <View className="flex-1" nativeID="session-drag-ghost-card-info" testID="session-drag-ghost-card-info">
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="session-drag-ghost-card-label" numberOfLines={1} testID="session-drag-ghost-card-label">
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="session-drag-ghost-card-label" numberOfLines={1} testID="session-drag-ghost-card-label">
             {draggedExercise.name}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-drag-ghost-card-stat" numberOfLines={1} testID="session-drag-ghost-card-stat">
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-drag-ghost-card-stat" numberOfLines={1} testID="session-drag-ghost-card-stat">
             {statLine || meta.label}
           </Text>
         </View>

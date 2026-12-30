@@ -25,7 +25,7 @@ const TYPE_META = {
   },
   alerta: {
     label: 'Alerta', icon: 'alert-decagram-outline', iconColor: '#dc2626',
-    bg: 'bg-red-100 dark:bg-red-900/30', border: 'border-red-400 dark:border-red-700', text: 'text-red-700 dark:text-red-400',
+    bg: 'bg-rose-100 dark:bg-rose-900/30', border: 'border-rose-400 dark:border-rose-700', text: 'text-rose-700 dark:text-rose-400',
   },
 };
 
@@ -62,14 +62,14 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
   if (!open) {
     return (
       <Pressable
-        className="mt-1 flex-row items-center gap-1.5 self-start rounded-full px-2 py-1 active:opacity-70"
+        className="mt-1 flex-row items-center gap-1.5 self-start rounded-xl px-2 py-1 active:opacity-70"
         disabled={replyDisabled}
         nativeID={`${idPrefix}-reply-toggle`}
         onPress={() => setOpen(true)}
         testID={`${idPrefix}-reply-toggle`}
       >
         <MaterialCommunityIcons color="#64748b" name="reply-outline" size={18} />
-        <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-reply-toggle-label`} testID={`${idPrefix}-reply-toggle-label`}>
+        <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-reply-toggle-label`} testID={`${idPrefix}-reply-toggle-label`}>
           Responder
         </Text>
       </Pressable>
@@ -77,9 +77,9 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
   }
 
   return (
-    <View className="mt-1.5 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/60" nativeID={`${idPrefix}-reply-card`} testID={`${idPrefix}-reply-card`}>
+    <View className="mt-1.5 gap-2 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/60" nativeID={`${idPrefix}-reply-card`} testID={`${idPrefix}-reply-card`}>
       <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-reply-card-header`} testID={`${idPrefix}-reply-card-header`}>
-        <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-reply-card-title`} testID={`${idPrefix}-reply-card-title`}>Responder</Text>
+        <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-reply-card-title`} testID={`${idPrefix}-reply-card-title`}>Responder</Text>
         <Pressable nativeID={`${idPrefix}-reply-collapse-button`} onPress={() => setOpen(false)} testID={`${idPrefix}-reply-collapse-button`}>
           <MaterialCommunityIcons color="#64748b" name="chevron-up" size={20} />
         </Pressable>
@@ -87,14 +87,14 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
       <View className="flex-row flex-wrap gap-2" nativeID={`${idPrefix}-reply-chips`} testID={`${idPrefix}-reply-chips`}>
         {QUICK_REPLIES.map((chip, index) => (
           <Pressable
-            className="rounded-full border border-slate-200 bg-white px-3.5 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
+            className="rounded-xl border border-line-light bg-surface-light px-3.5 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-800"
             disabled={replyDisabled}
             key={chip}
             nativeID={`${idPrefix}-reply-chip-${index}`}
             onPress={() => onReply(chip, message)}
             testID={`${idPrefix}-reply-chip-${index}`}
           >
-            <Text className="text-sm font-medium text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-reply-chip-${index}-label`} testID={`${idPrefix}-reply-chip-${index}-label`}>
+            <Text className="text-sm font-medium text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-reply-chip-${index}-label`} testID={`${idPrefix}-reply-chip-${index}-label`}>
               {chip}
             </Text>
           </Pressable>
@@ -102,7 +102,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
       </View>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-reply-input-row`} testID={`${idPrefix}-reply-input-row`}>
         <TextInput
-          className="h-12 flex-1 rounded-full border border-slate-200 bg-white px-4 text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+          className="h-12 flex-1 rounded-full border border-line-light bg-surface-light px-4 text-base dark:border-slate-700 dark:bg-slate-800 dark:text-white"
           editable={!replyDisabled}
           nativeID={`${idPrefix}-reply-input`}
           onChangeText={setReplyText}
@@ -111,7 +111,7 @@ function ReplyArea({ idPrefix, onReply, message, replyDisabled }) {
           value={replyText}
         />
         <Pressable
-          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40"
+          className="h-11 w-11 items-center justify-center rounded-full bg-primary active:bg-primary-press disabled:opacity-40"
           disabled={replyDisabled || !replyText.trim()}
           nativeID={`${idPrefix}-reply-send-button`}
           onPress={() => { onReply(replyText.trim(), message); setReplyText(''); setOpen(false); }}
@@ -134,18 +134,18 @@ function MessageRow({ message, idPrefix, myUserId, rosterMembers, trainerName, o
         <View className="mb-1 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
           <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
             <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-sender`} testID={`${idPrefix}-sender`}>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-sender`} testID={`${idPrefix}-sender`}>
               {senderLabel(message, { myUserId, rosterMembers, trainerName })}
             </Text>
           </View>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-time`} testID={`${idPrefix}-time`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-time`} testID={`${idPrefix}-time`}>
             {formatTime(message.createdAt)}
           </Text>
         </View>
-        <Text className="text-base text-slate-800 dark:text-slate-100" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
+        <Text className="text-base text-on-light dark:text-slate-100" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
           {message.body}
         </Text>
-        <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-recipients`} testID={`${idPrefix}-recipients`}>
+        <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-recipients`} testID={`${idPrefix}-recipients`}>
           {recipientSummary(message, { myUserId, rosterMembers, trainerName })}
         </Text>
       </View>
@@ -164,17 +164,17 @@ function MessageRow({ message, idPrefix, myUserId, rosterMembers, trainerName, o
 function CollapsedThreadRow({ thread, idPrefix, onToggle }) {
   return (
     <Pressable
-      className="mb-3 flex-row items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3 active:opacity-70 dark:border-slate-800 dark:bg-slate-900/40"
+      className="mb-3 flex-row items-center justify-between rounded-xl border border-line-light bg-surface-light-2 p-3 active:opacity-70 dark:border-slate-800 dark:bg-slate-900/40"
       nativeID={`${idPrefix}-thread-${thread.rootId}-collapsed`}
       onPress={onToggle}
       testID={`${idPrefix}-thread-${thread.rootId}-collapsed`}
     >
-      <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-collapsed-label`} testID={`${idPrefix}-thread-${thread.rootId}-collapsed-label`}>
+      <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-collapsed-label`} testID={`${idPrefix}-thread-${thread.rootId}-collapsed-label`}>
         {thread.messages.length} mensaje{thread.messages.length === 1 ? '' : 's'} oculto{thread.messages.length === 1 ? '' : 's'}
       </Text>
       <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-thread-${thread.rootId}-show-button`} testID={`${idPrefix}-thread-${thread.rootId}-show-button`}>
         <MaterialCommunityIcons color="#64748b" name="eye-outline" size={16} />
-        <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-show-label`} testID={`${idPrefix}-thread-${thread.rootId}-show-label`}>
+        <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-show-label`} testID={`${idPrefix}-thread-${thread.rootId}-show-label`}>
           Mostrar
         </Text>
       </View>
@@ -187,7 +187,7 @@ function ThreadCard({ thread, idPrefix, myUserId, rosterMembers, trainerName, on
     return <CollapsedThreadRow idPrefix={idPrefix} onToggle={onToggleHidden} thread={thread} />;
   }
   return (
-    <View className="mb-3 gap-2.5 rounded-xl border border-slate-100 p-2.5 dark:border-slate-800" nativeID={`${idPrefix}-thread-${thread.rootId}`} testID={`${idPrefix}-thread-${thread.rootId}`}>
+    <View className="mb-3 gap-2.5 rounded-xl border border-line-light p-2.5 dark:border-slate-800" nativeID={`${idPrefix}-thread-${thread.rootId}`} testID={`${idPrefix}-thread-${thread.rootId}`}>
       <Pressable
         className="flex-row items-center gap-1 self-end active:opacity-70"
         nativeID={`${idPrefix}-thread-${thread.rootId}-hide-button`}
@@ -195,7 +195,7 @@ function ThreadCard({ thread, idPrefix, myUserId, rosterMembers, trainerName, on
         testID={`${idPrefix}-thread-${thread.rootId}-hide-button`}
       >
         <MaterialCommunityIcons color="#94a3b8" name="eye-off-outline" size={16} />
-        <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-hide-label`} testID={`${idPrefix}-thread-${thread.rootId}-hide-label`}>
+        <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-thread-${thread.rootId}-hide-label`} testID={`${idPrefix}-thread-${thread.rootId}-hide-label`}>
           Ocultar
         </Text>
       </Pressable>
@@ -236,7 +236,7 @@ function TrainerRecipientPicker({ idPrefix, rosterMembers, allSelected, setAllSe
   return (
     <View className="gap-2" nativeID={`${idPrefix}-trainer-picker`} testID={`${idPrefix}-trainer-picker`}>
       <TextInput
-        className="h-12 rounded-full border border-slate-200 bg-white px-4 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        className="h-12 rounded-full border border-line-light bg-surface-light px-4 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
         nativeID={`${idPrefix}-trainer-picker-search`}
         onChangeText={setQuery}
         placeholder="Buscar participante"
@@ -250,8 +250,8 @@ function TrainerRecipientPicker({ idPrefix, rosterMembers, allSelected, setAllSe
         onPress={() => { setAllSelected(true); setSelectedUserIds(new Set()); }}
         testID={`${idPrefix}-trainer-picker-all`}
       >
-        <MaterialCommunityIcons color={allSelected ? colors.primary : colors.onSurfaceVariant} name={allSelected ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
-        <Text className="text-base font-semibold text-slate-800 dark:text-white" nativeID={`${idPrefix}-trainer-picker-all-label`} testID={`${idPrefix}-trainer-picker-all-label`}>Todos</Text>
+        <MaterialCommunityIcons color={allSelected ? colors.accent : colors.onSurfaceVariant} name={allSelected ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
+        <Text className="text-base font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-trainer-picker-all-label`} testID={`${idPrefix}-trainer-picker-all-label`}>Todos</Text>
       </Pressable>
       <ScrollView
         className="max-h-52"
@@ -271,9 +271,9 @@ function TrainerRecipientPicker({ idPrefix, rosterMembers, allSelected, setAllSe
               onPress={() => toggleMember(String(member.userId))}
               testID={`${idPrefix}-trainer-picker-member-${member.userId}`}
             >
-              <MaterialCommunityIcons color={checked ? colors.primary : colors.onSurfaceVariant} name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} />
+              <MaterialCommunityIcons color={checked ? colors.accent : colors.onSurfaceVariant} name={checked ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} />
               <View className="h-2.5 w-2.5 rounded-full" nativeID={`${idPrefix}-trainer-picker-member-${member.userId}-dot`} style={{ backgroundColor: colorForUserId(member.userId) }} testID={`${idPrefix}-trainer-picker-member-${member.userId}-dot`} />
-              <Text className="text-base text-slate-800 dark:text-white" nativeID={`${idPrefix}-trainer-picker-member-${member.userId}-name`} testID={`${idPrefix}-trainer-picker-member-${member.userId}-name`}>{member.name}</Text>
+              <Text className="text-base text-on-light dark:text-white" nativeID={`${idPrefix}-trainer-picker-member-${member.userId}-name`} testID={`${idPrefix}-trainer-picker-member-${member.userId}-name`}>{member.name}</Text>
             </Pressable>
           );
         })}
@@ -299,8 +299,8 @@ function RunnerRecipientPicker({ idPrefix, trainerName, peerMembers, selectedUse
         onPress={() => setSelectedUserId('trainer')}
         testID={`${idPrefix}-runner-picker-trainer`}
       >
-        <MaterialCommunityIcons color={selectedUserId === 'trainer' ? colors.primary : colors.onSurfaceVariant} name={selectedUserId === 'trainer' ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
-        <Text className="text-base font-semibold text-slate-800 dark:text-white" nativeID={`${idPrefix}-runner-picker-trainer-label`} testID={`${idPrefix}-runner-picker-trainer-label`}>
+        <MaterialCommunityIcons color={selectedUserId === 'trainer' ? colors.accent : colors.onSurfaceVariant} name={selectedUserId === 'trainer' ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
+        <Text className="text-base font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-runner-picker-trainer-label`} testID={`${idPrefix}-runner-picker-trainer-label`}>
           {trainerName ?? 'Entrenador'}
         </Text>
       </Pressable>
@@ -314,14 +314,14 @@ function RunnerRecipientPicker({ idPrefix, trainerName, peerMembers, selectedUse
             onPress={() => setSelectedUserId(String(member.userId))}
             testID={`${idPrefix}-runner-picker-peer-${member.userId}`}
           >
-            <MaterialCommunityIcons color={selected ? colors.primary : colors.onSurfaceVariant} name={selected ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
+            <MaterialCommunityIcons color={selected ? colors.accent : colors.onSurfaceVariant} name={selected ? 'check-circle' : 'checkbox-blank-circle-outline'} size={24} />
             <View className="h-2.5 w-2.5 rounded-full" nativeID={`${idPrefix}-runner-picker-peer-${member.userId}-dot`} style={{ backgroundColor: colorForUserId(member.userId) }} testID={`${idPrefix}-runner-picker-peer-${member.userId}-dot`} />
-            <Text className="text-base text-slate-800 dark:text-white" nativeID={`${idPrefix}-runner-picker-peer-${member.userId}-name`} testID={`${idPrefix}-runner-picker-peer-${member.userId}-name`}>{member.name}</Text>
+            <Text className="text-base text-on-light dark:text-white" nativeID={`${idPrefix}-runner-picker-peer-${member.userId}-name`} testID={`${idPrefix}-runner-picker-peer-${member.userId}-name`}>{member.name}</Text>
           </Pressable>
         );
       })}
       {peerMembers.length === 0 && (
-        <Text className="p-3 text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-runner-picker-empty`} testID={`${idPrefix}-runner-picker-empty`}>
+        <Text className="p-3 text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-runner-picker-empty`} testID={`${idPrefix}-runner-picker-empty`}>
           Ningún compañero conectado todavía.
         </Text>
       )}
@@ -446,13 +446,13 @@ export function SessionMessagesModal({
       <View className="flex-1" nativeID={`${idPrefix}-overlay`} testID={`${idPrefix}-overlay`}>
         <Pressable className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`} />
         <View
-          className="absolute bottom-0 right-0 top-0 w-full max-w-lg bg-white dark:bg-surface"
+          className="absolute bottom-0 right-0 top-0 w-full max-w-lg bg-surface-light dark:bg-surface"
           nativeID={`${idPrefix}-card`}
           testID={`${idPrefix}-card`}
         >
           <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} style={{ paddingBottom: keyboardHeight }} testID={`${idPrefix}-card-safe-area`}>
               <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-                <Text className="text-xl font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Mensajes</Text>
+                <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Mensajes</Text>
                 <Pressable className="h-10 w-10 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={24} />
                 </Pressable>
@@ -479,12 +479,12 @@ export function SessionMessagesModal({
                     />
                   )}
                   <Pressable
-                    className="mt-3 h-12 items-center justify-center rounded-full bg-primary active:opacity-80"
+                    className="mt-3 h-12 items-center justify-center rounded-full bg-primary active:bg-primary-press"
                     nativeID={`${idPrefix}-picker-done-button`}
                     onPress={() => setPickerOpen(false)}
                     testID={`${idPrefix}-picker-done-button`}
                   >
-                    <Text className="text-base font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-picker-done-label`} testID={`${idPrefix}-picker-done-label`}>Listo</Text>
+                    <Text className="text-base font-semibold text-on-primary" nativeID={`${idPrefix}-picker-done-label`} testID={`${idPrefix}-picker-done-label`}>Listo</Text>
                   </Pressable>
                 </View>
               ) : (
@@ -512,24 +512,24 @@ export function SessionMessagesModal({
                       />
                     ))}
                     {threads.length === 0 && (
-                      <Text className="p-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
+                      <Text className="p-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
                         Todavía no hay mensajes en esta sesión.
                       </Text>
                     )}
                   </ScrollView>
 
-                  <View className="gap-2.5 border-t border-slate-100 pt-3 dark:border-slate-800" nativeID={`${idPrefix}-compose`} testID={`${idPrefix}-compose`}>
+                  <View className="gap-2.5 border-t border-line-light pt-3 dark:border-slate-800" nativeID={`${idPrefix}-compose`} testID={`${idPrefix}-compose`}>
                     <View className="flex-row gap-2.5" nativeID={`${idPrefix}-compose-type-row`} testID={`${idPrefix}-compose-type-row`}>
                       {Object.entries(TYPE_META).map(([key, meta]) => (
                         <Pressable
-                          className={`h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border-2 px-2 ${type === key ? `${meta.border} ${meta.bg}` : 'border-slate-200 dark:border-slate-700'}`}
+                          className={`h-12 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border-2 px-2 ${type === key ? `${meta.border} ${meta.bg}` : 'border-line-light dark:border-slate-700'}`}
                           key={key}
                           nativeID={`${idPrefix}-compose-type-${key}`}
                           onPress={() => setType(key)}
                           testID={`${idPrefix}-compose-type-${key}`}
                         >
                           <MaterialCommunityIcons color={type === key ? meta.iconColor : colors.onSurfaceVariant} name={meta.icon} size={20} />
-                          <Text className={`text-sm font-semibold ${type === key ? meta.text : 'text-slate-600 dark:text-slate-300'}`} nativeID={`${idPrefix}-compose-type-${key}-label`} testID={`${idPrefix}-compose-type-${key}-label`}>
+                          <Text className={`text-sm font-semibold ${type === key ? meta.text : 'text-muted-light dark:text-slate-300'}`} nativeID={`${idPrefix}-compose-type-${key}-label`} testID={`${idPrefix}-compose-type-${key}-label`}>
                             {meta.label}
                           </Text>
                         </Pressable>
@@ -537,12 +537,12 @@ export function SessionMessagesModal({
                     </View>
 
                     <Pressable
-                      className="h-12 flex-row items-center justify-between rounded-full border border-slate-200 px-4 active:opacity-70 dark:border-slate-700"
+                      className="h-12 flex-row items-center justify-between rounded-xl border border-line-light px-4 active:opacity-70 dark:border-slate-700"
                       nativeID={`${idPrefix}-compose-recipient-button`}
                       onPress={() => setPickerOpen(true)}
                       testID={`${idPrefix}-compose-recipient-button`}
                     >
-                      <Text className="text-base font-medium text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-compose-recipient-label`} numberOfLines={1} testID={`${idPrefix}-compose-recipient-label`}>
+                      <Text className="text-base font-medium text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-compose-recipient-label`} numberOfLines={1} testID={`${idPrefix}-compose-recipient-label`}>
                         {recipientSummaryLabel}
                       </Text>
                       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={22} />
@@ -550,7 +550,7 @@ export function SessionMessagesModal({
 
                     <View className="flex-row items-end gap-2.5" nativeID={`${idPrefix}-compose-input-row`} testID={`${idPrefix}-compose-input-row`}>
                       <TextInput
-                        className="min-h-14 flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                        className="min-h-14 flex-1 rounded-2xl border border-line-light bg-surface-light px-4 py-3 text-base dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                         multiline
                         nativeID={`${idPrefix}-compose-input`}
                         onChangeText={setBody}
@@ -560,7 +560,7 @@ export function SessionMessagesModal({
                         value={body}
                       />
                       <Pressable
-                        className="h-12 w-12 items-center justify-center rounded-full bg-primary active:opacity-80 disabled:opacity-40"
+                        className="h-12 w-12 items-center justify-center rounded-full bg-primary active:bg-primary-press disabled:opacity-40"
                         disabled={!canSendCompose || isSending}
                         nativeID={`${idPrefix}-compose-send-button`}
                         onPress={handleSendCompose}
@@ -581,7 +581,7 @@ export function SessionMessagesModal({
 
 const SEVERITY_META = {
   aviso: { border: 'border-amber-300 dark:border-amber-700/60', icon: 'alert-outline', iconColor: '#d97706', title: 'text-amber-700 dark:text-amber-400', button: 'bg-amber-500' },
-  alerta: { border: 'border-red-300 dark:border-red-900/50', icon: 'alert-decagram', iconColor: '#dc2626', title: 'text-red-700 dark:text-red-400', button: 'bg-red-600' },
+  alerta: { border: 'border-rose-300 dark:border-rose-900/50', icon: 'alert-decagram', iconColor: '#dc2626', title: 'text-rose-700 dark:text-rose-400', button: 'bg-red-600' },
 };
 
 // Modal bloqueante para "aviso"/"alerta" (Gap 27) -- estilo según severidad
@@ -592,18 +592,18 @@ export function DeliverySeverityModal({ visible, message, onClose, idPrefix }) {
   return (
     <Modal animationType="fade" nativeID={idPrefix} onRequestClose={onClose} testID={idPrefix} transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className={`w-full max-w-md rounded-2xl border bg-white p-6 shadow-xl dark:bg-surface ${meta.border}`} nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
+        <Pressable className={`w-full max-w-md rounded-2xl border bg-surface-light p-6 shadow-xl dark:bg-surface ${meta.border}`} nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
           <View className="mb-3 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
             <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={22} />
             <Text className={`text-lg font-bold ${meta.title}`} nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
               {message?.type === 'alerta' ? 'Alerta' : 'Aviso'}
             </Text>
           </View>
-          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
+          <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-body`} testID={`${idPrefix}-body`}>
             {message?.body}
           </Text>
           <Pressable className={`mt-5 h-11 items-center justify-center rounded-full active:opacity-80 ${meta.button}`} nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
-            <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>Cerrar</Text>
+            <Text className="text-sm font-semibold text-white" nativeID={`${idPrefix}-close-label`} testID={`${idPrefix}-close-label`}>Cerrar</Text>
           </Pressable>
         </Pressable>
       </Pressable>

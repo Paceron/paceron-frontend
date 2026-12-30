@@ -55,7 +55,7 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
 
   if (loading) {
     return (
-      <View className={`min-h-[96px] mb-3 h-24 justify-center rounded-2xl bg-white px-4 shadow-sm dark:bg-surface ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-loading" testID="streak-banner-loading">
+      <View className={`min-h-[96px] mb-3 h-24 justify-center rounded-2xl bg-surface-light px-4 dark:bg-surface ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-loading" testID="streak-banner-loading">
         <SkeletonPulse idPrefix="streak-banner-loading-skeleton" nativeID="streak-banner-loading-skeleton" testID="streak-banner-loading-skeleton">
           <View className="gap-2" nativeID="streak-banner-loading-body" testID="streak-banner-loading-body">
             <SkeletonBlock height={10} nativeID="streak-banner-loading-kicker" testID="streak-banner-loading-kicker" width="40%" />
@@ -85,7 +85,7 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
 
   return (
     <HomeReveal delay={60} fill={paired} idPrefix="streak-banner-reveal">
-      <Pressable className={`mb-3 rounded-2xl bg-white p-4 shadow-sm transition-colors duration-150 hover:bg-slate-100 active:bg-slate-200 dark:bg-surface dark:hover:bg-surface-2 dark:active:bg-surface-3 ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-root" onPress={goToStreaksTab} testID="streak-banner-root">
+      <Pressable className={`mb-3 rounded-2xl bg-surface-light p-4 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-3 dark:bg-surface dark:hover:bg-surface-2 dark:active:bg-surface-3 ${paired ? 'flex-1' : ''}`} nativeID="streak-banner-root" onPress={goToStreaksTab} testID="streak-banner-root">
       {/* Kicker con el nombre de la racha -- antes la card solo mostraba
           "X días" sin aclarar cuál de las dos rachas es (estricta/flexible,
           ver streaks-tab.jsx), mismo patrón de kicker que el resto de las
@@ -98,18 +98,18 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
           ("Días entrenando"), no uno inventado nuevo. Los puntos del día
           abajo pasan a `flexibleStatus` para no mezclar: mostrar el número
           de una racha y los puntos de la otra confundía más que ayudaba. */}
-      <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="streak-banner-kicker" testID="streak-banner-kicker">
+      <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="streak-banner-kicker" testID="streak-banner-kicker">
         Estado de racha
       </Text>
       <View className="flex-row items-center gap-2" nativeID="streak-banner-current-row" testID="streak-banner-current-row">
         <Animated.View nativeID="streak-banner-fire-icon" style={pulseStyle} testID="streak-banner-fire-icon">
-          <MaterialCommunityIcons color={colors.primary} name="fire" size={20} />
+          <MaterialCommunityIcons color={colors.accent} name="fire" size={20} />
         </Animated.View>
         <View className="flex-1 min-w-0" nativeID="streak-banner-current-text" testID="streak-banner-current-text">
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="streak-banner-current-value" testID="streak-banner-current-value">
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="streak-banner-current-value" testID="streak-banner-current-value">
             {streaks.flexible.current} días consecutivos entrenando
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="streak-banner-best-value" testID="streak-banner-best-value">
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="streak-banner-best-value" testID="streak-banner-best-value">
             Mejor racha: {streaks.flexible.best} días
           </Text>
         </View>

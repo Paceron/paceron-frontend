@@ -75,7 +75,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
   return (
     <>
     <View
-      className={`min-h-[300px] flex-col rounded-2xl border p-5 ${isCurrent ? 'border-primary bg-primary-tint dark:bg-primary/10' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-surface'}`}
+      className={`min-h-[300px] flex-col rounded-2xl border p-5 ${isCurrent ? 'border-accent-deep dark:border-primary bg-primary-tint dark:bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface'}`}
       nativeID={idPrefix}
       testID={idPrefix}
     >
@@ -83,26 +83,26 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
         <View className="mb-3 items-center" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
           <View className="mb-2 h-11 w-11 flex-row items-center justify-center gap-0.5 rounded-xl bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-icon-wrap`} testID={`${idPrefix}-icon-wrap`}>
             <View className="flex-row items-center gap-0.5" nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
-              <MaterialCommunityIcons color={colors.primary} name={content.icon} size={23} />
+              <MaterialCommunityIcons color={colors.accent} name={content.icon} size={23} />
               {content.accentIcon ? <MaterialCommunityIcons color={colors.onSurfaceVariant} name={content.accentIcon} size={13} /> : null}
             </View>
           </View>
-          <Text className="text-center text-base font-bold capitalize text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
+          <Text className="text-center text-base font-bold capitalize text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>
             {formatTierDisplayName(tier.name)}
           </Text>
         </View>
         <View className="mt-1 flex-row items-baseline justify-center gap-1" nativeID={`${idPrefix}-price-row`} testID={`${idPrefix}-price-row`}>
-          <Text className="text-lg font-bold text-[#3c6b12] dark:text-primary" nativeID={`${idPrefix}-price`} testID={`${idPrefix}-price`}>
+          <Text className="text-lg font-bold text-accent-deep dark:text-primary" nativeID={`${idPrefix}-price`} testID={`${idPrefix}-price`}>
             {formatTierPrice(tier.tierAmount, tier.paymentRequired)}
           </Text>
           {tier.paymentRequired && (
-            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-price-period`} testID={`${idPrefix}-price-period`}>
+            <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-price-period`} testID={`${idPrefix}-price-period`}>
               /mes
             </Text>
           )}
         </View>
         {content.description && (
-          <Text className="mt-3 text-center text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-description`} testID={`${idPrefix}-description`}>
+          <Text className="mt-3 text-center text-sm leading-5 text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-description`} testID={`${idPrefix}-description`}>
             {content.description}
           </Text>
         )}
@@ -112,13 +112,13 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
         {isCurrent ? (
           <View className="h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`${idPrefix}-current-badge`} testID={`${idPrefix}-current-badge`}>
             <MaterialCommunityIcons color="#8cc63e" name="check-circle" size={16} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-current-badge-label`} testID={`${idPrefix}-current-badge-label`}>
+            <Text className="text-xs font-semibold text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-current-badge-label`} testID={`${idPrefix}-current-badge-label`}>
               Tier actual
             </Text>
           </View>
         ) : (
           <Pressable
-            className={`h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${loading ? 'opacity-60' : ''}`}
+            className={`h-10 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
             disabled={loading}
             nativeID={`${idPrefix}-upgrade-button`}
             onPress={() => {
@@ -129,7 +129,7 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
             testID={`${idPrefix}-upgrade-button`}
           >
             {loading ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-upgrade-button-label`} testID={`${idPrefix}-upgrade-button-label`}>
+              <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-upgrade-button-label`} testID={`${idPrefix}-upgrade-button-label`}>
                 {isCurrentPremium ? 'Seleccionar' : (tier.paymentRequired ? 'Mejorar' : 'Seleccionar')}
               </Text>
             )}
@@ -139,14 +139,14 @@ function TierCard({ tier, isCurrent, loading, onUpgrade, currentTierName }) {
       <Modal animationType="fade" nativeID={`${idPrefix}-confirm-modal`} testID={`${idPrefix}-confirm-modal`} transparent visible={confirmOpen}>
         <View className="flex-1 items-center justify-center px-6" nativeID={`${idPrefix}-confirm-container`} testID={`${idPrefix}-confirm-container`}>
           <Pressable className="absolute inset-0 bg-black/40" nativeID={`${idPrefix}-confirm-backdrop`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-backdrop`} />
-          <View className="w-full max-w-sm rounded-2xl bg-white p-6 dark:bg-slate-900" nativeID={`${idPrefix}-confirm-card`} testID={`${idPrefix}-confirm-card`}>
-            <Text className="mb-2 text-base font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-confirm-title`} testID={`${idPrefix}-confirm-title`}>Confirmar</Text>
-            <Text className="mb-5 text-sm text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-confirm-description`} testID={`${idPrefix}-confirm-description`}>Cambiar el tier reduce tus funcionalidades, ¿estás seguro de querer continuar?</Text>
+          <View className="w-full max-w-sm rounded-2xl bg-surface-light p-6 dark:bg-slate-900" nativeID={`${idPrefix}-confirm-card`} testID={`${idPrefix}-confirm-card`}>
+            <Text className="mb-2 text-base font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-confirm-title`} testID={`${idPrefix}-confirm-title`}>Confirmar</Text>
+            <Text className="mb-5 text-sm text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-confirm-description`} testID={`${idPrefix}-confirm-description`}>Cambiar el tier reduce tus funcionalidades, ¿estás seguro de querer continuar?</Text>
             <View className="flex-row justify-end gap-2" nativeID={`${idPrefix}-confirm-actions`} testID={`${idPrefix}-confirm-actions`}>
-              <Pressable className="rounded-full px-4 py-2" nativeID={`${idPrefix}-confirm-cancel`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-cancel`}>
-                <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-confirm-cancel-label`} testID={`${idPrefix}-confirm-cancel-label`}>Cancelar</Text>
+              <Pressable className="rounded-xl px-4 py-2" nativeID={`${idPrefix}-confirm-cancel`} onPress={() => setConfirmOpen(false)} testID={`${idPrefix}-confirm-cancel`}>
+                <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-confirm-cancel-label`} testID={`${idPrefix}-confirm-cancel-label`}>Cancelar</Text>
               </Pressable>
-              <Pressable className="rounded-full bg-primary px-4 py-2" nativeID={`${idPrefix}-confirm-continue`} onPress={() => { setConfirmOpen(false); onUpgrade(tier); }} testID={`${idPrefix}-confirm-continue`}>
+              <Pressable className="rounded-xl bg-primary px-4 py-2" nativeID={`${idPrefix}-confirm-continue`} onPress={() => { setConfirmOpen(false); onUpgrade(tier); }} testID={`${idPrefix}-confirm-continue`}>
                 <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-confirm-continue-label`} testID={`${idPrefix}-confirm-continue-label`}>Continuar</Text>
               </Pressable>
             </View>
@@ -171,24 +171,24 @@ function RenewalBanner({ subscription, onPay, loading }) {
   const tierName = formatTierDisplayName(subscription.tier?.name);
   const due = formatDueDate(subscription.nextDueDate);
   return (
-    <View className="mb-4 flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID="tier-upgrade-renewal-banner" testID="tier-upgrade-renewal-banner">
+    <View className="mb-4 flex-row items-center justify-between gap-3 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID="tier-upgrade-renewal-banner" testID="tier-upgrade-renewal-banner">
       <View className="flex-1" nativeID="tier-upgrade-renewal-banner-text" testID="tier-upgrade-renewal-banner-text">
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="tier-upgrade-renewal-banner-title" testID="tier-upgrade-renewal-banner-title">
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="tier-upgrade-renewal-banner-title" testID="tier-upgrade-renewal-banner-title">
           Cuota {subscription.installmentNumber} de {tierName}
         </Text>
-        <Text className="mt-0.5 text-xs text-slate-500 dark:text-slate-400" nativeID="tier-upgrade-renewal-banner-subtitle" testID="tier-upgrade-renewal-banner-subtitle">
+        <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-400" nativeID="tier-upgrade-renewal-banner-subtitle" testID="tier-upgrade-renewal-banner-subtitle">
           {[formatTierPrice(subscription.installmentAmount, true), due ? `vence ${due}` : null].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <Pressable
-        className={`h-9 flex-row items-center justify-center rounded-full bg-primary px-4 hover:opacity-90 active:opacity-80 ${loading ? 'opacity-60' : ''}`}
+        className={`h-9 flex-row items-center justify-center rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${loading ? 'opacity-60' : ''}`}
         disabled={loading}
         nativeID="tier-upgrade-renewal-banner-button"
         onPress={onPay}
         testID="tier-upgrade-renewal-banner-button"
       >
         {loading ? <ActivityIndicator color="#111518" size="small" /> : (
-          <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="tier-upgrade-renewal-banner-button-label" testID="tier-upgrade-renewal-banner-button-label">
+          <Text className="text-xs font-semibold text-on-primary" nativeID="tier-upgrade-renewal-banner-button-label" testID="tier-upgrade-renewal-banner-button-label">
             Pagar cuota
           </Text>
         )}
@@ -214,27 +214,27 @@ function PendingPaymentBanner({ subscription, onResume, onCancel, loading, cance
       </View>
       <View className="flex-col gap-2" nativeID="tier-upgrade-pending-banner-actions" testID="tier-upgrade-pending-banner-actions">
         <Pressable
-          className={`h-9 flex-row items-center justify-center rounded-full bg-amber-600 px-4 ${loading ? 'opacity-60' : ''}`}
+          className={`h-9 flex-row items-center justify-center rounded-xl bg-amber-600 px-4 ${loading ? 'opacity-60' : ''}`}
           disabled={loading}
           nativeID="tier-upgrade-pending-banner-button"
           onPress={onResume}
           testID="tier-upgrade-pending-banner-button"
         >
           {loading ? <ActivityIndicator color="#fff" size="small" /> : (
-            <Text className="text-xs font-semibold uppercase tracking-wide text-white" nativeID="tier-upgrade-pending-banner-button-label" testID="tier-upgrade-pending-banner-button-label">
+            <Text className="text-xs font-semibold text-white" nativeID="tier-upgrade-pending-banner-button-label" testID="tier-upgrade-pending-banner-button-label">
               Completar pago
             </Text>
           )}
         </Pressable>
         <Pressable
-          className={`h-9 flex-row items-center justify-center rounded-full border border-amber-600/60 px-4 ${cancelling ? 'opacity-60' : ''}`}
+          className={`h-9 flex-row items-center justify-center rounded-xl border border-amber-600/60 px-4 ${cancelling ? 'opacity-60' : ''}`}
           disabled={cancelling}
           nativeID="tier-upgrade-pending-banner-cancel-button"
           onPress={onCancel}
           testID="tier-upgrade-pending-banner-cancel-button"
         >
           {cancelling ? <ActivityIndicator color="#b45309" size="small" /> : (
-            <Text className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300" nativeID="tier-upgrade-pending-banner-cancel-label" testID="tier-upgrade-pending-banner-cancel-label">
+            <Text className="text-xs font-semibold text-amber-700 dark:text-amber-300" nativeID="tier-upgrade-pending-banner-cancel-label" testID="tier-upgrade-pending-banner-cancel-label">
               Cancelar
             </Text>
           )}
@@ -458,13 +458,13 @@ export function TierUpgradeScreen() {
       testID="tier-upgrade-screen-scroll"
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
     >
       <ScreenCard nativeID="tier-upgrade-screen-container" testID="tier-upgrade-screen-container">
         <View nativeID="tier-upgrade-screen-header" testID="tier-upgrade-screen-header" className="mb-6 flex-row items-center gap-2">
           <ScreenBackButton idPrefix="tier-upgrade-screen-back" onPress={() => router.replace('/profile')} />
-          <Text nativeID="tier-upgrade-screen-title" testID="tier-upgrade-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
+          <Text nativeID="tier-upgrade-screen-title" testID="tier-upgrade-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-on-light dark:text-white">
             Seleccionar Tier
           </Text>
         </View>
@@ -484,9 +484,9 @@ export function TierUpgradeScreen() {
         )}
 
         {confirming && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID="tier-upgrade-confirming-banner" testID="tier-upgrade-confirming-banner">
-            <ActivityIndicator color={colors.primary} />
-            <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="tier-upgrade-confirming-banner-label" testID="tier-upgrade-confirming-banner-label">
+          <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID="tier-upgrade-confirming-banner" testID="tier-upgrade-confirming-banner">
+            <ActivityIndicator color={colors.accent} />
+            <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="tier-upgrade-confirming-banner-label" testID="tier-upgrade-confirming-banner-label">
               Confirmando pago…
             </Text>
           </View>
@@ -495,10 +495,10 @@ export function TierUpgradeScreen() {
         <SectionCard icon="star-four-points" title={`Tiers de ${ROLE_LABEL[currentRoleName]}`}>
           {loading ? (
             <View className="items-center py-6" nativeID="tier-upgrade-screen-loading" testID="tier-upgrade-screen-loading">
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.accent} />
             </View>
           ) : roleTiers.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="tier-upgrade-screen-empty" testID="tier-upgrade-screen-empty">
+            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="tier-upgrade-screen-empty" testID="tier-upgrade-screen-empty">
               Todavía no hay tiers configurados para este rol.
             </Text>
           ) : (

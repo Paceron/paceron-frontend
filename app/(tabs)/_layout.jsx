@@ -1,5 +1,5 @@
 import { Slot, usePathname } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppWebShell } from '../../components/shell/app-web-shell.jsx';
 import { AppWebShellNarrow } from '../../components/shell/app-web-shell-narrow.jsx';
@@ -8,13 +8,13 @@ import { AppLoadingScreen } from '../../components/shell/app-loading-screen.jsx'
 import { ThemeToggle } from '../../components/theme/theme-toggle.jsx';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
+import { BREAKPOINTS } from '../../theme/tokens.js';
 
 export default function TabsLayout() {
   const pathname = usePathname();
   const hydrated = useAuthStore((s) => s.hydrated);
   const userId = useAuthStore((s) => s.userId);
-  const isNarrowWeb = useIsNarrowWeb();
+  const { width } = useWindowDimensions();
 
   if (!hydrated) return <AppLoadingScreen />;
 
@@ -39,7 +39,9 @@ export default function TabsLayout() {
   }
 
   if (isWeb) {
-    const WebShell = isNarrowWeb ? AppWebShellNarrow : AppWebShell;
+    // La barra lateral entra desde 700 px (compacta). El corte de CONTENIDO es
+    // otro (1024, useIsNarrowWeb): cada uno responde a su propio espacio.
+    const WebShell = width < BREAKPOINTS.side ? AppWebShellNarrow : AppWebShell;
     return (
       <WebShell pathname={pathname}>
         <Slot />

@@ -13,7 +13,7 @@ export function CalendarKindLegend({ counts, idPrefix }) {
       {KIND_ORDER.map((kind) => (
         <View className="flex-row items-center gap-1.5" key={kind} nativeID={`${idPrefix}-${kind}`} testID={`${idPrefix}-${kind}`}>
           <View className="h-2.5 w-2.5 rounded-full" nativeID={`${idPrefix}-${kind}-dot`} style={{ backgroundColor: KIND_DOT_COLORS[kind] }} testID={`${idPrefix}-${kind}-dot`} />
-          <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-${kind}-label`} testID={`${idPrefix}-${kind}-label`}>
+          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-${kind}-label`} testID={`${idPrefix}-${kind}-label`}>
             {KIND_LABELS[kind]}{counts ? ` · ${counts[kind] ?? 0}` : ''}
           </Text>
         </View>

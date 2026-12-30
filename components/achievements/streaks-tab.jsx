@@ -31,20 +31,20 @@ function StreakCard({ icon, title, current, best, idPrefix, selected, onPress })
   // por medio para esta propiedad.
   return (
     <Pressable
-      className="flex-1 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-colors duration-150 hover:bg-slate-100 active:bg-slate-200 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3 dark:active:bg-surface-3"
+      className="flex-1 rounded-2xl border border-line-light bg-surface-light-2 p-4 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-3 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3 dark:active:bg-surface-3"
       nativeID={idPrefix}
       onPress={onPress}
-      style={{ borderWidth: 2, borderColor: selected ? colors.primary : 'transparent' }}
+      style={{ borderWidth: 2, borderColor: selected ? colors.accent : 'transparent' }}
       testID={idPrefix}
     >
-      <Text className="text-2xl font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>
+      <Text className="text-2xl font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-current`} testID={`${idPrefix}-current`}>
         {current} días
       </Text>
       <View className="mt-2 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <MaterialCommunityIcons color={colors.primary} name={icon} size={20} />
-        <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{title}</Text>
+        <MaterialCommunityIcons color={colors.accent} name={icon} size={20} />
+        <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{title}</Text>
       </View>
-      <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>
+      <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-best`} testID={`${idPrefix}-best`}>
         Mejor racha: {best} días
       </Text>
     </Pressable>
@@ -61,7 +61,7 @@ function EmptyDayCell({ idPrefix, label }) {
   return (
     <View
       accessibilityLabel={label}
-      className="h-11 items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-600"
+      className="h-11 items-center justify-center rounded-lg border border-dashed border-line-strong-light dark:border-slate-600"
       nativeID={idPrefix}
       testID={idPrefix}
     />
@@ -129,8 +129,8 @@ export function StreaksTab() {
           seleccionada arriba (`selectedStreak`), no siempre la estricta.
           Todo dentro de una card (antes flotaba contra el fondo de la
           pantalla, se perdía -- pedido real 2026-10-15). */}
-      <View className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-transparent dark:bg-surface-2" nativeID="streaks-tab-week-card" testID="streaks-tab-week-card">
-        <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="streaks-tab-grid-subtitle" testID="streaks-tab-grid-subtitle">
+      <View className="mt-5 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="streaks-tab-week-card" testID="streaks-tab-week-card">
+        <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="streaks-tab-grid-subtitle" testID="streaks-tab-grid-subtitle">
           Mostrando: {selectedStreak === 'strict' ? 'Entrenamientos consecutivos' : 'Días entrenando'}
         </Text>
 
@@ -144,7 +144,7 @@ export function StreaksTab() {
         <View className="mb-3 flex-row items-center" nativeID="streaks-tab-week-nav" testID="streaks-tab-week-nav">
           <IconTooltip idPrefix="streaks-tab-week-older-tooltip" label="Semana anterior" position="bottom">
             <Pressable
-              className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 transition-colors duration-150 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
+              className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
               disabled={!olderEnabled}
               nativeID="streaks-tab-week-older"
               onPress={() => setWeekOffset((o) => o + 1)}
@@ -155,12 +155,12 @@ export function StreaksTab() {
           </IconTooltip>
 
           <View className="flex-1 flex-row items-center justify-center gap-2" nativeID="streaks-tab-week-range-group" testID="streaks-tab-week-range-group">
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="streaks-tab-week-range" testID="streaks-tab-week-range">
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="streaks-tab-week-range" testID="streaks-tab-week-range">
               {formatShortDate(weekDates[0])} – {formatShortDate(weekDates[6])}
             </Text>
             <IconTooltip idPrefix="streaks-tab-week-today-tooltip" label="Volver a la semana actual" position="bottom">
               <Pressable
-                className={`h-7 items-center justify-center rounded-full bg-primary-tint px-3 transition-colors duration-150 hover:bg-primary/30 active:bg-primary/40 dark:bg-primary/15 dark:hover:bg-primary/25 dark:active:bg-primary/35 ${isCurrentWeek ? 'opacity-0' : 'opacity-100'}`}
+                className={`h-7 items-center justify-center rounded-xl bg-primary-tint px-3 transition-colors duration-150 hover:bg-primary/30 active:bg-primary/40 dark:bg-primary/15 dark:hover:bg-primary/25 dark:active:bg-primary/35 ${isCurrentWeek ? 'opacity-0' : 'opacity-100'}`}
                 disabled={isCurrentWeek}
                 nativeID="streaks-tab-week-today-button"
                 onPress={() => setWeekOffset(0)}
@@ -173,7 +173,7 @@ export function StreaksTab() {
 
           <IconTooltip idPrefix="streaks-tab-week-newer-tooltip" label="Semana siguiente" position="bottom">
             <Pressable
-              className="h-8 w-8 items-center justify-center rounded-full bg-slate-100 transition-colors duration-150 hover:bg-slate-200 active:bg-slate-300 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
+              className="h-8 w-8 items-center justify-center rounded-full bg-surface-light-2 transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-4 disabled:opacity-50 dark:bg-slate-800 dark:hover:bg-slate-700 dark:active:bg-slate-600"
               disabled={!newerEnabled}
               nativeID="streaks-tab-week-newer"
               onPress={() => setWeekOffset((o) => Math.max(0, o - 1))}
@@ -203,7 +203,7 @@ export function StreaksTab() {
             if (!day) {
               return (
                 <View className="flex-1 gap-1" key={date} nativeID={`${dayIdPrefix}-column`} testID={`${dayIdPrefix}-column`}>
-                  <Text className="text-center text-[10px] font-medium text-slate-500 dark:text-slate-400" nativeID={`${dayIdPrefix}-weekday`} testID={`${dayIdPrefix}-weekday`}>{weekdayLabel}</Text>
+                  <Text className="text-center text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${dayIdPrefix}-weekday`} testID={`${dayIdPrefix}-weekday`}>{weekdayLabel}</Text>
                   <EmptyDayCell idPrefix={dayIdPrefix} label={`${formatDisplayDate(date)}: sin datos`} />
                 </View>
               );
@@ -216,11 +216,11 @@ export function StreaksTab() {
 
             return (
               <View className="flex-1 gap-1" key={date} nativeID={`${dayIdPrefix}-column`} testID={`${dayIdPrefix}-column`}>
-                <Text className="text-center text-[10px] font-medium text-slate-500 dark:text-slate-400" nativeID={`${dayIdPrefix}-weekday`} testID={`${dayIdPrefix}-weekday`}>{weekdayLabel}</Text>
+                <Text className="text-center text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${dayIdPrefix}-weekday`} testID={`${dayIdPrefix}-weekday`}>{weekdayLabel}</Text>
                 <IconTooltip idPrefix={`${dayIdPrefix}-tooltip`} label={formatDisplayDate(date)} position="top">
                   <Pressable
                     accessibilityLabel={`${formatDisplayDate(date)}${isToday ? ' (hoy)' : ''}: ${visual.label}`}
-                    className={`h-11 items-center justify-center rounded-lg transition-opacity duration-150 hover:opacity-60 active:opacity-50 ${isToday ? 'border-2 border-primary' : ''}`}
+                    className={`h-11 items-center justify-center rounded-lg transition-opacity duration-150 hover:opacity-60 active:opacity-50 ${isToday ? 'border-2 border-accent-deep dark:border-primary' : ''}`}
                     nativeID={dayIdPrefix}
                     onPress={() => router.push(`/calendar?date=${date}`)}
                     style={{ backgroundColor: visual.color }}

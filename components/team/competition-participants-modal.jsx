@@ -78,7 +78,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
           testID={`${ID_PREFIX}-backdrop`}
         />
         <View
-          className="max-h-[85%] w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+          className="max-h-[85%] w-full max-w-lg overflow-hidden rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
           nativeID={`${ID_PREFIX}-card`}
           testID={`${ID_PREFIX}-card`}
         >
@@ -91,7 +91,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
           />
 
           <View
-            className="mb-2 h-11 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900"
+            className="mb-2 h-11 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900"
             nativeID={`${ID_PREFIX}-search-box`}
             testID={`${ID_PREFIX}-search-box`}
           >
@@ -101,7 +101,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
               autoCapitalize="none"
               autoCorrect={false}
               autoFocus={isWeb}
-              className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+              className="flex-1 text-sm text-on-light outline-none dark:text-white"
               nativeID={`${ID_PREFIX}-search-input`}
               onChangeText={setQuery}
               onSubmitEditing={Keyboard.dismiss}
@@ -125,7 +125,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
 
           <Text
             accessibilityLiveRegion="polite"
-            className="mb-2 text-xs text-slate-500 dark:text-slate-400"
+            className="mb-2 text-xs text-muted-light dark:text-slate-400"
             nativeID={`${ID_PREFIX}-count`}
             testID={`${ID_PREFIX}-count`}
           >
@@ -134,7 +134,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
 
           {loading && !detail ? (
             <View className="items-center py-6" nativeID={`${ID_PREFIX}-loading`} testID={`${ID_PREFIX}-loading`}>
-              <ActivityIndicator color={colors.primary} />
+              <ActivityIndicator color={colors.accent} />
             </View>
           ) : visibleError ? (
             <ErrorState
@@ -156,7 +156,7 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
                   const rowId = `${ID_PREFIX}-row-${row.userId}`;
                   return (
                     <View
-                      className="flex-row items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900"
+                      className="flex-row items-center gap-2 rounded-xl bg-surface-light-2 px-3 py-2 dark:bg-slate-900"
                       key={row.userId}
                       nativeID={rowId}
                       testID={rowId}
@@ -168,23 +168,23 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
                         photoUrl={row.photoUrl}
                         size={32}
                       />
-                      <Text className="flex-1 text-sm font-medium text-slate-900 dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
+                      <Text className="flex-1 text-sm font-medium text-on-light dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
                         {row.name}
                       </Text>
-                      <Text className="text-sm font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${rowId}-progress`} testID={`${rowId}-progress`}>
+                      <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID={`${rowId}-progress`} testID={`${rowId}-progress`}>
                         {progressLabel(competition, row.progress)}
                       </Text>
                       {canViewAttempts ? (
                         <Pressable
                           accessibilityLabel={`Ver intentos de ${row.name}`}
                           accessibilityRole="button"
-                          className="h-8 flex-row items-center gap-1 rounded-full bg-primary px-2.5 active:opacity-80"
+                          className="h-8 flex-row items-center gap-1 rounded-xl bg-primary px-2.5 active:bg-primary-press"
                           nativeID={`${rowId}-attempts-button`}
                           onPress={() => onOpenAttempts(competition, row.userId)}
                           testID={`${rowId}-attempts-button`}
                         >
                           <MaterialCommunityIcons color={colors.onPrimary} name="format-list-bulleted" size={14} />
-                          <Text className="text-xs font-bold text-[#111518]" nativeID={`${rowId}-attempts-label`} testID={`${rowId}-attempts-label`}>
+                          <Text className="text-xs font-bold text-on-primary" nativeID={`${rowId}-attempts-label`} testID={`${rowId}-attempts-label`}>
                             Ver intentos
                           </Text>
                         </Pressable>
@@ -193,11 +193,11 @@ export function CompetitionParticipantsModal({ visible, onClose, competition, me
                   );
                 })}
                 {rows.length === 0 ? (
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-empty`} testID={`${ID_PREFIX}-empty`}>
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-empty`} testID={`${ID_PREFIX}-empty`}>
                     Todavía no hay participantes.
                   </Text>
                 ) : filteredRows.length === 0 ? (
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-no-matches`} testID={`${ID_PREFIX}-no-matches`}>
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-no-matches`} testID={`${ID_PREFIX}-no-matches`}>
                     Sin coincidencias.
                   </Text>
                 ) : null}

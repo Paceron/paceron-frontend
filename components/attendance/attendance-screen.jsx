@@ -572,7 +572,7 @@ function AttendanceCascade() {
           <RefreshControl
             onRefresh={onRefresh}
             refreshing={refreshing}
-            tintColor={colors.primary}
+            tintColor={colors.accent}
           />
         ) : undefined}
         showsVerticalScrollIndicator={false}
@@ -608,16 +608,16 @@ function AttendanceCascade() {
             link del spec pide "el nombre del equipo y de la sesión en el
             encabezado", y es lo que hace visible que el link se resolvió. */}
           {selectedSession ? (
-            <View className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
+            <View className="mb-4 rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
               <View className="flex-row items-start" nativeID={`${ID_PREFIX}-session-card-header`} testID={`${ID_PREFIX}-session-card-header`}>
                 <View className="flex-1" nativeID={`${ID_PREFIX}-session-card-texts`} testID={`${ID_PREFIX}-session-card-texts`}>
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>
+                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>
                     {[selectedTeam?.name, selectedGroup?.name].filter(Boolean).join(' · ')}
                   </Text>
-                  <Text className="mt-1 text-lg font-bold text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>
+                  <Text className="mt-1 text-lg font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>
                     {selectedSession.name}
                   </Text>
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-session-date`} testID={`${ID_PREFIX}-session-date`}>
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-date`} testID={`${ID_PREFIX}-session-date`}>
                     {formatSessionDate(selectedSession.date)}
                   </Text>
                 </View>
@@ -629,7 +629,7 @@ function AttendanceCascade() {
 
                     Verde `primary` (#8cc63e) a propósito: es el mismo que pintan
                     los íconos de las dos tarjetas de arriba (`StatTile` usa
-                    `colors.primary`), así que el botón se lee como parte de las
+                    `colors.accent`), así que el botón se lee como parte de las
                     métricas y no como algo ajeno pegado en la card. El verde
                     profundo `on-primary-tint` (#3c6b12) se probó y quedaba
                     demasiado al lado de los íconos claros.
@@ -647,13 +647,13 @@ function AttendanceCascade() {
                 <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${ID_PREFIX}-qr-tooltip`} label="Código QR para registrar asistencia de la sesión" wrap>
                   <Pressable
                     accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`}
-                    className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+                    className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
                     nativeID={`${ID_PREFIX}-qr-button`}
                     onPress={() => setQrModalVisible(true)}
                     testID={`${ID_PREFIX}-qr-button`}
                   >
                   <MaterialCommunityIcons color="#ffffff" name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${ID_PREFIX}-qr-button-label`} testID={`${ID_PREFIX}-qr-button-label`}>
+                  <Text className="text-xs font-semibold text-on-primary" nativeID={`${ID_PREFIX}-qr-button-label`} testID={`${ID_PREFIX}-qr-button-label`}>
                     Código QR
                   </Text>
                 </Pressable>
@@ -664,8 +664,8 @@ function AttendanceCascade() {
             /* Sin sesión no se muestran las tarjetas de métricas (spec, escenario
                "Sin sesión seleccionada"), así que lo que corresponde es el
                mensaje pidiendo la selección completa, no un placeholder de grilla. */
-            <View className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-no-session`} testID={`${ID_PREFIX}-no-session`}>
-              <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-no-session-text`} testID={`${ID_PREFIX}-no-session-text`}>
+            <View className="rounded-2xl border border-line-light bg-surface-light-2 px-4 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-no-session`} testID={`${ID_PREFIX}-no-session`}>
+              <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-no-session-text`} testID={`${ID_PREFIX}-no-session-text`}>
                 Elegí equipo, grupo y sesión para ver la asistencia.
               </Text>
             </View>
@@ -752,7 +752,7 @@ function ScreenHeader() {
   return (
     <View className="mb-6 flex-row items-center gap-2" nativeID={`${ID_PREFIX}-header`} testID={`${ID_PREFIX}-header`}>
       <ScreenBackButton idPrefix={`${ID_PREFIX}-back`} onPress={handleBack} />
-      <Text className="text-xl text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
+      <Text className="text-xl text-on-light dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
         Asistencia
       </Text>
     </View>
@@ -772,16 +772,16 @@ function TrainerOnlyNotice({ hasTrainerRole }) {
         {/* Tono anidado (`bg-slate-50`/`dark:bg-surface-2`), no el mismo tono
             que el `ScreenCard` que la envuelve -- de lo contrario sería una
             card del mismo color encimada sobre otra idéntica. */}
-        <View className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
+        <View className="rounded-2xl border border-line-light bg-surface-light-2 px-6 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whistle-outline" size={28} />
-          <Text className="mt-3 text-base font-bold text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-trainer-only-title`} testID={`${ID_PREFIX}-trainer-only-title`}>
+          <Text className="mt-3 text-base font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-trainer-only-title`} testID={`${ID_PREFIX}-trainer-only-title`}>
             La gestión de asistencia es exclusiva del entrenador
           </Text>
           {/* El segundo renglón distingue los dos motivos reales, que necesitan
               acciones distintas: o el usuario tiene el rol y está mirando la app
               como corredor (cambiar de perfil), o no lo tiene (pedirlo). Decir
               siempre "cambiá al perfil" sería un consejo imposible de seguir. */}
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
+          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
             {hasTrainerRole
               ? 'Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia.'
               : 'Necesitás un perfil de entrenador para gestionar la asistencia de tus grupos.'}

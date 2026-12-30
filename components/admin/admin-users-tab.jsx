@@ -103,10 +103,10 @@ export function AdminUsersTab() {
                 sin label y 11px más alto que los selects de al lado,
                 desalineado contra ellos en la misma fila. */}
             <Text className={FIELD_LABEL} nativeID="admin-users-search-label" testID="admin-users-search-label">Buscar</Text>
-            <View className="h-8 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="admin-users-search-input-wrapper" testID="admin-users-search-input-wrapper">
+            <View className="h-8 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="admin-users-search-input-wrapper" testID="admin-users-search-input-wrapper">
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
               <TextInput
-                className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+                className="flex-1 text-sm text-on-light outline-none dark:text-white"
                 nativeID="admin-users-search-input"
                 onChangeText={setSearchDraft}
                 onSubmitEditing={handleSearchSubmit}
@@ -139,16 +139,16 @@ export function AdminUsersTab() {
             No pudimos cargar la lista de usuarios.
           </Text>
         ) : !users.length ? (
-          <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-users-empty" testID="admin-users-empty">
+          <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-users-empty" testID="admin-users-empty">
             No hay usuarios que coincidan con estos filtros.
           </Text>
         ) : (
-          <View className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-surface-2" nativeID="admin-users-table" testID="admin-users-table">
-            <View className={`flex-row border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 ${isWide ? 'gap-3 px-4 py-2.5' : 'gap-2 px-3 py-2'}`} nativeID="admin-users-table-header" testID="admin-users-table-header">
+          <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-surface-2" nativeID="admin-users-table" testID="admin-users-table">
+            <View className={`flex-row border-b border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900/40 ${isWide ? 'gap-3 px-4 py-2.5' : 'gap-2 px-3 py-2'}`} nativeID="admin-users-table-header" testID="admin-users-table-header">
               {columns.map((column) => (
                 <Text
                   key={column.key}
-                  className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                  className="text-[11px] font-semibold text-muted-light dark:text-slate-400"
                   nativeID={`admin-users-table-header-${column.key}`}
                   style={{ flex: column.flex }}
                   testID={`admin-users-table-header-${column.key}`}
@@ -166,7 +166,7 @@ export function AdminUsersTab() {
         {totalPages > 1 && (
           <View className="mt-3 flex-row items-center justify-center gap-3" nativeID="admin-users-pagination" testID="admin-users-pagination">
             <Pressable
-              className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-9 w-9 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={page <= 1}
               nativeID="admin-users-page-prev"
               onPress={() => setPage((p) => Math.max(1, p - 1))}
@@ -176,15 +176,15 @@ export function AdminUsersTab() {
             </Pressable>
             <View className="w-28 items-center" nativeID="admin-users-page-label-wrapper" testID="admin-users-page-label-wrapper">
               {refreshing ? (
-                <ActivityIndicator color={colors.primary} size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
               ) : (
-                <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="admin-users-page-label" testID="admin-users-page-label">
+                <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="admin-users-page-label" testID="admin-users-page-label">
                   Página {page} de {totalPages}
                 </Text>
               )}
             </View>
             <Pressable
-              className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-9 w-9 items-center justify-center rounded-full border border-line-light hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={page >= totalPages}
               nativeID="admin-users-page-next"
               onPress={() => setPage((p) => Math.min(totalPages, p + 1))}

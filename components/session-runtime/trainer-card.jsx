@@ -14,7 +14,7 @@ export function TrainerCard({ name, photoUrl, idPrefix }) {
   return (
     <View className="flex-row items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-2.5 dark:border-amber-700 dark:bg-amber-900/20" nativeID={idPrefix} testID={idPrefix}>
       <ParticipantAvatar color={TRAINER_MARKER_COLOR} idPrefix={idPrefix} name={name} photoUrl={photoUrl} size={36} />
-      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
+      <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
         {name}
       </Text>
       <View className="flex-row items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1" nativeID={`${idPrefix}-badge`} testID={`${idPrefix}-badge`}>

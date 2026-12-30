@@ -190,7 +190,7 @@ function ExportButton({ id, icon, label, onPress, tint, disabled = false, busy =
       accessibilityLabel={`Exportar ${label}`}
       accessibilityRole="button"
       accessibilityState={{ disabled, busy }}
-      className={`h-8 flex-row items-center gap-1.5 rounded-full border border-slate-300 px-3 active:opacity-70 dark:border-slate-600 ${disabled ? 'opacity-50' : ''}`}
+      className={`h-8 flex-row items-center gap-1.5 rounded-xl border border-line-strong-light px-3 active:opacity-70 dark:border-slate-600 ${disabled ? 'opacity-50' : ''}`}
       nativeID={id}
       onPress={onPress}
       testID={id}
@@ -200,7 +200,7 @@ function ExportButton({ id, icon, label, onPress, tint, disabled = false, busy =
       ) : (
         <MaterialCommunityIcons color={tint} name={icon} size={15} />
       )}
-      <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${id}-label`} testID={`${id}-label`}>
+      <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-label`} testID={`${id}-label`}>
         {busy ? 'Generando…' : label}
       </Text>
     </Pressable>

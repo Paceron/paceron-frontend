@@ -52,17 +52,17 @@ export function FilterPanel({
   const isWarning = tone === 'warning';
   const cardClass = isWarning
     ? 'mb-4 rounded-2xl border border-l-4 border-amber-300 border-l-amber-600 bg-amber-50 p-4 dark:border-amber-900/50 dark:border-l-amber-400 dark:bg-amber-950/20'
-    : 'mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface';
+    : 'mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface';
   const labelClass = isWarning
-    ? 'text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300'
-    : 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
+    ? 'text-xs font-semibold text-amber-800 dark:text-amber-300'
+    : 'text-xs font-semibold text-muted-light dark:text-slate-400';
   const iconColor = isWarning ? '#f59e0b' : colors.onSurfaceVariant;
   const badgeClass = isWarning
     ? 'rounded-full bg-amber-100/70 px-2 py-0.5 dark:bg-amber-900/40'
-    : 'rounded-full bg-slate-100 px-2 py-0.5 dark:bg-slate-800';
+    : 'rounded-full bg-surface-light-2 px-2 py-0.5 dark:bg-slate-800';
   const toggleClass = isWarning
     ? 'h-8 w-8 items-center justify-center rounded-full hover:bg-amber-100/70 active:opacity-70 dark:hover:bg-amber-900/40'
-    : 'h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800';
+    : 'h-8 w-8 items-center justify-center rounded-full hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800';
 
   return (
     <View className={cardClass} nativeID={`${idPrefix}-root`} testID={`${idPrefix}-root`}>
@@ -77,7 +77,7 @@ export function FilterPanel({
               <Text
                 className={badgeTone === 'warning'
                   ? 'text-[11px] font-semibold text-amber-700 dark:text-amber-400'
-                  : 'text-[11px] font-medium text-slate-600 dark:text-slate-300'}
+                  : 'text-[11px] font-medium text-muted-light dark:text-slate-300'}
                 nativeID={`${idPrefix}-badge-label`}
                 testID={`${idPrefix}-badge-label`}
               >
@@ -92,7 +92,7 @@ export function FilterPanel({
               card, y alineado a la derecha del bloque. */}
           {meta ? (
             <Text
-              className="ml-auto text-right text-[11px] text-slate-500 dark:text-slate-400"
+              className="ml-auto text-right text-[11px] text-muted-light dark:text-slate-400"
               nativeID={`${idPrefix}-meta`}
               numberOfLines={1}
               testID={`${idPrefix}-meta`}
@@ -105,13 +105,13 @@ export function FilterPanel({
         <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
           {hasActiveFilters && (
             <Pressable
-              className="flex-row items-center gap-1 rounded-full px-2 py-1 active:opacity-70"
+              className="flex-row items-center gap-1 rounded-xl px-2 py-1 active:opacity-70"
               nativeID={`${idPrefix}-clear`}
               onPress={onClear}
               testID={`${idPrefix}-clear`}
             >
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close-circle-outline" size={14} />
-              <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>
+              <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>
                 {clearLabel}
               </Text>
             </Pressable>

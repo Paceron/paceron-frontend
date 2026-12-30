@@ -218,7 +218,7 @@ function ScanFrame() {
   const arm = Math.max(28, size * 0.16); // largo de cada esquina
 
   const dim = 'absolute bg-black/60';
-  const bracket = 'absolute border-primary';
+  const bracket = 'absolute border-accent-deep dark:border-primary';
 
   return (
     <View className="absolute inset-0" nativeID="checkin-scanner-guide" style={{ pointerEvents: 'none' }} testID="checkin-scanner-guide">
@@ -248,33 +248,33 @@ function CameraPermissionNotice({ onRequest }) {
       <ScreenCard nativeID="checkin-permission-container" testID="checkin-permission-container">
         <View className="items-center" nativeID="checkin-permission-content" testID="checkin-permission-content">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="camera-off" size={40} />
-          <Text className="mt-4 text-center text-base font-bold text-slate-900 dark:text-white" nativeID="checkin-permission-title" testID="checkin-permission-title">
+          <Text className="mt-4 text-center text-base font-bold text-on-light dark:text-white" nativeID="checkin-permission-title" testID="checkin-permission-title">
             Necesitamos la cámara
           </Text>
-          <Text className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="checkin-permission-hint" testID="checkin-permission-hint">
+          <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkin-permission-hint" testID="checkin-permission-hint">
             Para leer el QR de la sesión. El permiso se pide una sola vez por app instalada: si lo denegaste, hay que habilitarlo desde los ajustes del sistema.
           </Text>
 
           <Pressable
             accessibilityLabel="Abrir los ajustes del sistema"
-            className="mt-6 h-12 items-center justify-center rounded-full bg-primary px-6 active:opacity-80"
+            className="mt-6 h-12 items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press"
             nativeID="checkin-permission-settings-button"
             onPress={() => Linking.openSettings()}
             testID="checkin-permission-settings-button"
           >
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="checkin-permission-settings-label" testID="checkin-permission-settings-label">
+            <Text className="text-sm font-semibold text-on-primary" nativeID="checkin-permission-settings-label" testID="checkin-permission-settings-label">
               Abrir ajustes
             </Text>
           </Pressable>
 
           <Pressable
             accessibilityLabel="Volver a pedir el permiso"
-            className="mt-3 h-11 items-center justify-center rounded-full border border-slate-200 px-6 active:opacity-70 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            className="mt-3 h-11 items-center justify-center rounded-xl border border-line-light px-6 active:opacity-70 hover:bg-surface-light-3 dark:border-slate-700 dark:hover:bg-slate-800"
             nativeID="checkin-permission-retry-button"
             onPress={onRequest}
             testID="checkin-permission-retry-button"
           >
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="checkin-permission-retry-label" testID="checkin-permission-retry-label">
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="checkin-permission-retry-label" testID="checkin-permission-retry-label">
               Volver a pedir
             </Text>
           </Pressable>

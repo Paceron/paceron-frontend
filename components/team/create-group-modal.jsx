@@ -75,10 +75,10 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
     <>
       <Modal animationType="fade" nativeID="create-group-modal" onRequestClose={handleClose} testID="create-group-modal" transparent visible={visible}>
         <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-group-modal-backdrop" onPress={handleClose} testID="create-group-modal-backdrop">
-          <Pressable className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-group-modal-card" onPress={() => {}} testID="create-group-modal-card">
+          <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-group-modal-card" onPress={() => {}} testID="create-group-modal-card">
             <View className="mb-4 flex-row items-center gap-2" nativeID="create-group-modal-header" testID="create-group-modal-header">
-              <MaterialCommunityIcons color={colors.primary} name="account-multiple" size={20} />
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="create-group-modal-title" testID="create-group-modal-title">
+              <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={20} />
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-group-modal-title" testID="create-group-modal-title">
                 Nuevo grupo
               </Text>
             </View>
@@ -90,23 +90,23 @@ export function CreateGroupModal({ visible, onClose, onSubmit, existingNames = [
 
             <View className="mt-3 flex-row gap-3" nativeID="create-group-modal-actions" testID="create-group-modal-actions">
               <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
                 disabled={submitting}
                 nativeID="create-group-modal-cancel-button"
                 onPress={handleClose}
                 testID="create-group-modal-cancel-button"
               >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="create-group-modal-cancel-label" testID="create-group-modal-cancel-label">Cancelar</Text>
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-group-modal-cancel-label" testID="create-group-modal-cancel-label">Cancelar</Text>
               </Pressable>
               <Pressable
-                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
                 disabled={submitting}
                 nativeID="create-group-modal-confirm-button"
                 onPress={handleSubmit}
                 testID="create-group-modal-confirm-button"
               >
                 {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-group-modal-confirm-label" testID="create-group-modal-confirm-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-group-modal-confirm-label" testID="create-group-modal-confirm-label">
                     Crear
                   </Text>
                 )}

@@ -17,25 +17,25 @@ function TierPlanCard({ tier, onEdit }) {
   const id = `admin-plans-tier-card-${tier.id}`;
 
   return (
-    <View className="flex-row items-center justify-between gap-3 border-b border-slate-200/60 py-3 last:border-b-0 dark:border-slate-800/60" nativeID={id} testID={id}>
+    <View className="flex-row items-center justify-between gap-3 border-b border-line-light py-3 last:border-b-0 dark:border-slate-800/60" nativeID={id} testID={id}>
       <View className="flex-1" nativeID={`${id}-info`} testID={`${id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
           {tier.name}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
           {priceLabel} · jerarquía {tier.hierarchy}
         </Text>
       </View>
       <Pressable
         accessibilityHint={protectedTier ? 'El rol corredor no admite edición de precio' : 'Editar este plan'}
-        className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
+        className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 hover:bg-surface-light-3 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
         disabled={protectedTier}
         nativeID={`${id}-edit-button`}
         onPress={onEdit}
         testID={`${id}-edit-button`}
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-        <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${id}-edit-label`} testID={`${id}-edit-label`}>
+        <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-edit-label`} testID={`${id}-edit-label`}>
           Editar
         </Text>
       </Pressable>
@@ -70,7 +70,7 @@ export function PlansPricingTab() {
 
   return (
     <SectionCard icon="tag-outline" scope="admin-plans" title="Precios y alcances de planes">
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-plans-description" testID="admin-plans-description">
+      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-description" testID="admin-plans-description">
         Nombre, descripción y precio de cada plan. El rol corredor no admite edición de precio.
       </Text>
 
@@ -81,13 +81,13 @@ export function PlansPricingTab() {
           ))}
         </View>
       ) : !roleGroups.length ? (
-        <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-plans-empty" testID="admin-plans-empty">
+        <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-plans-empty" testID="admin-plans-empty">
           No hay planes cargados todavía.
         </Text>
       ) : (
         roleGroups.map((group) => (
           <View key={group.role.id} className="mb-4" nativeID={`admin-plans-role-group-${group.role.id}`} testID={`admin-plans-role-group-${group.role.id}`}>
-            <Text className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`admin-plans-role-group-${group.role.id}-label`} testID={`admin-plans-role-group-${group.role.id}-label`}>
+            <Text className="mb-1 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`admin-plans-role-group-${group.role.id}-label`} testID={`admin-plans-role-group-${group.role.id}-label`}>
               {group.role.name}
             </Text>
             {group.tiers.map((tier) => (

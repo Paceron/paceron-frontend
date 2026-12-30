@@ -35,7 +35,7 @@ export function AxisBars({ id, summary, units }) {
           <View className="mb-1 flex-row items-baseline justify-between" nativeID={`${id}-${axis.id}-header`} testID={`${id}-${axis.id}-header`}>
             <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-${axis.id}-title`} testID={`${id}-${axis.id}-title`}>
               <Text
-                className="shrink text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                className="shrink text-[11px] text-muted-light dark:text-slate-400"
                 nativeID={`${id}-${axis.id}-label`}
                 numberOfLines={2}
                 testID={`${id}-${axis.id}-label`}
@@ -50,7 +50,7 @@ export function AxisBars({ id, summary, units }) {
               />
             </View>
             <Text
-              className="ml-2 shrink-0 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              className="ml-2 shrink-0 text-xs font-semibold text-on-light dark:text-slate-200"
               nativeID={`${id}-${axis.id}-raw`}
               testID={`${id}-${axis.id}-raw`}
             >
@@ -62,7 +62,7 @@ export function AxisBars({ id, summary, units }) {
               del eje, así un 0% y un 100% se leen como extremos reales de la
               escala y no como "casi nada" vs "casi todo". */}
           <View
-            className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+            className="h-2 overflow-hidden rounded-full bg-surface-light-3 dark:bg-slate-700"
             nativeID={`${id}-${axis.id}-track`}
             testID={`${id}-${axis.id}-track`}
           >
@@ -78,7 +78,7 @@ export function AxisBars({ id, summary, units }) {
               precisión, y el valor crudo (km/h, km) no es comparable entre ejes
               porque tienen unidades distintas. */}
           <Text
-            className="mt-1 text-[10px] text-slate-500 dark:text-slate-400"
+            className="mt-1 text-[11px] text-muted-light dark:text-slate-400"
             nativeID={`${id}-${axis.id}-score`}
             testID={`${id}-${axis.id}-score`}
           >

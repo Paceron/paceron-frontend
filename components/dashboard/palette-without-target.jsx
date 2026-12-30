@@ -156,7 +156,7 @@ export function PaletteWithoutTarget({
         })}
       </View>
 
-      <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-footnote`} testID={`${id}-footnote`}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-footnote`} testID={`${id}-footnote`}>
         {hasMetric(totals.delta_pct)
           ? `Delta ${formatDelta(totals.delta_pct, units.delta)}.`
           : 'Sin objetivo cargado: no se calculan delta, cumplimiento ni ritmo esperado.'}
@@ -185,7 +185,7 @@ export function PaletteWithoutTarget({
           icon="chart-line"
           id={`${id}-evolution-card`}
           preview={(
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-evolution-preview`} testID={`${id}-evolution-preview`}>
               {`${formatMetric(normalizeBestTimeMs(totals.best_time_ms), units.best_time)} · ${bestBuckets.length} ${bestBuckets.length === 1 ? 'período' : 'períodos'}`}
             </Text>
           )}
@@ -206,7 +206,7 @@ export function PaletteWithoutTarget({
             icon="chart-scatter-plot"
             id={`${id}-dot-card`}
             preview={(
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-dot-preview`} testID={`${id}-dot-preview`}>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-dot-preview`} testID={`${id}-dot-preview`}>
                 {`${seriesPoints.length} marcas medidas`}
               </Text>
             )}

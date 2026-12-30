@@ -44,10 +44,10 @@ function display(value) {
 
 const STATUS_META = {
   active: { label: 'Activo', badge: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-  inactive: { label: 'Inactivo', badge: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-300' },
+  inactive: { label: 'Inactivo', badge: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-300' },
   pause: { label: 'En pausa', badge: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400' },
-  blocked: { label: 'Bloqueado', badge: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400' },
-  suspended: { label: 'Suspendido', badge: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400' },
+  blocked: { label: 'Bloqueado', badge: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400' },
+  suspended: { label: 'Suspendido', badge: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400' },
 };
 
 // En web ancho reparte los campos en 2 columnas; en mobile (nativo o web
@@ -67,7 +67,7 @@ function FieldShell({ label, slug, children, fullWidth = false, labelClassName }
   return (
     <View className={isDesktopWeb && !fullWidth ? 'w-1/2 pr-4' : 'w-full'} nativeID={slug} testID={slug}>
       <View className="mb-4" nativeID={`${slug}-inner`} testID={`${slug}-inner`}>
-        <Text className={labelClassName ?? 'mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400'} nativeID={`${slug}-label`} testID={`${slug}-label`}>{label}</Text>
+        <Text className={labelClassName ?? 'mb-1 text-xs font-semibold text-muted-light dark:text-slate-400'} nativeID={`${slug}-label`} testID={`${slug}-label`}>{label}</Text>
         {children}
       </View>
     </View>
@@ -78,7 +78,7 @@ function Field({ label, value }) {
   const slug = `profile-screen-field-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
     <FieldShell label={label} slug={slug}>
-      <Text className="text-sm text-slate-900 dark:text-white" nativeID={`${slug}-value`} testID={`${slug}-value`}>{value}</Text>
+      <Text className="text-sm text-on-light dark:text-white" nativeID={`${slug}-value`} testID={`${slug}-value`}>{value}</Text>
     </FieldShell>
   );
 }
@@ -94,13 +94,13 @@ function Card({ title, icon, children }) {
 function EditButton({ onEdit, colors, full }) {
   return (
     <Pressable
-      className={`h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 transition-opacity hover:opacity-90 active:opacity-80 ${full ? 'w-full' : ''}`}
+      className={`h-11 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 transition-opacity hover:bg-primary-hover active:bg-primary-press ${full ? 'w-full' : ''}`}
       nativeID="profile-screen-edit-button"
       onPress={onEdit}
       testID="profile-screen-edit-button"
     >
       <MaterialCommunityIcons color={colors.onPrimary} name="pencil" size={16} />
-      <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="profile-screen-edit-button-text" testID="profile-screen-edit-button-text">Editar datos</Text>
+      <Text className="text-sm font-semibold text-on-primary" nativeID="profile-screen-edit-button-text" testID="profile-screen-edit-button-text">Editar datos</Text>
     </Pressable>
   );
 }
@@ -120,7 +120,7 @@ function HeaderPanel({ user, status, fullName, onEdit, colors, photoUploading, o
   // solo no alcanza porque es true para cualquier ancho en RN Web.
   if (isWeb && !isNarrowWeb) {
     return (
-      <View className="mb-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
+      <View className="mb-5 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
         <View className="flex-row items-center gap-4" nativeID="profile-screen-header-panel-top-row" testID="profile-screen-header-panel-top-row">
           <AvatarPicker
             accessibilityLabel="Foto de perfil"
@@ -134,15 +134,15 @@ function HeaderPanel({ user, status, fullName, onEdit, colors, photoUploading, o
             uri={user.photoUrl}
           />
           <View className="flex-1" nativeID="profile-screen-header-panel-identity" testID="profile-screen-header-panel-identity">
-            <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="profile-screen-email" testID="profile-screen-email">{display(user.email)}</Text>
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="profile-screen-email" testID="profile-screen-email">{display(user.email)}</Text>
             <View className={`mt-1.5 self-start rounded-full px-3 py-1 ${status.badge}`} nativeID="profile-screen-status-badge" testID="profile-screen-status-badge">
               <Text className={`text-xs font-semibold ${status.text}`} nativeID="profile-screen-status-badge-text" testID="profile-screen-status-badge-text">{status.label}</Text>
             </View>
           </View>
           <EditButton onEdit={onEdit} colors={colors} />
         </View>
-        <View className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800" nativeID="profile-screen-role-switch-row" testID="profile-screen-role-switch-row">
+        <View className="mt-4 border-t border-line-light pt-4 dark:border-slate-800" nativeID="profile-screen-role-switch-row" testID="profile-screen-role-switch-row">
           <RoleSwitchToggle wide />
         </View>
       </View>
@@ -151,7 +151,7 @@ function HeaderPanel({ user, status, fullName, onEdit, colors, photoUploading, o
 
   // Mobile: panel centrado, botón editar full-width, switch en fila debajo.
   return (
-    <View className="mb-5 items-center rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
+    <View className="mb-5 items-center rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-header-panel" testID="profile-screen-header-panel">
       <View className="mb-3" nativeID="profile-screen-avatar-wrapper" testID="profile-screen-avatar-wrapper">
         <AvatarPicker
           accessibilityLabel="Foto de perfil"
@@ -165,13 +165,13 @@ function HeaderPanel({ user, status, fullName, onEdit, colors, photoUploading, o
           uri={user.photoUrl}
         />
       </View>
-      <Text className="text-center text-lg font-bold text-slate-900 dark:text-white" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>
-      <Text className="mb-2 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="profile-screen-email" testID="profile-screen-email">{display(user.email)}</Text>
+      <Text className="text-center text-lg font-bold text-on-light dark:text-white" nativeID="profile-screen-full-name" testID="profile-screen-full-name">{display(fullName)}</Text>
+      <Text className="mb-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="profile-screen-email" testID="profile-screen-email">{display(user.email)}</Text>
       <View className={`mb-5 rounded-full px-3 py-1 ${status.badge}`} nativeID="profile-screen-status-badge" testID="profile-screen-status-badge">
         <Text className={`text-xs font-semibold ${status.text}`} nativeID="profile-screen-status-badge-text" testID="profile-screen-status-badge-text">{status.label}</Text>
       </View>
       <EditButton onEdit={onEdit} colors={colors} full />
-      <View className="mt-4 w-full items-center border-t border-slate-100 pt-4 dark:border-slate-800" nativeID="profile-screen-role-switch-row" testID="profile-screen-role-switch-row">
+      <View className="mt-4 w-full items-center border-t border-line-light pt-4 dark:border-slate-800" nativeID="profile-screen-role-switch-row" testID="profile-screen-role-switch-row">
         <RoleSwitchToggle wide />
       </View>
     </View>
@@ -181,7 +181,7 @@ function HeaderPanel({ user, status, fullName, onEdit, colors, photoUploading, o
 const MP_STATE_TONE = {
   connected: { badge: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary', icon: 'check-circle' },
   expired: { badge: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-400', icon: 'clock-alert-outline' },
-  disconnected: { badge: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-300', icon: 'link-variant-off' },
+  disconnected: { badge: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-300', icon: 'link-variant-off' },
 };
 
 // Estado de la cuenta de Mercado Pago con la que el entrenador cobra: si está
@@ -200,7 +200,7 @@ function MpConnectionField({ fullWidth = false }) {
     body = <SkeletonBlock height={20} nativeID={`${slug}-skeleton`} rounded="rounded-full" testID={`${slug}-skeleton`} width={120} />;
   } else if (status.failed) {
     body = (
-      <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${slug}-error`} testID={`${slug}-error`}>
+      <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${slug}-error`} testID={`${slug}-error`}>
         No pudimos consultar la conexión.
       </Text>
     );
@@ -212,11 +212,11 @@ function MpConnectionField({ fullWidth = false }) {
       // una aclaración debajo (pedido real 2026-11-10, ver captura).
       <View className={isDesktopWeb ? 'flex-row items-center gap-2' : 'gap-1.5'} nativeID={`${slug}-status`} testID={`${slug}-status`}>
         <View className={`flex-row items-center gap-1 self-start rounded-full px-3 py-1 ${tone.badge}`} nativeID={`${slug}-badge`} testID={`${slug}-badge`}>
-          <MaterialCommunityIcons color={mp.state === 'connected' ? colors.primary : colors.onSurfaceVariant} name={tone.icon} size={16} />
+          <MaterialCommunityIcons color={mp.state === 'connected' ? colors.accent : colors.onSurfaceVariant} name={tone.icon} size={16} />
           <Text className={`text-sm font-semibold ${tone.text}`} nativeID={`${slug}-badge-label`} testID={`${slug}-badge-label`}>{mp.label}</Text>
         </View>
         {mp.detail ? (
-          <Text className="text-sm italic text-slate-600 dark:text-slate-300" nativeID={`${slug}-detail`} testID={`${slug}-detail`}>{mp.detail}</Text>
+          <Text className="text-sm italic text-muted-light dark:text-slate-300" nativeID={`${slug}-detail`} testID={`${slug}-detail`}>{mp.detail}</Text>
         ) : null}
       </View>
     );
@@ -225,7 +225,7 @@ function MpConnectionField({ fullWidth = false }) {
   return (
     <View className={isDesktopWeb && !fullWidth ? 'w-1/2 pr-4' : 'w-full'} nativeID={slug} testID={slug}>
       <View nativeID={`${slug}-inner`} testID={`${slug}-inner`}>
-        <View className="rounded-xl border border-primary bg-primary/20 p-3 dark:border-primary/30 dark:bg-primary/15" nativeID={`${slug}-status-card`} testID={`${slug}-status-card`}>
+        <View className="rounded-xl border border-accent-deep dark:border-primary bg-primary/20 p-3 dark:border-primary/30 dark:bg-primary/15" nativeID={`${slug}-status-card`} testID={`${slug}-status-card`}>
           <Text className="text-sm font-semibold text-green-700 dark:text-green-400" nativeID={`${slug}-label`} testID={`${slug}-label`}>Cuenta de Mercado Pago:</Text>
           <View nativeID={`${slug}-status-inline`} testID={`${slug}-status-inline`}>{body}</View>
         </View>
@@ -263,7 +263,7 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
                 `alignItems: stretch` default de un contenedor en columna)
                 -- en una fila sola con el botón "MEJORAR TIER" quedaba
                 todo muy junto (pedido real 2026-11-10, ver captura). */}
-            <View className={`mb-2 rounded-xl border border-primary bg-primary/20 p-3 dark:border-primary/30 dark:bg-primary/15 ${isDesktopWeb ? 'flex-row items-center gap-4' : 'gap-3'}`} nativeID="profile-screen-current-tier" testID="profile-screen-current-tier">
+            <View className={`mb-2 rounded-xl border border-accent-deep dark:border-primary bg-primary/20 p-3 dark:border-primary/30 dark:bg-primary/15 ${isDesktopWeb ? 'flex-row items-center gap-4' : 'gap-3'}`} nativeID="profile-screen-current-tier" testID="profile-screen-current-tier">
               <View className="flex-row items-center gap-2" nativeID="profile-screen-current-tier-info" testID="profile-screen-current-tier-info">
                 <Text className="text-sm font-semibold text-green-700 dark:text-green-400" nativeID="profile-screen-current-tier-label" testID="profile-screen-current-tier-label">Tier Actual:</Text>
                 {/* Badge mayúscula/negrita en vez de texto italic/minúscula
@@ -274,14 +274,14 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
                     (`base_entrenador`, `premium_entrenador`) -- se mostraba
                     sin formatear, único lugar de la app que no lo hacía. */}
                 <View className="self-start rounded-full bg-primary-tint px-3 py-1 dark:bg-primary/15" nativeID="profile-screen-current-tier-badge" testID="profile-screen-current-tier-badge">
-                  <Text className="text-xs font-bold uppercase tracking-wide text-on-primary-tint dark:text-primary" nativeID="profile-screen-current-tier-value" testID="profile-screen-current-tier-value">
+                  <Text className="text-xs font-bold text-on-primary-tint dark:text-primary" nativeID="profile-screen-current-tier-value" testID="profile-screen-current-tier-value">
                     {formatTierName(trainerTier, '—')}
                   </Text>
                 </View>
               </View>
               <Pressable
                 accessibilityRole="button"
-                className={`h-9 flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 transition-opacity hover:opacity-90 active:opacity-80 ${isDesktopWeb ? 'ml-auto self-start' : 'self-stretch'}`}
+                className={`h-9 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 transition-opacity hover:bg-primary-hover active:bg-primary-press ${isDesktopWeb ? 'ml-auto self-start' : 'self-stretch'}`}
                 nativeID="profile-screen-upgrade-tier-button"
                 onPress={() => {
                   if (isPremium) setConfirmOpen(true);
@@ -292,29 +292,29 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
                 <Animated.View nativeID="profile-screen-upgrade-tier-button-icon" style={bounceStyle} testID="profile-screen-upgrade-tier-button-icon">
                   <MaterialCommunityIcons color="#111518" name="arrow-up-circle-outline" size={16} />
                 </Animated.View>
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="profile-screen-upgrade-tier-button-label" testID="profile-screen-upgrade-tier-button-label">{isPremium ? 'cambiar tier' : 'MEJORAR TIER'}</Text>
+                <Text className="text-sm font-semibold text-on-primary" nativeID="profile-screen-upgrade-tier-button-label" testID="profile-screen-upgrade-tier-button-label">{isPremium ? 'cambiar tier' : 'MEJORAR TIER'}</Text>
               </Pressable>
             </View>
             {renewal && (
-              <View className={`mt-3 rounded-xl border border-primary bg-primary/30 p-3 dark:border-primary/30 dark:bg-primary/20 ${isDesktopWeb ? 'flex-row items-center justify-between' : 'gap-2'}`} nativeID="profile-screen-renewal" testID="profile-screen-renewal">
-                <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="profile-screen-renewal-summary" testID="profile-screen-renewal-summary">
-                  <Text className="font-bold text-green-700 dark:text-green-400" nativeID="profile-screen-renewal-label" testID="profile-screen-renewal-label">Próxima Cuota (Nro {renewal.installmentNumber}):</Text> <Text className="font-bold italic text-slate-500 dark:text-slate-400" nativeID="profile-screen-renewal-detail" testID="profile-screen-renewal-detail">{formatArs(renewal.installmentAmount)} - vence {new Date(renewal.nextDueDate).toLocaleDateString('es-AR')}</Text>
+              <View className={`mt-3 rounded-xl border border-accent-deep dark:border-primary bg-primary/30 p-3 dark:border-primary/30 dark:bg-primary/20 ${isDesktopWeb ? 'flex-row items-center justify-between' : 'gap-2'}`} nativeID="profile-screen-renewal" testID="profile-screen-renewal">
+                <Text className="text-sm text-muted-light dark:text-slate-300" nativeID="profile-screen-renewal-summary" testID="profile-screen-renewal-summary">
+                  <Text className="font-bold text-green-700 dark:text-green-400" nativeID="profile-screen-renewal-label" testID="profile-screen-renewal-label">Próxima Cuota (Nro {renewal.installmentNumber}):</Text> <Text className="font-bold italic text-muted-light dark:text-slate-400" nativeID="profile-screen-renewal-detail" testID="profile-screen-renewal-detail">{formatArs(renewal.installmentAmount)} - vence {new Date(renewal.nextDueDate).toLocaleDateString('es-AR')}</Text>
                 </Text>
                 {confirming ? (
                   <View className="h-9 flex-row items-center gap-2 rounded-full bg-primary/20 px-3" nativeID="profile-screen-renewal-confirming" testID="profile-screen-renewal-confirming">
                   <ActivityIndicator color="#8cc63e" nativeID="profile-screen-renewal-confirming-spinner" size="small" testID="profile-screen-renewal-confirming-spinner" />
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300" nativeID="profile-screen-renewal-confirming-label" testID="profile-screen-renewal-confirming-label">Confirmando pago…</Text>
+                    <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="profile-screen-renewal-confirming-label" testID="profile-screen-renewal-confirming-label">Confirmando pago…</Text>
                   </View>
                 ) : (
                   <Pressable
-                    className={`h-9 flex-row items-center justify-center gap-2 rounded-full bg-primary px-4 hover:opacity-90 active:opacity-80 ${paying ? 'opacity-60' : ''} ${isDesktopWeb ? '' : 'self-stretch'}`}
+                    className={`h-9 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-4 hover:bg-primary-hover active:bg-primary-press ${paying ? 'opacity-60' : ''} ${isDesktopWeb ? '' : 'self-stretch'}`}
                     disabled={paying}
                     nativeID="profile-screen-pay-renewal-button"
                     onPress={() => onPay?.(renewal)}
                     testID="profile-screen-pay-renewal-button"
                   >
                     {paying ? <ActivityIndicator color="#111518" nativeID="profile-screen-pay-renewal-spinner" size="small" testID="profile-screen-pay-renewal-spinner" /> : (
-                      <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="profile-screen-pay-renewal-label" testID="profile-screen-pay-renewal-label">Pagar cuota</Text>
+                      <Text className="text-xs font-semibold text-on-primary" nativeID="profile-screen-pay-renewal-label" testID="profile-screen-pay-renewal-label">Pagar cuota</Text>
                     )}
                   </Pressable>
                 )}
@@ -326,14 +326,14 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
       <Modal animationType="fade" nativeID="profile-screen-tier-confirm-modal" testID="profile-screen-tier-confirm-modal" transparent visible={confirmOpen}>
         <View className="flex-1 items-center justify-center px-6" nativeID="profile-screen-tier-confirm-container" testID="profile-screen-tier-confirm-container">
           <Pressable className="absolute inset-0 bg-black/40" nativeID="profile-screen-tier-confirm-backdrop" onPress={() => setConfirmOpen(false)} testID="profile-screen-tier-confirm-backdrop" />
-          <View className="w-full max-w-sm rounded-2xl bg-white p-6 dark:bg-slate-900" nativeID="profile-screen-tier-confirm-card" testID="profile-screen-tier-confirm-card">
-            <Text className="mb-2 text-base font-bold text-slate-900 dark:text-white" nativeID="profile-screen-tier-confirm-title" testID="profile-screen-tier-confirm-title">Confirmar</Text>
-            <Text className="mb-5 text-sm text-slate-600 dark:text-slate-300" nativeID="profile-screen-tier-confirm-description" testID="profile-screen-tier-confirm-description">Cambiar el tier reduce tus funcionalidades, ¿estás seguro de querer continuar?</Text>
+          <View className="w-full max-w-sm rounded-2xl bg-surface-light p-6 dark:bg-slate-900" nativeID="profile-screen-tier-confirm-card" testID="profile-screen-tier-confirm-card">
+            <Text className="mb-2 text-base font-bold text-on-light dark:text-white" nativeID="profile-screen-tier-confirm-title" testID="profile-screen-tier-confirm-title">Confirmar</Text>
+            <Text className="mb-5 text-sm text-muted-light dark:text-slate-300" nativeID="profile-screen-tier-confirm-description" testID="profile-screen-tier-confirm-description">Cambiar el tier reduce tus funcionalidades, ¿estás seguro de querer continuar?</Text>
             <View className="flex-row justify-end gap-2" nativeID="profile-screen-tier-confirm-actions" testID="profile-screen-tier-confirm-actions">
-              <Pressable className="rounded-full px-4 py-2" nativeID="profile-screen-tier-confirm-cancel" onPress={() => setConfirmOpen(false)} testID="profile-screen-tier-confirm-cancel">
-                <Text className="text-sm font-medium text-slate-500 dark:text-slate-400" nativeID="profile-screen-tier-confirm-cancel-label" testID="profile-screen-tier-confirm-cancel-label">Cancelar</Text>
+              <Pressable className="rounded-xl px-4 py-2" nativeID="profile-screen-tier-confirm-cancel" onPress={() => setConfirmOpen(false)} testID="profile-screen-tier-confirm-cancel">
+                <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID="profile-screen-tier-confirm-cancel-label" testID="profile-screen-tier-confirm-cancel-label">Cancelar</Text>
               </Pressable>
-              <Pressable className="rounded-full bg-primary px-4 py-2" nativeID="profile-screen-tier-confirm-continue" onPress={() => { setConfirmOpen(false); onUpgradeTier?.(); }} testID="profile-screen-tier-confirm-continue">
+              <Pressable className="rounded-xl bg-primary px-4 py-2" nativeID="profile-screen-tier-confirm-continue" onPress={() => { setConfirmOpen(false); onUpgradeTier?.(); }} testID="profile-screen-tier-confirm-continue">
                 <Text className="text-sm font-semibold text-on-primary" nativeID="profile-screen-tier-confirm-continue-label" testID="profile-screen-tier-confirm-continue-label">Continuar</Text>
               </Pressable>
             </View>
@@ -346,40 +346,40 @@ function TrainerDataSection({ onUpgradeTier, trainerTier, subscription, onPay, p
 
 function DangerZone({ onDelete, hasTrainerRole, onDeactivateTrainer }) {
   return (
-    <View className="mt-2 rounded-2xl border border-red-300 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/20" nativeID="profile-screen-danger-zone" testID="profile-screen-danger-zone">
+    <View className="mt-2 rounded-2xl border border-rose-300 bg-rose-50 p-6 dark:border-rose-900/50 dark:bg-rose-950/20" nativeID="profile-screen-danger-zone" testID="profile-screen-danger-zone">
       <View className="mb-2 flex-row items-center gap-2" nativeID="profile-screen-danger-zone-header" testID="profile-screen-danger-zone-header">
         <MaterialCommunityIcons color="#ef4444" name="alert-outline" size={18} />
-        <Text className="text-base font-bold text-red-700 dark:text-red-400" nativeID="profile-screen-danger-zone-title" testID="profile-screen-danger-zone-title">Zona de peligro</Text>
+        <Text className="text-base font-bold text-rose-700 dark:text-rose-400" nativeID="profile-screen-danger-zone-title" testID="profile-screen-danger-zone-title">Zona de peligro</Text>
       </View>
 
       {hasTrainerRole && (
-        <View className="mb-4 border-b border-red-200 pb-4 dark:border-red-900/50" nativeID="profile-screen-deactivate-trainer-block" testID="profile-screen-deactivate-trainer-block">
-          <Text className="mb-3 text-sm leading-5 text-red-700/80 dark:text-red-400/80" nativeID="profile-screen-deactivate-trainer-description" testID="profile-screen-deactivate-trainer-description">
+        <View className="mb-4 border-b border-rose-200 pb-4 dark:border-rose-900/50" nativeID="profile-screen-deactivate-trainer-block" testID="profile-screen-deactivate-trainer-block">
+          <Text className="mb-3 text-sm leading-5 text-rose-700/80 dark:text-rose-400/80" nativeID="profile-screen-deactivate-trainer-description" testID="profile-screen-deactivate-trainer-description">
             Dar de baja tu perfil de entrenador te vuelve a dejar solo con el perfil de corredor. Podés reactivarlo cuando quieras.
           </Text>
           <Pressable
-            className="h-11 flex-row items-center justify-center gap-2 self-start rounded-full border border-red-400 px-6 transition-colors hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20"
+            className="h-11 flex-row items-center justify-center gap-2 self-start rounded-xl border border-rose-400 px-6 transition-colors hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20"
             nativeID="profile-screen-deactivate-trainer-button"
             onPress={onDeactivateTrainer}
             testID="profile-screen-deactivate-trainer-button"
           >
             <MaterialCommunityIcons color="#ef4444" name="whistle-outline" size={16} />
-            <Text className="text-sm font-semibold uppercase tracking-wide text-red-600 dark:text-red-400" nativeID="profile-screen-deactivate-trainer-button-text" testID="profile-screen-deactivate-trainer-button-text">Dar de baja perfil de entrenador</Text>
+            <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="profile-screen-deactivate-trainer-button-text" testID="profile-screen-deactivate-trainer-button-text">Dar de baja perfil de entrenador</Text>
           </Pressable>
         </View>
       )}
 
-      <Text className="mb-4 text-sm leading-5 text-red-700/80 dark:text-red-400/80" nativeID="profile-screen-danger-zone-description" testID="profile-screen-danger-zone-description">
+      <Text className="mb-4 text-sm leading-5 text-rose-700/80 dark:text-rose-400/80" nativeID="profile-screen-danger-zone-description" testID="profile-screen-danger-zone-description">
         Dar de baja tu cuenta desactiva tu acceso a Paceron. Podrás solicitar reactivación más adelante.
       </Text>
       <Pressable
-        className="h-11 flex-row items-center justify-center gap-2 self-start rounded-full border border-red-400 px-6 transition-colors hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20"
+        className="h-11 flex-row items-center justify-center gap-2 self-start rounded-xl border border-rose-400 px-6 transition-colors hover:bg-rose-50 active:opacity-80 dark:border-rose-800 dark:hover:bg-rose-900/20"
         nativeID="profile-screen-delete-account-button"
         onPress={onDelete}
         testID="profile-screen-delete-account-button"
       >
         <MaterialCommunityIcons color="#ef4444" name="account-off-outline" size={16} />
-        <Text className="text-sm font-semibold uppercase tracking-wide text-red-600 dark:text-red-400" nativeID="profile-screen-delete-account-button-text" testID="profile-screen-delete-account-button-text">Borrar cuenta</Text>
+        <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="profile-screen-delete-account-button-text" testID="profile-screen-delete-account-button-text">Borrar cuenta</Text>
       </Pressable>
     </View>
   );
@@ -393,7 +393,7 @@ function ProfileSkeleton() {
     <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen-skeleton" testID="profile-screen-skeleton">
       <ScreenCard nativeID="profile-screen-skeleton-content" testID="profile-screen-skeleton-content">
         <SkeletonBlock height={28} nativeID="profile-screen-skeleton-title" rounded="rounded-lg" testID="profile-screen-skeleton-title" width={140} />
-        <View className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-skeleton-header" testID="profile-screen-skeleton-header">
+        <View className="mt-6 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" nativeID="profile-screen-skeleton-header" testID="profile-screen-skeleton-header">
           <View className="flex-row items-center gap-4" nativeID="profile-screen-skeleton-header-row" testID="profile-screen-skeleton-header-row">
             <SkeletonCircle nativeID="profile-screen-skeleton-avatar" size={64} testID="profile-screen-skeleton-avatar" />
             <View className="flex-1 gap-2" nativeID="profile-screen-skeleton-identity" testID="profile-screen-skeleton-identity">
@@ -404,7 +404,7 @@ function ProfileSkeleton() {
           </View>
         </View>
         {[0, 1].map((row) => (
-          <View className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-surface" key={row} nativeID={`profile-screen-skeleton-card-${row}`} testID={`profile-screen-skeleton-card-${row}`}>
+          <View className="mt-5 rounded-2xl border border-line-light bg-surface-light p-6 dark:border-slate-800 dark:bg-surface" key={row} nativeID={`profile-screen-skeleton-card-${row}`} testID={`profile-screen-skeleton-card-${row}`}>
             <SkeletonBlock height={16} nativeID={`profile-screen-skeleton-card-${row}-title`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-title`} width={130} />
             <SkeletonBlock className="mt-4" height={12} nativeID={`profile-screen-skeleton-card-${row}-line-1`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-line-1`} width="70%" />
             <SkeletonBlock className="mt-3" height={12} nativeID={`profile-screen-skeleton-card-${row}-line-2`} rounded="rounded-full" testID={`profile-screen-skeleton-card-${row}-line-2`} width="50%" />
@@ -539,8 +539,8 @@ export function ProfileScreen() {
 
   const status = STATUS_META[user.status] ?? {
     label: display(user.status),
-    badge: 'bg-slate-200 dark:bg-slate-700',
-    text: 'text-slate-600 dark:text-slate-300',
+    badge: 'bg-surface-light-3 dark:bg-slate-700',
+    text: 'text-muted-light dark:text-slate-300',
   };
   const fullName = `${user.name ?? ''} ${user.surname ?? ''}`.trim();
 
@@ -604,11 +604,11 @@ export function ProfileScreen() {
 
   return (
     <PageReveal idPrefix="profile-screen-page-reveal">
-    <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} testID="profile-screen">
+    <ScrollView className="flex-1 bg-paper dark:bg-ink" contentContainerClassName="px-4 py-6" nativeID="profile-screen" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} testID="profile-screen">
       <ScreenCard nativeID="profile-screen-content" testID="profile-screen-content">
         <Text
           style={{ fontFamily: 'Orbitron_700Bold' }}
-          className="mb-6 text-2xl text-slate-900 dark:text-white"
+          className="mb-6 text-2xl text-on-light dark:text-white"
           nativeID="profile-screen-title"
           testID="profile-screen-title"
         >

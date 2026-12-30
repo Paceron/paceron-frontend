@@ -58,7 +58,7 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
 
   if (enrollError) {
     return (
-      <Text className="text-sm text-red-600 dark:text-red-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
+      <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
         {enrollError}
       </Text>
     );
@@ -67,14 +67,14 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
   if (!enrollment) {
     return (
       <View className="items-center py-4" nativeID={`${idPrefix}-loading`} testID={`${idPrefix}-loading`}>
-        <ActivityIndicator color={colors.primary} size="small" />
+        <ActivityIndicator color={colors.accent} size="small" />
       </View>
     );
   }
 
   return (
     <View nativeID={idPrefix} testID={idPrefix}>
-      <Text className="mb-3 text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-instructions`} testID={`${idPrefix}-instructions`}>
+      <Text className="mb-3 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-instructions`} testID={`${idPrefix}-instructions`}>
         Escaneá este código con tu app autenticadora y confirmá con el código de 6 dígitos que te muestre.
       </Text>
 
@@ -83,17 +83,17 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
         // cámara del teléfono, no el tema de la app, y el contraste
         // negro-sobre-blanco es el que mejor garantiza una lectura
         // confiable en cualquier luz.
-        <View className="mb-3 items-center justify-center self-center rounded-xl bg-white p-3" nativeID={`${idPrefix}-qr-wrapper`} testID={`${idPrefix}-qr-wrapper`}>
+        <View className="mb-3 items-center justify-center self-center rounded-xl bg-surface-light p-3" nativeID={`${idPrefix}-qr-wrapper`} testID={`${idPrefix}-qr-wrapper`}>
           <QRCode size={180} value={enrollment.otpauthUrl} />
         </View>
       )}
 
       {enrollment.secret && (
         <View className="mb-4 items-center" nativeID={`${idPrefix}-manual-secret-row`} testID={`${idPrefix}-manual-secret-row`}>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-manual-secret-label`} testID={`${idPrefix}-manual-secret-label`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-manual-secret-label`} testID={`${idPrefix}-manual-secret-label`}>
             ¿No podés escanear? Cargá este código manualmente:
           </Text>
-          <Text className="mt-1 text-sm font-semibold tracking-widest text-slate-900 dark:text-white" nativeID={`${idPrefix}-manual-secret-value`} testID={`${idPrefix}-manual-secret-value`}>
+          <Text className="mt-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-manual-secret-value`} testID={`${idPrefix}-manual-secret-value`}>
             {enrollment.secret}
           </Text>
         </View>
@@ -104,19 +104,19 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
       <View className="flex-row gap-3" nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
         {onCancel && (
           <Pressable
-            className="h-12 flex-1 flex-row items-center justify-center rounded-full bg-slate-100 active:opacity-80 hover:opacity-90 dark:bg-slate-800"
+            className="h-12 flex-1 flex-row items-center justify-center rounded-xl bg-surface-light-2 active:opacity-80 hover:opacity-90 dark:bg-slate-800"
             disabled={verifyMutation.isPending}
             nativeID={`${idPrefix}-cancel-button`}
             onPress={onCancel}
             testID={`${idPrefix}-cancel-button`}
           >
-            <Text className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-cancel-label`} testID={`${idPrefix}-cancel-label`}>
               Cancelar
             </Text>
           </Pressable>
         )}
         <Pressable
-          className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full ${!validateOtpCode(code) ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+          className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl ${!validateOtpCode(code) ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
           disabled={verifyMutation.isPending}
           nativeID={`${idPrefix}-confirm-button`}
           onPress={handleVerify}
@@ -126,7 +126,7 @@ export function TotpEnrollmentForm({ userId, idPrefix, onVerified, onCancel }) {
             <ActivityIndicator color={colors.onPrimary} size="small" />
           ) : (
             <Text
-              className={`text-sm font-semibold uppercase tracking-wide ${!validateOtpCode(code) ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}
+              className={`text-sm font-semibold ${!validateOtpCode(code) ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
               nativeID={`${idPrefix}-confirm-label`}
               testID={`${idPrefix}-confirm-label`}
             >

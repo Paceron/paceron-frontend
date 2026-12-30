@@ -274,11 +274,11 @@ export function SessionExerciseComparison({
             </View>
           ) : null}
 
-          <View className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-date-range`} testID={`${id}-date-range`}>
-            <Text className="mb-1 text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${id}-date-range-title`} testID={`${id}-date-range-title`}>
+          <View className="mb-3 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900" nativeID={`${id}-date-range`} testID={`${id}-date-range`}>
+            <Text className="mb-1 text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-date-range-title`} testID={`${id}-date-range-title`}>
               Fechas de A y B
             </Text>
-            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-date-range-hint`} testID={`${id}-date-range-hint`}>
+            <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-date-range-hint`} testID={`${id}-date-range-hint`}>
               Este rango es independiente de los filtros principales.
             </Text>
             <View className={isNarrow ? 'gap-1' : 'flex-row gap-3'} nativeID={`${id}-date-range-fields`} testID={`${id}-date-range-fields`}>
@@ -367,14 +367,14 @@ export function SessionExerciseComparison({
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: !requestComplete || comparison.loading || comparison.fetching }}
-              className={`h-11 w-full flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80 ${requestComplete && !comparison.loading && !comparison.fetching ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-800'}`}
+              className={`h-11 w-full flex-row items-center justify-center gap-2 rounded-xl px-5 active:bg-primary-press ${requestComplete && !comparison.loading && !comparison.fetching ? 'bg-primary' : 'bg-surface-light-3 dark:bg-slate-800'}`}
               disabled={!requestComplete || comparison.loading || comparison.fetching}
               nativeID={`${id}-compare-button`}
               onPress={() => setComparisonRequested(true)}
               testID={`${id}-compare-button`}
             >
               <MaterialCommunityIcons color={requestComplete ? '#111518' : '#64748b'} name="compare-horizontal" size={17} />
-              <Text className={`text-sm font-semibold ${requestComplete ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${id}-compare-button-label`} testID={`${id}-compare-button-label`}>
+              <Text className={`text-sm font-semibold ${requestComplete ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-compare-button-label`} testID={`${id}-compare-button-label`}>
                 {comparison.loading || comparison.fetching ? 'Comparando sesiones…' : 'Comparar sesiones'}
               </Text>
             </Pressable>
@@ -450,15 +450,15 @@ function SessionSideSelector({
 
   return (
     <View
-      className={`min-w-0 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface ${isNarrow ? '' : 'flex-1'}`}
+      className={`min-w-0 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface ${isNarrow ? '' : 'flex-1'}`}
       nativeID={id}
       testID={id}
     >
       <View className="mb-4 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
         <View className="h-7 w-7 items-center justify-center rounded-lg" nativeID={`${id}-badge`} style={{ backgroundColor: side === 'a' ? SESSION_SIDE_COLORS.a : SESSION_SIDE_COLORS.b }} testID={`${id}-badge`}>
-          <Text className="text-xs font-bold text-[#111518]" nativeID={`${id}-badge-label`} testID={`${id}-badge-label`}>{side.toUpperCase()}</Text>
+          <Text className="text-xs font-bold text-on-primary" nativeID={`${id}-badge-label`} testID={`${id}-badge-label`}>{side.toUpperCase()}</Text>
         </View>
-        <Text className="flex-1 text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+        <Text className="flex-1 text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
           Sesión {side.toUpperCase()}
         </Text>
       </View>
@@ -551,14 +551,14 @@ function SessionMetricsCard({ id, side, data, units }) {
     .filter(Boolean);
 
   return (
-    <View className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
+    <View className="min-w-0 flex-1 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
       <View className="mb-2 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
         <View className="h-2.5 w-2.5 rounded-full" nativeID={`${id}-marker`} style={{ backgroundColor: accent }} testID={`${id}-marker`} />
-        <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
           Ejercicio {side.toUpperCase()}
         </Text>
       </View>
-      <Text className="mb-3 text-xs leading-5 text-slate-500 dark:text-slate-400" nativeID={`${id}-context`} testID={`${id}-context`}>
+      <Text className="mb-3 text-xs leading-5 text-muted-light dark:text-slate-400" nativeID={`${id}-context`} testID={`${id}-context`}>
         {metadata.join(' · ')}
       </Text>
       <View className="flex-row flex-wrap gap-2" nativeID={`${id}-counts`} testID={`${id}-counts`}>
@@ -580,9 +580,9 @@ function SessionMetricsCard({ id, side, data, units }) {
 
 function CountChip({ id, label, value }) {
   return (
-    <View className="rounded-lg bg-slate-100 px-2.5 py-1.5 dark:bg-slate-800" nativeID={id} testID={id}>
-      <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
-      <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value ?? '—'}</Text>
+    <View className="rounded-lg bg-surface-light-2 px-2.5 py-1.5 dark:bg-slate-800" nativeID={id} testID={id}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+      <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value ?? '—'}</Text>
     </View>
   );
 }
@@ -591,8 +591,8 @@ function ExtremeRow({ id, label, kind, point, units }) {
   const value = formatExtreme(kind, point, units);
   return (
     <View className="flex-row items-center justify-between gap-2" nativeID={id} testID={id}>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
-      <Text className="text-right text-xs font-semibold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+      <Text className="text-right text-xs font-semibold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
     </View>
   );
 }
@@ -612,8 +612,8 @@ function formatExtreme(kind, point, units) {
 function MiniMetric({ id, label, value }) {
   return (
     <View className="min-w-[92px]" nativeID={id} testID={id}>
-      <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
-      <Text className="text-xs font-semibold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+      <Text className="text-xs font-semibold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
     </View>
   );
 }
@@ -622,14 +622,14 @@ function DeltaHero({ id, data, units }) {
   const colors = useThemeColors();
   const delta = data?.delta?.speed_delta_kph;
   const deltaPct = data?.delta?.speed_delta_pct;
-  const tone = typeof delta !== 'number' ? colors.onSurfaceVariant : delta > 0 ? colors.primary : delta < 0 ? colors.error : colors.onSurfaceVariant;
+  const tone = typeof delta !== 'number' ? colors.onSurfaceVariant : delta > 0 ? colors.accent : delta < 0 ? colors.error : colors.onSurfaceVariant;
   return (
-    <View className="my-3 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={id} testID={id}>
-      <Text className="text-[10px] font-semibold text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>Velocidad · B − A</Text>
+    <View className="my-3 items-center justify-center rounded-2xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900" nativeID={id} testID={id}>
+      <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>Velocidad · B − A</Text>
       <Text className="mt-1 text-xl font-bold" nativeID={`${id}-value`} style={{ color: tone, fontFamily: 'Orbitron_700Bold' }} testID={`${id}-value`}>
         {formatDelta(delta, units?.speed)}
       </Text>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-percent`} testID={`${id}-percent`}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-percent`} testID={`${id}-percent`}>
         {formatDelta(deltaPct, '%')}
       </Text>
     </View>
@@ -652,8 +652,8 @@ function InlineError({ id, error, onRetry, onClear }) {
 
 function InlineNotice({ id, message, tone = 'muted' }) {
   return (
-    <View className={`mt-1 rounded-lg px-3 py-2 ${tone === 'danger' ? 'bg-red-50 dark:bg-red-950/20' : 'bg-slate-50 dark:bg-slate-900'}`} nativeID={id} testID={id}>
-      <Text className={`text-xs ${tone === 'danger' ? 'text-red-700 dark:text-red-300' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${id}-text`} testID={`${id}-text`}>
+    <View className={`mt-1 rounded-lg px-3 py-2 ${tone === 'danger' ? 'bg-rose-50 dark:bg-rose-950/20' : 'bg-surface-light-2 dark:bg-slate-900'}`} nativeID={id} testID={id}>
+      <Text className={`text-xs ${tone === 'danger' ? 'text-rose-700 dark:text-rose-300' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-text`} testID={`${id}-text`}>
         {message}
       </Text>
     </View>

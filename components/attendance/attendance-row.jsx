@@ -17,8 +17,8 @@ const STATUS_META = {
   not_confirmed: {
     label: 'no confirmó',
     icon: 'clock-outline',
-    bg: 'bg-slate-200 dark:bg-slate-700',
-    text: 'text-slate-700 dark:text-slate-200',
+    bg: 'bg-surface-light-3 dark:bg-slate-700',
+    text: 'text-on-light dark:text-slate-200',
   },
 };
 
@@ -72,7 +72,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
        donde el entrenador tiene que actuar. */
     <View
       accessibilityRole="text"
-      className={`flex-row items-center gap-2.5 rounded-xl border p-3 ${selected ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'}`}
+      className={`flex-row items-center gap-2.5 rounded-xl border p-3 ${selected ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'}`}
       nativeID={rowId}
       testID={rowId}
     >
@@ -87,7 +87,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
         testID={`${rowId}-checkbox`}
       >
         <MaterialCommunityIcons
-          color={selected ? colors.primary : colors.onSurfaceVariant}
+          color={selected ? colors.accent : colors.onSurfaceVariant}
           name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
           size={22}
         />
@@ -100,7 +100,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
           línea de abajo cuando no entran, en vez de forzar una línea sola. */}
       <View className="flex-1" nativeID={`${rowId}-info`} testID={`${rowId}-info`}>
         <Text
-          className="text-sm font-semibold text-slate-900 dark:text-white"
+          className="text-sm font-semibold text-on-light dark:text-white"
           nativeID={`${rowId}-name`}
           numberOfLines={1}
           testID={`${rowId}-name`}
@@ -108,7 +108,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
           {row.name}
         </Text>
         <Text
-          className="text-xs text-slate-500 dark:text-slate-400"
+          className="text-xs text-muted-light dark:text-slate-400"
           nativeID={`${rowId}-email`}
           numberOfLines={1}
           testID={`${rowId}-email`}
@@ -118,7 +118,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
 
         <View className="mt-1 flex-row flex-wrap items-center gap-x-2 gap-y-1" nativeID={`${rowId}-meta`} testID={`${rowId}-meta`}>
           <View className={`flex-row items-center gap-1 self-start rounded-full px-2 py-0.5 ${status.bg}`} nativeID={`${rowId}-status`} testID={`${rowId}-status`}>
-            <MaterialCommunityIcons color={colors.primary} name={status.icon} size={12} />
+            <MaterialCommunityIcons color={colors.accent} name={status.icon} size={12} />
             <Text className={`text-[11px] font-semibold ${status.text}`} nativeID={`${rowId}-status-label`} testID={`${rowId}-status-label`}>
               {status.label}
             </Text>
@@ -130,7 +130,7 @@ export function AttendanceRow({ row, selected, onToggle, onRequestDelete, idPref
               de inventar un "origen desconocido" que el entrenador no puede
               verificar. */}
           {hasAttendance && sourceLabel ? (
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${rowId}-source`} testID={`${rowId}-source`}>
+            <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${rowId}-source`} testID={`${rowId}-source`}>
               {sourceLabel}
             </Text>
           ) : null}

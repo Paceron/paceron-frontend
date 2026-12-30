@@ -63,7 +63,7 @@ function CreateTrainingPlanScreenContent() {
         <ScreenCard nativeID="create-training-plan-screen-container" testID="create-training-plan-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="create-training-plan-screen-header" testID="create-training-plan-screen-header">
           <ScreenBackButton idPrefix="create-training-plan-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-slate-900 dark:text-white" nativeID="create-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-training-plan-screen-title">
+            <Text className="text-xl text-on-light dark:text-white" nativeID="create-training-plan-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-training-plan-screen-title">
               Crear plan de entrenamiento
             </Text>
           </View>
@@ -71,7 +71,7 @@ function CreateTrainingPlanScreenContent() {
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />
 
           <Pressable
-            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+            className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
             disabled={submitting}
             nativeID="create-training-plan-save-button"
             onPress={handleSubmit}
@@ -82,7 +82,7 @@ function CreateTrainingPlanScreenContent() {
             ) : (
               <>
                 <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-training-plan-save-button-label" testID="create-training-plan-save-button-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="create-training-plan-save-button-label" testID="create-training-plan-save-button-label">
                   Crear plan
                 </Text>
               </>

@@ -14,7 +14,7 @@ import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 // `paired`: `flex-1` para igualar la altura de StreakBanner en la fila 50/50
 // del Home. Sin pareja, `flex-1` colapsaría a 0 dentro de un padre sin altura
 // propia (ver CLAUDE.md).
-const CARD_CLASS = 'mb-3 min-h-[96px] rounded-2xl bg-white p-4 shadow-sm dark:bg-surface';
+const CARD_CLASS = 'mb-3 min-h-[96px] rounded-2xl bg-surface-light p-4 dark:bg-surface';
 
 export function AchievementHighlightCard({ paired = false }) {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function AchievementHighlightCard({ paired = false }) {
       <HomeReveal delay={80} fill={paired} idPrefix="achievement-highlight-card-reveal">
         <View className={`${shellClass} items-center justify-center`} nativeID="achievement-highlight-card-empty" testID="achievement-highlight-card-empty">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name={error ? 'alert-circle-outline' : 'trophy-outline'} size={24} />
-          <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="achievement-highlight-card-empty-label" testID="achievement-highlight-card-empty-label">
+          <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-empty-label" testID="achievement-highlight-card-empty-label">
             {statusMessage}
           </Text>
         </View>
@@ -70,28 +70,28 @@ export function AchievementHighlightCard({ paired = false }) {
 
   return (
     <HomeReveal delay={80} fill={paired} idPrefix="achievement-highlight-card-reveal">
-      <Pressable className={`${shellClass} transition-colors duration-150 hover:bg-slate-100 active:bg-slate-200 dark:hover:bg-surface-2 dark:active:bg-surface-3`} nativeID="achievement-highlight-card-root" onPress={goToAchievementsTab} testID="achievement-highlight-card-root">
+      <Pressable className={`${shellClass} transition-colors duration-150 hover:bg-surface-light-3 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3`} nativeID="achievement-highlight-card-root" onPress={goToAchievementsTab} testID="achievement-highlight-card-root">
         {/* Kicker "Logro" -- sin esto se confundía con la card de Racha
             justo arriba (mismo estilo blanco/ícono+texto+barra), pedido
             real 2026-10-14. */}
-        <Text className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="achievement-highlight-card-kicker" testID="achievement-highlight-card-kicker">
+        <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-kicker" testID="achievement-highlight-card-kicker">
           Logro más cercano
         </Text>
         <View className="flex-row items-center gap-3" nativeID="achievement-highlight-card-header" testID="achievement-highlight-card-header">
           <MaterialCommunityIcons color={meta.color} name={resolveAchievementIconName(highlight.iconName)} size={26} />
-          <Text className="flex-1 text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="achievement-highlight-card-name" testID="achievement-highlight-card-name">
+          <Text className="flex-1 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="achievement-highlight-card-name" testID="achievement-highlight-card-name">
             {highlight.name}
           </Text>
         </View>
         {highlight.progressPercent != null ? (
           <View className="mt-3" nativeID="achievement-highlight-card-progress" testID="achievement-highlight-card-progress">
             <ProgressBar nativeID="achievement-highlight-card-progress-bar" percent={highlight.progressPercent} testID="achievement-highlight-card-progress-bar" />
-            <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID="achievement-highlight-card-next-level" testID="achievement-highlight-card-next-level">
+            <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-next-level" testID="achievement-highlight-card-next-level">
               Próximo: {highlight.nextLevelName}
             </Text>
           </View>
         ) : (
-          <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID="achievement-highlight-card-unlocked" testID="achievement-highlight-card-unlocked">
+          <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID="achievement-highlight-card-unlocked" testID="achievement-highlight-card-unlocked">
             Desbloqueado
           </Text>
         )}

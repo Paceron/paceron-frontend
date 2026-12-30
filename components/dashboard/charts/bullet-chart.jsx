@@ -126,7 +126,7 @@ export function BulletChart({ id, value, target, unit, label, maxRatio = 1 }) {
               ))}
 
               <Rect
-                fill={colors.primary}
+                fill={colors.accent}
                 height={BAR_HEIGHT}
                 nativeID={`${id}-value-bar`}
                 rx={fillRadius}
@@ -184,7 +184,7 @@ export function BulletChart({ id, value, target, unit, label, maxRatio = 1 }) {
         // Con ratio 1 la escala termina en el objetivo, así que "supera el tope"
         // ya no habla de un tope artificial: habla del 100 %, que es el número
         // que el usuario está mirando.
-        <Text className="text-[10px] text-amber-600 dark:text-amber-400" nativeID={`${id}-clamped`} testID={`${id}-clamped`}>
+        <Text className="text-[11px] text-amber-700 dark:text-amber-400" nativeID={`${id}-clamped`} testID={`${id}-clamped`}>
           Supera el 100 % de cumplimiento; la barra queda recortada
         </Text>
       ) : null}

@@ -40,8 +40,8 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 
 const ROW_STATUS = {
   completed: { label: 'Completada', color: 'text-emerald-700 dark:text-emerald-400', icon: 'check-circle' },
-  skipped: { label: 'Saltada', color: 'text-slate-500 dark:text-slate-400', icon: 'skip-next-circle-outline' },
-  unregistered: { label: 'Sin registro', color: 'text-slate-500 dark:text-slate-400', icon: 'circle-outline' },
+  skipped: { label: 'Saltada', color: 'text-muted-light dark:text-slate-400', icon: 'skip-next-circle-outline' },
+  unregistered: { label: 'Sin registro', color: 'text-muted-light dark:text-slate-400', icon: 'circle-outline' },
 };
 
 const DASH = '—';
@@ -112,8 +112,8 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
   };
 
   return (
-    <View className="mt-2 rounded-xl border border-primary/40 bg-slate-50 p-3 dark:bg-slate-900/50" key={targetIds} nativeID={boxId} testID={boxId}>
-      <Text className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${boxId}-label`} testID={`${boxId}-label`}>
+    <View className="mt-2 rounded-xl border border-primary/40 bg-surface-light-2 p-3 dark:bg-slate-900/50" key={targetIds} nativeID={boxId} testID={boxId}>
+      <Text className="mb-2 text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${boxId}-label`} testID={`${boxId}-label`}>
         Guardar {targets.length} serie{targets.length === 1 ? '' : 's'} de {exercise.exerciseName} con los mismos valores
       </Text>
 
@@ -130,17 +130,17 @@ function ExerciseBulkSave({ exercise, onClose, slot, ensureRunnerSession }) {
       </View>
 
       {error && (
-        <Text className="mb-2 text-xs text-red-600 dark:text-red-400" nativeID={`${boxId}-error`} testID={`${boxId}-error`}>{error}</Text>
+        <Text className="mb-2 text-xs text-rose-700 dark:text-rose-400" nativeID={`${boxId}-error`} testID={`${boxId}-error`}>{error}</Text>
       )}
 
       <View className="mt-2 flex-row gap-2" nativeID={`${boxId}-actions`} testID={`${boxId}-actions`}>
-        <Pressable className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 disabled:opacity-50" disabled={isPending} nativeID={`${boxId}-save`} onPress={handleSave} testID={`${boxId}-save`}>
+        <Pressable className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary active:bg-primary-press disabled:opacity-50" disabled={isPending} nativeID={`${boxId}-save`} onPress={handleSave} testID={`${boxId}-save`}>
           {isPending ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <MaterialCommunityIcons color={colors.onPrimary} name="content-save-outline" size={16} />}
-          <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${boxId}-save-label`} testID={`${boxId}-save-label`}>
+          <Text className="text-xs font-semibold text-on-primary" nativeID={`${boxId}-save-label`} testID={`${boxId}-save-label`}>
             Guardar ejercicio
           </Text>
         </Pressable>
-        <Pressable className="h-11 w-11 items-center justify-center rounded-full border border-slate-300 active:opacity-70 dark:border-slate-600" nativeID={`${boxId}-cancel`} onPress={onClose} testID={`${boxId}-cancel`}>
+        <Pressable className="h-11 w-11 items-center justify-center rounded-full border border-line-strong-light active:opacity-70 dark:border-slate-600" nativeID={`${boxId}-cancel`} onPress={onClose} testID={`${boxId}-cancel`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
         </Pressable>
       </View>
@@ -179,7 +179,7 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
           (`flex-1` solo) y el límite de ancho se aplica adentro, en el
           content container (`items-center` centra al hijo) + este wrapper
           (`max-w-3xl`) -- pedido real 2026-10-30. */}
-      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
+      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} showsVerticalScrollIndicator={false} testID="session-review-screen-scroll">
       <ScreenCard nativeID="session-review-screen-content" testID="session-review-screen-content">
         <View className="flex-row items-center justify-between" nativeID="session-review-screen-top-row" testID="session-review-screen-top-row">
           <ScreenBackButton idPrefix="session-review-screen-back" onPress={() => router.back()} />
@@ -188,30 +188,30 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
               cualquier status con gracia, no hay razón para esconderlo acá. */}
           <Pressable
             accessibilityLabel="Ver comparación con lo planificado"
-            className="h-9 flex-row items-center gap-1.5 self-start rounded-full py-1 pl-2 active:opacity-70"
+            className="h-9 flex-row items-center gap-1.5 self-start rounded-xl py-1 pl-2 active:opacity-70"
             nativeID="session-review-screen-comparison-button"
             onPress={() => router.push(`/training-comparison/session?sessionInstanceId=${slot.sessionInstanceId ?? slot.sessionInstance?.id}`)}
             testID="session-review-screen-comparison-button"
           >
-            <Text className="text-sm font-semibold text-[#3c6b12] dark:text-primary" nativeID="session-review-screen-comparison-label" testID="session-review-screen-comparison-label">
+            <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID="session-review-screen-comparison-label" testID="session-review-screen-comparison-label">
               Ver comparación
             </Text>
-            <MaterialCommunityIcons color={colors.primary} name="chart-line" size={18} />
+            <MaterialCommunityIcons color={colors.accent} name="chart-line" size={18} />
           </Pressable>
         </View>
 
         <View className="mb-5 mt-4" nativeID="session-review-screen-header" testID="session-review-screen-header">
-          <Text className="text-base text-slate-500 dark:text-slate-400" nativeID="session-review-screen-date" testID="session-review-screen-date">
+          <Text className="text-base text-muted-light dark:text-slate-400" nativeID="session-review-screen-date" testID="session-review-screen-date">
             {formatWeekdayLabel(slot.date)}, {formatDisplayDate(slot.date)}
           </Text>
           <View className="mt-1 flex-row flex-wrap items-center gap-2" nativeID="session-review-screen-title-row" testID="session-review-screen-title-row">
-            <Text className="flex-shrink text-2xl text-slate-900 dark:text-white" nativeID="session-review-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-screen-title">
+            <Text className="flex-shrink text-2xl text-on-light dark:text-white" nativeID="session-review-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-screen-title">
               {slot.sessionName ?? slot.sessionInstance?.name ?? 'Registro de Sesión'}
             </Text>
             {showBadge && isInterrupted && (
-              <View className="flex-row items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 dark:bg-red-900/20" nativeID="session-review-screen-completed-badge" testID="session-review-screen-completed-badge">
+              <View className="flex-row items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 dark:bg-rose-900/20" nativeID="session-review-screen-completed-badge" testID="session-review-screen-completed-badge">
                 <MaterialCommunityIcons color="#dc2626" name="alert-decagram" size={14} />
-                <Text className="text-xs font-semibold text-red-700 dark:text-red-400" nativeID="session-review-screen-completed-badge-label" testID="session-review-screen-completed-badge-label">
+                <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID="session-review-screen-completed-badge-label" testID="session-review-screen-completed-badge-label">
                   Sesión interrumpida
                 </Text>
               </View>
@@ -225,13 +225,13 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
               </View>
             )}
           </View>
-          <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-screen-mode-hint" testID="session-review-screen-mode-hint">
+          <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID="session-review-screen-mode-hint" testID="session-review-screen-mode-hint">
             {slot.mode === 'manual' ? 'Ingreso manual — cargá las series que faltan.' : 'Revisión — tocá una serie para ver y editar sus datos.'}
             {slot.teamName ? ` · ${slot.teamName}${slot.groupName ? ` · ${slot.groupName}` : ''}` : ''}
           </Text>
           {completing && (
             <View className="mt-2 flex-row items-center gap-2" nativeID="session-review-screen-completing" testID="session-review-screen-completing">
-              <ActivityIndicator color={colors.primary} size="small" />
+              <ActivityIndicator color={colors.accent} size="small" />
               <Text className="text-xs font-medium text-emerald-600 dark:text-emerald-400" nativeID="session-review-screen-completing-label" testID="session-review-screen-completing-label">
                 Completando la sesión…
               </Text>
@@ -245,16 +245,16 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
             cuerpo como una fila más, mismo patrón que route-attempt-detail-
             screen.jsx (`-athlete-row`: avatar + nombre + meta con ícono). */}
         {athleteFullName && (
-          <View className="mb-4 flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-screen-athlete-row" testID="session-review-screen-athlete-row">
+          <View className="mb-4 flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-screen-athlete-row" testID="session-review-screen-athlete-row">
             <ParticipantAvatar color={colorForUserId(slot.athleteUserId)} idPrefix="session-review-screen-athlete" name={athleteFullName} photoUrl={athleteUser.photoUrl} size={40} />
             <View className="flex-1 gap-0.5" nativeID="session-review-screen-athlete-info" testID="session-review-screen-athlete-info">
-              <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID="session-review-screen-athlete-name" numberOfLines={1} testID="session-review-screen-athlete-name">
+              <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="session-review-screen-athlete-name" numberOfLines={1} testID="session-review-screen-athlete-name">
                 {athleteFullName}
               </Text>
               {slot.teamName && (
                 <View className="flex-row items-center gap-1" nativeID="session-review-screen-athlete-team" testID="session-review-screen-athlete-team">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={14} />
-                  <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-screen-athlete-team-label" numberOfLines={1} testID="session-review-screen-athlete-team-label">
+                  <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-screen-athlete-team-label" numberOfLines={1} testID="session-review-screen-athlete-team-label">
                     {slot.teamName}{slot.groupName ? ` · ${slot.groupName}` : ''}
                   </Text>
                 </View>
@@ -265,7 +265,7 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
 
         {loading && reviewModel.length === 0 ? (
           <View className="items-center justify-center py-12" nativeID="session-review-screen-loading" testID="session-review-screen-loading">
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.accent} />
           </View>
         ) : (
           <View className="gap-3" nativeID="session-review-screen-exercise-list" testID="session-review-screen-exercise-list">
@@ -276,20 +276,20 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
               const editableRows = exercise.rows.filter((row) => row.status === 'completed' || row.status === 'unregistered');
               const canBulkSave = editableRows.length > 1;
               return (
-              <View className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-transparent dark:bg-surface-2" key={exercise.exerciseId} nativeID={exerciseId} testID={exerciseId}>
+              <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" key={exercise.exerciseId} nativeID={exerciseId} testID={exerciseId}>
                 <View className="mb-1 flex-row items-center justify-between gap-2" nativeID={`${exerciseId}-header`} testID={`${exerciseId}-header`}>
-                  <Text className="flex-1 text-sm font-bold text-slate-900 dark:text-white" nativeID={`${exerciseId}-name`} testID={`${exerciseId}-name`}>
+                  <Text className="flex-1 text-sm font-bold text-on-light dark:text-white" nativeID={`${exerciseId}-name`} testID={`${exerciseId}-name`}>
                     {exercise.exerciseName}
                   </Text>
                   {canBulkSave && (
                     <Pressable
-                      className="h-8 flex-row items-center gap-1 rounded-full border border-slate-200 px-2.5 active:opacity-70 dark:border-slate-700"
+                      className="h-8 flex-row items-center gap-1 rounded-xl border border-line-light px-2.5 active:opacity-70 dark:border-slate-700"
                       nativeID={`${exerciseId}-bulk-toggle`}
                       onPress={() => setBulkExerciseId((v) => (v === exercise.exerciseId ? null : exercise.exerciseId))}
                       testID={`${exerciseId}-bulk-toggle`}
                     >
                       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="playlist-edit" size={14} />
-                      <Text className="text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300" nativeID={`${exerciseId}-bulk-toggle-label`} testID={`${exerciseId}-bulk-toggle-label`}>
+                      <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`${exerciseId}-bulk-toggle-label`} testID={`${exerciseId}-bulk-toggle-label`}>
                         Guardar todo
                       </Text>
                     </Pressable>
@@ -303,14 +303,14 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
                       : '';
                     const rowId = `${exerciseId}-set-${row.setNumber}`;
                     return (
-                      <Pressable className="flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 active:opacity-70 dark:border-surface-2 dark:bg-surface" key={row.setNumber} nativeID={rowId} onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })} testID={rowId}>
-                        <MaterialCommunityIcons color={colors.primary} name={meta.icon} size={18} />
+                      <Pressable className="flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 py-2.5 active:opacity-70 dark:border-surface-2 dark:bg-surface" key={row.setNumber} nativeID={rowId} onPress={() => onOpenRow({ exerciseId: exercise.exerciseId, exerciseName: exercise.exerciseName, setNumber: row.setNumber, row })} testID={rowId}>
+                        <MaterialCommunityIcons color={colors.accent} name={meta.icon} size={18} />
                         <View className="flex-1" nativeID={`${rowId}-text`} testID={`${rowId}-text`}>
-                          <Text className="text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID={`${rowId}-label`} testID={`${rowId}-label`}>
+                          <Text className="text-sm font-semibold text-on-light dark:text-slate-100" nativeID={`${rowId}-label`} testID={`${rowId}-label`}>
                             Serie {row.setNumber}
                           </Text>
                           {summary ? (
-                            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${rowId}-summary`} testID={`${rowId}-summary`}>
+                            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${rowId}-summary`} testID={`${rowId}-summary`}>
                               {summary}
                             </Text>
                           ) : null}
@@ -340,9 +340,9 @@ function ReviewListView({ slot, reviewModel, loading, completing, onOpenRow, ref
 
 function DataField({ editable, editing, id, label, hint, children, onToggleEdit }) {
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={id} testID={id}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={id} testID={id}>
       <View className="flex-row items-center justify-between gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <Text className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
+        <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
           {label}
         </Text>
         {editable && (
@@ -358,10 +358,10 @@ function DataField({ editable, editing, id, label, hint, children, onToggleEdit 
         )}
       </View>
       <View className="mt-1" nativeID={`${id}-value`} testID={`${id}-value`}>
-        {editing ? children : <Text className="text-sm text-slate-800 dark:text-slate-100" nativeID={`${id}-readonly-text`} testID={`${id}-readonly-text`}>{children}</Text>}
+        {editing ? children : <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${id}-readonly-text`} testID={`${id}-readonly-text`}>{children}</Text>}
       </View>
       {hint ? (
-        <Text className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-hint`} testID={`${id}-hint`}>
+        <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-hint`} testID={`${id}-hint`}>
           {hint}
         </Text>
       ) : null}
@@ -570,12 +570,12 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
           aplica, para que la pantalla quede consistente con el resto sin
           sacrificar el ancho que esta vista en particular necesita. */}
       <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="session-review-detail-scroll" scrollEnabled={!mapInteracting} showsVerticalScrollIndicator={false} testID="session-review-detail-scroll">
-      <View className={`w-full self-center rounded-2xl bg-white dark:border dark:border-surface-2 dark:bg-surface p-4 ${!isWeb ? '' : isNarrowWeb ? 'max-w-3xl' : 'max-w-5xl'}`} nativeID="session-review-detail-content" testID="session-review-detail-content">
+      <View className={`w-full self-center rounded-2xl bg-surface-light dark:border dark:border-surface-2 dark:bg-surface p-4 ${!isWeb ? '' : isNarrowWeb ? 'max-w-3xl' : 'max-w-5xl'}`} nativeID="session-review-detail-content" testID="session-review-detail-content">
         <ScreenBackButton idPrefix="session-review-detail-back" onPress={handleBack} />
 
         <View className="mb-5 mt-4" nativeID="session-review-detail-header" testID="session-review-detail-header">
           <View className="flex-row flex-wrap items-center gap-2" nativeID="session-review-detail-title-row" testID="session-review-detail-title-row">
-            <Text className="flex-shrink text-xl text-slate-900 dark:text-white" nativeID="session-review-detail-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-detail-title">
+            <Text className="flex-shrink text-xl text-on-light dark:text-white" nativeID="session-review-detail-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-review-detail-title">
               Serie {row.setNumber} · {exerciseName}
             </Text>
             <Text className={`text-xs font-bold ${meta.color}`} nativeID="session-review-detail-status" testID="session-review-detail-status">
@@ -585,16 +585,16 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
         </View>
 
         {row.status === 'skipped' && (
-          <View className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-skipped-note" testID="session-review-detail-skipped-note">
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-detail-skipped-note-label" testID="session-review-detail-skipped-note-label">
+          <View className="mb-4 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-skipped-note" testID="session-review-detail-skipped-note">
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-skipped-note-label" testID="session-review-detail-skipped-note-label">
               Esta serie fue salteada — no tiene valores para editar en esta versión.
             </Text>
           </View>
         )}
 
         {row.status === 'unregistered' && (
-          <View className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-unregistered-note" testID="session-review-detail-unregistered-note">
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-detail-unregistered-note-label" testID="session-review-detail-unregistered-note-label">
+          <View className="mb-4 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900/40" nativeID="session-review-detail-unregistered-note" testID="session-review-detail-unregistered-note">
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-unregistered-note-label" testID="session-review-detail-unregistered-note-label">
               Esta serie no tiene registro todavía — cargá los datos y se guardan.
             </Text>
           </View>
@@ -736,7 +736,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
                   </View>
                 ) : feedback?.annotations ? (
                   <ScrollView nestedScrollEnabled className="max-h-32" nativeID={`${fieldId}-annotations-readonly-scroll`} testID={`${fieldId}-annotations-readonly-scroll`}>
-                    <Text className="text-sm text-slate-800 dark:text-slate-100" nativeID={`${fieldId}-annotations-readonly-text`} testID={`${fieldId}-annotations-readonly-text`}>
+                    <Text className="text-sm text-on-light dark:text-slate-100" nativeID={`${fieldId}-annotations-readonly-text`} testID={`${fieldId}-annotations-readonly-text`}>
                       {feedback.annotations}
                     </Text>
                   </ScrollView>
@@ -756,10 +756,10 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
           {feedback && (
             <View className={isNarrowWeb ? 'mt-4' : 'flex-1'} nativeID="session-review-detail-columns-map" testID="session-review-detail-columns-map">
               <View className="gap-3" nativeID="session-review-detail-map-stack" testID="session-review-detail-map-stack">
-                <View className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-trajectory-card" testID="session-review-detail-trajectory-card">
+                <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-trajectory-card" testID="session-review-detail-trajectory-card">
                   <View className="flex-row items-center gap-1.5" nativeID="session-review-detail-trajectory-card-header" testID="session-review-detail-trajectory-card-header">
                     <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-path" size={14} />
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="session-review-detail-trajectory-card-label" testID="session-review-detail-trajectory-card-label">
+                    <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="session-review-detail-trajectory-card-label" testID="session-review-detail-trajectory-card-label">
                       Trayectoria
                     </Text>
                   </View>
@@ -768,23 +768,23 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
                   </Animated.View>
                 </View>
 
-                <View className="rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-persisted" testID="session-review-detail-persisted">
+                <View className="rounded-2xl border border-line-light bg-surface-light-2 p-3 dark:border-transparent dark:bg-surface-2" nativeID="session-review-detail-persisted" testID="session-review-detail-persisted">
                   <View className="mb-2 flex-row items-center gap-1.5" nativeID="session-review-detail-persisted-header" testID="session-review-detail-persisted-header">
                     <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={14} />
-                    <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="session-review-detail-persisted-label" testID="session-review-detail-persisted-label">
+                    <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-label" testID="session-review-detail-persisted-label">
                       Metadatos
                     </Text>
                   </View>
                   <View className="gap-1.5" nativeID="session-review-detail-persisted-values" testID="session-review-detail-persisted-values">
                     <View className="flex-row items-center justify-between" nativeID="session-review-detail-persisted-gps" testID="session-review-detail-persisted-gps">
-                      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-detail-persisted-gps-label" testID="session-review-detail-persisted-gps-label">Puntos GPS</Text>
-                      <Text className="text-xs font-semibold text-slate-800 dark:text-slate-100" nativeID="session-review-detail-persisted-gps-value" testID="session-review-detail-persisted-gps-value">
+                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-gps-label" testID="session-review-detail-persisted-gps-label">Puntos GPS</Text>
+                      <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID="session-review-detail-persisted-gps-value" testID="session-review-detail-persisted-gps-value">
                         {feedback.pointsCount > 0 ? `${feedback.pointsCount} punto(s)` : 'Sin puntos'}
                       </Text>
                     </View>
                     <View className="flex-row items-center justify-between" nativeID="session-review-detail-persisted-source" testID="session-review-detail-persisted-source">
-                      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-detail-persisted-source-label" testID="session-review-detail-persisted-source-label">Origen</Text>
-                      <Text className="text-xs font-semibold text-slate-800 dark:text-slate-100" nativeID="session-review-detail-persisted-source-value" testID="session-review-detail-persisted-source-value">
+                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-persisted-source-label" testID="session-review-detail-persisted-source-label">Origen</Text>
+                      <Text className="text-xs font-semibold text-on-light dark:text-slate-100" nativeID="session-review-detail-persisted-source-value" testID="session-review-detail-persisted-source-value">
                         {feedback.reportSource ?? DASH}
                       </Text>
                     </View>
@@ -798,11 +798,11 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
         {editable && (
           <View className="mt-4 gap-2" nativeID="session-review-detail-actions" testID="session-review-detail-actions">
             {error && (
-              <Text className="text-xs text-red-600 dark:text-red-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text>
+              <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="session-review-detail-error" testID="session-review-detail-error">{error}</Text>
             )}
 
             <Pressable
-              className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 ${saving || !editing ? 'opacity-50' : ''}`}
+              className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:bg-primary-press ${saving || !editing ? 'opacity-50' : ''}`}
               disabled={saving || !editing}
               nativeID="session-review-detail-save-button"
               onPress={handleSave}
@@ -813,7 +813,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
               ) : (
                 <>
                   <MaterialCommunityIcons color={colors.onPrimary} name="content-save-outline" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="session-review-detail-save-label" testID="session-review-detail-save-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="session-review-detail-save-label" testID="session-review-detail-save-label">
                     Guardar serie
                   </Text>
                 </>
@@ -821,7 +821,7 @@ function SetDetailView({ slot, exerciseId, exerciseName, row, onBack, onSeriesSa
             </Pressable>
 
             {!editing && (
-              <Text className="text-center text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-detail-edit-hint" testID="session-review-detail-edit-hint">
+              <Text className="text-center text-xs text-muted-light dark:text-slate-400" nativeID="session-review-detail-edit-hint" testID="session-review-detail-edit-hint">
                 Tocá el ícono de lápiz para editar los valores.
               </Text>
             )}
@@ -932,11 +932,11 @@ function ReviewFlow({ slot, initialExerciseId, initialSetNumber }) {
   if (!sessionInstance?.exercises?.length) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="session-review-empty-root" testID="session-review-empty-root">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="session-review-empty-label" testID="session-review-empty-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="session-review-empty-label" testID="session-review-empty-label">
           Esta sesión no tiene ejercicios para revisar.
         </Text>
-        <Pressable className="h-11 items-center justify-center rounded-full bg-primary px-6 active:opacity-80" nativeID="session-review-empty-back-button" onPress={() => router.back()} testID="session-review-empty-back-button">
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="session-review-empty-back-label" testID="session-review-empty-back-label">Volver</Text>
+        <Pressable className="h-11 items-center justify-center rounded-xl bg-primary px-6 active:bg-primary-press" nativeID="session-review-empty-back-button" onPress={() => router.back()} testID="session-review-empty-back-button">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="session-review-empty-back-label" testID="session-review-empty-back-label">Volver</Text>
         </Pressable>
       </View>
     );

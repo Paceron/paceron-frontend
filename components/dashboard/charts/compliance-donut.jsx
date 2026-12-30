@@ -132,10 +132,10 @@ export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18,
           >
             {activeSlice ? (
               <>
-                <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-center-label`} testID={`${id}-center-label`}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-center-label`} testID={`${id}-center-label`}>
                   {BAND_LABELS[activeSlice.band] ?? activeSlice.band}
                 </Text>
-                <Text className="text-xl font-bold text-slate-900 dark:text-white" nativeID={`${id}-center-value`} testID={`${id}-center-value`}>
+                <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${id}-center-value`} testID={`${id}-center-value`}>
                   {activeSlice.count}
                 </Text>
                 <Text className="text-[11px]" nativeID={`${id}-center-share`} testID={`${id}-center-share`} style={{ color: BAND_COLORS[activeSlice.band] ?? colors.onSurfaceVariant }}>
@@ -144,10 +144,10 @@ export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18,
               </>
             ) : (
               <>
-                <Text className="text-xl font-bold text-slate-900 dark:text-white" nativeID={`${id}-center-total`} testID={`${id}-center-total`}>
+                <Text className="text-xl font-bold text-on-light dark:text-white" nativeID={`${id}-center-total`} testID={`${id}-center-total`}>
                   {total}
                 </Text>
-                <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-center-caption`} testID={`${id}-center-caption`}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-center-caption`} testID={`${id}-center-caption`}>
                   {total === 1 ? 'serie con objetivo' : 'series con objetivo'}
                 </Text>
               </>
@@ -155,7 +155,7 @@ export function ComplianceDonut({ id, counts, label, size = 150, thickness = 18,
           </View>
         </View>
       ) : (
-        <Text className="py-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="py-6 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           {emptyMessage}
         </Text>
       )}

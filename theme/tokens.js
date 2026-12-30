@@ -6,8 +6,8 @@ export const LAYOUT = {
   maxWidth: 1280,
   gutter: 16,
   sidebar: {
-    expanded: 288,   // w-72
-    compact: 64,     // w-16
+    expanded: 228,
+    compact: 76,
   },
 };
 
@@ -71,4 +71,8 @@ export const BREAKPOINTS = {
   md: 768,
   lg: 1024,
   xl: 1280,
+  // Barra lateral web: desde `side` se monta compacta; desde `sideWide` se
+  // puede elegir ancha o compacta. Debajo de `side`, barra superior y menú.
+  side: 700,
+  sideWide: 1200,
 };

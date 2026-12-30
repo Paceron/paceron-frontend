@@ -38,26 +38,31 @@ import { isWeb } from '../../utils/platform.js';
 // nativo al cambiar de tab y el remount puede quedar sin estilo (ver
 // CLAUDE.md "Quirks conocidos", mismo bug real encontrado en
 // role-switch-toggle.jsx). Acá entra siempre, nunca se agrega/saca.
+// Las dos variantes son texto con subrayado, sin caja: una pestaña dice dónde
+// estoy y no tiene que parecer un botón. `compact` es la misma idea más chica,
+// para navegación anidada dentro de una sección.
 const VARIANT = {
   default: {
-    wrapClassName: 'mb-5 flex-row flex-wrap gap-2',
-    tabClassName: 'gap-1.5 rounded-lg px-3.5 py-2.5 hover:bg-slate-200 dark:hover:bg-surface-3',
-    iconSize: 16,
-    activeClassName: 'bg-primary-tint-subtle dark:bg-primary/10',
-    inactiveClassName: 'bg-slate-100 dark:bg-surface-2',
-    labelActiveClassName: 'font-semibold text-on-primary-tint dark:text-primary',
-    labelInactiveClassName: 'font-medium text-slate-700 dark:text-slate-200',
+    wrapClassName: 'mb-5 flex-row flex-wrap border-b border-line-strong-light dark:border-slate-700',
+    tabClassName: '-mb-px gap-2 border-b-[3px] px-3.5 min-h-[44px] hover:border-line-strong-light dark:hover:border-slate-500',
+    iconSize: 17,
+    gapClassName: '',
+    activeClassName: 'border-accent-deep dark:border-primary',
+    inactiveClassName: 'border-transparent',
+    labelActiveClassName: 'font-bold text-on-light dark:text-white',
+    labelInactiveClassName: 'font-semibold text-muted-light dark:text-slate-400',
     labelClassName: 'text-sm',
   },
   compact: {
-    wrapClassName: 'mb-4 flex-row gap-4 rounded-xl border-b-2 border-slate-300 px-3 py-1.5 dark:border-slate-700',
-    tabClassName: 'gap-1 border-b-2 px-0.5 pb-2 hover:border-slate-300 dark:hover:border-slate-600',
-    iconSize: 13,
-    activeClassName: 'border-primary',
+    wrapClassName: 'mb-4 flex-row gap-4 border-b border-line-light dark:border-slate-700',
+    tabClassName: '-mb-px gap-1.5 border-b-2 px-0.5 min-h-[40px] hover:border-line-strong-light dark:hover:border-slate-500',
+    iconSize: 14,
+    gapClassName: 'gap-4',
+    activeClassName: 'border-accent-deep dark:border-primary',
     inactiveClassName: 'border-transparent',
-    labelActiveClassName: 'font-semibold text-on-primary-tint dark:text-primary',
-    labelInactiveClassName: 'font-medium text-slate-500 dark:text-slate-400',
-    labelClassName: 'text-xs',
+    labelActiveClassName: 'font-bold text-on-light dark:text-white',
+    labelInactiveClassName: 'font-semibold text-muted-light dark:text-slate-400',
+    labelClassName: 'text-[13px]',
   },
 };
 
@@ -137,7 +142,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         testID={`${scope}-${tab.id}`}
       >
         <View className="relative" nativeID={`${scope}-${tab.id}-icon-wrapper`} testID={`${scope}-${tab.id}-icon-wrapper`}>
-          <MaterialCommunityIcons name={tab.icon} size={style.iconSize} color={isActive ? colors.primary : colors.onSurfaceVariant} />
+          <MaterialCommunityIcons name={tab.icon} size={style.iconSize} color={isActive ? colors.accent : colors.onSurfaceVariant} />
           {badges[tab.id] && (
             <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} />
           )}
@@ -159,7 +164,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
       <ScrollView
         accessibilityRole="tablist"
         className={wrapClass}
-        contentContainerClassName={`flex-row ${variant === 'compact' ? 'gap-4' : 'gap-2'}`}
+        contentContainerClassName={`flex-row ${style.gapClassName}`}
         horizontal
         nativeID={scope}
         showsHorizontalScrollIndicator={false}

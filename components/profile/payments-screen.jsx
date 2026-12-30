@@ -252,7 +252,7 @@ function PaymentsScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="payments-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="payments-screen-scroll"
     >
@@ -261,7 +261,7 @@ function PaymentsScreenContent() {
           {from === 'profile' ? (
             <ScreenBackButton idPrefix="payments-screen-back" onPress={() => router.back()} />
           ) : null}
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="payments-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="payments-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="payments-screen-title">
             {isTrainer ? 'Finanzas' : 'Historial de pagos'}
           </Text>
         </View>
@@ -302,7 +302,7 @@ function PaymentsScreenContent() {
               teams={summary.summary?.byTeam ?? []}
             />
             {receivedStatus === 'rejected' ? (
-              <Text className="mb-3 text-xs leading-4 text-slate-500 dark:text-slate-400" nativeID="payments-screen-attempts-note" testID="payments-screen-attempts-note">
+              <Text className="mb-3 text-xs leading-4 text-muted-light dark:text-slate-400" nativeID="payments-screen-attempts-note" testID="payments-screen-attempts-note">
                 Se listan todos los intentos de pago. El KPI cuenta cuotas rechazadas: una cuota que se rechazó y después se pagó no figura como rechazada.
               </Text>
             ) : null}
@@ -318,7 +318,7 @@ function PaymentsScreenContent() {
               onRetry={() => upcoming.refetch()}
               payingKey={payingKey}
             />
-            <Text className="mb-4 text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="payments-screen-history-intro" testID="payments-screen-history-intro">
+            <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="payments-screen-history-intro" testID="payments-screen-history-intro">
               {isTrainer
                 ? 'Tus pagos de suscripción y lo que les pagaste a tus entrenadores. De los pagos aprobados podés descargar el comprobante en PDF.'
                 : 'Los pagos que les hiciste a tus entrenadores. De los pagos aprobados podés descargar el comprobante en PDF.'}

@@ -12,24 +12,24 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 
 // Primitivos de formulario compartidos por register y edit de perfil.
 
-export const INPUT_CLASS = 'flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary';
+export const INPUT_CLASS = 'flex-1 px-4 text-sm text-on-light dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary';
 // `mb-1.5` vive acá y no en el wrapper de cada label porque 24 call sites lo
 // usan directamente. Dentro de InputField el margen se corre al subtext
 // (ver abajo) para que la fila de label ocupe siempre el mismo alto.
-export const FIELD_LABEL = 'mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200';
+export const FIELD_LABEL = 'mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200';
 // min-h-12, no h-12: en web, Chrome ignora `height` en <select>/<input
 // type="date"> (controles de formulario "reemplazados" con su propio
 // alto intrínseco) — con h-12 renderizaban a ~38-40px reales pese a la
 // clase, aunque medía 48px en cualquier View normal. min-height sí lo
 // respeta. Detectado 2026-09-05 al notar el botón "+" de
 // SelectWithCreateField más alto que el select de al lado.
-export const SELECT_CLASS = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
+export const SELECT_CLASS = 'min-h-12 flex-1 px-4 py-2 text-sm text-on-light dark:text-white rounded-xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Igual que SELECT_CLASS pero con el mismo alto que DateField/DurationField
 // en modo `dense` (h-8 px-3, ver más abajo) -- antes `dense` en SelectField
 // solo achicaba el margen del wrapper (mb-3 vs mb-5), la caja del <select>
 // quedaba siempre en min-h-12 sin importar el prop, así que un select "dense"
 // al lado de un DateField dense (h-8) no quedaba parejo.
-const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-slate-900 dark:text-white rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
+const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-on-light dark:text-white rounded-xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 // Variante sin caja para selects incrustados en contextos que ya tienen
 // su propio fondo/borde (ej. el header de mes/año del calendario) — solo
 // texto + la flechita propia que se agrega al lado, sin duplicar chrome.
@@ -46,7 +46,7 @@ const SELECT_CLASS_DENSE = 'h-8 flex-1 px-3 py-1 text-sm text-slate-900 dark:tex
 // `bg-white dark:bg-surface` (en vez de `dark:bg-slate-900`) para que
 // combine con el fondo de la card que lo contiene en vez de un gris
 // genérico.
-const SELECT_CLASS_PLAIN = 'bg-white dark:bg-surface border-0 pl-0 pr-4 py-1 text-sm font-semibold text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
+const SELECT_CLASS_PLAIN = 'bg-surface-light dark:bg-surface border-0 pl-0 pr-4 py-1 text-sm font-semibold text-on-light dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
 // Variante `outline` -- select chico, con borde+fondo propios (a
 // diferencia de SELECT_CLASS_PLAIN) y SIN flechita propia (ni la nativa
 // del navegador, ya cubierta por `appearance-none`, ni una manual
@@ -64,8 +64,8 @@ const SELECT_CLASS_PLAIN = 'bg-white dark:bg-surface border-0 pl-0 pr-4 py-1 tex
 // desbordaba igual aunque no se pasara `fixedWidth`. Con un ancho fijo
 // chico (ver prop `fixedWidth`) más esto, el texto que no entra trunca
 // con "…" en vez de desbordar.
-const SELECT_CLASS_OUTLINE = 'overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5 text-center text-sm font-semibold text-slate-900 dark:text-white rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
-const DATE_BASE = 'min-h-12 flex-1 px-4 py-2 text-sm text-slate-900 dark:text-white rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
+const SELECT_CLASS_OUTLINE = 'overflow-hidden text-ellipsis whitespace-nowrap px-3 py-1.5 text-center text-sm font-semibold text-on-light dark:text-white rounded-lg border border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none cursor-pointer';
+const DATE_BASE = 'min-h-12 flex-1 px-4 py-2 text-sm text-on-light dark:text-white rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-primary appearance-none';
 
 // Slugifica un label para usarlo como parte de un id estable y legible.
 function slugify(label) {
@@ -124,7 +124,7 @@ export function SelectField({ label, options, value, onChange, placeholder, disa
               {' '}
               <Text
                 accessibilityRole="text"
-                className="text-red-600 dark:text-red-400"
+                className="text-rose-700 dark:text-rose-400"
                 nativeID={`select-field-${slug}-required`}
                 testID={`select-field-${slug}-required`}
               >
@@ -183,7 +183,7 @@ export function SelectField({ label, options, value, onChange, placeholder, disa
       </View>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`select-field-${slug}-error-row`} testID={`select-field-${slug}-error-row`}>
-          {error && <Text accessibilityLiveRegion="polite" className="text-xs text-red-600 dark:text-red-400" nativeID={`select-field-${slug}-error`} testID={`select-field-${slug}-error`}>{error}</Text>}
+          {error && <Text accessibilityLiveRegion="polite" className="text-xs text-rose-700 dark:text-rose-400" nativeID={`select-field-${slug}-error`} testID={`select-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
     </View>
@@ -210,10 +210,10 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
   const slug = slugify(label);
 
   const borderClass = error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
+    : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   if (isWeb) {
     // Mantiene el tipeo enmascarado DD/MM/AAAA y suma el calendario compartido
@@ -264,14 +264,14 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={`${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-800 ${borderClass}`}
+        className={`${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`}
         disabled={disabled}
         onPress={() => setPickerVisible(true)}
         nativeID={`date-field-${slug}-trigger`}
         testID={`date-field-${slug}-trigger`}
       >
         <Text
-          className={`flex-1 text-sm ${value ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
+          className={`flex-1 text-sm ${value ? 'text-on-light dark:text-white' : 'text-muted-light dark:text-slate-400'}`}
           nativeID={`date-field-${slug}-value`}
           testID={`date-field-${slug}-value`}
         >
@@ -281,7 +281,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
       </Pressable>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`date-field-${slug}-error-row`} testID={`date-field-${slug}-error-row`}>
-          {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`date-field-${slug}-error`} testID={`date-field-${slug}-error`}>{error}</Text>}
+          {error && <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`date-field-${slug}-error`} testID={`date-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
 
@@ -313,7 +313,7 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
             testID={`date-field-${slug}-modal-backdrop`}
           >
             <Pressable
-              className="rounded-t-2xl bg-white p-4 dark:bg-surface-2"
+              className="rounded-t-2xl bg-surface-light p-4 dark:bg-surface-2"
               onPress={() => {}}
               nativeID={`date-field-${slug}-modal-content`}
               testID={`date-field-${slug}-modal-content`}
@@ -328,13 +328,13 @@ export function DateField({ label, value, onChange, onBlur, error, touched, disa
                 value={parseDDMMYYYY(value)}
               />
               <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
                 onPress={handleClose}
                 nativeID={`date-field-${slug}-modal-done-button`}
                 testID={`date-field-${slug}-modal-done-button`}
               >
                 <Text
-                  className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+                  className="text-sm font-semibold text-on-primary"
                   nativeID={`date-field-${slug}-modal-done-label`}
                   testID={`date-field-${slug}-modal-done-label`}
                 >
@@ -376,10 +376,10 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
   const slug = slugify(label);
 
   const borderClass = error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
+    : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   if (isWeb) {
     return (
@@ -400,7 +400,7 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
         </View>
         {!hideErrorRow && (
           <View className="h-5" nativeID={`time-field-${slug}-error-row`} testID={`time-field-${slug}-error-row`}>
-            {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`time-field-${slug}-error`} testID={`time-field-${slug}-error`}>{error}</Text>}
+            {error && <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`time-field-${slug}-error`} testID={`time-field-${slug}-error`}>{error}</Text>}
           </View>
         )}
       </View>
@@ -427,14 +427,14 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
         accessibilityLabel={label}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
-        className={`h-12 flex-row items-center rounded-xl border px-4 hover:bg-slate-100 dark:hover:bg-slate-800 ${borderClass}`}
+        className={`h-12 flex-row items-center rounded-xl border px-4 hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`}
         disabled={disabled}
         onPress={() => setPickerVisible(true)}
         nativeID={`time-field-${slug}-trigger`}
         testID={`time-field-${slug}-trigger`}
       >
         <Text
-          className={`flex-1 text-sm ${value ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
+          className={`flex-1 text-sm ${value ? 'text-on-light dark:text-white' : 'text-muted-light dark:text-slate-400'}`}
           nativeID={`time-field-${slug}-value`}
           testID={`time-field-${slug}-value`}
         >
@@ -444,7 +444,7 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
       </Pressable>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`time-field-${slug}-error-row`} testID={`time-field-${slug}-error-row`}>
-          {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`time-field-${slug}-error`} testID={`time-field-${slug}-error`}>{error}</Text>}
+          {error && <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`time-field-${slug}-error`} testID={`time-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
 
@@ -474,7 +474,7 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
             testID={`time-field-${slug}-modal-backdrop`}
           >
             <Pressable
-              className="rounded-t-2xl bg-white p-4 dark:bg-surface-2"
+              className="rounded-t-2xl bg-surface-light p-4 dark:bg-surface-2"
               onPress={() => {}}
               nativeID={`time-field-${slug}-modal-content`}
               testID={`time-field-${slug}-modal-content`}
@@ -487,13 +487,13 @@ export function TimeField({ label, value, onChange, onBlur, error, touched, disa
                 value={parseHHmm(value)}
               />
               <Pressable
-                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                className="mt-2 h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
                 onPress={handleClose}
                 nativeID={`time-field-${slug}-modal-done-button`}
                 testID={`time-field-${slug}-modal-done-button`}
               >
                 <Text
-                  className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+                  className="text-sm font-semibold text-on-primary"
                   nativeID={`time-field-${slug}-modal-done-label`}
                   testID={`time-field-${slug}-modal-done-label`}
                 >
@@ -519,12 +519,12 @@ export function DurationField({ label, value, onChange, error, touched, disabled
   const slug = slugify(label);
 
   const borderColor = disabled
-    ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
+    ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
     : error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched && !error
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
+    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
 
   // Solo dígitos, máximo 6 (HH:MM:SS). Cada tecla re-formatea el string completo
   // desde los dígitos underlying, así el cursor no salta: el usuario nunca
@@ -555,7 +555,7 @@ export function DurationField({ label, value, onChange, error, touched, disabled
       </View>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`duration-field-${slug}-error-row`} testID={`duration-field-${slug}-error-row`}>
-          {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`duration-field-${slug}-error`} testID={`duration-field-${slug}-error`}>{error}</Text>}
+          {error && <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`duration-field-${slug}-error`} testID={`duration-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
     </View>
@@ -567,12 +567,12 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
   const slug = slugify(label);
 
   const borderColor = disabled
-    ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
+    ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
     : error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : touched && !error
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
+    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
 
   const rowSizeClass = multiline ? 'min-h-24 items-start py-3' : 'h-12 items-center';
 
@@ -581,7 +581,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
       {!hideLabel && (
         <View nativeID={`input-field-${slug}-label-row`} testID={`input-field-${slug}-label-row`}>
           <Text
-            className={labelSubtext ? 'text-sm font-semibold text-slate-700 dark:text-slate-200' : FIELD_LABEL}
+            className={labelSubtext ? 'text-sm font-semibold text-on-light dark:text-slate-200' : FIELD_LABEL}
             nativeID={`input-field-${slug}-label`}
             testID={`input-field-${slug}-label`}
           >
@@ -593,7 +593,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
                 {' '}
                 <Text
                   accessibilityRole="text"
-                  className="text-red-600 dark:text-red-400"
+                  className="text-rose-700 dark:text-rose-400"
                   nativeID={`input-field-${slug}-required`}
                   testID={`input-field-${slug}-required`}
                 >
@@ -610,7 +610,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
               quedan a la misma altura sin importar el contenido. */}
           {labelSubtext ? (
             <Text
-              className="mb-1.5 mt-0.5 text-xs font-normal text-slate-500 dark:text-slate-400"
+              className="mb-1.5 mt-0.5 text-xs font-normal text-muted-light dark:text-slate-400"
               nativeID={`input-field-${slug}-subtext`}
               numberOfLines={1}
               testID={`input-field-${slug}-subtext`}
@@ -641,7 +641,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
           // empujaba el stepper fuera de la caja y los botones quedaban
           // ocultos detrás. Con min-w-0 el input se encoge a lo que sobra,
           // que es lo que necesita: estos campos son de 3 a 6 dígitos.
-          className={stepper ? 'min-w-0 flex-1 px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white' : INPUT_CLASS}
+          className={stepper ? 'min-w-0 flex-1 px-3 text-sm text-on-light outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white' : INPUT_CLASS}
           editable={!disabled}
           keyboardType={keyboardType}
           multiline={multiline}
@@ -683,7 +683,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
             <Pressable
               accessibilityLabel={`Restar 1 a ${label}`}
               accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-l-lg bg-slate-200 active:bg-slate-300 dark:bg-slate-700 dark:active:bg-slate-600"
+              className="h-8 w-8 items-center justify-center rounded-l-lg bg-surface-light-3 active:bg-surface-light-4 dark:bg-slate-700 dark:active:bg-slate-600"
               disabled={disabled}
               hitSlop={6}
               onPress={() => onStepper?.(-1)}
@@ -693,14 +693,14 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
               <MaterialCommunityIcons color="#475569" name="minus" size={16} />
             </Pressable>
             <View
-              className="h-4 w-px bg-slate-200 dark:bg-slate-700"
+              className="h-4 w-px bg-surface-light-3 dark:bg-slate-700"
               nativeID={`input-field-${slug}-stepper-divider`}
               testID={`input-field-${slug}-stepper-divider`}
             />
             <Pressable
               accessibilityLabel={`Sumar 1 a ${label}`}
               accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-r-lg bg-primary active:opacity-80"
+              className="h-8 w-8 items-center justify-center rounded-r-lg bg-primary active:bg-primary-press"
               disabled={disabled}
               hitSlop={6}
               onPress={() => onStepper?.(1)}
@@ -716,7 +716,7 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
             accessibilityLabel={showSecure ? 'Ocultar contraseña' : 'Mostrar contraseña'}
             accessibilityRole="button"
             accessibilityState={{ checked: showSecure }}
-            className="rounded-lg px-3 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg px-3 hover:bg-surface-light-3 dark:hover:bg-slate-800"
             onPress={onToggleSecure}
             nativeID={`input-field-${slug}-toggle-secure-button`}
             testID={`input-field-${slug}-toggle-secure-button`}
@@ -732,9 +732,9 @@ export function InputField({ label, value, onChange, onBlur, onSelectionChange, 
       {!hideErrorRow && (
         <View className="h-5 pt-1" nativeID={`input-field-${slug}-error-row`} testID={`input-field-${slug}-error-row`}>
           {error ? (
-            <Text accessibilityLiveRegion="polite" className="text-xs text-red-600 dark:text-red-400" nativeID={`input-field-${slug}-error`} testID={`input-field-${slug}-error`}>{error}</Text>
+            <Text accessibilityLiveRegion="polite" className="text-xs text-rose-700 dark:text-rose-400" nativeID={`input-field-${slug}-error`} testID={`input-field-${slug}-error`}>{error}</Text>
           ) : hint ? (
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`input-field-${slug}-hint`} testID={`input-field-${slug}-hint`}>{hint}</Text>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`input-field-${slug}-hint`} testID={`input-field-${slug}-hint`}>{hint}</Text>
           ) : null}
         </View>
       )}
@@ -754,15 +754,15 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
 
   const selected = items.find((item) => item.id === value);
   const borderClass = error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
     : disabled
-    ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
-    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
+    : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900';
   const triggerClass = outline
-    ? 'h-8 flex-row items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 dark:border-slate-700 dark:bg-slate-900'
+    ? 'h-8 flex-row items-center justify-center gap-1 rounded-lg border border-line-light bg-surface-light-2 px-2.5 dark:border-slate-700 dark:bg-slate-900'
     : plain
     ? 'h-8 flex-row items-center gap-1'
-    : `${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-slate-100 dark:hover:bg-slate-800 ${borderClass}`;
+    : `${dense ? 'h-8 px-3' : 'h-12 px-4'} flex-row items-center rounded-xl border hover:bg-surface-light-3 dark:hover:bg-slate-800 ${borderClass}`;
 
   return (
     <View className={className ?? (dense ? 'mb-3' : 'mb-5')} nativeID={`picker-field-${slug}`} testID={`picker-field-${slug}`}>
@@ -774,7 +774,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
               {' '}
               <Text
                 accessibilityRole="text"
-                className="text-red-600 dark:text-red-400"
+                className="text-rose-700 dark:text-rose-400"
                 nativeID={`picker-field-${slug}-required`}
                 testID={`picker-field-${slug}-required`}
               >
@@ -796,8 +796,8 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
       >
         <Text
           className={plain || outline
-            ? 'text-sm font-semibold text-slate-900 dark:text-white'
-            : `flex-1 text-sm ${selected ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
+            ? 'text-sm font-semibold text-on-light dark:text-white'
+            : `flex-1 text-sm ${selected ? 'text-on-light dark:text-white' : 'text-muted-light dark:text-slate-400'}`}
           nativeID={`picker-field-${slug}-value`}
           numberOfLines={outline ? 1 : undefined}
           testID={`picker-field-${slug}-value`}
@@ -819,7 +819,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
       </Pressable>
       {!hideErrorRow && (
         <View className="h-5" nativeID={`picker-field-${slug}-error-row`} testID={`picker-field-${slug}-error-row`}>
-          {error && <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`picker-field-${slug}-error`} testID={`picker-field-${slug}-error`}>{error}</Text>}
+          {error && <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID={`picker-field-${slug}-error`} testID={`picker-field-${slug}-error`}>{error}</Text>}
         </View>
       )}
 
@@ -843,7 +843,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
             testID={`picker-field-${slug}-modal-backdrop`}
           />
           <View
-            className="max-h-80 rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-surface-2"
+            className="max-h-80 rounded-2xl border border-line-light bg-surface-light shadow-lg dark:border-slate-700 dark:bg-surface-2"
             nativeID={`picker-field-${slug}-modal-content`}
             testID={`picker-field-${slug}-modal-content`}
           >
@@ -854,7 +854,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
             >
               {items.length === 0 ? (
                 <View className="items-center py-8" nativeID={`picker-field-${slug}-modal-empty`} testID={`picker-field-${slug}-modal-empty`}>
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`picker-field-${slug}-modal-empty-label`} testID={`picker-field-${slug}-modal-empty-label`}>Sin opciones disponibles</Text>
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`picker-field-${slug}-modal-empty-label`} testID={`picker-field-${slug}-modal-empty-label`}>Sin opciones disponibles</Text>
                 </View>
               ) : (
                 items.map((item) => {
@@ -872,7 +872,7 @@ export function PickerField({ label, options, value, onChange, placeholder, disa
                     >
                       <Text
                         className={`flex-1 text-sm ${
-                          isSelected ? 'font-semibold text-on-primary-tint dark:text-primary' : 'text-slate-700 dark:text-slate-200'
+                          isSelected ? 'font-semibold text-on-primary-tint dark:text-primary' : 'text-on-light dark:text-slate-200'
                         }`}
                         nativeID={`picker-field-${slug}-modal-option-${itemSlug}-label`}
                         testID={`picker-field-${slug}-modal-option-${itemSlug}-label`}
@@ -916,8 +916,8 @@ export function InlinePicker({
   const [visible, setVisible] = useState(false);
   const heightClass = compact ? 'h-9' : 'h-12';
   const resolvedChevronColor = chevronColor ?? colors.onSurfaceVariant;
-  const resolvedTriggerClassName = triggerClassName || 'border-slate-200 bg-slate-50 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800';
-  const resolvedValueClassName = valueClassName ?? 'text-slate-900 dark:text-white';
+  const resolvedTriggerClassName = triggerClassName || 'border-line-light bg-surface-light-2 hover:bg-surface-light-3 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800';
+  const resolvedValueClassName = valueClassName ?? 'text-on-light dark:text-white';
 
   const items = options.map((opt) => (typeof opt === 'string' ? { id: opt, name: opt } : opt));
   const selected = items.find((item) => item.id === value);
@@ -959,7 +959,7 @@ export function InlinePicker({
         testID={`inline-picker-${scope}-trigger`}
       >
         <Text
-          className={`flex-1 ${textClassName} ${valueClassName ?? (selected ? resolvedValueClassName : 'text-slate-500 dark:text-slate-400')}`}
+          className={`flex-1 ${textClassName} ${valueClassName ?? (selected ? resolvedValueClassName : 'text-muted-light dark:text-slate-400')}`}
           nativeID={`inline-picker-${scope}-trigger-label`}
           numberOfLines={1}
           testID={`inline-picker-${scope}-trigger-label`}
@@ -989,7 +989,7 @@ export function InlinePicker({
             testID={`inline-picker-${scope}-modal-backdrop`}
           />
           <View
-            className="max-h-80 rounded-2xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-surface-2"
+            className="max-h-80 rounded-2xl border border-line-light bg-surface-light shadow-lg dark:border-slate-700 dark:bg-surface-2"
             nativeID={`inline-picker-${scope}-modal-content`}
             testID={`inline-picker-${scope}-modal-content`}
           >
@@ -1000,7 +1000,7 @@ export function InlinePicker({
             >
               {items.length === 0 ? (
                 <View className="items-center py-8" nativeID={`inline-picker-${scope}-modal-empty`} testID={`inline-picker-${scope}-modal-empty`}>
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`inline-picker-${scope}-modal-empty-label`} testID={`inline-picker-${scope}-modal-empty-label`}>Sin opciones disponibles</Text>
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`inline-picker-${scope}-modal-empty-label`} testID={`inline-picker-${scope}-modal-empty-label`}>Sin opciones disponibles</Text>
                 </View>
               ) : (
                 items.map((item) => {
@@ -1018,14 +1018,14 @@ export function InlinePicker({
                     >
                       <Text
                         className={`flex-1 text-sm ${
-                          isSelected ? 'font-semibold text-on-primary-tint dark:text-primary' : 'text-slate-700 dark:text-slate-200'
+                          isSelected ? 'font-semibold text-on-primary-tint dark:text-primary' : 'text-on-light dark:text-slate-200'
                         }`}
                         nativeID={`inline-picker-${scope}-modal-option-${itemSlug}-label`}
                         testID={`inline-picker-${scope}-modal-option-${itemSlug}-label`}
                       >
                         {item.name}
                       </Text>
-                      {isSelected && <MaterialCommunityIcons color={colors.primary} name="check" size={18} />}
+                      {isSelected && <MaterialCommunityIcons color={colors.accent} name="check" size={18} />}
                     </Pressable>
                   );
                 })
@@ -1046,7 +1046,7 @@ export function UserSuggestionsList({ suggestions, onSelect, scope }) {
 
   return (
     <View
-      className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-surface-2"
+      className="w-full overflow-hidden rounded-xl border border-line-light bg-surface-light shadow-lg dark:border-slate-700 dark:bg-surface-2"
       nativeID={`${scope}-suggestions`}
       testID={`${scope}-suggestions`}
     >
@@ -1055,7 +1055,7 @@ export function UserSuggestionsList({ suggestions, onSelect, scope }) {
         const fullName = `${suggestion.name ?? ''} ${suggestion.surname ?? ''}`.trim();
         return (
           <Pressable
-            className="flex-row items-center gap-2 px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="flex-row items-center gap-2 px-3 py-2.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
             key={suggestion.user_id}
             nativeID={itemSlug}
             onPress={() => onSelect(suggestion)}
@@ -1063,10 +1063,10 @@ export function UserSuggestionsList({ suggestions, onSelect, scope }) {
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-circle-outline" size={18} />
             <View className="flex-1" nativeID={`${itemSlug}-info`} testID={`${itemSlug}-info`}>
-              <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID={`${itemSlug}-name`} numberOfLines={1} testID={`${itemSlug}-name`}>
+              <Text className="text-sm font-medium text-on-light dark:text-white" nativeID={`${itemSlug}-name`} numberOfLines={1} testID={`${itemSlug}-name`}>
                 {fullName || suggestion.email}
               </Text>
-              <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${itemSlug}-email`} numberOfLines={1} testID={`${itemSlug}-email`}>
+              <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${itemSlug}-email`} numberOfLines={1} testID={`${itemSlug}-email`}>
                 {suggestion.email}
               </Text>
             </View>
@@ -1089,7 +1089,7 @@ export function InvitedEmailsList({ value = [], onChange, groups = [] }) {
 
   if (value.length === 0) {
     return (
-      <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="invited-emails-list-empty" testID="invited-emails-list-empty">
+      <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="invited-emails-list-empty" testID="invited-emails-list-empty">
         Todavía no agregaste a nadie.
       </Text>
     );

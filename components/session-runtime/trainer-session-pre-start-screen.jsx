@@ -32,11 +32,11 @@ const PARTICIPANTS_COLLAPSED_COUNT = 5;
 function ExerciseRow({ exercise, idPrefix }) {
   const rowId = `${idPrefix}-exercise-${exercise.id}`;
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={rowId} testID={rowId}>
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${rowId}-name`} testID={`${rowId}-name`}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={rowId} testID={rowId}>
+      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${rowId}-name`} testID={`${rowId}-name`}>
         {exercise.name}
       </Text>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${rowId}-detail`} testID={`${rowId}-detail`}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${rowId}-detail`} testID={`${rowId}-detail`}>
         {exercise.repeatCount} serie{exercise.repeatCount > 1 ? 's' : ''} · descanso {exercise.restMinutes} min
       </Text>
     </View>
@@ -46,7 +46,7 @@ function ExerciseRow({ exercise, idPrefix }) {
 function ParticipantRow({ member, idPrefix }) {
   const rowId = `${idPrefix}-participant-${member.userId}`;
   return (
-    <View className="flex-row items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-transparent dark:bg-surface-2" nativeID={rowId} testID={rowId}>
+    <View className="flex-row items-center gap-2.5 rounded-xl border border-line-light bg-surface-light-2 p-2.5 dark:border-transparent dark:bg-surface-2" nativeID={rowId} testID={rowId}>
       {/* Mismo componente que los marcadores del mapa en vivo
           (trainer-session-live-screen.jsx) -- la versión hand-rolled que
           tenía esta fila antes nunca llegó a tener un <Image> real en la
@@ -56,7 +56,7 @@ function ParticipantRow({ member, idPrefix }) {
           viene resuelto: onError cae a iniciales, el borde de color
           reemplaza el puntito separado que tenía esta fila. */}
       <ParticipantAvatar color={colorForUserId(member.userId)} idPrefix={rowId} name={member.name} photoUrl={member.photoUrl} size={36} />
-      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
+      <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
         {member.name}
       </Text>
     </View>
@@ -160,13 +160,13 @@ function TrainerSessionPreStartScreenContent() {
         <View className="flex-row items-center justify-between" nativeID="trainer-session-pre-start-screen-header-row" testID="trainer-session-pre-start-screen-header-row">
           <ScreenBackButton idPrefix="trainer-session-pre-start-screen-back" onPress={() => router.back()} />
           <Pressable
-            className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
+            className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
             nativeID="trainer-session-pre-start-screen-attendance-button"
             onPress={() => setAttendanceVisible(true)}
             testID="trainer-session-pre-start-screen-attendance-button"
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={18} />
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-pre-start-screen-attendance-button-label" testID="trainer-session-pre-start-screen-attendance-button-label">
+            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-pre-start-screen-attendance-button-label" testID="trainer-session-pre-start-screen-attendance-button-label">
               Asistencia
             </Text>
           </Pressable>
@@ -182,11 +182,11 @@ function TrainerSessionPreStartScreenContent() {
         )}
 
         <View className="mb-6 mt-4 items-center" nativeID="trainer-session-pre-start-screen-title-block" testID="trainer-session-pre-start-screen-title-block">
-          <Text className="text-base text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-date" testID="trainer-session-pre-start-screen-date">
+          <Text className="text-base text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-date" testID="trainer-session-pre-start-screen-date">
             {formatWeekdayLabel(pendingSession.date)}, {formatDisplayDate(pendingSession.date)}
             {pendingSession.presencialTimeFrom ? ` · ${pendingSession.presencialTimeFrom}–${pendingSession.presencialTimeTo}` : ''}
           </Text>
-          <Text className="mt-1 text-center text-3xl text-slate-900 dark:text-white" nativeID="trainer-session-pre-start-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="trainer-session-pre-start-screen-title">
+          <Text className="mt-1 text-center text-3xl text-on-light dark:text-white" nativeID="trainer-session-pre-start-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="trainer-session-pre-start-screen-title">
             {pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
           </Text>
           {(pendingSession.teamName || pendingSession.groupName) && (
@@ -194,7 +194,7 @@ function TrainerSessionPreStartScreenContent() {
               {pendingSession.teamName && (
                 <View className="flex-row items-center gap-1" nativeID="trainer-session-pre-start-screen-team" testID="trainer-session-pre-start-screen-team">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="trainer-session-pre-start-screen-team-label" testID="trainer-session-pre-start-screen-team-label">
+                  <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="trainer-session-pre-start-screen-team-label" testID="trainer-session-pre-start-screen-team-label">
                     {pendingSession.teamName}
                   </Text>
                 </View>
@@ -202,7 +202,7 @@ function TrainerSessionPreStartScreenContent() {
               {pendingSession.groupName && (
                 <View className="flex-row items-center gap-1" nativeID="trainer-session-pre-start-screen-group" testID="trainer-session-pre-start-screen-group">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="trainer-session-pre-start-screen-group-label" testID="trainer-session-pre-start-screen-group-label">
+                  <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="trainer-session-pre-start-screen-group-label" testID="trainer-session-pre-start-screen-group-label">
                     {pendingSession.groupName}
                   </Text>
                 </View>
@@ -216,8 +216,8 @@ function TrainerSessionPreStartScreenContent() {
               onPress={() => openLocationInMaps(pendingSession.presencialLocation)}
               testID="trainer-session-pre-start-screen-presencial-location"
             >
-              <MaterialCommunityIcons color={colors.primary} name="map-marker-outline" size={16} />
-              <Text className="text-sm font-semibold text-[#3c6b12] underline dark:text-primary" nativeID="trainer-session-pre-start-screen-presencial-location-label" numberOfLines={1} testID="trainer-session-pre-start-screen-presencial-location-label">
+              <MaterialCommunityIcons color={colors.accent} name="map-marker-outline" size={16} />
+              <Text className="text-sm font-semibold text-accent-deep underline dark:text-primary" nativeID="trainer-session-pre-start-screen-presencial-location-label" numberOfLines={1} testID="trainer-session-pre-start-screen-presencial-location-label">
                 {pendingSession.presencialLocation.label}
               </Text>
             </Pressable>
@@ -225,7 +225,7 @@ function TrainerSessionPreStartScreenContent() {
         </View>
 
         <View className="mb-4" nativeID="trainer-session-pre-start-screen-exercise-container" testID="trainer-session-pre-start-screen-exercise-container">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-exercise-container-label" testID="trainer-session-pre-start-screen-exercise-container-label">
+          <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-exercise-container-label" testID="trainer-session-pre-start-screen-exercise-container-label">
             Ejercicios de la sesión ({exercises.length})
           </Text>
           <View className="gap-2" nativeID="trainer-session-pre-start-screen-exercise-list" testID="trainer-session-pre-start-screen-exercise-list">
@@ -237,7 +237,7 @@ function TrainerSessionPreStartScreenContent() {
 
         {trainerUser && (
           <View className="mb-4" nativeID="trainer-session-pre-start-screen-trainer-container" testID="trainer-session-pre-start-screen-trainer-container">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-trainer-label" testID="trainer-session-pre-start-screen-trainer-label">
+            <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-trainer-label" testID="trainer-session-pre-start-screen-trainer-label">
               Entrenador
             </Text>
             <TrainerCard idPrefix="trainer-session-pre-start-screen-trainer-card" name={trainerUser.name} photoUrl={trainerUser.photoUrl} />
@@ -245,12 +245,12 @@ function TrainerSessionPreStartScreenContent() {
         )}
 
         <View className="mb-4" nativeID="trainer-session-pre-start-screen-participants-container" testID="trainer-session-pre-start-screen-participants-container">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-label" testID="trainer-session-pre-start-screen-participants-label">
+          <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-label" testID="trainer-session-pre-start-screen-participants-label">
             Participantes ({sortedMembers.length})
           </Text>
           {participantsExpanded && (
             <TextInput
-              className="mb-2 h-10 rounded-full border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+              className="mb-2 h-10 rounded-full border border-line-light bg-surface-light px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
               nativeID="trainer-session-pre-start-screen-participants-search"
               onChangeText={setParticipantsQuery}
               placeholder="Buscar participante"
@@ -263,13 +263,13 @@ function TrainerSessionPreStartScreenContent() {
             {rosterLoading ? (
               <View className="flex-row items-center gap-2 py-2" nativeID="trainer-session-pre-start-screen-participants-loading" testID="trainer-session-pre-start-screen-participants-loading">
                 <ActivityIndicator color="#8cc63e" size="small" />
-                <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-loading-label" testID="trainer-session-pre-start-screen-participants-loading-label">
+                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-loading-label" testID="trainer-session-pre-start-screen-participants-loading-label">
                   Cargando participantes…
                 </Text>
               </View>
             ) : null}
             {!rosterLoading && rosterError ? (
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-error" testID="trainer-session-pre-start-screen-participants-error">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-error" testID="trainer-session-pre-start-screen-participants-error">
                 No pudimos cargar los participantes.
               </Text>
             ) : null}
@@ -277,7 +277,7 @@ function TrainerSessionPreStartScreenContent() {
               <ParticipantRow idPrefix="trainer-session-pre-start-screen" key={member.userId} member={member} />
             ))}
             {!rosterLoading && !rosterError && sortedMembers.length === 0 && (
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-empty" testID="trainer-session-pre-start-screen-participants-empty">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-participants-empty" testID="trainer-session-pre-start-screen-participants-empty">
                 Sin participantes en este grupo.
               </Text>
             )}
@@ -289,7 +289,7 @@ function TrainerSessionPreStartScreenContent() {
               onPress={() => setParticipantsExpanded(true)}
               testID="trainer-session-pre-start-screen-participants-expand-button"
             >
-              <Text className="text-sm font-semibold text-[#3c6b12] dark:text-primary" nativeID="trainer-session-pre-start-screen-participants-expand-label" testID="trainer-session-pre-start-screen-participants-expand-label">
+              <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID="trainer-session-pre-start-screen-participants-expand-label" testID="trainer-session-pre-start-screen-participants-expand-label">
                 Ver todos ({sortedMembers.length})
               </Text>
             </Pressable>
@@ -300,10 +300,10 @@ function TrainerSessionPreStartScreenContent() {
       </PageReveal>
 
       {!isWeb && (
-        <View className="border-t border-slate-100 bg-white px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="trainer-session-pre-start-screen-footer" testID="trainer-session-pre-start-screen-footer">
+        <View className="border-t border-line-light bg-surface-light px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="trainer-session-pre-start-screen-footer" testID="trainer-session-pre-start-screen-footer">
           <View className="items-center" nativeID="trainer-session-pre-start-screen-play-container" testID="trainer-session-pre-start-screen-play-container">
             <Pressable
-              className={`h-24 w-24 items-center justify-center self-center rounded-full bg-primary active:opacity-80 ${starting ? 'opacity-50' : ''}`}
+              className={`h-24 w-24 items-center justify-center self-center rounded-full bg-primary active:bg-primary-press ${starting ? 'opacity-50' : ''}`}
               disabled={starting}
               nativeID="trainer-session-pre-start-screen-play-button"
               onPress={handlePlay}
@@ -319,7 +319,7 @@ function TrainerSessionPreStartScreenContent() {
               )}
             </Pressable>
             {sessionAlreadyOpen && (
-              <Text className="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID="trainer-session-pre-start-screen-play-resume-label" testID="trainer-session-pre-start-screen-play-resume-label">
+              <Text className="mt-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-pre-start-screen-play-resume-label" testID="trainer-session-pre-start-screen-play-resume-label">
                 Reanudar sesión
               </Text>
             )}

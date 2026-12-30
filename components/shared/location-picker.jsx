@@ -89,8 +89,8 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
       {value ? (
         <View
           className={isCard
-            ? 'max-h-36 flex-row rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'
-            : 'flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900'}
+            ? 'max-h-36 flex-row rounded-xl border border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'
+            : 'flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900'}
           nativeID="location-picker-preview"
           testID="location-picker-preview"
         >
@@ -135,7 +135,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 salto aunque sobre espacio horizontal. */}
             <Text className="text-sm" nativeID="location-picker-preview-text" numberOfLines={2} testID="location-picker-preview-text">
               <Text
-                className="font-medium text-slate-900 dark:text-white"
+                className="font-medium text-on-light dark:text-white"
                 nativeID="location-picker-preview-primary"
                 testID="location-picker-preview-primary"
               >
@@ -143,7 +143,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
               </Text>
               {addressLines.secondary && (
                 <Text
-                  className="text-xs text-slate-500 dark:text-slate-400"
+                  className="text-xs text-muted-light dark:text-slate-400"
                   nativeID="location-picker-preview-secondary"
                   testID="location-picker-preview-secondary"
                 >
@@ -166,15 +166,15 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
       ) : (
         <Pressable
           className={isCard
-            ? 'h-36 items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600'
-            : 'h-12 flex-row items-center justify-center gap-2 rounded-full border border-slate-300 dark:border-slate-600'}
+            ? 'h-36 items-center justify-center gap-2 rounded-xl border border-line-strong-light dark:border-slate-600'
+            : 'h-12 flex-row items-center justify-center gap-2 rounded-full border border-line-strong-light dark:border-slate-600'}
           nativeID="location-picker-open-button"
           onPress={picker.open}
           testID="location-picker-open-button"
         >
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={isCard ? 28 : 18} />
           <Text
-            className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+            className="text-sm font-semibold text-on-light dark:text-slate-200"
             nativeID="location-picker-open-button-label"
             testID="location-picker-open-button-label"
           >
@@ -190,7 +190,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
         testID="location-picker-modal"
         visible={picker.visible}
       >
-        <SafeAreaView className="flex-1 bg-white dark:bg-ink" edges={['top', 'bottom']} nativeID="location-picker-modal-content" testID="location-picker-modal-content">
+        <SafeAreaView className="flex-1 bg-surface-light dark:bg-ink" edges={['top', 'bottom']} nativeID="location-picker-modal-content" testID="location-picker-modal-content">
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             nativeID="location-picker-modal-keyboard-avoiding"
@@ -198,7 +198,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
             testID="location-picker-modal-keyboard-avoiding"
           >
             <View
-              className="flex-row items-center gap-2 border-b border-slate-200 p-3 dark:border-slate-700"
+              className="flex-row items-center gap-2 border-b border-line-light p-3 dark:border-slate-700"
               nativeID="location-picker-modal-header"
               testID="location-picker-modal-header"
             >
@@ -206,7 +206,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
               </Pressable>
               <TextInput
-                className="h-10 flex-1 rounded-full border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                className="h-10 flex-1 rounded-full border border-line-light bg-surface-light-2 px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                 nativeID="location-picker-search-input"
                 onChangeText={picker.setSearchQuery}
                 onSubmitEditing={picker.runSearch}
@@ -218,7 +218,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
               />
               <Pressable disabled={picker.searching} nativeID="location-picker-search-button" onPress={picker.runSearch} testID="location-picker-search-button">
                 {picker.searching
-                  ? <ActivityIndicator color={colors.primary} size="small" />
+                  ? <ActivityIndicator color={colors.accent} size="small" />
                   : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={22} />}
               </Pressable>
             </View>
@@ -242,18 +242,18 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
               </Map>
 
               <Pressable
-                className="absolute bottom-4 right-4 h-12 w-12 items-center justify-center rounded-full bg-white shadow-md dark:bg-surface"
+                className="absolute bottom-4 right-4 h-12 w-12 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
                 nativeID="location-picker-my-location-button"
                 onPress={picker.useMyLocation}
                 testID="location-picker-my-location-button"
               >
-                <MaterialCommunityIcons color={colors.primary} name="crosshairs-gps" size={22} />
+                <MaterialCommunityIcons color={colors.accent} name="crosshairs-gps" size={22} />
               </Pressable>
             </View>
 
-            <View className="gap-2 border-t border-slate-200 p-3 dark:border-slate-700" nativeID="location-picker-footer" testID="location-picker-footer">
+            <View className="gap-2 border-t border-line-light p-3 dark:border-slate-700" nativeID="location-picker-footer" testID="location-picker-footer">
               {picker.error && (
-                <Text className="text-xs text-red-600 dark:text-red-400" nativeID="location-picker-error" testID="location-picker-error">
+                <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="location-picker-error" testID="location-picker-error">
                   {picker.error}
                 </Text>
               )}
@@ -263,15 +263,15 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                   Esta fila es visible siempre, sin depender de si el campo
                   está vacío. */}
               {picker.resolving ? (
-                <View className="h-11 flex-row items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="location-picker-resolving-indicator" testID="location-picker-resolving-indicator">
-                  <ActivityIndicator color={colors.primary} size="small" />
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="location-picker-resolving-indicator-label" testID="location-picker-resolving-indicator-label">
+                <View className="h-11 flex-row items-center gap-2 rounded-lg border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="location-picker-resolving-indicator" testID="location-picker-resolving-indicator">
+                  <ActivityIndicator color={colors.accent} size="small" />
+                  <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="location-picker-resolving-indicator-label" testID="location-picker-resolving-indicator-label">
                     Resolviendo dirección…
                   </Text>
                 </View>
               ) : (
                 <TextInput
-                  className="h-11 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                  className="h-11 rounded-lg border border-line-light bg-surface-light-2 px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                   nativeID="location-picker-label-input"
                   onChangeText={picker.setLabel}
                   placeholder="Descripción del lugar (opcional)"
@@ -288,7 +288,7 @@ export function LocationPicker({ value, onChange, variant = 'compact' }) {
                 testID="location-picker-confirm-button"
               >
                 <Text
-                  className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+                  className="text-sm font-semibold text-on-primary"
                   nativeID="location-picker-confirm-button-label"
                   testID="location-picker-confirm-button-label"
                 >

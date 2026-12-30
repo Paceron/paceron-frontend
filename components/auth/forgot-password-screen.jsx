@@ -47,14 +47,14 @@ export function ForgotPasswordScreen() {
     <AuthCardShell cardClassName="max-w-md p-8">
       <Text
         style={{ fontFamily: 'Orbitron_700Bold' }}
-        className="mb-1 text-center text-2xl text-slate-900 dark:text-white"
+        className="mb-1 text-center text-2xl text-on-light dark:text-white"
         nativeID="forgot-password-screen-title"
         testID="forgot-password-screen-title"
       >
         Recuperar contraseña
       </Text>
       <Text
-        className="mb-8 text-center text-sm text-slate-500 dark:text-slate-400"
+        className="mb-8 text-center text-sm text-muted-light dark:text-slate-400"
         nativeID="forgot-password-screen-subtitle"
         testID="forgot-password-screen-subtitle"
       >

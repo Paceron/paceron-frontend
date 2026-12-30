@@ -25,9 +25,9 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
   const selectedSession = sessions.find((s) => s.id === activity.sessionId);
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
       <View className="mb-2 flex-row items-center justify-between" nativeID={`${idPrefix}-row-header`} testID={`${idPrefix}-row-header`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
+        <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
           {`Actividad ${activity.position}`}
         </Text>
         {canRemove && (
@@ -35,7 +35,7 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
             <Pressable
               accessibilityLabel="Quitar actividad"
               accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="h-8 w-8 items-center justify-center rounded-full hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               nativeID={`${idPrefix}-remove-button`}
               onPress={onRemove}
               testID={`${idPrefix}-remove-button`}
@@ -103,7 +103,7 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
   );
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
       <Pressable
         accessibilityLabel={`Día ${day.sequenceNo}, ${isEmpty ? restMeta.label : `${day.activities.length} actividades`}, ${expanded ? 'ocultar detalle' : 'ver detalle'}`}
         accessibilityRole="button"
@@ -112,7 +112,7 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
         onPress={() => setExpanded((v) => !v)}
         testID={`${idPrefix}-toggle`}
       >
-        <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+        <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
           {`Día ${day.sequenceNo}`}
         </Text>
         {summaryChip}
@@ -122,9 +122,9 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
       {expanded && (
         <View className="gap-2 pt-2" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
           {isEmpty ? (
-            <View className="flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-rest-notice`} testID={`${idPrefix}-rest-notice`}>
+            <View className="flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light px-3 py-2.5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-rest-notice`} testID={`${idPrefix}-rest-notice`}>
               <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={16} />
-              <Text className="flex-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-rest-notice-label`} testID={`${idPrefix}-rest-notice-label`}>
+              <Text className="flex-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-rest-notice-label`} testID={`${idPrefix}-rest-notice-label`}>
                 Día de descanso — sin actividades cargadas.
               </Text>
             </View>
@@ -147,13 +147,13 @@ function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivi
           <Pressable
             accessibilityLabel="Agregar actividad"
             accessibilityRole="button"
-            className="flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 py-2.5 hover:bg-slate-100 active:opacity-70 dark:border-slate-600 dark:hover:bg-slate-800"
+            className="flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong-light py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-600 dark:hover:bg-slate-800"
             nativeID={`${idPrefix}-add-activity-button`}
             onPress={onAddActivity}
             testID={`${idPrefix}-add-activity-button`}
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={16} />
-            <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-add-activity-button-label`} testID={`${idPrefix}-add-activity-button-label`}>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-add-activity-button-label`} testID={`${idPrefix}-add-activity-button-label`}>
               Agregar actividad
             </Text>
           </Pressable>
@@ -185,8 +185,8 @@ export function TrainingPlanFormFields({ form, autoFocusName = false }) {
 
       <SectionCard icon="calendar-week" title="Días del plan" variant="nested">
         {form.errors.days && (
-          <View className="mb-4 rounded-xl bg-red-50 px-4 py-3 dark:bg-red-900/20" nativeID="plan-days-error" testID="plan-days-error">
-            <Text className="text-xs text-red-600 dark:text-red-400" nativeID="plan-days-error-text" testID="plan-days-error-text">{form.errors.days}</Text>
+          <View className="mb-4 rounded-xl bg-rose-50 px-4 py-3 dark:bg-rose-900/20" nativeID="plan-days-error" testID="plan-days-error">
+            <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="plan-days-error-text" testID="plan-days-error-text">{form.errors.days}</Text>
           </View>
         )}
 
@@ -204,7 +204,7 @@ export function TrainingPlanFormFields({ form, autoFocusName = false }) {
             <IconTooltip idPrefix="plan-day-count-remove-button-tooltip" label="Quitar último día">
               <Pressable
                 accessibilityLabel="Quitar último día"
-                className="h-10 w-10 items-center justify-center rounded-full border border-slate-200 disabled:opacity-40 dark:border-slate-700"
+                className="h-10 w-10 items-center justify-center rounded-full border border-line-light disabled:opacity-40 dark:border-slate-700"
                 disabled={form.days.length <= 2}
                 nativeID="plan-day-count-remove-button"
                 onPress={() => form.setDayCount(form.days.length - 1)}
@@ -216,7 +216,7 @@ export function TrainingPlanFormFields({ form, autoFocusName = false }) {
             <IconTooltip idPrefix="plan-day-count-add-button-tooltip" label="Agregar día">
               <Pressable
                 accessibilityLabel="Agregar día"
-                className="h-10 w-10 items-center justify-center rounded-full border border-slate-200 disabled:opacity-40 dark:border-slate-700"
+                className="h-10 w-10 items-center justify-center rounded-full border border-line-light disabled:opacity-40 dark:border-slate-700"
                 disabled={form.days.length >= 31}
                 nativeID="plan-day-count-add-button"
                 onPress={() => form.setDayCount(form.days.length + 1)}

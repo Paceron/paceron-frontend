@@ -45,7 +45,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
   const hasActivities = day.activities.length > 0;
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-row`} testID={`${idPrefix}-row`}>
         <Pressable
           accessibilityRole="button"
@@ -55,10 +55,10 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
           onPress={onToggleExpand}
           testID={`${idPrefix}-toggle`}
         >
-          <Text className="w-28 shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
+          <Text className="w-28 shrink-0 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
             {formatWeekdayLabel(day.date, { short: true })} {formatDisplayDate(day.date)}
           </Text>
-          <Text className="flex-1 text-sm text-slate-900 dark:text-white" nativeID={`${idPrefix}-summary`} testID={`${idPrefix}-summary`}>
+          <Text className="flex-1 text-sm text-on-light dark:text-white" nativeID={`${idPrefix}-summary`} testID={`${idPrefix}-summary`}>
             {daySummaryLabel(day.activities)}
           </Text>
           {!excluded && hasActivities && <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />}
@@ -66,13 +66,13 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
         {existingDay && (
           <Pressable
             accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a pisar — tocar para conservar'}
-            className={`rounded-full px-2 py-0.5 ${excluded ? 'bg-slate-200 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            className={`rounded-xl px-2 py-0.5 ${excluded ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
             nativeID={`${idPrefix}-conflict-badge`}
             onPress={() => onToggleExclude(day.sequenceNo)}
             testID={`${idPrefix}-conflict-badge`}
           >
             <Text
-              className={`text-[10px] font-semibold ${excluded ? 'text-slate-600 dark:text-slate-300' : 'text-amber-700 dark:text-amber-400'}`}
+              className={`text-[11px] font-semibold ${excluded ? 'text-muted-light dark:text-slate-300' : 'text-amber-700 dark:text-amber-400'}`}
               nativeID={`${idPrefix}-conflict-badge-label`}
               testID={`${idPrefix}-conflict-badge-label`}
             >
@@ -89,7 +89,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
             return (
               <View key={activity.position} nativeID={activityIdPrefix} testID={activityIdPrefix}>
                 {day.activities.length > 1 && (
-                  <Text className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500" nativeID={`${activityIdPrefix}-label`} testID={`${activityIdPrefix}-label`}>
+                  <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-500" nativeID={`${activityIdPrefix}-label`} testID={`${activityIdPrefix}-label`}>
                     Actividad {activityIndex + 1} de {day.activities.length}
                   </Text>
                 )}
@@ -356,19 +356,19 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="stamp-plan-modal-container" testID="stamp-plan-modal-container">
           <Pressable className="absolute inset-0" nativeID="stamp-plan-modal-backdrop" onPress={handleClose} testID="stamp-plan-modal-backdrop" />
           <View
-            className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+            className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
             nativeID="stamp-plan-modal-card"
             testID="stamp-plan-modal-card"
           >
-            <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="stamp-plan-modal-title" testID="stamp-plan-modal-title">
+            <Text className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="stamp-plan-modal-title" testID="stamp-plan-modal-title">
               Estampar plan desde {formatDisplayDate(startDate)}
             </Text>
-            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
+            <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
               Una fecha marcada &ldquo;Se pisa&rdquo; se vacía por completo antes de escribir el contenido del plan — no se fusiona con lo que ya tenía. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
             </Text>
 
             {error && (
-              <Text className="mb-2 text-xs text-red-600 dark:text-red-400" nativeID="stamp-plan-modal-error" testID="stamp-plan-modal-error">{error}</Text>
+              <Text className="mb-2 text-xs text-rose-700 dark:text-rose-400" nativeID="stamp-plan-modal-error" testID="stamp-plan-modal-error">{error}</Text>
             )}
 
             <ResponsiveSelectField
@@ -400,17 +400,17 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                 </ScrollView>
                 <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
                   <Pressable
-                    className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+                    className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
                     nativeID="stamp-plan-modal-cancel-button"
                     onPress={handleClose}
                     testID="stamp-plan-modal-cancel-button"
                   >
-                    <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="stamp-plan-modal-cancel-button-label" testID="stamp-plan-modal-cancel-button-label">
+                    <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="stamp-plan-modal-cancel-button-label" testID="stamp-plan-modal-cancel-button-label">
                       Cancelar
                     </Text>
                   </Pressable>
                   <Pressable
-                    className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${saving || isStamping ? 'opacity-60' : ''}`}
+                    className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${saving || isStamping ? 'opacity-60' : ''}`}
                     disabled={saving || isStamping}
                     nativeID="stamp-plan-modal-save-button"
                     onPress={handleSave}
@@ -419,7 +419,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                     {saving || isStamping ? (
                       <ActivityIndicator color={colors.onPrimary} size="small" />
                     ) : (
-                      <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="stamp-plan-modal-save-button-label" testID="stamp-plan-modal-save-button-label">
+                      <Text className="text-sm font-semibold text-on-primary" nativeID="stamp-plan-modal-save-button-label" testID="stamp-plan-modal-save-button-label">
                         Guardar
                       </Text>
                     )}
@@ -427,7 +427,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                 </View>
 
                 {(saving || isStamping) && (
-                  <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
+                  <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
                     {touchedProgress
                       ? `Ajustando día ${touchedProgress.done} de ${touchedProgress.total}…`
                       : `Estampando ${draftDays.length} día${draftDays.length === 1 ? '' : 's'}… puede demorar unos segundos.`}
@@ -435,7 +435,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                 )}
               </>
             ) : (
-              <Text className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-empty-hint" testID="stamp-plan-modal-empty-hint">
+              <Text className="mt-4 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-empty-hint" testID="stamp-plan-modal-empty-hint">
                 Elegí un plan para ver el preview de los días.
               </Text>
             )}

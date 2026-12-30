@@ -42,7 +42,7 @@ export function CompetitionRankingModal({ visible, onClose, competition, members
       <View className="flex-1 bg-black/50" nativeID="competition-ranking-modal-container" testID="competition-ranking-modal-container">
         <Pressable className="absolute inset-0" nativeID="competition-ranking-modal-backdrop" onPress={onClose} testID="competition-ranking-modal-backdrop" />
         <View className="flex-1 items-center justify-center px-4" nativeID="competition-ranking-modal-centering" pointerEvents="box-none" testID="competition-ranking-modal-centering">
-          <View className="max-h-[80vh] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="competition-ranking-modal-card" testID="competition-ranking-modal-card">
+          <View className="max-h-[80vh] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="competition-ranking-modal-card" testID="competition-ranking-modal-card">
             <CompetitionModalHeader
               competition={competition}
               icon="podium"
@@ -53,7 +53,7 @@ export function CompetitionRankingModal({ visible, onClose, competition, members
 
             {loading && !detail ? (
               <View className="items-center py-6" nativeID="competition-ranking-modal-loading" testID="competition-ranking-modal-loading">
-                <ActivityIndicator color={colors.primary} />
+                <ActivityIndicator color={colors.accent} />
               </View>
             ) : visibleError ? (
               <ErrorState
@@ -78,7 +78,7 @@ export function CompetitionRankingModal({ visible, onClose, competition, members
                       <Pressable
                         accessibilityLabel={canOpenDetail ? `${name}, ${valueLabel}. Ver detalle del intento` : `${name}, ${valueLabel}`}
                         accessibilityRole={canOpenDetail ? 'button' : undefined}
-                        className={`flex-row items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-900 ${canOpenDetail ? 'active:opacity-70' : ''}`}
+                        className={`flex-row items-center gap-3 rounded-xl bg-surface-light-2 px-3 py-2 dark:bg-slate-900 ${canOpenDetail ? 'active:opacity-70' : ''}`}
                         key={entry.userId}
                         nativeID={`competition-ranking-modal-row-${entry.userId}`}
                         onPress={canOpenDetail ? () => {
@@ -87,7 +87,7 @@ export function CompetitionRankingModal({ visible, onClose, competition, members
                         } : undefined}
                         testID={`competition-ranking-modal-row-${entry.userId}`}
                       >
-                        <Text className="w-6 text-sm font-bold text-slate-500 dark:text-slate-400" nativeID={`competition-ranking-modal-row-${entry.userId}-rank`} testID={`competition-ranking-modal-row-${entry.userId}-rank`}>
+                        <Text className="w-6 text-sm font-bold text-muted-light dark:text-slate-400" nativeID={`competition-ranking-modal-row-${entry.userId}-rank`} testID={`competition-ranking-modal-row-${entry.userId}-rank`}>
                           {index + 1}
                         </Text>
                         <ParticipantAvatar
@@ -97,17 +97,17 @@ export function CompetitionRankingModal({ visible, onClose, competition, members
                           photoUrl={member?.photoUrl}
                           size={28}
                         />
-                        <Text className="flex-1 text-sm font-medium text-slate-900 dark:text-white" nativeID={`competition-ranking-modal-row-${entry.userId}-name`} testID={`competition-ranking-modal-row-${entry.userId}-name`}>
+                        <Text className="flex-1 text-sm font-medium text-on-light dark:text-white" nativeID={`competition-ranking-modal-row-${entry.userId}-name`} testID={`competition-ranking-modal-row-${entry.userId}-name`}>
                           {name}
                         </Text>
-                        <Text className="text-sm font-semibold text-[#3c6b12] dark:text-primary" nativeID={`competition-ranking-modal-row-${entry.userId}-value`} testID={`competition-ranking-modal-row-${entry.userId}-value`}>
+                        <Text className="text-sm font-semibold text-accent-deep dark:text-primary" nativeID={`competition-ranking-modal-row-${entry.userId}-value`} testID={`competition-ranking-modal-row-${entry.userId}-value`}>
                           {valueLabel}
                         </Text>
                       </Pressable>
                     );
                   })}
                   {ranked.length === 0 && (
-                    <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="competition-ranking-modal-empty" testID="competition-ranking-modal-empty">
+                    <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="competition-ranking-modal-empty" testID="competition-ranking-modal-empty">
                       Todavía no hay participantes.
                     </Text>
                   )}

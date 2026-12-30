@@ -175,14 +175,14 @@ function MyCalendarScreenContent() {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="my-calendar-screen-scroll"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         showsVerticalScrollIndicator={false}
         testID="my-calendar-screen-scroll"
       >
       <ScreenCard nativeID="my-calendar-screen-container" testID="my-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-header" testID="my-calendar-screen-header">
           <ScreenBackButton idPrefix="my-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="my-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="my-calendar-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="my-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="my-calendar-screen-title">
             Entrenamientos
           </Text>
         </View>
@@ -210,13 +210,13 @@ function MyCalendarScreenContent() {
                 </Text>
                 <View
                   className={`min-h-12 justify-center rounded-xl border px-4 py-2 ${
-                    selectedTeam ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900' : 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40'
+                    selectedTeam ? 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900' : 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900/40'
                   }`}
                   nativeID="my-calendar-screen-filter-group-value"
                   testID="my-calendar-screen-filter-group-value"
                 >
                   <Text
-                    className={`text-sm ${selectedTeam ? 'font-medium text-slate-900 dark:text-white' : 'text-slate-400 dark:text-slate-600'}`}
+                    className={`text-sm ${selectedTeam ? 'font-medium text-on-light dark:text-white' : 'text-muted-light dark:text-slate-600'}`}
                     nativeID="my-calendar-screen-filter-group-value-label"
                     testID="my-calendar-screen-filter-group-value-label"
                   >
@@ -227,7 +227,7 @@ function MyCalendarScreenContent() {
             </FilterPanel>
 
             <View className="mb-2 flex-row flex-wrap items-center gap-2" nativeID="my-calendar-screen-calendar-header" testID="my-calendar-screen-calendar-header">
-              <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="my-calendar-screen-calendar-section-title" testID="my-calendar-screen-calendar-section-title">
+              <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="my-calendar-screen-calendar-section-title" testID="my-calendar-screen-calendar-section-title">
                 Calendario
               </Text>
               <View className="flex-1" nativeID="my-calendar-screen-calendar-header-spacer" testID="my-calendar-screen-calendar-header-spacer" />

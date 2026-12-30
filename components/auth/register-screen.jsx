@@ -139,8 +139,8 @@ export function RegisterScreen() {
 
   return (
     <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
-      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-1 text-center text-2xl text-slate-900 dark:text-white" nativeID="register-screen-title" testID="register-screen-title">Crear cuenta</Text>
-      <Text className="mb-8 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="register-screen-subtitle" testID="register-screen-subtitle">
+      <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="mb-1 text-center text-2xl text-on-light dark:text-white" nativeID="register-screen-title" testID="register-screen-title">Crear cuenta</Text>
+      <Text className="mb-8 text-center text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-subtitle" testID="register-screen-subtitle">
         Completá tus datos para registrarte en Paceron.
       </Text>
 
@@ -312,7 +312,7 @@ export function RegisterScreen() {
           testID="register-screen-terms-row"
         >
           <Text
-            className="text-sm text-slate-600 dark:text-slate-300"
+            className="text-sm text-muted-light dark:text-slate-300"
             nativeID="register-screen-terms-text"
             testID="register-screen-terms-text"
           >
@@ -339,7 +339,7 @@ export function RegisterScreen() {
             testID="register-screen-terms-link"
           >
             <Text
-              className="text-sm font-semibold text-[#3c6b12] dark:text-primary"
+              className="text-sm font-semibold text-accent-deep dark:text-primary"
               nativeID="register-screen-terms-link-label"
               testID="register-screen-terms-link-label"
             >
@@ -354,9 +354,9 @@ export function RegisterScreen() {
       <AuthSubmitButton className="mt-8" idPrefix="register-screen" label="Crear cuenta" loading={loading} onPress={handleSubmit} />
 
       <Pressable className="mt-6 items-center py-1 hover:opacity-70" onPress={() => router.push(returnTo === '/' ? '/login' : { pathname: '/login', params: { returnTo } })} nativeID="register-screen-login-link-button" testID="register-screen-login-link-button">
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="register-screen-login-link-label" testID="register-screen-login-link-label">
+        <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="register-screen-login-link-label" testID="register-screen-login-link-label">
           ¿Ya tenés cuenta?{' '}
-          <Text className="font-semibold text-[#3c6b12] dark:text-primary" nativeID="register-screen-login-link-emphasis" testID="register-screen-login-link-emphasis">Iniciá sesión</Text>
+          <Text className="font-semibold text-accent-deep dark:text-primary" nativeID="register-screen-login-link-emphasis" testID="register-screen-login-link-emphasis">Iniciá sesión</Text>
         </Text>
       </Pressable>
     </AuthCardShell>

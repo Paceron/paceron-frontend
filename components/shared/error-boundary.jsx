@@ -34,19 +34,19 @@ export class ErrorBoundary extends Component {
       <View
         nativeID="error-boundary-fallback"
         testID="error-boundary-fallback"
-        className="flex-1 items-center justify-center bg-white dark:bg-surface px-8"
+        className="flex-1 items-center justify-center bg-surface-light dark:bg-surface px-8"
       >
         <Text
           nativeID="error-boundary-title"
           testID="error-boundary-title"
-          className="text-lg font-semibold text-slate-900 dark:text-white text-center mb-2"
+          className="text-lg font-semibold text-on-light dark:text-white text-center mb-2"
         >
           Algo salió mal
         </Text>
         <Text
           nativeID="error-boundary-description"
           testID="error-boundary-description"
-          className="text-sm text-slate-500 dark:text-slate-400 text-center mb-6"
+          className="text-sm text-muted-light dark:text-slate-400 text-center mb-6"
         >
           Tuvimos un problema inesperado. Probá recargar la app.
         </Text>

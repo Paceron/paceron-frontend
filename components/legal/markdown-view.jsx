@@ -5,13 +5,13 @@ import { parseMarkdown } from '../../utils/markdown-parser.js';
 // Las clases siguen docs/STYLE_CONTRACT.md.
 
 const HEADING_CLASS = {
-  1: 'text-xl font-bold text-slate-900 dark:text-white',
-  2: 'text-base font-bold text-slate-900 dark:text-white',
-  3: 'text-sm font-semibold text-slate-900 dark:text-white',
+  1: 'text-xl font-bold text-on-light dark:text-white',
+  2: 'text-base font-bold text-on-light dark:text-white',
+  3: 'text-sm font-semibold text-on-light dark:text-white',
 };
 
-const PARAGRAPH_CLASS = 'text-sm leading-5 text-slate-600 dark:text-slate-300';
-const BOLD_CLASS = 'font-semibold text-slate-900 dark:text-white';
+const PARAGRAPH_CLASS = 'text-sm leading-5 text-muted-light dark:text-slate-300';
+const BOLD_CLASS = 'font-semibold text-on-light dark:text-white';
 
 const FALLBACK_TEXT =
   'No se pudo cargar el documento. Escribinos a soporte para recibirlo por email.';

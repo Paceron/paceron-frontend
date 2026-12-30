@@ -75,7 +75,7 @@ export function AttendanceSelectionPanel({
         <Pressable nativeID={`${idPrefix}-info-icon`} testID={`${idPrefix}-info-icon`}><MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={16} /></Pressable>
       </IconTooltip>
     }>
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-panel-subtitle`} testID={`${idPrefix}-panel-subtitle`}>
+      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-panel-subtitle`} testID={`${idPrefix}-panel-subtitle`}>
         Elegí el equipo, el grupo y la sesión presencial a la que le querés cargar la asistencia.
       </Text>
 
@@ -156,7 +156,7 @@ export function AttendanceSelectionPanel({
       {hint ? (
         <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-hint`} testID={`${idPrefix}-hint`}>
             <Text
-            className={`text-sm ${hint.tone === 'error' ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+            className={`text-sm ${hint.tone === 'error' ? 'text-rose-700 dark:text-rose-400' : 'text-muted-light dark:text-slate-400'}`}
             nativeID={`${idPrefix}-hint-text`}
             testID={`${idPrefix}-hint-text`}
           >
@@ -176,7 +176,7 @@ export function AttendanceSelectionPanel({
       {pendingSelectionCount > 0 ? (
         <View className="mt-3 flex-row items-center gap-2" nativeID={`${idPrefix}-pending-selection`} testID={`${idPrefix}-pending-selection`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-          <Text className="flex-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-pending-selection-text`} testID={`${idPrefix}-pending-selection-text`}>
+          <Text className="flex-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-pending-selection-text`} testID={`${idPrefix}-pending-selection-text`}>
             {`Tenés ${pendingSelectionCount} ${pendingSelectionCount === 1 ? 'corredor marcado' : 'corredores marcados'}. Si cambiás de selección, las marcas se pierden.`}
           </Text>
         </View>
@@ -209,7 +209,7 @@ function buildSessionMeta(idPrefix) {
 
     const metaIds = `${idPrefix}-session-option-meta-${optionKey(option.id)}`;
     return (
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={metaIds} testID={metaIds}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={metaIds} testID={metaIds}>
         {parts.join(' · ')}
       </Text>
     );

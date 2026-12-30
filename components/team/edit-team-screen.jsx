@@ -48,16 +48,16 @@ function EditTeamScreenContent({ teamId }) {
   if (!team) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="edit-team-not-found" testID="edit-team-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="edit-team-not-found-label" testID="edit-team-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-team-not-found-label" testID="edit-team-not-found-label">
           No encontramos este equipo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="edit-team-not-found-back-button"
           onPress={() => router.back()}
           testID="edit-team-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-team-not-found-back-button-label" testID="edit-team-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-team-not-found-back-button-label" testID="edit-team-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -120,14 +120,14 @@ function EditTeamForm({ team, teamId }) {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="edit-team-screen-scroll"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         showsVerticalScrollIndicator={false}
         testID="edit-team-screen-scroll"
       >
         <ScreenCard nativeID="edit-team-screen-container" testID="edit-team-screen-container">
           <View className="mb-6 flex-row items-center gap-2" nativeID="edit-team-screen-header" testID="edit-team-screen-header">
             <ScreenBackButton idPrefix="edit-team-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-team-screen-title">
+            <Text className="text-xl text-on-light dark:text-white" nativeID="edit-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-team-screen-title">
               Editar equipo
             </Text>
           </View>
@@ -148,7 +148,7 @@ function EditTeamForm({ team, teamId }) {
             >
               <View
                 className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${
-                  showGroupsToRunners ? 'border-primary bg-primary' : 'border-slate-300 dark:border-slate-600'
+                  showGroupsToRunners ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'
                 }`}
                 nativeID="edit-team-show-groups-checkbox-box"
                 testID="edit-team-show-groups-checkbox-box"
@@ -156,10 +156,10 @@ function EditTeamForm({ team, teamId }) {
                 {showGroupsToRunners && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
               </View>
               <View className="flex-1" nativeID="edit-team-show-groups-checkbox-text" testID="edit-team-show-groups-checkbox-text">
-                <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="edit-team-show-groups-checkbox-label" testID="edit-team-show-groups-checkbox-label">
+                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-show-groups-checkbox-label" testID="edit-team-show-groups-checkbox-label">
                   Mostrar los grupos a los corredores
                 </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="edit-team-show-groups-checkbox-hint" testID="edit-team-show-groups-checkbox-hint">
+                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-show-groups-checkbox-hint" testID="edit-team-show-groups-checkbox-hint">
                   Van a poder ver a qué grupo pertenece cada compañero de equipo. La sección Grupos sigue siendo solo para vos.
                 </Text>
               </View>
@@ -175,17 +175,17 @@ function EditTeamForm({ team, teamId }) {
               testID="edit-team-visible-checkbox"
             >
               <View
-                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${visible ? 'border-primary bg-primary' : 'border-slate-300 dark:border-slate-600'}`}
+                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${visible ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
                 nativeID="edit-team-visible-checkbox-box"
                 testID="edit-team-visible-checkbox-box"
               >
                 {visible && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
               </View>
               <View className="flex-1" nativeID="edit-team-visible-checkbox-text" testID="edit-team-visible-checkbox-text">
-                <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="edit-team-visible-checkbox-label" testID="edit-team-visible-checkbox-label">
+                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-visible-checkbox-label" testID="edit-team-visible-checkbox-label">
                   Visible en búsqueda
                 </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="edit-team-visible-checkbox-hint" testID="edit-team-visible-checkbox-hint">
+                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-visible-checkbox-hint" testID="edit-team-visible-checkbox-hint">
                   Aparece en los resultados cuando un corredor busca equipos para unirse.
                 </Text>
               </View>
@@ -201,24 +201,24 @@ function EditTeamForm({ team, teamId }) {
               testID="edit-team-is-public-checkbox"
             >
               <View
-                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${isPublic ? 'border-primary bg-primary' : 'border-slate-300 dark:border-slate-600'}`}
+                className={`mt-0.5 h-5 w-5 items-center justify-center rounded border ${isPublic ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
                 nativeID="edit-team-is-public-checkbox-box"
                 testID="edit-team-is-public-checkbox-box"
               >
                 {isPublic && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
               </View>
               <View className="flex-1" nativeID="edit-team-is-public-checkbox-text" testID="edit-team-is-public-checkbox-text">
-                <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="edit-team-is-public-checkbox-label" testID="edit-team-is-public-checkbox-label">
+                <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-team-is-public-checkbox-label" testID="edit-team-is-public-checkbox-label">
                   Acepta solicitudes de ingreso
                 </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="edit-team-is-public-checkbox-hint" testID="edit-team-is-public-checkbox-hint">
+                <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-team-is-public-checkbox-hint" testID="edit-team-is-public-checkbox-hint">
                   Si está apagado, el equipo puede seguir siendo visible en la búsqueda pero nadie va a poder pedir unirse — solo por invitación.
                 </Text>
               </View>
             </Pressable>
 
             <Pressable
-              className={`mt-5 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+              className={`mt-5 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
               disabled={submitting}
               nativeID="edit-team-save-button"
               onPress={handleSubmit}
@@ -229,7 +229,7 @@ function EditTeamForm({ team, teamId }) {
               ) : (
                 <>
                   <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-team-save-button-label" testID="edit-team-save-button-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="edit-team-save-button-label" testID="edit-team-save-button-label">
                     Guardar cambios
                   </Text>
                 </>

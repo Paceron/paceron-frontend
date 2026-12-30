@@ -35,7 +35,7 @@ export function PaymentsFilters({
   const fieldStyle = isWide ? { flex: 1, minWidth: 0 } : undefined;
 
   return (
-    <View className={`gap-4 rounded-xl bg-slate-200/50 p-5 pb-0 pt-5 rounded-b-none dark:bg-slate-800/60 ${isWide ? 'flex-row' : ''}`} nativeID="payments-filters" testID="payments-filters">
+    <View className={`gap-4 rounded-xl bg-surface-light-2 p-5 pb-0 pt-5 rounded-b-none dark:bg-slate-800/60 ${isWide ? 'flex-row' : ''}`} nativeID="payments-filters" testID="payments-filters">
       <View nativeID="payments-filters-team" style={fieldStyle} testID="payments-filters-team">
         <ResponsiveSelectField dense label="Equipo" onChange={onChangeTeam} options={teamOptions} placeholder="Todos" showChevron value={teamId} />
       </View>
@@ -81,7 +81,7 @@ export function PaymentsHistoryFilters({ type, status, onChangeType, onChangeSta
     ? PAYMENT_TYPE_FILTER_OPTIONS
     : PAYMENT_TYPE_FILTER_OPTIONS.filter((option) => option.id !== 'subscription');
   return (
-    <View className={isWide ? 'flex-row gap-4 bg-slate-200/50 dark:bg-slate-800/60 p-5 pb-0 rounded-xl mt-1 mb-4' : 'gap-4 bg-slate-200/50 dark:bg-slate-800/60 p-5 pb-0 rounded-xl mt-1 mb-4'} nativeID="payments-history-filters" testID="payments-history-filters">
+    <View className={isWide ? 'flex-row gap-4 bg-surface-light-2 dark:bg-slate-800/60 p-5 pb-0 rounded-xl mt-1 mb-4' : 'gap-4 bg-surface-light-2 dark:bg-slate-800/60 p-5 pb-0 rounded-xl mt-1 mb-4'} nativeID="payments-history-filters" testID="payments-history-filters">
       <View nativeID="payments-history-filters-type" style={isWide ? { flex: 1 } : undefined} testID="payments-history-filters-type">
         <ResponsiveSelectField dense label="Tipo" onChange={onChangeType} options={typeOptions} placeholder="Todos los tipos" value={type} />
       </View>

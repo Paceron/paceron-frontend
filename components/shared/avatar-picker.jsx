@@ -51,12 +51,12 @@ export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64
   };
 
   return (
-    <View className="relative border border-slate-200 dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
+    <View className="relative border border-line-light dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole={canTap ? 'button' : 'image'}
         accessibilityState={canTap ? { disabled: loading } : undefined}
-        className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-slate-100 dark:bg-slate-800'}`}
+        className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-surface-light-2 dark:bg-slate-800'}`}
         disabled={loading || !canTap}
         nativeID={`${idPrefix}-button`}
         onPress={(event) => {

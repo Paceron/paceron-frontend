@@ -84,7 +84,7 @@ function AssignmentCardContent({ assignment, aggregated, idPrefix, compact }) {
           size={11}
         />
         <Text
-          className={`flex-1 text-xs font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`}
+          className={`flex-1 text-xs font-bold text-on-light dark:text-white ${isCancelled ? 'line-through' : ''}`}
           nativeID={`${idPrefix}-title`}
           numberOfLines={1}
           testID={`${idPrefix}-title`}
@@ -96,18 +96,18 @@ function AssignmentCardContent({ assignment, aggregated, idPrefix, compact }) {
         <>
           {isCancelled ? (
             assignment.cancelledReason ? (
-              <Text className="text-[10px] text-red-700 dark:text-red-300" nativeID={`${idPrefix}-reason`} numberOfLines={1} testID={`${idPrefix}-reason`}>
+              <Text className="text-[11px] text-rose-700 dark:text-rose-300" nativeID={`${idPrefix}-reason`} numberOfLines={1} testID={`${idPrefix}-reason`}>
                 {assignment.cancelledReason}
               </Text>
             ) : null
           ) : (
-            <Text className="text-[10px] text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-meta`} numberOfLines={1} testID={`${idPrefix}-meta`}>
+            <Text className="text-[11px] text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-meta`} numberOfLines={1} testID={`${idPrefix}-meta`}>
               {assignment.timeFrom && assignment.timeTo ? `${assignment.timeFrom}–${assignment.timeTo}` : kindLabel(assignment)}
               {aggregated && assignment.groupName ? ` · ${assignment.groupName}` : ''}
             </Text>
           )}
           {collision && (
-            <Text className="text-[10px] font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
+            <Text className="text-[11px] font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
               se superpone
             </Text>
           )}
@@ -147,7 +147,7 @@ function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
     <Pressable
       accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
       accessibilityRole="button"
-      className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-red-600 dark:border-red-500' : ''}`}
+      className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-red-600 dark:border-red-500' : ''}`}
       disabled={!onSelectAssignment}
       nativeID={idPrefix}
       onPress={() => onSelectAssignment?.(assignment)}
@@ -180,7 +180,7 @@ function UntimedStrip({ untimed, aggregated, onSelectAssignment }) {
           <Pressable
             accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
             accessibilityRole="button"
-            className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-solid border-red-600 dark:border-red-500' : ''}`}
+            className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-rose-100 dark:bg-rose-900/50' : ''} ${collision ? 'border-2 border-solid border-red-600 dark:border-red-500' : ''}`}
             disabled={!onSelectAssignment}
             key={assignment.id}
             nativeID={idPrefix}
@@ -205,7 +205,7 @@ function HoursColumn({ hourFrom, hourTo }) {
     <View nativeID="day-grid-hours-column" style={{ width: HOURS_COLUMN_WIDTH }} testID="day-grid-hours-column">
       {hours.map((hour) => (
         <View key={hour} nativeID={`day-grid-hours-column-${hour}`} style={{ height: HOUR_PX }} testID={`day-grid-hours-column-${hour}`}>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`day-grid-hours-column-${hour}-label`} testID={`day-grid-hours-column-${hour}-label`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`day-grid-hours-column-${hour}-label`} testID={`day-grid-hours-column-${hour}-label`}>
             {formatHourLabel(hour)}
           </Text>
         </View>
@@ -230,7 +230,7 @@ function HourLane({ timed, hourFrom, hourTo, aggregated, laneWidth, onSelectAssi
     >
       {Array.from({ length: rowCount }).map((_, i) => (
         <View
-          className="absolute left-0 right-0 border-t border-slate-200 dark:border-slate-700"
+          className="absolute left-0 right-0 border-t border-line-light dark:border-slate-700"
           key={i}
           nativeID={`day-grid-lane-line-${i}`}
           style={{ top: i * HOUR_PX }}
@@ -304,7 +304,7 @@ export function DayGrid({ assignments, aggregated = false, onSelectAssignment })
         ) : laneBody
       )}
       {untimed.length === 0 && !laneBody && (
-        <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="day-grid-empty" testID="day-grid-empty">
+        <Text className="py-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="day-grid-empty" testID="day-grid-empty">
           Sin asignaciones este día.
         </Text>
       )}

@@ -5,7 +5,7 @@ import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 export function AggregatedDayView({ assignments, loading, onSelectAssignment }) {
   if (loading && assignments.length === 0) {
     return (
-      <View className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID="aggregated-day-view-loading" testID="aggregated-day-view-loading">
+      <View className="rounded-2xl border border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-surface" nativeID="aggregated-day-view-loading" testID="aggregated-day-view-loading">
         <SkeletonPulse className="gap-2" nativeID="aggregated-day-view-loading-pulse" testID="aggregated-day-view-loading-pulse">
           {[0, 1, 2, 3].map((index) => (
             <SkeletonBlock
@@ -22,7 +22,7 @@ export function AggregatedDayView({ assignments, loading, onSelectAssignment }) 
   }
 
   return (
-    <View className="rounded-2xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-surface" nativeID="aggregated-day-view" testID="aggregated-day-view">
+    <View className="rounded-2xl border border-line-light bg-surface-light p-2 dark:border-slate-700 dark:bg-surface" nativeID="aggregated-day-view" testID="aggregated-day-view">
       <DayGrid aggregated assignments={assignments} onSelectAssignment={onSelectAssignment} />
     </View>
   );

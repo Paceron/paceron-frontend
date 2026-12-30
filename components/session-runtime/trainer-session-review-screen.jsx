@@ -36,7 +36,7 @@ import { PageReveal } from '../shared/page-reveal.jsx';
 // acceso directo a asistencia -- sin esto, el entrenador tenía que ir al
 // módulo de asistencia general y volver a elegir equipo/grupo/sesión a mano.
 const STATUS_META = {
-  none: { label: 'Sin unirse', bg: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-200' },
+  none: { label: 'Sin unirse', bg: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-200' },
   wip: { label: 'Sin cerrar', bg: 'bg-amber-300', text: 'text-amber-950' },
   finished: { label: 'Completado', bg: 'bg-emerald-500', text: 'text-white' },
   interrupted: { label: 'Interrumpido', bg: 'bg-red-500', text: 'text-white' },
@@ -48,9 +48,9 @@ function ParticipantRow({ participant, idPrefix, onPress }) {
   const rowId = `${idPrefix}-participant-${participant.userId}`;
   const statusLoading = Boolean(participant.statusLoading);
   return (
-    <Pressable className={`flex-row items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-transparent dark:bg-surface-2 ${statusLoading ? 'opacity-60' : ''}`} disabled={statusLoading} nativeID={rowId} onPress={onPress} testID={rowId}>
+    <Pressable className={`flex-row items-center gap-2.5 rounded-xl border border-line-light bg-surface-light-2 p-2.5 dark:border-transparent dark:bg-surface-2 ${statusLoading ? 'opacity-60' : ''}`} disabled={statusLoading} nativeID={rowId} onPress={onPress} testID={rowId}>
       <ParticipantAvatar color={colorForUserId(participant.userId)} idPrefix={rowId} name={participant.name} photoUrl={participant.photoUrl} size={36} />
-      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
+      <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
         {participant.name}
       </Text>
       {statusLoading ? (
@@ -151,18 +151,18 @@ function TrainerSessionReviewScreenContent() {
   return (
     <View className="flex-1 bg-paper dark:bg-ink" nativeID="trainer-session-review-screen-root" testID="trainer-session-review-screen-root">
       <PageReveal idPrefix="trainer-session-review-page-reveal">
-      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="trainer-session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined} testID="trainer-session-review-screen-scroll">
+      <ScrollView className="flex-1" contentContainerClassName={`px-4 py-6 ${isWeb ? 'items-center' : ''}`} nativeID="trainer-session-review-screen-scroll" refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined} testID="trainer-session-review-screen-scroll">
       <ScreenCard nativeID="trainer-session-review-screen-container" testID="trainer-session-review-screen-container">
         <View className="flex-row items-center justify-between" nativeID="trainer-session-review-screen-header-row" testID="trainer-session-review-screen-header-row">
           <ScreenBackButton idPrefix="trainer-session-review-screen-back" onPress={handleDone} />
           <Pressable
-            className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
+            className="h-9 flex-row items-center gap-1.5 rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700"
             nativeID="trainer-session-review-screen-attendance-button"
             onPress={() => setAttendanceVisible(true)}
             testID="trainer-session-review-screen-attendance-button"
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={18} />
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-review-screen-attendance-button-label" testID="trainer-session-review-screen-attendance-button-label">
+            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="trainer-session-review-screen-attendance-button-label" testID="trainer-session-review-screen-attendance-button-label">
               Asistencia
             </Text>
           </Pressable>
@@ -175,10 +175,10 @@ function TrainerSessionReviewScreenContent() {
               Sesión finalizada
             </Text>
           </View>
-          <Text className="text-base text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-date" testID="trainer-session-review-screen-date">
+          <Text className="text-base text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-date" testID="trainer-session-review-screen-date">
             {formatWeekdayLabel(pendingSession.date)}, {formatDisplayDate(pendingSession.date)}
           </Text>
-          <Text className="mt-1 text-center text-3xl text-slate-900 dark:text-white" nativeID="trainer-session-review-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="trainer-session-review-screen-title">
+          <Text className="mt-1 text-center text-3xl text-on-light dark:text-white" nativeID="trainer-session-review-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="trainer-session-review-screen-title">
             {pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
           </Text>
           {(pendingSession.teamName || pendingSession.groupName) && (
@@ -186,7 +186,7 @@ function TrainerSessionReviewScreenContent() {
               {pendingSession.teamName && (
                 <View className="flex-row items-center gap-1" nativeID="trainer-session-review-screen-team" testID="trainer-session-review-screen-team">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="trainer-session-review-screen-team-label" testID="trainer-session-review-screen-team-label">
+                  <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="trainer-session-review-screen-team-label" testID="trainer-session-review-screen-team-label">
                     {pendingSession.teamName}
                   </Text>
                 </View>
@@ -194,7 +194,7 @@ function TrainerSessionReviewScreenContent() {
               {pendingSession.groupName && (
                 <View className="flex-row items-center gap-1" nativeID="trainer-session-review-screen-group" testID="trainer-session-review-screen-group">
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="trainer-session-review-screen-group-label" testID="trainer-session-review-screen-group-label">
+                  <Text className="text-sm font-semibold text-muted-light dark:text-slate-300" nativeID="trainer-session-review-screen-group-label" testID="trainer-session-review-screen-group-label">
                     {pendingSession.groupName}
                   </Text>
                 </View>
@@ -208,8 +208,8 @@ function TrainerSessionReviewScreenContent() {
               onPress={() => openLocationInMaps(pendingSession.presencialLocation)}
               testID="trainer-session-review-screen-presencial-location"
             >
-              <MaterialCommunityIcons color={colors.primary} name="map-marker-outline" size={16} />
-              <Text className="text-sm font-semibold text-[#3c6b12] underline dark:text-primary" nativeID="trainer-session-review-screen-presencial-location-label" numberOfLines={1} testID="trainer-session-review-screen-presencial-location-label">
+              <MaterialCommunityIcons color={colors.accent} name="map-marker-outline" size={16} />
+              <Text className="text-sm font-semibold text-accent-deep underline dark:text-primary" nativeID="trainer-session-review-screen-presencial-location-label" numberOfLines={1} testID="trainer-session-review-screen-presencial-location-label">
                 {pendingSession.presencialLocation.label}
               </Text>
             </Pressable>
@@ -217,20 +217,20 @@ function TrainerSessionReviewScreenContent() {
         </View>
 
         <Pressable
-          className="mb-4 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3 active:opacity-80"
+          className="mb-4 flex-row items-center justify-center gap-2 rounded-full bg-primary py-3 active:bg-primary-press"
           nativeID="trainer-session-review-screen-feed-button"
           onPress={() => setFeedVisible(true)}
           testID="trainer-session-review-screen-feed-button"
         >
           <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={18} />
-          <Text className="text-sm font-bold uppercase tracking-wide text-[#111518]" nativeID="trainer-session-review-screen-feed-button-label" testID="trainer-session-review-screen-feed-button-label">
+          <Text className="text-sm font-bold text-on-primary" nativeID="trainer-session-review-screen-feed-button-label" testID="trainer-session-review-screen-feed-button-label">
             Ver registros ({feed.length})
           </Text>
         </Pressable>
 
         {trainerUser && (
           <View className="mb-4" nativeID="trainer-session-review-screen-trainer-container" testID="trainer-session-review-screen-trainer-container">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-trainer-label" testID="trainer-session-review-screen-trainer-label">
+            <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-trainer-label" testID="trainer-session-review-screen-trainer-label">
               Entrenador
             </Text>
             <TrainerCard idPrefix="trainer-session-review-screen-trainer-card" name={trainerUser.name} photoUrl={trainerUser.photoUrl} />
@@ -238,20 +238,20 @@ function TrainerSessionReviewScreenContent() {
         )}
 
         <View nativeID="trainer-session-review-screen-participants-container" testID="trainer-session-review-screen-participants-container">
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-participants-label" testID="trainer-session-review-screen-participants-label">
+          <Text className="mb-2 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-label" testID="trainer-session-review-screen-participants-label">
             Participantes ({attendedCount}/{sortedParticipants.length})
           </Text>
           <View className="gap-2" nativeID="trainer-session-review-screen-participants-list" testID="trainer-session-review-screen-participants-list">
             {rosterLoading ? (
               <View className="flex-row items-center gap-2 py-2" nativeID="trainer-session-review-screen-participants-loading" testID="trainer-session-review-screen-participants-loading">
                 <ActivityIndicator color="#8cc63e" size="small" />
-                <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-participants-loading-label" testID="trainer-session-review-screen-participants-loading-label">
+                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-loading-label" testID="trainer-session-review-screen-participants-loading-label">
                   Cargando participantes…
                 </Text>
               </View>
             ) : null}
             {!rosterLoading && rosterError ? (
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-participants-error" testID="trainer-session-review-screen-participants-error">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-error" testID="trainer-session-review-screen-participants-error">
                 No pudimos cargar los participantes.
               </Text>
             ) : null}
@@ -259,7 +259,7 @@ function TrainerSessionReviewScreenContent() {
               <ParticipantRow idPrefix="trainer-session-review-screen" key={participant.userId} onPress={() => openAthleteReview(participant)} participant={participant} />
             ))}
             {!rosterLoading && !rosterError && !loading && sortedParticipants.length === 0 && (
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-session-review-screen-participants-empty" testID="trainer-session-review-screen-participants-empty">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="trainer-session-review-screen-participants-empty" testID="trainer-session-review-screen-participants-empty">
                 Sin participantes en este grupo.
               </Text>
             )}

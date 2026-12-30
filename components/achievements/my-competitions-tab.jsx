@@ -22,8 +22,8 @@ import { CompetitionsTabSkeleton } from './gamification-skeletons.jsx';
 const STATUS_TONE = {
   active: { label: 'Activa', bg: 'bg-primary-tint-subtle dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
   pending_approval: { label: 'Pendiente', bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400' },
-  finished: { label: 'Finalizada', bg: 'bg-slate-100 dark:bg-surface-2', text: 'text-slate-600 dark:text-slate-300' },
-  rejected: { label: 'Rechazada', bg: 'bg-slate-100 dark:bg-surface-2', text: 'text-slate-600 dark:text-slate-300' },
+  finished: { label: 'Finalizada', bg: 'bg-surface-light-2 dark:bg-surface-2', text: 'text-muted-light dark:text-slate-300' },
+  rejected: { label: 'Rechazada', bg: 'bg-surface-light-2 dark:bg-surface-2', text: 'text-muted-light dark:text-slate-300' },
 };
 
 function StatusBadge({ status }) {
@@ -39,13 +39,13 @@ function CompetitionRow({ competition, onPress }) {
   const colors = useThemeColors();
   const idPrefix = `my-competitions-tab-row-${competition.id}`;
   return (
-    <View className="m-2 flex-row items-center justify-center gap-3 rounded-xl bg-slate-200/50 p-4 dark:bg-slate-800/60" nativeID={idPrefix} testID={idPrefix}>
+    <View className="m-2 flex-row items-center justify-center gap-3 rounded-xl bg-surface-light-2 p-4 dark:bg-slate-800/60" nativeID={idPrefix} testID={idPrefix}>
       <View className="flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
-        <Text className="font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={3} testID={`${idPrefix}-title`}>
+        <Text className="font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={3} testID={`${idPrefix}-title`}>
           {buildCompetitionTitle(competition)}
         </Text>
         <View className="flex-row items-center mt-2 gap-4" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-team`} numberOfLines={1} testID={`${idPrefix}-team`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-team`} numberOfLines={1} testID={`${idPrefix}-team`}>
             {competition.teamName}
           </Text>
           <StatusBadge status={competition.status} />
@@ -54,12 +54,12 @@ function CompetitionRow({ competition, onPress }) {
       <Pressable
         accessibilityLabel={`Ver ${buildCompetitionTitle(competition)} en el equipo`}
         accessibilityRole="button"
-        className="flex-row items-center rounded-full p-2 pl-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-surface-3"
+        className="flex-row items-center rounded-full p-2 pl-4 bg-surface-light-2 dark:bg-slate-900 hover:bg-surface-light-3 dark:hover:bg-surface-3"
         nativeID={`${idPrefix}-cta`}
         onPress={onPress}
         testID={`${idPrefix}-cta`}
       >
-        <Text className="text-xs font-bold text-slate-900 dark:text-slate-300" nativeID={`${idPrefix}-cta-label`} testID={`${idPrefix}-cta-label`}>Ver en el equipo</Text>
+        <Text className="text-xs font-bold text-on-light dark:text-slate-300" nativeID={`${idPrefix}-cta-label`} testID={`${idPrefix}-cta-label`}>Ver en el equipo</Text>
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
       </Pressable>
     </View>
@@ -122,18 +122,18 @@ export function MyCompetitionsTab() {
         <ErrorState idPrefix="my-competitions-tab-error" message="No pudimos cargar tus competencias." onRetry={refetch} />
       ) : visibleList.length === 0 ? (
         <View className="items-center gap-3 py-6" nativeID="my-competitions-tab-empty-state" testID="my-competitions-tab-empty-state">
-          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
             {EMPTY_MESSAGE[subTab]}
           </Text>
           <Pressable
             accessibilityRole="button"
-            className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+            className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
             nativeID="my-competitions-tab-empty-teams-button"
             onPress={() => router.push('/teams')}
             testID="my-competitions-tab-empty-teams-button"
           >
             <MaterialCommunityIcons color="#111518" name="account-group-outline" size={16} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="my-competitions-tab-empty-teams-label" testID="my-competitions-tab-empty-teams-label">
+            <Text className="text-xs font-semibold text-on-primary" nativeID="my-competitions-tab-empty-teams-label" testID="my-competitions-tab-empty-teams-label">
               Ver mis equipos
             </Text>
           </Pressable>

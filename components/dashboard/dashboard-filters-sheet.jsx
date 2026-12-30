@@ -27,7 +27,7 @@ export function DashboardFiltersSheet({ visible, onClose, children, id = 'dashbo
           testID={`${id}-backdrop`}
         />
         <SafeAreaView
-          className="overflow-hidden rounded-t-3xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface"
+          className="overflow-hidden rounded-t-3xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface"
           edges={['bottom']}
           nativeID={`${id}-sheet`}
           style={{ maxHeight: '92%' }}
@@ -40,19 +40,19 @@ export function DashboardFiltersSheet({ visible, onClose, children, id = 'dashbo
             testID={`${id}-keyboard-avoiding`}
           >
             <View className="items-center pb-2 pt-3" nativeID={`${id}-handle-slot`} testID={`${id}-handle-slot`}>
-              <View className="h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-600" nativeID={`${id}-handle`} testID={`${id}-handle`} />
+              <View className="h-1 w-10 rounded-full bg-surface-light-3 dark:bg-slate-600" nativeID={`${id}-handle`} testID={`${id}-handle`} />
             </View>
-            <View className="flex-row items-center justify-between border-b border-slate-200 px-4 pb-3 dark:border-slate-700" nativeID={`${id}-header`} testID={`${id}-header`}>
+            <View className="flex-row items-center justify-between border-b border-line-light px-4 pb-3 dark:border-slate-700" nativeID={`${id}-header`} testID={`${id}-header`}>
               <View className="flex-row items-center gap-2" nativeID={`${id}-title-row`} testID={`${id}-title-row`}>
-                <MaterialCommunityIcons color={colors.primary} name="filter-variant" size={19} />
-                <Text className="text-base font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+                <MaterialCommunityIcons color={colors.accent} name="filter-variant" size={19} />
+                <Text className="text-base font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
                   Filtros de rendimiento
                 </Text>
               </View>
               <Pressable
                 accessibilityLabel="Cerrar filtros"
                 accessibilityRole="button"
-                className="h-11 w-11 items-center justify-center rounded-full active:bg-slate-100 dark:active:bg-slate-800"
+                className="h-11 w-11 items-center justify-center rounded-full active:bg-surface-light-3 dark:active:bg-slate-800"
                 hitSlop={4}
                 nativeID={`${id}-close`}
                 onPress={onClose}

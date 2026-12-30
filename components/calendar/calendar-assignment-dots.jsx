@@ -53,7 +53,7 @@ export function CalendarAssignmentDots({ assignments, idPrefix, dotSize = 10, ic
       ))}
       {overflowCount > 0 && (
         <Text
-          className="text-[9px] font-semibold text-slate-500 dark:text-slate-400"
+          className="text-[11px] font-semibold text-muted-light dark:text-slate-400"
           nativeID={`${idPrefix}-overflow`}
           testID={`${idPrefix}-overflow`}
         >

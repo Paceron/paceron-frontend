@@ -11,7 +11,7 @@ const TONE_CLASSES = {
   success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   warning: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
   danger: 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300',
-  neutral: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+  neutral: 'bg-surface-light-2 text-muted-light dark:bg-slate-800 dark:text-slate-300',
 };
 
 // Tabular para que los importes de la tabla queden alineados.
@@ -34,14 +34,14 @@ function ReceiptButton({ payment, id, onReceipt, busy, compact = false }) {
   return (
     <Pressable
       accessibilityLabel="Descargar comprobante en PDF"
-      className="flex-row items-center gap-1 self-start rounded-full border border-slate-200 px-2.5 py-1 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+      className="flex-row items-center gap-1 self-start rounded-xl border border-line-light px-2.5 py-1 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
       disabled={busy}
       nativeID={`${id}-receipt-button`}
       onPress={() => onReceipt(payment)}
       testID={`${id}-receipt-button`}
     >
-      {busy ? <ActivityIndicator color={colors.primary} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="file-pdf-box" size={16} />}
-      <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${id}-receipt-button-label`} testID={`${id}-receipt-button-label`}>
+      {busy ? <ActivityIndicator color={colors.accent} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="file-pdf-box" size={16} />}
+      <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-receipt-button-label`} testID={`${id}-receipt-button-label`}>
         {compact ? 'PDF' : 'Comprobante'}
       </Text>
     </Pressable>
@@ -108,7 +108,7 @@ function Cell({ column, id, children }) {
 }
 
 function CellText({ id, children, strong = false, muted = false, compact = false, lines = 1 }) {
-  const tone = muted ? 'text-slate-500 dark:text-slate-400' : strong ? 'font-semibold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200';
+  const tone = muted ? 'text-muted-light dark:text-slate-400' : strong ? 'font-semibold text-on-light dark:text-white' : 'text-on-light dark:text-slate-200';
   return (
     <Text className={`${compact ? 'text-xs' : 'text-sm'} ${tone}`} nativeID={id} numberOfLines={lines} style={TABULAR} testID={id}>
       {children}
@@ -118,7 +118,7 @@ function CellText({ id, children, strong = false, muted = false, compact = false
 
 function WideRow({ id, columns, content, compact = false }) {
   return (
-    <View className={`flex-row items-center border-b border-slate-200/50 dark:border-slate-700/50 ${compact ? 'gap-2 px-3 py-2.5' : 'gap-3 px-4 py-3'}`} nativeID={id} testID={id}>
+    <View className={`flex-row items-center border-b border-line-light dark:border-slate-700/50 ${compact ? 'gap-2 px-3 py-2.5' : 'gap-3 px-4 py-3'}`} nativeID={id} testID={id}>
       {columns.map((column) => (
         <Cell key={column.key} column={column} id={id}>{content[column.key]}</Cell>
       ))}
@@ -163,7 +163,7 @@ function ReceivedRow({ payment, isWide, id, date }) {
         payer: (
           <View className="w-full" nativeID={`${id}-payer`} testID={`${id}-payer`}>
             <CellText compact id={`${id}-payer-text`} strong>{payer}</CellText>
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-detail-text`} numberOfLines={1} testID={`${id}-detail-text`}>{detail}</Text>
+            <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-detail-text`} numberOfLines={1} testID={`${id}-detail-text`}>{detail}</Text>
           </View>
         ),
         status,
@@ -203,7 +203,7 @@ function HistoryRow({ payment, isWide, id, date, onReceipt, busy }) {
         detail: (
           <View className="w-full" nativeID={`${id}-detail`} testID={`${id}-detail`}>
             <CellText compact id={`${id}-detail-text`} lines={4} strong>{detail}</CellText>
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-subtitle`} numberOfLines={2} testID={`${id}-subtitle`}>
+            <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} numberOfLines={2} testID={`${id}-subtitle`}>
               {`${paymentTypeLabel(payment.type)} · ${method}`}
             </Text>
           </View>

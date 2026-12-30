@@ -85,24 +85,24 @@ export function TrainerHomeKpisCard() {
 
   return (
     <View
-      className="relative mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface"
+      className="relative mb-3 rounded-2xl bg-surface-light p-4 dark:bg-surface"
       nativeID="trainer-home-kpis-card"
       style={{ position: 'relative', zIndex: openTooltip ? OPEN_TOOLTIP_CARD_Z_INDEX : 0 }}
       testID="trainer-home-kpis-card"
     >
       <View className="mb-2 flex-row items-center gap-2" nativeID="trainer-home-kpis-header" testID="trainer-home-kpis-header">
         <MaterialCommunityIcons color="#8cc63e" name="chart-box-outline" size={18} />
-        <Text className="flex-1 text-base font-bold text-slate-900 dark:text-white" nativeID="trainer-home-kpis-heading" testID="trainer-home-kpis-heading">
+        <Text className="flex-1 text-base font-bold text-on-light dark:text-white" nativeID="trainer-home-kpis-heading" testID="trainer-home-kpis-heading">
           Resumen de tus equipos
         </Text>
         {refreshing && data ? (
-          <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID="trainer-home-kpis-refreshing" testID="trainer-home-kpis-refreshing">
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID="trainer-home-kpis-refreshing" testID="trainer-home-kpis-refreshing">
             Actualizando…
           </Text>
         ) : null}
       </View>
 
-      <Text className="mb-2 text-sm font-semibold text-slate-900 dark:text-white" nativeID="trainer-home-kpis-period-title" testID="trainer-home-kpis-period-title">
+      <Text className="mb-2 text-sm font-semibold text-on-light dark:text-white" nativeID="trainer-home-kpis-period-title" testID="trainer-home-kpis-period-title">
         {title}
       </Text>
       <View className="mb-2 self-start" nativeID="trainer-home-kpis-period-selector" testID="trainer-home-kpis-period-selector">
@@ -126,16 +126,16 @@ export function TrainerHomeKpisCard() {
       </View>
 
       {resolvedError ? (
-        <View className="mt-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/40 dark:bg-red-950/20" nativeID="trainer-home-kpis-error" testID="trainer-home-kpis-error">
-          <Text className="text-sm font-semibold text-red-800 dark:text-red-300" nativeID="trainer-home-kpis-error-title" testID="trainer-home-kpis-error-title">
+        <View className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/40 dark:bg-rose-950/20" nativeID="trainer-home-kpis-error" testID="trainer-home-kpis-error">
+          <Text className="text-sm font-semibold text-rose-800 dark:text-rose-300" nativeID="trainer-home-kpis-error-title" testID="trainer-home-kpis-error-title">
             No pudimos cargar el resumen
           </Text>
-          <Text className="mt-1 text-sm leading-5 text-red-700 dark:text-red-300" nativeID="trainer-home-kpis-error-message" testID="trainer-home-kpis-error-message">
+          <Text className="mt-1 text-sm leading-5 text-rose-700 dark:text-rose-300" nativeID="trainer-home-kpis-error-message" testID="trainer-home-kpis-error-message">
             {resolvedError.message}
           </Text>
           {resolvedError.retryable ? (
-            <Pressable accessibilityRole="button" className="mt-3 h-11 items-center justify-center self-start rounded-full bg-primary px-5 active:opacity-80" nativeID="trainer-home-kpis-retry" onPress={() => refetch()} testID="trainer-home-kpis-retry">
-              <Text className="text-sm font-semibold text-[#111518]" nativeID="trainer-home-kpis-retry-label" testID="trainer-home-kpis-retry-label">Reintentar</Text>
+            <Pressable accessibilityRole="button" className="mt-3 h-11 items-center justify-center self-start rounded-xl bg-primary px-5 active:bg-primary-press" nativeID="trainer-home-kpis-retry" onPress={() => refetch()} testID="trainer-home-kpis-retry">
+              <Text className="text-sm font-semibold text-on-primary" nativeID="trainer-home-kpis-retry-label" testID="trainer-home-kpis-retry-label">Reintentar</Text>
             </Pressable>
           ) : null}
         </View>
@@ -155,7 +155,7 @@ export function TrainerHomeKpisCard() {
 
           <View className="mb-1 mt-4 flex-row items-center gap-2" nativeID="trainer-home-kpis-structure-heading-row" testID="trainer-home-kpis-structure-heading-row">
             <MaterialCommunityIcons color="#8cc63e" name="account-multiple-outline" size={15} />
-            <Text className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="trainer-home-kpis-structure-heading" testID="trainer-home-kpis-structure-heading">
+            <Text className="text-xs font-bold text-muted-light dark:text-slate-400" nativeID="trainer-home-kpis-structure-heading" testID="trainer-home-kpis-structure-heading">
               Tu estructura actual
             </Text>
           </View>

@@ -45,7 +45,7 @@ export function CheckoutWebPage() {
     return (
       <View className="flex-1 items-center justify-center bg-paper p-6 dark:bg-ink" nativeID="checkout-page-no-session" testID="checkout-page-no-session">
         <ScreenCard nativeID="checkout-page-no-session-container" testID="checkout-page-no-session-container">
-          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="checkout-page-no-session-label" testID="checkout-page-no-session-label">
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkout-page-no-session-label" testID="checkout-page-no-session-label">
             No pudimos validar tu sesión. Cerrá esta ventana e intentá de nuevo.
           </Text>
         </ScreenCard>

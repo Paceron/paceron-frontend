@@ -59,7 +59,7 @@ function ExerciseMenuButton({ exercise, onOpenMenu, containerRef }) {
       <Pressable
         ref={ref}
         accessibilityLabel="Más opciones"
-        className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
+        className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
         nativeID={`exercise-catalog-row-${exercise.id}-menu-toggle`}
         onPress={handlePress}
         testID={`exercise-catalog-row-${exercise.id}-menu-toggle`}
@@ -74,33 +74,33 @@ function ExerciseActionsMenu({ exercise, onEdit, onClone, onDelete }) {
   const colors = useThemeColors();
 
   return (
-    <View className="w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="exercise-catalog-menu-panel" testID="exercise-catalog-menu-panel">
+    <View className="w-48 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="exercise-catalog-menu-panel" testID="exercise-catalog-menu-panel">
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-edit"
         onPress={() => onEdit(exercise)}
         testID="exercise-catalog-menu-edit"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="exercise-catalog-menu-edit-label" testID="exercise-catalog-menu-edit-label">Editar</Text>
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercise-catalog-menu-edit-label" testID="exercise-catalog-menu-edit-label">Editar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-clone"
         onPress={() => onClone(exercise)}
         testID="exercise-catalog-menu-clone"
       >
         <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="exercise-catalog-menu-clone-label" testID="exercise-catalog-menu-clone-label">Clonar</Text>
+        <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercise-catalog-menu-clone-label" testID="exercise-catalog-menu-clone-label">Clonar</Text>
       </Pressable>
       <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+        className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
         nativeID="exercise-catalog-menu-delete"
         onPress={() => onDelete(exercise)}
         testID="exercise-catalog-menu-delete"
       >
         <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-        <Text className="text-sm text-red-600 dark:text-red-400" nativeID="exercise-catalog-menu-delete-label" testID="exercise-catalog-menu-delete-label">Eliminar</Text>
+        <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="exercise-catalog-menu-delete-label" testID="exercise-catalog-menu-delete-label">Eliminar</Text>
       </Pressable>
     </View>
   );
@@ -122,7 +122,7 @@ function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, 
 
   return (
     <View
-      className={`gap-2 rounded-xl border p-3 ${selected ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900'}`}
+      className={`gap-2 rounded-xl border p-3 ${selected ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900'}`}
       nativeID={idPrefix}
       style={{ width }}
       testID={idPrefix}
@@ -150,10 +150,10 @@ function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, 
       </View>
 
       <View nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
+        <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
           {exercise.name}
         </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
           {statLine || meta.label}
         </Text>
       </View>
@@ -164,7 +164,7 @@ function ExerciseRow({ exercise, usedIn, onOpenMenu, onShowUsage, containerRef, 
         onPress={() => onShowUsage(exercise, usedIn)}
         testID={`${idPrefix}-usage-button`}
       >
-        <Text className={`text-xs ${usedIn.length > 0 ? 'font-semibold text-[#3c6b12] underline dark:text-primary' : 'text-slate-500 dark:text-slate-400'}`} nativeID={`${idPrefix}-usage-label`} testID={`${idPrefix}-usage-label`}>
+        <Text className={`text-xs ${usedIn.length > 0 ? 'font-semibold text-accent-deep underline dark:text-primary' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-usage-label`} testID={`${idPrefix}-usage-label`}>
           Usado en {usedIn.length} {usedIn.length === 1 ? 'sesión' : 'sesiones'}
         </Text>
       </Pressable>
@@ -325,7 +325,7 @@ export function ExercisesCatalogTab() {
       <SectionCard
         headerRight={selectedIds.size > 0 ? (
           <View className="flex-row items-center gap-2" nativeID="exercises-catalog-bulk-bar" testID="exercises-catalog-bulk-bar">
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="exercises-catalog-bulk-count" testID="exercises-catalog-bulk-count">
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="exercises-catalog-bulk-count" testID="exercises-catalog-bulk-count">
               {selectedIds.size} seleccionado{selectedIds.size === 1 ? '' : 's'}
             </Text>
             <Pressable
@@ -343,7 +343,7 @@ export function ExercisesCatalogTab() {
             onPress={handleToggleSelectionMode}
             testID="exercises-catalog-cancel-selection-button"
           >
-            <Text className="text-sm font-semibold text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-cancel-selection-button-label" testID="exercises-catalog-cancel-selection-button-label">Cancelar</Text>
+            <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="exercises-catalog-cancel-selection-button-label" testID="exercises-catalog-cancel-selection-button-label">Cancelar</Text>
           </Pressable>
         ) : (
           <View className="flex-row items-center gap-3" nativeID="exercises-catalog-header-actions" testID="exercises-catalog-header-actions">
@@ -352,12 +352,12 @@ export function ExercisesCatalogTab() {
               onPress={handleToggleSelectionMode}
               testID="exercises-catalog-select-button"
             >
-              <Text className="text-sm font-semibold text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-select-button-label" testID="exercises-catalog-select-button-label">Seleccionar</Text>
+              <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="exercises-catalog-select-button-label" testID="exercises-catalog-select-button-label">Seleccionar</Text>
             </Pressable>
             <IconTooltip idPrefix="exercises-catalog-create-button-tooltip" label="Crear ejercicio">
               <Pressable
                 accessibilityLabel="Crear ejercicio"
-                className="rounded-full p-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+                className="rounded-full p-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
                 nativeID="exercises-catalog-create-button"
                 onPress={() => setModalExercise(null)}
                 testID="exercises-catalog-create-button"
@@ -381,18 +381,18 @@ export function ExercisesCatalogTab() {
           <ErrorState idPrefix="exercises-catalog-error" message="No pudimos cargar tus ejercicios." onRetry={() => Promise.all([refetchExercises(), refetchSessions()])} />
         ) : exercises.length === 0 ? (
           <View className="items-center gap-3 py-4" nativeID="exercises-catalog-empty-state" testID="exercises-catalog-empty-state">
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="exercises-catalog-empty" testID="exercises-catalog-empty">
               Todavía no creaste ningún ejercicio.
             </Text>
             <Pressable
               accessibilityRole="button"
-              className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
+              className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press"
               nativeID="exercises-catalog-empty-create-button"
               onPress={() => setModalExercise(null)}
               testID="exercises-catalog-empty-create-button"
             >
               <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="exercises-catalog-empty-create-label" testID="exercises-catalog-empty-create-label">
+              <Text className="text-xs font-semibold text-on-primary" nativeID="exercises-catalog-empty-create-label" testID="exercises-catalog-empty-create-label">
                 Crear ejercicio
               </Text>
             </Pressable>
@@ -403,10 +403,10 @@ export function ExercisesCatalogTab() {
                 "Buscar ejercicio" vive directamente como placeholder
                 adentro del campo, una sola línea en vez del frame con
                 label del patrón de TeamDetailScreen. */}
-            <View className="mb-4 h-11 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="exercises-catalog-search-row" testID="exercises-catalog-search-row">
+            <View className="mb-4 h-11 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="exercises-catalog-search-row" testID="exercises-catalog-search-row">
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
               <TextInput
-                className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+                className="flex-1 text-sm text-on-light outline-none dark:text-white"
                 nativeID="exercises-catalog-search-input"
                 onChangeText={setSearch}
                 placeholder="Buscar ejercicio"
@@ -417,7 +417,7 @@ export function ExercisesCatalogTab() {
             </View>
 
             {filteredExercises.length === 0 ? (
-              <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="exercises-catalog-no-matches" testID="exercises-catalog-no-matches">
+              <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="exercises-catalog-no-matches" testID="exercises-catalog-no-matches">
                 Ningún ejercicio coincide con la búsqueda.
               </Text>
             ) : (
@@ -473,33 +473,33 @@ export function ExercisesCatalogTab() {
         open={bulkMenuOpen}
       >
         {bulkMenuOpen && (
-          <View className="w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="exercises-catalog-bulk-menu-panel" testID="exercises-catalog-bulk-menu-panel">
+          <View className="w-56 overflow-hidden rounded-xl border border-line-light bg-surface-light py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="exercises-catalog-bulk-menu-panel" testID="exercises-catalog-bulk-menu-panel">
             <Pressable
-              className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               nativeID="exercises-catalog-bulk-clone"
               onPress={handleBulkClone}
               testID="exercises-catalog-bulk-clone"
             >
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="content-copy" size={16} />
-              <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="exercises-catalog-bulk-clone-label" testID="exercises-catalog-bulk-clone-label">Clonar</Text>
+              <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercises-catalog-bulk-clone-label" testID="exercises-catalog-bulk-clone-label">Clonar</Text>
             </Pressable>
             <Pressable
-              className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="flex-row items-center gap-2 px-3 py-2 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               nativeID="exercises-catalog-bulk-attach"
               onPress={() => { setBulkMenuOpen(false); setAttachPickerVisible(true); }}
               testID="exercises-catalog-bulk-attach"
             >
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-plus-outline" size={16} />
-              <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="exercises-catalog-bulk-attach-label" testID="exercises-catalog-bulk-attach-label">Adjuntar a sesión existente</Text>
+              <Text className="text-sm text-on-light dark:text-slate-200" nativeID="exercises-catalog-bulk-attach-label" testID="exercises-catalog-bulk-attach-label">Adjuntar a sesión existente</Text>
             </Pressable>
             <Pressable
-              className="flex-row items-center gap-2 px-3 py-2 hover:bg-red-50 active:opacity-70 dark:hover:bg-red-900/20"
+              className="flex-row items-center gap-2 px-3 py-2 hover:bg-rose-50 active:opacity-70 dark:hover:bg-rose-900/20"
               nativeID="exercises-catalog-bulk-delete"
               onPress={() => { setBulkMenuOpen(false); setBulkDeleteVisible(true); }}
               testID="exercises-catalog-bulk-delete"
             >
               <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-              <Text className="text-sm text-red-600 dark:text-red-400" nativeID="exercises-catalog-bulk-delete-label" testID="exercises-catalog-bulk-delete-label">Eliminar</Text>
+              <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="exercises-catalog-bulk-delete-label" testID="exercises-catalog-bulk-delete-label">Eliminar</Text>
             </Pressable>
           </View>
         )}

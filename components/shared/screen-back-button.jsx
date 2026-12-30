@@ -20,7 +20,7 @@ export function ScreenBackButton({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      className={`h-9 flex-row items-center gap-1.5 self-start rounded-full py-1 pr-2 active:opacity-70 ${className}`}
+      className={`h-9 flex-row items-center gap-1.5 self-start rounded-xl py-1 pr-2 active:opacity-70 ${className}`}
       hitSlop={6}
       nativeID={`${idPrefix}-button`}
       onPress={handlePress}
@@ -28,7 +28,7 @@ export function ScreenBackButton({
     >
       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={iconSize} />
       <Text
-        className="text-sm font-semibold text-slate-700 dark:text-slate-200"
+        className="text-sm font-semibold text-on-light dark:text-slate-200"
         nativeID={`${idPrefix}-label`}
         testID={`${idPrefix}-label`}
       >

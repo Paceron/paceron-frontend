@@ -689,7 +689,7 @@ export function DashboardScreen({ teamId }) {
                         <QualityBanner id="dashboard-quality-banner" quality={summary.data_quality} />
                       </View>
                     ) : (
-                      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="dashboard-quality-empty" testID="dashboard-quality-empty">
+                      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="dashboard-quality-empty" testID="dashboard-quality-empty">
                         Sin avisos de calidad en el período.
                       </Text>
                     )}

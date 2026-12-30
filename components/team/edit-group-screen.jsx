@@ -69,16 +69,16 @@ function EditGroupScreenContent({ teamId, groupId }) {
   if (!team || !group) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="edit-group-not-found" testID="edit-group-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="edit-group-not-found-label" testID="edit-group-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-group-not-found-label" testID="edit-group-not-found-label">
           No encontramos este grupo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="edit-group-not-found-back-button"
           onPress={() => guardedClose(() => router.back())}
           testID="edit-group-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-group-not-found-back-button-label" testID="edit-group-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="edit-group-not-found-back-button-label" testID="edit-group-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -118,14 +118,14 @@ function EditGroupScreenContent({ teamId, groupId }) {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="edit-group-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="edit-group-screen-scroll"
     >
       <ScreenCard nativeID="edit-group-screen-container" testID="edit-group-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="edit-group-screen-header" testID="edit-group-screen-header">
           <ScreenBackButton idPrefix="edit-group-screen-back" onPress={() => guardedClose(() => router.back())} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-group-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-group-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="edit-group-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-group-screen-title">
             Editar grupo
           </Text>
         </View>
@@ -135,7 +135,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
           <InputField dense label="Descripción del grupo (opcional)" multiline numberOfLines={2} onChange={setDescription} placeholder="Ej. Corredores con mayor volumen y ritmo." value={description} />
 
           <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 disabled:opacity-60"
+            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
             disabled={submitting}
             nativeID="edit-group-save-button"
             onPress={handleSubmit}
@@ -146,7 +146,7 @@ function EditGroupScreenContent({ teamId, groupId }) {
             ) : (
               <>
                 <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-group-save-button-label" testID="edit-group-save-button-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="edit-group-save-button-label" testID="edit-group-save-button-label">
                   Guardar cambios
                 </Text>
               </>

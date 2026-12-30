@@ -31,7 +31,7 @@ export function ParticipantAvatar({ name, photoUrl, color, size, idPrefix }) {
   }
   return (
     <View className="items-center justify-center bg-slate-500" nativeID={`${idPrefix}-avatar-initials`} style={circleStyle} testID={`${idPrefix}-avatar-initials`}>
-      <Text className="text-[10px] font-bold text-white" nativeID={`${idPrefix}-avatar-initials-label`} testID={`${idPrefix}-avatar-initials-label`}>
+      <Text className="text-[11px] font-bold text-white" nativeID={`${idPrefix}-avatar-initials-label`} testID={`${idPrefix}-avatar-initials-label`}>
         {initials}
       </Text>
     </View>

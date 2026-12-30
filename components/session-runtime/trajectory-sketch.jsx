@@ -43,7 +43,7 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
   if (!pointsCount) {
     return (
       <View className="mt-3" nativeID="session-review-trajectory" testID="session-review-trajectory">
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-trajectory-empty" testID="session-review-trajectory-empty">
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-trajectory-empty" testID="session-review-trajectory-empty">
           Esta serie se registró sin GPS, no hay trayectoria para dibujar.
         </Text>
       </View>
@@ -53,7 +53,7 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
   if (state.loading) {
     return (
       <View className="items-center justify-center py-6" nativeID="session-review-trajectory-loading" testID="session-review-trajectory-loading">
-        <ActivityIndicator color={colors.primary} size="small" />
+        <ActivityIndicator color={colors.accent} size="small" />
       </View>
     );
   }
@@ -61,7 +61,7 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
   if (state.error || !state.shape) {
     return (
       <View className="mt-3" nativeID="session-review-trajectory-error" testID="session-review-trajectory-error">
-        <Text className="text-xs text-amber-600 dark:text-amber-400" nativeID="session-review-trajectory-error-label" testID="session-review-trajectory-error-label">
+        <Text className="text-xs text-amber-700 dark:text-amber-400" nativeID="session-review-trajectory-error-label" testID="session-review-trajectory-error-label">
           No pudimos dibujar la trayectoria.
         </Text>
       </View>
@@ -73,7 +73,7 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
   return (
     <View className="mt-3" nativeID="session-review-trajectory" testID="session-review-trajectory">
       <View
-        className="self-start rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900/50"
+        className="self-start rounded-2xl border border-line-light bg-surface-light-2 dark:border-slate-700 dark:bg-slate-900/50"
         nativeID="session-review-trajectory-figure"
         testID="session-review-trajectory-figure"
       >
@@ -84,10 +84,10 @@ export function TrajectorySketch({ feedbackId, pointsCount }) {
         </Svg>
       </View>
       <View className="mt-2 gap-0.5" nativeID="session-review-trajectory-legend" testID="session-review-trajectory-legend">
-        <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID="session-review-trajectory-legend-start" testID="session-review-trajectory-legend-start">
+        <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID="session-review-trajectory-legend-start" testID="session-review-trajectory-legend-start">
           ● Inicio — ● Fin
         </Text>
-        <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID="session-review-trajectory-legend-dims" testID="session-review-trajectory-legend-dims">
+        <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID="session-review-trajectory-legend-dims" testID="session-review-trajectory-legend-dims">
           {formatMeters(metersWide)} × {formatMeters(metersTall)} · {pointCount} punto(s)
         </Text>
       </View>

@@ -38,18 +38,18 @@ export function LineChartTooltip({ id, point, unit, formatX, secondary }) {
       testID={`${id}-tooltip`}
     >
       <View
-        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 shadow-sm dark:border-slate-600 dark:bg-surface-2"
+        className="rounded-lg border border-line-light bg-surface-light px-2 py-1.5 dark:border-slate-600 dark:bg-surface-2"
         nativeID={`${id}-tooltip-box`}
         testID={`${id}-tooltip-box`}
       >
-        <Text className="text-[11px] font-medium text-slate-500 dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
+        <Text className="text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
           {formatX(point.label)}
         </Text>
-        <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-tooltip-value`} testID={`${id}-tooltip-value`}>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-tooltip-value`} testID={`${id}-tooltip-value`}>
           {formatMetric(point.value, unit)}
         </Text>
         {secondary && typeof secondary.value === 'number' ? (
-          <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-tooltip-secondary`} testID={`${id}-tooltip-secondary`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-tooltip-secondary`} testID={`${id}-tooltip-secondary`}>
             {`${secondary.name ?? 'Objetivo'}: ${formatMetric(secondary.value, unit)}`}
           </Text>
         ) : null}
@@ -117,7 +117,7 @@ export function LineChartHotspots({ id, points, width, plotHeight, onActive, onD
             height: 12,
             borderRadius: 6,
             borderWidth: 2,
-            borderColor: colors.primary,
+            borderColor: colors.accent,
           }}
           nativeID={`${id}-active-point`}
           testID={`${id}-active-point`}

@@ -20,10 +20,10 @@ export function CheckboxField({ checked, onChange, error, idPrefix, children }) 
         <View
           className={`h-5 w-5 items-center justify-center rounded border-2 ${
             checked
-              ? 'border-primary bg-primary'
+              ? 'border-accent-deep dark:border-primary bg-primary'
               : error
-                ? 'border-red-400 dark:border-red-800'
-                : 'border-slate-300 dark:border-slate-600'
+                ? 'border-rose-400 dark:border-rose-800'
+                : 'border-line-strong-light dark:border-slate-600'
           }`}
           nativeID={`${idPrefix}-box`}
           testID={`${idPrefix}-box`}
@@ -40,7 +40,7 @@ export function CheckboxField({ checked, onChange, error, idPrefix, children }) 
 
       {error ? (
         <Text
-          className="mt-1.5 text-xs text-red-600 dark:text-red-400"
+          className="mt-1.5 text-xs text-rose-700 dark:text-rose-400"
           nativeID={`${idPrefix}-error`}
           testID={`${idPrefix}-error`}
         >

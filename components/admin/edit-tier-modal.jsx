@@ -46,10 +46,10 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
   return (
     <Modal animationType="fade" nativeID="edit-tier-modal" onRequestClose={onCancel} testID="edit-tier-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="edit-tier-modal-backdrop" onPress={onCancel} testID="edit-tier-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="edit-tier-modal-card" onPress={() => {}} testID="edit-tier-modal-card">
+        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="edit-tier-modal-card" onPress={() => {}} testID="edit-tier-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-tier-modal-header" testID="edit-tier-modal-header">
-            <MaterialCommunityIcons color={colors.primary} name="tag-outline" size={20} />
-            <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="edit-tier-modal-title" testID="edit-tier-modal-title">
+            <MaterialCommunityIcons color={colors.accent} name="tag-outline" size={20} />
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="edit-tier-modal-title" testID="edit-tier-modal-title">
               Editar plan
             </Text>
           </View>
@@ -68,13 +68,13 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
             testID="edit-tier-modal-payment-required-checkbox"
           >
             <View
-              className={`h-5 w-5 items-center justify-center rounded border ${paymentRequired ? 'border-primary bg-primary' : 'border-slate-300 dark:border-slate-600'}`}
+              className={`h-5 w-5 items-center justify-center rounded border ${paymentRequired ? 'border-accent-deep dark:border-primary bg-primary' : 'border-line-strong-light dark:border-slate-600'}`}
               nativeID="edit-tier-modal-payment-required-checkbox-box"
               testID="edit-tier-modal-payment-required-checkbox-box"
             >
               {paymentRequired && <MaterialCommunityIcons color={colors.onPrimary} name="check-bold" size={14} />}
             </View>
-            <Text className="text-sm font-medium text-slate-900 dark:text-white" nativeID="edit-tier-modal-payment-required-label" testID="edit-tier-modal-payment-required-label">
+            <Text className="text-sm font-medium text-on-light dark:text-white" nativeID="edit-tier-modal-payment-required-label" testID="edit-tier-modal-payment-required-label">
               Requiere pago
             </Text>
           </Pressable>
@@ -84,28 +84,28 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
           )}
 
           <View className="mb-2 flex-row items-center justify-between" nativeID="edit-tier-modal-hierarchy-row" testID="edit-tier-modal-hierarchy-row">
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="edit-tier-modal-hierarchy-label" testID="edit-tier-modal-hierarchy-label">
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="edit-tier-modal-hierarchy-label" testID="edit-tier-modal-hierarchy-label">
               Orden jerárquico
             </Text>
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-tier-modal-hierarchy-value" testID="edit-tier-modal-hierarchy-value">
+            <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID="edit-tier-modal-hierarchy-value" testID="edit-tier-modal-hierarchy-value">
               {tier.hierarchy} (no editable acá)
             </Text>
           </View>
 
           <View className="mt-3 flex-row gap-3" nativeID="edit-tier-modal-actions" testID="edit-tier-modal-actions">
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={loading}
               nativeID="edit-tier-modal-cancel-button"
               onPress={onCancel}
               testID="edit-tier-modal-cancel-button"
             >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-tier-modal-cancel-label" testID="edit-tier-modal-cancel-label">
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="edit-tier-modal-cancel-label" testID="edit-tier-modal-cancel-label">
                 Cancelar
               </Text>
             </Pressable>
             <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-full ${canSubmit ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+              className={`h-11 flex-1 items-center justify-center rounded-xl ${canSubmit ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
               disabled={loading}
               nativeID="edit-tier-modal-confirm-button"
               onPress={handleSubmit}
@@ -115,7 +115,7 @@ export function EditTierModal({ visible, tier, loading, onCancel, onSave }) {
                 <ActivityIndicator color="#111518" size="small" />
               ) : (
                 <Text
-                  className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`text-sm font-semibold ${canSubmit ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
                   nativeID="edit-tier-modal-confirm-label"
                   testID="edit-tier-modal-confirm-label"
                 >

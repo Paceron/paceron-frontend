@@ -22,5 +22,5 @@ export const KIND_ORDER = ['training', 'other', 'cancelled'];
 export const KIND_CARD_CLASS = {
   training: 'border-green-200 bg-green-50 dark:border-green-700 dark:bg-green-900/30',
   other: 'border-amber-200 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/30',
-  cancelled: 'border-red-200 bg-red-50 dark:border-red-700 dark:bg-red-900/30',
+  cancelled: 'border-rose-200 bg-rose-50 dark:border-rose-700 dark:bg-rose-900/30',
 };

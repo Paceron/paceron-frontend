@@ -15,7 +15,7 @@ export function ErrorState({ idPrefix, message, onRetry, retrying = false }) {
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ busy: retrying, disabled: retrying }}
-          className="mt-3 h-9 flex-row items-center gap-1.5 rounded-full border border-rose-300 px-4 active:opacity-70 dark:border-rose-800"
+          className="mt-3 h-9 flex-row items-center gap-1.5 rounded-xl border border-rose-300 px-4 active:opacity-70 dark:border-rose-800"
           disabled={retrying}
           nativeID={`${idPrefix}-retry-button`}
           onPress={onRetry}

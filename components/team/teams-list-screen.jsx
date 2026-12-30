@@ -25,7 +25,7 @@ function TeamRow({ team, onPress, hasPendingRequests }) {
   const colors = useThemeColors();
   return (
     <Pressable
-      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+      className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3.5 hover:bg-surface-light-3 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
       nativeID={`teams-list-team-${team.id}`}
       onPress={onPress}
       testID={`teams-list-team-${team.id}`}
@@ -36,7 +36,7 @@ function TeamRow({ team, onPress, hasPendingRequests }) {
           <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID={`teams-list-team-${team.id}-pending-dot`} testID={`teams-list-team-${team.id}-pending-dot`} />
         )}
       </View>
-      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`teams-list-team-${team.id}-name`} testID={`teams-list-team-${team.id}-name`}>
+      <Text className="flex-1 text-sm font-semibold text-on-light dark:text-white" nativeID={`teams-list-team-${team.id}-name`} testID={`teams-list-team-${team.id}-name`}>
         {team.name}
       </Text>
       <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
@@ -74,14 +74,14 @@ function TeamsListScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="teams-list-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="teams-list-screen-scroll"
     >
       <ScreenCard nativeID="teams-list-screen-container" testID="teams-list-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="teams-list-screen-header" testID="teams-list-screen-header">
           <ScreenBackButton idPrefix="teams-list-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="flex-1 text-xl text-slate-900 dark:text-white" nativeID="teams-list-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="teams-list-screen-title">
+          <Text className="flex-1 text-xl text-on-light dark:text-white" nativeID="teams-list-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="teams-list-screen-title">
             Mis equipos
           </Text>
           {activeRole === 'runner' && (
@@ -120,7 +120,7 @@ function TeamsListScreenContent() {
               ))}
             </View>
           ) : myTeams.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="teams-list-empty" testID="teams-list-empty">
+            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="teams-list-empty" testID="teams-list-empty">
               {activeRole === 'trainer' ? 'Todavía no administrás ningún equipo.' : 'Todavía no participás de ningún equipo.'}
             </Text>
           ) : (

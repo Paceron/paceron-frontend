@@ -8,7 +8,7 @@ import { HERO_CONTENT, FEATURES, AI_PANEL_CONTENT, AUDIENCE_CARDS } from './land
 function FeatureItem({ icon, title, description, colors }) {
   return (
     <View
-      className="flex-row gap-4 rounded-2xl bg-slate-100 p-5 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
+      className="flex-row gap-4 rounded-2xl bg-surface-light-2 p-5 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
       nativeID={`home-web-narrow-screen-feature-card-${icon}`}
       testID={`home-web-narrow-screen-feature-card-${icon}`}
     >
@@ -17,7 +17,7 @@ function FeatureItem({ icon, title, description, colors }) {
         nativeID={`home-web-narrow-screen-feature-icon-${icon}`}
         testID={`home-web-narrow-screen-feature-icon-${icon}`}
       >
-        <MaterialCommunityIcons color={colors.primary} name={icon} size={20} />
+        <MaterialCommunityIcons color={colors.accent} name={icon} size={20} />
       </View>
       <View
         className="flex-1"
@@ -25,14 +25,14 @@ function FeatureItem({ icon, title, description, colors }) {
         testID={`home-web-narrow-screen-feature-copy-${icon}`}
       >
         <Text
-          className="mb-1 text-base font-bold text-slate-950 dark:text-white"
+          className="mb-1 text-base font-bold text-on-light dark:text-white"
           nativeID={`home-web-narrow-screen-feature-title-${icon}`}
           testID={`home-web-narrow-screen-feature-title-${icon}`}
         >
           {title}
         </Text>
         <Text
-          className="text-sm leading-5 text-slate-600 dark:text-slate-300"
+          className="text-sm leading-5 text-muted-light dark:text-slate-300"
           nativeID={`home-web-narrow-screen-feature-description-${icon}`}
           testID={`home-web-narrow-screen-feature-description-${icon}`}
         >
@@ -67,7 +67,7 @@ export function HomeWebNarrowScreen() {
         testID="home-web-narrow-screen-hero"
       >
         <View
-          className="mb-12 items-center p-8 rounded-full transition-all duration-500 bg-slate-100 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 shadow-md hover:shadow-2xl shadow-slate-600 dark:shadow-slate-500 hover:shadow-lime-600 dark:hover:shadow-lime-500"
+          className="mb-12 items-center p-8 rounded-full transition-all duration-500 bg-surface-light-2 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 hover:shadow-2xl dark:shadow-slate-500 hover:shadow-lime-600 dark:hover:shadow-lime-500"
           nativeID="home-web-narrow-screen-hero-brand"
           testID="home-web-narrow-screen-hero-brand"
         >
@@ -75,7 +75,7 @@ export function HomeWebNarrowScreen() {
         </View>
 
         <Text
-          className="mb-6 text-center text-[26px] font-bold leading-8 text-slate-950 dark:text-white"
+          className="mb-6 text-center text-[26px] font-bold leading-8 text-on-light dark:text-white"
           nativeID="home-web-narrow-screen-hero-title"
           testID="home-web-narrow-screen-hero-title"
         >
@@ -83,7 +83,7 @@ export function HomeWebNarrowScreen() {
         </Text>
 
         <Text
-          className="mb-10 text-center text-base leading-6 text-slate-600 dark:text-slate-300"
+          className="mb-10 text-center text-base leading-6 text-muted-light dark:text-slate-300"
           nativeID="home-web-narrow-screen-hero-description"
           testID="home-web-narrow-screen-hero-description"
         >
@@ -96,13 +96,13 @@ export function HomeWebNarrowScreen() {
           testID="home-web-narrow-screen-hero-actions"
         >
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary shadow-md hover:opacity-90 active:opacity-80"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
             nativeID="home-web-narrow-screen-hero-primary-cta"
             testID="home-web-narrow-screen-hero-primary-cta"
             onPress={() => router.push('/register')}
           >
             <Text
-              className="text-sm font-semibold uppercase tracking-wide text-[#111518]"
+              className="text-sm font-semibold text-on-primary"
               nativeID="home-web-narrow-screen-hero-primary-cta-label"
               testID="home-web-narrow-screen-hero-primary-cta-label"
             >
@@ -112,13 +112,13 @@ export function HomeWebNarrowScreen() {
           </Pressable>
 
           <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full shadow-md bg-slate-200 dark:bg-slate-700 hover:bg-slate-100 active:opacity-80 dark:hover:bg-surface-2"
+            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-surface-light-3 dark:bg-slate-700 hover:bg-surface-light-3 active:opacity-80 dark:hover:bg-surface-2"
             nativeID="home-web-narrow-screen-hero-secondary-cta"
             testID="home-web-narrow-screen-hero-secondary-cta"
             onPress={() => router.push('/login')}
           >
             <Text
-              className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200"
+              className="text-sm font-semibold text-on-light dark:text-slate-200"
               nativeID="home-web-narrow-screen-hero-secondary-cta-label"
               testID="home-web-narrow-screen-hero-secondary-cta-label"
             >
@@ -145,7 +145,7 @@ export function HomeWebNarrowScreen() {
         testID="home-web-narrow-screen-ai-panel"
       >
         <View
-          className="overflow-hidden rounded-2xl bg-slate-50 p-8 dark:bg-slate-800/60 hover:bg-green-50 dark:hover:bg-lime-900 transition-all"
+          className="overflow-hidden rounded-2xl bg-surface-light-2 p-8 dark:bg-slate-800/60 hover:bg-green-50 dark:hover:bg-lime-900 transition-all"
           nativeID="home-web-narrow-screen-ai-panel-card"
           testID="home-web-narrow-screen-ai-panel-card"
         >
@@ -154,9 +154,9 @@ export function HomeWebNarrowScreen() {
             nativeID="home-web-narrow-screen-ai-panel-badge"
             testID="home-web-narrow-screen-ai-panel-badge"
           >
-            <MaterialCommunityIcons color={colors.primary} name="creation" size={16} />
+            <MaterialCommunityIcons color={colors.accent} name="creation" size={16} />
             <Text
-              className="text-xs font-semibold uppercase tracking-wide text-[#3c6b12] dark:text-primary"
+              className="text-xs font-semibold text-accent-deep dark:text-primary"
               nativeID="home-web-narrow-screen-ai-panel-badge-label"
               testID="home-web-narrow-screen-ai-panel-badge-label"
             >
@@ -165,7 +165,7 @@ export function HomeWebNarrowScreen() {
           </View>
 
           <Text
-            className="mb-4 text-[26px] font-bold leading-8 text-slate-950 dark:text-white"
+            className="mb-4 text-[26px] font-bold leading-8 text-on-light dark:text-white"
             nativeID="home-web-narrow-screen-ai-panel-title"
             testID="home-web-narrow-screen-ai-panel-title"
           >
@@ -173,7 +173,7 @@ export function HomeWebNarrowScreen() {
           </Text>
 
           <Text
-            className="text-base leading-6 text-slate-600 dark:text-slate-300"
+            className="text-base leading-6 text-muted-light dark:text-slate-300"
             nativeID="home-web-narrow-screen-ai-panel-description"
             testID="home-web-narrow-screen-ai-panel-description"
           >
@@ -190,7 +190,7 @@ export function HomeWebNarrowScreen() {
         {AUDIENCE_CARDS.map((card) => (
           <View
             key={card.icon}
-            className="flex-1 rounded-2xl bg-slate-100 p-6 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
+            className="flex-1 rounded-2xl bg-surface-light-2 p-6 dark:bg-slate-900 hover:bg-lime-100 dark:hover:bg-lime-950 transition-all"
             nativeID={`home-web-narrow-screen-audience-card-${card.icon}`}
             testID={`home-web-narrow-screen-audience-card-${card.icon}`}
           >
@@ -200,10 +200,10 @@ export function HomeWebNarrowScreen() {
                 nativeID={`home-web-narrow-screen-audience-icon-${card.icon}`}
                 testID={`home-web-narrow-screen-audience-icon-${card.icon}`}
               >
-                <MaterialCommunityIcons color={colors.primary} name={card.icon} size={20} />
+                <MaterialCommunityIcons color={colors.accent} name={card.icon} size={20} />
               </View>
               <Text
-                className="m-2 ml-3 text-base font-bold text-slate-950 dark:text-white"
+                className="m-2 ml-3 text-base font-bold text-on-light dark:text-white"
                 nativeID={`home-web-narrow-screen-audience-title-${card.icon}`}
                 testID={`home-web-narrow-screen-audience-title-${card.icon}`}
               >
@@ -211,7 +211,7 @@ export function HomeWebNarrowScreen() {
               </Text>
             </View>
             <Text
-              className="text-sm leading-5 text-slate-600 dark:text-slate-300"
+              className="text-sm leading-5 text-muted-light dark:text-slate-300"
               nativeID={`home-web-narrow-screen-audience-description-${card.icon}`}
               testID={`home-web-narrow-screen-audience-description-${card.icon}`}
             >

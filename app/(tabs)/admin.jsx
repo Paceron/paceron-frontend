@@ -38,7 +38,7 @@ const ADMIN_TABS = [
 function ComingSoonTab({ idPrefix, label }) {
   return (
     <SectionCard icon="information-outline" scope={idPrefix} title={label}>
-      <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-coming-soon-text`} testID={`${idPrefix}-coming-soon-text`}>
+      <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-coming-soon-text`} testID={`${idPrefix}-coming-soon-text`}>
         Próximamente.
       </Text>
     </SectionCard>
@@ -64,15 +64,15 @@ function AdminPanelBody() {
         <View className="flex-row items-center justify-between" nativeID="admin-screen-header" testID="admin-screen-header">
           <View className="flex-row items-center gap-2" nativeID="admin-screen-header-title-group" testID="admin-screen-header-title-group">
             <MaterialCommunityIcons color="#4f46e5" name="shield-crown-outline" size={22} />
-            <Text className="text-xl font-bold text-slate-900 dark:text-white" nativeID="admin-screen-title" testID="admin-screen-title">Administración</Text>
+            <Text className="text-xl font-bold text-on-light dark:text-white" nativeID="admin-screen-title" testID="admin-screen-title">Administración</Text>
           </View>
           <Pressable
-            className="rounded-lg px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="rounded-lg px-3 py-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
             nativeID="admin-screen-exit-button"
             onPress={handleExit}
             testID="admin-screen-exit-button"
           >
-            <Text className="text-sm font-semibold text-slate-500 dark:text-slate-400" nativeID="admin-screen-exit-button-label" testID="admin-screen-exit-button-label">
+            <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="admin-screen-exit-button-label" testID="admin-screen-exit-button-label">
               Salir
             </Text>
           </Pressable>

@@ -61,30 +61,30 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
   };
 
   return (
-    <View className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
+    <View className="w-full max-w-md overflow-hidden rounded-xl border border-line-light bg-surface-light shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID={idPrefix} testID={idPrefix}>
       <View className={`p-3 ${KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other}`} nativeID={`${idPrefix}-content`} testID={`${idPrefix}-content`}>
         <View className="flex-row items-start gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          <Text className={`flex-1 text-sm font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
+          <Text className={`flex-1 text-sm font-bold text-on-light dark:text-white ${isCancelled ? 'line-through' : ''}`} nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>
             {title}
           </Text>
           <IconButton icon="close" idPrefix={`${idPrefix}-close`} label="Cerrar detalle" onPress={onClose} size={28} variant="neutral" />
         </View>
         {isCancelled && assignment.cancelledReason && (
-          <Text className="mt-1 text-xs text-red-700 dark:text-red-300" nativeID={`${idPrefix}-reason`} testID={`${idPrefix}-reason`}>
+          <Text className="mt-1 text-xs text-rose-700 dark:text-rose-300" nativeID={`${idPrefix}-reason`} testID={`${idPrefix}-reason`}>
             {assignment.cancelledReason}
           </Text>
         )}
         {!isCancelled && exerciseCount > 0 && (
-          <Text className="mt-0.5 text-xs text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-session-count`} testID={`${idPrefix}-session-count`}>
+          <Text className="mt-0.5 text-xs text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-session-count`} testID={`${idPrefix}-session-count`}>
             {exerciseCount} ejercicio{exerciseCount === 1 ? '' : 's'}
           </Text>
         )}
         {aggregated && (
           <View className="mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
-            <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
               {assignment.teamName}
             </Text>
-            <Text className="text-xs font-medium text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
+            <Text className="text-xs font-medium text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
               {assignment.groupName}
             </Text>
           </View>
@@ -92,15 +92,15 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
         {assignment.isPresencial && (
           <View className="mt-1.5 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
               {assignment.timeFrom}–{assignment.timeTo}
               {assignment.location?.label ? ` · ${assignment.location.label}` : ''}
             </Text>
           </View>
         )}
         {aggregated && assignment.presencialCollision && (
-          <View className="mt-2 rounded-lg bg-red-50 px-2 py-1.5 dark:bg-red-900/20" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
-            <Text className="text-[11px] font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-collision-label`} testID={`${idPrefix}-collision-label`}>
+          <View className="mt-2 rounded-lg bg-rose-50 px-2 py-1.5 dark:bg-rose-900/20" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
+            <Text className="text-[11px] font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-collision-label`} testID={`${idPrefix}-collision-label`}>
               Colisiona con {assignment.presencialCollision.conflicts.map((c) => `${c.group_name} (${c.team_name})`).join(', ')}
             </Text>
           </View>
@@ -118,14 +118,14 @@ function AssignmentDetailPanel({ assignment, aggregated, role, onClose, onReques
             <View className="px-2 py-1.5" nativeID={`${idPrefix}-start-session-slot`} testID={`${idPrefix}-start-session-slot`}>
               <StartSessionButton assignment={assignment} role="trainer" teamId={assignment.teamId} />
             </View>
-            <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
+            <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-surface-light-2 px-3 py-2 active:opacity-70 dark:bg-slate-800" nativeID={`${idPrefix}-edit`} onPress={handleEdit} testID={`${idPrefix}-edit`}>
               <MaterialCommunityIcons color="#64748b" name="pencil-outline" size={16} />
-              <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-edit-label`} testID={`${idPrefix}-edit-label`}>Editar</Text>
+              <Text className="text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-edit-label`} testID={`${idPrefix}-edit-label`}>Editar</Text>
             </Pressable>
             {!closed && (
-              <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-red-50 px-3 py-2 active:opacity-70 dark:bg-red-900/20" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
+              <Pressable accessibilityRole="button" className="flex-row items-center gap-2 rounded-lg bg-rose-50 px-3 py-2 active:opacity-70 dark:bg-rose-900/20" nativeID={`${idPrefix}-clear`} onPress={() => { onClose(); onRequestClear(assignment); }} testID={`${idPrefix}-clear`}>
                 <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-                <Text className="text-sm text-red-600 dark:text-red-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>Vaciar día</Text>
+                <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-clear-label`} testID={`${idPrefix}-clear-label`}>Vaciar día</Text>
               </Pressable>
             )}
             {isTraining && (
@@ -282,20 +282,20 @@ export function DayDetailModal({ visible, onClose, date, assignments, aggregated
       <View className="relative flex-1 items-center justify-center px-4" nativeID="day-detail-modal-overlay" testID="day-detail-modal-overlay">
         <Pressable className="absolute inset-0 bg-black/50" nativeID="day-detail-modal-backdrop" onPress={handleClose} testID="day-detail-modal-backdrop" />
         <View
-          className="relative max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+          className="relative max-h-[80%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
           nativeID="day-detail-modal-card"
           testID="day-detail-modal-card"
         >
           <View className="relative" nativeID="day-detail-modal-card-inner" testID="day-detail-modal-card-inner">
             <View className="mb-3 flex-row items-center justify-between gap-2" nativeID="day-detail-modal-header" testID="day-detail-modal-header">
-              <Text className="flex-1 text-lg font-bold text-slate-900 dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
+              <Text className="flex-1 text-lg font-bold text-on-light dark:text-white" nativeID="day-detail-modal-title" testID="day-detail-modal-title">
                 {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
               </Text>
               <IconButton icon="close" idPrefix="day-detail-modal-close" label="Cerrar" onPress={handleClose} size={36} variant="ghost" />
             </View>
             {loading ? (
               <View className="items-center justify-center py-6" nativeID="day-detail-modal-loading" testID="day-detail-modal-loading">
-                <ActivityIndicator color={colors.primary} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />
+                <ActivityIndicator color={colors.accent} nativeID="day-detail-modal-loading-indicator" testID="day-detail-modal-loading-indicator" />
               </View>
             ) : (
               <DayGrid aggregated={aggregated} assignments={assignments} onSelectAssignment={handleSelectAssignment} />

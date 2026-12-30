@@ -50,7 +50,7 @@ export function TeamGroupsSkeleton({ idPrefix = 'team-groups-skeleton' }) {
     <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>
       <View className="gap-2" nativeID={`${idPrefix}-rows`} testID={`${idPrefix}-rows`}>
         {[0, 1].map((i) => (
-          <View className="flex-row items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700" key={i} nativeID={`${idPrefix}-row-${i}`} testID={`${idPrefix}-row-${i}`}>
+          <View className="flex-row items-center gap-3 rounded-xl border border-line-light p-3 dark:border-slate-700" key={i} nativeID={`${idPrefix}-row-${i}`} testID={`${idPrefix}-row-${i}`}>
             <SkeletonBlock height={20} nativeID={`${idPrefix}-row-${i}-icon`} testID={`${idPrefix}-row-${i}-icon`} width={20} />
             <SkeletonBlock height={14} nativeID={`${idPrefix}-row-${i}-name`} testID={`${idPrefix}-row-${i}-name`} width="48%" />
           </View>

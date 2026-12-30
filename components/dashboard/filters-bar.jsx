@@ -16,7 +16,7 @@ import { DashboardDateField } from './dashboard-date-field.jsx';
 // rango ("Distancia", "Tiempo", "Fecha"), así que acá va chico y en gris para
 // que se lea la jerarquía (título → extremo) y para no competir con los rótulos
 // de los campos de arriba.
-const RANGE_SUBLABEL = 'mb-1 text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400';
+const RANGE_SUBLABEL = 'mb-1 text-[11px] text-muted-light dark:text-slate-400';
 
 // Los campos de la barra de filtros del dashboard, en el orden de la cascada:
 // Tipo → Ejercicio → Rangos → Fechas. Cada paso habilita al siguiente, y cada
@@ -313,14 +313,14 @@ export function FiltersBar({
         {hasActiveFilters ? (
           <Pressable
             accessibilityLabel="Limpiar los filtros"
-            className="h-9 flex-row items-center gap-1.5 rounded-full bg-slate-200 px-4 active:opacity-80 dark:bg-slate-700"
+            className="h-9 flex-row items-center gap-1.5 rounded-xl bg-surface-light-3 px-4 active:opacity-80 dark:bg-slate-700"
             nativeID={`${id}-clear`}
             onPress={onClear}
             testID={`${id}-clear`}
           >
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="broom" size={16} />
             <Text
-              className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200"
+              className="text-xs font-semibold text-on-light dark:text-slate-200"
               nativeID={`${id}-clear-label`}
               testID={`${id}-clear-label`}
             >
@@ -331,14 +331,14 @@ export function FiltersBar({
         <Pressable
           accessibilityLabel="Aplicar los filtros"
           accessibilityState={{ disabled: applyDisabled }}
-          className={`h-9 flex-row items-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80 ${applyDisabled ? 'opacity-50' : ''}`}
+          className={`h-9 flex-row items-center gap-1.5 rounded-xl bg-primary px-4 active:bg-primary-press ${applyDisabled ? 'opacity-50' : ''}`}
           disabled={applyDisabled}
           nativeID={`${id}-apply`}
           onPress={onApply}
           testID={`${id}-apply`}
         >
           <MaterialCommunityIcons color={colors.onPrimary} name="filter-check" size={16} />
-          <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${id}-apply-label`} testID={`${id}-apply-label`}>
+          <Text className="text-xs font-semibold text-on-primary" nativeID={`${id}-apply-label`} testID={`${id}-apply-label`}>
             Filtrar
           </Text>
         </Pressable>

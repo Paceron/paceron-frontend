@@ -32,14 +32,14 @@ function PendingInviteRow({ groupName, invite }) {
 
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+      className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`invite-pending-${slug}`}
       testID={`invite-pending-${slug}`}
     >
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`invite-pending-${slug}-email`} numberOfLines={1} testID={`invite-pending-${slug}-email`}>
+      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`invite-pending-${slug}-email`} numberOfLines={1} testID={`invite-pending-${slug}-email`}>
         {invite.email}
       </Text>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`invite-pending-${slug}-meta`} testID={`invite-pending-${slug}-meta`}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`invite-pending-${slug}-meta`} testID={`invite-pending-${slug}-meta`}>
         {groupName ? `${groupName} · ` : ''}Invitado {formatRelativeTime(invite.createdAt).toLowerCase()}
       </Text>
     </View>
@@ -84,16 +84,16 @@ function InviteTeamMembersScreenContent({ teamId }) {
   if (!team) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="invite-team-not-found" testID="invite-team-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="invite-team-not-found-label" testID="invite-team-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="invite-team-not-found-label" testID="invite-team-not-found-label">
           No encontramos este equipo.
         </Text>
         <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+          className="h-11 flex-row items-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
           nativeID="invite-team-not-found-back-button"
           onPress={() => guardedClose(() => router.back())}
           testID="invite-team-not-found-back-button"
         >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="invite-team-not-found-back-button-label" testID="invite-team-not-found-back-button-label">
+          <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-not-found-back-button-label" testID="invite-team-not-found-back-button-label">
             Volver
           </Text>
         </Pressable>
@@ -130,21 +130,21 @@ function InviteTeamMembersScreenContent({ teamId }) {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="invite-team-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="invite-team-screen-scroll"
     >
       <ScreenCard nativeID="invite-team-screen-container" testID="invite-team-screen-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="invite-team-screen-header" testID="invite-team-screen-header">
           <ScreenBackButton idPrefix="invite-team-screen-back" onPress={() => guardedClose(() => router.back())} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="invite-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="invite-team-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="invite-team-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="invite-team-screen-title">
             Invitar corredores
           </Text>
         </View>
 
         <SectionCard icon="email-check-outline" title="Solicitudes pendientes" variant="nested">
           {invitations.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="invite-pending-empty" testID="invite-pending-empty">
+            <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="invite-pending-empty" testID="invite-pending-empty">
               Todavía no invitaste a nadie a este equipo.
             </Text>
           ) : (
@@ -161,7 +161,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
             <IconTooltip idPrefix="invite-team-invite-add-button-tooltip" label="Invitar corredor">
               <Pressable
                 accessibilityLabel="Invitar corredor"
-                className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
+                className="rounded-full p-1.5 hover:bg-surface-light-3 dark:hover:bg-slate-800"
                 nativeID="invite-team-invite-add-button"
                 onPress={() => setInviteModalVisible(true)}
                 testID="invite-team-invite-add-button"
@@ -177,7 +177,7 @@ function InviteTeamMembersScreenContent({ teamId }) {
           <InvitedEmailsList groups={groups} onChange={setDraftInvites} value={draftInvites} />
 
           <Pressable
-            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 disabled:opacity-60"
+            className="mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
             disabled={sending}
             nativeID="invite-team-send-button"
             onPress={handleSendInvites}
@@ -186,14 +186,14 @@ function InviteTeamMembersScreenContent({ teamId }) {
             {sending ? (
               <>
                 <ActivityIndicator color={colors.onPrimary} size="small" />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="invite-team-send-button-progress" testID="invite-team-send-button-progress">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-send-button-progress" testID="invite-team-send-button-progress">
                   {sendProgress ? `Enviando ${sendProgress.current} de ${sendProgress.total}…` : 'Enviando…'}
                 </Text>
               </>
             ) : (
               <>
                 <MaterialCommunityIcons color={colors.onPrimary} name="send-outline" size={18} />
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="invite-team-send-button-label" testID="invite-team-send-button-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="invite-team-send-button-label" testID="invite-team-send-button-label">
                   Enviar invitaciones
                 </Text>
               </>

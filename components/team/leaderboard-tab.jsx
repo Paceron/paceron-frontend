@@ -36,8 +36,8 @@ function RankBadge({ rank }) {
   if (meta) return <MaterialCommunityIcons color={meta.color} name={meta.icon} size={20} />;
 
   return (
-    <View className="h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700" nativeID={idPrefix} testID={idPrefix}>
-      <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+    <View className="h-5 w-5 items-center justify-center rounded-full bg-surface-light-3 dark:bg-slate-700" nativeID={idPrefix} testID={idPrefix}>
+      <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
         {rank}
       </Text>
     </View>
@@ -52,8 +52,8 @@ function LeaderboardRow({ row, metric, idPrefix, accent = false, isRecord = fals
   const containerClass = isRecord
     ? 'border border-amber-200 bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/10'
     : accent
-    ? 'border-l-4 border-primary bg-primary-tint-subtle dark:bg-primary/10'
-    : 'bg-white dark:bg-surface';
+    ? 'border-l-4 border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10'
+    : 'bg-surface-light dark:bg-surface';
 
   return (
     <View className={`flex-row items-center gap-3 rounded-xl p-2 ${containerClass}`} nativeID={idPrefix} testID={idPrefix}>
@@ -61,15 +61,15 @@ function LeaderboardRow({ row, metric, idPrefix, accent = false, isRecord = fals
       <AvatarPicker accessibilityLabel={`Foto de ${row.name}`} idPrefix={`${idPrefix}-avatar`} initials={getUserInitials(row.name)} size={32} uri={row.avatarUrl} viewable />
       <View className="flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
         {isRecord && (
-          <Text className="text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-record-label`} testID={`${idPrefix}-record-label`}>
+          <Text className="text-[11px] font-semibold text-amber-700 dark:text-amber-400" nativeID={`${idPrefix}-record-label`} testID={`${idPrefix}-record-label`}>
             Récord del equipo
           </Text>
         )}
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
+        <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
           {row.name}
         </Text>
       </View>
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
+      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-value`} testID={`${idPrefix}-value`}>
         {formatMetricValue(metric, row.value)}
       </Text>
     </View>
@@ -173,11 +173,11 @@ export function LeaderboardTab({ teamId }) {
 
   return (
     <SectionCard icon="podium-gold" scope="leaderboard-tab-root" title="Leaderboard" variant="nested">
-      <View className="mb-3 flex-row items-center gap-2 p-1 rounded-2xl bg-slate-50 dark:bg-slate-800" nativeID="leaderboard-tab-header" testID="leaderboard-tab-header">
+      <View className="mb-3 flex-row items-center gap-2 p-1 rounded-2xl bg-surface-light-2 dark:bg-slate-800" nativeID="leaderboard-tab-header" testID="leaderboard-tab-header">
         <View className="flex-1 items-center" nativeID="leaderboard-tab-metric-wrap" testID="leaderboard-tab-metric-wrap">
           <ResponsiveSelectField className={fieldClassName} fixedWidth={fieldFixedWidth} hideErrorRow label="Métrica" onChange={setActiveMetric} options={METRIC_OPTIONS} outline required value={activeMetric} />
         </View>
-        <View className="h-6 w-px bg-slate-200 dark:bg-slate-700" nativeID="leaderboard-tab-header-divider" testID="leaderboard-tab-header-divider" />
+        <View className="h-6 w-px bg-surface-light-3 dark:bg-slate-700" nativeID="leaderboard-tab-header-divider" testID="leaderboard-tab-header-divider" />
         <View className="flex-1 items-center" nativeID="leaderboard-tab-period-wrap" testID="leaderboard-tab-period-wrap">
           <ResponsiveSelectField className={fieldClassName} fixedWidth={fieldFixedWidth} hideErrorRow label="Período" onChange={handlePeriodChange} options={PERIOD_OPTIONS} outline required value={period} />
         </View>
@@ -186,7 +186,7 @@ export function LeaderboardTab({ teamId }) {
       {hasConfirmedRange && (
         <View className="mb-3 flex-row items-center gap-2" nativeID="leaderboard-tab-range-chip" testID="leaderboard-tab-range-chip">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-range" size={14} />
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="leaderboard-tab-range-chip-label" testID="leaderboard-tab-range-chip-label">
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-range-chip-label" testID="leaderboard-tab-range-chip-label">
             {fromDate} – {toDate}
           </Text>
           <IconTooltip idPrefix="leaderboard-tab-range-edit-tooltip" label="Editar rango" position="bottom">
@@ -202,7 +202,7 @@ export function LeaderboardTab({ teamId }) {
         </View>
       )}
 
-      <View className="border-t border-slate-100 pt-3 dark:border-slate-800" nativeID="leaderboard-tab-body" testID="leaderboard-tab-body">
+      <View className="border-t border-line-light pt-3 dark:border-slate-800" nativeID="leaderboard-tab-body" testID="leaderboard-tab-body">
         {showLoading && (
           <SkeletonPulse className="gap-2" nativeID="leaderboard-tab-loading" testID="leaderboard-tab-loading">
             {[0, 1, 2, 3, 4].map((index) => (
@@ -216,7 +216,7 @@ export function LeaderboardTab({ teamId }) {
         )}
 
         {!showLoading && !visibleError && leaderboard && visibleRows.length === 0 && (
-          <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="leaderboard-tab-empty" testID="leaderboard-tab-empty">
+          <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="leaderboard-tab-empty" testID="leaderboard-tab-empty">
             Todavía no hay datos para esta métrica en este período.
           </Text>
         )}
@@ -230,7 +230,7 @@ export function LeaderboardTab({ teamId }) {
               <>
                 {showRankGap && (
                   <View className="items-center -m-2" nativeID="leaderboard-tab-rank-gap" testID="leaderboard-tab-rank-gap">
-                    <Text className="text-3xl leading-none tracking-widest text-slate-300 dark:text-slate-600" nativeID="leaderboard-tab-rank-gap-label" testID="leaderboard-tab-rank-gap-label">
+                    <Text className="text-3xl leading-none text-faint-light dark:text-slate-600" nativeID="leaderboard-tab-rank-gap-label" testID="leaderboard-tab-rank-gap-label">
                       ⋯
                     </Text>
                   </View>

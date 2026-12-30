@@ -3,9 +3,9 @@ import { SkeletonPulse } from '../shared/skeleton.jsx';
 
 const WEEK_DAYS = 7;
 const WEEKS = 6;
-const BLOCK = 'bg-slate-200 dark:bg-slate-700';
+const BLOCK = 'bg-surface-light-3 dark:bg-slate-700';
 
-export function CalendarLoadingSkeleton({ idPrefix = 'calendar-loading', surfaceClassName = 'bg-white dark:bg-surface' }) {
+export function CalendarLoadingSkeleton({ idPrefix = 'calendar-loading', surfaceClassName = 'bg-surface-light dark:bg-surface' }) {
   return (
     <View
       accessibilityLabel="Cargando calendario"

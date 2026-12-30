@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 const STYLE_BY_ROLE = {
   runner: { bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary', label: 'Corredor' },
-  trainer: { bg: 'bg-amber-500/15', text: 'text-amber-600 dark:text-amber-400', label: 'Entrenador' },
+  trainer: { bg: 'bg-amber-500/15', text: 'text-amber-700 dark:text-amber-400', label: 'Entrenador' },
 };
 
 const SIZE = {
@@ -12,8 +12,8 @@ const SIZE = {
 
 export function RoleBadge({ role, active = true, size = 'sm' }) {
   const config = STYLE_BY_ROLE[role] ?? STYLE_BY_ROLE.runner;
-  const bg = active ? config.bg : 'bg-slate-200 dark:bg-slate-700';
-  const text = active ? config.text : 'text-slate-500 dark:text-slate-400';
+  const bg = active ? config.bg : 'bg-surface-light-3 dark:bg-slate-700';
+  const text = active ? config.text : 'text-muted-light dark:text-slate-400';
   const { pad, text: textSize } = SIZE[size] ?? SIZE.sm;
 
   // Sin `hover:animate-pulse`: queda pegado en touch sin `mouseleave`

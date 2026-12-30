@@ -22,15 +22,15 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
   return (
     <Modal animationType="fade" nativeID="change-user-status-modal" onRequestClose={onCancel} testID="change-user-status-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="change-user-status-modal-backdrop" onPress={onCancel} testID="change-user-status-modal-backdrop">
-        <Pressable className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="change-user-status-modal-card" onPress={() => {}} testID="change-user-status-modal-card">
+        <Pressable className="w-full max-w-sm rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-800 dark:bg-surface" nativeID="change-user-status-modal-card" onPress={() => {}} testID="change-user-status-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="change-user-status-modal-header" testID="change-user-status-modal-header">
             <MaterialCommunityIcons color="#d97706" name="account-cog-outline" size={20} />
-            <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="change-user-status-modal-title" testID="change-user-status-modal-title">
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="change-user-status-modal-title" testID="change-user-status-modal-title">
               Cambiar estado de cuenta
             </Text>
           </View>
 
-          <Text className="mb-4 text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="change-user-status-modal-description" numberOfLines={2} testID="change-user-status-modal-description">
+          <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="change-user-status-modal-description" numberOfLines={2} testID="change-user-status-modal-description">
             {user.name} {user.surname} ({user.email})
           </Text>
 
@@ -38,18 +38,18 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
 
           <View className="mt-2 flex-row gap-3" nativeID="change-user-status-modal-actions" testID="change-user-status-modal-actions">
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={loading}
               nativeID="change-user-status-modal-cancel-button"
               onPress={onCancel}
               testID="change-user-status-modal-cancel-button"
             >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="change-user-status-modal-cancel-label" testID="change-user-status-modal-cancel-label">
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="change-user-status-modal-cancel-label" testID="change-user-status-modal-cancel-label">
                 Cancelar
               </Text>
             </Pressable>
             <Pressable
-              className={`h-11 flex-1 items-center justify-center rounded-full ${!unchanged ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
+              className={`h-11 flex-1 items-center justify-center rounded-xl ${!unchanged ? 'bg-primary hover:bg-primary-hover' : 'bg-surface-light-2 dark:bg-slate-800'} active:bg-primary-press`}
               disabled={loading || unchanged}
               nativeID="change-user-status-modal-confirm-button"
               onPress={() => onConfirm(status)}
@@ -59,7 +59,7 @@ export function ChangeUserStatusModal({ visible, user, loading, onCancel, onConf
                 <ActivityIndicator color="#111518" size="small" />
               ) : (
                 <Text
-                  className={`text-sm font-semibold uppercase tracking-wide ${!unchanged ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}
+                  className={`text-sm font-semibold ${!unchanged ? 'text-on-primary' : 'text-muted-light dark:text-slate-400'}`}
                   nativeID="change-user-status-modal-confirm-label"
                   testID="change-user-status-modal-confirm-label"
                 >

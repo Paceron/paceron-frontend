@@ -38,15 +38,15 @@ export function ComparisonExportButtons({ buildCsv, buildPdfHtml, fileBaseName, 
     <Pressable
       accessibilityLabel={`Exportar a ${label}`}
       accessibilityState={{ disabled: disabled || Boolean(busy) }}
-      className="h-10 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 px-4 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+      className="h-10 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light px-4 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
       disabled={disabled || Boolean(busy)}
       nativeID={`${idPrefix}-${kind}`}
       onPress={() => run(kind)}
       style={{ opacity: disabled ? 0.4 : 1 }}
       testID={`${idPrefix}-${kind}`}
     >
-      {busy === kind ? <ActivityIndicator color={colors.primary} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={18} />}
-      <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-${kind}-label`} testID={`${idPrefix}-${kind}-label`}>
+      {busy === kind ? <ActivityIndicator color={colors.accent} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name={icon} size={18} />}
+      <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-${kind}-label`} testID={`${idPrefix}-${kind}-label`}>
         {label}
       </Text>
     </Pressable>

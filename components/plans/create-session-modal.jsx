@@ -59,7 +59,7 @@ function SessionModalWideBody({ name, onSetName, nameError, description, onSetDe
 
       <View className="flex-1" nativeID="create-session-modal-exercises-column" testID="create-session-modal-exercises-column">
         <Text className={FIELD_LABEL} nativeID="create-session-modal-exercises-header-label" testID="create-session-modal-exercises-header-label">Ejercicios</Text>
-        <Text className="mb-2 text-xs text-slate-500 dark:text-slate-400" nativeID="create-session-modal-drop-hint" testID="create-session-modal-drop-hint">
+        <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID="create-session-modal-drop-hint" testID="create-session-modal-drop-hint">
           Arrastrá ejercicios del catálogo de la izquierda para agregarlos acá. {isWeb ? 'Arrastrá' : 'Mantené presionada'} una fila para reordenarla.
         </Text>
 
@@ -84,7 +84,7 @@ function SessionModalWideBody({ name, onSetName, nameError, description, onSetDe
             evaluado y descartado el mismo día por incompatibilidad con
             gesture-handler v2, ver CLAUDE.md). */}
         <View className="flex-1" nativeID="create-session-modal-exercises-drop-zone" ref={dropTargetRef} testID="create-session-modal-exercises-drop-zone">
-          <View className={`flex-1 rounded-xl p-2 border border-dashed bg-slate-200/60 dark:bg-slate-950/70 ${exercisesError ? 'border-red-400 dark:border-red-700' : 'border-slate-300 dark:border-slate-600'}`} nativeID="create-session-modal-exercises-list" testID="create-session-modal-exercises-list">
+          <View className={`flex-1 rounded-xl p-2 border border-dashed bg-surface-light-2 dark:bg-slate-950/70 ${exercisesError ? 'border-rose-400 dark:border-rose-700' : 'border-line-strong-light dark:border-slate-600'}`} nativeID="create-session-modal-exercises-list" testID="create-session-modal-exercises-list">
             <ReorderProvider>
               <GestureScrollView
                 contentContainerClassName="p-3"
@@ -97,7 +97,7 @@ function SessionModalWideBody({ name, onSetName, nameError, description, onSetDe
                 testID="create-session-modal-exercises-scroll"
               >
                 {exercises.length === 0 ? (
-                  <Text className="p-2 text-xs text-slate-500 dark:text-slate-400" nativeID="create-session-modal-exercises-empty" testID="create-session-modal-exercises-empty">
+                  <Text className="p-2 text-xs text-muted-light dark:text-slate-400" nativeID="create-session-modal-exercises-empty" testID="create-session-modal-exercises-empty">
                     Todavía no agregaste ejercicios.
                   </Text>
                 ) : exercises.map((entry, index) => (
@@ -120,7 +120,7 @@ function SessionModalWideBody({ name, onSetName, nameError, description, onSetDe
           </View>
 
           {error && (
-            <Text className="mb-3 mt-2 text-xs text-red-600 dark:text-red-400" nativeID="create-session-modal-error" testID="create-session-modal-error">{error}</Text>
+            <Text className="mb-3 mt-2 text-xs text-rose-700 dark:text-rose-400" nativeID="create-session-modal-error" testID="create-session-modal-error">{error}</Text>
           )}
         </View>
       </View>
@@ -327,11 +327,11 @@ export function CreateSessionModal({ visible, onClose, onCreated, session, usedI
         <GestureHandlerRootView style={{ flex: 1 }}>
         <SessionDragProvider>
           <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-session-modal-backdrop" onPress={handleClose} testID="create-session-modal-backdrop">
-            <Pressable className={`max-h-[94%] w-full ${isWideLayout ? 'h-[640px] max-w-5xl' : 'h-[94%] max-w-lg'} rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface`} nativeID="create-session-modal-card" onPress={() => {}} testID="create-session-modal-card">
+            <Pressable className={`max-h-[94%] w-full ${isWideLayout ? 'h-[640px] max-w-5xl' : 'h-[94%] max-w-lg'} rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface`} nativeID="create-session-modal-card" onPress={() => {}} testID="create-session-modal-card">
               <View className="mb-4" nativeID="create-session-modal-header" testID="create-session-modal-header">
                 <View className="flex-row items-center gap-2" nativeID="create-session-modal-title-row" testID="create-session-modal-title-row">
-                  <MaterialCommunityIcons color={colors.primary} name={isEditing ? 'pencil-outline' : 'clipboard-plus-outline'} size={20} />
-                  <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="create-session-modal-title" testID="create-session-modal-title">
+                  <MaterialCommunityIcons color={colors.accent} name={isEditing ? 'pencil-outline' : 'clipboard-plus-outline'} size={20} />
+                  <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-session-modal-title" testID="create-session-modal-title">
                     {isEditing ? 'Editar sesión' : 'Nueva sesión'}
                   </Text>
                   <IconButton
@@ -411,23 +411,23 @@ export function CreateSessionModal({ visible, onClose, onCreated, session, usedI
 
             <View className="mt-2 flex-row gap-3" nativeID="create-session-modal-actions" testID="create-session-modal-actions">
               <Pressable
-                className={`h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800 ${submitting ? 'opacity-60' : ''}`}
+                className={`h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800 ${submitting ? 'opacity-60' : ''}`}
                 disabled={submitting}
                 nativeID="create-session-modal-cancel-button"
                 onPress={handleClose}
                 testID="create-session-modal-cancel-button"
               >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="create-session-modal-cancel-label" testID="create-session-modal-cancel-label">Cancelar</Text>
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-session-modal-cancel-label" testID="create-session-modal-cancel-label">Cancelar</Text>
               </Pressable>
               <Pressable
-                className={`h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
+                className={`h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press ${submitting ? 'opacity-60' : ''}`}
                 disabled={submitting}
                 nativeID="create-session-modal-confirm-button"
                 onPress={handleSubmit}
                 testID="create-session-modal-confirm-button"
               >
                 {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-session-modal-confirm-label" testID="create-session-modal-confirm-label">
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="create-session-modal-confirm-label" testID="create-session-modal-confirm-label">
                     {isEditing ? 'Guardar cambios' : 'Crear'}
                   </Text>
                 )}

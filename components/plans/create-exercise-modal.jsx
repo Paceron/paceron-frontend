@@ -66,7 +66,7 @@ function KindIconPicker({ idPrefix, value, onChange }) {
             // para que los 5 entren en los 400px útiles del modal: con los
             // inactivos a w-11 el caso más largo —"Velocidad en distancia"—
             // se pasaba 30px y la fila se partía en dos.
-            className={`flex-row items-center justify-center gap-1.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 ${active ? `h-10 px-3 ${meta.bg}` : 'h-9 w-9 bg-slate-100 dark:bg-slate-800'}`}
+            className={`flex-row items-center justify-center gap-1.5 rounded-full hover:bg-slate-200/60 dark:hover:bg-slate-700/60 ${active ? `h-10 px-3 ${meta.bg}` : 'h-9 w-9 bg-surface-light-2 dark:bg-slate-800'}`}
             key={kind}
             nativeID={segId}
             onPress={() => onChange(kind)}
@@ -318,10 +318,10 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
     <Modal animationType="fade" nativeID="create-exercise-modal" onRequestClose={handleClose} testID="create-exercise-modal" transparent visible={visible}>
       <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="create-exercise-modal-container" testID="create-exercise-modal-container">
         <Pressable className="absolute inset-0" nativeID="create-exercise-modal-backdrop" onPress={handleClose} testID="create-exercise-modal-backdrop" />
-        <View className="max-h-[90%] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-exercise-modal-card" testID="create-exercise-modal-card">
+        <View className="max-h-[90%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="create-exercise-modal-card" testID="create-exercise-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="create-exercise-modal-header" testID="create-exercise-modal-header">
-            <MaterialCommunityIcons color={colors.primary} name={isEditing ? 'pencil-outline' : 'dumbbell'} size={20} />
-            <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="create-exercise-modal-title" testID="create-exercise-modal-title">
+            <MaterialCommunityIcons color={colors.accent} name={isEditing ? 'pencil-outline' : 'dumbbell'} size={20} />
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="create-exercise-modal-title" testID="create-exercise-modal-title">
               {isEditing ? 'Editar ejercicio' : 'Nuevo ejercicio'}
             </Text>
           </View>
@@ -461,23 +461,23 @@ export function CreateExerciseModal({ visible, onClose, onCreated, exercise }) {
 
           <View className="mt-3 flex-row gap-3" nativeID="create-exercise-modal-actions" testID="create-exercise-modal-actions">
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
               disabled={submitting}
               nativeID="create-exercise-modal-cancel-button"
               onPress={handleClose}
               testID="create-exercise-modal-cancel-button"
             >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="create-exercise-modal-cancel-label" testID="create-exercise-modal-cancel-label">Cancelar</Text>
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="create-exercise-modal-cancel-label" testID="create-exercise-modal-cancel-label">Cancelar</Text>
             </Pressable>
             <Pressable
-              className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80"
+              className="h-11 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press"
               disabled={submitting}
               nativeID="create-exercise-modal-confirm-button"
               onPress={handleSubmit}
               testID="create-exercise-modal-confirm-button"
             >
               {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-exercise-modal-confirm-label" testID="create-exercise-modal-confirm-label">
+                <Text className="text-sm font-semibold text-on-primary" nativeID="create-exercise-modal-confirm-label" testID="create-exercise-modal-confirm-label">
                   {isEditing ? 'Guardar cambios' : 'Crear'}
                 </Text>
               )}

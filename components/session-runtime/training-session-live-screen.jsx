@@ -44,13 +44,13 @@ const CONNECTION_META = {
   open: { label: 'En vivo', dot: 'bg-primary', text: 'text-emerald-700 dark:text-emerald-400' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
-  closed: { label: 'Sin conexión — guardando localmente', dot: 'bg-slate-400', text: 'text-slate-500 dark:text-slate-400' },
+  closed: { label: 'Sin conexión — guardando localmente', dot: 'bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
 };
 
 function ConnectionBanner({ status }) {
   const meta = CONNECTION_META[status] ?? CONNECTION_META.closed;
   return (
-    <View className="flex-row items-center gap-2 self-center rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-connection-banner" testID="training-session-live-connection-banner">
+    <View className="flex-row items-center gap-2 self-center rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-connection-banner" testID="training-session-live-connection-banner">
       <View className={`h-2 w-2 rounded-full ${meta.dot}`} nativeID="training-session-live-connection-dot" testID="training-session-live-connection-dot" />
       <Text className={`text-xs font-semibold ${meta.text}`} nativeID="training-session-live-connection-label" testID="training-session-live-connection-label">
         {meta.label}
@@ -81,12 +81,12 @@ function AttendanceQuickAccessButton({ router, idPrefix }) {
 }
 
 const STATUS_META = {
-  pending: { bg: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-200', label: 'Pendiente' },
+  pending: { bg: 'bg-surface-light-3 dark:bg-slate-700', text: 'text-muted-light dark:text-slate-200', label: 'Pendiente' },
   started: { bg: 'bg-amber-400', text: 'text-amber-950', label: 'En curso' },
   paused: { bg: 'bg-amber-300', text: 'text-amber-950', label: 'Pausada' },
   skipped: { bg: 'bg-slate-400 dark:bg-slate-600', text: 'text-white', label: 'Salteada' },
-  finished: { bg: 'bg-primary', text: 'text-[#111518]', label: 'Completada' },
-  interrupted: { bg: 'bg-red-400', text: 'text-red-950', label: 'Interrumpida' },
+  finished: { bg: 'bg-primary', text: 'text-on-primary', label: 'Completada' },
+  interrupted: { bg: 'bg-rose-400', text: 'text-rose-950', label: 'Interrumpida' },
 };
 
 function SetStatusChip({ set, isActive, phase, idPrefix }) {
@@ -147,7 +147,7 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
     <Pressable
       accessibilityHint="Mantené presionado para cancelar la sesión completa"
       accessibilityLabel="Cancelar sesión"
-      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-full border border-red-300 bg-red-50 px-4 dark:border-red-900/60 dark:bg-red-950/40 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 dark:border-rose-900/60 dark:bg-rose-950/40 ${disabled ? 'opacity-50' : ''}`}
       disabled={disabled}
       nativeID={`${idPrefix}-cancel-button`}
       onPress={handlePress}
@@ -156,12 +156,12 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
       testID={`${idPrefix}-cancel-button`}
     >
       {holding && (
-        <View className="h-1.5 w-16 overflow-hidden rounded-full bg-red-200 dark:bg-red-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
+        <View className="h-1.5 w-16 overflow-hidden rounded-full bg-rose-200 dark:bg-rose-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
           <View className="h-full rounded-full bg-red-600" style={{ width: `${Math.round(progress * 100)}%` }} nativeID={`${idPrefix}-cancel-progress`} testID={`${idPrefix}-cancel-progress`} />
         </View>
       )}
       <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={18} />
-      <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
+      <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
         {holding ? 'Soltá para cancelar' : isWeb ? 'Cancelar sesión' : 'Mantené para cancelar'}
       </Text>
     </Pressable>
@@ -182,12 +182,12 @@ const DRAG_VARIANTS = {
     label: 'text-emerald-700 dark:text-emerald-400',
   },
   neutral: {
-    trackBorder: 'border-slate-200 dark:border-slate-700/60',
-    trackBg: 'bg-slate-100 dark:bg-slate-800/40',
+    trackBorder: 'border-line-light dark:border-slate-700/60',
+    trackBg: 'bg-surface-light-2 dark:bg-slate-800/40',
     fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300/80 border border-slate-400/60',
+    thumb: 'bg-slate-300/80 border border-line-strong-light',
     iconColor: '#ffffff',
-    label: 'text-slate-500 dark:text-slate-400',
+    label: 'text-muted-light dark:text-slate-400',
   },
   // Reanudar -- mismo verde-lima que el botón "Reanudar" original
   // (bg-primary) que este slider reemplaza, no el verde esmeralda de
@@ -199,7 +199,7 @@ const DRAG_VARIANTS = {
     trackBorder: 'border-primary/50 dark:border-primary/40',
     trackBg: 'bg-primary-tint-subtle dark:bg-primary/10',
     fill: 'bg-primary/45',
-    thumb: 'bg-primary border border-[#6b9c2f]',
+    thumb: 'bg-primary border border-accent-deep',
     iconColor: '#111518',
     label: 'text-primary',
   },
@@ -283,7 +283,7 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
               <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={16} />
             </Animated.View>
-            <Text className={`text-center text-base font-bold uppercase tracking-wide ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>
+            <Text className={`text-center text-base font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>
               {label}
             </Text>
           </View>
@@ -296,9 +296,9 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
 function CountdownOverlay({ value, onCancelCountdown }) {
   return (
     <View className="absolute inset-0 z-20 items-center justify-center rounded-3xl bg-black/70" nativeID="training-session-live-countdown-overlay" testID="training-session-live-countdown-overlay">
-      <Text className="text-base font-semibold uppercase tracking-wide text-white/80" nativeID="training-session-live-countdown-label" testID="training-session-live-countdown-label">Empezamos en</Text>
+      <Text className="text-base font-semibold text-white/80" nativeID="training-session-live-countdown-label" testID="training-session-live-countdown-label">Empezamos en</Text>
       <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-countdown-value" testID="training-session-live-countdown-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-full border border-white/30 px-4" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
+      <Pressable className="mt-6 h-9 items-center justify-center rounded-xl border border-white/30 px-4" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="training-session-live-countdown-cancel-label" testID="training-session-live-countdown-cancel-label">Cancelar inicio</Text>
       </Pressable>
     </View>
@@ -325,21 +325,21 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   return (
     <Modal animationType="fade" nativeID="training-session-live-cancel-modal" onRequestClose={handleCancel} testID="training-session-live-cancel-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-cancel-modal-backdrop" onPress={handleCancel} testID="training-session-live-cancel-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-red-300 bg-white p-6 shadow-xl dark:border-red-900/50 dark:bg-surface" nativeID="training-session-live-cancel-modal-card" onPress={() => {}} testID="training-session-live-cancel-modal-card">
+        <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="training-session-live-cancel-modal-card" onPress={() => {}} testID="training-session-live-cancel-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="training-session-live-cancel-modal-header" testID="training-session-live-cancel-modal-header">
             <MaterialCommunityIcons color="#ef4444" name="stop-circle-outline" size={20} />
-            <Text className="text-lg font-bold text-red-700 dark:text-red-400" nativeID="training-session-live-cancel-modal-title" testID="training-session-live-cancel-modal-title">Cancelar sesión</Text>
+            <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="training-session-live-cancel-modal-title" testID="training-session-live-cancel-modal-title">Cancelar sesión</Text>
           </View>
-          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="training-session-live-cancel-modal-description" testID="training-session-live-cancel-modal-description">
+          <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="training-session-live-cancel-modal-description" testID="training-session-live-cancel-modal-description">
             Vas a cancelar toda la sesión. Las series ya completadas o salteadas se van a sincronizar y quedan guardadas; la serie que esté en curso se descarta.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="training-session-live-cancel-modal-actions" testID="training-session-live-cancel-modal-actions">
-            <Pressable className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700" disabled={loading} nativeID="training-session-live-cancel-modal-cancel-button" onPress={handleCancel} testID="training-session-live-cancel-modal-cancel-button">
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="training-session-live-cancel-modal-cancel-label" testID="training-session-live-cancel-modal-cancel-label">Seguir entrenando</Text>
+            <Pressable className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light active:opacity-70 dark:border-slate-700" disabled={loading} nativeID="training-session-live-cancel-modal-cancel-button" onPress={handleCancel} testID="training-session-live-cancel-modal-cancel-button">
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="training-session-live-cancel-modal-cancel-label" testID="training-session-live-cancel-modal-cancel-label">Seguir entrenando</Text>
             </Pressable>
-            <Pressable className="h-11 flex-1 items-center justify-center rounded-full bg-red-600 active:opacity-80" disabled={loading} nativeID="training-session-live-cancel-modal-confirm-button" onPress={handleConfirm} testID="training-session-live-cancel-modal-confirm-button">
+            <Pressable className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 active:opacity-80" disabled={loading} nativeID="training-session-live-cancel-modal-confirm-button" onPress={handleConfirm} testID="training-session-live-cancel-modal-confirm-button">
               {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="training-session-live-cancel-modal-confirm-label" testID="training-session-live-cancel-modal-confirm-label">Cancelar sesión</Text>
+                <Text className="text-sm font-semibold text-white" nativeID="training-session-live-cancel-modal-confirm-label" testID="training-session-live-cancel-modal-confirm-label">Cancelar sesión</Text>
               )}
             </Pressable>
           </View>
@@ -353,14 +353,14 @@ function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
   return (
     <Modal animationType="fade" nativeID="training-session-live-skip-modal" onRequestClose={onCancel} testID="training-session-live-skip-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-skip-modal-backdrop" onPress={onCancel} testID="training-session-live-skip-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
-          <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
+        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
+          <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
           <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
-            <Pressable className="h-11 items-center justify-center rounded-full border border-slate-200 px-4 active:opacity-70 dark:border-slate-700" nativeID="training-session-live-skip-modal-series-button" onPress={onSkipSeries} testID="training-session-live-skip-modal-series-button">
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="training-session-live-skip-modal-series-label" testID="training-session-live-skip-modal-series-label">Saltar esta serie</Text>
+            <Pressable className="h-11 items-center justify-center rounded-xl border border-line-light px-4 active:opacity-70 dark:border-slate-700" nativeID="training-session-live-skip-modal-series-button" onPress={onSkipSeries} testID="training-session-live-skip-modal-series-button">
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="training-session-live-skip-modal-series-label" testID="training-session-live-skip-modal-series-label">Saltar esta serie</Text>
             </Pressable>
-            <Pressable className="h-11 items-center justify-center rounded-full bg-amber-500 px-4 active:opacity-80" nativeID="training-session-live-skip-modal-exercise-button" onPress={onSkipExercise} testID="training-session-live-skip-modal-exercise-button">
-              <Text className="text-sm font-semibold uppercase tracking-wide text-amber-950" nativeID="training-session-live-skip-modal-exercise-label" testID="training-session-live-skip-modal-exercise-label">Saltar todo el ejercicio</Text>
+            <Pressable className="h-11 items-center justify-center rounded-xl bg-amber-500 px-4 active:opacity-80" nativeID="training-session-live-skip-modal-exercise-button" onPress={onSkipExercise} testID="training-session-live-skip-modal-exercise-button">
+              <Text className="text-sm font-semibold text-amber-950" nativeID="training-session-live-skip-modal-exercise-label" testID="training-session-live-skip-modal-exercise-label">Saltar todo el ejercicio</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -374,29 +374,29 @@ function FinishSummaryModal({ summary, onClose, visible }) {
   return (
     <Modal animationType="fade" nativeID="training-session-live-finish-set-modal" onRequestClose={onClose} testID="training-session-live-finish-set-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-finish-set-modal-backdrop" onPress={onClose} testID="training-session-live-finish-set-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-finish-set-modal-card" onPress={() => {}} testID="training-session-live-finish-set-modal-card">
+        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-finish-set-modal-card" onPress={() => {}} testID="training-session-live-finish-set-modal-card">
           <View className="mb-4 flex-row items-center gap-2" nativeID="training-session-live-finish-set-modal-header" testID="training-session-live-finish-set-modal-header">
-            <MaterialCommunityIcons color={colors.primary} name="flag-checkered" size={20} />
-            <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID="training-session-live-finish-set-modal-title" testID="training-session-live-finish-set-modal-title">Serie finalizada</Text>
+            <MaterialCommunityIcons color={colors.accent} name="flag-checkered" size={20} />
+            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-finish-set-modal-title" testID="training-session-live-finish-set-modal-title">Serie finalizada</Text>
           </View>
           <View className="gap-2" nativeID="training-session-live-finish-set-modal-rows" testID="training-session-live-finish-set-modal-rows">
-            <View className="flex-row items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-wall" testID="training-session-live-finish-set-modal-wall">
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-finish-set-modal-wall-label" testID="training-session-live-finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-slate-900 dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
+            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-wall" testID="training-session-live-finish-set-modal-wall">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-wall-label" testID="training-session-live-finish-set-modal-wall-label">Tiempo total</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
             </View>
-            <View className="flex-row items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-active" testID="training-session-live-finish-set-modal-active">
-              <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-finish-set-modal-active-label" testID="training-session-live-finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-slate-900 dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
+            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-active" testID="training-session-live-finish-set-modal-active">
+              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-active-label" testID="training-session-live-finish-set-modal-active-label">Tiempo activo</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
             </View>
             {summary.distanceMeters != null && (
-              <View className="flex-row items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-distance" testID="training-session-live-finish-set-modal-distance">
-                <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-finish-set-modal-distance-label" testID="training-session-live-finish-set-modal-distance-label">Distancia</Text>
-                <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID="training-session-live-finish-set-modal-distance-value" testID="training-session-live-finish-set-modal-distance-value">{formatMeters(summary.distanceMeters)}</Text>
+              <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-distance" testID="training-session-live-finish-set-modal-distance">
+                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-distance-label" testID="training-session-live-finish-set-modal-distance-label">Distancia</Text>
+                <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="training-session-live-finish-set-modal-distance-value" testID="training-session-live-finish-set-modal-distance-value">{formatMeters(summary.distanceMeters)}</Text>
               </View>
             )}
           </View>
-          <Pressable className="mt-5 h-12 flex-row items-center justify-center gap-2 self-stretch rounded-full bg-primary px-6 active:opacity-80" nativeID="training-session-live-finish-set-modal-next-button" onPress={onClose} testID="training-session-live-finish-set-modal-next-button">
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="training-session-live-finish-set-modal-next-label" numberOfLines={1} testID="training-session-live-finish-set-modal-next-label">Siguiente</Text>
+          <Pressable className="mt-5 h-12 flex-row items-center justify-center gap-2 self-stretch rounded-xl bg-primary px-6 active:bg-primary-press" nativeID="training-session-live-finish-set-modal-next-button" onPress={onClose} testID="training-session-live-finish-set-modal-next-button">
+            <Text className="text-sm font-semibold text-on-primary" nativeID="training-session-live-finish-set-modal-next-label" numberOfLines={1} testID="training-session-live-finish-set-modal-next-label">Siguiente</Text>
           </Pressable>
         </Pressable>
       </Pressable>
@@ -428,7 +428,7 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
   return (
     <View className="flex-1" nativeID="training-session-live-overview-container" testID="training-session-live-overview-container">
       <View className="flex-row items-center justify-between px-4 pt-2" nativeID="training-session-live-overview-header-row" testID="training-session-live-overview-header-row">
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="training-session-live-overview-header-label" testID="training-session-live-overview-header-label">
+        <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="training-session-live-overview-header-label" testID="training-session-live-overview-header-label">
           Sesión presencial
         </Text>
         <View className="flex-row items-center gap-1" nativeID="training-session-live-overview-header-actions" testID="training-session-live-overview-header-actions">
@@ -445,8 +445,8 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
       </View>
       <ScrollView contentContainerClassName="p-4" nativeID="training-session-live-overview-scroll" testID="training-session-live-overview-scroll">
         <View className="mb-3" nativeID="training-session-live-overview-title-block" testID="training-session-live-overview-title-block">
-          <Text className="text-xl font-bold text-slate-900 dark:text-white" nativeID="training-session-live-overview-title" testID="training-session-live-overview-title">{run.session_name}</Text>
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-overview-date" testID="training-session-live-overview-date">{run.session_date}</Text>
+          <Text className="text-xl font-bold text-on-light dark:text-white" nativeID="training-session-live-overview-title" testID="training-session-live-overview-title">{run.session_name}</Text>
+          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-overview-date" testID="training-session-live-overview-date">{run.session_date}</Text>
         </View>
 
         <View className="mb-4 flex-row flex-wrap gap-2" nativeID="training-session-live-overview-counts" testID="training-session-live-overview-counts">
@@ -454,13 +454,13 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
             <View className="h-2 w-2 rounded-full bg-primary" nativeID="training-session-live-overview-finished-dot" testID="training-session-live-overview-finished-dot" />
             <Text className="text-xs font-semibold text-emerald-700 dark:text-emerald-400" nativeID="training-session-live-overview-finished-count-label" testID="training-session-live-overview-finished-count-label">{finishedCount} completadas</Text>
           </View>
-          <View className="flex-row items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-skipped-count" testID="training-session-live-overview-skipped-count">
+          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-skipped-count" testID="training-session-live-overview-skipped-count">
             <View className="h-2 w-2 rounded-full bg-slate-400" nativeID="training-session-live-overview-skipped-dot" testID="training-session-live-overview-skipped-dot" />
-            <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="training-session-live-overview-skipped-count-label" testID="training-session-live-overview-skipped-count-label">{skippedCount} salteadas</Text>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="training-session-live-overview-skipped-count-label" testID="training-session-live-overview-skipped-count-label">{skippedCount} salteadas</Text>
           </View>
-          <View className="flex-row items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-pending-count" testID="training-session-live-overview-pending-count">
+          <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-overview-pending-count" testID="training-session-live-overview-pending-count">
             <View className="h-2 w-2 rounded-full bg-amber-400" nativeID="training-session-live-overview-pending-dot" testID="training-session-live-overview-pending-dot" />
-            <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="training-session-live-overview-pending-count-label" testID="training-session-live-overview-pending-count-label">{pendingCount} pendientes</Text>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="training-session-live-overview-pending-count-label" testID="training-session-live-overview-pending-count-label">{pendingCount} pendientes</Text>
           </View>
         </View>
 
@@ -478,7 +478,7 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
             const hiddenPrefix = `training-session-live-overview-exercise-${group.exerciseInstanceId}`;
             return (
               <Pressable
-                className={`rounded-2xl border p-3 active:opacity-80 ${isNext || isActiveGroup ? 'border-primary bg-primary/10' : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'}`}
+                className={`rounded-2xl border p-3 active:opacity-80 ${isNext || isActiveGroup ? 'border-accent-deep dark:border-primary bg-primary/10' : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'}`}
                 disabled={!isNext && !isActiveGroup}
                 key={group.exerciseInstanceId}
                 nativeID={`${hiddenPrefix}-card`}
@@ -486,8 +486,8 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
                 testID={`${hiddenPrefix}-card`}
               >
                 <View className="flex-row items-center justify-between" nativeID={`${hiddenPrefix}-header`} testID={`${hiddenPrefix}-header`}>
-                  <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${hiddenPrefix}-name`} testID={`${hiddenPrefix}-name`}>{group.exerciseName}</Text>
-                  {(isNext || isActiveGroup) && <MaterialCommunityIcons color={colors.primary} name="play-circle-outline" size={20} />}
+                  <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${hiddenPrefix}-name`} testID={`${hiddenPrefix}-name`}>{group.exerciseName}</Text>
+                  {(isNext || isActiveGroup) && <MaterialCommunityIcons color={colors.accent} name="play-circle-outline" size={20} />}
                 </View>
                 <View className="mt-2.5 flex-row items-center gap-2" nativeID={`${hiddenPrefix}-chips`} testID={`${hiddenPrefix}-chips`}>
                   {group.sets.map((set) => (
@@ -495,7 +495,7 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
                   ))}
                 </View>
                 {!isNext && !isActiveGroup && !isResolved && (
-                  <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${hiddenPrefix}-locked-note`} testID={`${hiddenPrefix}-locked-note`}>
+                  <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${hiddenPrefix}-locked-note`} testID={`${hiddenPrefix}-locked-note`}>
                     Se habilita cuando completes las anteriores
                   </Text>
                 )}
@@ -505,7 +505,7 @@ function LiveOverviewView({ sets, run, activeSetId, activePhase, onOpenSet, onCa
         </View>
       </ScrollView>
 
-      <View className="border-t border-slate-100 p-4 dark:border-slate-800" nativeID="training-session-live-overview-footer" testID="training-session-live-overview-footer">
+      <View className="border-t border-line-light p-4 dark:border-slate-800" nativeID="training-session-live-overview-footer" testID="training-session-live-overview-footer">
         <HoldToCancelButton disabled={false} idPrefix="training-session-live-overview" onTrigger={() => setCancelVisible(true)} />
       </View>
 
@@ -651,7 +651,7 @@ function LiveSeriesView({
 
   return (
     <View className="flex-1 p-4" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-      <View className="flex-1 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+      <View className="flex-1 rounded-3xl border border-line-light bg-surface-light p-5 dark:border-slate-700 dark:bg-slate-900" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
         <View className="flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
           <ScreenBackButton
             className={running || paused ? 'opacity-40' : ''}
@@ -659,29 +659,29 @@ function LiveSeriesView({
             onPress={() => { if (!running && !paused) onBack(); }}
           />
           <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
-            <View className="flex-row items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID={`${idPrefix}-phase-pill`} testID={`${idPrefix}-phase-pill`}>
+            <View className="flex-row items-center gap-1.5 rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID={`${idPrefix}-phase-pill`} testID={`${idPrefix}-phase-pill`}>
               <View className={`h-2 w-2 rounded-full ${running ? 'bg-primary' : 'bg-amber-400'}`} nativeID={`${idPrefix}-phase-dot`} testID={`${idPrefix}-phase-dot`} />
-              <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phaseLabel}</Text>
+              <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phaseLabel}</Text>
             </View>
             {showSkip ? (
               <Pressable
-                className="h-8 flex-row items-center justify-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
+                className="h-8 flex-row items-center justify-center gap-1 rounded-xl border border-line-light bg-surface-light-2 px-2.5 active:opacity-70 dark:border-slate-700 dark:bg-slate-800/40"
                 disabled={busy}
                 nativeID={`${idPrefix}-skip-button`}
                 onPress={() => setSkipVisible(true)}
                 testID={`${idPrefix}-skip-button`}
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="debug-step-over" size={16} />
-                <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
+                <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-skip-label`} testID={`${idPrefix}-skip-label`}>Saltear</Text>
               </Pressable>
             ) : null}
           </View>
         </View>
 
         <View className="mt-3 flex-row items-center justify-center gap-2" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>
-          <Text className="min-w-0 shrink text-center text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-exercise-name`} numberOfLines={1} testID={`${idPrefix}-exercise-name`}>{set.exercise_name}</Text>
-          <View className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 dark:bg-slate-800" nativeID={`${idPrefix}-series-count-pill`} testID={`${idPrefix}-series-count-pill`}>
-            <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>
+          <Text className="min-w-0 shrink text-center text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-exercise-name`} numberOfLines={1} testID={`${idPrefix}-exercise-name`}>{set.exercise_name}</Text>
+          <View className="shrink-0 rounded-full bg-surface-light-2 px-2.5 py-0.5 dark:bg-slate-800" nativeID={`${idPrefix}-series-count-pill`} testID={`${idPrefix}-series-count-pill`}>
+            <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>
               Serie {set.set_number + 1} de {totalSeriesForExercise}
             </Text>
           </View>
@@ -696,19 +696,19 @@ function LiveSeriesView({
               </Text>
             </View>
           )}
-          <Text className="text-4xl text-slate-900 dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID={`${idPrefix}-timer`} testID={`${idPrefix}-timer`}>
+          <Text className="text-4xl text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID={`${idPrefix}-timer`} testID={`${idPrefix}-timer`}>
             {showTimer ? formatStopwatch(wallMs) : '00:00:00'}
           </Text>
-          <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-timer-hint`} testID={`${idPrefix}-timer-hint`}>
+          <Text className="mt-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-timer-hint`} testID={`${idPrefix}-timer-hint`}>
             {set.status === 'pending' ? 'Toque Play para arrancar — se arma en 3 segundos' : ''}
           </Text>
         </View>
 
         <View className="gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
           {set.status === 'pending' && countdown == null && (
-            <Pressable className="h-16 flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 active:opacity-80" nativeID={`${idPrefix}-play-button`} onPress={handlePlay} testID={`${idPrefix}-play-button`}>
+            <Pressable className="h-16 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press" nativeID={`${idPrefix}-play-button`} onPress={handlePlay} testID={`${idPrefix}-play-button`}>
               <MaterialCommunityIcons color={colors.onPrimary} name="play" size={28} />
-              <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-play-label`} numberOfLines={1} testID={`${idPrefix}-play-label`}>Iniciar serie</Text>
+              <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-play-label`} numberOfLines={1} testID={`${idPrefix}-play-label`}>Iniciar serie</Text>
             </Pressable>
           )}
 
@@ -903,7 +903,7 @@ function TrainingSessionLiveScreenContent() {
       <MobileOnlyRoute>
         <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-live-loading" testID="training-session-live-loading">
           <ActivityIndicator color="#8cc63e" size="large" />
-          <Text className="mt-3 text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-loading-label" testID="training-session-live-loading-label">
+          <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-loading-label" testID="training-session-live-loading-label">
             {bootError ? 'No pudimos preparar la sesión' : 'Preparando la sesión…'}
           </Text>
         </View>
@@ -1030,22 +1030,22 @@ function TrainingSessionLiveScreenContent() {
             onPress={handleFinishSession}
             testID="training-session-live-complete-modal-backdrop"
           >
-            <Pressable className="w-full max-w-md items-center rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-complete-modal-card" onPress={() => {}} testID="training-session-live-complete-modal-card">
+            <Pressable className="w-full max-w-md items-center rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-complete-modal-card" onPress={() => {}} testID="training-session-live-complete-modal-card">
               <MaterialCommunityIcons color="#16a34a" name="check-decagram" size={40} />
-              <Text className="mt-2 text-xl font-bold text-slate-900 dark:text-white" nativeID="training-session-live-complete-modal-title" testID="training-session-live-complete-modal-title">¡Sesión completada!</Text>
-              <Text className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="training-session-live-complete-modal-subtitle" testID="training-session-live-complete-modal-subtitle">
+              <Text className="mt-2 text-xl font-bold text-on-light dark:text-white" nativeID="training-session-live-complete-modal-title" testID="training-session-live-complete-modal-title">¡Sesión completada!</Text>
+              <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-complete-modal-subtitle" testID="training-session-live-complete-modal-subtitle">
                 Completaste todos los ejercicios de la sesión.
               </Text>
               {syncing && (
                 <View className="mt-3 flex-row items-center gap-2" nativeID="training-session-live-complete-modal-syncing" testID="training-session-live-complete-modal-syncing">
-                  <ActivityIndicator color={colors.primary} size="small" />
-                  <Text accessibilityLiveRegion="polite" className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID="training-session-live-complete-modal-syncing-label" testID="training-session-live-complete-modal-syncing-label">
+                  <ActivityIndicator color={colors.accent} size="small" />
+                  <Text accessibilityLiveRegion="polite" className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="training-session-live-complete-modal-syncing-label" testID="training-session-live-complete-modal-syncing-label">
                     Sincronizando el registro…
                   </Text>
                 </View>
               )}
               <Pressable
-                className="mt-5 h-11 w-full flex-row items-center justify-center gap-2 rounded-full border border-primary bg-primary-tint active:opacity-80 dark:bg-primary/15"
+                className="mt-5 h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-accent-deep dark:border-primary bg-primary-tint active:opacity-80 dark:bg-primary/15"
                 disabled={openingComparison}
                 nativeID="training-session-live-complete-modal-compare-button"
                 onPress={handleOpenComparison}
@@ -1057,12 +1057,12 @@ function TrainingSessionLiveScreenContent() {
                 </Text>
               </Pressable>
               <Pressable
-                className="mt-3 h-12 w-full items-center justify-center rounded-full bg-primary active:opacity-80"
+                className="mt-3 h-12 w-full items-center justify-center rounded-xl bg-primary active:bg-primary-press"
                 nativeID="training-session-live-complete-modal-close-button"
                 onPress={handleFinishSession}
                 testID="training-session-live-complete-modal-close-button"
               >
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="training-session-live-complete-modal-close-label" testID="training-session-live-complete-modal-close-label">Terminar</Text>
+                <Text className="text-sm font-semibold text-on-primary" nativeID="training-session-live-complete-modal-close-label" testID="training-session-live-complete-modal-close-label">Terminar</Text>
               </Pressable>
             </Pressable>
           </Pressable>

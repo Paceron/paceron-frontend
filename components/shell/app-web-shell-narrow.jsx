@@ -25,7 +25,7 @@ const ANIMATION_CONFIG = { duration: 280, easing: Easing.out(Easing.cubic) };
 function TopBarNarrow({ onTogglePress, open }) {
   return (
     <View
-      className="h-[60px] w-full flex-row items-center justify-center border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-surface"
+      className="h-[60px] w-full flex-row items-center justify-center border-b border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface"
       nativeID="web-narrow-topbar"
       style={{ zIndex: 70 }}
       testID="web-narrow-topbar"
@@ -138,13 +138,13 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
       ]}
       testID="web-narrow-drawer-panel"
     >
-      <View className="flex-1 bg-white dark:bg-surface" nativeID="web-narrow-drawer" testID="web-narrow-drawer">
+      <View className="flex-1 bg-surface-light dark:bg-surface" nativeID="web-narrow-drawer" testID="web-narrow-drawer">
         <SafeAreaView className="flex-1" edges={['top', 'left', 'right', 'bottom']} nativeID="web-narrow-drawer-safe-area" testID="web-narrow-drawer-safe-area">
           <View className="flex-1" nativeID="web-narrow-drawer-body" style={{ paddingTop: 60 }} testID="web-narrow-drawer-body">
             {user ? (
               <>
                 <Pressable
-                  className="flex-row items-center gap-3 border-b border-slate-200 px-5 py-4 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                  className="flex-row items-center gap-3 border-b border-line-light px-5 py-4 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
                   nativeID="web-narrow-drawer-profile-row"
                   onPress={() => goTo('/profile')}
                   testID="web-narrow-drawer-profile-row"
@@ -158,7 +158,7 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                     uri={user.photoUrl}
                   />
                   <View className="flex-1 flex-row items-center gap-2" nativeID="web-narrow-drawer-profile-info" testID="web-narrow-drawer-profile-info">
-                    <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="web-narrow-drawer-user-name" testID="web-narrow-drawer-user-name">{user.name}</Text>
+                    <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="web-narrow-drawer-user-name" testID="web-narrow-drawer-user-name">{user.name}</Text>
                     <RoleBadge role={activeRole} />
                   </View>
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={20} />
@@ -166,37 +166,37 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
 
               </>
             ) : (
-              <View className="border-b border-slate-200 px-5 py-4 dark:border-slate-800" nativeID="web-narrow-drawer-guest-row" testID="web-narrow-drawer-guest-row">
+              <View className="border-b border-line-light px-5 py-4 dark:border-slate-800" nativeID="web-narrow-drawer-guest-row" testID="web-narrow-drawer-guest-row">
                 <Pressable
-                  className="h-11 items-center justify-center rounded-full bg-primary hover:opacity-90 active:opacity-80"
+                  className="h-11 items-center justify-center rounded-full bg-primary hover:bg-primary-hover active:bg-primary-press"
                   nativeID="web-narrow-drawer-login-button"
                   onPress={() => { router.push('/login'); onClose(); }}
                   testID="web-narrow-drawer-login-button"
                 >
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="web-narrow-drawer-login-button-label" testID="web-narrow-drawer-login-button-label">Ingresar</Text>
+                  <Text className="text-sm font-semibold text-on-primary" nativeID="web-narrow-drawer-login-button-label" testID="web-narrow-drawer-login-button-label">Ingresar</Text>
                 </Pressable>
               </View>
             )}
 
             {user && hasTrainerRole && (
-              <View className="items-center border-b border-slate-200 px-5 py-2 dark:border-slate-800" nativeID="web-narrow-drawer-role-switch-row" testID="web-narrow-drawer-role-switch-row">
+              <View className="items-center border-b border-line-light px-5 py-2 dark:border-slate-800" nativeID="web-narrow-drawer-role-switch-row" testID="web-narrow-drawer-role-switch-row">
                 <RoleSwitchToggle idPrefix="web-narrow-drawer-role-switch-toggle" onClose={onClose} wide />
               </View>
             )}
 
             {user && (
-              <View className="flex-row border-b border-slate-200 dark:border-slate-800" nativeID="web-narrow-drawer-quick-actions-row" testID="web-narrow-drawer-quick-actions-row">
+              <View className="flex-row border-b border-line-light dark:border-slate-800" nativeID="web-narrow-drawer-quick-actions-row" testID="web-narrow-drawer-quick-actions-row">
                 <Pressable
-                  className="flex-1 flex-row items-center justify-center gap-2 border-r border-slate-200 py-2.5 hover:bg-slate-100 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
+                  className="flex-1 flex-row items-center justify-center gap-2 border-r border-line-light py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-800 dark:hover:bg-slate-800"
                   nativeID="web-narrow-drawer-settings-row"
                   onPress={() => goTo('/settings')}
                   testID="web-narrow-drawer-settings-row"
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="cog-outline" size={18} />
-                  <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-settings-label" testID="web-narrow-drawer-settings-label">Ajustes</Text>
+                  <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="web-narrow-drawer-settings-label" testID="web-narrow-drawer-settings-label">Ajustes</Text>
                 </Pressable>
                 <Pressable
-                  className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' ? 'border-r border-slate-200 dark:border-slate-800' : ''}`}
+                  className={`flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800 ${activeRole === 'runner' ? 'border-r border-line-light dark:border-slate-800' : ''}`}
                   nativeID="web-narrow-drawer-notifications-row"
                   onPress={() => goTo('/notifications')}
                   testID="web-narrow-drawer-notifications-row"
@@ -207,14 +207,14 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                       <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID="web-narrow-drawer-notifications-badge" testID="web-narrow-drawer-notifications-badge" />
                     )}
                   </View>
-                  <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-notifications-label" testID="web-narrow-drawer-notifications-label">Notificaciones</Text>
+                  <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="web-narrow-drawer-notifications-label" testID="web-narrow-drawer-notifications-label">Notificaciones</Text>
                 </Pressable>
                 {/* Gamificación es un módulo pensado para corredores --
                     oculto para entrenador a propósito (pedido real,
                     2026-10-15), reversible: solo este guard de `activeRole`. */}
                 {activeRole === 'runner' && (
                   <Pressable
-                    className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+                    className="flex-1 flex-row items-center justify-center gap-2 py-2.5 hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
                     nativeID="web-narrow-drawer-achievements-row"
                     onPress={() => goTo('/achievements')}
                     testID="web-narrow-drawer-achievements-row"
@@ -225,7 +225,7 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                         <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID="web-narrow-drawer-achievements-badge" testID="web-narrow-drawer-achievements-badge" />
                       )}
                     </View>
-                    <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-achievements-label" testID="web-narrow-drawer-achievements-label">Logros</Text>
+                    <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="web-narrow-drawer-achievements-label" testID="web-narrow-drawer-achievements-label">Logros</Text>
                   </Pressable>
                 )}
               </View>
@@ -242,20 +242,20 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                     <Pressable
                       key={route.name}
                       className={`mb-0.5 flex-row items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 active:opacity-90 ${
-                        isActive ? 'border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-transparent bg-transparent'
+                        isActive ? 'border-accent-deep dark:border-primary bg-primary-tint-subtle dark:bg-primary/10' : 'border-transparent bg-transparent'
                       }`}
                       nativeID={`web-narrow-drawer-route-${route.name}`}
                       onPress={() => goTo(route.href)}
                       testID={`web-narrow-drawer-route-${route.name}`}
                     >
                       <MaterialCommunityIcons
-                        color={isActive ? colors.primary : colors.onSurfaceVariant}
+                        color={isActive ? colors.accent : colors.onSurfaceVariant}
                         name={route.icon ?? 'circle-small'}
                         size={22}
                       />
                       <Text
                         className={`text-sm font-semibold ${
-                          isActive ? 'text-on-primary-tint dark:text-primary' : 'text-slate-600 dark:text-slate-300'
+                          isActive ? 'text-on-primary-tint dark:text-primary' : 'text-muted-light dark:text-slate-300'
                         }`}
                         nativeID={`web-narrow-drawer-route-label-${route.name}`}
                         testID={`web-narrow-drawer-route-label-${route.name}`}
@@ -268,10 +268,10 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
               </ScrollView>
             )}
 
-            <View className="flex-row items-center justify-between border-b border-t border-slate-200 px-5 py-2 dark:border-slate-800" nativeID="web-narrow-drawer-theme-row" testID="web-narrow-drawer-theme-row">
+            <View className="flex-row items-center justify-between border-b border-t border-line-light px-5 py-2 dark:border-slate-800" nativeID="web-narrow-drawer-theme-row" testID="web-narrow-drawer-theme-row">
               <View className="flex-row items-center gap-3" nativeID="web-narrow-drawer-theme-label-group" testID="web-narrow-drawer-theme-label-group">
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="theme-light-dark" size={20} />
-                <Text className="text-sm font-medium text-slate-700 dark:text-slate-200" nativeID="web-narrow-drawer-theme-label" testID="web-narrow-drawer-theme-label">Tema</Text>
+                <Text className="text-sm font-medium text-on-light dark:text-slate-200" nativeID="web-narrow-drawer-theme-label" testID="web-narrow-drawer-theme-label">Tema</Text>
               </View>
               <ThemeToggle />
             </View>
@@ -279,7 +279,7 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
             {user && (
               <View className="p-3" nativeID="web-narrow-drawer-logout-row" testID="web-narrow-drawer-logout-row">
                 <Pressable
-                  className="flex-row items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-red-50 active:opacity-80 dark:hover:bg-red-900/20 disabled:opacity-60"
+                  className="flex-row items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-rose-50 active:opacity-80 dark:hover:bg-rose-900/20 disabled:opacity-60"
                   disabled={loggingOut}
                   nativeID="web-narrow-drawer-logout-button"
                   onPress={handleLogout}
@@ -290,7 +290,7 @@ function NavigationDrawerNarrow({ open, pathname, onClose }) {
                   ) : (
                     <MaterialCommunityIcons color={colors.error} name="logout" size={20} />
                   )}
-                  <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="web-narrow-drawer-logout-label" testID="web-narrow-drawer-logout-label">
+                  <Text className="text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID="web-narrow-drawer-logout-label" testID="web-narrow-drawer-logout-label">
                     {loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
                   </Text>
                 </Pressable>
@@ -317,7 +317,7 @@ export function AppWebShellNarrow({ children, pathname }) {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-white dark:bg-surface"
+      className="flex-1 bg-surface-light dark:bg-surface"
       edges={['top', 'left', 'right']}
       nativeID="app-web-shell-narrow"
       testID="app-web-shell-narrow"

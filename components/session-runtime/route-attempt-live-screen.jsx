@@ -84,9 +84,9 @@ function CountdownOverlay({ value, onCancelCountdown }) {
           testID="route-attempt-live-countdown-overlay-animation"
         />
       </View>
-      <Text className="text-base font-semibold uppercase tracking-wide text-white/80" nativeID="route-attempt-live-countdown-overlay-label" testID="route-attempt-live-countdown-overlay-label">Empezamos en</Text>
+      <Text className="text-base font-semibold text-white/80" nativeID="route-attempt-live-countdown-overlay-label" testID="route-attempt-live-countdown-overlay-label">Empezamos en</Text>
       <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-countdown-overlay-value" testID="route-attempt-live-countdown-overlay-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-full border border-white/30 px-4" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
+      <Pressable className="mt-6 h-9 items-center justify-center rounded-xl border border-white/30 px-4" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
         <Text className="text-xs font-semibold text-white" nativeID="route-attempt-live-countdown-overlay-cancel-label" testID="route-attempt-live-countdown-overlay-cancel-label">Cancelar inicio</Text>
       </Pressable>
     </View>
@@ -112,12 +112,12 @@ const DRAG_VARIANTS = {
     label: 'text-emerald-700 dark:text-emerald-400',
   },
   neutral: {
-    trackBorder: 'border-slate-200 dark:border-slate-700/60',
-    trackBg: 'bg-slate-100 dark:bg-slate-800/40',
+    trackBorder: 'border-line-light dark:border-slate-700/60',
+    trackBg: 'bg-surface-light-2 dark:bg-slate-800/40',
     fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300/80 border border-slate-400/60',
+    thumb: 'bg-slate-300/80 border border-line-strong-light',
     iconColor: '#ffffff',
-    label: 'text-slate-500 dark:text-slate-400',
+    label: 'text-muted-light dark:text-slate-400',
   },
   // Reanudar -- mismo verde-lima que el botón "Reanudar" original
   // (bg-primary) que este slider reemplaza, no el verde esmeralda de
@@ -126,7 +126,7 @@ const DRAG_VARIANTS = {
     trackBorder: 'border-primary/50 dark:border-primary/40',
     trackBg: 'bg-primary-tint-subtle dark:bg-primary/10',
     fill: 'bg-primary/45',
-    thumb: 'bg-primary border border-[#6b9c2f]',
+    thumb: 'bg-primary border border-accent-deep',
     iconColor: '#111518',
     label: 'text-primary',
   },
@@ -226,7 +226,7 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
               <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={16} />
             </Animated.View>
-            <Text className={`text-center text-base font-bold uppercase tracking-wide ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
+            <Text className={`text-center text-base font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
           </View>
         </View>
       </View>
@@ -271,7 +271,7 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
 
   return (
     <Pressable
-      className={`min-h-10 flex-row items-center justify-center gap-2 self-center rounded-full border border-red-300 bg-red-50 px-4 dark:border-red-900/60 dark:bg-red-950/40 ${disabled ? 'opacity-50' : ''}`}
+      className={`min-h-10 flex-row items-center justify-center gap-2 self-center rounded-xl border border-rose-300 bg-rose-50 px-4 dark:border-rose-900/60 dark:bg-rose-950/40 ${disabled ? 'opacity-50' : ''}`}
       disabled={disabled}
       nativeID={`${idPrefix}-cancel-button`}
       onPressIn={startHold}
@@ -279,12 +279,12 @@ function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
       testID={`${idPrefix}-cancel-button`}
     >
       {holding && (
-        <View className="h-1.5 w-12 overflow-hidden rounded-full bg-red-200 dark:bg-red-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
+        <View className="h-1.5 w-12 overflow-hidden rounded-full bg-rose-200 dark:bg-rose-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
           <View className="h-full rounded-full bg-red-600" nativeID={`${idPrefix}-cancel-progress`} style={{ width: `${Math.round(progress * 100)}%` }} testID={`${idPrefix}-cancel-progress`} />
         </View>
       )}
       <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={16} />
-      <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
+      <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
         {holding ? 'Soltá para cancelar' : 'Mantené para cancelar'}
       </Text>
     </Pressable>
@@ -311,33 +311,33 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   return (
     <Modal animationType="fade" nativeID="route-attempt-live-cancel-modal" onRequestClose={handleCancel} testID="route-attempt-live-cancel-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="route-attempt-live-cancel-modal-backdrop" onPress={handleCancel} testID="route-attempt-live-cancel-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-red-300 bg-white p-6 shadow-xl dark:border-red-900/50 dark:bg-surface" nativeID="route-attempt-live-cancel-modal-card" onPress={() => {}} testID="route-attempt-live-cancel-modal-card">
+        <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="route-attempt-live-cancel-modal-card" onPress={() => {}} testID="route-attempt-live-cancel-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="route-attempt-live-cancel-modal-header" testID="route-attempt-live-cancel-modal-header">
             <MaterialCommunityIcons color="#ef4444" name="stop-circle-outline" size={20} />
-            <Text className="text-lg font-bold text-red-700 dark:text-red-400" nativeID="route-attempt-live-cancel-modal-title" testID="route-attempt-live-cancel-modal-title">Cancelar intento</Text>
+            <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="route-attempt-live-cancel-modal-title" testID="route-attempt-live-cancel-modal-title">Cancelar intento</Text>
           </View>
-          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="route-attempt-live-cancel-modal-description" testID="route-attempt-live-cancel-modal-description">
+          <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="route-attempt-live-cancel-modal-description" testID="route-attempt-live-cancel-modal-description">
             Vas a cancelar tu intento de esta competencia. Lo recorrido hasta ahora queda guardado, pero no se puede reanudar después de confirmar.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="route-attempt-live-cancel-modal-actions" testID="route-attempt-live-cancel-modal-actions">
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700"
+              className="h-11 flex-1 items-center justify-center rounded-xl border border-line-light active:opacity-70 dark:border-slate-700"
               disabled={loading}
               nativeID="route-attempt-live-cancel-modal-cancel-button"
               onPress={handleCancel}
               testID="route-attempt-live-cancel-modal-cancel-button"
             >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="route-attempt-live-cancel-modal-cancel-label" testID="route-attempt-live-cancel-modal-cancel-label">Seguir corriendo</Text>
+              <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="route-attempt-live-cancel-modal-cancel-label" testID="route-attempt-live-cancel-modal-cancel-label">Seguir corriendo</Text>
             </Pressable>
             <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full bg-red-600 active:opacity-80"
+              className="h-11 flex-1 items-center justify-center rounded-xl bg-red-600 active:opacity-80"
               disabled={loading}
               nativeID="route-attempt-live-cancel-modal-confirm-button"
               onPress={handleConfirm}
               testID="route-attempt-live-cancel-modal-confirm-button"
             >
               {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="route-attempt-live-cancel-modal-confirm-label" testID="route-attempt-live-cancel-modal-confirm-label">Cancelar intento</Text>
+                <Text className="text-sm font-semibold text-white" nativeID="route-attempt-live-cancel-modal-confirm-label" testID="route-attempt-live-cancel-modal-confirm-label">Cancelar intento</Text>
               )}
             </Pressable>
           </View>
@@ -797,11 +797,11 @@ function RouteAttemptLiveScreenContent() {
     return (
       <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-paper px-6 dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-live-screen-boot-error-root" testID="route-attempt-live-screen-boot-error-root">
         <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={40} />
-        <Text className="text-center text-sm text-slate-600 dark:text-slate-300" nativeID="route-attempt-live-screen-boot-error-label" testID="route-attempt-live-screen-boot-error-label">
+        <Text className="text-center text-sm text-muted-light dark:text-slate-300" nativeID="route-attempt-live-screen-boot-error-label" testID="route-attempt-live-screen-boot-error-label">
           {bootError}
         </Text>
-        <Pressable className="h-11 items-center justify-center rounded-full border border-slate-300 px-6 dark:border-slate-600" nativeID="route-attempt-live-screen-boot-error-back" onPress={() => router.back()} testID="route-attempt-live-screen-boot-error-back">
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="route-attempt-live-screen-boot-error-back-label" testID="route-attempt-live-screen-boot-error-back-label">Volver</Text>
+        <Pressable className="h-11 items-center justify-center rounded-xl border border-line-strong-light px-6 dark:border-slate-600" nativeID="route-attempt-live-screen-boot-error-back" onPress={() => router.back()} testID="route-attempt-live-screen-boot-error-back">
+          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="route-attempt-live-screen-boot-error-back-label" testID="route-attempt-live-screen-boot-error-back-label">Volver</Text>
         </Pressable>
       </SafeAreaView>
     );
@@ -809,7 +809,7 @@ function RouteAttemptLiveScreenContent() {
   if (!booted || !set) {
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-live-screen-loading-root" testID="route-attempt-live-screen-loading-root">
-        <ActivityIndicator color={colors.primary} size="large" />
+        <ActivityIndicator color={colors.accent} size="large" />
       </SafeAreaView>
     );
   }
@@ -829,7 +829,7 @@ function RouteAttemptLiveScreenContent() {
       </View>
 
       <View className="items-center gap-1 px-4 py-2" nativeID="route-attempt-live-screen-stats-row" testID="route-attempt-live-screen-stats-row">
-        <Text className="text-4xl text-slate-900 dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-screen-timer" testID="route-attempt-live-screen-timer">
+        <Text className="text-4xl text-on-light dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-screen-timer" testID="route-attempt-live-screen-timer">
           {showTimer ? formatStopwatch(stopwatch.wallMs) : '00:00:00'}
         </Text>
         {/* Siempre montado (no condicionado a `distance != null`) -- bug
@@ -846,13 +846,13 @@ function RouteAttemptLiveScreenContent() {
       <View className="gap-3 px-4 pb-3" nativeID="route-attempt-live-screen-controls" testID="route-attempt-live-screen-controls">
         {phase === 'ready' && (
           <Pressable
-            className="h-16 flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
+            className="h-16 flex-row items-center justify-center gap-2 rounded-xl bg-primary px-6 active:bg-primary-press"
             nativeID="route-attempt-live-screen-play-button"
             onPress={handlePlay}
             testID="route-attempt-live-screen-play-button"
           >
             <MaterialCommunityIcons color={colors.onPrimary} name="play" size={28} />
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="route-attempt-live-screen-play-label" testID="route-attempt-live-screen-play-label">Arrancar</Text>
+            <Text className="text-sm font-semibold text-on-primary" nativeID="route-attempt-live-screen-play-label" testID="route-attempt-live-screen-play-label">Arrancar</Text>
           </Pressable>
         )}
         {/* Reanudar+Finalizar en la misma fila -- pedido real 2026-10-21:

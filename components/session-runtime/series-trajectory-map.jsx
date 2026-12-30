@@ -46,7 +46,7 @@ export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, 
   if (!pointsCount) {
     return (
       <View className="mt-3" nativeID="session-review-trajectory" testID="session-review-trajectory">
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-review-trajectory-empty" testID="session-review-trajectory-empty">
+        <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-review-trajectory-empty" testID="session-review-trajectory-empty">
           Esta serie se registró sin GPS, no hay trayectoria para dibujar.
         </Text>
       </View>
@@ -56,7 +56,7 @@ export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, 
   if (state.loading) {
     return (
       <View className="items-center justify-center py-10" nativeID="session-review-trajectory-loading" testID="session-review-trajectory-loading">
-        <ActivityIndicator color={colors.primary} size="small" />
+        <ActivityIndicator color={colors.accent} size="small" />
       </View>
     );
   }
@@ -64,7 +64,7 @@ export function SeriesTrajectoryMap({ feedbackId, pointsCount, onMapTouchStart, 
   if (state.error || !state.points || state.points.length < 2) {
     return (
       <View className="mt-3" nativeID="session-review-trajectory-error" testID="session-review-trajectory-error">
-        <Text className="text-xs text-amber-600 dark:text-amber-400" nativeID="session-review-trajectory-error-label" testID="session-review-trajectory-error-label">
+        <Text className="text-xs text-amber-700 dark:text-amber-400" nativeID="session-review-trajectory-error-label" testID="session-review-trajectory-error-label">
           No pudimos dibujar la trayectoria.
         </Text>
       </View>

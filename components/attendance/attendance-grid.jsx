@@ -40,7 +40,7 @@ export function AttendanceGrid({
 
   if (isLoading) {
     return (
-      <View className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-loading`} testID={`${idPrefix}-loading`}>
+      <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-loading`} testID={`${idPrefix}-loading`}>
         <AttendanceGridSkeleton idPrefix={`${idPrefix}-loading-skeleton`} />
       </View>
     );
@@ -52,22 +52,22 @@ export function AttendanceGrid({
   // la sesión existe, que es lo que el 422 evita.
   if (error) {
     return (
-      <View className="rounded-2xl border border-red-200 bg-white px-4 py-10 dark:border-red-900/50 dark:bg-surface" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
+      <View className="rounded-2xl border border-rose-200 bg-surface-light px-4 py-10 dark:border-rose-900/50 dark:bg-surface" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
         <MaterialCommunityIcons color="#ef4444" name="alert-circle-outline" size={26} />
-        <Text className="mt-2 text-center text-sm font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-error-title`} testID={`${idPrefix}-error-title`}>
+        <Text className="mt-2 text-center text-sm font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-error-title`} testID={`${idPrefix}-error-title`}>
           No pudimos cargar la asistencia
         </Text>
-        <Text className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-error-text`} testID={`${idPrefix}-error-text`}>
+        <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-error-text`} testID={`${idPrefix}-error-text`}>
           Revisá que la sesión siga siendo presencial y que administrés el equipo.
         </Text>
         <Pressable
           accessibilityLabel="Reintentar la carga de asistencia"
-          className="mx-auto mt-4 h-11 items-center justify-center rounded-full border border-slate-200 px-6 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="mx-auto mt-4 h-11 items-center justify-center rounded-xl border border-line-light px-6 hover:bg-surface-light-3 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
           nativeID={`${idPrefix}-error-retry`}
           onPress={onRetry}
           testID={`${idPrefix}-error-retry`}
         >
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-error-retry-label`} testID={`${idPrefix}-error-retry-label`}>Reintentar</Text>
+          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-error-retry-label`} testID={`${idPrefix}-error-retry-label`}>Reintentar</Text>
         </Pressable>
       </View>
     );
@@ -78,8 +78,8 @@ export function AttendanceGrid({
   // explicación parece un bug.
   if (rows.length === 0) {
     return (
-      <View className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-10 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
-        <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-empty-text`} testID={`${idPrefix}-empty-text`}>
+      <View className="rounded-2xl border border-line-light bg-surface-light-2 px-4 py-10 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
+        <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty-text`} testID={`${idPrefix}-empty-text`}>
           Este grupo no tenía corredores en la fecha de la sesión.
         </Text>
       </View>
@@ -97,15 +97,15 @@ export function AttendanceGrid({
           por un refetch en curso, para no dejar un botón deshabilitado ocupando
           lugar (tarea 5.4). */}
       {markedCount > 0 ? (
-        <View className="mt-3 flex-row items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-save-bar`} testID={`${idPrefix}-save-bar`}>
+        <View className="mt-3 flex-row items-center justify-between gap-3 rounded-2xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-surface-2" nativeID={`${idPrefix}-save-bar`} testID={`${idPrefix}-save-bar`}>
           <View className="flex-1" nativeID={`${idPrefix}-save-bar-text-wrapper`} testID={`${idPrefix}-save-bar-text-wrapper`}>
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-save-bar-count`} testID={`${idPrefix}-save-bar-count`}>
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-save-bar-count`} testID={`${idPrefix}-save-bar-count`}>
               Confirmar Asistencia de {markedCount} {markedCount === 1 ? 'corredor' : 'corredores'}
             </Text>
           </View>
           <Pressable
             accessibilityLabel={`Guardar la asistencia de ${markedCount} ${markedCount === 1 ? 'corredor' : 'corredores'}`}
-            className={`h-11 items-center justify-center rounded-full px-6 active:opacity-80 ${isSaving ? 'bg-slate-400' : 'bg-primary'}`}
+            className={`h-11 items-center justify-center rounded-xl px-6 active:bg-primary-press ${isSaving ? 'bg-slate-400' : 'bg-primary'}`}
             disabled={isSaving}
             nativeID={`${idPrefix}-save-button`}
             onPress={onSave}
@@ -114,7 +114,7 @@ export function AttendanceGrid({
             {isSaving ? (
               <ActivityIndicator color={colors.onPrimary} size="small" />
             ) : (
-              <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-save-button-label`} testID={`${idPrefix}-save-button-label`}>
+              <Text className="text-sm font-semibold text-on-primary" nativeID={`${idPrefix}-save-button-label`} testID={`${idPrefix}-save-button-label`}>
                 Guardar
               </Text>
             )}
@@ -123,7 +123,7 @@ export function AttendanceGrid({
       ) : isRefetching ? (
         <View className="mt-3 flex-row items-center justify-end gap-2" nativeID={`${idPrefix}-refetching`} testID={`${idPrefix}-refetching`}>
           <ActivityIndicator color={colors.onSurfaceVariant} size="small" />
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-refetching-text`} testID={`${idPrefix}-refetching-text`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-refetching-text`} testID={`${idPrefix}-refetching-text`}>
             Actualizando
           </Text>
         </View>
@@ -144,13 +144,13 @@ export function AttendanceGrid({
           buscador (flex-1) es el único que cede terreno y el orden es lo último
           que se cae del lado visible. */}
       <View className="mt-3 flex-row items-center gap-2" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
-        <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-800" nativeID={`${idPrefix}-search-box`} testID={`${idPrefix}-search-box`}>
+        <View className="h-11 flex-1 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-800" nativeID={`${idPrefix}-search-box`} testID={`${idPrefix}-search-box`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
           <TextInput
             accessibilityLabel={`Filtrar corredores por nombre. Se muestran ${visibleRows.length} de ${rows.length}`}
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
+            className="flex-1 text-sm text-on-light outline-none dark:text-white"
             nativeID={`${idPrefix}-search-input`}
             onChangeText={setQuery}
             placeholder="Filtrar por nombre"
@@ -193,7 +193,7 @@ export function AttendanceGrid({
           // como el único control de superficie blanca — que es lo que hace
           // evidente cuál se escribe y cuáles se accionan. Texto casi negro
           // (`#111518`, el `onPrimary` del repo) e ícono BLANCO, igual que el QR.
-          className="h-11 shrink-0 flex-row items-center gap-1.5 rounded-xl bg-primary px-3 active:opacity-80"
+          className="h-11 shrink-0 flex-row items-center gap-1.5 rounded-xl bg-primary px-3 active:bg-primary-press"
           nativeID={`${idPrefix}-sort-toggle`}
           onPress={() => setSortOrder((current) => (current === 'asc' ? 'desc' : 'asc'))}
           testID={`${idPrefix}-sort-toggle`}
@@ -203,7 +203,7 @@ export function AttendanceGrid({
             name={sortOrder === 'asc' ? 'sort-alphabetical-ascending' : 'sort-alphabetical-descending'}
             size={18}
           />
-          <Text className="text-xs font-semibold text-[#111518]" nativeID={`${idPrefix}-sort-label`} testID={`${idPrefix}-sort-label`}>
+          <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-sort-label`} testID={`${idPrefix}-sort-label`}>
             {sortOrder === 'asc' ? 'A–Z' : 'Z–A'}
           </Text>
         </Pressable>
@@ -228,7 +228,7 @@ export function AttendanceGrid({
             accessibilityLabel="Actualizar la asistencia de la sesión"
             accessibilityRole="button"
             accessibilityState={{ busy: Boolean(isRefetching), disabled: Boolean(isRefetching) }}
-            className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary active:opacity-80"
+            className="h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary active:bg-primary-press"
             disabled={isRefetching}
             hitSlop={6}
             nativeID={`${idPrefix}-refresh-button`}
@@ -244,14 +244,14 @@ export function AttendanceGrid({
         </IconTooltip>
       </View>
 
-      <Text className="mt-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-rows-count`} testID={`${idPrefix}-rows-count`}>
+      <Text className="mt-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-rows-count`} testID={`${idPrefix}-rows-count`}>
         {isFiltering
           ? `${visibleRows.length} de ${rows.length} ${rows.length === 1 ? 'corredor' : 'corredores'}`
           : `${rows.length} ${rows.length === 1 ? 'corredor' : 'corredores'}`}
       </Text>
 
       {visibleRows.length === 0 ? (
-        <Text className="py-8 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-no-matches`} testID={`${idPrefix}-no-matches`}>
+        <Text className="py-8 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-no-matches`} testID={`${idPrefix}-no-matches`}>
           Ningún corredor coincide con «{query.trim()}».
         </Text>
       ) : (

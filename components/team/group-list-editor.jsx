@@ -26,7 +26,7 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
   return (
     <View nativeID="group-list-editor" testID="group-list-editor">
       <View className="mb-3 flex-row items-center justify-between" nativeID="group-list-editor-header" testID="group-list-editor-header">
-        <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="group-list-editor-header-label" testID="group-list-editor-header-label">
+        <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="group-list-editor-header-label" testID="group-list-editor-header-label">
           Grupos agregados
         </Text>
         <IconTooltip idPrefix="group-list-editor-add-button-tooltip" label="Agregar grupo">
@@ -47,20 +47,20 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
           testID="group-list-editor-default-row"
         >
           <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID="group-list-editor-default-row-icon" testID="group-list-editor-default-row-icon">
-            <MaterialCommunityIcons color={colors.primary} name="account-multiple" size={18} />
+            <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={18} />
           </View>
           <View className="flex-1" nativeID="group-list-editor-default-row-info" testID="group-list-editor-default-row-info">
             <View className="flex-row items-center gap-2" nativeID="group-list-editor-default-row-name-wrapper" testID="group-list-editor-default-row-name-wrapper">
-              <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="group-list-editor-default-row-name" testID="group-list-editor-default-row-name">
+              <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="group-list-editor-default-row-name" testID="group-list-editor-default-row-name">
                 Grupo principal
               </Text>
               <View className="rounded-full bg-primary/15 px-2 py-0.5 dark:bg-primary/25" nativeID="group-list-editor-default-row-badge" testID="group-list-editor-default-row-badge">
-                <Text className="text-[10px] font-semibold uppercase tracking-wide text-[#3c6b12] dark:text-primary" nativeID="group-list-editor-default-row-badge-label" testID="group-list-editor-default-row-badge-label">
+                <Text className="text-[11px] font-semibold text-accent-deep dark:text-primary" nativeID="group-list-editor-default-row-badge-label" testID="group-list-editor-default-row-badge-label">
                   Fijo
                 </Text>
               </View>
             </View>
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="group-list-editor-default-row-hint" testID="group-list-editor-default-row-hint">
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="group-list-editor-default-row-hint" testID="group-list-editor-default-row-hint">
               Se crea automáticamente con el equipo — todo corredor sin grupo elegido cae acá.
             </Text>
           </View>
@@ -69,7 +69,7 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
         {groups.map((group) => (
             <View
               key={group.id}
-              className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+              className="flex-row items-center gap-3 rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
               nativeID={`group-list-editor-row-${group.id}`}
               testID={`group-list-editor-row-${group.id}`}
             >
@@ -78,11 +78,11 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
                 nativeID={`group-list-editor-row-${group.id}-icon`}
                 testID={`group-list-editor-row-${group.id}-icon`}
               >
-                <MaterialCommunityIcons color={colors.primary} name="account-multiple" size={18} />
+                <MaterialCommunityIcons color={colors.accent} name="account-multiple" size={18} />
               </View>
               <View className="flex-1" nativeID={`group-list-editor-row-${group.id}-info`} testID={`group-list-editor-row-${group.id}-info`}>
                 <Text
-                  className="text-sm font-semibold text-slate-900 dark:text-white"
+                  className="text-sm font-semibold text-on-light dark:text-white"
                   nativeID={`group-list-editor-row-${group.id}-name`}
                   testID={`group-list-editor-row-${group.id}-name`}
                 >
@@ -90,7 +90,7 @@ export function GroupListEditor({ groups, onChange, onRemove }) {
                 </Text>
                 {group.description && (
                   <Text
-                    className="text-xs text-slate-500 dark:text-slate-400"
+                    className="text-xs text-muted-light dark:text-slate-400"
                     nativeID={`group-list-editor-row-${group.id}-description`}
                     numberOfLines={2}
                     testID={`group-list-editor-row-${group.id}-description`}

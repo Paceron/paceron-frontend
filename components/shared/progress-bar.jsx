@@ -18,7 +18,7 @@ export function ProgressBar({ percent, nativeID, testID }) {
   }));
 
   return (
-    <View className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700" nativeID={nativeID} testID={testID}>
+    <View className="h-1.5 w-full rounded-full bg-surface-light-3 dark:bg-slate-700" nativeID={nativeID} testID={testID}>
       <Animated.View
         nativeID={`${nativeID}-fill`}
         style={[{

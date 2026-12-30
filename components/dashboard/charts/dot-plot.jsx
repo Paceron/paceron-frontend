@@ -90,7 +90,7 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                   <Circle
                     cx={PADDING + dot.cx}
                     cy={dot.cy}
-                    fill={colors.primary}
+                    fill={colors.accent}
                     key={dot.index}
                     nativeID={`${id}-point-${dot.index}`}
                     opacity={0.75}
@@ -105,16 +105,16 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
       </ChartSurface>
       {xCaption || yCaption ? (
         <View className="mt-1 flex-row justify-between" nativeID={`${id}-captions`} testID={`${id}-captions`}>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-x-caption`} testID={`${id}-x-caption`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-x-caption`} testID={`${id}-x-caption`}>
             {xCaption ?? ''}
           </Text>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-y-caption`} testID={`${id}-y-caption`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-y-caption`} testID={`${id}-y-caption`}>
             {yCaption ?? ''}
           </Text>
         </View>
       ) : null}
       {pointLabel ? (
-        <Text className="mt-1 text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-point-caption`} testID={`${id}-point-caption`}>
+        <Text className="mt-1 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-point-caption`} testID={`${id}-point-caption`}>
           {pointLabel}
         </Text>
       ) : null}

@@ -206,7 +206,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
               <View className="flex-row justify-between" nativeID={`${id}-x-axis`} testID={`${id}-x-axis`}>
                 {tickIndexes(buckets.length).map((index) => (
                   <Text
-                    className="text-[10px] text-slate-500 dark:text-slate-400"
+                    className="text-[11px] text-muted-light dark:text-slate-400"
                     key={index}
                     nativeID={`${id}-x-axis-${index}`}
                     testID={`${id}-x-axis-${index}`}
@@ -220,7 +220,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
         }}
       </ChartSurface>
       {!hasValues ? (
-        <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           {emptyMessage}
         </Text>
       ) : null}
@@ -254,11 +254,11 @@ function ComplianceTrendTooltip({ id, point, share, width }) {
       testID={`${id}-tooltip`}
     >
       <View
-        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 shadow-sm dark:border-slate-600 dark:bg-surface-2"
+        className="rounded-lg border border-line-light bg-surface-light px-2 py-1.5 dark:border-slate-600 dark:bg-surface-2"
         nativeID={`${id}-tooltip-box`}
         testID={`${id}-tooltip-box`}
       >
-        <Text className="text-[11px] font-medium text-slate-500 dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
+        <Text className="text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
           {point.label ?? ''}
         </Text>
         {DASHBOARD_BANDS.map((band) => (
@@ -283,10 +283,10 @@ function TooltipRow({ id, color, label, value }) {
         nativeID={`${id}-dot`}
         testID={`${id}-dot`}
       />
-      <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
         {label}
       </Text>
-      <Text className="text-[11px] font-bold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
+      <Text className="text-[11px] font-bold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
         {value}
       </Text>
     </View>

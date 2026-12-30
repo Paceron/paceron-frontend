@@ -20,9 +20,9 @@ import { isWeb } from '../../utils/platform.js';
 // midió (design.md D5). El veredicto siempre lleva ícono + texto además del
 // color, para que el tono no sea el único portador del significado.
 const VERDICT_STYLES = {
-  improving: { text: 'text-[#3c6b12] dark:text-primary', icon: '#8cc63e' },
-  stable: { text: 'text-slate-800 dark:text-slate-300', icon: null },
-  regressing: { text: 'text-red-600 dark:text-red-400', icon: '#ba1a1a' },
+  improving: { text: 'text-accent-deep dark:text-primary', icon: '#8cc63e' },
+  stable: { text: 'text-on-light dark:text-slate-300', icon: null },
+  regressing: { text: 'text-rose-700 dark:text-rose-400', icon: '#ba1a1a' },
 };
 
 export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUnit, verdict, hint, icon, emphasis = false, largeValue = false, centerValue = false, hovered = false, labelNumberOfLines = 1, showInfo = false, source = null }) {
@@ -59,7 +59,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
             `KpiTooltip` encima de la esquina. Sin este padding, un label de dos
             líneas queda debajo del ícono. */}
         <Text
-          className={`flex-1 text-[11px] leading-4 text-slate-800 dark:text-slate-200 ${showInfo ? 'pr-4' : ''}`}
+          className={`flex-1 text-[11px] leading-4 text-on-light dark:text-slate-200 ${showInfo ? 'pr-4' : ''}`}
           nativeID={`${id}-label`}
           numberOfLines={labelNumberOfLines}
           testID={`${id}-label`}
@@ -78,7 +78,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
         testID={`${id}-value-row`}
       >
         <Text
-          className={`shrink font-bold text-slate-950 dark:text-slate-50 ${emphasis || largeValue ? 'text-2xl' : 'text-lg'}`}
+          className={`shrink font-bold text-on-light dark:text-slate-50 ${emphasis || largeValue ? 'text-2xl' : 'text-lg'}`}
           nativeID={`${id}-value`}
           numberOfLines={1}
           testID={`${id}-value`}
@@ -87,7 +87,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
         </Text>
         {delta !== undefined ? (
           <Text
-            className="shrink text-xs font-semibold text-slate-900 dark:text-slate-100"
+            className="shrink text-xs font-semibold text-on-light dark:text-slate-100"
             nativeID={`${id}-delta`}
             numberOfLines={1}
             testID={`${id}-delta`}
@@ -107,7 +107,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
           con la cifra principal. */}
       {source ? (
         <Text
-          className="mt-0.5 text-[10px] leading-3 text-slate-700 dark:text-slate-300"
+          className="mt-0.5 text-[11px] leading-3 text-on-light dark:text-slate-300"
           nativeID={`${id}-source`}
           numberOfLines={2}
           testID={`${id}-source`}

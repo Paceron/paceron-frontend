@@ -121,7 +121,7 @@ export function LeaderboardTable({
           testID={`${idPrefix}-sort-${column.key}-row`}
         >
           <Text
-            className={`${compactCell ? 'text-left' : 'text-right'} text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400`}
+            className={`${compactCell ? 'text-left' : 'text-right'} text-[11px] text-muted-light dark:text-slate-400`}
             nativeID={`${idPrefix}-sort-${column.key}-label`}
             numberOfLines={2}
             testID={`${idPrefix}-sort-${column.key}-label`}
@@ -130,7 +130,7 @@ export function LeaderboardTable({
           </Text>
           {active ? (
             <MaterialCommunityIcons
-              color={colors.primary}
+              color={colors.accent}
               name={order === 'asc' ? 'chevron-up' : 'chevron-down'}
               size={12}
             />
@@ -154,7 +154,7 @@ export function LeaderboardTable({
         testID={`${rowId}-${column.key}-cell`}
       >
         <Text
-          className="text-right text-xs text-slate-700 dark:text-slate-200"
+          className="text-right text-xs text-on-light dark:text-slate-200"
           nativeID={`${rowId}-${column.key}`}
           testID={`${rowId}-${column.key}`}
         >
@@ -166,12 +166,12 @@ export function LeaderboardTable({
 
   const athleteName = (item, rowId, nameFlex) => (
     <View className="flex-row items-center gap-1" nativeID={`${rowId}-name-row`} style={{ flex: nameFlex }} testID={`${rowId}-name-row`}>
-      <Text className="flex-1 text-sm text-slate-800 dark:text-slate-100" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
+      <Text className="flex-1 text-sm text-on-light dark:text-slate-100" nativeID={`${rowId}-name`} numberOfLines={1} testID={`${rowId}-name`}>
         {`${item.name} ${item.surname}`.trim()}
       </Text>
       {item.is_self ? (
         <View className="rounded-full bg-primary px-2 py-0.5" nativeID={`${rowId}-badge`} testID={`${rowId}-badge`}>
-          <Text className="text-[10px] font-bold text-[#111518]" nativeID={`${rowId}-badge-label`} testID={`${rowId}-badge-label`}>
+          <Text className="text-[11px] font-bold text-on-primary" nativeID={`${rowId}-badge-label`} testID={`${rowId}-badge-label`}>
             Vos
           </Text>
         </View>
@@ -181,7 +181,7 @@ export function LeaderboardTable({
 
   const positionCell = (item, rowId) => (
     <Text
-      className="text-xs font-semibold text-slate-500 dark:text-slate-400"
+      className="text-xs font-semibold text-muted-light dark:text-slate-400"
       nativeID={`${rowId}-position`}
       style={{ width: POSITION_WIDTH }}
       testID={`${rowId}-position`}
@@ -196,7 +196,7 @@ export function LeaderboardTable({
     const podium = Number(item?.position) > 0 && Number(item?.position) <= 3;
     return (
       <View
-        className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-surface-3"
+        className="h-2.5 overflow-hidden rounded-full bg-surface-light-3 dark:bg-surface-3"
         nativeID={`${rowId}-bar-track`}
         style={{ width: widthValue }}
         testID={`${rowId}-bar-track`}
@@ -204,7 +204,7 @@ export function LeaderboardTable({
         <View
           className="h-full rounded-full"
           nativeID={`${rowId}-bar`}
-          style={{ width: length, backgroundColor: podium ? colors.primary : colors.outlineVariant }}
+          style={{ width: length, backgroundColor: podium ? colors.accent : colors.outlineVariant }}
           testID={`${rowId}-bar`}
         />
       </View>
@@ -213,28 +213,28 @@ export function LeaderboardTable({
 
   return (
     <View
-      className="mb-4 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface"
+      className="mb-4 rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface"
       collapsable={false}
       nativeID={id}
       onLayout={(event) => setWidth(Math.floor(event.nativeEvent.layout.width))}
       ref={captureRef}
       testID={id}
     >
-      <View className="border-b border-slate-100 p-4 dark:border-slate-800" nativeID={`${id}-header`} testID={`${id}-header`}>
+      <View className="border-b border-line-light p-4 dark:border-slate-800" nativeID={`${id}-header`} testID={`${id}-header`}>
         <View className="flex-row items-center gap-2" nativeID={`${id}-header-row`} testID={`${id}-header-row`}>
-          <MaterialCommunityIcons color={colors.primary} name="podium" size={16} />
+          <MaterialCommunityIcons color={colors.accent} name="podium" size={16} />
           <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-heading`} testID={`${id}-heading`}>
-            <Text className="min-w-0 shrink text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+            <Text className="min-w-0 shrink text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
               {TITLE}
             </Text>
             <InfoHint description={DESCRIPTION} id={`${id}-info`} title={TITLE} />
           </View>
-          <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-total`} testID={`${id}-total`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-total`} testID={`${id}-total`}>
             {`${total} corredores`}
           </Text>
         </View>
         {onSort ? (
-          <Text className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
+          <Text className="mt-0.5 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
             {`${activeColumn.label}, ${order === 'asc' ? 'menor primero' : 'mayor primero'}.`}
           </Text>
         ) : null}
@@ -242,8 +242,8 @@ export function LeaderboardTable({
 
       {selfPosition ? (
         <View className="flex-row items-center gap-2 bg-primary-tint-subtle px-4 py-2 dark:bg-primary/10" nativeID={`${id}-self-position`} testID={`${id}-self-position`}>
-          <MaterialCommunityIcons color={colors.primary} name="map-marker" size={14} />
-          <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${id}-self-position-text`} testID={`${id}-self-position-text`}>
+          <MaterialCommunityIcons color={colors.accent} name="map-marker" size={14} />
+          <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID={`${id}-self-position-text`} testID={`${id}-self-position-text`}>
             {`Vas ${selfPosition}°`}
           </Text>
         </View>
@@ -251,13 +251,13 @@ export function LeaderboardTable({
 
       {!compact ? (
         <View
-          className="flex-row items-end gap-2 border-b border-slate-100 px-4 py-2 dark:border-slate-800"
+          className="flex-row items-end gap-2 border-b border-line-light px-4 py-2 dark:border-slate-800"
           nativeID={`${id}-columns`}
           testID={`${id}-columns`}
         >
           <View nativeID={`${id}-column-position`} style={{ width: POSITION_WIDTH }} testID={`${id}-column-position`} />
           <Text
-            className="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400"
+            className="text-[11px] text-muted-light dark:text-slate-400"
             nativeID={`${id}-column-name`}
             style={{ flex: NAME_FLEX }}
             testID={`${id}-column-name`}
@@ -271,7 +271,7 @@ export function LeaderboardTable({
         // En angosto los cuatro labels van una sola vez, en 2×2. Repetirlos en
         // cada fila sería cuatro botones por corredor para la misma acción.
         <View
-          className="flex-row flex-wrap border-b border-slate-100 px-4 py-2 dark:border-slate-800"
+          className="flex-row flex-wrap border-b border-line-light px-4 py-2 dark:border-slate-800"
           nativeID={`${id}-columns`}
           testID={`${id}-columns`}
         >
@@ -284,7 +284,7 @@ export function LeaderboardTable({
       )}
 
       {items.length === 0 ? (
-        <Text className="px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="px-4 py-4 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           Sin corredores para este filtro.
         </Text>
       ) : null}
@@ -295,7 +295,7 @@ export function LeaderboardTable({
 
         return (
           <View
-            className={`border-b border-slate-50 px-4 py-2.5 last:border-b-0 dark:border-slate-800/60 ${selfRow}`}
+            className={`border-b border-line-light px-4 py-2.5 last:border-b-0 dark:border-slate-800/60 ${selfRow}`}
             key={rowId}
             nativeID={rowId}
             testID={rowId}
@@ -311,7 +311,7 @@ export function LeaderboardTable({
                   {COLUMNS.map((column) => (
                     <View className="w-1/2 py-0.5 pr-2" key={column.key} nativeID={`${rowId}-${column.key}-cell`} testID={`${rowId}-${column.key}-cell`}>
                       <Text
-                        className="text-xs text-slate-700 dark:text-slate-200"
+                        className="text-xs text-on-light dark:text-slate-200"
                         nativeID={`${rowId}-${column.key}`}
                         testID={`${rowId}-${column.key}`}
                       >
@@ -337,16 +337,16 @@ export function LeaderboardTable({
         <Pressable
           accessibilityLabel="Cargar más corredores"
           accessibilityRole="button"
-          className="items-center py-3 hover:bg-slate-50 dark:hover:bg-slate-800"
+          className="items-center py-3 hover:bg-surface-light-2 dark:hover:bg-slate-800"
           disabled={loadingMore}
           nativeID={`${id}-load-more`}
           onPress={onLoadMore}
           testID={`${id}-load-more`}
         >
           {loadingMore ? (
-            <ActivityIndicator color={colors.primary} nativeID={`${id}-load-more-spinner`} size="small" testID={`${id}-load-more-spinner`} />
+            <ActivityIndicator color={colors.accent} nativeID={`${id}-load-more-spinner`} size="small" testID={`${id}-load-more-spinner`} />
           ) : (
-            <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${id}-load-more-label`} testID={`${id}-load-more-label`}>
+            <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID={`${id}-load-more-label`} testID={`${id}-load-more-label`}>
               Cargar más
             </Text>
           )}

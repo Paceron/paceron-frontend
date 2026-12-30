@@ -65,7 +65,7 @@ export function ChartGrid({ id, ids = [], initialExpandedId = null, forceExpande
       >
         <View className="flex-row items-center gap-2" nativeID={`${id}-header-label`} testID={`${id}-header-label`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="view-grid-outline" size={16} />
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${id}-title`} testID={`${id}-title`}>
+          <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-title`} testID={`${id}-title`}>
             Gráficos
           </Text>
         </View>
@@ -80,15 +80,15 @@ export function ChartGrid({ id, ids = [], initialExpandedId = null, forceExpande
                 accessibilityHint="Muestra todos los gráficos completos"
                 accessibilityLabel="Maximizar todos los gráficos"
                 accessibilityRole="button"
-                className="flex-row items-center gap-1 rounded-full px-2 py-1 active:opacity-70"
+                className="flex-row items-center gap-1 rounded-xl px-2 py-1 active:opacity-70"
                 hitSlop={4}
                 nativeID={`${id}-expand-all`}
                 onPress={expandAll}
                 testID={`${id}-expand-all`}
               >
-                <MaterialCommunityIcons color={colors.primary} name="arrow-expand-all" size={14} />
+                <MaterialCommunityIcons color={colors.accent} name="arrow-expand-all" size={14} />
                 {narrow ? null : (
-                  <Text className="text-[11px] font-semibold text-[#3c6b12] dark:text-primary" nativeID={`${id}-expand-all-label`} testID={`${id}-expand-all-label`}>
+                  <Text className="text-[11px] font-semibold text-accent-deep dark:text-primary" nativeID={`${id}-expand-all-label`} testID={`${id}-expand-all-label`}>
                     Maximizar todos
                   </Text>
                 )}
@@ -99,7 +99,7 @@ export function ChartGrid({ id, ids = [], initialExpandedId = null, forceExpande
                 accessibilityHint="Vuelve a la grilla de previews"
                 accessibilityLabel="Minimizar todos los gráficos"
                 accessibilityRole="button"
-                className="flex-row items-center gap-1 rounded-full px-2 py-1 active:opacity-70"
+                className="flex-row items-center gap-1 rounded-xl px-2 py-1 active:opacity-70"
                 hitSlop={4}
                 nativeID={`${id}-collapse-all`}
                 onPress={collapseAll}
@@ -107,7 +107,7 @@ export function ChartGrid({ id, ids = [], initialExpandedId = null, forceExpande
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-collapse-all" size={14} />
                 {narrow ? null : (
-                  <Text className="text-[11px] font-semibold text-slate-600 dark:text-slate-300" nativeID={`${id}-collapse-all-label`} testID={`${id}-collapse-all-label`}>
+                  <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-300" nativeID={`${id}-collapse-all-label`} testID={`${id}-collapse-all-label`}>
                     Minimizar todos
                   </Text>
                 )}
@@ -160,7 +160,7 @@ export function ChartGridItem({
               accessibilityLabel={expanded ? `Minimizar ${title}` : `Maximizar ${title}`}
               accessibilityRole="button"
               accessibilityState={{ expanded }}
-              className="h-7 w-7 items-center justify-center rounded-full hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="h-7 w-7 items-center justify-center rounded-full hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               hitSlop={6}
               nativeID={`${id}-toggle`}
               onPress={() => context?.toggle(id)}

@@ -58,39 +58,39 @@ function SessionRow({ session, isWide, onPress }) {
   return (
     <Pressable
       accessibilityLabel={`${session.sessionName}, ${formatComparisonDate(session.date)}, cumplimiento ${formatCompliance(session.compliancePct)}`}
-      className="rounded-2xl border border-slate-200 bg-slate-50 p-4 hover:bg-slate-100 active:opacity-80 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3"
+      className="rounded-2xl border border-line-light bg-surface-light-2 p-4 hover:bg-surface-light-3 active:opacity-80 dark:border-transparent dark:bg-surface-2 dark:hover:bg-surface-3"
       nativeID={id}
       onPress={onPress}
       testID={id}
     >
       <View className={isWide ? 'flex-row items-center gap-4' : 'gap-2'} nativeID={`${id}-content`} testID={`${id}-content`}>
         <View className="min-w-0 flex-1" nativeID={`${id}-main`} testID={`${id}-main`}>
-          <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>
+          <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>
             {formatComparisonDate(session.date)} · {sessionStatusLabel(session.status)}
           </Text>
           {session.countsForAverage === false ? (
-            <Text className="text-xs italic text-slate-500 dark:text-slate-400" nativeID={`${id}-pending-average`} testID={`${id}-pending-average`}>
+            <Text className="text-xs italic text-muted-light dark:text-slate-400" nativeID={`${id}-pending-average`} testID={`${id}-pending-average`}>
               {PENDING_AVERAGE_LABEL}
             </Text>
           ) : null}
-          <Text className="mt-0.5 text-base font-semibold text-slate-900 dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
+          <Text className="mt-0.5 text-base font-semibold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>
             {session.sessionName}
           </Text>
           {meta ? (
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
+            <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-meta`} numberOfLines={1} testID={`${id}-meta`}>
               {meta}
             </Text>
           ) : null}
         </View>
         <View className={isWide ? 'w-56' : ''} nativeID={`${id}-totals`} testID={`${id}-totals`}>
-          <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${id}-sets`} testID={`${id}-sets`}>
+          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-sets`} testID={`${id}-sets`}>
             {session.totals.completedSets}/{session.totals.plannedSets} series · {session.totals.skippedSets} salteadas
           </Text>
-          <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${id}-duration`} testID={`${id}-duration`}>
+          <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-duration`} testID={`${id}-duration`}>
             Duración {totalsDurationLabel(session.totals)}
           </Text>
           {session.totals.plannedDistanceM != null || session.totals.actualDistanceM > 0 ? (
-            <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${id}-distance`} testID={`${id}-distance`}>
+            <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-distance`} testID={`${id}-distance`}>
               Distancia {totalsDistanceLabel(session.totals)}
             </Text>
           ) : null}
@@ -136,19 +136,19 @@ function TrainingComparisonContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="training-comparison-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="training-comparison-scroll"
     >
       <ScreenCard maxWidthClassName="max-w-5xl" nativeID="training-comparison-container" testID="training-comparison-container">
         <View className="mb-6 flex-row items-center gap-2" nativeID="training-comparison-header" testID="training-comparison-header">
           <ScreenBackButton idPrefix="training-comparison-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/calendar'))} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="training-comparison-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-comparison-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="training-comparison-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="training-comparison-title">
             Comparar
           </Text>
         </View>
 
-        <Text className="mb-4 text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="training-comparison-intro" testID="training-comparison-intro">
+        <Text className="mb-4 text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="training-comparison-intro" testID="training-comparison-intro">
           Lo que hiciste contra lo que tenías planificado. Cada serie suma según el tiempo (o la distancia) que hiciste, hasta un 100 %; las salteadas o sin registro cuentan 0.
         </Text>
 
@@ -179,7 +179,7 @@ function TrainingComparisonContent() {
         </FilterPanel>
 
         {rangeError ? (
-          <Text className="mb-3 text-xs text-red-600 dark:text-red-400" nativeID="training-comparison-range-error" testID="training-comparison-range-error">
+          <Text className="mb-3 text-xs text-rose-700 dark:text-rose-400" nativeID="training-comparison-range-error" testID="training-comparison-range-error">
             {rangeError}
           </Text>
         ) : null}
@@ -188,20 +188,20 @@ function TrainingComparisonContent() {
           <SkeletonPulse className="gap-4" nativeID="training-comparison-loading" testID="training-comparison-loading">
             <View className="flex-row gap-3" nativeID="training-comparison-loading-tiles" testID="training-comparison-loading-tiles">
               {[0, 1, 2].map((index) => (
-                <View className="flex-1 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" key={index} nativeID={`training-comparison-loading-tile-${index}`} testID={`training-comparison-loading-tile-${index}`}>
+                <View className="flex-1 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" key={index} nativeID={`training-comparison-loading-tile-${index}`} testID={`training-comparison-loading-tile-${index}`}>
                   <SkeletonBlock height={12} width="58%" />
                   <SkeletonBlock className="mt-2" height={28} width="42%" />
                   <SkeletonBlock className="mt-2" height={10} width="78%" />
                 </View>
               ))}
             </View>
-            <View className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID="training-comparison-loading-chart" testID="training-comparison-loading-chart">
+            <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID="training-comparison-loading-chart" testID="training-comparison-loading-chart">
               <SkeletonBlock height={16} width={180} />
               <SkeletonBlock className="mt-3" height={150} />
             </View>
             <View className="gap-3" nativeID="training-comparison-loading-rows" testID="training-comparison-loading-rows">
               {[0, 1, 2].map((index) => (
-                <View className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-surface-2" key={index} nativeID={`training-comparison-loading-row-${index}`} testID={`training-comparison-loading-row-${index}`}>
+                <View className="rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-surface-2" key={index} nativeID={`training-comparison-loading-row-${index}`} testID={`training-comparison-loading-row-${index}`}>
                   <SkeletonBlock height={14} width="52%" />
                   <SkeletonBlock className="mt-2" height={11} width="76%" />
                 </View>
@@ -209,22 +209,22 @@ function TrainingComparisonContent() {
             </View>
           </SkeletonPulse>
         ) : error ? (
-          <View className="items-center rounded-2xl border border-rose-200 bg-white p-6 dark:border-rose-900/50 dark:bg-surface" nativeID="training-comparison-error" testID="training-comparison-error">
+          <View className="items-center rounded-2xl border border-rose-200 bg-surface-light p-6 dark:border-rose-900/50 dark:bg-surface" nativeID="training-comparison-error" testID="training-comparison-error">
             <MaterialCommunityIcons color="#f43f5e" name="alert-circle-outline" size={28} />
-            <Text className="mt-2 text-center text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID="training-comparison-error-title" testID="training-comparison-error-title">
+            <Text className="mt-2 text-center text-sm font-semibold text-on-light dark:text-slate-100" nativeID="training-comparison-error-title" testID="training-comparison-error-title">
               No pudimos armar la comparación
             </Text>
-            <Text className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="training-comparison-error-message" testID="training-comparison-error-message">
+            <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-error-message" testID="training-comparison-error-message">
               {error.message}
             </Text>
-            <Pressable className="mt-4 rounded-full bg-primary px-5 py-2 hover:opacity-90 active:opacity-80" nativeID="training-comparison-retry" onPress={() => refetch()} testID="training-comparison-retry">
-              <Text className="text-sm font-semibold text-[#111518]" nativeID="training-comparison-retry-label" testID="training-comparison-retry-label">Reintentar</Text>
+            <Pressable className="mt-4 rounded-xl bg-primary px-5 py-2 hover:bg-primary-hover active:bg-primary-press" nativeID="training-comparison-retry" onPress={() => refetch()} testID="training-comparison-retry">
+              <Text className="text-sm font-semibold text-on-primary" nativeID="training-comparison-retry-label" testID="training-comparison-retry-label">Reintentar</Text>
             </Pressable>
           </View>
         ) : list && sessions.length === 0 ? (
-          <View className="items-center rounded-2xl border border-slate-200 bg-slate-50 p-8 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-empty" testID="training-comparison-empty">
+          <View className="items-center rounded-2xl border border-line-light bg-surface-light-2 p-8 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-empty" testID="training-comparison-empty">
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="scale-balance" size={32} />
-            <Text className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="training-comparison-empty-label" testID="training-comparison-empty-label">
+            <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-comparison-empty-label" testID="training-comparison-empty-label">
               {EMPTY_COMPARISON_MESSAGE}
             </Text>
           </View>
@@ -236,9 +236,9 @@ function TrainingComparisonContent() {
               <StatTile icon="run" idPrefix="training-comparison-tile" label="Con actividad" value={String(list.summary.sessionsWithActivity)} />
             </View>
 
-            <View className="rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-chart-card" testID="training-comparison-chart-card">
+            <View className="rounded-2xl border border-line-light bg-surface-light-2 p-4 dark:border-transparent dark:bg-surface-2" nativeID="training-comparison-chart-card" testID="training-comparison-chart-card">
               <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2" nativeID="training-comparison-chart-header" testID="training-comparison-chart-header">
-                <Text className="text-sm font-semibold text-slate-800 dark:text-slate-100" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-100" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
                   Cumplimiento por sesión
                 </Text>
                 <ComparisonExportButtons

@@ -36,13 +36,13 @@ export function StateOnboarding({ id = 'dashboard-state-onboarding', isTrainer =
       <View className="w-full gap-2" nativeID={`${id}-steps`} testID={`${id}-steps`}>
         {STEPS.map((step) => (
           <View
-            className="flex-row items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 dark:border-slate-700"
+            className="flex-row items-center gap-2 rounded-xl border border-line-light px-3 py-2.5 dark:border-slate-700"
             key={step.id}
             nativeID={`${id}-step-${step.id}`}
             testID={`${id}-step-${step.id}`}
           >
-            <MaterialCommunityIcons color={colors.primary} name={step.icon} size={18} />
-            <Text className="flex-1 text-left text-xs text-slate-700 dark:text-slate-200" nativeID={`${id}-step-${step.id}-label`} testID={`${id}-step-${step.id}-label`}>
+            <MaterialCommunityIcons color={colors.accent} name={step.icon} size={18} />
+            <Text className="flex-1 text-left text-xs text-on-light dark:text-slate-200" nativeID={`${id}-step-${step.id}-label`} testID={`${id}-step-${step.id}-label`}>
               {step.label}
             </Text>
           </View>
@@ -51,7 +51,7 @@ export function StateOnboarding({ id = 'dashboard-state-onboarding', isTrainer =
       <View className="mt-3 flex-row gap-2" nativeID={`${id}-actions`} testID={`${id}-actions`}>
         <Text
           accessibilityRole="link"
-          className="text-xs font-semibold text-[#3c6b12] dark:text-primary"
+          className="text-xs font-semibold text-accent-deep dark:text-primary"
           nativeID={`${id}-action-group`}
           onPress={onPickGroup}
           testID={`${id}-action-group`}
@@ -60,7 +60,7 @@ export function StateOnboarding({ id = 'dashboard-state-onboarding', isTrainer =
         </Text>
         <Text
           accessibilityRole="link"
-          className="text-xs font-semibold text-[#3c6b12] dark:text-primary"
+          className="text-xs font-semibold text-accent-deep dark:text-primary"
           nativeID={`${id}-action-kind`}
           onPress={onPickKind}
           testID={`${id}-action-kind`}

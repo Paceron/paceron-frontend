@@ -50,13 +50,13 @@ function RunnerReviewWebButton({ assignment, userId, fill }) {
   };
 
   return (
-    <Pressable className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:opacity-80`} nativeID={`start-session-button-${assignment.id}-registro`} onPress={loading ? undefined : handlePress} testID={`start-session-button-${assignment.id}-registro`}>
+    <Pressable className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`} nativeID={`start-session-button-${assignment.id}-registro`} onPress={loading ? undefined : handlePress} testID={`start-session-button-${assignment.id}-registro`}>
       {loading ? (
         <ActivityIndicator color={colors.onPrimary} size="small" />
       ) : (
         <>
           <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-outline" size={14} />
-          <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`start-session-button-${assignment.id}-registro-label`} testID={`start-session-button-${assignment.id}-registro-label`}>
+          <Text className="text-xs font-semibold text-on-primary" nativeID={`start-session-button-${assignment.id}-registro-label`} testID={`start-session-button-${assignment.id}-registro-label`}>
             Registro de Sesión
           </Text>
         </>
@@ -104,13 +104,13 @@ function TrainerReviewButton({ assignment, teamId, fill }) {
   return (
     <>
       <Pressable
-        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:opacity-80`}
+        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
         nativeID={`start-session-button-${assignment.id}-ver-registros`}
         onPress={() => setPickerVisible(true)}
         testID={`start-session-button-${assignment.id}-ver-registros`}
       >
         <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={14} />
-        <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`start-session-button-${assignment.id}-ver-registros-label`} testID={`start-session-button-${assignment.id}-ver-registros-label`}>
+        <Text className="text-xs font-semibold text-on-primary" nativeID={`start-session-button-${assignment.id}-ver-registros-label`} testID={`start-session-button-${assignment.id}-ver-registros-label`}>
           Ver registros
         </Text>
       </Pressable>
@@ -173,13 +173,13 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
         };
         return (
           <Pressable
-            className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:opacity-80`}
+            className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
             nativeID={`${idPrefix}-ver-sesion`}
             onPress={handleOpenSummary}
             testID={`${idPrefix}-ver-sesion`}
           >
             <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-multiple-outline" size={14} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-ver-sesion-label`} testID={`${idPrefix}-ver-sesion-label`}>
+            <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-ver-sesion-label`} testID={`${idPrefix}-ver-sesion-label`}>
               Ver sesión
             </Text>
           </Pressable>
@@ -199,13 +199,13 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
     };
     return (
       <Pressable
-        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:opacity-80`}
+        className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
         nativeID={`${idPrefix}-registro`}
         onPress={handleReviewFromNative}
         testID={`${idPrefix}-registro`}
       >
         <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-outline" size={14} />
-        <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-registro-label`} testID={`${idPrefix}-registro-label`}>
+        <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-registro-label`} testID={`${idPrefix}-registro-label`}>
           Registro de Sesión
         </Text>
       </Pressable>
@@ -233,13 +233,13 @@ export function StartSessionButton({ assignment, role, teamId, fill }) {
 
   return (
     <Pressable
-      className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-full bg-primary active:opacity-80`}
+      className={`${fill ? 'flex-1' : 'mt-2'} h-9 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary active:bg-primary-press`}
       nativeID={idPrefix}
       onPress={handlePress}
       testID={idPrefix}
     >
       <MaterialCommunityIcons color={colors.onPrimary} name="play" size={14} />
-      <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+      <Text className="text-xs font-semibold text-on-primary" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
         Ir a entrenamiento
       </Text>
     </Pressable>

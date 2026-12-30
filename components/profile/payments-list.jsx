@@ -31,7 +31,7 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
         <Text className="flex-1 text-sm text-rose-700 dark:text-rose-300" nativeID={`${scope}-error-text`} testID={`${scope}-error-text`}>
           No pudimos cargar la lista.
         </Text>
-        <Pressable className="rounded-full bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID={`${scope}-retry`} onPress={onRetry} testID={`${scope}-retry`}>
+        <Pressable className="rounded-xl bg-rose-100 px-3 py-1.5 hover:opacity-90 active:opacity-80 dark:bg-rose-900/40" nativeID={`${scope}-retry`} onPress={onRetry} testID={`${scope}-retry`}>
           <Text className="text-xs font-semibold text-rose-700 dark:text-rose-300" nativeID={`${scope}-retry-label`} testID={`${scope}-retry-label`}>Reintentar</Text>
         </Pressable>
       </View>
@@ -40,7 +40,7 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
 
   if (!items.length) {
     return (
-      <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID={`${scope}-empty`} testID={`${scope}-empty`}>
+      <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID={`${scope}-empty`} testID={`${scope}-empty`}>
         {EMPTY_TEXT[variant]}
       </Text>
     );
@@ -54,11 +54,11 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
 
   return (
     <View nativeID={scope} testID={scope}>
-      <View className="overflow-hidden rounded-t-none rounded-2xl border border-t-4 border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-surface-2" nativeID={`${scope}-card`} testID={`${scope}-card`}>
-        <View className={`flex-row border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 ${compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-2.5'}`} nativeID={`${scope}-header`} testID={`${scope}-header`}>
+      <View className="overflow-hidden rounded-t-none rounded-2xl border border-t-4 border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-surface-2" nativeID={`${scope}-card`} testID={`${scope}-card`}>
+        <View className={`flex-row border-b border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900/40 ${compact ? 'gap-2 px-3 py-2' : 'gap-3 px-4 py-2.5'}`} nativeID={`${scope}-header`} testID={`${scope}-header`}>
           {columns.map((column) => (
             <View key={column.key} className={`flex-row items-center gap-1 ${column.align === 'right' ? 'justify-end' : 'justify-start'}`} nativeID={`${scope}-header-${column.key}`} style={{ flex: column.flex }} testID={`${scope}-header-${column.key}`}>
-              <Text className={`font-semibold uppercase text-slate-500 dark:text-slate-400 ${compact ? 'text-[10px]' : 'text-[11px] tracking-wide'}`} nativeID={`${scope}-header-${column.key}-label`} testID={`${scope}-header-${column.key}-label`}>
+              <Text className={`font-semibold text-muted-light dark:text-slate-400 ${compact ? 'text-[11px]' : 'text-[11px]'}`} nativeID={`${scope}-header-${column.key}-label`} testID={`${scope}-header-${column.key}-label`}>
                 {column.label}
               </Text>
               {column.hint ? (
@@ -74,14 +74,14 @@ export function PaymentsList({ variant, items, hasMore, loadMore, loading, loadi
 
       {hasMore ? (
         <Pressable
-          className="mt-3 h-10 flex-row items-center justify-center gap-2 self-center rounded-full border border-slate-200 px-5 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="mt-3 h-10 flex-row items-center justify-center gap-2 self-center rounded-xl border border-line-light px-5 hover:bg-surface-light-3 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
           disabled={loadingMore}
           nativeID={`${scope}-load-more`}
           onPress={loadMore}
           testID={`${scope}-load-more`}
         >
-          {loadingMore ? <ActivityIndicator color={colors.primary} size="small" /> : null}
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${scope}-load-more-label`} testID={`${scope}-load-more-label`}>
+          {loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
+          <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${scope}-load-more-label`} testID={`${scope}-load-more-label`}>
             {loadingMore ? 'Cargando…' : 'Cargar más'}
           </Text>
         </Pressable>

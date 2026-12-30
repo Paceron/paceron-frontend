@@ -171,8 +171,8 @@ export function SearchablePickerField({
           aria-expanded={open}
           className={`h-12 flex-row items-center gap-2 rounded-xl border px-4 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${
             disabled
-              ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
-              : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+              ? 'border-line-light bg-surface-light-2 dark:border-slate-800 dark:bg-slate-900'
+              : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
           }`}
           disabled={triggerDisabled}
           nativeID={`${idPrefix}-trigger`}
@@ -181,7 +181,7 @@ export function SearchablePickerField({
           testID={`${idPrefix}-trigger`}
         >
           <Text
-            className={`flex-1 text-sm ${selected || hasValue ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}
+            className={`flex-1 text-sm ${selected || hasValue ? 'text-on-light dark:text-white' : 'text-muted-light dark:text-slate-400'}`}
             nativeID={`${idPrefix}-trigger-value`}
             numberOfLines={1}
             testID={`${idPrefix}-trigger-value`}
@@ -239,13 +239,13 @@ export function SearchablePickerField({
               testID={`${idPrefix}-modal-backdrop`}
             />
             <View
-              className="max-h-[85%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+              className="max-h-[85%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
               nativeID={`${idPrefix}-modal-card`}
               testID={`${idPrefix}-modal-card`}
             >
               <View className="mb-2 flex-row items-center" nativeID={`${idPrefix}-modal-header`} testID={`${idPrefix}-modal-header`}>
                 <Text
-                  className="flex-1 text-base font-bold text-slate-900 dark:text-white"
+                  className="flex-1 text-base font-bold text-on-light dark:text-white"
                   nativeID={`${idPrefix}-modal-title`}
                   numberOfLines={1}
                   testID={`${idPrefix}-modal-title`}
@@ -256,7 +256,7 @@ export function SearchablePickerField({
                   teclado abierto el backdrop puede quedar fuera de la vista. */}
                 <Pressable
                   accessibilityLabel="Cerrar"
-                  className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="h-9 w-9 items-center justify-center rounded-full active:opacity-70 hover:bg-surface-light-3 dark:hover:bg-slate-800"
                   nativeID={`${idPrefix}-modal-close-button`}
                   onPress={closePicker}
                   testID={`${idPrefix}-modal-close-button`}
@@ -266,7 +266,7 @@ export function SearchablePickerField({
               </View>
 
               <View
-                className="mb-3 h-11 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900"
+                className="mb-3 h-11 flex-row items-center gap-2 rounded-xl border border-line-light bg-surface-light-2 px-3 dark:border-slate-700 dark:bg-slate-900"
                 nativeID={`${idPrefix}-modal-search-box`}
                 testID={`${idPrefix}-modal-search-box`}
               >
@@ -287,7 +287,7 @@ export function SearchablePickerField({
                   // no hace falta pero no estorba.
                   autoCapitalize="none"
                   autoCorrect={false}
-                  className="flex-1 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white"
+                  className="flex-1 text-sm text-on-light outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white"
                   nativeID={`${idPrefix}-modal-search-input`}
                   onChangeText={setQuery}
                   // El filtro ya está aplicado en vivo: la tecla de buscar
@@ -322,7 +322,7 @@ export function SearchablePickerField({
                 renderizado, el lector no lo detecta como cambio. */}
               <Text
                 accessibilityLiveRegion="polite"
-                className="mb-2 text-xs text-slate-500 dark:text-slate-400"
+                className="mb-2 text-xs text-muted-light dark:text-slate-400"
                 nativeID={`${idPrefix}-modal-results-count`}
                 testID={`${idPrefix}-modal-results-count`}
               >
@@ -361,11 +361,11 @@ export function SearchablePickerField({
                     nativeID={`${idPrefix}-modal-loading`}
                     testID={`${idPrefix}-modal-loading`}
                   >
-                    <ActivityIndicator color={colors.primary} />
+                    <ActivityIndicator color={colors.accent} />
                   </View>
                 ) : filtered.length === 0 && !hasEmptyOption ? (
                   <Text
-                    className="py-8 text-center text-sm text-slate-500 dark:text-slate-400"
+                    className="py-8 text-center text-sm text-muted-light dark:text-slate-400"
                     nativeID={`${idPrefix}-modal-empty`}
                     testID={`${idPrefix}-modal-empty`}
                   >
@@ -403,8 +403,8 @@ export function SearchablePickerField({
                         aria-selected={!hasValue}
                         className={`flex-row items-center gap-2 rounded-xl border px-3 py-2.5 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800 ${
                           !hasValue
-                            ? 'border-primary bg-primary/10'
-                            : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                            ? 'border-accent-deep dark:border-primary bg-primary/10'
+                            : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
                         }`}
                         key={`${idPrefix}-empty-option`}
                         nativeID={`${idPrefix}-modal-empty-option`}
@@ -413,13 +413,13 @@ export function SearchablePickerField({
                         testID={`${idPrefix}-modal-empty-option`}
                       >
                         <Text
-                          className="flex-1 text-sm font-semibold text-slate-900 dark:text-white"
+                          className="flex-1 text-sm font-semibold text-on-light dark:text-white"
                           nativeID={`${idPrefix}-modal-empty-option-label`}
                           testID={`${idPrefix}-modal-empty-option-label`}
                         >
                           {emptyOptionLabel}
                         </Text>
-                        {!hasValue ? <MaterialCommunityIcons color={colors.primary} name="check-circle" size={18} /> : null}
+                        {!hasValue ? <MaterialCommunityIcons color={colors.accent} name="check-circle" size={18} /> : null}
                       </Pressable>
                     ) : null}
                     {filtered.map((option) => {
@@ -458,8 +458,8 @@ export function SearchablePickerField({
                             meta ? 'items-start' : 'items-center'
                           } ${
                             isSelected
-                              ? 'border-primary bg-primary/10'
-                              : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
+                              ? 'border-accent-deep dark:border-primary bg-primary/10'
+                              : 'border-line-light bg-surface-light dark:border-slate-700 dark:bg-slate-900'
                           }`}
                           // key por el id de la opción (no por su slug): el slug
                           // no es inyectivo, dos ids distintos podrían
@@ -472,7 +472,7 @@ export function SearchablePickerField({
                         >
                           <View className="flex-1" nativeID={`${optionIds}-text`} testID={`${optionIds}-text`}>
                             <Text
-                              className="text-sm font-semibold text-slate-900 dark:text-white"
+                              className="text-sm font-semibold text-on-light dark:text-white"
                               nativeID={`${optionIds}-label`}
                               numberOfLines={2}
                               testID={`${optionIds}-label`}
@@ -485,7 +485,7 @@ export function SearchablePickerField({
                               </View>
                             ) : null}
                           </View>
-                          {isSelected ? <MaterialCommunityIcons color={colors.primary} name="check-circle" size={18} /> : null}
+                          {isSelected ? <MaterialCommunityIcons color={colors.accent} name="check-circle" size={18} /> : null}
                         </Pressable>
                       );
                     })}

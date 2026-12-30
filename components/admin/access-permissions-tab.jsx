@@ -19,14 +19,14 @@ function PermissionToggle({ assigned, disabled, loading, onPress, id }) {
   return (
     <Pressable
       accessibilityHint={disabled ? 'El rol corredor no admite permisos por tier' : (assigned ? 'Quitar este permiso del tier' : 'Asignar este permiso al tier')}
-      className="h-8 w-8 items-center justify-center rounded-lg hover:bg-slate-100 disabled:opacity-30 dark:hover:bg-slate-800"
+      className="h-8 w-8 items-center justify-center rounded-lg hover:bg-surface-light-3 disabled:opacity-30 dark:hover:bg-slate-800"
       disabled={disabled || loading}
       nativeID={id}
       onPress={onPress}
       testID={id}
     >
       {loading ? (
-        <ActivityIndicator color={colors.primary} size="small" />
+        <ActivityIndicator color={colors.accent} size="small" />
       ) : (
         <MaterialCommunityIcons
           color={assigned ? '#16a34a' : colors.onSurfaceVariant}
@@ -77,7 +77,7 @@ export function AccessPermissionsTab() {
 
   return (
     <SectionCard icon="shield-key-outline" scope="admin-access" title="Accesos y permisos por rol/plan">
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-access-description" testID="admin-access-description">
+      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-access-description" testID="admin-access-description">
         Qué puede hacer cada plan. El rol corredor no admite permisos por tier — sus columnas aparecen bloqueadas.
       </Text>
 
@@ -88,24 +88,24 @@ export function AccessPermissionsTab() {
           ))}
         </View>
       ) : !orderedTiers.length || !permissions.length ? (
-        <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-access-empty" testID="admin-access-empty">
+        <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-access-empty" testID="admin-access-empty">
           No hay tiers o permisos cargados todavía.
         </Text>
       ) : (
         <ScrollView horizontal nativeID="admin-access-scroll" showsHorizontalScrollIndicator testID="admin-access-scroll">
           <View nativeID="admin-access-table" style={{ minWidth: LABEL_COLUMN_WIDTH + orderedTiers.length * TIER_COLUMN_WIDTH }} testID="admin-access-table">
             {/* Fila 1: nombre de rol, agrupando sus tiers (flex = cantidad de tiers del rol) */}
-            <View className="flex-row border-b border-slate-200 dark:border-slate-800" nativeID="admin-access-role-header-row" testID="admin-access-role-header-row">
+            <View className="flex-row border-b border-line-light dark:border-slate-800" nativeID="admin-access-role-header-row" testID="admin-access-role-header-row">
               <View nativeID="admin-access-role-header-spacer" style={{ width: LABEL_COLUMN_WIDTH }} testID="admin-access-role-header-spacer" />
               {roleGroups.map((group) => (
                 <View
                   key={group.role.id}
-                  className="items-center border-l border-slate-200 bg-slate-50 py-1.5 dark:border-slate-800 dark:bg-slate-900/40"
+                  className="items-center border-l border-line-light bg-surface-light-2 py-1.5 dark:border-slate-800 dark:bg-slate-900/40"
                   nativeID={`admin-access-role-header-${group.role.id}`}
                   style={{ width: group.tiers.length * TIER_COLUMN_WIDTH }}
                   testID={`admin-access-role-header-${group.role.id}`}
                 >
-                  <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`admin-access-role-header-${group.role.id}-label`} testID={`admin-access-role-header-${group.role.id}-label`}>
+                  <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID={`admin-access-role-header-${group.role.id}-label`} testID={`admin-access-role-header-${group.role.id}-label`}>
                     {group.role.name}
                   </Text>
                 </View>
@@ -113,15 +113,15 @@ export function AccessPermissionsTab() {
             </View>
 
             {/* Fila 2: nombre de cada tier */}
-            <View className="flex-row border-b border-slate-200 dark:border-slate-800" nativeID="admin-access-tier-header-row" testID="admin-access-tier-header-row">
+            <View className="flex-row border-b border-line-light dark:border-slate-800" nativeID="admin-access-tier-header-row" testID="admin-access-tier-header-row">
               <View className="justify-end pb-2" nativeID="admin-access-permission-column-header" style={{ width: LABEL_COLUMN_WIDTH }} testID="admin-access-permission-column-header">
-                <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="admin-access-permission-column-label" testID="admin-access-permission-column-label">
+                <Text className="text-[11px] font-semibold text-muted-light dark:text-slate-400" nativeID="admin-access-permission-column-label" testID="admin-access-permission-column-label">
                   Permiso
                 </Text>
               </View>
               {orderedTiers.map((tier) => (
-                <View key={tier.id} className="items-center border-l border-slate-200 py-2 dark:border-slate-800" nativeID={`admin-access-tier-header-${tier.id}`} style={{ width: TIER_COLUMN_WIDTH }} testID={`admin-access-tier-header-${tier.id}`}>
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`admin-access-tier-header-${tier.id}-label`} numberOfLines={1} testID={`admin-access-tier-header-${tier.id}-label`}>
+                <View key={tier.id} className="items-center border-l border-line-light py-2 dark:border-slate-800" nativeID={`admin-access-tier-header-${tier.id}`} style={{ width: TIER_COLUMN_WIDTH }} testID={`admin-access-tier-header-${tier.id}`}>
+                  <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`admin-access-tier-header-${tier.id}-label`} numberOfLines={1} testID={`admin-access-tier-header-${tier.id}-label`}>
                     {tier.name}
                   </Text>
                 </View>
@@ -129,9 +129,9 @@ export function AccessPermissionsTab() {
             </View>
 
             {permissions.map((permission) => (
-              <View key={permission.id} className="flex-row items-center border-b border-slate-200/60 dark:border-slate-800/60" nativeID={`admin-access-row-${permission.id}`} testID={`admin-access-row-${permission.id}`}>
+              <View key={permission.id} className="flex-row items-center border-b border-line-light dark:border-slate-800/60" nativeID={`admin-access-row-${permission.id}`} testID={`admin-access-row-${permission.id}`}>
                 <View className="justify-center py-2 pr-2" nativeID={`admin-access-row-${permission.id}-label`} style={{ width: LABEL_COLUMN_WIDTH }} testID={`admin-access-row-${permission.id}-label`}>
-                  <Text className="text-sm text-slate-900 dark:text-white" nativeID={`admin-access-row-${permission.id}-name`} numberOfLines={2} testID={`admin-access-row-${permission.id}-name`}>
+                  <Text className="text-sm text-on-light dark:text-white" nativeID={`admin-access-row-${permission.id}-name`} numberOfLines={2} testID={`admin-access-row-${permission.id}-name`}>
                     {permission.name}
                   </Text>
                 </View>
@@ -141,7 +141,7 @@ export function AccessPermissionsTab() {
                   const protectedTier = isProtectedTierRole(tier.roleName);
                   const cellId = `admin-access-cell-${tier.id}-${permission.id}`;
                   return (
-                    <View key={tier.id} className="items-center border-l border-slate-200/60 dark:border-slate-800/60" nativeID={`admin-access-cell-wrapper-${tier.id}-${permission.id}`} style={{ width: TIER_COLUMN_WIDTH }} testID={`admin-access-cell-wrapper-${tier.id}-${permission.id}`}>
+                    <View key={tier.id} className="items-center border-l border-line-light dark:border-slate-800/60" nativeID={`admin-access-cell-wrapper-${tier.id}-${permission.id}`} style={{ width: TIER_COLUMN_WIDTH }} testID={`admin-access-cell-wrapper-${tier.id}-${permission.id}`}>
                       <PermissionToggle
                         assigned={assigned}
                         disabled={protectedTier}

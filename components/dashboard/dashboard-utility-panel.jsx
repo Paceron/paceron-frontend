@@ -66,7 +66,7 @@ export function DashboardUtilityPanel({
 
   return (
     <View
-      className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface"
+      className="mb-4 rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface"
       nativeID={`${id}-root`}
       testID={`${id}-root`}
     >
@@ -95,7 +95,7 @@ export function DashboardUtilityPanel({
 
       {meta ? (
         <Text
-          className="mt-1 text-[11px] text-slate-500 dark:text-slate-400"
+          className="mt-1 text-[11px] text-muted-light dark:text-slate-400"
           nativeID={`${id}-meta`}
           numberOfLines={1}
           testID={`${id}-meta`}

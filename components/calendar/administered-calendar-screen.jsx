@@ -211,14 +211,14 @@ function AdministeredCalendarScreenContent() {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="administered-calendar-screen-scroll"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         showsVerticalScrollIndicator={false}
         testID="administered-calendar-screen-scroll"
       >
       <ScreenCard nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
         <View className="mb-6 flex-row flex-wrap items-center gap-2" nativeID="administered-calendar-screen-header" testID="administered-calendar-screen-header">
           <ScreenBackButton idPrefix="administered-calendar-screen-back" onPress={() => router.back()} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="administered-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="administered-calendar-screen-title">
+          <Text className="text-xl text-on-light dark:text-white" nativeID="administered-calendar-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="administered-calendar-screen-title">
             Entrenamientos
           </Text>
           <View className="flex-1" nativeID="administered-calendar-screen-header-spacer" testID="administered-calendar-screen-header-spacer" />
@@ -254,7 +254,7 @@ function AdministeredCalendarScreenContent() {
                   value={filterGroupId}
                 />
                 {filterGroupsError ? (
-                  <Text className="mt-1 text-xs text-red-600 dark:text-red-400" nativeID="administered-calendar-screen-filter-groups-error" testID="administered-calendar-screen-filter-groups-error">
+                  <Text className="mt-1 text-xs text-rose-700 dark:text-rose-400" nativeID="administered-calendar-screen-filter-groups-error" testID="administered-calendar-screen-filter-groups-error">
                     No pudimos cargar los grupos.
                   </Text>
                 ) : null}
@@ -262,7 +262,7 @@ function AdministeredCalendarScreenContent() {
             </FilterPanel>
 
             <View className="mb-2 flex-row flex-wrap items-center gap-2" nativeID="administered-calendar-screen-calendar-header" testID="administered-calendar-screen-calendar-header">
-              <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="administered-calendar-screen-calendar-section-title" testID="administered-calendar-screen-calendar-section-title">
+              <Text className="text-sm font-semibold text-muted-light dark:text-slate-400" nativeID="administered-calendar-screen-calendar-section-title" testID="administered-calendar-screen-calendar-section-title">
                 Calendario
               </Text>
               <View className="flex-1" nativeID="administered-calendar-screen-calendar-header-spacer" testID="administered-calendar-screen-calendar-header-spacer" />
@@ -271,13 +271,13 @@ function AdministeredCalendarScreenContent() {
                 <Pressable
                   accessibilityLabel="Abrir calendario de un grupo"
                   accessibilityRole="button"
-                  className="h-8 flex-row items-center gap-1 rounded-full bg-primary-tint-subtle px-3 active:opacity-70 dark:bg-primary/15"
+                  className="h-8 flex-row items-center gap-1 rounded-xl bg-primary-tint-subtle px-3 active:opacity-70 dark:bg-primary/15"
                   nativeID="administered-calendar-screen-group-shortcut-button"
                   onPress={handleGroupShortcut}
                   testID="administered-calendar-screen-group-shortcut-button"
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-edit" size={14} />
-                  <Text className="text-xs font-semibold text-[#3c6b12] dark:text-primary" nativeID="administered-calendar-screen-group-shortcut-button-label" testID="administered-calendar-screen-group-shortcut-button-label">
+                  <Text className="text-xs font-semibold text-accent-deep dark:text-primary" nativeID="administered-calendar-screen-group-shortcut-button-label" testID="administered-calendar-screen-group-shortcut-button-label">
                     Abrir grupo
                   </Text>
                 </Pressable>

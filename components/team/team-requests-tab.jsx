@@ -20,19 +20,19 @@ function JoinRequestRow({ request, onAccept, onReject, responding, respondingAct
   return (
     <Animated.View nativeID={`team-request-${request.id}-exit`} style={exitStyle} testID={`team-request-${request.id}-exit`}>
     <View
-      className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
+      className="rounded-xl border border-line-light bg-surface-light-2 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
       nativeID={`team-request-${request.id}`}
       testID={`team-request-${request.id}`}
     >
-      <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`team-request-${request.id}-runner`} testID={`team-request-${request.id}-runner`}>
+      <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`team-request-${request.id}-runner`} testID={`team-request-${request.id}-runner`}>
         {request.runnerName ?? 'Corredor'}
       </Text>
-      <Text className="mb-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`team-request-${request.id}-meta`} testID={`team-request-${request.id}-meta`}>
+      <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID={`team-request-${request.id}-meta`} testID={`team-request-${request.id}-meta`}>
         Pidió unirse {formatRelativeTime(request.createdAt).toLowerCase()}
       </Text>
       <View className="flex-row gap-2" nativeID={`team-request-${request.id}-actions`} testID={`team-request-${request.id}-actions`}>
         <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80 disabled:opacity-60"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover active:bg-primary-press disabled:opacity-60"
           disabled={responding}
           nativeID={`team-request-${request.id}-accept-button`}
           onPress={() => runExit(onAccept)}
@@ -41,14 +41,14 @@ function JoinRequestRow({ request, onAccept, onReject, responding, respondingAct
           {respondingAction === 'accept' ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
             <>
               <MaterialCommunityIcons color={colors.onPrimary} name="check" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`team-request-${request.id}-accept-button-label`} testID={`team-request-${request.id}-accept-button-label`}>
+              <Text className="text-xs font-semibold text-on-primary" nativeID={`team-request-${request.id}-accept-button-label`} testID={`team-request-${request.id}-accept-button-label`}>
                 Aceptar
               </Text>
             </>
           )}
         </Pressable>
         <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-line-light hover:bg-surface-light-3 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
           disabled={responding}
           nativeID={`team-request-${request.id}-reject-button`}
           onPress={() => runExit(onReject)}
@@ -57,7 +57,7 @@ function JoinRequestRow({ request, onAccept, onReject, responding, respondingAct
           {respondingAction === 'reject' ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
             <>
               <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID={`team-request-${request.id}-reject-button-label`} testID={`team-request-${request.id}-reject-button-label`}>
+              <Text className="text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`team-request-${request.id}-reject-button-label`} testID={`team-request-${request.id}-reject-button-label`}>
                 Rechazar
               </Text>
             </>
