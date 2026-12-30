@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, useReducedMotion } from 'react-native-reanimated';
 import { useEffect } from 'react';
 import { useStreaks } from '../../hooks/use-streaks.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { streakDayVisual } from '../../utils/streak-day-status.js';
 import { useAchievementsTabStore } from '../../store/achievements-tab-store.js';
 import { useThemeColors } from '../../theme/colors.js';
@@ -42,6 +43,7 @@ function useFirePulse() {
 export function StreakBanner({ daysCount = 7, paired = false }) {
   const router = useRouter();
   const colors = useThemeColors();
+  const { colorScheme } = useThemeMode();
   const { streaks, loading, error, refetch } = useStreaks();
   const pulseStyle = useFirePulse();
   const setActiveTab = useAchievementsTabStore((s) => s.setActiveTab);
@@ -107,16 +109,16 @@ export function StreakBanner({ daysCount = 7, paired = false }) {
         </Animated.View>
         <View className="flex-1 min-w-0" nativeID="streak-banner-current-text" testID="streak-banner-current-text">
           <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="streak-banner-current-value" testID="streak-banner-current-value">
-            {streaks.flexible.current} días consecutivos entrenando
+            {streaks.flexible.current === 1 ? '1 día consecutivo' : `${streaks.flexible.current} días consecutivos`} entrenando
           </Text>
           <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="streak-banner-best-value" testID="streak-banner-best-value">
-            Mejor racha: {streaks.flexible.best} días
+            Mejor racha: {streaks.flexible.best === 1 ? '1 día' : `${streaks.flexible.best} días`}
           </Text>
         </View>
       </View>
       <View className="mt-3 flex-row gap-1" nativeID="streak-banner-days-row" testID="streak-banner-days-row">
         {lastDays.map((day) => {
-          const visual = streakDayVisual(day.flexibleStatus);
+          const visual = streakDayVisual(day.flexibleStatus, colorScheme === 'dark');
           return (
             <View
               accessibilityLabel={visual.label}

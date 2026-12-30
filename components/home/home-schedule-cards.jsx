@@ -9,7 +9,14 @@ import { toISODate } from '../../utils/home-week.js';
 import { HomeCard } from './home-card.jsx';
 
 const MAX_CHIPS = 2;
-const nameOf = (item) => item.sessionInstance?.name ?? 'Entrenamiento';
+const nameOf = (item) => item.sessionInstance?.name ?? item.otherName ?? 'Entrenamiento';
+const CHIP = {
+  presencial: 'bg-tonal dark:bg-tonal-dark',
+  async: 'border border-dashed border-accent-deep dark:border-primary',
+  other: 'bg-surface-light-3 dark:bg-surface-3',
+};
+const chipOf = (item) => (item.kind === 'other' ? 'other' : item.isPresencial ? 'presencial' : 'async');
+const countLabel = (n) => (n === 0 ? 'sin actividades' : n === 1 ? '1 actividad' : `${n} actividades`);
 
 function useCalendarRoute() {
   const role = useAuthStore((s) => s.activeRole);
@@ -21,6 +28,8 @@ export function HomeWeekCard({ week }) {
   const router = useRouter();
   const wide = useContentIsWide();
   const calendar = useCalendarRoute();
+  // Una semana vacía no necesita el alto de una con sesiones.
+  const busy = week.some((day) => day.items.length > 0);
 
   return (
     <HomeCard className="flex-1" idPrefix="home-week" title="Próximos 7 días">
@@ -30,9 +39,9 @@ export function HomeWeekCard({ week }) {
           const extra = day.items.length - MAX_CHIPS;
           return (
             <Pressable
-              accessibilityLabel={`${day.dow} ${day.day}: ${day.items.length === 1 ? '1 sesión' : `${day.items.length} sesiones`}`}
+              accessibilityLabel={`${day.dow} ${day.day}: ${countLabel(day.items.length)}`}
               accessibilityRole="button"
-              className={`min-w-0 flex-1 rounded-xl px-1.5 py-2.5 hover:bg-surface-light-3 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3 ${wide ? 'min-h-[132px]' : 'min-h-[84px] items-center'} ${day.isToday ? 'bg-surface-light-2 dark:bg-surface-2' : 'bg-transparent'}`}
+              className={`min-w-0 flex-1 rounded-xl px-1.5 py-2.5 hover:bg-surface-light-3 active:bg-surface-light-3 dark:hover:bg-surface-2 dark:active:bg-surface-3 ${wide ? (busy ? 'min-h-[132px]' : 'min-h-[76px]') : 'min-h-[84px] items-center'} ${day.isToday ? 'bg-surface-light-2 dark:bg-surface-2' : 'bg-transparent'}`}
               key={day.date}
               nativeID={id}
               onPress={() => router.push(`${calendar}?date=${day.date}`)}
@@ -49,13 +58,13 @@ export function HomeWeekCard({ week }) {
                   {day.items.slice(0, MAX_CHIPS).map((item, index) => (
                     // Presencial con relleno, asíncrona con borde punteado: el
                     // mismo código que el calendario, se distingue sin color.
-                    <View className={`rounded-md px-1.5 py-1 ${item.isPresencial ? 'bg-tonal dark:bg-tonal-dark' : 'border border-dashed border-accent-deep dark:border-primary'}`} key={item.id ?? index} nativeID={`${id}-item-${index}`} testID={`${id}-item-${index}`}>
+                    <View className={`rounded-md px-1.5 py-1 ${CHIP[chipOf(item)]}`} key={item.id ?? index} nativeID={`${id}-item-${index}`} testID={`${id}-item-${index}`}>
                       {item.timeFrom ? <Text className="text-[11px] font-semibold text-on-tonal dark:text-on-tonal-dark" nativeID={`${id}-item-${index}-time`} testID={`${id}-item-${index}-time`}>{item.timeFrom}</Text> : null}
-                      <Text className="text-xs font-semibold text-on-tonal dark:text-on-tonal-dark" nativeID={`${id}-item-${index}-name`} numberOfLines={2} testID={`${id}-item-${index}-name`}>{nameOf(item)}</Text>
+                      <Text className={`text-xs font-semibold ${item.kind === 'other' ? 'text-on-light dark:text-slate-200' : 'text-on-tonal dark:text-on-tonal-dark'}`} nativeID={`${id}-item-${index}-name`} numberOfLines={2} testID={`${id}-item-${index}-name`}>{nameOf(item)}</Text>
                     </View>
                   ))}
                   {extra > 0 ? <Text className="text-xs font-bold text-accent-deep dark:text-primary" nativeID={`${id}-more`} testID={`${id}-more`}>+{extra} más</Text> : null}
-                  {day.items.length === 0 ? <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>Sin sesiones</Text> : null}
+                  {day.items.length === 0 ? <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>Libre</Text> : null}
                 </View>
               ) : (
                 <View className={`mt-1 h-[22px] min-w-[22px] items-center justify-center rounded-full ${day.items.length ? 'bg-primary-tint dark:bg-primary/15' : ''}`} nativeID={`${id}-count-wrap`} testID={`${id}-count-wrap`}>

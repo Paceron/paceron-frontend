@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useMyCompetitions } from '../../hooks/use-my-competitions.js';
+import { competitionWindow } from '../../utils/competition-ranking.js';
 import { sortCompetitionsForPreview } from '../../utils/competition-sort.js';
 import { buildCompetitionName, COMPETITION_TYPE_ICON } from '../../utils/competition-title.js';
 import { useThemeColors } from '../../theme/colors.js';
@@ -13,11 +14,7 @@ import { HomeCard } from './home-card.jsx';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 
 function statusLabel(competition) {
-  if (competition.type === 'route') return 'Abierta';
-  if (!competition.endAt) return 'Abierta';
-  const days = Math.ceil((new Date(competition.endAt).getTime() - Date.now()) / 86_400_000);
-  if (days <= 0) return 'Cierra hoy';
-  return `Cierra en ${days} ${days === 1 ? 'día' : 'días'}`;
+  return competition.endAt ? competitionWindow(competition).label : 'Abierta';
 }
 
 function PreviewRow({ competition, onPress, first }) {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useStreaks } from '../../hooks/use-streaks.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { streakDayVisual } from '../../utils/streak-day-status.js';
 import { getWeekDates, canGoOlder } from '../../utils/streak-week.js';
 import { Button } from '../shared/button.jsx';
@@ -52,6 +53,7 @@ function EmptyDayCell({ idPrefix, label }) {
 
 export function StreaksTab() {
   const router = useRouter();
+  const { colorScheme } = useThemeMode();
   const { streaks, loading, error, refetch } = useStreaks();
   const [weekOffset, setWeekOffset] = useState(0);
   // Qué racha pinta la grilla -- son distintas día a día (la estricta corta
@@ -142,7 +144,7 @@ export function StreaksTab() {
             }
 
             const status = selectedStreak === 'strict' ? day.strictStatus : day.flexibleStatus;
-            const visual = streakDayVisual(status);
+            const visual = streakDayVisual(status, colorScheme === 'dark');
             const isToday = date === todayIso;
             const dayNumber = Number(date.slice(-2));
 

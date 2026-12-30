@@ -45,7 +45,7 @@ import { isWeb } from '../../utils/platform.js';
 const VARIANT = {
   default: {
     wrapClassName: 'mb-5 flex-row border-b border-line-strong-light dark:border-slate-700',
-    tabClassName: '-mb-px gap-2 border-b-[3px] px-3.5 min-h-[44px] hover:border-line-strong-light dark:hover:border-slate-500',
+    tabClassName: '-mb-px gap-2 border-b-[3px] px-3.5 min-h-[44px] hover:bg-surface-light-3/60 dark:hover:bg-surface-2',
     iconSize: 17,
     gapClassName: '',
     activeClassName: 'border-accent-deep dark:border-primary',
@@ -56,7 +56,7 @@ const VARIANT = {
   },
   compact: {
     wrapClassName: 'mb-4 flex-row gap-4 border-b border-line-light dark:border-slate-700',
-    tabClassName: '-mb-px gap-1.5 border-b-2 px-0.5 min-h-[40px] hover:border-line-strong-light dark:hover:border-slate-500',
+    tabClassName: '-mb-px gap-1.5 border-b-2 px-0.5 min-h-[40px] hover:opacity-80',
     iconSize: 14,
     gapClassName: 'gap-4',
     activeClassName: 'border-accent-deep dark:border-primary',

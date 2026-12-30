@@ -86,7 +86,7 @@ const SUBSCRIPTION_STATUS_FROM_BACKEND = {
 const TABS = [
   { id: 'corredores', label: 'Corredores', icon: 'account-multiple' },
   { id: 'grupos', label: 'Grupos', icon: 'account-group' },
-  { id: 'leaderboard', label: 'Leaderboard', icon: 'podium-gold' },
+  { id: 'leaderboard', label: 'Ranking', icon: 'podium-gold' },
   { id: 'competencias', label: 'Competencias', icon: 'sword-cross' },
   { id: 'rendimiento', label: 'Rendimiento', icon: 'chart-timeline-variant' },
 ];
@@ -577,7 +577,10 @@ function TeamDetailScreenContent({ teamId }) {
                 ].filter(Boolean).join(' · ')}
               </Text>
             </View>
-            <View className="flex-row items-center gap-2" nativeID="team-detail-header-actions" style={compactHeader ? { width: '100%' } : undefined} testID="team-detail-header-actions">
+            <View className="flex-row items-center gap-2" nativeID="team-detail-header-actions"
+              // Con un solo ícono (un corredor) entra al lado del nombre.
+              style={compactHeader && (canManageTeam || canLeaveGroup) ? { width: '100%' } : undefined}
+              testID="team-detail-header-actions">
               {/* La info del equipo no es solo para quien lo gestiona. */}
               <IconTooltip idPrefix="team-detail-info-button-tooltip" label="Sobre el equipo">
                 <IconButton icon="information-outline" iconSize={21} idPrefix="team-detail-info-button" label="Sobre el equipo" onPress={() => setInfoModalVisible(true)} size={44} />

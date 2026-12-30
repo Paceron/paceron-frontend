@@ -76,7 +76,7 @@ export function TrainerHomeKpisCard() {
               icon={metric.icon}
               id={`${cardId}-tile`}
               label={metric.label}
-              labelNumberOfLines={metric.field === 'sessions' || metric.field === 'presencialSessions' ? 3 : 2}
+              labelNumberOfLines={wide ? 1 : 2}
               showInfo
             />
           )}

@@ -726,3 +726,7 @@ describe('ningún helper devuelve NaN', () => {
     });
   });
 });
+test('lineSeries no arranca el eje en negativo cuando los datos no lo son', () => {
+  expect(lineSeries([0.1, 26], { width: 100, height: 50 }).domain).toEqual([0, 27]);
+  expect(lineSeries([-2, 4], { width: 100, height: 50 }).domain).toEqual([-3, 5]);
+});

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
-import { TabBar } from '../shared/tab-bar.jsx';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
 import { useDashboardPeriodComparison } from '../../hooks/use-dashboard-comparisons.js';
 import { useDashboardFilters } from '../../hooks/use-dashboard-filters.js';
 import { useDashboardLeaderboard } from '../../hooks/use-dashboard-leaderboard.js';
@@ -522,10 +522,12 @@ export function DashboardScreen({ teamId }) {
   // Cuántos filtros están APLICADOS: el badge del panel colapsado. `granularity`
   // y `sort` NO cuentan: no son filtros, reconfiguran gráficos que ya están
   // filtrados, y el panel de filtros no los muestra.
+  const defaultRange = filtersData?.date_range?.min && filtersData.date_range.max ? defaultDashboardDateRange(filtersData.date_range) : null;
   const activeFilterCount = [
     applied.groupId, applied.athleteUserId, applied.kind, applied.exerciseId,
     applied.distanceFrom, applied.distanceTo, applied.timeFrom, applied.timeTo,
-    applied.from, applied.to,
+    // El rango con el que abre la pantalla no lo eligió nadie: cuenta recién al cambiarlo.
+    defaultRange && (applied.from !== defaultRange.from || applied.to !== defaultRange.to) ? 'range' : null,
   ].filter((value) => value !== '' && value !== null && value !== undefined).length;
 
   const resetFilters = useCallback(() => {
@@ -635,14 +637,18 @@ export function DashboardScreen({ teamId }) {
       <View nativeID="dashboard-screen-container" testID="dashboard-screen-container">
         <View className="flex-row flex-wrap-reverse items-start justify-between gap-x-3" nativeID="dashboard-screen-header" testID="dashboard-screen-header">
         <View className={isNarrow ? 'w-full' : 'min-w-0 flex-1'} nativeID="dashboard-screen-tabs" testID="dashboard-screen-tabs">
-        <TabBar
-          active={currentDashboardTab}
+        {/* Va dentro de una pestaña del equipo: otra barra subrayada igual
+            debajo de la primera no dejaba ver cuál manda. */}
+        <SegmentedControl
+          className="mb-4"
+          idPrefix="dashboard-main-tabs"
           onChange={(nextTab) => {
             setActiveDashboardTab(nextTab);
             setMobileFiltersOpen(false);
           }}
-          scope="dashboard-main-tabs"
-          tabs={dashboardTabs}
+          options={dashboardTabs}
+          stretch={isNarrow}
+          value={currentDashboardTab}
         />
         </View>
         {exportActions ? <View className="mb-3" nativeID="dashboard-screen-export" testID="dashboard-screen-export">{exportActions}</View> : null}

@@ -3,6 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
+import { shortPlaceLabel } from '../../utils/location-address-format.js';
 import { formatDMY } from '../../utils/datetime-parts.js';
 import { SectionCard } from '../forms/section-card.jsx';
 
@@ -31,7 +32,7 @@ export function SessionHero({ idPrefix, label, figure, figureDetail = null, name
         {location?.label ? (
           <Pressable accessibilityHint="Abre el mapa" accessibilityRole="link" className="min-h-[44px] flex-row items-center gap-1.5 self-start hover:opacity-80 active:opacity-70" nativeID={`${id}-location`} onPress={() => openLocationInMaps(location)} testID={`${id}-location`}>
             <MaterialCommunityIcons color="#f3faf5" name="map-marker-outline" size={17} />
-            <Text className="shrink text-sm text-on-hero underline" nativeID={`${id}-location-label`} numberOfLines={2} testID={`${id}-location-label`}>{location.label}</Text>
+            <Text className="shrink text-sm text-on-hero underline" nativeID={`${id}-location-label`} numberOfLines={2} testID={`${id}-location-label`}>{shortPlaceLabel(location.label)}</Text>
           </Pressable>
         ) : null}
         {status ? <View className="mt-2.5 flex-row" nativeID={`${id}-status`} testID={`${id}-status`}>{status}</View> : null}

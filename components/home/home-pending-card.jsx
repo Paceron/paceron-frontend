@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { BREAKPOINTS } from '../../theme/tokens.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useUpcomingPayments } from '../../hooks/use-payment-history.js';
+import { useReceivedPaymentsSummary, useUpcomingPayments } from '../../hooks/use-payment-history.js';
 import { useMyInvitations } from '../../hooks/use-invitations.js';
 import { usePendingRequestsCount } from '../../hooks/use-join-requests.js';
 import { useUser } from '../../hooks/use-user.js';
@@ -23,9 +23,9 @@ const KIND = {
 };
 
 // Lo que espera un pago o una respuesta, pegado a la próxima sesión y separado
-// por tipo (DESIGN.md, "Inicio"). Sin pendientes no ocupa lugar. `trainerKpis`
-// y `days` llegan de la pantalla, que ya los pide.
-export function HomePendingCard({ trainerKpis = null, days = [] }) {
+// por tipo (DESIGN.md, "Inicio"). Sin pendientes no ocupa lugar. `days` llega de
+// la pantalla, que ya lo pide.
+export function HomePendingCard({ days = [] }) {
   const router = useRouter();
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
@@ -33,13 +33,14 @@ export function HomePendingCard({ trainerKpis = null, days = [] }) {
   const isTrainer = useAuthStore((s) => s.activeRole) === 'trainer';
   const { user } = useUser(userId);
   const { items: payments } = useUpcomingPayments();
+  const { summary } = useReceivedPaymentsSummary({ enabled: isTrainer });
   const { invitations } = useMyInvitations(user?.userId, user?.email);
   const requestsCount = usePendingRequestsCount(isTrainer);
   const groups = groupHomePending(buildHomePending({
     days,
     invitationsCount: invitations.length,
     isTrainer,
-    owed: isTrainer ? trainerKpis?.collections : null,
+    owed: summary?.pendingPeriods?.all ?? null,
     payments,
     requestsCount,
   }));

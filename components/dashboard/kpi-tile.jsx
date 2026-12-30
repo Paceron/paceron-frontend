@@ -55,7 +55,7 @@ export function KpiTile({ id, label, value, unit, formattedValue, delta, deltaUn
       nativeID={`${id}-root`}
       testID={`${id}-root`}
     >
-      <View className="flex-row items-center gap-1" nativeID={`${id}-header`} testID={`${id}-header`}>
+      <View className={`flex-row items-start gap-1 ${labelNumberOfLines > 1 ? 'min-h-[32px]' : ''}`} nativeID={`${id}-header`} testID={`${id}-header`}>
         {icon ? <MaterialCommunityIcons color={emphasis ? '#cfe3d6' : colors.onSurfaceVariant} name={icon} size={14} /> : null}
         {/* `showInfo` reserva el extremo derecho para el botón "i" que dibuja
             `KpiTooltip` encima de la esquina. Sin este padding, un label de dos

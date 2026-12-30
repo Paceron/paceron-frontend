@@ -25,6 +25,7 @@ import { PaymentsMonthlyChart } from './payments-monthly-chart.jsx';
 
 // Todo el tablero va en neto: es lo que el entrenador recibe.
 const MODE = 'net';
+const CHANGE_TEXT = { up: (v) => `${v} más que`, down: (v) => `${v} menos que`, flat: () => 'igual que' };
 const TABULAR = { fontVariant: ['tabular-nums'] };
 
 function HeroFigure({ id, label, value, hint, tone = 'text-on-hero' }) {
@@ -53,7 +54,7 @@ export function PaymentsHero({ summary, loading, failed, onRetry, isWide }) {
       <View className={isWide ? 'min-w-0 flex-1' : ''} nativeID="payments-hero-month" testID="payments-hero-month">
         <Text className="text-[13px] text-on-hero" nativeID="payments-hero-month-label" testID="payments-hero-month-label">Cobrado en {formatMonthLong(current?.month)}, neto</Text>
         <Text className="mt-1 text-[38px] font-extrabold leading-[44px] text-on-hero" nativeID="payments-hero-month-value" numberOfLines={1} style={TABULAR} testID="payments-hero-month-value">{month.value}</Text>
-        <Text className="mt-1 text-[13px] text-muted-hero" nativeID="payments-hero-month-hint" testID="payments-hero-month-hint">{month.hint}{previous && change.direction !== 'none' ? `, ${change.value === 'Igual' ? 'igual que' : `${change.value} contra`} ${formatMonthLong(previous.month)}` : ''}</Text>
+        <Text className="mt-1 text-[13px] text-muted-hero" nativeID="payments-hero-month-hint" testID="payments-hero-month-hint">{month.hint}{previous && CHANGE_TEXT[change.direction] ? `, ${CHANGE_TEXT[change.direction](change.value.replace(/^[+-]/, ''))} en ${formatMonthLong(previous.month)}` : ''}</Text>
       </View>
       <View className={`gap-5 border-line-hero ${isWide ? 'flex-row items-center border-l pl-6' : 'border-t pt-4'}`} nativeID="payments-hero-periods" testID="payments-hero-periods">
         <View className="flex-row gap-8" nativeID="payments-hero-figures" testID="payments-hero-figures">

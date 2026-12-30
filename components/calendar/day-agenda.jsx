@@ -5,6 +5,7 @@ import { useThemeColors } from '../../theme/colors.js';
 import { assignmentTimeRange, assignmentTitle, collisionText, sortAssignments } from '../../utils/calendar-board.js';
 import { formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { groupColorIndex } from '../../utils/group-color.js';
+import { shortPlaceLabel } from '../../utils/location-address-format.js';
 import { Button } from '../shared/button.jsx';
 import { GroupLabel } from '../shared/group-label.jsx';
 import { StatusTag } from '../shared/status-tag.jsx';
@@ -36,7 +37,7 @@ export function DayAgenda({ date, assignments, groups, role, onSelect, loading }
                 {a.groupName ? <GroupLabel colorIndex={groupColorIndex(a.groupId, groups)} idPrefix={`${id}-group`} name={role === 'runner' && a.teamName ? a.teamName : a.groupName} /> : null}
                 {cancelled ? <StatusTag idPrefix={`${id}-status`} label="Cancelada" tone="danger" /> : <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-mode`} testID={`${id}-mode`}>{a.isPresencial ? 'Presencial' : a.kind === 'other' ? 'Otra actividad' : 'Asíncrona'}</Text>}
               </View>
-              {a.isPresencial && a.location?.label ? <View className="flex-row items-center gap-1" nativeID={`${id}-place`} testID={`${id}-place`}><MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={15} /><Text className="shrink text-[13px] text-on-light dark:text-slate-200" nativeID={`${id}-place-label`} testID={`${id}-place-label`}>{a.location.label}</Text></View> : null}
+              {a.isPresencial && a.location?.label ? <View className="flex-row items-center gap-1" nativeID={`${id}-place`} testID={`${id}-place`}><MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={15} /><Text className="shrink text-[13px] text-on-light dark:text-slate-200" nativeID={`${id}-place-label`} testID={`${id}-place-label`}>{shortPlaceLabel(a.location.label)}</Text></View> : null}
               {conflict ? <View className="flex-row items-start gap-1" nativeID={`${id}-conflict`} testID={`${id}-conflict`}><MaterialCommunityIcons color={colors.warn} name="alert-outline" size={15} /><Text className="shrink text-[13px] font-semibold text-amber-800 dark:text-amber-400" nativeID={`${id}-conflict-label`} testID={`${id}-conflict-label`}>{conflict}</Text></View> : null}
             </Pressable>
             <View className="mt-2.5 flex-row flex-wrap gap-2" nativeID={`${id}-actions`} testID={`${id}-actions`}>

@@ -94,7 +94,7 @@ export function TrainerAccountStrip({ trainerTier, subscription, loading, onPay,
 function Field({ label, value }) {
   const id = `profile-field-${label.toLowerCase().replace(/\s+/g, '-')}`;
   return (
-    <View className="mb-3 w-1/2 pr-3" nativeID={id} testID={id}>
+    <View className={`mb-3 pr-3 ${String(value ?? '').length > 22 ? 'w-full' : 'w-1/2'}`} nativeID={id} testID={id}>
       <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
       <Text className="mt-0.5 text-sm font-semibold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>{value}</Text>
     </View>

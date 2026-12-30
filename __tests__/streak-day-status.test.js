@@ -13,8 +13,10 @@ describe('streakDayVisual', () => {
     expect(streakDayVisual('failed').color).toBe('#be123c');
   });
 
-  test('skipped -> gris oscuro', () => {
-    expect(streakDayVisual('skipped').color).toBe('#64748b');
+  test('skipped -> el gris más tenue de cada tema', () => {
+    expect(streakDayVisual('skipped').color).toBe('#dcdfd8');
+    expect(streakDayVisual('skipped', true)).toMatchObject({ color: '#27334a', label: 'Sin entrenamiento asignado' });
+    expect(streakDayVisual('completed', true)).toEqual(streakDayVisual('completed'));
   });
 
   test('pending -> neutro', () => {

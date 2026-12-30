@@ -5,7 +5,8 @@ export function toISODate(date) {
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
-// Los próximos siete días desde hoy, con sus entrenamientos en orden de hora.
+// Los próximos siete días desde hoy, con sus entrenamientos en orden de hora y
+// después las otras actividades del plan (natación, caminata).
 // Las canceladas no cuentan: el Inicio las avisa aparte, arriba de todo.
 export function buildHomeWeek(days = [], now = new Date()) {
   return Array.from({ length: 7 }, (_, offset) => {
@@ -17,8 +18,8 @@ export function buildHomeWeek(days = [], now = new Date()) {
       day: date.getDate(),
       isToday: offset === 0,
       items: days
-        .filter((d) => d.date === iso && d.kind === 'training')
-        .sort((a, b) => (a.timeFrom ?? '').localeCompare(b.timeFrom ?? '')),
+        .filter((d) => d.date === iso && (d.kind === 'training' || d.kind === 'other'))
+        .sort((a, b) => (a.kind === 'other') - (b.kind === 'other') || (a.timeFrom ?? '').localeCompare(b.timeFrom ?? '')),
     };
   });
 }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InlinePicker } from '../forms/fields.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
@@ -67,13 +68,15 @@ export function RunnerKpisCard() {
 
   const { data, loading, refreshing, failed, error, refetch } = useRunnerKpis({ period, referenceDate, tab });
 
+  const emptyPeriod = Boolean(data) && data.has_data === false;
   const periodLabel = PERIOD_OPTIONS.find((option) => option.period === period)?.label ?? '';
   const title = data
     ? buildPeriodTitle({
       period,
       from: data.from,
       to: data.to,
-      daysConsidered: data.days_considered,
+      // Sin datos no hay días que considerar.
+      daysConsidered: emptyPeriod ? null : data.days_considered,
     })
     : periodLabel;
 
@@ -107,7 +110,6 @@ export function RunnerKpisCard() {
   const desktopColumns = rows.length === 4 ? 2 : 3;
   const cellClass = desktopColumns === 2 ? 'w-1/2 lg:w-1/4' : 'w-1/2 lg:w-1/3';
   const metrics = data?.metrics ?? null;
-  const emptyPeriod = Boolean(data) && data.has_data === false;
   const resolvedError = failed ? resolveDashboardError(error) : null;
   const showRefreshing = refreshing && !loading && Boolean(data) && !failed;
   // Contexto de la pestaña para el tooltip: cuántas series entraron al cálculo y
@@ -242,6 +244,14 @@ export function RunnerKpisCard() {
               <Button className="mt-3 self-start" idPrefix="runner-kpis-retry" label="Reintentar" level="primary" onPress={() => refetch()} />
             ) : null}
           </View>
+        ) : emptyPeriod ? (
+          // Cuatro guiones no dicen nada: una sola línea que explica qué falta.
+          <View className="mt-1 flex-row items-center gap-3 rounded-xl bg-surface-light-2 px-4 py-3.5 dark:bg-surface-2" nativeID="runner-kpis-empty" testID="runner-kpis-empty">
+            <MaterialCommunityIcons color={colors.accent} name="run-fast" size={22} />
+            <Text className="min-w-0 flex-1 text-sm text-on-light dark:text-slate-200" nativeID="runner-kpis-empty-text" testID="runner-kpis-empty-text">
+              Todavía no hay entrenamientos registrados en este período. Tus números aparecen al completar el primero.
+            </Text>
+          </View>
         ) : (
           <View
             className="-mx-3 flex-row flex-wrap"
@@ -297,15 +307,6 @@ export function RunnerKpisCard() {
           </View>
         )}
 
-        {!resolvedError && data && !data.has_data ? (
-          <Text
-            className="mt-3 text-xs text-muted-light dark:text-slate-400"
-            nativeID="runner-kpis-empty"
-            testID="runner-kpis-empty"
-          >
-            Sin datos en este período.
-          </Text>
-        ) : null}
       </View>
 
       <DashboardLoadingOverlay visible={loading} />

@@ -78,7 +78,7 @@ export function ComplianceCell({ value, idPrefix }) {
 
 const COLUMNS = [
   { key: 'name', label: 'Corredor', flex: 2.4 },
-  { key: 'group', label: 'Grupo', flex: 1.1 },
+  { key: 'group', label: 'Grupo', flex: 1.3 },
   { key: 'fee', label: 'Cuota', flex: 1.1 },
   { key: 'sessions', label: 'Sesiones', flex: 0.7, right: true },
   { key: 'distance', label: 'Distancia', flex: 0.9, right: true },
@@ -99,7 +99,7 @@ export function TrainerRoster({ members, groups, activity, onOpenMenu, onOpenDet
   return (
     <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID="team-detail-runners-list" testID="team-detail-runners-list">
       {wide ? (
-        <View className="min-h-[44px] flex-row items-center gap-3 px-4" nativeID="team-detail-runners-head" testID="team-detail-runners-head">
+        <View className="min-h-[44px] flex-row items-center gap-4 px-4" nativeID="team-detail-runners-head" testID="team-detail-runners-head">
           {COLUMNS.map((c) => (
             <View key={c.key} nativeID={`team-detail-runners-head-${c.key}`} style={cell(c.key)} testID={`team-detail-runners-head-${c.key}`}>
               <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`team-detail-runners-head-${c.key}-label`} testID={`team-detail-runners-head-${c.key}-label`}>{c.label}</Text>
@@ -128,7 +128,7 @@ export function TrainerRoster({ members, groups, activity, onOpenMenu, onOpenDet
         );
         const status = fee ? <StatusTag icon={fee.icon} idPrefix={`${id}-subscription-tag`} label={fee.label} tone={fee.tone} /> : null;
         return (
-          <View className={`min-h-[60px] flex-row items-center gap-3 pr-2 hover:bg-surface-light-2 dark:hover:bg-surface-2 ${wide ? 'px-4' : 'pl-3.5'} ${divider}`} key={member.id} nativeID={id} testID={id}>
+          <View className={`min-h-[60px] flex-row items-center hover:bg-surface-light-2 dark:hover:bg-surface-2 ${wide ? 'gap-4 px-4' : 'gap-3 pl-3.5 pr-2'} ${divider}`} key={member.id} nativeID={id} testID={id}>
             <Pressable
               accessibilityLabel={`Ver detalle de ${member.name}`}
               accessibilityRole="button"

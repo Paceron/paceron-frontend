@@ -469,7 +469,10 @@ export function lineSeries(values, { width, height, domain, minimumRange = 1, in
   const found = Array.isArray(domain) && domain.length === 2 && domain.every((v) => finite(v) !== null)
     ? [finite(domain[0]), finite(domain[1])]
     : extent(nums);
-  const resolvedDomain = found ? [found[0] - margin, found[1] + margin] : [0, 1];
+  // El margen no inventa valores negativos: una velocidad o un tiempo de 0,1 no
+  // necesita un eje que arranque en −0,9.
+  const floor = found && found[0] >= 0 ? Math.max(0, found[0] - margin) : (found?.[0] ?? 0) - margin;
+  const resolvedDomain = found ? [floor, found[1] + margin] : [0, 1];
 
   const pad = positiveOrZero(Number(inset));
   const padY = positiveOrZero(Number(yInset));

@@ -42,7 +42,7 @@ export function AchievementHighlightCard({ paired = false }) {
     ? 'No pudimos cargar tus logros.'
     : !achievements.length
       ? 'Todavía no hay logros disponibles.'
-      : 'Todo desbloqueado.';
+      : 'Tu primer logro llega con el próximo entrenamiento.';
 
   if (!highlight) {
     return (
@@ -75,7 +75,7 @@ export function AchievementHighlightCard({ paired = false }) {
             justo arriba (mismo estilo blanco/ícono+texto+barra), pedido
             real 2026-10-14. */}
         <Text className="mb-2.5 text-base font-bold text-on-light dark:text-white" nativeID="achievement-highlight-card-kicker" testID="achievement-highlight-card-kicker">
-          Logro más cercano
+          {highlight.progressPercent != null ? 'Logro más cercano' : 'Último logro'}
         </Text>
         <View className="flex-row items-center gap-3" nativeID="achievement-highlight-card-header" testID="achievement-highlight-card-header">
           <MaterialCommunityIcons color={meta.color} name={resolveAchievementIconName(highlight.iconName)} size={26} />

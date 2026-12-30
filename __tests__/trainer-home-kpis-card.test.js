@@ -45,8 +45,8 @@ beforeEach(() => {
 test('muestra los cuatro KPIs temporales y los dos totales actuales', () => {
   const { getByTestId, getByText } = render(<TrainerHomeKpisCard />);
   expect(getByText('Resumen de tus equipos')).toBeTruthy();
-  expect(getByTestId('trainer-home-kpis-period-sessions-tile-value').props.children).toBe('18 / 12');
-  expect(getByTestId('trainer-home-kpis-period-presencialSessions-tile-value').props.children).toBe('8 / 6');
+  expect(getByTestId('trainer-home-kpis-period-sessions-tile-value').props.children).toBe('12 de 18');
+  expect(getByTestId('trainer-home-kpis-period-presencialSessions-tile-value').props.children).toBe('6 de 8');
   expect(getByTestId('trainer-home-kpis-structure-activeTeams-tile-value').props.children).toBe('2');
   expect(getByTestId('trainer-home-kpis-structure-activeRunners-tile-value').props.children).toBe('17');
   expect(getByText('Tu estructura actual')).toBeTruthy();

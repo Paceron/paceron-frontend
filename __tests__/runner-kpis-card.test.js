@@ -184,16 +184,13 @@ describe('RunnerKpisCard — cards de métricas', () => {
     expect(queryByTestId('runner-kpis-total_distance_m-bubble')).toBeNull();
   });
 
-  test('sin datos muestra todas las cards en "—" y la nota del período', () => {
+  test('sin datos reemplaza la grilla por una explicación', () => {
     mockKpis({ ...DATA, has_data: false, valid_series: 0, sessions: 0 });
     const { getByTestId, queryByTestId } = render(<RunnerKpisCard />);
 
-    expect(getByTestId('runner-kpis-total_distance_m-tile-value').props.children).toBe('—');
-    expect(getByTestId('runner-kpis-best_day_distance_m-tile-value').props.children).toBe('—');
-    expect(getByTestId('runner-kpis-empty').props.children).toBe('Sin datos en este período.');
-
-    fireEvent.press(getByTestId('runner-kpis-total_distance_m-trigger'));
-    expect(queryByTestId('runner-kpis-total_distance_m-bubble-meta')).toBeNull();
+    expect(queryByTestId('runner-kpis-cards')).toBeNull();
+    expect(getByTestId('runner-kpis-empty-text').props.children).toContain('Todavía no hay entrenamientos');
+    expect(getByTestId('runner-kpis-title').props.children).not.toContain('considerados');
   });
 
   test('ante un error reemplaza la grilla por el mensaje y el reintento', () => {

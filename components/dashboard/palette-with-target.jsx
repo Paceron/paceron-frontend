@@ -4,7 +4,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BAND_LABELS, DASHBOARD_BANDS } from '../../utils/dashboard-chart.js';
 import { consistencyPercent, formatBestTimeMetSource, formatDelta, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
 import { useThemeColors } from '../../theme/colors.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { ChartGrid, ChartGridItem, ChartGridSlot } from './chart-grid.jsx';
 import { BoxPlot } from './charts/box-plot.jsx';
 import { ComplianceDonut } from './charts/compliance-donut.jsx';
@@ -41,7 +40,6 @@ export function PaletteWithTarget({
   forceExpandCharts = false,
 }) {
   const colors = useThemeColors();
-  const isNarrow = useIsNarrowWeb();
   // Sube la fila entera mientras haya un tooltip abierto: el de cada KPI vive
   // dentro de la fila y sin esto compite contra la card hermana de abajo.
   //
@@ -207,7 +205,7 @@ export function PaletteWithTarget({
                 icon={kpi.icon}
                 id={`${id}-kpi-${kpi.key}`}
                 label={kpi.label}
-                labelNumberOfLines={isNarrow ? 2 : (kpi.labelNumberOfLines ?? 1)}
+                labelNumberOfLines={2}
                 showInfo
                 source={kpi.source}
                 unit={kpi.unit}

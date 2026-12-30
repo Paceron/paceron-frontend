@@ -67,7 +67,8 @@ function decimal(n, maxFractionDigits, minimumFractionDigits = 0) {
 const UNIT_FORMATTERS = {
   'km/h': (n) => `${decimal(n, 1)} km/h`,
   ms: (n) => (n > 0 ? formatClock(n) : EMPTY_METRIC),
-  m: (n) => `${decimal(n, 0)} m`,
+  // Desde 10 km, en kilómetros: "2.499.303 m" no se puede leer de un vistazo.
+  m: (n) => (Math.abs(n) >= 10_000 ? `${decimal(n / 1000, n >= 100_000 ? 0 : 1)} km` : `${decimal(n, 0)} m`),
   '%': (n) => `${decimal(n, 1)} %`,
   pp: (n) => `${decimal(n, 1)} pp`,
 };

@@ -12,6 +12,7 @@ import { isWeb } from '../../utils/platform.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { BREAKPOINTS } from '../../theme/tokens.js';
 import { toISODate } from '../../utils/home-week.js';
+import { shortPlaceLabel } from '../../utils/location-address-format.js';
 import { Button } from '../shared/button.jsx';
 import { HomeReveal } from './home-reveal.jsx';
 
@@ -496,7 +497,7 @@ function NextTrainingHeroCard({ session, onPress, onAttendancePress, isFetching,
                 {session.location?.label ? (
                   <View className="flex-row items-center gap-1.5" nativeID={`${idPrefix}-place`} testID={`${idPrefix}-place`}>
                     <MaterialCommunityIcons color="#f3faf5" name="map-marker-outline" size={16} />
-                    <Text className="shrink text-sm text-on-hero" nativeID={`${idPrefix}-place-label`} testID={`${idPrefix}-place-label`}>{session.location.label}</Text>
+                    <Text className="shrink text-sm text-on-hero" nativeID={`${idPrefix}-place-label`} testID={`${idPrefix}-place-label`}>{shortPlaceLabel(session.location.label)}</Text>
                   </View>
                 ) : null}
               </View>

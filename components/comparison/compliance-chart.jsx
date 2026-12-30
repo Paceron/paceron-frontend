@@ -2,12 +2,17 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { useThemeColors } from '../../theme/colors.js';
+import { isWeb } from '../../utils/platform.js';
 import { buildComplianceBars, shortDateLabel } from '../../utils/compliance-chart.js';
 import { COMPLIANCE_TONE_FILL } from './compliance-badge.jsx';
 
 const CHART_HEIGHT = 170;
 const LABEL_HEIGHT = 18;
 const VALUE_HEIGHT = 16;
+
+// En web `onPress` sobre un nodo SVG deja en el DOM props de gesto que React
+// rechaza; ahí va el click nativo.
+const pressProps = (onPress) => (!onPress ? {} : isWeb ? { onClick: onPress, style: { cursor: 'pointer' } } : { onPress });
 
 // Cumplimiento por sesión en el rango, escala fija 0-100 % con una línea de
 // referencia en 100 %. SVG a mano como payments-monthly-chart.jsx (no hay
@@ -31,7 +36,7 @@ export function ComplianceChart({ sessions, onSelectSession }) {
         <Svg height={CHART_HEIGHT} nativeID="compliance-chart-svg" testID="compliance-chart-svg" width={width}>
           <Line stroke={colors.outlineVariant} strokeDasharray="4 3" x1={0} x2={width} y1={plotTop} y2={plotTop} />
           {bars.map((bar) => (
-            <G key={bar.sessionInstanceId} onPress={onSelectSession ? () => onSelectSession(bar.sessionInstanceId) : undefined}>
+            <G key={bar.sessionInstanceId} {...pressProps(onSelectSession && (() => onSelectSession(bar.sessionInstanceId)))}>
               <Rect fill={COMPLIANCE_TONE_FILL[bar.tone]} height={bar.height} rx={Math.min(4, bar.width / 2)} width={bar.width} x={bar.x} y={bar.y} />
               {bar.showValue ? (
                 <SvgText fill={colors.onSurfaceVariant} fontSize={10} fontWeight="600" textAnchor="middle" x={bar.x + bar.width / 2} y={Math.max(bar.y - 4, 10)}>

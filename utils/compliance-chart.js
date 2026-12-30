@@ -9,13 +9,15 @@ import { complianceTone } from './comparison-format.js';
 // no pisarse (`minLabelSpacing`).
 
 const MIN_VISIBLE_HEIGHT = 2;
+// Con pocas sesiones una barra de todo el ancho no se lee como barra.
+const MAX_BAR_WIDTH = 56;
 
 export function buildComplianceBars(sessions, { width, height, gap = 6, labelHeight = 18, valueHeight = 16, minLabelSpacing = 40 } = {}) {
   const list = sessions ?? [];
   if (!list.length || !width || width <= 0 || !height || height <= 0) return [];
 
   const effectiveGap = list.length > 20 ? Math.min(gap, 2) : gap;
-  const barWidth = Math.max(1, (width - effectiveGap * (list.length - 1)) / list.length);
+  const barWidth = Math.min(MAX_BAR_WIDTH, Math.max(1, (width - effectiveGap * (list.length - 1)) / list.length));
   const plotHeight = Math.max(0, height - labelHeight - valueHeight);
   const slot = barWidth + effectiveGap;
   const labelEvery = Math.max(1, Math.ceil(minLabelSpacing / slot));

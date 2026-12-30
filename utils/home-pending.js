@@ -43,12 +43,13 @@ export function buildHomePending({ payments = [], owed = null, requestsCount = 0
     };
   }).filter((item) => item.route);
 
-  const amount = Number(owed?.pendingAmount ?? 0);
+  // El total sin pagar en neto, el mismo que muestra Finanzas.
+  const amount = Number(owed?.netAmount ?? owed?.amount ?? 0);
   const others = [
     isTrainer && amount > 0 && {
       key: 'owed',
       title: `Te deben ${formatArs(amount)}`,
-      detail: `${plural(Number(owed.pendingCount ?? 0), 'cuota', 'cuotas')} de corredores sin pagar`,
+      detail: `${plural(Number(owed.count ?? 0), 'cuota', 'cuotas')} de corredores sin pagar`,
       action: 'Ver',
       actionHint: 'Ver lo adeudado en Finanzas',
       route: '/profile/payments',

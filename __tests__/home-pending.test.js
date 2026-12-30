@@ -5,24 +5,25 @@ const pay = (over) => ({ key: 'trainer_payment-4', type: 'trainer_payment', team
 
 test('sin nada que avisar devuelve una lista vacía', () => {
   expect(buildHomePending({}, NOW)).toEqual([]);
-  expect(buildHomePending({ isTrainer: true, owed: { pendingAmount: 0, pendingCount: 0 } }, NOW)).toEqual([]);
+  expect(buildHomePending({ isTrainer: true, owed: { amount: 0, netAmount: 0, count: 0 } }, NOW)).toEqual([]);
 });
 
 test('ordena tus cuotas con lo vencido primero, lo adeudado y lo que espera respuesta', () => {
   const items = buildHomePending({
     invitationsCount: 1,
     isTrainer: true,
-    owed: { pendingAmount: 46550, pendingCount: 3 },
+    owed: { amount: 49000, netAmount: 46550, count: 3 },
     payments: [pay(), pay({ key: 'trainer_payment-5', teamId: 5, overdue: true, overdueCount: 2, dueDate: '2026-11-15T00:00:00-03:00' })],
     requestsCount: 2,
   }, NOW);
   expect(items.map((i) => i.key)).toEqual(['pay-trainer_payment-5', 'pay-trainer_payment-4', 'owed', 'requests', 'invitations']);
+  expect(items[2].title).toContain('46.550');
   expect(items[2].detail).toBe('3 cuotas de corredores sin pagar');
   expect(groupHomePending(items).map((g) => [g.kind, g.items.length])).toEqual([['pay', 2], ['owed', 1], ['answer', 2]]);
 });
 
 test('un corredor no ve lo adeudado ni las solicitudes', () => {
-  const items = buildHomePending({ owed: { pendingAmount: 46550, pendingCount: 3 }, requestsCount: 2, invitationsCount: 1 }, NOW);
+  const items = buildHomePending({ owed: { amount: 49000, netAmount: 46550, count: 3 }, requestsCount: 2, invitationsCount: 1 }, NOW);
   expect(items.map((i) => i.key)).toEqual(['invitations']);
 });
 

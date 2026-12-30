@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { formatDelta, hasMetric, normalizeBestTimeMs } from '../../utils/dashboard-format.js';
 import { describePalette } from '../../utils/dashboard-palette.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { ChartGrid, ChartGridItem, ChartGridSlot } from './chart-grid.jsx';
 import { DotPlot } from './charts/dot-plot.jsx';
 import { LineChart } from './charts/line-chart.jsx';
@@ -34,7 +33,6 @@ export function PaletteWithoutTarget({
   forceExpandCharts = false,
 }) {
   const palette = describePalette(summary);
-  const isNarrow = useIsNarrowWeb();
   const units = summary?.units ?? {};
   const totals = summary?.totals ?? {};
   const primary = palette.primary;
@@ -136,7 +134,7 @@ export function PaletteWithoutTarget({
                 icon={kpi.icon}
                 id={`${id}-kpi-${kpi.key}`}
                 label={kpi.label}
-                labelNumberOfLines={isNarrow ? 2 : 1}
+                labelNumberOfLines={2}
                 showInfo
                 unit={kpi.unit}
                 value={kpi.value}

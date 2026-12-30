@@ -75,6 +75,12 @@ const MUSCLE_GROUP_LABELS = {
   core: 'Core / abdominales',
 };
 
+// 21000 → "21 km", 4500 → "4,5 km", 800 → "800 m".
+function formatPlannedDistance(meters) {
+  if (meters < 1000) return `${meters} m`;
+  return `${String(meters / 1000).replace('.', ',')} km`;
+}
+
 // Línea de "stat" de un ejercicio (debajo del nombre: minutos, distancia, ritmo,
 // grupo muscular) — cada campo se suma si está cargado, y solo los que el tipo
 // puede tener (ej. elongacion nunca muestra distancia ni velocidad, porque la
@@ -86,11 +92,11 @@ export function buildExerciseStatLine(exercise, { repeatCount = 1, restMinutes =
   const rules = getFieldRules(exercise.kind);
   const parts = [];
   if (rules.showTime && exercise.minutes != null) parts.push(`${exercise.minutes} min`);
-  if (rules.showDistance && exercise.distanceM != null) parts.push(`${exercise.distanceM} m`);
+  if (rules.showDistance && exercise.distanceM != null) parts.push(formatPlannedDistance(exercise.distanceM));
   if (rules.showSpeed && exercise.speedKph != null) parts.push(`${String(exercise.speedKph).replace('.', ',')} km/h`);
   if (rules.showMuscleGroup && exercise.muscleGroup && MUSCLE_GROUP_LABELS[exercise.muscleGroup]) {
     parts.push(MUSCLE_GROUP_LABELS[exercise.muscleGroup]);
   }
-  if (repeatCount > 1) parts.push(`descanso ${restMinutes} min entre series`);
+  if (repeatCount > 1 && restMinutes > 0) parts.push(`descanso ${restMinutes} min entre series`);
   return parts.join(' · ');
 }

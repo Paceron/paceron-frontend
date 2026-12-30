@@ -16,7 +16,7 @@ describe('buildExerciseStatLine', () => {
   });
 
   test('arma distancia + ritmo para ritmo_continuo', () => {
-    expect(buildExerciseStatLine(ex({ kind: 'ritmo_continuo', distanceM: 3000, speedKph: 10 }))).toBe('3000 m · 10 km/h');
+    expect(buildExerciseStatLine(ex({ kind: 'ritmo_continuo', distanceM: 3000, speedKph: 10 }))).toBe('3 km · 10 km/h');
   });
 
   test('arma distancia + ritmo para velocidad_distancia', () => {
@@ -58,12 +58,16 @@ describe('buildExerciseStatLine', () => {
 
   test('liviano nunca muestra ritmo ni grupo muscular', () => {
     const line = buildExerciseStatLine(ex({ distanceM: 3000, speedKph: 10, muscleGroup: 'core' }));
-    expect(line).toBe('3000 m');
+    expect(line).toBe('3 km');
   });
 
   test('los tipos de velocidad nunca muestran grupo muscular', () => {
     const line = buildExerciseStatLine(ex({ kind: 'ritmo_continuo', minutes: 18, distanceM: 3000, muscleGroup: 'core' }));
-    expect(line).toBe('18 min · 3000 m');
+    expect(line).toBe('18 min · 3 km');
+  });
+
+  test('la distancia pasa a km desde 1000 m y sin descanso cargado no lo menciona', () => {
+    expect(buildExerciseStatLine(ex({ kind: 'velocidad_distancia', distanceM: 4500 }), { repeatCount: 4, restMinutes: 0 })).toBe('4,5 km');
   });
 
   test('un kind desconocido no rompe (línea vacía, no throw)', () => {

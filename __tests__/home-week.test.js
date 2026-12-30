@@ -20,6 +20,14 @@ test('ordena por hora y deja afuera las canceladas', () => {
   expect(today.items.map((i) => i.id)).toEqual([2, 1]);
 });
 
+test('suma las otras actividades del plan después de los entrenamientos', () => {
+  const [today] = buildHomeWeek([
+    day(1, '2026-12-30', { kind: 'other', otherName: 'Natación' }),
+    day(2, '2026-12-30', { timeFrom: '18:00' }),
+  ], NOW);
+  expect(today.items.map((i) => i.id)).toEqual([2, 1]);
+});
+
 test('después: sin la principal, sin lo que ya terminó y con tope', () => {
   const days = [
     day(1, '2026-12-30', { timeFrom: '07:00', timeTo: '08:00' }),
