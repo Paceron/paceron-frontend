@@ -10,7 +10,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { useTeamSearchStore } from '../../store/team-search-store.js';
 import { useUser } from '../../hooks/use-user.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
 import { useAddressCascade } from '../../hooks/use-address-cascade.js';
 import { useTeamSearch } from '../../hooks/use-team-search.js';
 import { useMyJoinRequests, useJoinRequestMutations } from '../../hooks/use-join-requests.js';
@@ -108,7 +108,7 @@ function TeamSearchScreenContent() {
   // como red de seguridad, sin depender de que el backend lo resuelva.
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
-  const { teams } = useTeams();
+  const { teams } = useAdministeredTeams();
   const { teams: myMemberTeams } = useMyMemberTeams(user?.userId);
 
   const administeredTeams = selectAdministeredTeams(teams, user?.userId);

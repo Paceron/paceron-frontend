@@ -27,7 +27,8 @@ export function runnerSessionQueryOptions(sessionInstanceId, athleteUserId) {
 // Estado de la sesión del corredor (runner_session) — la fuente de verdad
 // del badge "Sesión completada" y de la rama review/manual del pre-start y de
 // la entrada web del corredor. 404 (todavía sin estado) → null.
-export function useRunnerSession(sessionInstanceId, athleteUserId) {
-  const query = useQuery(runnerSessionQueryOptions(sessionInstanceId, athleteUserId));
+export function useRunnerSession(sessionInstanceId, athleteUserId, { enabled = true } = {}) {
+  const options = runnerSessionQueryOptions(sessionInstanceId, athleteUserId);
+  const query = useQuery({ ...options, enabled: options.enabled && enabled });
   return { runnerSession: query.data ?? null, loading: query.isFetching, refetch: query.refetch };
 }

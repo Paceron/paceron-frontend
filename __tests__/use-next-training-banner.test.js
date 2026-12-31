@@ -41,8 +41,8 @@ function training(dayOffset, sessionInstanceId, date = isoDate(dayOffset)) {
 }
 
 const DAYS = [
-  training(1, 101),
-  training(1, 102),
+  training(0, 101),
+  training(0, 102),
   training(3, 201),
   training(3, 202),
 ];
@@ -69,13 +69,13 @@ test('solo pide el estado de las sesiones del primer día con asignaciones', () 
   expect(result.current.nextTrainings.map((item) => item.sessionInstance.id)).toEqual([101, 102]);
 });
 
-test('amplía al día siguiente cuando todas las sesiones del primero están cerradas', () => {
+test('con las de hoy cerradas sigue el próximo día, sin preguntar por sesiones futuras', () => {
   statusBySessionId = { 101: 'finished', 102: 'interrupted' };
 
   const { result } = renderHook(() => useNextTrainingBanner('runner', 7));
 
   const [{ queries }] = mockUseQueries.mock.calls.at(-1);
-  expect(queries.map((query) => query.queryKey[1])).toEqual(['101', '102', '201', '202']);
+  expect(queries.map((query) => query.queryKey[1])).toEqual(['101', '102']);
   expect(result.current.nextTrainings.map((item) => item.sessionInstance.id)).toEqual([201, 202]);
 });
 

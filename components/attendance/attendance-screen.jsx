@@ -8,7 +8,7 @@ import { isSameId } from '../../utils/id-match.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams } from '../../hooks/use-teams.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { usePermissions } from '../../hooks/use-user.js';
 import { useAttendanceSessions, attendanceSessionsQueryKey, useSaveAttendance, useDeleteAttendance, useSessionAttendance } from '../../hooks/use-attendance.js';
@@ -83,7 +83,7 @@ function AttendanceScreenContent() {
 
 // La cascada vive en un componente aparte, y no detrás de un `if` dentro del
 // mismo, por una razón concreta: los hooks. Con el rol equivocado la pantalla
-// no tiene que disparar NADA (ni useTeams, ni useGroups, ni la grilla) — el
+// no tiene que disparar NADA (ni useAdministeredTeams, ni useGroups, ni la grilla) — el
 // spec pide "un aviso en lugar de una lista vacía", y una lista vacía con
 // requests de por medio es peor que una lista vacía. Un componente que no se
 // monta no pide nada.
@@ -116,12 +116,9 @@ function AttendanceCascade() {
   const deepLinkSessionId = readParam(params.session_instance_id);
 
   // ── Datos de los tres selectores (tarea 4.4) ───────────────────────────
-  // `useTeams()` trae TODOS los equipos del sistema y `selectAdministeredTeams`
-  // filtra a los que el usuario administra. El `userId` se usa tal como sale del
-  // auth store (número del backend) porque el selector compara con `===` contra
-  // `team.ownerId`, también numérico: castearlo a string acá devolvería una
-  // lista vacía sin ningún error visible.
-  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams } = useTeams();
+  // El `userId` va tal como sale del auth store (número): el selector compara con
+  // `===` contra `team.ownerId`.
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams } = useAdministeredTeams();
   const teamOptions = useMemo(
     () => selectAdministeredTeams(teams, userId).map((team) => ({ id: team.id, name: team.name })),
     [teams, userId],

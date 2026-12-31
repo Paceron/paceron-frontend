@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { useMemberCalendar, useAdministeredCalendar } from './use-aggregated-calendar.js';
 import { runnerSessionQueryOptions } from './use-runner-session.js';
-import { isClosedRunnerStatus, upcomingTrainingsRange } from '../utils/upcoming-trainings.js';
+import { isClosedRunnerStatus, mayHaveStarted, upcomingTrainingsRange } from '../utils/upcoming-trainings.js';
+import { useToday } from './use-today.js';
 import {
   selectCancelledBefore,
   selectNextTrainingGroup,
@@ -18,6 +19,7 @@ import {
 const INITIAL_STATUS_DATE_GROUPS = 1;
 
 export function useNextTrainingBanner(role, userId) {
+  const today = useToday();
   const { from, to } = useMemo(() => upcomingTrainingsRange(), []);
   const memberQuery = useMemberCalendar(role === 'runner' ? userId : null, from, to);
   const administeredQuery = useAdministeredCalendar(role === 'trainer' ? userId : null, from, to);
@@ -52,12 +54,12 @@ export function useNextTrainingBanner(role, userId) {
     if (role !== 'runner') return [];
     const ids = new Set();
     for (const day of candidates) {
-      if (!windowDates.has(day.date)) continue;
+      if (!windowDates.has(day.date) || !mayHaveStarted(day, today)) continue;
       const id = day.sessionInstance?.id;
       if (id != null) ids.add(String(id));
     }
     return [...ids];
-  }, [candidates, role, windowDates]);
+  }, [candidates, role, today, windowDates]);
 
   const statusQueries = useQueries({
     queries: sessionInstanceIds.map((id) => runnerSessionQueryOptions(id, userId)),

@@ -11,7 +11,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { usePermissions, useUser } from '../../hooks/use-user.js';
 import { useUnreadNotifications } from '../../hooks/use-notifications.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams } from '../../hooks/use-teams.js';
 import { useMyInvitations, useInvitationMutations } from '../../hooks/use-invitations.js';
 import { useMyJoinRequests, useJoinRequestMutations, useTeamsJoinRequestsMap } from '../../hooks/use-join-requests.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
@@ -109,7 +109,7 @@ function MyJoinRequestsSection() {
 function TrainerPendingRequestsSection() {
   const router = useRouter();
   const userId = useAuthStore((s) => s.userId);
-  const { teams } = useTeams();
+  const { teams } = useAdministeredTeams();
   const administeredTeamIds = selectAdministeredTeams(teams, userId).map((t) => t.id);
   const { byTeamId, error, refetch } = useTeamsJoinRequestsMap(administeredTeamIds);
   const pending = administeredTeamIds.flatMap((teamId) => byTeamId.get(teamId) ?? []);

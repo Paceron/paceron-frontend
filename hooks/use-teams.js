@@ -1,3 +1,4 @@
+import { useAuthStore } from '../store/auth-store.js';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createTeam as createTeamService,
@@ -27,14 +28,14 @@ function decorateTeam(team) {
   };
 }
 
-// Trae todos los equipos del sistema (GET /teams, sin filtro) — el filtro
-// de "mis equipos como entrenador" sigue viviendo en selectAdministeredTeams
-// (store/team-store.js, no se toca en esta migración: es una función pura,
-// no le importa si `teams` viene de Zustand o de Query).
-export function useTeams() {
+// Los equipos que administra el usuario (?owner_id=). Antes se traían todos los
+// de la plataforma y se filtraban en el teléfono: crecía con cada equipo ajeno.
+export function useAdministeredTeams() {
+  const userId = useAuthStore((state) => state.userId);
   const query = useQuery({
-    queryKey: ['teams'],
-    queryFn: () => listTeamsService().then((dtos) => dtos.map((dto) => decorateTeam(toTeamModel(dto)))),
+    queryKey: ['teams', 'administered', userId],
+    queryFn: () => listTeamsService({ ownerId: Number(userId) }).then((dtos) => dtos.map((dto) => decorateTeam(toTeamModel(dto)))),
+    enabled: Boolean(userId),
   });
   return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }

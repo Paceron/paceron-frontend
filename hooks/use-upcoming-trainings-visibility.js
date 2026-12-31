@@ -1,17 +1,21 @@
 import { useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { runnerSessionQueryOptions } from './use-runner-session.js';
-import { filterUpcomingTrainingsByStatus } from '../utils/upcoming-trainings.js';
+import { filterUpcomingTrainingsByStatus, mayHaveStarted } from '../utils/upcoming-trainings.js';
+import { useToday } from './use-today.js';
 
+// Solo se pregunta por las sesiones que pudieron empezar: con las de los
+// próximos 90 días eran un pedido por sesión, y todos contestaban "no existe".
 export function useUpcomingTrainingsVisibility(trainings, userId) {
+  const today = useToday();
   const sessionInstanceIds = useMemo(() => {
     const ids = new Set();
     for (const training of trainings) {
       const id = training.sessionInstance?.id;
-      if (id != null) ids.add(String(id));
+      if (id != null && mayHaveStarted(training, today)) ids.add(String(id));
     }
     return [...ids];
-  }, [trainings]);
+  }, [today, trainings]);
 
   const queries = useQueries({
     queries: sessionInstanceIds.map((id) => ({

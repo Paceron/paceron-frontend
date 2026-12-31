@@ -5,13 +5,13 @@ import Toast from 'react-native-toast-message';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionReviewStore } from '../../store/session-review-store.js';
 import { useTrainingsHistoryFiltersStore } from '../../store/trainings-history-filters-store.js';
-import { useTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { useTrainingsHistory, useDeleteWorkoutFeedbackMutation } from '../../hooks/use-trainings-history.js';
 import { buildDateRangeFilters } from '../../utils/trainings-history-filters.js';
 import { buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
-import { groupHistoryItemsBySession } from '../../utils/trainings-history-grouping.js';
+import { completeSessionGroups, groupHistoryItemsBySession } from '../../utils/trainings-history-grouping.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { DateField } from '../forms/fields.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
@@ -37,7 +37,7 @@ export function TrainingsHistoryTab({ role }) {
   const containerRef = useRef(null);
 
   const { teams: myTeams } = useMyMemberTeams(role === 'runner' ? userId : null);
-  const { teams: allTeams } = useTeams();
+  const { teams: allTeams } = useAdministeredTeams();
   const administeredTeams = role === 'trainer' ? selectAdministeredTeams(allTeams, userId) : [];
   const teamOptions = role === 'trainer' ? administeredTeams : myTeams;
 
@@ -77,7 +77,7 @@ export function TrainingsHistoryTab({ role }) {
 
   const { items, hasMore, availableAthletes, availableExercises, loading, isFetching, error, refetch, loadMore } = useTrainingsHistory(role, userId, filters);
   const { deleteFeedback } = useDeleteWorkoutFeedbackMutation(role, userId, filters);
-  const sessionGroups = groupHistoryItemsBySession(items);
+  const sessionGroups = completeSessionGroups(groupHistoryItemsBySession(items), hasMore);
   const showSkeleton = loading || (isFetching && sessionGroups.length === 0);
   const activeFilterCount = [filterTeamId, filterGroupId, dateFromInput, dateToInput, filterExerciseId, filterAthleteId].filter(Boolean).length;
   const showSecondaryFilters = showSkeleton || sessionGroups.length > 0;

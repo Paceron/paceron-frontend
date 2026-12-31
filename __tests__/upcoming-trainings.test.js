@@ -1,4 +1,4 @@
-import { filterUpcomingTrainingsByStatus, isClosedRunnerStatus, upcomingTrainingsRange, selectUpcomingTrainings } from '../utils/upcoming-trainings.js';
+import { filterUpcomingTrainingsByStatus, isClosedRunnerStatus, mayHaveStarted, upcomingTrainingsRange, selectUpcomingTrainings } from '../utils/upcoming-trainings.js';
 
 describe('upcomingTrainingsRange', () => {
   it('returns from=today and to=today+90 days', () => {
@@ -86,4 +86,11 @@ describe('isClosedRunnerStatus', () => {
     expect(isClosedRunnerStatus('wip')).toBe(false);
     expect(isClosedRunnerStatus(undefined)).toBe(false);
   });
+});
+
+test('solo se pregunta el estado de sesiones de hoy o anteriores', () => {
+  expect(mayHaveStarted({ date: '2026-12-30' }, '2026-12-31')).toBe(true);
+  expect(mayHaveStarted({ date: '2026-12-31' }, '2026-12-31')).toBe(true);
+  expect(mayHaveStarted({ date: '2027-01-01' }, '2026-12-31')).toBe(false);
+  expect(mayHaveStarted(null, '2026-12-31')).toBe(false);
 });

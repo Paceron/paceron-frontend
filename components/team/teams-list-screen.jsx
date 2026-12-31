@@ -7,7 +7,7 @@ import { isMobile } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
 import { useTeamsJoinRequestsMap } from '../../hooks/use-join-requests.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
@@ -58,7 +58,7 @@ function TeamsListScreenContent() {
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const activeRole = useAuthStore((s) => s.activeRole);
   const canCreateTeam = hasTrainerRole && activeRole === 'trainer';
-  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams, fetching: fetchingTeams } = useTeams();
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams, fetching: fetchingTeams } = useAdministeredTeams();
   const { teams: myMemberTeams, loading: loadingMyMemberTeams, error: myTeamsError, refetch: refetchMyTeams, fetching: fetchingMyTeams } = useMyMemberTeams(activeRole === 'runner' ? user?.userId : null);
   const administeredTeams = selectAdministeredTeams(teams, user?.userId);
   // Como entrenador ve los equipos que administra; como corredor, los que

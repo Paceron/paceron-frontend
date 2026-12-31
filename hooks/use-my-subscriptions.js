@@ -4,7 +4,7 @@ import { getTeamSubscription, getTeamSubscriptions } from '../services/team-subs
 import { selectAdministeredTeams } from '../store/team-store.js';
 import { runnerSubscription, sortSubscriptions, teamSubscribers } from '../utils/subscriptions.js';
 import { useUpcomingPayments } from './use-payment-history.js';
-import { useMyMemberTeams, useTeams } from './use-teams.js';
+import { useMyMemberTeams, useAdministeredTeams } from './use-teams.js';
 
 const stateOf = (teams, queries) => ({
   loading: teams.loading || queries.some((query) => query.isLoading),
@@ -36,7 +36,7 @@ export function useRunnerSubscriptions(userId) {
 
 // Los equipos de un entrenador, con cuántos pagan y cuántos deben.
 export function useTrainerSubscriptions(userId) {
-  const all = useTeams();
+  const all = useAdministeredTeams();
   const teams = selectAdministeredTeams(all.teams, userId);
   const queries = useQueries({
     queries: teams.map((team) => ({

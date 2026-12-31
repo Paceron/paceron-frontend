@@ -9,7 +9,7 @@ import { useCalendarTabStore } from '../../store/calendar-tab-store.js';
 import { useAdministeredCalendar, usePrefetchAdjacentCalendars } from '../../hooks/use-aggregated-calendar.js';
 import { useCalendarPeriod } from '../../hooks/use-calendar-period.js';
 import { useGroups } from '../../hooks/use-groups.js';
-import { useTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams } from '../../hooks/use-teams.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { useToday } from '../../hooks/use-today.js';
@@ -50,7 +50,7 @@ function AdministeredCalendarScreenContent() {
   // Lista completa de equipos administrados, no derivada del rango visible
   // -- el atajo y el filtro tienen que poder apuntar a un equipo/grupo sin
   // nada asignado en la vista actual.
-  const { teams: allTeams } = useTeams();
+  const { teams: allTeams } = useAdministeredTeams();
   const administeredTeamOptions = useMemo(() => selectAdministeredTeams(allTeams, userId).map((t) => ({ id: t.id, name: t.name })), [allTeams, userId]);
   const activeTab = useCalendarTabStore((s) => s.activeTab);
   const setActiveTab = useCalendarTabStore((s) => s.setActiveTab);

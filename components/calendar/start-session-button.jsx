@@ -7,6 +7,7 @@ import { canStartSession, isPastSessionDate } from '../../utils/session-start-wi
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useSessionReviewStore } from '../../store/session-review-store.js';
+import { mayHaveStarted } from '../../utils/upcoming-trainings.js';
 import { useRunnerSession } from '../../hooks/use-runner-session.js';
 import { getRunnerSession } from '../../services/runnerSession.js';
 import { buildPendingSessionNavParams } from '../../utils/pending-session-nav.js';
@@ -110,7 +111,8 @@ export function StartSessionButton({ assignment, role, teamId, fill, onNavigate 
   const userId = useAuthStore((s) => s.userId);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
 
-  const today = dateOfDay(useToday());
+  const todayIso = useToday();
+  const today = dateOfDay(todayIso);
   const past = isPastSessionDate(assignment, today);
   // Una sola regla para las dos modalidades: el día de la sesión, a cualquier
   // hora. El ternario por rol que había antes dejaba al corredor sin botón en
@@ -128,7 +130,7 @@ export function StartSessionButton({ assignment, role, teamId, fill, onNavigate 
   // 'runner', y un entrenador que finalizaba una sesión presencial del mismo
   // día seguía viendo "Iniciar entrenamiento" al volver, porque `past` da
   // false el mismo día y nada más lo contemplaba (bug real, 2026-10-05).
-  const { runnerSession } = useRunnerSession(assignment?.sessionInstance?.id, userId);
+  const { runnerSession } = useRunnerSession(assignment?.sessionInstance?.id, userId, { enabled: mayHaveStarted(assignment, todayIso) });
   // Gap 19: interrupted manda igual que finished -- cancelar a mitad de
   // camino es una terminación, el calendario no debe seguir ofreciendo Play
   // para una sesión que el corredor ya cortó (bug real, 2026-10-04).

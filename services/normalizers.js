@@ -1,3 +1,5 @@
+import { toCompletionStatus } from '../utils/completion-status.js';
+
 // Convierte el formato ISO legado/YYYY-MM-DD a DD/MM/YYYY. Deja DD/MM/AAAA como está.
 function toBackendDate(value) {
   if (!value) return value;
@@ -1200,7 +1202,7 @@ export function toSessionFeedbackModel(dto) {
     teamId: dto.team_id != null ? String(dto.team_id) : null,
     exerciseName: dto.exercise_name ?? null,
     setNumber: dto.set_number,
-    completionStatus: dto.completion_status,
+    completionStatus: toCompletionStatus(dto.completion_status),
     startedAt: dto.started_at ?? null,
     endedAt: dto.ended_at ?? null,
     durationMs: dto.duration_ms ?? null,
@@ -1323,7 +1325,7 @@ export function toWorkoutFeedbackHistoryItemModel(dto) {
     exerciseName: dto.exercise_name,
     catalogExerciseId: dto.catalog_exercise_id != null ? String(dto.catalog_exercise_id) : null,
     setNumber: dto.set_number,
-    completionStatus: dto.completion_status,
+    completionStatus: toCompletionStatus(dto.completion_status),
     durationMs: dto.duration_ms,
     activeDurationMs: dto.active_duration_ms,
     distanceMeters: dto.distance_meters,

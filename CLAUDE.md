@@ -357,6 +357,15 @@ Change OpenSpec `dashboard-analitico-rendimiento`. Decisiones que no se deducen 
 - **Las ventanas verdes a pantalla completa llevan `backdropColor`:** el fondo de un `Modal` es blanco y destella al abrir y cerrar.
 - El descanso entre series sale de `restMinutes` del ejercicio terminado; sin ese dato, cuenta cuánto se lleva parado.
 
+## Pedidos al backend (2026-12-31)
+
+Medido: cada consulta a la base cuesta unos 160 ms (Render y Supabase están en regiones distintas) y el backend usa 5 conexiones. **Lo que pesa es cuántos pedidos y consultas se hacen, no cuánto tarda cada uno.**
+
+- No pedir el estado (`runner_session`) de una sesión futura: siempre es 404. `utils/upcoming-trainings.js#mayHaveStarted`. El calendario hacía uno por cada sesión de los próximos 90 días.
+- Los equipos propios salen de `useAdministeredTeams` (`?owner_id=`) o `useMyMemberTeams` (`?member_id=`). `GET /teams` sin filtro trae los de toda la plataforma.
+- El estado de una serie es texto libre: leerlo con `utils/completion-status.js`.
+- El historial pagina por serie: la última sesión de una tanda puede estar incompleta (`completeSessionGroups`).
+
 ## Peso de la web (2026-12-30)
 
 - Cada pantalla se baja al entrar (`asyncRoutes` en `app.config.js`), solo en producción. Si una versión nueva reemplaza los archivos con la app abierta, `utils/stale-chunk.js` recarga una vez.
