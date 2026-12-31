@@ -1,282 +1,135 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useExitAction } from '../shared/use-exit-action.js';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
-import { goBackOr } from '../../utils/go-back.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { useUser } from '../../hooks/use-user.js';
+import { usePermissions, useUser } from '../../hooks/use-user.js';
+import { useUnreadNotifications } from '../../hooks/use-notifications.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams } from '../../hooks/use-teams.js';
 import { useMyInvitations, useInvitationMutations } from '../../hooks/use-invitations.js';
 import { useMyJoinRequests, useJoinRequestMutations, useTeamsJoinRequestsMap } from '../../hooks/use-join-requests.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { formatRelativeTime } from '../../utils/relative-time.js';
+import { ErrorState } from '../shared/error-state.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { PersonAvatar } from '../shared/person-avatar.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { SkeletonBlock } from '../shared/skeleton.jsx';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
+import { NoticesFeed } from './notices-feed.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { useTeamFees } from '../../hooks/use-team-fees.js';
 import { TeamSearchPreviewModal } from '../team/team-search-preview-modal.jsx';
 import { formatMonthlyFee } from '../../utils/currency.js';
+import { Button } from '../shared/button.jsx';
 
-function SectionErrorState({ idPrefix, message, onRetry }) {
-  return (
-    <View className="gap-2 py-2" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
-      <Text className="text-sm text-rose-600 dark:text-rose-400" nativeID={`${idPrefix}-error-message`} testID={`${idPrefix}-error-message`}>
-        {message}
-      </Text>
-      <Pressable
-        accessibilityLabel="Reintentar"
-        className="h-9 self-start items-center justify-center rounded-full border border-slate-300 px-4 active:opacity-70 dark:border-slate-600"
-        nativeID={`${idPrefix}-retry-button`}
-        onPress={onRetry}
-        testID={`${idPrefix}-retry-button`}
-      >
-        <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-retry-label`} testID={`${idPrefix}-retry-label`}>
-          Reintentar
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
-// Sin nombre de grupo: InvitationResponse trae group_id pero no
-// group_name — mismo criterio ya documentado en el
-// received-invitations-screen.jsx original (ver docs/BACKEND_API_GAPS.md
-// gap 9). Este componente es ese mismo row, relocado acá sin cambios.
-// `membershipFee` sale de un fetch por equipo (useTeamFees — InvitationResponse
-// no trae la cuota) y puede estar undefined mientras carga: en ese caso no se
-// muestra precio, porque mostrar "Gratis" sin saberlo sería mostrar un precio
-// equivocado justo donde el corredor decide aceptar.
-function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPreview, responding, respondingAction }) {
-  const colors = useThemeColors();
+function ReceivedInvitationRow({ invite, membershipFee, onAccept, onReject, onPreview, responding, respondingAction, first }) {
   const slug = invite.id;
-  const isPaid = membershipFee > 0;
   const { runExit, style: exitStyle } = useExitAction();
 
+  const id = `received-invitation-${slug}`;
   return (
-    <Animated.View nativeID={`received-invitation-${slug}-exit`} style={exitStyle} testID={`received-invitation-${slug}-exit`}>
-    <View
-      className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`received-invitation-${slug}`}
-      testID={`received-invitation-${slug}`}
-    >
-      <Pressable
+    <Animated.View nativeID={`${id}-exit`} style={exitStyle} testID={`${id}-exit`}>
+      <ListRow
         accessibilityLabel={`Ver detalle de ${invite.teamName ?? 'Equipo'}`}
-        accessibilityRole="button"
-        className="flex-row items-center gap-1 self-start active:opacity-70"
-        nativeID={`received-invitation-${slug}-team`}
+        actions={(
+          <>
+            <Button disabled={responding} idPrefix={`${id}-accept-button`} label="Aceptar" level="tonal" loading={respondingAction === 'accept'} onPress={() => runExit(onAccept)} size="sm" />
+            <Button disabled={responding} idPrefix={`${id}-reject-button`} label="Rechazar" loading={respondingAction === 'reject'} onPress={() => runExit(onReject)} size="sm" />
+          </>
+        )}
+        detail={`${invite.inviterName ? `Te invitó ${invite.inviterName}` : 'Invitación'}, ${formatRelativeTime(invite.createdAt).toLowerCase()}`}
+        extra={membershipFee > 0 ? <Text className="mt-0.5 text-xs font-semibold text-on-light dark:text-slate-200" nativeID={`${id}-fee`} testID={`${id}-fee`}>{formatMonthlyFee(membershipFee)} por mes, se paga al aceptar</Text> : null}
+        first={first}
+        idPrefix={id}
+        line="border-amber-200 dark:border-[#4a3413]"
         onPress={onPreview}
-        testID={`received-invitation-${slug}-team`}
-      >
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`received-invitation-${slug}-team-label`} testID={`received-invitation-${slug}-team-label`}>
-          {invite.teamName ?? 'Equipo'}
-        </Text>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={16} />
-      </Pressable>
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`received-invitation-${slug}-meta`} testID={`received-invitation-${slug}-meta`}>
-        {invite.inviterName ? `Invitado por ${invite.inviterName} · ` : 'Invitado '}
-        {formatRelativeTime(invite.createdAt).toLowerCase()}
-      </Text>
-      {isPaid ? (
-        <View className="mb-2 mt-1 flex-row items-baseline gap-1" nativeID={`received-invitation-${slug}-fee-row`} testID={`received-invitation-${slug}-fee-row`}>
-          <Text className="text-xs font-bold text-[#3c6b12] dark:text-primary" nativeID={`received-invitation-${slug}-fee`} testID={`received-invitation-${slug}-fee`}>
-            {formatMonthlyFee(membershipFee)}
-          </Text>
-          <Text className="text-[10px] font-medium text-slate-500 dark:text-slate-400" nativeID={`received-invitation-${slug}-fee-period`} testID={`received-invitation-${slug}-fee-period`}>
-            /mes · se paga al aceptar
-          </Text>
-        </View>
-      ) : (
-        <View className="mb-2" nativeID={`received-invitation-${slug}-fee-spacer`} testID={`received-invitation-${slug}-fee-spacer`} />
-      )}
-      <View className="flex-row gap-2" nativeID={`received-invitation-${slug}-actions`} testID={`received-invitation-${slug}-actions`}>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full bg-primary hover:opacity-90 active:opacity-80 disabled:opacity-60"
-          disabled={responding}
-          nativeID={`received-invitation-${slug}-accept-button`}
-          onPress={() => runExit(onAccept)}
-          testID={`received-invitation-${slug}-accept-button`}
-        >
-          {respondingAction === 'accept' ? <ActivityIndicator color={colors.onPrimary} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onPrimary} name="check" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`received-invitation-${slug}-accept-button-label`} testID={`received-invitation-${slug}-accept-button-label`}>
-                Aceptar
-              </Text>
-            </>
-          )}
-        </Pressable>
-        <Pressable
-          className="h-9 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={responding}
-          nativeID={`received-invitation-${slug}-reject-button`}
-          onPress={() => runExit(onReject)}
-          testID={`received-invitation-${slug}-reject-button`}
-        >
-          {respondingAction === 'reject' ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <>
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={16} />
-              <Text className="text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID={`received-invitation-${slug}-reject-button-label`} testID={`received-invitation-${slug}-reject-button-label`}>
-                Rechazar
-              </Text>
-            </>
-          )}
-        </Pressable>
-      </View>
-    </View>
+        title={invite.teamName ?? 'Equipo'}
+      />
     </Animated.View>
   );
 }
 
-// Fila de "mis solicitudes enviadas" (corredor) — sin accept/reject (eso
-// lo resuelve el entrenador), solo estado + cancelar si sigue pending.
-function SentJoinRequestRow({ request, onCancel, cancelling }) {
-  const colors = useThemeColors();
-  const STATUS_LABEL = { pending: 'Pendiente', accepted: 'Aceptada', rejected: 'Rechazada' };
+function SentJoinRequestRow({ request, onCancel, cancelling, first }) {
   const { runExit, style: exitStyle } = useExitAction();
 
+  const id = `sent-join-request-${request.id}`;
   return (
-    <Animated.View nativeID={`sent-join-request-${request.id}-exit`} style={exitStyle} testID={`sent-join-request-${request.id}-exit`}>
-    <View
-      className="flex-row items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`sent-join-request-${request.id}`}
-      testID={`sent-join-request-${request.id}`}
-    >
-      <View className="flex-1" nativeID={`sent-join-request-${request.id}-info`} testID={`sent-join-request-${request.id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`sent-join-request-${request.id}-team`} testID={`sent-join-request-${request.id}-team`}>
-          {request.teamName ?? 'Equipo'}
-        </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`sent-join-request-${request.id}-status`} testID={`sent-join-request-${request.id}-status`}>
-          {STATUS_LABEL[request.status] ?? request.status} · {formatRelativeTime(request.createdAt).toLowerCase()}
-        </Text>
-      </View>
-      {request.status === 'pending' && (
-        <Pressable
-          className="h-9 flex-row items-center justify-center rounded-full border border-slate-200 px-3 hover:bg-slate-100 active:opacity-80 disabled:opacity-60 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={cancelling}
-          nativeID={`sent-join-request-${request.id}-cancel-button`}
-          onPress={() => runExit(onCancel)}
-          testID={`sent-join-request-${request.id}-cancel-button`}
-        >
-          {cancelling ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : (
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`sent-join-request-${request.id}-cancel-label`} testID={`sent-join-request-${request.id}-cancel-label`}>
-              Cancelar
-            </Text>
-          )}
-        </Pressable>
-      )}
-    </View>
+    <Animated.View nativeID={`${id}-exit`} style={exitStyle} testID={`${id}-exit`}>
+      <ListRow
+        actions={<Button idPrefix={`${id}-cancel-button`} label="Cancelar" loading={cancelling} onPress={() => runExit(onCancel)} size="sm" />}
+        detail={`Enviada ${formatRelativeTime(request.createdAt).toLowerCase()}`}
+        first={first}
+        idPrefix={id}
+        title={request.teamName ?? 'Equipo'}
+      />
     </Animated.View>
   );
 }
 
-// Sección "Mis solicitudes enviadas" — solo corredor. Colapsable, como
-// las demás secciones de esta pantalla, para no saturar si hay mucho
-// contenido.
+// Solicitudes para entrar a un equipo que todavía no respondieron. Las respondidas
+// ya llegan como aviso.
 function MyJoinRequestsSection() {
-  const { requests, loading, error, refetch } = useMyJoinRequests();
+  const { requests, error, refetch } = useMyJoinRequests();
   const { cancelJoinRequest, isCancelling } = useJoinRequestMutations();
   const [cancellingId, setCancellingId] = useState(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const pending = requests.filter((request) => request.status === 'pending');
 
   const handleCancel = async (requestId) => {
     setCancellingId(requestId);
     try {
       await cancelJoinRequest(requestId);
       Toast.show({ type: 'success', text1: 'Solicitud cancelada' });
-    } catch (error) {
-      Toast.show({ type: 'error', text1: 'No pudimos cancelar la solicitud', text2: error.message });
+    } catch (cause) {
+      Toast.show({ type: 'error', text1: 'No pudimos cancelar la solicitud', text2: cause.message });
     }
     setCancellingId(null);
   };
 
+  if (error) return <View className="mb-5" nativeID="my-join-requests-error-slot" testID="my-join-requests-error-slot"><ErrorState idPrefix="my-join-requests" message="No pudimos cargar tus solicitudes." onRetry={refetch} /></View>;
+  if (!pending.length) return null;
   return (
-    <SectionCard collapsed={collapsed} collapsible icon="account-clock-outline" onToggle={() => setCollapsed((v) => !v)} scope="notifications-my-requests-section" title="Mis solicitudes enviadas" variant="nested">
-      {loading ? (
-        <View className="gap-2" nativeID="my-join-requests-loading" testID="my-join-requests-loading">
-          {[0, 1].map((i) => <SkeletonBlock height={52} key={i} nativeID={`my-join-requests-loading-row-${i}`} testID={`my-join-requests-loading-row-${i}`} width="100%" />)}
-        </View>
-      ) : error ? (
-        <SectionErrorState idPrefix="my-join-requests" message="No pudimos cargar tus solicitudes." onRetry={refetch} />
-      ) : requests.length === 0 ? (
-        <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="my-join-requests-empty" testID="my-join-requests-empty">
-          No enviaste solicitudes para unirte a ningún equipo.
-        </Text>
-      ) : (
-        <View className="gap-2" nativeID="my-join-requests-list" testID="my-join-requests-list">
-          {requests.map((request) => (
-            <SentJoinRequestRow
-              cancelling={isCancelling && cancellingId === request.id}
-              key={request.id}
-              onCancel={() => handleCancel(request.id)}
-              request={request}
-            />
-          ))}
-        </View>
-      )}
+    <SectionCard scope="notifications-my-requests-section" title="Esperando respuesta">
+      {pending.map((request, index) => (
+        <SentJoinRequestRow cancelling={isCancelling && cancellingId === request.id} first={index === 0} key={request.id} onCancel={() => handleCancel(request.id)} request={request} />
+      ))}
     </SectionCard>
   );
 }
 
-// Sección "Solicitudes pendientes" (agregado de equipos administrados) —
-// solo entrenador. Cada ítem linkea a la pestaña Corredores del equipo
-// correspondiente, donde están las solicitudes (?tab=corredores). Colapsable, mismo
-// criterio que las demás secciones.
+// Quienes pidieron entrar a los equipos que administra. Se responde en el equipo.
 function TrainerPendingRequestsSection() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
-  const { teams } = useTeams();
+  const { teams } = useAdministeredTeams();
   const administeredTeamIds = selectAdministeredTeams(teams, userId).map((t) => t.id);
-  const { byTeamId, loading, error, refetch } = useTeamsJoinRequestsMap(administeredTeamIds);
-  const [collapsed, setCollapsed] = useState(false);
+  const { byTeamId, error, refetch } = useTeamsJoinRequestsMap(administeredTeamIds);
+  const pending = administeredTeamIds.flatMap((teamId) => byTeamId.get(teamId) ?? []);
 
-  const allPending = administeredTeamIds.flatMap((teamId) => byTeamId.get(teamId) ?? []);
-
+  if (error) return <View className="mb-5" nativeID="trainer-pending-requests-error-slot" testID="trainer-pending-requests-error-slot"><ErrorState idPrefix="trainer-pending-requests" message="No pudimos cargar las solicitudes." onRetry={refetch} /></View>;
+  if (!pending.length) return null;
   return (
-    <SectionCard collapsed={collapsed} collapsible icon="account-question-outline" onToggle={() => setCollapsed((v) => !v)} scope="notifications-pending-requests-section" title="Solicitudes pendientes" variant="nested">
-      {loading ? (
-        <View className="gap-2" nativeID="trainer-pending-requests-loading" testID="trainer-pending-requests-loading">
-          {[0, 1].map((i) => <SkeletonBlock height={52} key={i} nativeID={`trainer-pending-requests-loading-row-${i}`} testID={`trainer-pending-requests-loading-row-${i}`} width="100%" />)}
-        </View>
-      ) : error ? (
-        <SectionErrorState idPrefix="trainer-pending-requests" message="No pudimos cargar las solicitudes." onRetry={refetch} />
-      ) : allPending.length === 0 ? (
-        <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="trainer-pending-requests-empty" testID="trainer-pending-requests-empty">
-          No tenés solicitudes de ingreso pendientes.
-        </Text>
-      ) : (
-        <View className="gap-2" nativeID="trainer-pending-requests-list" testID="trainer-pending-requests-list">
-          {allPending.map((request) => (
-            <Pressable
-              className="flex-row items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-              key={request.id}
-              nativeID={`trainer-pending-request-${request.id}`}
-              onPress={() => router.push(`/teams/${request.teamId}?tab=corredores`)}
-              testID={`trainer-pending-request-${request.id}`}
-            >
-              <View className="flex-1" nativeID={`trainer-pending-request-${request.id}-info`} testID={`trainer-pending-request-${request.id}-info`}>
-                <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`trainer-pending-request-${request.id}-runner`} testID={`trainer-pending-request-${request.id}-runner`}>
-                  {request.runnerName ?? 'Corredor'}
-                </Text>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`trainer-pending-request-${request.id}-team`} testID={`trainer-pending-request-${request.id}-team`}>
-                  Quiere unirse a {request.teamName ?? 'tu equipo'}
-                </Text>
-              </View>
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
-            </Pressable>
-          ))}
-        </View>
-      )}
+    <SectionCard scope="notifications-pending-requests-section" title={pending.length === 1 ? 'Una solicitud por responder' : `${pending.length} solicitudes por responder`} variant="warning">
+      {pending.map((request, index) => (
+        <ListRow
+          detail={`Quiere unirse a ${request.teamName ?? 'tu equipo'}`}
+          first={index === 0}
+          idPrefix={`trainer-pending-request-${request.id}`}
+          key={request.id}
+          leading={<PersonAvatar idPrefix={`trainer-pending-request-${request.id}-avatar`} name={request.runnerName ?? 'Corredor'} size={36} />}
+          line="border-amber-200 dark:border-[#4a3413]"
+          onPress={() => router.push(`/teams/${request.teamId}?tab=corredores`)}
+          title={request.runnerName ?? 'Corredor'}
+        />
+      ))}
     </SectionCard>
   );
 }
@@ -287,7 +140,13 @@ function NotificationsScreenContent() {
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const activeRole = useAuthStore((s) => s.activeRole);
-  const { invitations: myInvitations, loading: loadingInvitations, error: invitationsError, refetch: refetchInvitations } = useMyInvitations(user?.userId, user?.email);
+  const { roles } = usePermissions(userId);
+  const hasTrainerRole = roles.some((item) => item.name === 'entrenador');
+  // Se puede mirar lo del otro rol sin cambiar de rol.
+  const [role, setRole] = useState(activeRole === 'trainer' ? 'trainer' : 'runner');
+  useEffect(() => setRole(activeRole === 'trainer' ? 'trainer' : 'runner'), [activeRole]);
+  const unread = useUnreadNotifications();
+  const { invitations: myInvitations, error: invitationsError, refetch: refetchInvitations } = useMyInvitations(user?.userId, user?.email);
   const { acceptInvitation, rejectInvitation } = useInvitationMutations();
 
   const [respondingId, setRespondingId] = useState(null);
@@ -297,7 +156,6 @@ function NotificationsScreenContent() {
   // `cancelling` en SentJoinRequestRow más arriba en este archivo.
   const [respondingAction, setRespondingAction] = useState(null);
   const [previewInvite, setPreviewInvite] = useState(null);
-  const [invitationsCollapsed, setInvitationsCollapsed] = useState(false);
 
   // La cuota del equipo no viene en InvitationResponse — se resuelve por equipo,
   // ver hooks/use-team-fees.js.
@@ -346,6 +204,8 @@ function NotificationsScreenContent() {
 
   const queryClient = useQueryClient();
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['notifications', userId] }),
+    queryClient.invalidateQueries({ queryKey: ['notifications-unread', userId] }),
     queryClient.invalidateQueries({ queryKey: ['invitations-mine'] }),
     queryClient.invalidateQueries({ queryKey: ['join-requests-mine'] }),
     queryClient.invalidateQueries({ queryKey: ['join-requests-team'] }),
@@ -357,46 +217,47 @@ function NotificationsScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="notifications-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="notifications-screen-scroll"
     >
-      <ScreenCard nativeID="notifications-screen-container" testID="notifications-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="notifications-screen-header" testID="notifications-screen-header">
-          <ScreenBackButton idPrefix="notifications-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="text-xl text-slate-900 dark:text-white" nativeID="notifications-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="notifications-screen-title">
-            Notificaciones
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[760px]" nativeID="notifications-screen-container" testID="notifications-screen-container">
+        <ScreenHeader
+          idPrefix="notifications-screen"
+          title="Notificaciones"
+        />
 
-        <SectionCard collapsed={invitationsCollapsed} collapsible icon="email-outline" onToggle={() => setInvitationsCollapsed((v) => !v)} scope="notifications-invitations-section" title="Invitaciones recibidas" variant="nested">
-          {loadingInvitations ? (
-            <View className="gap-2" nativeID="received-invitations-loading" testID="received-invitations-loading">
-              {[0, 1].map((i) => <SkeletonBlock height={78} key={i} nativeID={`received-invitations-loading-row-${i}`} testID={`received-invitations-loading-row-${i}`} width="100%" />)}
-            </View>
-          ) : invitationsError ? (
-            <SectionErrorState idPrefix="received-invitations" message="No pudimos cargar las invitaciones." onRetry={refetchInvitations} />
-          ) : myInvitations.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="received-invitations-empty" testID="received-invitations-empty">
-              No tenés invitaciones pendientes.
-            </Text>
-          ) : (
-            <View className="gap-2" nativeID="received-invitations-list" testID="received-invitations-list">
-              {myInvitations.map((invite) => (
-                <ReceivedInvitationRow
-                  invite={invite}
-                  key={invite.id}
-                  membershipFee={getFee(invite.teamId)}
-                  onAccept={() => handleAccept(invite.id)}
-                  onPreview={() => setPreviewInvite(invite)}
-                  onReject={() => handleReject(invite.id)}
-                  responding={respondingId === invite.id}
-                  respondingAction={respondingId === invite.id ? respondingAction : null}
-                />
-              ))}
-            </View>
-          )}
-        </SectionCard>
+        {hasTrainerRole ? (
+          <SegmentedControl
+            className="mb-5"
+            idPrefix="notifications-screen-role"
+            onChange={setRole}
+            options={[{ id: 'runner', label: 'Corredor', count: unread.runner || null }, { id: 'trainer', label: 'Entrenador', count: unread.trainer || null }]}
+            value={role}
+          />
+        ) : null}
+
+        {role === 'runner' && invitationsError ? <View className="mb-5" nativeID="received-invitations-error-slot" testID="received-invitations-error-slot"><ErrorState idPrefix="received-invitations" message="No pudimos cargar las invitaciones." onRetry={refetchInvitations} /></View> : null}
+        {role === 'runner' && myInvitations.length ? (
+          <SectionCard scope="notifications-invitations-section" title={myInvitations.length === 1 ? 'Te invitaron a un equipo' : `Te invitaron a ${myInvitations.length} equipos`} variant="warning">
+            {myInvitations.map((invite, index) => (
+              <ReceivedInvitationRow
+                first={index === 0}
+                invite={invite}
+                key={invite.id}
+                membershipFee={getFee(invite.teamId)}
+                onAccept={() => handleAccept(invite.id)}
+                onPreview={() => setPreviewInvite(invite)}
+                onReject={() => handleReject(invite.id)}
+                responding={respondingId === invite.id}
+                respondingAction={respondingId === invite.id ? respondingAction : null}
+              />
+            ))}
+          </SectionCard>
+        ) : null}
+        {role === 'runner' ? <MyJoinRequestsSection /> : <TrainerPendingRequestsSection />}
+
+        <NoticesFeed key={role} role={role} unread={unread[role]} />
 
         <TeamSearchPreviewModal
           onClose={() => setPreviewInvite(null)}
@@ -429,8 +290,6 @@ function NotificationsScreenContent() {
           visible={Boolean(previewInvite)}
         />
 
-        {activeRole === 'runner' && <MyJoinRequestsSection />}
-        {activeRole === 'trainer' && <TrainerPendingRequestsSection />}
       </ScreenCard>
     </ScrollView>
     </PageReveal>

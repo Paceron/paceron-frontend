@@ -32,19 +32,3 @@ export function exercisesForKind(exercises, kind) {
   return (exercises ?? []).filter((exercise) => allowed.includes(exercise?.kind));
 }
 
-// El ejercicio que queda elegido después de cambiar el tipo: el mismo si sigue
-// en la lista, `null` si no.
-//
-// El paso es obligatorio, no cosmético: `kind` y `exercise_id` son excluyentes
-// en el backend (resolveExerciseFilter), y dejar "Velocidad en distancia" arriba
-// con "Ritmo continuo 10 km" elegido es un estado imposible que además
-// devuelve 400.
-//
-// La comparación va con `isSameId` y no con `===` por el motivo de siempre: el
-// id viene de `/dashboard/filters` numérico y el elegido de la UI como string.
-export function reconcileExercise(exercises, kind, currentExerciseId) {
-  if (currentExerciseId === null || currentExerciseId === undefined || currentExerciseId === '') return null;
-  const available = exercisesForKind(exercises, kind);
-  const match = available.find((exercise) => isSameId(exercise.id, currentExerciseId));
-  return match ? match.id : null;
-}

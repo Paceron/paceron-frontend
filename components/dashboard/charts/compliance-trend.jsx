@@ -4,7 +4,7 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 import { areaPath, bandPath, bandShares, BAND_LABELS, DASHBOARD_BANDS, lineSeries, tickIndexes } from '../../../utils/dashboard-chart.js';
 import { formatMetric } from '../../../utils/dashboard-format.js';
 import { useThemeColors } from '../../../theme/colors.js';
-import { BAND_COLORS } from './band-tones.js';
+import { useBandColors } from './band-tones.js';
 import { ChartSurface } from './chart-surface.jsx';
 import { LineChartHotspots } from './line-chart-tooltip.jsx';
 
@@ -35,8 +35,13 @@ const Y_INSET = 6;
 // en vez de caer a 0: un 0 dibujaría una caída que no pasó.
 export function ComplianceTrendChart({ id, buckets = [], height = 190, label, emptyMessage = 'Sin series con objetivo en el período' }) {
   const colors = useThemeColors();
+  const bandColors = useBandColors();
   const [activeIndex, setActiveIndex] = useState(null);
-  const shares = buckets.map((bucket) => bandShares(bucket?.counts));
+  // Un período en el que no se pudo evaluar ninguna serie no es un 0 %: se corta.
+  const shares = buckets.map((bucket) => {
+    const counts = bucket?.counts ?? {};
+    return bandShares(counts.met || counts.near || counts.missed ? counts : null);
+  });
   // Bordes de la pila: `met` = techo de "cumplió", `nearTop` = techo de "cerca"
   // (`met + near`), `missedTop` = techo de "no cumplió" (`+ missed`). El cuarto
   // techo es el 100 fijo del eje, arriba de todo.
@@ -95,8 +100,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {areaPath(missedTop.points, ceiling).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.unknown}
-                    fillOpacity={0.18}
+                    fill={bandColors.unknown}
+                    fillOpacity={0.3}
                     key={`unknown-${index}`}
                     nativeID={`${id}-unknown-area-${index}`}
                     stroke="none"
@@ -106,8 +111,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {bandPath(missedTop.points, nearTop.points).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.missed}
-                    fillOpacity={0.3}
+                    fill={bandColors.missed}
+                    fillOpacity={0.65}
                     key={`missed-${index}`}
                     nativeID={`${id}-missed-area-${index}`}
                     stroke="none"
@@ -117,8 +122,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {bandPath(nearTop.points, met.points).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.near}
-                    fillOpacity={0.3}
+                    fill={bandColors.near}
+                    fillOpacity={0.4}
                     key={`near-${index}`}
                     nativeID={`${id}-near-area-${index}`}
                     stroke="none"
@@ -128,8 +133,8 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                 {areaPath(met.points, baseline).map((d, index) => (
                   <Path
                     d={d}
-                    fill={BAND_COLORS.met}
-                    fillOpacity={0.35}
+                    fill={bandColors.met}
+                    fillOpacity={0.45}
                     key={`met-${index}`}
                     nativeID={`${id}-met-area-${index}`}
                     stroke="none"
@@ -141,7 +146,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     d={met.path}
                     fill="none"
                     nativeID={`${id}-met-line`}
-                    stroke={BAND_COLORS.met}
+                    stroke={bandColors.met}
                     strokeWidth={2.5}
                     testID={`${id}-met-line`}
                   />
@@ -151,7 +156,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     <Circle
                       cx={point.x}
                       cy={point.y}
-                      fill={BAND_COLORS.met}
+                      fill={bandColors.met}
                       key={point.index}
                       nativeID={`${id}-point-${point.index}`}
                       r={3}
@@ -189,6 +194,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
                     id={id}
                     onActive={setActiveIndex}
                     onDeactivate={() => setActiveIndex(null)}
+                    unit="%"
                     plotHeight={plotHeight}
                     points={points}
                     width={width}
@@ -206,7 +212,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
               <View className="flex-row justify-between" nativeID={`${id}-x-axis`} testID={`${id}-x-axis`}>
                 {tickIndexes(buckets.length).map((index) => (
                   <Text
-                    className="text-[10px] text-slate-500 dark:text-slate-400"
+                    className="text-[11px] text-muted-light dark:text-slate-400"
                     key={index}
                     nativeID={`${id}-x-axis-${index}`}
                     testID={`${id}-x-axis-${index}`}
@@ -220,7 +226,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
         }}
       </ChartSurface>
       {!hasValues ? (
-        <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           {emptyMessage}
         </Text>
       ) : null}
@@ -237,6 +243,7 @@ export function ComplianceTrendChart({ id, buckets = [], height = 190, label, em
 // solo no explica de qué está hecho el 100 % de la barra apilada, y el conteo es
 // lo único que dice sobre cuántas series se está hablando.
 function ComplianceTrendTooltip({ id, point, share, width }) {
+  const bandColors = useBandColors();
   if (!point || !share) return null;
   const flip = point.x > width * 0.6;
 
@@ -254,16 +261,16 @@ function ComplianceTrendTooltip({ id, point, share, width }) {
       testID={`${id}-tooltip`}
     >
       <View
-        className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 shadow-sm dark:border-slate-600 dark:bg-surface-2"
+        className="rounded-lg border border-line-light bg-surface-light px-2 py-1.5 dark:border-slate-600 dark:bg-surface-2"
         nativeID={`${id}-tooltip-box`}
         testID={`${id}-tooltip-box`}
       >
-        <Text className="text-[11px] font-medium text-slate-500 dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
+        <Text className="text-[11px] font-medium text-muted-light dark:text-slate-400" nativeID={`${id}-tooltip-x`} testID={`${id}-tooltip-x`}>
           {point.label ?? ''}
         </Text>
         {DASHBOARD_BANDS.map((band) => (
           <TooltipRow
-            color={BAND_COLORS[band]}
+            color={bandColors[band]}
             id={`${id}-tooltip-${band}`}
             key={band}
             label={BAND_LABELS[band]}
@@ -283,10 +290,10 @@ function TooltipRow({ id, color, label, value }) {
         nativeID={`${id}-dot`}
         testID={`${id}-dot`}
       />
-      <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
+      <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-label`} testID={`${id}-label`}>
         {label}
       </Text>
-      <Text className="text-[11px] font-bold text-slate-900 dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
+      <Text className="text-[11px] font-bold text-on-light dark:text-white" nativeID={`${id}-value`} testID={`${id}-value`}>
         {value}
       </Text>
     </View>

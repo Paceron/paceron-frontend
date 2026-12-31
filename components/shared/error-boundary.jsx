@@ -1,7 +1,9 @@
 import { Component } from 'react';
-import { View, Text, Pressable } from 'react-native';
 import * as Updates from 'expo-updates';
 import { isWeb } from '../../utils/platform.js';
+import { shouldReloadForChunk } from '../../utils/stale-chunk.js';
+import { Button } from './button.jsx';
+import { MessageScreen } from './message-screen.jsx';
 
 async function reloadApp() {
   if (isWeb) {
@@ -24,6 +26,10 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    if (isWeb && shouldReloadForChunk(error, window.sessionStorage)) {
+      window.location.reload();
+      return;
+    }
     console.error('[ErrorBoundary]', error, info);
   }
 
@@ -31,40 +37,9 @@ export class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children;
 
     return (
-      <View
-        nativeID="error-boundary-fallback"
-        testID="error-boundary-fallback"
-        className="flex-1 items-center justify-center bg-white dark:bg-surface px-8"
-      >
-        <Text
-          nativeID="error-boundary-title"
-          testID="error-boundary-title"
-          className="text-lg font-semibold text-slate-900 dark:text-white text-center mb-2"
-        >
-          Algo salió mal
-        </Text>
-        <Text
-          nativeID="error-boundary-description"
-          testID="error-boundary-description"
-          className="text-sm text-slate-500 dark:text-slate-400 text-center mb-6"
-        >
-          Tuvimos un problema inesperado. Probá recargar la app.
-        </Text>
-        <Pressable
-          nativeID="error-boundary-reload-button"
-          testID="error-boundary-reload-button"
-          onPress={reloadApp}
-          className="bg-primary px-6 py-3 rounded-xl"
-        >
-          <Text
-            nativeID="error-boundary-reload-button-text"
-            testID="error-boundary-reload-button-text"
-            className="text-white font-semibold"
-          >
-            Recargar
-          </Text>
-        </Pressable>
-      </View>
+      <MessageScreen icon="alert-outline" idPrefix="error-boundary" text="Tuvimos un problema inesperado. Lo que ya guardaste no se pierde." title="Algo salió mal" tone="error">
+        <Button idPrefix="error-boundary-reload-button" label="Recargar" level="primary" onPress={reloadApp} size="lg" />
+      </MessageScreen>
     );
   }
 }

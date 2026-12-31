@@ -1,28 +1,28 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionReviewStore } from '../../store/session-review-store.js';
 import { useTrainingsHistoryFiltersStore } from '../../store/trainings-history-filters-store.js';
-import { useTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
 import { useTrainingsHistory, useDeleteWorkoutFeedbackMutation } from '../../hooks/use-trainings-history.js';
 import { buildDateRangeFilters } from '../../utils/trainings-history-filters.js';
-import { groupHistoryItemsBySession } from '../../utils/trainings-history-grouping.js';
+import { buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
+import { completeSessionGroups, groupHistoryItemsBySession } from '../../utils/trainings-history-grouping.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { DateField } from '../forms/fields.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
-import { TrainingsHistoryRow } from './trainings-history-row.jsx';
+import { historyColumns, TrainingsHistoryRow } from './trainings-history-row.jsx';
 import { TrainingsHistoryRowMenu } from './trainings-history-row-menu.jsx';
 import { BulkDeleteFeedbackModal } from './bulk-delete-feedback-modal.jsx';
 import { TrainingsHistorySkeleton } from './trainings-history-skeleton.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { Button } from '../shared/button.jsx';
 
 // El historial se navega por SESIÓN (ver trainings-history-grouping.js), así
 // que "ordenar por serie/ejercicio" dejó de tener sentido -- el único eje
@@ -30,14 +30,14 @@ import { IconTooltip } from '../shared/icon-tooltip.jsx';
 const HISTORY_SORT = 'feedback_date';
 
 export function TrainingsHistoryTab({ role }) {
+  const wide = useContentIsWide();
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
   const containerRef = useRef(null);
 
   const { teams: myTeams } = useMyMemberTeams(role === 'runner' ? userId : null);
-  const { teams: allTeams } = useTeams();
+  const { teams: allTeams } = useAdministeredTeams();
   const administeredTeams = role === 'trainer' ? selectAdministeredTeams(allTeams, userId) : [];
   const teamOptions = role === 'trainer' ? administeredTeams : myTeams;
 
@@ -77,8 +77,9 @@ export function TrainingsHistoryTab({ role }) {
 
   const { items, hasMore, availableAthletes, availableExercises, loading, isFetching, error, refetch, loadMore } = useTrainingsHistory(role, userId, filters);
   const { deleteFeedback } = useDeleteWorkoutFeedbackMutation(role, userId, filters);
-  const sessionGroups = groupHistoryItemsBySession(items);
+  const sessionGroups = completeSessionGroups(groupHistoryItemsBySession(items), hasMore);
   const showSkeleton = loading || (isFetching && sessionGroups.length === 0);
+  const activeFilterCount = [filterTeamId, filterGroupId, dateFromInput, dateToInput, filterExerciseId, filterAthleteId].filter(Boolean).length;
   const showSecondaryFilters = showSkeleton || sessionGroups.length > 0;
 
   const [selectionMode, setSelectionMode] = useState(false);
@@ -126,7 +127,7 @@ export function TrainingsHistoryTab({ role }) {
   };
 
   const handleOpenReview = (group) => {
-    setReviewSlot({
+    const slot = {
       sessionInstanceId: group.sessionInstanceId,
       date: group.date,
       sessionName: group.sessionName,
@@ -136,8 +137,9 @@ export function TrainingsHistoryTab({ role }) {
       teamId: group.teamId,
       teamName: group.teamName,
       groupName: group.groupName,
-    });
-    router.push('/training-session-review');
+    };
+    setReviewSlot(slot);
+    router.push({ pathname: '/training-session-review', params: buildReviewSlotNavParams(slot) });
   };
 
   const handleBulkDelete = async () => {
@@ -154,10 +156,14 @@ export function TrainingsHistoryTab({ role }) {
     Toast.show({ type: 'success', text1: `${selectedGroups.length} sesión${selectedGroups.length === 1 ? '' : 'es'} eliminada${selectedGroups.length === 1 ? '' : 's'}` });
   };
 
-  const hasActiveFilters = Boolean(filterTeamId || filterGroupId || dateFromInput || dateToInput || filterExerciseId || filterAthleteId);
   return (
     <View className="relative flex-1" nativeID="trainings-history-tab-root" ref={containerRef} testID="trainings-history-tab-root">
-      <FilterPanel hasActiveFilters={hasActiveFilters} idPrefix="trainings-history-tab-filter" loading={loading} onClear={clearFilters}>
+      <FilterPanel count={activeFilterCount} idPrefix="trainings-history-tab-filter" loading={loading} onClear={clearFilters} trailing={(
+        <>
+          <Button icon={order === 'desc' ? 'sort-descending' : 'sort-ascending'} idPrefix="trainings-history-tab-order-toggle" accessibilityLabel={order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'} label={wide ? (order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero') : null} level="outline" onPress={toggleOrder} />
+          {role === 'runner' ? <Button accessibilityLabel="Comparar entrenamientos planificados y realizados" className="ml-auto" icon="scale-balance" idPrefix="trainings-history-tab-compare-button" label={wide ? 'Comparar con lo planificado' : 'Comparar'} level="tonal" onPress={() => router.push('/training-comparison')} /> : null}
+        </>
+      )}>
         <View className="min-w-[140px] flex-1" nativeID="trainings-history-tab-filter-team-wrapper" testID="trainings-history-tab-filter-team-wrapper">
           <ResponsiveSelectField
             dense
@@ -186,10 +192,10 @@ export function TrainingsHistoryTab({ role }) {
         )}
         <View className="min-w-[280px] flex-1 flex-row gap-2" nativeID="trainings-history-tab-filter-date-range-wrapper" testID="trainings-history-tab-filter-date-range-wrapper">
           <View className="flex-1" nativeID="trainings-history-tab-filter-date-from-wrapper" testID="trainings-history-tab-filter-date-from-wrapper">
-            <DateField label="Desde" onChange={setDateFromInput} value={dateFromInput} />
+            <DateField dense hideErrorRow label="Desde" onChange={setDateFromInput} value={dateFromInput} />
           </View>
           <View className="flex-1" nativeID="trainings-history-tab-filter-date-to-wrapper" testID="trainings-history-tab-filter-date-to-wrapper">
-            <DateField label="Hasta" onChange={setDateToInput} value={dateToInput} />
+            <DateField dense hideErrorRow label="Hasta" onChange={setDateToInput} value={dateToInput} />
           </View>
         </View>
         {showSecondaryFilters && (
@@ -222,92 +228,49 @@ export function TrainingsHistoryTab({ role }) {
             )}
           </>
         )}
-        <View className="w-full" nativeID="trainings-history-tab-sort-section" testID="trainings-history-tab-sort-section">
-          <Pressable
-            className="h-11 w-full flex-row items-center justify-center gap-2 rounded-xl border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-            nativeID="trainings-history-tab-order-toggle"
-            onPress={toggleOrder}
-            testID="trainings-history-tab-order-toggle"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name={order === 'desc' ? 'sort-descending' : 'sort-ascending'} size={20} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-order-toggle-label" testID="trainings-history-tab-order-toggle-label">
-              {order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'}
-            </Text>
-          </Pressable>
-        </View>
       </FilterPanel>
 
       {dateRangeError && (
-        <Text className="mb-3 text-xs text-red-600 dark:text-red-400" nativeID="trainings-history-tab-date-range-error" testID="trainings-history-tab-date-range-error">
+        <Text className="mb-3 text-xs text-rose-700 dark:text-rose-400" nativeID="trainings-history-tab-date-range-error" testID="trainings-history-tab-date-range-error">
           {dateRangeError}
         </Text>
       )}
 
-      {/* Fuera de la card de filtros a propósito (pedido de la HU), pero pegado
-          a ella: es una acción sobre el mismo rango, no un filtro más. */}
-      {role === 'runner' && (
-        <Pressable
-          accessibilityLabel="Comparar entrenamientos planificados y realizados"
-          className="mb-4 h-11 flex-row items-center justify-center gap-2 rounded-xl border border-primary bg-primary-tint hover:opacity-90 active:opacity-80 dark:bg-primary/15"
-          nativeID="trainings-history-tab-compare-button"
-          onPress={() => router.push('/training-comparison')}
-          testID="trainings-history-tab-compare-button"
-        >
-          <MaterialCommunityIcons color={colors.primary} name="scale-balance" size={18} />
-          <Text className="text-sm font-semibold text-on-primary-tint dark:text-primary" nativeID="trainings-history-tab-compare-button-label" testID="trainings-history-tab-compare-button-label">
-            Comparar entrenamientos
-          </Text>
-        </Pressable>
-      )}
-
-      {selectionMode && (
-        <View className="mb-3 flex-row items-center justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-selection-bar" testID="trainings-history-tab-selection-bar">
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-selection-count" testID="trainings-history-tab-selection-count">
-            {selectedIds.size} seleccionado{selectedIds.size === 1 ? '' : 's'}
-          </Text>
-          <View className="flex-row items-center gap-2" nativeID="trainings-history-tab-selection-actions" testID="trainings-history-tab-selection-actions">
-            <IconTooltip idPrefix="trainings-history-tab-bulk-delete-button-tooltip" label="Eliminar seleccionados">
-              <Pressable
-                accessibilityLabel="Eliminar seleccionados"
-                className="h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                disabled={selectedIds.size === 0}
-                nativeID="trainings-history-tab-bulk-delete-button"
-                onPress={() => setBulkDeleteVisible(true)}
-                testID="trainings-history-tab-bulk-delete-button"
-              >
-                <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-              </Pressable>
-            </IconTooltip>
-            <IconTooltip idPrefix="trainings-history-tab-selection-exit-button-tooltip" label="Salir de selección">
-              <Pressable
-                accessibilityLabel="Salir de selección"
-                className="h-9 w-9 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
-                nativeID="trainings-history-tab-selection-exit-button"
-                onPress={handleExitSelection}
-                testID="trainings-history-tab-selection-exit-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={18} />
-              </Pressable>
-            </IconTooltip>
-          </View>
+      {selectionMode ? (
+        <View className="mb-3 flex-row flex-wrap items-center gap-2 rounded-2xl border border-line-light bg-surface-light px-4 py-2.5 dark:border-slate-800 dark:bg-surface" nativeID="trainings-history-tab-selection-bar" testID="trainings-history-tab-selection-bar">
+          <Text className="mr-auto text-sm font-bold text-on-light dark:text-white" nativeID="trainings-history-tab-selection-count" testID="trainings-history-tab-selection-count">{selectedIds.size === 1 ? '1 sesión elegida' : `${selectedIds.size} sesiones elegidas`}</Text>
+          <Button disabled={selectedIds.size === 0} icon="trash-can-outline" idPrefix="trainings-history-tab-bulk-delete-button" label="Eliminar" level="dangerQuiet" onPress={() => setBulkDeleteVisible(true)} />
+          <Button idPrefix="trainings-history-tab-selection-exit-button" label="Cancelar" onPress={handleExitSelection} />
         </View>
-      )}
+      ) : null}
 
       {showSkeleton ? (
         <TrainingsHistorySkeleton />
       ) : error && sessionGroups.length === 0 ? (
         <ErrorState idPrefix="trainings-history-tab-error" message="No pudimos cargar el historial." onRetry={refetch} />
       ) : sessionGroups.length === 0 ? (
-        <View className="items-center rounded-2xl border border-slate-200 bg-white p-8 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-empty" testID="trainings-history-tab-empty">
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="history" size={32} />
-          <Text className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="trainings-history-tab-empty-label" testID="trainings-history-tab-empty-label">
+        <View className="items-center rounded-2xl border border-line-light bg-surface-light p-8 dark:border-slate-700 dark:bg-surface" nativeID="trainings-history-tab-empty" testID="trainings-history-tab-empty">
+          <Text className="mt-2 text-center text-sm text-muted-light dark:text-slate-400" nativeID="trainings-history-tab-empty-label" testID="trainings-history-tab-empty-label">
             {role === 'trainer' && !filterTeamId ? 'Elegí un equipo para ver su historial.' : 'Todavía no hay registros para estos filtros.'}
           </Text>
+          {activeFilterCount > 0 && !(role === 'trainer' && !filterTeamId) ? <Button className="mt-3" idPrefix="trainings-history-tab-empty-clear" label="Limpiar filtros" onPress={clearFilters} size="sm" /> : null}
+          {role === 'trainer' && !filterTeamId && teamOptions.length ? (
+            <View className="mt-4 w-full max-w-xs" nativeID="trainings-history-tab-pick-team" testID="trainings-history-tab-pick-team">
+              <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Equipo del historial" onChange={handleTeamChange} options={teamOptions.map((t) => ({ id: t.id, name: t.name }))} placeholder="Elegí un equipo" value="" />
+            </View>
+          ) : null}
         </View>
       ) : (
-        <View className="gap-2" nativeID="trainings-history-tab-list" testID="trainings-history-tab-list">
-          {sessionGroups.map((group) => (
+        <View nativeID="trainings-history-tab-list" testID="trainings-history-tab-list">
+          <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID="trainings-history-tab-table" testID="trainings-history-tab-table">
+          {wide ? (
+            <View className="flex-row items-center gap-3 border-b border-line-light py-2.5 pl-4 pr-11 dark:border-slate-800" nativeID="trainings-history-tab-head" testID="trainings-history-tab-head">
+              {historyColumns(role).map(([key, column]) => <View className={column.className} key={key} nativeID={`trainings-history-tab-head-${key}`} testID={`trainings-history-tab-head-${key}`}><Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`trainings-history-tab-head-${key}-label`} testID={`trainings-history-tab-head-${key}-label`}>{key === 'scope' && role !== 'trainer' ? 'Equipo' : column.label}</Text></View>)}
+            </View>
+          ) : null}
+          {sessionGroups.map((group, index) => (
             <TrainingsHistoryRow
+              first={index === 0}
               containerRef={containerRef}
               group={group}
               key={group.id}
@@ -319,20 +282,9 @@ export function TrainingsHistoryTab({ role }) {
               selectionMode={selectionMode}
             />
           ))}
+          </View>
           {hasMore && (
-            <Pressable
-              className="mt-2 h-11 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={isFetching}
-              nativeID="trainings-history-tab-load-more-button"
-              onPress={loadMore}
-              testID="trainings-history-tab-load-more-button"
-            >
-              {isFetching ? (
-                <ActivityIndicator color={colors.primary} size="small" />
-              ) : (
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainings-history-tab-load-more-label" testID="trainings-history-tab-load-more-label">Cargar más</Text>
-              )}
-            </Pressable>
+            <Button className="mt-3 self-center" idPrefix="trainings-history-tab-load-more-button" label="Cargar más" loading={isFetching} onPress={loadMore} />
           )}
         </View>
       )}

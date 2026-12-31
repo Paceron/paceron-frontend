@@ -2,6 +2,7 @@ import api from './api.js';
 import { USE_MOCKS } from '../config/env.js';
 import {
   mockListCompetitions,
+  mockListMyCompetitions,
   mockCreateCompetition,
   mockApproveCompetition,
   mockRejectCompetition,
@@ -21,6 +22,13 @@ export async function listCompetitions(teamId, { status, groupId } = {}) {
   if (groupId) params.set('group_id', groupId);
   const query = params.toString();
   return await api.get(`/teams/${teamId}/competitions${query ? `?${query}` : ''}`);
+}
+
+// GET /api/v1/users/{id}/competitions -- en las que participa, de todos sus equipos,
+// con `team_name`.
+export async function listMyCompetitions(userId, { status } = {}) {
+  if (USE_MOCKS) return await mockListMyCompetitions(userId, { status });
+  return await api.get(`/users/${userId}/competitions${status ? `?status=${status}` : ''}`);
 }
 
 // POST /api/v1/teams/{id}/competitions -- sin created_by_user_id/created_by_role

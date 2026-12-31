@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
+import { FormScroll } from '../shared/form-scroll.jsx';
+import { useKeyboardHeight } from '../../hooks/use-keyboard-height.js';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -25,8 +27,13 @@ import { notifySuccess, notifyError, notifyWarning } from '../../utils/haptics.j
 import { isCalendarDayClosed } from '../../utils/calendar-day-closed.js';
 import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { StartSessionButton } from '../calendar/start-session-button.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { KEEP_CURRENT_SESSION } from '../../services/normalizers.js';
+import { SubmitButton } from '../shared/submit-button.jsx';
+import { Button } from '../shared/button.jsx';
 
 const EMPTY_FORM = {
   kind: 'training',
@@ -39,16 +46,17 @@ const EMPTY_FORM = {
 };
 
 function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignmentId }) {
+  const keyboard = useKeyboardHeight();
   const router = useRouter();
   const colors = useThemeColors();
   // userId sale directo del auth store (sincrónico), sin esperar
   // useUser(userId) — evita una vuelta de red extra antes de poder
   // arrancar el fetch de grupos/sesiones, mismo valor.
   const userId = useAuthStore((s) => s.userId);
-  const { groups, loading: loadingGroups } = useGroups(teamId, userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const group = groups.find((g) => g.id === groupId);
   const { sessions } = useSessions(userId);
-  const { assignments, loading: loadingDay } = useGroupCalendar(groupId, date, date);
+  const { assignments, loading: loadingDay, error: dayError, refetch: refetchDay } = useGroupCalendar(groupId, date, date);
   const { createAssignment, isCreating, updateAssignment, isUpdating, deleteAssignment, isDeleting, clearDay, isClearingDay } = useGroupCalendarMutations(groupId);
   const isUpserting = isCreating || isUpdating;
 
@@ -107,6 +115,8 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   const [cancelReason, setCancelReason] = useState('');
   const [cancelPromptVisible, setCancelPromptVisible] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  // 'delete' (la asignación elegida) o 'clear' (el día entero).
+  const [confirmingRemoval, setConfirmingRemoval] = useState(null);
 
   // Sembrado único por asignación elegida -- resetKey = selectedId (o
   // 'new' para alta) hace que useFormDirty recapture el snapshot base
@@ -231,7 +241,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     notifySuccess();
     Toast.show({ type: 'success', text1: 'Asignación guardada' });
     if (result.sameTeamWarnings?.length > 0) {
-      Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+      Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
     }
     // Deja la asignación recién creada/editada seleccionada en vez de
     // volver atrás -- con N asignaciones por día, "guardar y volver"
@@ -292,6 +302,17 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     bypassGuard(() => router.back());
   };
 
+  const askRemoval = (target) => {
+    notifyWarning();
+    setConfirmingRemoval(target);
+  };
+
+  const handleConfirmRemoval = async () => {
+    if (confirmingRemoval === 'clear') await handleClearDay();
+    else await handleDeleteSelected();
+    setConfirmingRemoval(null);
+  };
+
   const handleOpenCancelPrompt = () => {
     notifyWarning();
     setCancelPromptVisible(true);
@@ -317,6 +338,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     ? [{ id: KEEP_CURRENT_SESSION, name: 'Mantener sesión actual (sin cambios)' }, ...sessions.map((s) => ({ id: s.id, name: s.name }))]
     : sessions.map((s) => ({ id: s.id, name: s.name }));
   const canCancelSession = selectedAssignment?.kind === 'training';
+  const selectedName = selectedAssignment?.sessionInstance?.name || selectedAssignment?.otherName || KIND_LABELS[selectedAssignment?.kind] || 'esta asignación';
   // Mismo criterio que el backend (calendar_service.go#isCalendarDayClosed,
   // ver utils/calendar-day-closed.js) -- solo mira la fecha, el segundo
   // argumento es vestigial (Ruling C de la Tarea 6).
@@ -326,22 +348,24 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
     return <FormScreenSkeleton idPrefix="group-calendar-day" onBack={() => router.back()} />;
   }
 
+  const loadFailed = (groupsError && !group) || (dayError && assignments.length === 0);
+
+  if (loadFailed) {
+    return (
+      <View className="flex-1 justify-center gap-3 bg-paper px-6 dark:bg-ink" nativeID="group-calendar-day-load-error" testID="group-calendar-day-load-error">
+        <ErrorState idPrefix="group-calendar-day-error-state" message="No pudimos cargar este día." onRetry={() => { refetchGroups(); refetchDay(); }} />
+        <Button className="self-center" idPrefix="group-calendar-day-load-error-back-button" label="Volver" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
   if (!group) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="group-calendar-day-not-found" testID="group-calendar-day-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="group-calendar-day-not-found-label" testID="group-calendar-day-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="group-calendar-day-not-found-label" testID="group-calendar-day-not-found-label">
           No encontramos este grupo.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
-          nativeID="group-calendar-day-not-found-back-button"
-          onPress={() => router.back()}
-          testID="group-calendar-day-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-not-found-back-button-label" testID="group-calendar-day-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="group-calendar-day-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -349,7 +373,7 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
   return (
     <>
       <PageReveal idPrefix="group-calendar-day-screen-page-reveal">
-      <ScrollView
+      <FormScroll
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="group-calendar-day-screen-scroll"
@@ -357,47 +381,36 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
         testID="group-calendar-day-screen-scroll"
       >
         <ScreenCard nativeID="group-calendar-day-screen-container" testID="group-calendar-day-screen-container">
-          <View className="mb-6 flex-row items-center gap-2" nativeID="group-calendar-day-screen-header" testID="group-calendar-day-screen-header">
-            <ScreenBackButton idPrefix="group-calendar-day-screen-back" onPress={() => guardedClose(() => router.back())} />
-            <Text className="text-xl text-slate-900 dark:text-white" nativeID="group-calendar-day-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="group-calendar-day-screen-title">
-              {formatWeekdayLabel(date)}, {formatDisplayDate(date)}
-            </Text>
-          </View>
+          <ScreenHeader
+            backLabel="Calendario del grupo"
+            idPrefix="group-calendar-day-screen"
+            onBack={() => guardedClose(() => router.back())}
+            title={`${formatWeekdayLabel(date)}, ${formatDisplayDate(date)}`}
+          />
 
           <SectionCard icon="calendar-blank-outline" title={`Asignaciones de ${group.name}`} variant="nested">
-            <DayGrid assignments={assignments} onSelectAssignment={handleSelectAssignment} />
+            <DayGrid groups={groups} assignments={assignments} onSelectAssignment={handleSelectAssignment} />
 
             <View className="mt-4 flex-row gap-3" nativeID="group-calendar-day-screen-toolbar" testID="group-calendar-day-screen-toolbar">
-              <Pressable
-                className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-primary px-3 hover:bg-primary-tint active:opacity-70 dark:hover:bg-primary/15 ${!isCreatingNew ? '' : 'bg-primary-tint dark:bg-primary/15'}`}
-                nativeID="group-calendar-day-screen-add-button"
+              <Button
+                accessibilityState={{ selected: isCreatingNew }}
+                className="flex-1"
+                icon="plus"
+                idPrefix="group-calendar-day-screen-add-button"
+                label="Nueva asignación"
+                level="tonal"
                 onPress={handleStartNew}
-                testID="group-calendar-day-screen-add-button"
-              >
-                <MaterialCommunityIcons color={colors.primary} name="plus" size={16} />
-                <Text className="text-xs font-semibold uppercase tracking-wide text-primary" nativeID="group-calendar-day-screen-add-button-label" testID="group-calendar-day-screen-add-button-label">
-                  Nueva asignación
-                </Text>
-              </Pressable>
+              />
               {assignments.length > 0 && !closed && (
-                <Pressable
-                  className={`h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-red-300 hover:bg-red-50 active:opacity-70 dark:border-red-800 dark:hover:bg-red-900/20 ${isClearingDay ? 'opacity-60' : ''}`}
-                  disabled={isClearingDay}
-                  nativeID="group-calendar-day-clear-button"
-                  onPress={handleClearDay}
-                  testID="group-calendar-day-clear-button"
-                >
-                  {isClearingDay ? (
-                    <ActivityIndicator color="#ef4444" size="small" />
-                  ) : (
-                    <>
-                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={16} />
-                      <Text className="text-xs font-semibold uppercase tracking-wide text-red-600 dark:text-red-400" nativeID="group-calendar-day-clear-button-label" testID="group-calendar-day-clear-button-label">
-                        Vaciar día
-                      </Text>
-                    </>
-                  )}
-                </Pressable>
+                <Button
+                  className="flex-1"
+                  icon="trash-can-outline"
+                  idPrefix="group-calendar-day-clear-button"
+                  label="Vaciar día"
+                  level="dangerQuiet"
+                  loading={isClearingDay}
+                  onPress={() => askRemoval('clear')}
+                />
               )}
             </View>
           </SectionCard>
@@ -412,24 +425,24 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
 
               {closed && (
                 <View
-                  className="mb-4 flex-row items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900"
+                  className="mb-4 flex-row items-start gap-2 rounded-xl border border-line-light bg-surface-light-2 p-3 dark:border-slate-700 dark:bg-slate-900"
                   nativeID="group-calendar-day-closed-banner"
                   testID="group-calendar-day-closed-banner"
                 >
                   <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-outline" size={16} />
                   <Text
-                    className="flex-1 text-xs text-slate-500 dark:text-slate-400"
+                    className="flex-1 text-xs text-muted-light dark:text-slate-400"
                     nativeID="group-calendar-day-closed-banner-label"
                     testID="group-calendar-day-closed-banner-label"
                   >
-                    Este día ya pasó (o ya arrancó) — queda como historial, no se puede editar ni vaciar.
+                    Este día ya pasó o ya arrancó. Queda como historial y no se puede cambiar.
                     {canCancelSession ? ' Podés cancelar la sesión asignada si hace falta.' : ''}
                   </Text>
                 </View>
               )}
 
               {error && (
-                <Text className="mb-4 text-xs text-red-500 dark:text-red-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
+                <Text className="mb-4 text-xs text-rose-700 dark:text-rose-400" nativeID="group-calendar-day-error" testID="group-calendar-day-error">{error}</Text>
               )}
 
               {collisionConflicts && (
@@ -444,12 +457,12 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 // entrenador necesita el horario de cada choque, por eso
                 // no se reusa un componente compartido.
                 <View
-                  className="mb-4 rounded-lg bg-red-50 px-3 py-2 dark:bg-red-900/20"
+                  className="mb-4 rounded-lg bg-rose-50 px-3 py-2 dark:bg-rose-900/20"
                   nativeID="group-calendar-day-collision"
                   testID="group-calendar-day-collision"
                 >
                   <Text
-                    className="text-xs font-semibold text-red-700 dark:text-red-400"
+                    className="text-xs font-semibold text-rose-700 dark:text-rose-400"
                     nativeID="group-calendar-day-collision-label"
                     testID="group-calendar-day-collision-label"
                   >
@@ -483,63 +496,43 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
                 sessionOptions={sessionOptions}
               />
 
-              <Pressable
-                className={`h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isUpserting || closed ? 'opacity-60' : ''}`}
-                disabled={isUpserting || closed}
-                nativeID="group-calendar-day-save-button"
+              <SubmitButton
+                disabled={closed}
+                idPrefix="group-calendar-day-save-button"
+                label="Guardar"
+                loading={isUpserting}
                 onPress={handleSubmit}
-                testID="group-calendar-day-save-button"
-              >
-                {isUpserting ? (
-                  <ActivityIndicator color={colors.onPrimary} />
-                ) : (
-                  <>
-                    <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                    <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="group-calendar-day-save-button-label" testID="group-calendar-day-save-button-label">
-                      Guardar
-                    </Text>
-                  </>
-                )}
-              </Pressable>
+              />
 
               {canCancelSession && (
-                <Pressable
-                  className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-amber-400 hover:bg-amber-50 active:opacity-80 dark:border-amber-700 dark:hover:bg-amber-900/20"
-                  nativeID="group-calendar-day-cancel-session-button"
+                <Button
+                  className="mt-3"
+                  icon="calendar-remove-outline"
+                  idPrefix="group-calendar-day-cancel-session-button"
+                  label="Cancelar esta sesión"
+                  level="dangerQuiet"
                   onPress={handleOpenCancelPrompt}
-                  testID="group-calendar-day-cancel-session-button"
-                >
-                  <MaterialCommunityIcons color="#d97706" name="calendar-remove-outline" size={18} />
-                  <Text className="text-sm font-semibold text-amber-700 dark:text-amber-400" nativeID="group-calendar-day-cancel-session-button-label" testID="group-calendar-day-cancel-session-button-label">
-                    Cancelar esta sesión
-                  </Text>
-                </Pressable>
+                  size="lg"
+                />
               )}
 
               {!isCreatingNew && (
-                <Pressable
-                  className={`mt-3 h-12 flex-row items-center justify-center gap-2 rounded-full border border-red-300 hover:bg-red-50 active:opacity-80 dark:border-red-800 dark:hover:bg-red-900/20 ${isDeleting || closed ? 'opacity-60' : ''}`}
-                  disabled={isDeleting || closed}
-                  nativeID="group-calendar-day-delete-button"
-                  onPress={handleDeleteSelected}
-                  testID="group-calendar-day-delete-button"
-                >
-                  {isDeleting ? (
-                    <ActivityIndicator color="#ef4444" />
-                  ) : (
-                    <>
-                      <MaterialCommunityIcons color="#ef4444" name="trash-can-outline" size={18} />
-                      <Text className="text-sm font-semibold text-red-600 dark:text-red-400" nativeID="group-calendar-day-delete-button-label" testID="group-calendar-day-delete-button-label">
-                        Borrar esta asignación
-                      </Text>
-                    </>
-                  )}
-                </Pressable>
+                <Button
+                  className="mt-3"
+                  disabled={closed}
+                  icon="trash-can-outline"
+                  idPrefix="group-calendar-day-delete-button"
+                  label="Borrar esta asignación"
+                  level="dangerQuiet"
+                  loading={isDeleting}
+                  onPress={() => askRemoval('delete')}
+                  size="lg"
+                />
               )}
             </SectionCard>
           </View>
         </ScreenCard>
-      </ScrollView>
+      </FormScroll>
       </PageReveal>
 
       <Modal
@@ -552,12 +545,12 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
       >
         <Pressable
           className="flex-1 items-center justify-center bg-black/50 px-4"
-          nativeID="group-calendar-day-cancel-prompt-backdrop"
+          nativeID="group-calendar-day-cancel-prompt-backdrop" style={{ paddingBottom: keyboard }}
           onPress={() => setCancelPromptVisible(false)}
           testID="group-calendar-day-cancel-prompt-backdrop"
         >
           <Pressable
-            className="w-full max-w-md rounded-2xl border border-amber-300 bg-white p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface"
+            className="w-full max-w-md rounded-2xl border border-amber-300 bg-surface-light p-6 shadow-xl dark:border-amber-900/50 dark:bg-surface"
             nativeID="group-calendar-day-cancel-prompt-card"
             onPress={() => {}}
             testID="group-calendar-day-cancel-prompt-card"
@@ -567,35 +560,33 @@ function GroupCalendarDayScreenContent({ teamId, groupId, date, action, assignme
             </Text>
             <InputField dense label="Motivo" multiline numberOfLines={2} onChange={setCancelReason} placeholder="Ej. Lluvia" value={cancelReason} />
             <View className="flex-row gap-3" nativeID="group-calendar-day-cancel-prompt-actions" testID="group-calendar-day-cancel-prompt-actions">
-              <Pressable
-                className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                nativeID="group-calendar-day-cancel-prompt-cancel-button"
-                onPress={() => setCancelPromptVisible(false)}
-                testID="group-calendar-day-cancel-prompt-cancel-button"
-              >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="group-calendar-day-cancel-prompt-cancel-label" testID="group-calendar-day-cancel-prompt-cancel-label">
-                  Volver
-                </Text>
-              </Pressable>
-              <Pressable
-                className={`h-11 flex-1 items-center justify-center rounded-full bg-amber-600 hover:opacity-90 active:opacity-80 ${cancelling || !cancelReason.trim() ? 'opacity-60' : ''}`}
+              <Button className="flex-1" idPrefix="group-calendar-day-cancel-prompt-cancel-button" label="Volver" onPress={() => setCancelPromptVisible(false)} />
+              <Button
+                className="flex-1"
                 disabled={cancelling || !cancelReason.trim()}
-                nativeID="group-calendar-day-cancel-prompt-confirm-button"
+                idPrefix="group-calendar-day-cancel-prompt-confirm-button"
+                label="Confirmar"
+                level="warn"
+                loading={cancelling}
                 onPress={handleConfirmCancel}
-                testID="group-calendar-day-cancel-prompt-confirm-button"
-              >
-                {cancelling ? (
-                  <ActivityIndicator color="#fff" size="small" />
-                ) : (
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="group-calendar-day-cancel-prompt-confirm-label" testID="group-calendar-day-cancel-prompt-confirm-label">
-                    Confirmar
-                  </Text>
-                )}
-              </Pressable>
+              />
             </View>
           </Pressable>
         </Pressable>
       </Modal>
+
+      <ConfirmDestructiveModal
+        confirmLabel={confirmingRemoval === 'clear' ? 'Vaciar día' : 'Borrar asignación'}
+        description={confirmingRemoval === 'clear'
+          ? `Vas a borrar ${assignments.length === 1 ? 'la asignación' : `las ${assignments.length} asignaciones`} del ${formatDisplayDate(date)} (1 día). No se puede deshacer.`
+          : `Vas a borrar "${selectedName}" del ${formatDisplayDate(date)}. El resto del día no cambia. No se puede deshacer.`}
+        idPrefix="group-calendar-day-remove-confirm"
+        loading={isClearingDay || isDeleting}
+        onCancel={() => setConfirmingRemoval(null)}
+        onConfirm={handleConfirmRemoval}
+        title={confirmingRemoval === 'clear' ? '¿Vaciar el día?' : '¿Borrar la asignación?'}
+        visible={confirmingRemoval !== null}
+      />
 
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </>

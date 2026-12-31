@@ -5,7 +5,10 @@ import { formatMetric } from '../../../utils/dashboard-format.js';
 import { useThemeColors } from '../../../theme/colors.js';
 import { ChartSurface } from './chart-surface.jsx';
 
-const PADDING = 22;
+// Margen para los rótulos: a la izquierda los de Y, abajo los de X.
+const PAD_LEFT = 56;
+const PAD_BOTTOM = 22;
+const PAD_EDGE = 6;
 
 // Dispersión serie por serie: cada punto es una ejecución. Es la pieza de la
 // paleta B (sin objetivo no hay contra qué comparar, pero sí hay distribución:
@@ -23,8 +26,8 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
     <View nativeID={`${id}-root`} testID={`${id}-root`}>
       <ChartSurface height={height} id={id} label={label}>
         {(width) => {
-          const plotWidth = Math.max(1, width - PADDING);
-          const plotHeight = Math.max(1, height - PADDING);
+          const plotWidth = Math.max(1, width - PAD_LEFT - PAD_EDGE);
+          const plotHeight = Math.max(1, height - PAD_BOTTOM);
           const { points: dots, x, y, xDomain, yDomain } = dotPoints(points, { width: plotWidth, height: plotHeight, minimumRange: 1 });
 
           const xTicks = [xDomain ? xDomain[0] : null, xDomain ? xDomain[1] : null];
@@ -38,8 +41,8 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                   stroke={colors.outlineVariant}
                   strokeWidth={1}
                   testID={`${id}-axis-x`}
-                  x1={PADDING}
-                  x2={PADDING}
+                  x1={PAD_LEFT}
+                  x2={PAD_LEFT}
                   y1={0}
                   y2={plotHeight}
                 />
@@ -48,7 +51,7 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                   stroke={colors.outlineVariant}
                   strokeWidth={1}
                   testID={`${id}-axis-y`}
-                  x1={0}
+                  x1={PAD_LEFT}
                   x2={width}
                   y1={plotHeight}
                   y2={plotHeight}
@@ -62,7 +65,8 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                       key={`y-${index}`}
                       nativeID={`${id}-y-label-${index}`}
                       testID={`${id}-y-label-${index}`}
-                      x={PADDING + 4}
+                      textAnchor="end"
+                      x={PAD_LEFT - 6}
                       y={(position ?? 0) + 3}
                     >
                       {formatMetric(value, yUnit)}
@@ -79,7 +83,7 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                       nativeID={`${id}-x-label-${index}`}
                       testID={`${id}-x-label-${index}`}
                       textAnchor={index === 0 ? 'start' : 'end'}
-                      x={position ?? 0}
+                      x={PAD_LEFT + (position ?? 0)}
                       y={plotHeight + 13}
                     >
                       {formatMetric(value, xUnit)}
@@ -88,9 +92,9 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
                 })}
                 {dots.map((dot) => (
                   <Circle
-                    cx={PADDING + dot.cx}
+                    cx={PAD_LEFT + dot.cx}
                     cy={dot.cy}
-                    fill={colors.primary}
+                    fill={colors.accent}
                     key={dot.index}
                     nativeID={`${id}-point-${dot.index}`}
                     opacity={0.75}
@@ -105,16 +109,16 @@ export function DotPlot({ id, height = 200, points = [], label, xUnit, yUnit, xC
       </ChartSurface>
       {xCaption || yCaption ? (
         <View className="mt-1 flex-row justify-between" nativeID={`${id}-captions`} testID={`${id}-captions`}>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-x-caption`} testID={`${id}-x-caption`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-x-caption`} testID={`${id}-x-caption`}>
             {xCaption ?? ''}
           </Text>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-y-caption`} testID={`${id}-y-caption`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-y-caption`} testID={`${id}-y-caption`}>
             {yCaption ?? ''}
           </Text>
         </View>
       ) : null}
       {pointLabel ? (
-        <Text className="mt-1 text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-point-caption`} testID={`${id}-point-caption`}>
+        <Text className="mt-1 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-point-caption`} testID={`${id}-point-caption`}>
           {pointLabel}
         </Text>
       ) : null}

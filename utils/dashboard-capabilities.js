@@ -33,3 +33,7 @@ export const MEMBER_PERIOD_COMPARISON_ENABLED = false;
 export function canReadPeriodComparison(activeRole) {
   return activeRole === 'trainer' || MEMBER_PERIOD_COMPARISON_ENABLED;
 }
+
+// La comparación entre períodos está apagada para todos a pedido del equipo. El
+// hook, la sección y el endpoint siguen: prenderla es cambiar esta línea.
+export const PERIOD_COMPARISON_ENABLED = false;

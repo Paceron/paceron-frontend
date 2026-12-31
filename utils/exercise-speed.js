@@ -41,10 +41,3 @@ function round(value, decimals) {
   return Math.round(value * factor) / factor;
 }
 
-// Formato para mostrar en el input: string sin ceros de más. `10` no `10.0`, pero
-// `10.5` sí muestra el decimal — el input acepta texto, no número, así que
-// convertir siempre a string con `toFixed` mostraría "10.0" mientras se tipea.
-export function formatSpeedInput(kph) {
-  if (kph === null || kph === undefined) return '';
-  return String(kph);
-}

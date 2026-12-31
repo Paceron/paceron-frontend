@@ -5,6 +5,9 @@ import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
 import { useAuthStore } from '../store/auth-store.js';
 import { registerPushToken } from '../services/notifications.js';
+import { getItem, setItem } from '../services/storage.js';
+import { usePermissionPromptStore } from '../store/permission-prompt-store.js';
+import { isSnoozed } from '../utils/permission-copy.js';
 import { isAndroid } from '../utils/platform.js';
 import { normalizeNotificationRoute } from '../utils/notification-route.js';
 
@@ -26,6 +29,10 @@ if (isAndroid) {
     }),
   });
 }
+
+const SNOOZE_KEY = 'paceron-notifications-snoozed-at';
+// Que primero se vea el Inicio.
+const PROMPT_DELAY_MS = 2500;
 
 // Desde SDK 53, Expo Go ya no soporta push remoto (ni Android ni iOS) —
 // llamar a las APIs de Notifications ahí solo genera warnings en consola sin
@@ -72,9 +79,17 @@ export function usePushNotifications() {
 
     (async () => {
       try {
-        const { status: existingStatus } = await Notifications.getPermissionsAsync();
+        const { status: existingStatus, canAskAgain } = await Notifications.getPermissionsAsync();
         let finalStatus = existingStatus;
         if (existingStatus !== 'granted') {
+          // Se explica antes de gastar la pregunta del sistema, y un "Ahora no" se
+          // respeta unas semanas. Bloqueado ya no se insiste.
+          if (canAskAgain === false || isSnoozed(await getItem(SNOOZE_KEY))) return;
+          await new Promise((resolve) => setTimeout(resolve, PROMPT_DELAY_MS));
+          if (!(await usePermissionPromptStore.getState().ask('notifications'))) {
+            await setItem(SNOOZE_KEY, String(Date.now()));
+            return;
+          }
           const { status } = await Notifications.requestPermissionsAsync();
           finalStatus = status;
         }

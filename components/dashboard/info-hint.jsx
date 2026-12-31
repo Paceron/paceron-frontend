@@ -37,7 +37,7 @@ export function InfoHint({ id, description, title, accessibilityLabel, openOnPre
       accessibilityLabel={label}
       accessibilityRole="button"
       className="h-4 w-4 items-center justify-center"
-      hitSlop={10}
+      hitSlop={14}
       nativeID={`${id}-trigger`}
       onPress={hoverOnly ? undefined : () => setOpen(true)}
       testID={`${id}-trigger`}
@@ -72,15 +72,15 @@ export function InfoHint({ id, description, title, accessibilityLabel, openOnPre
           testID={`${id}-backdrop`}
         >
           <Pressable
-            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface"
+            className="w-full max-w-sm rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface"
             nativeID={`${id}-card`}
             onPress={() => {}}
             testID={`${id}-card`}
           >
             <View className="mb-2 flex-row items-center gap-2" nativeID={`${id}-card-header`} testID={`${id}-card-header`}>
-              <MaterialCommunityIcons color={colors.primary} name="information-outline" size={16} />
+              <MaterialCommunityIcons color={colors.accent} name="information-outline" size={16} />
               <Text
-                className="flex-1 text-sm font-bold text-slate-900 dark:text-white"
+                className="flex-1 text-sm font-bold text-on-light dark:text-white"
                 nativeID={`${id}-card-title`}
                 testID={`${id}-card-title`}
               >
@@ -88,7 +88,7 @@ export function InfoHint({ id, description, title, accessibilityLabel, openOnPre
               </Text>
             </View>
             <Text
-              className="text-xs leading-5 text-slate-600 dark:text-slate-300"
+              className="text-xs leading-5 text-muted-light dark:text-slate-300"
               nativeID={`${id}-card-text`}
               testID={`${id}-card-text`}
             >

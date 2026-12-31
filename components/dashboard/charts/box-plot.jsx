@@ -69,12 +69,12 @@ export function BoxPlot({ id, height = 170, values = [], unit, label, caption })
                 y2={low}
               />
               <Rect
-                fill={colors.primary}
+                fill={colors.accent}
                 height={Math.max((q3 ?? 0) - (q1 ?? 0), 2)}
                 nativeID={`${id}-box`}
                 opacity={0.18}
                 rx={4}
-                stroke={colors.primary}
+                stroke={colors.accent}
                 strokeWidth={2}
                 testID={`${id}-box`}
                 width={boxWidth}
@@ -83,7 +83,7 @@ export function BoxPlot({ id, height = 170, values = [], unit, label, caption })
               />
               <Line
                 nativeID={`${id}-median`}
-                stroke={colors.primary}
+                stroke={colors.accent}
                 strokeWidth={3}
                 testID={`${id}-median`}
                 x1={centerX - boxWidth / 2}
@@ -97,7 +97,7 @@ export function BoxPlot({ id, height = 170, values = [], unit, label, caption })
                   <Circle
                     cx={centerX}
                     cy={position ?? 0}
-                    fill={colors.error}
+                    fill={colors.onSurfaceVariant}
                     key={`outlier-${index}`}
                     nativeID={`${id}-outlier-${index}`}
                     r={4}
@@ -120,7 +120,7 @@ export function BoxPlot({ id, height = 170, values = [], unit, label, caption })
           );
         }}
       </ChartSurface>
-      <Text className="mt-1 text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-caption`} testID={`${id}-caption`}>
+      <Text className="mt-1 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-caption`} testID={`${id}-caption`}>
         {caption ?? `${stats.count} ${stats.count === 1 ? 'serie' : 'series'}${stats.outliers.length ? ` · ${stats.outliers.length} ${stats.outliers.length === 1 ? 'valor atípico' : 'valores atípicos'}` : ''}`}
       </Text>
     </View>

@@ -1,75 +1,34 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useMyCompetitions } from '../../hooks/use-my-competitions.js';
 import { useMyMemberTeams } from '../../hooks/use-teams.js';
 import { sortCompetitionsForList } from '../../utils/competition-sort.js';
 import { filterCompetitionsByFields, splitByLifecycle } from '../../utils/competition-filters.js';
-import { buildCompetitionTitle } from '../../utils/competition-title.js';
-import { useThemeColors } from '../../theme/colors.js';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { buildCompetitionDatesLabel, buildCompetitionName } from '../../utils/competition-title.js';
 import { DateField } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
-import { FilterableSubtabs } from '../shared/filterable-subtabs.jsx';
+import { FilterPanel } from '../shared/filter-panel.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
 import { ErrorState } from '../shared/error-state.jsx';
 import { CompetitionsTabSkeleton } from './gamification-skeletons.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Mismo par de tonos fijo por color que el resto de la app (ver
 // docs/superpowers/specs/2026-10-31-visual-design-refresh-design.md,
 // sección "Badges"), no se reusa ComplianceBadge -- ese toma un `pct`
 // numérico, no un status de competencia.
-const STATUS_TONE = {
-  active: { label: 'Activa', bg: 'bg-primary-tint-subtle dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-  pending_approval: { label: 'Pendiente', bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400' },
-  finished: { label: 'Finalizada', bg: 'bg-slate-100 dark:bg-surface-2', text: 'text-slate-600 dark:text-slate-300' },
-  rejected: { label: 'Rechazada', bg: 'bg-slate-100 dark:bg-surface-2', text: 'text-slate-600 dark:text-slate-300' },
+const STATUS = {
+  active: null,
+  pending_approval: { label: 'Por aprobar', tone: 'warn' },
+  finished: null,
+  rejected: { label: 'Rechazada', tone: 'danger' },
 };
 
-function StatusBadge({ status }) {
-  const tone = STATUS_TONE[status] ?? STATUS_TONE.finished;
-  return (
-    <View className={`self-start rounded-full px-2.5 py-0.5 ${tone.bg}`} nativeID={`my-competitions-tab-status-${status}`} testID={`my-competitions-tab-status-${status}`}>
-      <Text className={`text-xs font-bold ${tone.text}`} nativeID={`my-competitions-tab-status-${status}-label`} testID={`my-competitions-tab-status-${status}-label`}>{tone.label}</Text>
-    </View>
-  );
-}
-
-function CompetitionRow({ competition, onPress }) {
-  const colors = useThemeColors();
-  const idPrefix = `my-competitions-tab-row-${competition.id}`;
-  return (
-    <View className="m-2 flex-row items-center justify-center gap-3 rounded-xl bg-slate-200/50 p-4 dark:bg-slate-800/60" nativeID={idPrefix} testID={idPrefix}>
-      <View className="flex-1" nativeID={`${idPrefix}-text`} testID={`${idPrefix}-text`}>
-        <Text className="font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} numberOfLines={3} testID={`${idPrefix}-title`}>
-          {buildCompetitionTitle(competition)}
-        </Text>
-        <View className="flex-row items-center mt-2 gap-4" nativeID={`${idPrefix}-meta`} testID={`${idPrefix}-meta`}>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-team`} numberOfLines={1} testID={`${idPrefix}-team`}>
-            {competition.teamName}
-          </Text>
-          <StatusBadge status={competition.status} />
-        </View>
-      </View>
-      <Pressable
-        accessibilityLabel={`Ver ${buildCompetitionTitle(competition)} en el equipo`}
-        accessibilityRole="button"
-        className="flex-row items-center rounded-full p-2 pl-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-surface-3"
-        nativeID={`${idPrefix}-cta`}
-        onPress={onPress}
-        testID={`${idPrefix}-cta`}
-      >
-        <Text className="text-xs font-bold text-slate-900 dark:text-slate-300" nativeID={`${idPrefix}-cta-label`} testID={`${idPrefix}-cta-label`}>Ver en el equipo</Text>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
-      </Pressable>
-    </View>
-  );
-}
-
-const SUBTABS = [
-  { id: 'active_tab', icon: 'sword-cross', label: 'Activas' },
-  { id: 'history_tab', icon: 'archive-outline', label: 'Historial' },
-];
+const SUBTABS = [{ id: 'active_tab', label: 'Activas' }, { id: 'history_tab', label: 'Historial' }];
 
 const EMPTY_MESSAGE = {
   active_tab: 'Todavía no participás de ninguna competencia activa.',
@@ -91,61 +50,68 @@ export function MyCompetitionsTab() {
   const filtered = filterCompetitionsByFields(competitions, { teamId: filterTeamId, type: filterType, from: filterFrom, to: filterTo });
   const { active, history } = splitByLifecycle(filtered);
   const visibleList = sortCompetitionsForList(subTab === 'active_tab' ? active : history);
+  const hiddenByFilters = filterCount > 0 && competitions.length > 0;
+  const clearFilters = () => { setFilterTeamId(''); setFilterType(''); setFilterFrom(''); setFilterTo(''); };
   const teamOptions = teams.map((t) => ({ id: t.id, name: t.name }));
 
   return (
     <View nativeID="my-competitions-tab-root" testID="my-competitions-tab-root">
-      <FilterableSubtabs
-        active={subTab}
-        filterContent={(
-          <>
-            <ResponsiveSelectField dense hideErrorRow label="Equipo" onChange={setFilterTeamId} options={teamOptions} placeholder="Todos los equipos" value={filterTeamId} />
-            <ResponsiveSelectField dense hideErrorRow label="Tipo" onChange={setFilterType} options={[{ id: 'metric', name: 'Por métrica' }, { id: 'route', name: 'Por trayectoria' }]} placeholder="Todos los tipos" value={filterType} />
-            <View className="mt-2 flex-row gap-3" nativeID="my-competitions-tab-date-range" testID="my-competitions-tab-date-range">
+      <FilterPanel
+        count={filterCount}
+        idPrefix="my-competitions-tab-filter"
+        lead={<SegmentedControl idPrefix="my-competitions-tab-subtabs" onChange={setSubTab} options={SUBTABS.map((tab) => ({ ...tab, count: loading ? null : (tab.id === 'active_tab' ? active : history).length }))} value={subTab} />}
+        onClear={clearFilters}
+      >
+            <View className="min-w-[180px] flex-1" nativeID="my-competitions-tab-filter-equipo" testID="my-competitions-tab-filter-equipo"><ResponsiveSelectField className="mb-0" hideErrorRow label="Equipo" onChange={setFilterTeamId} options={teamOptions} placeholder="Todos los equipos" value={filterTeamId} /></View>
+            <View className="min-w-[180px] flex-1" nativeID="my-competitions-tab-filter-tipo" testID="my-competitions-tab-filter-tipo"><ResponsiveSelectField className="mb-0" hideErrorRow label="Tipo" onChange={setFilterType} options={[{ id: 'metric', name: 'Por métrica' }, { id: 'route', name: 'Por trayectoria' }]} placeholder="Todos los tipos" value={filterType} /></View>
+            <View className="w-full flex-row gap-3" nativeID="my-competitions-tab-date-range" testID="my-competitions-tab-date-range">
               <View className="flex-1" nativeID="my-competitions-tab-date-from" testID="my-competitions-tab-date-from">
-                <DateField className="mb-0" dense hideErrorRow label="Desde" onChange={setFilterFrom} value={filterFrom} />
+                <DateField className="mb-0" hideErrorRow label="Desde" onChange={setFilterFrom} value={filterFrom} />
               </View>
               <View className="flex-1" nativeID="my-competitions-tab-date-to" testID="my-competitions-tab-date-to">
-                <DateField className="mb-0" dense hideErrorRow label="Hasta" onChange={setFilterTo} value={filterTo} />
+                <DateField className="mb-0" hideErrorRow label="Hasta" onChange={setFilterTo} value={filterTo} />
               </View>
             </View>
-          </>
-        )}
-        filterCount={filterCount}
-        onChange={setSubTab}
-        scope="my-competitions-tab-subtabs"
-        tabs={SUBTABS}
-      />
+      </FilterPanel>
       {loading ? (
         <CompetitionsTabSkeleton />
       ) : error ? (
         <ErrorState idPrefix="my-competitions-tab-error" message="No pudimos cargar tus competencias." onRetry={refetch} />
       ) : visibleList.length === 0 ? (
         <View className="items-center gap-3 py-6" nativeID="my-competitions-tab-empty-state" testID="my-competitions-tab-empty-state">
-          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
-            {EMPTY_MESSAGE[subTab]}
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="my-competitions-tab-empty" testID="my-competitions-tab-empty">
+            {hiddenByFilters ? 'No hay competencias con estos filtros.' : EMPTY_MESSAGE[subTab]}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
-            nativeID="my-competitions-tab-empty-teams-button"
-            onPress={() => router.push('/teams')}
-            testID="my-competitions-tab-empty-teams-button"
-          >
-            <MaterialCommunityIcons color="#111518" name="account-group-outline" size={16} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="my-competitions-tab-empty-teams-label" testID="my-competitions-tab-empty-teams-label">
-              Ver mis equipos
-            </Text>
-          </Pressable>
+          {hiddenByFilters ? (
+            <Button icon="broom" idPrefix="my-competitions-tab-empty-clear-button" label="Limpiar filtros" level="tonal" onPress={clearFilters} />
+          ) : (
+            <Button
+              icon="account-group-outline"
+              idPrefix="my-competitions-tab-empty-teams-button"
+              label="Ver mis equipos"
+              level="primary"
+              onPress={() => router.push('/teams')}
+            />
+          )}
         </View>
       ) : (
-        visibleList.map((competition) => (
-          <CompetitionRow
-            competition={competition}
-            key={competition.id}
-            onPress={() => router.push(`/teams/${competition.teamId}?tab=competencias`)}
-          />
-        ))
+        <View className="rounded-2xl border border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface" nativeID="my-competitions-tab-list" testID="my-competitions-tab-list">
+          {visibleList.map((competition, index) => {
+            const id = `my-competitions-tab-row-${competition.id}`;
+            const status = STATUS[competition.status];
+            return (
+              <ListRow
+                detail={[competition.teamName, buildCompetitionDatesLabel(competition)].filter(Boolean).join(', ')}
+                extra={status ? <View className="mt-1.5 flex-row" nativeID={`${id}-status`} testID={`${id}-status`}><StatusTag idPrefix={`${id}-tag`} label={status.label} tone={status.tone} /></View> : null}
+                first={index === 0}
+                idPrefix={id}
+                key={competition.id}
+                onPress={() => router.push(`/teams/${competition.teamId}?tab=competencias&focus=${competition.id}`)}
+                title={buildCompetitionName(competition)}
+              />
+            );
+          })}
+        </View>
       )}
     </View>
   );

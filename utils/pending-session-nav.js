@@ -21,13 +21,13 @@ export function buildPendingSessionNavParams(pendingSession) {
     groupName: pendingSession.groupName ?? undefined,
     sessionName: pendingSession.sessionInstance?.name ?? undefined,
     isPresencial: pendingSession.isPresencial != null ? String(Boolean(pendingSession.isPresencial)) : undefined,
-    presencialTimeFrom: pendingSession.presencialTimeFrom ?? undefined,
-    presencialTimeTo: pendingSession.presencialTimeTo ?? undefined,
+    timeFrom: pendingSession.timeFrom ?? undefined,
+    timeTo: pendingSession.timeTo ?? undefined,
   };
-  if (pendingSession.presencialLocation) {
-    params.presencialLat = String(pendingSession.presencialLocation.lat);
-    params.presencialLng = String(pendingSession.presencialLocation.lng);
-    if (pendingSession.presencialLocation.label) params.presencialLabel = pendingSession.presencialLocation.label;
+  if (pendingSession.location) {
+    params.locationLat = String(pendingSession.location.lat);
+    params.locationLng = String(pendingSession.location.lng);
+    if (pendingSession.location.label) params.locationLabel = pendingSession.location.label;
   }
   // expo-router serializa cualquier valor `undefined` como el string literal
   // "undefined" en la URL -- se descartan las claves ausentes en vez de
@@ -49,10 +49,10 @@ export function pendingSessionFromNavParams(params, fetchedSessionInstance) {
     teamName: params.teamName ?? null,
     groupName: params.groupName ?? null,
     isPresencial: params.isPresencial === 'true',
-    presencialTimeFrom: params.presencialTimeFrom ?? null,
-    presencialTimeTo: params.presencialTimeTo ?? null,
-    presencialLocation: params.presencialLat != null
-      ? { lat: Number(params.presencialLat), lng: Number(params.presencialLng), label: params.presencialLabel ?? null }
+    timeFrom: params.timeFrom ?? null,
+    timeTo: params.timeTo ?? null,
+    location: params.locationLat != null
+      ? { lat: Number(params.locationLat), lng: Number(params.locationLng), label: params.locationLabel ?? null }
       : null,
   };
 }

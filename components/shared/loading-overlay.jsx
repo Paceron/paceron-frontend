@@ -1,6 +1,8 @@
 import { ActivityIndicator, Text, View } from 'react-native';
+import { useThemeColors } from '../../theme/colors.js';
 
 export function LoadingOverlay({ visible, id = 'loading-overlay', label, fullScreen = false }) {
+  const colors = useThemeColors();
   if (!visible) return null;
 
   return (
@@ -11,7 +13,7 @@ export function LoadingOverlay({ visible, id = 'loading-overlay', label, fullScr
       style={{ backgroundColor: 'rgba(2, 6, 23, 0.6)', pointerEvents: 'auto', zIndex: 50 }}
       testID={`${id}-overlay`}
     >
-      <ActivityIndicator color="#8cc63e" size="large" />
+      <ActivityIndicator color={colors.primary} size="large" />
       {label ? (
         <Text
           accessibilityLiveRegion="polite"

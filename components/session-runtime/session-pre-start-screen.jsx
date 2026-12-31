@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { notifySuccess } from '../../utils/haptics.js';
 import { useThemeColors } from '../../theme/colors.js';
@@ -23,50 +21,14 @@ import { cancelRun, getLatestRun, initSessionDb, interruptStartedSets, RUN_STATU
 import { syncRun } from '../../services/session-sync.js';
 import { isPastSessionDate } from '../../utils/session-start-window.js';
 import { findActiveMetricCompetitionId } from '../../utils/competition-match.js';
-import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
-import { openLocationInMaps } from '../../utils/maps-link.js';
 import { requestSessionGpsPermission } from '../../utils/session-gps-permission.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { Button } from '../shared/button.jsx';
+import { SessionHero, sessionDayLabel } from './session-hero.jsx';
+import { SessionPlan } from './session-plan.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-
-function ExerciseRow({ exercise, idPrefix }) {
-  const colors = useThemeColors();
-  const [expanded, setExpanded] = useState(false);
-  const rowId = `${idPrefix}-exercise-${exercise.id}`;
-  const hasMultipleSeries = exercise.repeatCount > 1;
-
-  return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-transparent dark:bg-surface-2" nativeID={rowId} testID={rowId}>
-      <Pressable
-        className="flex-row items-center justify-between"
-        disabled={!hasMultipleSeries}
-        nativeID={`${rowId}-toggle`}
-        onPress={() => setExpanded((v) => !v)}
-        testID={`${rowId}-toggle`}
-      >
-        <View nativeID={`${rowId}-summary`} testID={`${rowId}-summary`}>
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${rowId}-name`} testID={`${rowId}-name`}>
-            {exercise.name}
-          </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${rowId}-detail`} testID={`${rowId}-detail`}>
-            {exercise.repeatCount} serie{hasMultipleSeries ? 's' : ''} · descanso {exercise.restMinutes} min
-          </Text>
-        </View>
-        {hasMultipleSeries && <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={18} />}
-      </Pressable>
-      {expanded && hasMultipleSeries && (
-        <View className="mt-2 gap-1 border-t border-slate-100 pt-2 dark:border-slate-800" nativeID={`${rowId}-series-list`} testID={`${rowId}-series-list`}>
-          {Array.from({ length: exercise.repeatCount }, (_, i) => (
-            <Text className="text-xs text-slate-600 dark:text-slate-300" key={i} nativeID={`${rowId}-series-${i + 1}`} testID={`${rowId}-series-${i + 1}`}>
-              Serie {i + 1}
-            </Text>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
 
 function SessionPreStartScreenContent() {
   const router = useRouter();
@@ -107,25 +69,6 @@ function SessionPreStartScreenContent() {
 
   const sessionInstanceId = pendingSession?.sessionInstance?.id;
   const { runnerSession, loading: runnerSessionLoading, refetch } = useRunnerSession(sessionInstanceId, userId);
-
-  // Mismo patrón que route-attempt-pre-start-screen.jsx -- invita a tocar
-  // sin molestar mientras el botón está deshabilitado/cargando. Va DESPUÉS de
-  // useRunnerSession a propósito: necesita leer `runnerSessionLoading`, que
-  // recién existe desde esa línea (bug real encontrado en la verificación
-  // final de esta rama -- antes este bloque estaba más arriba y referenciaba
-  // `runnerSessionLoading` antes de su `const`, lo que tira
-  // "Cannot access 'runnerSessionLoading' before initialization" en TODOS
-  // los renders de esta pantalla).
-  const playReady = !starting && !runnerSessionLoading;
-  const pulse = useSharedValue(1);
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    pulse.value = playReady && !reducedMotion
-      ? withRepeat(withTiming(1.06, { duration: 650 }), -1, true)
-      : withTiming(1, { duration: 200 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playReady, reducedMotion]);
-  const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   // Spec 4b (Gap 33 punto 29) -- si el Play cae dentro de la ventana de una
   // competencia type='metric' activa en la que este corredor participa, el
@@ -369,8 +312,6 @@ function SessionPreStartScreenContent() {
     router.push({ pathname: '/training-session-review', params: buildReviewSlotNavParams(slot) });
   };
 
-  const reviewButtonId = 'session-pre-start-screen-review-button';
-
   const handleOpenAttendance = () => {
     router.push({ pathname: '/attendance/register', params: { returnTo: '/training-session' } });
   };
@@ -381,107 +322,26 @@ function SessionPreStartScreenContent() {
       <PageReveal idPrefix="session-pre-start-page-reveal">
       <ScrollView contentContainerClassName="px-4 py-6" nativeID="session-pre-start-screen-scroll" testID="session-pre-start-screen-scroll">
       <ScreenCard nativeID="session-pre-start-screen-container" testID="session-pre-start-screen-container">
-        <View className="flex-row items-center justify-between" nativeID="session-pre-start-screen-header-row" testID="session-pre-start-screen-header-row">
-          <ScreenBackButton idPrefix="session-pre-start-screen-back" onPress={() => router.back()} />
-          {/* Solo nativo -- en web no hay cámara, así que de nada le sirve al
-              corredor este acceso (terminaba siempre en un aviso de "función
-              de la app"). Simplifica el control: en web directamente no
-              está. El entrenador SÍ mantiene su acceso a asistencia en web
-              (trainer-session-pre-start-screen.jsx), es otro caso: ahí es un
-              modal de gestión completo, no un scanner de cámara. */}
-          {pendingSession.isPresencial && !isWeb && (
-            <Pressable
-              accessibilityLabel="Registrar asistencia"
-              className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-              nativeID="session-pre-start-screen-attendance-button"
-              onPress={handleOpenAttendance}
-              testID="session-pre-start-screen-attendance-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="qrcode-scan" size={20} />
-            </Pressable>
-          )}
-        </View>
-
-        {isWeb && (
-          <View className="mb-3 flex-row items-center justify-center gap-1.5 self-center rounded-full bg-emerald-50 px-3 py-1.5 dark:bg-emerald-900/20" nativeID="session-pre-start-screen-web-notice" testID="session-pre-start-screen-web-notice">
-            <MaterialCommunityIcons color="#16a34a" name="cellphone-check" size={14} />
-            <Text className="text-xs font-medium text-emerald-700 dark:text-emerald-400" nativeID="session-pre-start-screen-web-notice-label" testID="session-pre-start-screen-web-notice-label">
-              El inicio y registro del entrenamiento solo está disponible en la app nativa
-            </Text>
-          </View>
-        )}
-
-        <View className="mb-6 mt-4 items-center" nativeID="session-pre-start-screen-title-block" testID="session-pre-start-screen-title-block">
-          <Text className="text-base text-slate-500 dark:text-slate-400" nativeID="session-pre-start-screen-date" testID="session-pre-start-screen-date">
-            {formatWeekdayLabel(pendingSession.date)}, {formatDisplayDate(pendingSession.date)}
-            {pendingSession.isPresencial && pendingSession.presencialTimeFrom ? ` · ${pendingSession.presencialTimeFrom}–${pendingSession.presencialTimeTo}` : ''}
-          </Text>
-          <Text className="mt-1 text-center text-3xl text-slate-900 dark:text-white" nativeID="session-pre-start-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="session-pre-start-screen-title">
-            {pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
-          </Text>
-          {(pendingSession.teamName || pendingSession.groupName) && (
-            <View className="mt-2 flex-row items-center gap-4" nativeID="session-pre-start-screen-scope" testID="session-pre-start-screen-scope">
-              {pendingSession.teamName && (
-                <View className="flex-row items-center gap-1" nativeID="session-pre-start-screen-team" testID="session-pre-start-screen-team">
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="session-pre-start-screen-team-label" testID="session-pre-start-screen-team-label">
-                    {pendingSession.teamName}
-                  </Text>
-                </View>
-              )}
-              {pendingSession.groupName && (
-                <View className="flex-row items-center gap-1" nativeID="session-pre-start-screen-group" testID="session-pre-start-screen-group">
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={16} />
-                  <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="session-pre-start-screen-group-label" testID="session-pre-start-screen-group-label">
-                    {pendingSession.groupName}
-                  </Text>
-                </View>
-              )}
-            </View>
-          )}
-          {pendingSession.isPresencial && pendingSession.presencialLocation?.label && (
-            <Pressable
-              className="mt-2 max-w-full flex-row items-center gap-1 px-4"
-              nativeID="session-pre-start-screen-presencial-location"
-              onPress={() => openLocationInMaps(pendingSession.presencialLocation)}
-              testID="session-pre-start-screen-presencial-location"
-            >
-              <MaterialCommunityIcons color={colors.primary} name="map-marker-outline" size={16} />
-              <Text className="text-sm font-semibold text-[#3c6b12] underline dark:text-primary" nativeID="session-pre-start-screen-presencial-location-label" numberOfLines={1} testID="session-pre-start-screen-presencial-location-label">
-                {pendingSession.presencialLocation.label}
-              </Text>
-            </Pressable>
-          )}
-          {interrupted ? (
-            <View className="mt-3 flex-row items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 dark:bg-red-900/20" nativeID="session-pre-start-screen-completed-badge" testID="session-pre-start-screen-completed-badge">
-              <MaterialCommunityIcons color="#dc2626" name="alert-decagram" size={16} />
-              <Text className="text-sm font-semibold text-red-700 dark:text-red-400" nativeID="session-pre-start-screen-completed-badge-label" testID="session-pre-start-screen-completed-badge-label">
-                Sesión interrumpida
-              </Text>
-            </View>
-          ) : finished ? (
-            <View className="mt-3 flex-row items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 dark:bg-emerald-900/20" nativeID="session-pre-start-screen-completed-badge" testID="session-pre-start-screen-completed-badge">
-              <MaterialCommunityIcons color="#16a34a" name="check-decagram" size={16} />
-              <Text className="text-sm font-semibold text-emerald-700 dark:text-emerald-400" nativeID="session-pre-start-screen-completed-badge-label" testID="session-pre-start-screen-completed-badge-label">
-                Sesión completada
-              </Text>
-            </View>
-          ) : null}
-        </View>
-
-        <View className="mb-4" nativeID="session-pre-start-screen-exercise-container" testID="session-pre-start-screen-exercise-container">
-          <View className="mb-2 flex-row items-center gap-1.5" nativeID="session-pre-start-screen-exercise-container-header" testID="session-pre-start-screen-exercise-container-header">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="dumbbell" size={14} />
-            <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="session-pre-start-screen-exercise-container-label" testID="session-pre-start-screen-exercise-container-label">
-              Ejercicios de la sesión ({exercises.length})
-            </Text>
-          </View>
-          <View className="gap-2" nativeID="session-pre-start-screen-exercise-list" testID="session-pre-start-screen-exercise-list">
-            {exercises.map((exercise) => (
-              <ExerciseRow exercise={exercise} idPrefix="session-pre-start-screen" key={exercise.id} />
-            ))}
-          </View>
-        </View>
+        <ScreenHeader
+          // La asistencia del corredor es un escáner de cámara: solo en la app.
+          actions={pendingSession.isPresencial && !isWeb ? <Button icon="qrcode-scan" idPrefix="session-pre-start-screen-attendance-button" label="Registrar asistencia" onPress={handleOpenAttendance} /> : null}
+          backLabel="Volver"
+          idPrefix="session-pre-start-screen"
+          onBack={() => router.back()}
+          title="Sesión"
+        />
+        <SessionHero
+          figure={pendingSession.timeFrom?.slice(0, 5) || 'Sin horario'}
+          figureDetail={pendingSession.timeFrom && pendingSession.timeTo ? `hasta las ${pendingSession.timeTo.slice(0, 5)}` : null}
+          idPrefix="session-pre-start-screen"
+          label={sessionDayLabel(pendingSession.date)}
+          location={pendingSession.isPresencial ? pendingSession.location : null}
+          name={pendingSession.sessionInstance?.name ?? 'Entrenamiento'}
+          note={isWeb && !showReview ? 'Se inicia desde la app del teléfono, que usa el GPS.' : null}
+          scope={[pendingSession.teamName, pendingSession.groupName, pendingSession.isPresencial ? 'Presencial' : 'Asíncrona']}
+          status={interrupted || finished ? <StatusTag icon={interrupted ? 'alert-circle-outline' : 'check'} idPrefix="session-pre-start-screen-completed-badge" label={interrupted ? 'Sesión interrumpida' : 'Sesión completada'} tone={interrupted ? 'warn' : 'accent'} /> : null}
+        />
+        <SessionPlan exercises={exercises} idPrefix="session-pre-start-screen" />
       </ScreenCard>
       </ScrollView>
       </PageReveal>
@@ -494,58 +354,25 @@ function SessionPreStartScreenContent() {
           le agregó el borde/fondo a este footer fue lo que hizo visible el
           hueco). Mismo criterio que trainer-session-pre-start-screen.jsx. */}
       {(showReview || closedByTrainer || waitingForTrainer || gateLoading || !isWeb) && (
-      <View className="border-t border-slate-100 bg-white px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="session-pre-start-screen-footer" testID="session-pre-start-screen-footer">
+      <View className="border-t border-line-light bg-surface-light px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="session-pre-start-screen-footer" testID="session-pre-start-screen-footer">
         {showReview ? (
-          <View className="items-center" nativeID="session-pre-start-screen-review-container" testID="session-pre-start-screen-review-container">
-            <Pressable
-              accessibilityHint="Abre la pantalla para ver o editar lo registrado"
-              accessibilityLabel="Registro de Sesión"
-              className="h-14 w-56 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80"
-              nativeID={reviewButtonId}
-              onPress={handleOpenReview}
-              testID={reviewButtonId}
-            >
-              <MaterialCommunityIcons color={colors.onPrimary} name="clipboard-text-outline" size={20} />
-              <Text className="text-sm font-bold uppercase tracking-wide text-[#111518]" nativeID={`${reviewButtonId}-label`} testID={`${reviewButtonId}-label`}>
-                Registro de Sesión
-              </Text>
-            </Pressable>
-            <Text className="mt-2 px-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${reviewButtonId}-hint`} testID={`${reviewButtonId}-hint`}>
-              {finished || interrupted ? 'Revisá y editá lo registrado en la sesión.' : 'Ingresá manualmente los datos de la sesión.'}
+          <>
+            <Text className="mb-2.5 text-center text-[13px] text-muted-light dark:text-slate-400" nativeID="session-pre-start-screen-review-hint" testID="session-pre-start-screen-review-hint">
+              {finished || interrupted ? 'Podés revisar y corregir lo que quedó registrado.' : 'La sesión ya pasó. Podés cargar los datos a mano.'}
             </Text>
-          </View>
+            <Button className="w-full max-w-md self-center" icon="clipboard-text-outline" idPrefix="session-pre-start-screen-review-button" label={finished || interrupted ? 'Ver registro' : 'Cargar registro'} level="primary" onPress={handleOpenReview} size="lg" />
+          </>
         ) : closedByTrainer ? (
-          <View className="items-center" nativeID="session-pre-start-screen-closed-container" testID="session-pre-start-screen-closed-container">
-            <View className="h-24 w-24 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700" nativeID="session-pre-start-screen-closed-icon" testID="session-pre-start-screen-closed-icon">
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="lock-clock" size={36} />
-            </View>
-            <Text className="mt-2 px-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="session-pre-start-screen-closed-hint" testID="session-pre-start-screen-closed-hint">
-              El entrenador ya cerró esta sesión.
-            </Text>
-          </View>
+          <Text className="py-3 text-center text-sm font-semibold text-on-light dark:text-slate-200" nativeID="session-pre-start-screen-closed-hint" testID="session-pre-start-screen-closed-hint">El entrenador ya cerró esta sesión.</Text>
         ) : waitingForTrainer || gateLoading ? (
-          <View className="items-center" nativeID="session-pre-start-screen-waiting-container" testID="session-pre-start-screen-waiting-container">
-            <View className="h-24 w-24 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700" nativeID="session-pre-start-screen-waiting-icon" testID="session-pre-start-screen-waiting-icon">
-              {gateLoading ? <ActivityIndicator color={colors.onSurfaceVariant} size="small" /> : <MaterialCommunityIcons color={colors.onSurfaceVariant} name="timer-sand" size={36} />}
-            </View>
-            <Text className="mt-2 px-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="session-pre-start-screen-waiting-hint" testID="session-pre-start-screen-waiting-hint">
-              {gateLoading ? 'Verificando si la sesión ya está abierta…' : 'Sala de espera — esperando que el entrenador inicie la sesión.'}
+          <View className="min-h-[52px] flex-row items-center justify-center gap-3" nativeID="session-pre-start-screen-waiting" testID="session-pre-start-screen-waiting">
+            <ActivityIndicator color={colors.accent} size="small" />
+            <Text className="shrink text-sm font-semibold text-on-light dark:text-slate-200" nativeID="session-pre-start-screen-waiting-hint" testID="session-pre-start-screen-waiting-hint">
+              {gateLoading ? 'Verificando si la sesión ya está abierta…' : 'Esperando a que el entrenador abra la sesión.'}
             </Text>
           </View>
         ) : isWeb ? null : (
-          <Animated.View className="self-center" nativeID="session-pre-start-screen-play-button-pulse" style={pulseStyle} testID="session-pre-start-screen-play-button-pulse">
-            <Pressable
-              accessibilityHint="Arranca el entrenamiento"
-              accessibilityLabel="Iniciar entrenamiento"
-              className={`h-24 w-24 items-center justify-center rounded-full bg-primary active:opacity-80 ${starting || runnerSessionLoading ? 'opacity-50' : ''}`}
-              disabled={starting || runnerSessionLoading}
-              nativeID="session-pre-start-screen-play-button"
-              onPress={handlePlay}
-              testID="session-pre-start-screen-play-button"
-            >
-              {starting || runnerSessionLoading ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <MaterialCommunityIcons color={colors.onPrimary} name="play" size={44} />}
-            </Pressable>
-          </Animated.View>
+          <Button accessibilityHint="Arranca el entrenamiento" icon="play" idPrefix="session-pre-start-screen-play-button" label="Iniciar entrenamiento" level="primary" loading={starting || runnerSessionLoading} onPress={handlePlay} size="lg" />
         )}
       </View>
       )}

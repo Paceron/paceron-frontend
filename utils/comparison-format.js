@@ -145,5 +145,5 @@ export function totalsDistanceLabel(totals) {
 export function formatComparisonDate(isoDate) {
   if (!isoDate) return '';
   const [year, month, day] = String(isoDate).slice(0, 10).split('-');
-  return `${day}-${month}-${year}`;
+  return `${day}/${month}/${year}`;
 }

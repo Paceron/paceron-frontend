@@ -40,6 +40,13 @@ export function formatAddressLines(value) {
   return { primary: fallback, secondary: '' };
 }
 
+// Nominatim arma etiquetas de hasta ocho partes ("…, Municipio de Córdoba, Pedanía
+// Capital, Departamento Capital, Córdoba, X5009, Argentina"). Para una tarjeta
+// alcanzan las tres primeras; el mapa se abre con las coordenadas.
+export function shortPlaceLabel(label, parts = 3) {
+  return String(label ?? '').split(',').map((part) => part.trim()).filter(Boolean).slice(0, parts).join(', ');
+}
+
 export function getAddressDetailRows(value) {
   if (!value?.extra) return [];
   return DETAIL_FIELDS

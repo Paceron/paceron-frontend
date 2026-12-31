@@ -1,3 +1,4 @@
+import { useAuthStore } from '../store/auth-store.js';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createTeam as createTeamService,
@@ -27,16 +28,16 @@ function decorateTeam(team) {
   };
 }
 
-// Trae todos los equipos del sistema (GET /teams, sin filtro) — el filtro
-// de "mis equipos como entrenador" sigue viviendo en selectAdministeredTeams
-// (store/team-store.js, no se toca en esta migración: es una función pura,
-// no le importa si `teams` viene de Zustand o de Query).
-export function useTeams() {
+// Los equipos que administra el usuario (?owner_id=). Antes se traían todos los
+// de la plataforma y se filtraban en el teléfono: crecía con cada equipo ajeno.
+export function useAdministeredTeams() {
+  const userId = useAuthStore((state) => state.userId);
   const query = useQuery({
-    queryKey: ['teams'],
-    queryFn: () => listTeamsService().then((dtos) => dtos.map((dto) => decorateTeam(toTeamModel(dto)))),
+    queryKey: ['teams', 'administered', userId],
+    queryFn: () => listTeamsService({ ownerId: Number(userId) }).then((dtos) => dtos.map((dto) => decorateTeam(toTeamModel(dto)))),
+    enabled: Boolean(userId),
   });
-  return { teams: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Equipos donde el usuario es corredor (?member_id=, resuelto en backend).
@@ -50,7 +51,7 @@ export function useMyMemberTeams(userId) {
       dtos.map((dto) => toTeamModel(dto)).filter((team) => team.ownerId !== Number(userId))),
     enabled: Boolean(userId),
   });
-  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch };
+  return { teams: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Opciones de la query de un equipo puntual, compartidas por useTeam y por
@@ -71,7 +72,7 @@ export function teamQueryOptions(teamId, { enabled = true } = {}) {
 // detalle/edición de un equipo.
 export function useTeam(teamId, options = {}) {
   const query = useQuery(teamQueryOptions(teamId, options));
-  return { team: query.data ?? null, loading: query.isLoading, error: query.error };
+  return { team: query.data ?? null, loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Las 5 mutations del dominio. createTeam replica exacto el flujo de 3

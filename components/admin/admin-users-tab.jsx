@@ -1,17 +1,19 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors } from '../../theme/colors.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { useAuthStore } from '../../store/auth-store.js';
 import { useAdminUsersList, useAdminUserMutations } from '../../hooks/use-admin-users.js';
-import { SectionCard } from '../forms/section-card.jsx';
-import { FIELD_LABEL } from '../forms/fields.jsx';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
-import { USER_STATUS_OPTIONS } from '../../utils/user-account-status.js';
-import { AdminUserRow, ADMIN_USERS_COLUMNS, ADMIN_USERS_COLUMNS_NARROW } from './admin-user-row.jsx';
+import { ConfirmModal } from '../shared/confirm-modal.jsx';
+import { USER_STATUS_OPTIONS, userStatusMeta } from '../../utils/user-account-status.js';
+import { AdminUserRow, AdminUsersHeader } from './admin-user-row.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { Pager } from '../shared/pager.jsx';
 import { AdminUserDetailModal } from './admin-user-detail-modal.jsx';
 import { ChangeUserStatusModal } from './change-user-status-modal.jsx';
 
@@ -23,8 +25,6 @@ const ROLE_OPTIONS = [
   { id: 'entrenador', name: 'Entrenador' },
   { id: 'admin', name: 'Administrador' },
 ];
-const STATUS_FILTER_OPTIONS = [{ id: '', name: 'Todos' }, ...USER_STATUS_OPTIONS];
-const ROLE_FILTER_OPTIONS = [{ id: '', name: 'Todos' }, ...ROLE_OPTIONS];
 
 // Gestión global de usuarios (submódulo 1 del panel de administración):
 // listado paginado con filtros, cambio de estado de cuenta y otorgar/revocar
@@ -34,7 +34,8 @@ const ROLE_FILTER_OPTIONS = [{ id: '', name: 'Todos' }, ...ROLE_OPTIONS];
 // mismo criterio que la mayoría de los filtros por select del repo.
 export function AdminUsersTab() {
   const colors = useThemeColors();
-  const isWide = !useIsNarrowWeb();
+  const wide = useContentIsWide();
+  const userId = useAuthStore((state) => state.userId);
 
   const [searchDraft, setSearchDraft] = useState('');
   const [query, setQuery] = useState('');
@@ -42,15 +43,13 @@ export function AdminUsersTab() {
   const [role, setRole] = useState('');
   const [page, setPage] = useState(1);
 
-  const { users, total, pageSize, loading, refreshing, error } = useAdminUsersList({ status, role, query }, page);
+  const { users, total, pageSize, loading, refreshing, error, refetch } = useAdminUsersList({ status, role, query }, page);
   const { changeStatus, grantAdmin, revokeAdmin } = useAdminUserMutations();
 
   const [detailUser, setDetailUser] = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
   const [adminToggleTarget, setAdminToggleTarget] = useState(null);
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const columns = isWide ? ADMIN_USERS_COLUMNS : ADMIN_USERS_COLUMNS_NARROW;
 
   const handleSearchSubmit = () => {
     setPage(1);
@@ -69,10 +68,10 @@ export function AdminUsersTab() {
     const target = statusTarget;
     try {
       await changeStatus.mutateAsync({ userId: target.userId, status: newStatus });
-      Toast.show({ type: 'success', text1: 'Estado actualizado', text2: `${target.name} ${target.surname} ahora está ${newStatus}.` });
+      Toast.show({ type: 'success', text1: 'Estado actualizado', text2: `${target.name} ${target.surname} quedó con la cuenta ${userStatusMeta(newStatus).label.toLowerCase()}.` });
       setStatusTarget(null);
     } catch (err) {
-      Toast.show({ type: 'error', text1: 'Error', text2: err.message || 'No se pudo cambiar el estado.' });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar el estado', text2: err.message });
     }
   };
 
@@ -82,121 +81,61 @@ export function AdminUsersTab() {
     try {
       if (isAdmin) {
         await revokeAdmin.mutateAsync(target.userId);
-        Toast.show({ type: 'success', text1: 'Rol admin revocado' });
+        Toast.show({ type: 'success', text1: 'Rol de administrador quitado' });
       } else {
         await grantAdmin.mutateAsync(target.userId);
-        Toast.show({ type: 'success', text1: 'Rol admin otorgado' });
+        Toast.show({ type: 'success', text1: 'Rol de administrador asignado' });
       }
       setAdminToggleTarget(null);
     } catch (err) {
-      Toast.show({ type: 'error', text1: 'Error', text2: err.message || 'No se pudo completar la acción.' });
+      Toast.show({ type: 'error', text1: 'No pudimos completar la acción', text2: err.message });
     }
   };
 
   return (
     <View nativeID="admin-users-tab" testID="admin-users-tab">
-      <SectionCard icon="magnify" scope="admin-users-filters" title="Filtros">
-        <View className={isWide ? 'flex-row items-start gap-3' : 'gap-3'} nativeID="admin-users-filters-row" testID="admin-users-filters-row">
-          <View className="mb-3 flex-1" nativeID="admin-users-search-wrapper" testID="admin-users-search-wrapper">
-            {/* Mismo label + alto + borde/fondo que ResponsiveSelectField
-                `dense` (FIELD_LABEL + h-8) -- sin esto el buscador quedaba
-                sin label y 11px más alto que los selects de al lado,
-                desalineado contra ellos en la misma fila. */}
-            <Text className={FIELD_LABEL} nativeID="admin-users-search-label" testID="admin-users-search-label">Buscar</Text>
-            <View className="h-8 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="admin-users-search-input-wrapper" testID="admin-users-search-input-wrapper">
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
-              <TextInput
-                className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
-                nativeID="admin-users-search-input"
-                onChangeText={setSearchDraft}
-                onSubmitEditing={handleSearchSubmit}
-                placeholder="Nombre o email"
-                placeholderTextColor={colors.onSurfaceVariant}
-                returnKeyType="search"
-                testID="admin-users-search-input"
-                value={searchDraft}
-              />
-            </View>
+      <View className={`mb-4 gap-2.5 ${wide ? 'flex-row items-center' : ''}`} nativeID="admin-users-filters" testID="admin-users-filters">
+        <View className={`h-12 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-slate-900 ${wide ? 'min-w-0 flex-1' : ''}`} nativeID="admin-users-search" testID="admin-users-search">
+          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
+          <TextInput
+            accessibilityLabel="Buscar por nombre o email"
+            className="min-w-0 flex-1 text-sm text-on-light outline-none dark:text-white"
+            nativeID="admin-users-search-input"
+            onBlur={handleSearchSubmit}
+            onChangeText={setSearchDraft}
+            onSubmitEditing={handleSearchSubmit}
+            placeholder="Buscar por nombre o email"
+            placeholderTextColor={colors.onSurfaceVariant}
+            returnKeyType="search"
+            testID="admin-users-search-input"
+            value={searchDraft}
+          />
+        </View>
+        <View className="flex-row gap-2.5" nativeID="admin-users-selects" testID="admin-users-selects">
+          <View className={wide ? 'w-44' : 'min-w-0 flex-1'} nativeID="admin-users-status-filter" testID="admin-users-status-filter">
+            <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Estado" onChange={handleStatusFilterChange} options={USER_STATUS_OPTIONS} placeholder="Todos los estados" value={status} />
           </View>
-          <View className={isWide ? 'w-48' : 'w-full'} nativeID="admin-users-status-filter-wrapper" testID="admin-users-status-filter-wrapper">
-            <ResponsiveSelectField dense hideErrorRow label="Estado" onChange={handleStatusFilterChange} options={STATUS_FILTER_OPTIONS} value={status} />
-          </View>
-          <View className={isWide ? 'w-48' : 'w-full'} nativeID="admin-users-role-filter-wrapper" testID="admin-users-role-filter-wrapper">
-            <ResponsiveSelectField dense hideErrorRow label="Rol" onChange={handleRoleFilterChange} options={ROLE_FILTER_OPTIONS} value={role} />
+          <View className={wide ? 'w-44' : 'min-w-0 flex-1'} nativeID="admin-users-role-filter" testID="admin-users-role-filter">
+            <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Rol" onChange={handleRoleFilterChange} options={ROLE_OPTIONS} placeholder="Todos los roles" value={role} />
           </View>
         </View>
-      </SectionCard>
-
-      <View className="mt-4" nativeID="admin-users-list-wrapper" testID="admin-users-list-wrapper">
-        {loading ? (
-          <View className="gap-2" nativeID="admin-users-loading" testID="admin-users-loading">
-            {[0, 1, 2].map((i) => (
-              <SkeletonBlock key={i} height={56} nativeID={`admin-users-skeleton-${i}`} rounded="rounded-xl" testID={`admin-users-skeleton-${i}`} />
-            ))}
-          </View>
-        ) : error ? (
-          <Text className="py-4 text-sm text-rose-600 dark:text-rose-400" nativeID="admin-users-error" testID="admin-users-error">
-            No pudimos cargar la lista de usuarios.
-          </Text>
-        ) : !users.length ? (
-          <Text className="py-4 text-sm text-slate-500 dark:text-slate-400" nativeID="admin-users-empty" testID="admin-users-empty">
-            No hay usuarios que coincidan con estos filtros.
-          </Text>
-        ) : (
-          <View className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-surface-2" nativeID="admin-users-table" testID="admin-users-table">
-            <View className={`flex-row border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40 ${isWide ? 'gap-3 px-4 py-2.5' : 'gap-2 px-3 py-2'}`} nativeID="admin-users-table-header" testID="admin-users-table-header">
-              {columns.map((column) => (
-                <Text
-                  key={column.key}
-                  className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                  nativeID={`admin-users-table-header-${column.key}`}
-                  style={{ flex: column.flex }}
-                  testID={`admin-users-table-header-${column.key}`}
-                >
-                  {column.label}
-                </Text>
-              ))}
-            </View>
-            {users.map((user) => (
-              <AdminUserRow key={user.userId} isWide={isWide} onChangeStatus={setStatusTarget} onToggleAdmin={setAdminToggleTarget} onViewDetail={setDetailUser} user={user} />
-            ))}
-          </View>
-        )}
-
-        {totalPages > 1 && (
-          <View className="mt-3 flex-row items-center justify-center gap-3" nativeID="admin-users-pagination" testID="admin-users-pagination">
-            <Pressable
-              className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={page <= 1}
-              nativeID="admin-users-page-prev"
-              onPress={() => setPage((p) => Math.max(1, p - 1))}
-              testID="admin-users-page-prev"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-left" size={20} />
-            </Pressable>
-            <View className="w-28 items-center" nativeID="admin-users-page-label-wrapper" testID="admin-users-page-label-wrapper">
-              {refreshing ? (
-                <ActivityIndicator color={colors.primary} size="small" />
-              ) : (
-                <Text className="text-sm text-slate-600 dark:text-slate-300" nativeID="admin-users-page-label" testID="admin-users-page-label">
-                  Página {page} de {totalPages}
-                </Text>
-              )}
-            </View>
-            <Pressable
-              className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 disabled:opacity-40 dark:border-slate-700 dark:hover:bg-slate-800"
-              disabled={page >= totalPages}
-              nativeID="admin-users-page-next"
-              onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
-              testID="admin-users-page-next"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={20} />
-            </Pressable>
-          </View>
-        )}
       </View>
 
-      <AdminUserDetailModal onClose={() => setDetailUser(null)} user={detailUser} visible={Boolean(detailUser)} />
+      {loading ? <SkeletonBlock height={320} nativeID="admin-users-loading" rounded="rounded-2xl" testID="admin-users-loading" width="100%" />
+        : error ? <ErrorState idPrefix="admin-users-error" message="No pudimos cargar la lista de usuarios." onRetry={refetch} />
+          : !users.length ? <Text className="py-4 text-sm text-muted-light dark:text-slate-400" nativeID="admin-users-empty" testID="admin-users-empty">No hay usuarios que coincidan con estos filtros.</Text> : (
+            <View className="overflow-hidden rounded-2xl border border-line-light bg-surface-light dark:border-slate-800 dark:bg-surface" nativeID="admin-users-table" testID="admin-users-table">
+              {wide ? <AdminUsersHeader /> : null}
+              {users.map((user, index) => <AdminUserRow first={index === 0} isMe={String(user.userId) === String(userId)} key={user.userId} onPress={() => setDetailUser(user)} user={user} />)}
+            </View>
+          )}
+      <Pager idPrefix="admin-users-pagination" loading={refreshing && !loading} onChange={setPage} page={page} pageSize={pageSize} total={total} />
+
+      <AdminUserDetailModal
+        onChangeStatus={() => { setStatusTarget(detailUser); setDetailUser(null); }}
+        onClose={() => setDetailUser(null)}
+        onToggleAdmin={() => { setAdminToggleTarget(detailUser); setDetailUser(null); }}
+        user={detailUser} visible={Boolean(detailUser)} />
 
       <ChangeUserStatusModal
         loading={changeStatus.isPending}
@@ -206,22 +145,30 @@ export function AdminUsersTab() {
         visible={Boolean(statusTarget)}
       />
 
-      <ConfirmDestructiveModal
-        confirmLabel={adminToggleTarget?.roles.includes('admin') ? 'Revocar' : 'Otorgar'}
-        description={
-          adminToggleTarget
-            ? adminToggleTarget.roles.includes('admin')
-              ? `${adminToggleTarget.name} ${adminToggleTarget.surname} va a perder el acceso al modo administración.`
-              : `${adminToggleTarget.name} ${adminToggleTarget.surname} va a poder entrar al modo administración y gestionar la plataforma.`
-            : ''
-        }
-        idPrefix="admin-users-admin-toggle-modal"
-        loading={grantAdmin.isPending || revokeAdmin.isPending}
-        onCancel={() => setAdminToggleTarget(null)}
-        onConfirm={handleConfirmAdminToggle}
-        title={adminToggleTarget?.roles.includes('admin') ? 'Revocar rol admin' : 'Otorgar rol admin'}
-        visible={Boolean(adminToggleTarget)}
-      />
+      {/* Otorgar no borra nada: solo quitar va en rojo. */}
+      {adminToggleTarget?.roles.includes('admin') ? (
+        <ConfirmDestructiveModal
+          confirmLabel="Quitar rol"
+          description={`${adminToggleTarget.name} ${adminToggleTarget.surname} va a perder el acceso al modo administración.`}
+          idPrefix="admin-users-admin-toggle-modal"
+          loading={revokeAdmin.isPending}
+          onCancel={() => setAdminToggleTarget(null)}
+          onConfirm={handleConfirmAdminToggle}
+          title="¿Quitar el rol de administrador?"
+          visible
+        />
+      ) : (
+        <ConfirmModal
+          confirmLabel="Dar rol"
+          description={adminToggleTarget ? `${adminToggleTarget.name} ${adminToggleTarget.surname} va a poder entrar al modo administración y gestionar la plataforma.` : ''}
+          idPrefix="admin-users-admin-toggle-modal"
+          loading={grantAdmin.isPending}
+          onCancel={() => setAdminToggleTarget(null)}
+          onConfirm={handleConfirmAdminToggle}
+          title="¿Dar el rol de administrador?"
+          visible={Boolean(adminToggleTarget)}
+        />
+      )}
     </View>
   );
 }

@@ -1,88 +1,26 @@
-import { useEffect } from 'react';
-import { Platform, Pressable } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useEffect, useState } from 'react';
 import { useThemeMode } from '../../providers/theme-provider.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { afterNextPaint } from '../../utils/after-next-paint.js';
+import { SegmentedControl } from '../shared/segmented-control.jsx';
 
-const TRACK_WIDTH = 64;
-const TRACK_HEIGHT = 32;
-const THUMB_SIZE = 28;
-const THUMB_TRAVEL = TRACK_WIDTH - 4 - THUMB_SIZE;
+const OPTIONS = [
+  { id: 'light', label: 'Claro', icon: 'white-balance-sunny' },
+  { id: 'dark', label: 'Oscuro', icon: 'weather-night' },
+];
 
-// Sombra del thumb por plataforma explícita: mezclar shadowColor/Offset/
-// Opacity/Radius CON elevation en el mismo style hace que React Native Web
-// renderice dos box-shadow superpuestos (uno por cada mecanismo), viéndose
-// como una sombra cuadrada extra. Cada plataforma usa solo su propio
-// mecanismo.
-const THUMB_SHADOW = Platform.select({
-  android: { elevation: 3 },
-  ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.2, shadowRadius: 2 },
-  default: { boxShadow: '0 1px 2px rgba(0,0,0,0.2)' },
-});
+// Tema claro u oscuro. Se ven las dos opciones y cuál está puesta. Cambiar de tema
+// vuelve a dibujar toda la app: el control responde primero y el tema cambia en el
+// cuadro siguiente, para que el toque no se sienta trabado.
+export function ThemeToggle({ idPrefix = 'theme-toggle', ...control }) {
+  const { themeMode, setThemeMode } = useThemeMode();
+  const [picked, setPicked] = useState(themeMode);
+  useEffect(() => setPicked(themeMode), [themeMode]);
 
-// Switch único (no dos botones): un solo Pressable cubre todo el track,
-// cada tap alterna el tema. El thumb anima su posición con Reanimated.
-// Sin íconos de fondo en el track: el único ícono es el del thumb (el modo
-// activo) — tenerlos también en el fondo duplicaba visualmente el ícono
-// del lado donde el thumb ya estaba parado.
-export function ThemeToggle() {
-  const { themeMode, toggleThemeMode } = useThemeMode();
-  const isDark = themeMode === 'dark';
+  const change = (mode) => {
+    if (mode === picked) return;
+    setPicked(mode);
+    afterNextPaint(() => setThemeMode(mode));
+  };
 
-  const translateX = useSharedValue(isDark ? THUMB_TRAVEL : 0);
-
-  useEffect(() => {
-    translateX.value = withTiming(isDark ? THUMB_TRAVEL : 0, { duration: 200, easing: Easing.out(Easing.cubic) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDark]);
-
-  const thumbStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
-
-  return (
-    <IconTooltip idPrefix="theme-toggle-tooltip" label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}>
-    <Pressable
-      accessibilityLabel={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: isDark }}
-      className="rounded-full justify-center bg-slate-200 border border-slate-400/50 hover:opacity-90 dark:bg-slate-700 dark:border-slate-600"
-      nativeID="theme-toggle"
-      onPress={toggleThemeMode}
-      style={{ width: TRACK_WIDTH, height: TRACK_HEIGHT, padding: 2 }}
-      testID="theme-toggle"
-    >
-      {/* Todo en style, nada en className: confirmado con getComputedStyle
-          que este Animated.View no aplicaba NINGUNA clase de NativeWind
-          (ni layout ni backgroundColor) — el className generaba un valor
-          en el DOM pero sin ningún efecto visual real. No es selectivo
-          por tipo de propiedad, es el className entero el que no calza. */}
-      <Animated.View
-        nativeID="theme-toggle-thumb"
-        testID="theme-toggle-thumb"
-        style={[
-          {
-            width: THUMB_SIZE,
-            height: THUMB_SIZE,
-            borderRadius: THUMB_SIZE / 2,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: isDark ? '#020617' : '#ffffff',
-            borderWidth: 1,
-            borderColor: isDark ? 'green' : '#f59e0b',
-          },
-          THUMB_SHADOW,
-          thumbStyle,
-        ]}
-      >
-        <MaterialCommunityIcons
-          color={isDark ? '#8cc63e' : '#f59e0b'}
-          name={isDark ? 'weather-night' : 'weather-sunny'}
-          size={14}
-        />
-      </Animated.View>
-    </Pressable>
-    </IconTooltip>
-  );
+  return <SegmentedControl iconOnly idPrefix={idPrefix} onChange={change} options={OPTIONS} value={picked} {...control} />;
 }

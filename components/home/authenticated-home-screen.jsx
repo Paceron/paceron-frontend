@@ -7,7 +7,8 @@ import { useUser } from '../../hooks/use-user.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { isWeb, isMobile } from '../../utils/platform.js';
-import { computeTodayIso } from '../../utils/calendar-today.js';
+import { useToday } from '../../hooks/use-today.js';
+import { dateOfDay } from '../../utils/calendar-today.js';
 import { useNextTrainingBanner } from '../../hooks/use-next-training-banner.js';
 import { useRunnerKpis } from '../../hooks/use-runner-kpis.js';
 import { useTrainerHomeKpis } from '../../hooks/use-trainer-home-kpis.js';
@@ -17,7 +18,11 @@ import { HomeLayoutSkeleton } from './home-layout-skeleton.jsx';
 import { StreakBanner } from './streak-banner.jsx';
 import { AchievementHighlightCard } from './achievement-highlight-card.jsx';
 import { RunnerKpisCard } from './runner-kpis-card.jsx';
-import { HomePaymentsDueCard } from './home-payments-due-card.jsx';
+import { HomePendingCard } from './home-pending-card.jsx';
+import { HomeAfterCard, HomeWeekCard } from './home-schedule-cards.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { buildHomeAfter, buildHomeWeek } from '../../utils/home-week.js';
+import { formatLongDate } from '../../utils/format-long-date.js';
 import { PAYMENT_HISTORY_KEYS } from '../../hooks/use-payment-history.js';
 import { ACTIVITY_COMPARISON_KEYS } from '../../hooks/use-activity-comparison.js';
 import { CompetitionsPreviewCard } from './competitions-preview-card.jsx';
@@ -31,7 +36,7 @@ export function AuthenticatedHomeScreen() {
   const activeRole = useAuthStore((s) => s.activeRole);
   const { user, loading: userLoading } = useUser(userId);
   const firstName = user?.name || '';
-  const today = useMemo(() => computeTodayIso(), []);
+  const today = useToday();
   const nextTrainingState = useNextTrainingBanner(activeRole, userId);
   const runnerKpis = useRunnerKpis({
     enabled: activeRole === 'runner' && Boolean(userId),
@@ -45,11 +50,8 @@ export function AuthenticatedHomeScreen() {
     referenceDate: today,
   });
   const kpiLoading = activeRole === 'trainer' ? trainerKpis.loading : runnerKpis.loading;
-  // El estado de `runner_session` por sesión (una consulta por cada
-  // entrenamiento de los próximos 90 días) NO bloquea el Home: lo resuelve
-  // el banner con su propio spinner. Mientras estuvo acá, el Home quedaba
-  // tapado por el overlay hasta que terminaban decenas de GET, y las cards
-  // de racha/logros/cuotas/competencias no se veían ni con sus datos listos.
+  // El estado de las sesiones del próximo día NO bloquea el Home: lo resuelve el
+  // banner con su propio spinner, y las demás tarjetas no lo esperan.
   // Ver el riesgo documentado en
   // docs/superpowers/specs/2026-11-20-home-loading-and-entry-reveal-design.md.
   const criticalLoading = Boolean(userId) && (userLoading || nextTrainingState.calendarLoading || kpiLoading);
@@ -75,6 +77,21 @@ export function AuthenticatedHomeScreen() {
   }, [criticalLoading]);
 
   const loadingVisible = revealState.phase === 'hidden';
+
+  const wide = useContentIsWide();
+  const agendaDays = nextTrainingState.days;
+  const week = useMemo(() => buildHomeWeek(agendaDays), [agendaDays]);
+  const after = useMemo(
+    () => buildHomeAfter(agendaDays, nextTrainingState.nextTrainings.map((t) => t.id)),
+    [agendaDays, nextTrainingState.nextTrainings],
+  );
+  // Dos tercios y un tercio; en angosto, una debajo de la otra.
+  const columns = (main, side) => (
+    <View className={wide ? 'flex-row gap-4' : 'gap-4'} nativeID="authenticated-home-screen-columns" testID="authenticated-home-screen-columns">
+      <View className="min-w-0" nativeID="authenticated-home-screen-column-main" style={wide ? { flex: 2 } : undefined} testID="authenticated-home-screen-column-main">{main}</View>
+      <View className="min-w-0" nativeID="authenticated-home-screen-column-side" style={wide ? { flex: 1 } : undefined} testID="authenticated-home-screen-column-side">{side}</View>
+    </View>
+  );
 
   const queryClient = useQueryClient();
   // Invalida calendario/user siempre; streaks/achievements solo tienen
@@ -128,77 +145,65 @@ export function AuthenticatedHomeScreen() {
         className="flex-1 bg-paper dark:bg-ink"
         contentContainerClassName="px-4 py-6"
         nativeID="authenticated-home-screen-root"
-        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+        refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
         testID="authenticated-home-screen-root"
       >
         <HomeRevealProvider phase={revealState.phase} revealKey={revealState.revealKey}>
           <View
             accessibilityElementsHidden={loadingVisible}
-            className={`w-full self-center ${isWeb ? 'max-w-3xl' : ''}`}
+            className={`w-full gap-4 self-center ${isWeb ? 'max-w-[1280px]' : ''}`}
             importantForAccessibility={loadingVisible ? 'no-hide-descendants' : 'auto'}
             nativeID="authenticated-home-screen-container"
             testID="authenticated-home-screen-container"
           >
-            {/* NO usa `ScreenCard` (ver docs/superpowers/specs/2026-10-31-visual-
-                design-refresh-design.md) a propósito -- evaluado en la Tarea 11 de
-                ese plan. A diferencia de una pantalla con contenido suelto, los
-                4 hijos de acá YA son cada uno su propia card individual, con la
-                MISMA combinación bg-white/dark:bg-surface que ScreenCard
-                introduciría (confirmado en next-training-banner.jsx, que incluso
-                documenta en su propio comentario que ese tono fue elegido a
-                propósito para igualar a Rachas/Logros). Envolver todo en
-                ScreenCard apilaría una card del mismo tono alrededor de otras
-                cards del mismo tono -- el mismo problema de "colisión de tono"
-                que este plan viene resolviendo en otras pantallas con
-                variant="nested"/bg-slate-50, pero sin ningún nivel más adentro
-                al que demotear: estas 4 ya SON el nivel de contenido, no una
-                card anidada dentro de otra. El único elemento realmente suelto
-                (el saludo de arriba) es una sola línea de texto, no contenido
-                de pantalla que amerite su propia card. */}
             <HomeReveal idPrefix="authenticated-home-greeting-reveal">
-              <Text
-                className="mb-4 text-2xl text-slate-900 dark:text-white"
-                nativeID="authenticated-home-screen-greeting"
-                style={{ fontFamily: 'Orbitron_700Bold' }}
-                testID="authenticated-home-screen-greeting"
-              >
-                {firstName ? `Hola, ${firstName}` : 'Bienvenido a Paceron'}
-              </Text>
+              <View className="flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1" nativeID="authenticated-home-screen-heading" testID="authenticated-home-screen-heading">
+                <Text
+                  accessibilityRole="header"
+                  className="text-2xl text-on-light dark:text-white"
+                  nativeID="authenticated-home-screen-greeting"
+                  style={{ fontFamily: 'Orbitron_700Bold' }}
+                  testID="authenticated-home-screen-greeting"
+                >
+                  {firstName ? `Hola, ${firstName}` : 'Bienvenido a Paceron'}
+                </Text>
+                <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID="authenticated-home-screen-date" testID="authenticated-home-screen-date">{formatLongDate(dateOfDay(today))}</Text>
+              </View>
             </HomeReveal>
-            {/* Cuotas por vencer o vencidas del PERFIL activo: el corredor ve sus
-                membresías de equipo y el entrenador suma sus tiers. El backend
-                recibe el perfil y no mezcla los dos. */}
-            <HomePaymentsDueCard />
             <NextTrainingBannerView state={nextTrainingState} />
+            <HomePendingCard days={nextTrainingState.days} />
             {activeRole === 'trainer' ? (
-              <HomeReveal delay={60} idPrefix="authenticated-home-trainer-kpis-reveal">
-                <TrainerHomeKpisCard />
-              </HomeReveal>
+              <>
+                {/* Sin calendario, la semana diría "Libre": el aviso del error va en el banner. */}
+                {nextTrainingState.error ? null : (
+                  <HomeReveal delay={60} idPrefix="authenticated-home-agenda-reveal">
+                    {columns(<HomeWeekCard week={week} />, <HomeAfterCard items={after} />)}
+                  </HomeReveal>
+                )}
+                <HomeReveal delay={80} idPrefix="authenticated-home-trainer-kpis-reveal">
+                  <TrainerHomeKpisCard />
+                </HomeReveal>
+              </>
             ) : null}
             {/* Gamificación es un módulo pensado para corredores -- oculto
                 para entrenador a propósito (pedido real, 2026-10-15),
                 reversible: solo este guard de `activeRole`. */}
-            {activeRole === 'runner' && (
-              <>
-                <View className="flex-row gap-3" nativeID="authenticated-home-screen-gamification-row" testID="authenticated-home-screen-gamification-row">
-                  <View className="flex-1 min-w-0" nativeID="authenticated-home-screen-streak-slot" testID="authenticated-home-screen-streak-slot">
-                    <StreakBanner daysCount={7} paired />
-                  </View>
-                  <View className="flex-1 min-w-0" nativeID="authenticated-home-screen-achievement-slot" testID="authenticated-home-screen-achievement-slot">
-                    <AchievementHighlightCard paired />
-                  </View>
-                </View>
-                <HomeReveal delay={80} idPrefix="authenticated-home-runner-kpis-reveal">
-                  <RunnerKpisCard />
-                </HomeReveal>
-                <CompetitionsPreviewCard />
+            {activeRole === 'runner' && columns(
+              <View className="gap-4" nativeID="authenticated-home-screen-main" testID="authenticated-home-screen-main">
+                <HomeReveal delay={60} idPrefix="authenticated-home-runner-kpis-reveal"><RunnerKpisCard /></HomeReveal>
+                {nextTrainingState.error ? null : <HomeReveal delay={80} idPrefix="authenticated-home-agenda-reveal"><HomeWeekCard week={week} /></HomeReveal>}
                 <RecentTrainingsCard />
-              </>
+              </View>,
+              <View className="gap-4" nativeID="authenticated-home-screen-side" testID="authenticated-home-screen-side">
+                <StreakBanner daysCount={7} />
+                <AchievementHighlightCard />
+                <CompetitionsPreviewCard />
+              </View>,
             )}
           </View>
         </HomeRevealProvider>
       </ScrollView>
-      <HomeLayoutSkeleton visible={loadingVisible} />
+      <HomeLayoutSkeleton role={activeRole} visible={loadingVisible} />
     </View>
   );
 }

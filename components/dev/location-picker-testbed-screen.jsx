@@ -28,7 +28,7 @@ function LocationPickerTestbedScreenContent() {
         <View className="mb-6 flex-row items-center gap-2" nativeID="location-picker-testbed-screen-header" testID="location-picker-testbed-screen-header">
           <ScreenBackButton idPrefix="location-picker-testbed-screen-back" onPress={() => router.back()} />
           <Text
-            className="text-xl text-slate-900 dark:text-white"
+            className="text-xl text-on-light dark:text-white"
             nativeID="location-picker-testbed-screen-title"
             style={{ fontFamily: 'Orbitron_700Bold' }}
             testID="location-picker-testbed-screen-title"
@@ -37,26 +37,26 @@ function LocationPickerTestbedScreenContent() {
           </Text>
         </View>
 
-        <Text className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="location-picker-testbed-compact-label" testID="location-picker-testbed-compact-label">
+        <Text className="mb-2 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="location-picker-testbed-compact-label" testID="location-picker-testbed-compact-label">
           variant=&quot;compact&quot; (uso real hoy: ubicación de sesión presencial)
         </Text>
         <LocationPicker onChange={setValue} value={value} />
 
         <Text
-          className="mt-4 text-xs text-slate-600 dark:text-slate-300"
+          className="mt-4 text-xs text-muted-light dark:text-slate-300"
           nativeID="location-picker-testbed-value"
           testID="location-picker-testbed-value"
         >
           {JSON.stringify(value, null, 2)}
         </Text>
 
-        <Text className="mb-2 mt-8 text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="location-picker-testbed-card-label" testID="location-picker-testbed-card-label">
+        <Text className="mb-2 mt-8 text-sm font-semibold text-on-light dark:text-slate-200" nativeID="location-picker-testbed-card-label" testID="location-picker-testbed-card-label">
           variant=&quot;card&quot; (sin cablear todavía: pensado para registro/equipo)
         </Text>
         <LocationPicker onChange={setCardValue} value={cardValue} variant="card" />
 
         <Text
-          className="mt-4 text-xs text-slate-600 dark:text-slate-300"
+          className="mt-4 text-xs text-muted-light dark:text-slate-300"
           nativeID="location-picker-testbed-card-value"
           testID="location-picker-testbed-card-value"
         >

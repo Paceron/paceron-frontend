@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, Text, View } from 'react-native';
+import { RefreshControl, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
 import { useSession, useSessionMutations } from '../../hooks/use-sessions.js';
+import { useTrainingPlans } from '../../hooks/use-training-plans.js';
+import { plansUsingSession } from '../../utils/catalog-usage.js';
 import { useSessionForm } from '../../hooks/use-session-form.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
 import { useUnsavedChangesGuard } from '../../hooks/use-unsaved-changes-guard.js';
@@ -18,36 +19,34 @@ import { RequireAuth } from '../guards/require-auth.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
+import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { Button } from '../shared/button.jsx';
 
 function EditSessionScreenContent({ sessionId }) {
   const router = useRouter();
-  const { session, loading } = useSession(sessionId);
+  const { session, loading, error } = useSession(sessionId);
+  const queryClient = useQueryClient();
 
   if (loading) {
     return <FormScreenSkeleton idPrefix="edit-session" onBack={() => router.back()} />;
   }
 
+  if (!session && error && error.status !== 404) {
+    return <FormScreenError idPrefix="edit-session" message="No pudimos cargar esta sesión." onBack={() => router.back()} onRetry={() => queryClient.refetchQueries({ queryKey: ['session', sessionId] })} title="Editar sesión" />;
+  }
+
   if (!session) {
     return (
       <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="edit-session-not-found" testID="edit-session-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="edit-session-not-found-label" testID="edit-session-not-found-label">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="edit-session-not-found-label" testID="edit-session-not-found-label">
           No encontramos esta sesión.
         </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
-          nativeID="edit-session-not-found-back-button"
-          onPress={() => router.back()}
-          testID="edit-session-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-session-not-found-back-button-label" testID="edit-session-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+        <Button idPrefix="edit-session-not-found-back-button" label="Volver" level="primary" onPress={() => router.back()} />
       </View>
     );
   }
@@ -61,7 +60,10 @@ function EditSessionForm({ session }) {
   const userId = useAuthStore((s) => s.userId);
   const { exercises: catalogExercises, loading: catalogLoading } = useExercises(userId);
   const { updateSession } = useSessionMutations();
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
+  const { plans } = useTrainingPlans(session.ownerId);
+  const usedIn = plansUsingSession(session.id, plans).length;
 
   const form = useSessionForm({ initial: session, ownerId: session.ownerId, catalogExercises });
 
@@ -92,18 +94,22 @@ function EditSessionForm({ session }) {
     bypassGuard(() => router.back());
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="edit-session-screen-save-button" label="Guardar cambios" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SessionDragProvider>
         <PageReveal idPrefix="edit-session-screen-page-reveal">
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="edit-session-screen-root" testID="edit-session-screen-root">
-          <ScreenCard nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
-            <View className="mb-4 flex-row items-center gap-2" nativeID="edit-session-screen-header" testID="edit-session-screen-header">
-              <ScreenBackButton idPrefix="edit-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-slate-900 dark:text-white" nativeID="edit-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="edit-session-screen-title">
-                Editar sesión
-              </Text>
-            </View>
+          <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="edit-session-screen-container" style={{ flex: 1 }} testID="edit-session-screen-container">
+            <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="edit-session-screen-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
+              backLabel="Catálogo"
+              idPrefix="edit-session-screen"
+              onBack={() => guardedClose(() => router.back())}
+              subtitle={usedIn ? `Se usa en ${usedIn} ${usedIn === 1 ? 'plan' : 'planes'}. Los cambios los afectan.` : null}
+              title="Editar sesión"
+            />
 
             <SessionFormBody
               catalogExercises={catalogExercises}
@@ -121,28 +127,10 @@ function EditSessionForm({ session }) {
               onReorder={form.onReorder}
               onSetDescription={form.setDescription}
               onSetName={form.setName}
-              refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+              refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
               visible={false}
             />
-
-            <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
-              disabled={submitting}
-              nativeID="edit-session-screen-save-button"
-              onPress={handleSubmit}
-              testID="edit-session-screen-save-button"
-            >
-              {submitting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-session-screen-save-button-label" testID="edit-session-screen-save-button-label">
-                    Guardar cambios
-                  </Text>
-                </>
-              )}
-            </Pressable>
+          {wide ? null : submit}
           </ScreenCard>
         </View>
         </PageReveal>

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useTrainingPlans } from '../../hooks/use-training-plans.js';
@@ -17,6 +18,8 @@ import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
 import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
 import { validateCalendarDayFieldsTimeWindow } from '../../utils/calendar-day-fields-validation.js';
+import { Button } from '../shared/button.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 
 // Resumen de la fila colapsada: con N actividades (E18.4 — antes mostraba
 // una sola, leída de un shape plano que ya no existe) se listan sus
@@ -45,7 +48,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
   const hasActivities = day.activities.length > 0;
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light-2 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
       <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-row`} testID={`${idPrefix}-row`}>
         <Pressable
           accessibilityRole="button"
@@ -55,41 +58,43 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
           onPress={onToggleExpand}
           testID={`${idPrefix}-toggle`}
         >
-          <Text className="w-28 shrink-0 text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
+          <Text className="w-28 shrink-0 text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
             {formatWeekdayLabel(day.date, { short: true })} {formatDisplayDate(day.date)}
           </Text>
-          <Text className="flex-1 text-sm text-slate-900 dark:text-white" nativeID={`${idPrefix}-summary`} testID={`${idPrefix}-summary`}>
+          <Text className="flex-1 text-sm text-on-light dark:text-white" nativeID={`${idPrefix}-summary`} testID={`${idPrefix}-summary`}>
             {daySummaryLabel(day.activities)}
           </Text>
           {!excluded && hasActivities && <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />}
         </Pressable>
         {existingDay && (
           <Pressable
-            accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a pisar — tocar para conservar'}
-            className={`rounded-full px-2 py-0.5 ${excluded ? 'bg-slate-200 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            accessibilityLabel={excluded ? 'Conservar el contenido actual' : 'Se va a reemplazar. Tocá para conservar'}
+            className={`rounded-xl px-2 py-0.5 ${excluded ? 'bg-surface-light-3 dark:bg-slate-700' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            hitSlop={12}
             nativeID={`${idPrefix}-conflict-badge`}
             onPress={() => onToggleExclude(day.sequenceNo)}
             testID={`${idPrefix}-conflict-badge`}
           >
             <Text
-              className={`text-[10px] font-semibold ${excluded ? 'text-slate-600 dark:text-slate-300' : 'text-amber-700 dark:text-amber-400'}`}
+              className={`text-[11px] font-semibold ${excluded ? 'text-muted-light dark:text-slate-300' : 'text-amber-700 dark:text-amber-400'}`}
               nativeID={`${idPrefix}-conflict-badge-label`}
               testID={`${idPrefix}-conflict-badge-label`}
             >
-              {excluded ? 'Se conserva' : 'Se pisa'}
+              {excluded ? 'Se conserva' : 'Se reemplaza'}
             </Text>
           </Pressable>
         )}
       </View>
 
       {expanded && !excluded && hasActivities && (
+        <Reveal idPrefix={`${idPrefix}-expanded-reveal`}>
         <View className="mt-2 gap-3" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
           {day.activities.map((activity, activityIndex) => {
             const activityIdPrefix = `${idPrefix}-activity-${activity.position}`;
             return (
               <View key={activity.position} nativeID={activityIdPrefix} testID={activityIdPrefix}>
                 {day.activities.length > 1 && (
-                  <Text className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500" nativeID={`${activityIdPrefix}-label`} testID={`${activityIdPrefix}-label`}>
+                  <Text className="mb-1 text-[11px] font-semibold text-muted-light dark:text-slate-500" nativeID={`${activityIdPrefix}-label`} testID={`${activityIdPrefix}-label`}>
                     Actividad {activityIndex + 1} de {day.activities.length}
                   </Text>
                 )}
@@ -117,6 +122,7 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
             );
           })}
         </View>
+        </Reveal>
       )}
     </View>
   );
@@ -129,8 +135,8 @@ function StampPreviewRow({ day, onToggleExpand, expanded, sessionOptions, onChan
 // una — no hay paso "Continuar" separado, el selector de plan queda fijo
 // arriba y el preview aparece scrolleable debajo apenas hay un plan.
 export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }) {
-  const colors = useThemeColors();
-  const { plans } = useTrainingPlans(ownerId);
+  const { plans, loading: loadingPlans } = useTrainingPlans(ownerId);
+  const router = useRouter();
   const { sessions } = useSessions(ownerId);
   const { clearDay, createAssignment, stampPlan, isStamping } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
@@ -263,7 +269,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         if (stampResult.presencialCollision) {
           Toast.show({ type: 'error', text1: 'Colisión presencial', text2: stampResult.message ?? 'Choca con un grupo de otro equipo.' });
         } else if (stampResult.conflict) {
-          Toast.show({ type: 'error', text1: 'El calendario cambió', text2: 'Volvé a revisar el preview antes de guardar.' });
+          Toast.show({ type: 'error', text1: 'El calendario cambió', text2: 'Volvé a revisar la vista previa antes de guardar.' });
         } else {
           Toast.show({ type: 'error', text1: 'No pudimos estampar el plan', text2: stampResult.error });
         }
@@ -299,7 +305,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         if (!clearResult.success) {
           touchedFailed = true;
           notifyError();
-          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: clearResult.error });
+          Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${formatDisplayDate(day.date)}`, text2: clearResult.error });
           setTouchedProgress({ done: i + 1, total: touchedDays.length });
           continue;
         }
@@ -327,7 +333,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
             // el día lo más completo posible. Cortar acá lo dejaría más roto.
             touchedFailed = true;
             notifyError();
-            Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${day.date}`, text2: result.error });
+            Toast.show({ type: 'error', text1: `No pudimos ajustar el día ${formatDisplayDate(day.date)}`, text2: result.error });
           }
         }
         setTouchedProgress({ done: i + 1, total: touchedDays.length });
@@ -340,7 +346,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         Toast.show({ type: 'success', text1: 'Plan estampado' });
       }
       if (stampResult.sameTeamWarnings?.length > 0) {
-        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
       bypassGuard(onClose);
     } finally {
@@ -356,19 +362,19 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
         <View className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="stamp-plan-modal-container" testID="stamp-plan-modal-container">
           <Pressable className="absolute inset-0" nativeID="stamp-plan-modal-backdrop" onPress={handleClose} testID="stamp-plan-modal-backdrop" />
           <View
-            className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+            className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
             nativeID="stamp-plan-modal-card"
             testID="stamp-plan-modal-card"
           >
-            <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="stamp-plan-modal-title" testID="stamp-plan-modal-title">
+            <Text className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="stamp-plan-modal-title" testID="stamp-plan-modal-title">
               Estampar plan desde {formatDisplayDate(startDate)}
             </Text>
-            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
-              Una fecha marcada &ldquo;Se pisa&rdquo; se vacía por completo antes de escribir el contenido del plan — no se fusiona con lo que ya tenía. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
+            <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-copy" testID="stamp-plan-modal-copy">
+              Una fecha marcada &ldquo;Se reemplaza&rdquo; pierde lo que tenía y queda con el contenido del plan. Un día del plan sin actividades (Descanso) no toca ni limpia esa fecha del grupo.
             </Text>
 
             {error && (
-              <Text className="mb-2 text-xs text-red-600 dark:text-red-400" nativeID="stamp-plan-modal-error" testID="stamp-plan-modal-error">{error}</Text>
+              <Text className="mb-2 text-xs text-rose-700 dark:text-rose-400" nativeID="stamp-plan-modal-error" testID="stamp-plan-modal-error">{error}</Text>
             )}
 
             <ResponsiveSelectField
@@ -382,7 +388,7 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
 
             {plan ? (
               <>
-                <ScrollView className="mt-3 max-h-96" nativeID="stamp-plan-modal-preview-scroll" testID="stamp-plan-modal-preview-scroll">
+                <ScrollView className="mt-3 max-h-96" keyboardShouldPersistTaps="handled" nativeID="stamp-plan-modal-preview-scroll" style={{ flexGrow: 0, flexShrink: 1 }} testID="stamp-plan-modal-preview-scroll">
                   <View className="gap-2" nativeID="stamp-plan-modal-preview-list" testID="stamp-plan-modal-preview-list">
                     {draftDays.map((day) => (
                       <StampPreviewRow
@@ -398,45 +404,38 @@ export function StampPlanModal({ visible, onClose, groupId, ownerId, startDate }
                     ))}
                   </View>
                 </ScrollView>
-                <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
-                  <Pressable
-                    className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-70 dark:border-slate-700 dark:hover:bg-slate-800"
-                    nativeID="stamp-plan-modal-cancel-button"
-                    onPress={handleClose}
-                    testID="stamp-plan-modal-cancel-button"
-                  >
-                    <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="stamp-plan-modal-cancel-button-label" testID="stamp-plan-modal-cancel-button-label">
-                      Cancelar
-                    </Text>
-                  </Pressable>
-                  <Pressable
-                    className={`h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${saving || isStamping ? 'opacity-60' : ''}`}
-                    disabled={saving || isStamping}
-                    nativeID="stamp-plan-modal-save-button"
-                    onPress={handleSave}
-                    testID="stamp-plan-modal-save-button"
-                  >
-                    {saving || isStamping ? (
-                      <ActivityIndicator color={colors.onPrimary} size="small" />
-                    ) : (
-                      <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="stamp-plan-modal-save-button-label" testID="stamp-plan-modal-save-button-label">
-                        Guardar
-                      </Text>
-                    )}
-                  </Pressable>
-                </View>
-
-                {(saving || isStamping) && (
-                  <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
-                    {touchedProgress
-                      ? `Ajustando día ${touchedProgress.done} de ${touchedProgress.total}…`
-                      : `Estampando ${draftDays.length} día${draftDays.length === 1 ? '' : 's'}… puede demorar unos segundos.`}
-                  </Text>
-                )}
               </>
+            ) : !loadingPlans && plans.length === 0 ? (
+              <View className="items-center gap-3 py-4" nativeID="stamp-plan-modal-no-plans" testID="stamp-plan-modal-no-plans">
+                <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-no-plans-label" testID="stamp-plan-modal-no-plans-label">
+                  Todavía no tenés planes para estampar.
+                </Text>
+                <Button icon="plus" idPrefix="stamp-plan-modal-create-plan-button" label="Crear plan" level="tonal" onPress={() => { onClose(); router.push('/training-plans/create'); }} />
+              </View>
             ) : (
-              <Text className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="stamp-plan-modal-empty-hint" testID="stamp-plan-modal-empty-hint">
-                Elegí un plan para ver el preview de los días.
+              <Text className="mt-4 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-empty-hint" testID="stamp-plan-modal-empty-hint">
+                Elegí un plan para ver la vista previa de los días.
+              </Text>
+            )}
+
+            <View className="mt-4 flex-row gap-3" nativeID="stamp-plan-modal-preview-actions" testID="stamp-plan-modal-preview-actions">
+              <Button className="flex-1" idPrefix="stamp-plan-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+              <Button
+                className="flex-1"
+                disabled={!plan}
+                idPrefix="stamp-plan-modal-save-button"
+                label="Guardar"
+                level="primary"
+                loading={saving || isStamping}
+                onPress={handleSave}
+              />
+            </View>
+
+            {(saving || isStamping) && (
+              <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="stamp-plan-modal-processing-hint" testID="stamp-plan-modal-processing-hint">
+                {touchedProgress
+                  ? `Ajustando día ${touchedProgress.done} de ${touchedProgress.total}…`
+                  : `Estampando ${draftDays.length} día${draftDays.length === 1 ? '' : 's'}… puede demorar unos segundos.`}
               </Text>
             )}
           </View>

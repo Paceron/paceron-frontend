@@ -2,7 +2,6 @@ import {
   METRIC_KINDS,
   availableMetricKinds,
   exercisesForKind,
-  reconcileExercise,
 } from '../utils/dashboard-filter-cascade.js';
 
 // La cascada tipo → ejercicio → rangos. Estas dos funciones son la parte que se
@@ -47,37 +46,6 @@ describe('dashboard filter cascade — los tres tipos con métrica', () => {
   });
 });
 
-describe('dashboard filter cascade — reconciliar el ejercicio al cambiar de tipo', () => {
-  test('el ejercicio sigue elegido si es del tipo nuevo', () => {
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', 4)).toBe(4);
-    expect(reconcileExercise(EXERCISES, '', 5)).toBe(5);
-  });
-
-  test('el ejercicio se deselecciona si ya no es del tipo nuevo', () => {
-    // El caso de la spec: "Pasadas 1000 m" con `ritmo_continuo` arriba.
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', 5)).toBeNull();
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', 6)).toBeNull();
-  });
-
-  test('volver al "todos" no borra un ejercicio que sigue en la lista', () => {
-    expect(reconcileExercise(EXERCISES, '', 3)).toBe(3);
-  });
-
-  test('el id se compara normalizado: el de la lista es number y el elegido string', () => {
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', '4')).toBe(4);
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', '5')).toBeNull();
-  });
-
-  test('sin ejercicio elegido el resultado es null (no hay nada que reconciliar)', () => {
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', '')).toBeNull();
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', null)).toBeNull();
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', undefined)).toBeNull();
-  });
-
-  test('un ejercicio que no está en la lista se deselecciona', () => {
-    expect(reconcileExercise(EXERCISES, 'ritmo_continuo', 999)).toBeNull();
-  });
-});
 describe('dashboard filter cascade — tipos ofrecidos según el catálogo', () => {
   test('solo los tipos que tienen al menos un ejercicio', () => {
     expect(availableMetricKinds(EXERCISES)).toEqual(METRIC_KINDS);

@@ -17,6 +17,7 @@ jest.mock('../store/auth-store.js', () => {
     },
   };
 });
+jest.mock('../services/storage.js', () => ({ getItem: jest.fn(() => Promise.resolve(null)), setItem: jest.fn(() => Promise.resolve()) }));
 jest.mock('../services/notifications.js', () => ({ registerPushToken: jest.fn() }));
 // ESM puro, Jest no lo transforma por default — no hace falta para este test
 // (el Toast de foreground es comportamiento existente, no lo que se cubre acá).

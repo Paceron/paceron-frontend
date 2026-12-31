@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { InputField, Row, Col } from '../forms/fields.jsx';
+import { InputField } from '../forms/fields.jsx';
 import { OtpInput } from '../forms/otp-input.jsx';
-import { useThemeColors } from '../../theme/colors.js';
-import { AuthCardShell } from './auth-card-shell.jsx';
+import { AuthLink } from './auth-link.jsx';
+import { AuthShell, useAuthLeave } from './auth-shell.jsx';
 import { AuthSubmitButton } from './auth-submit-button.jsx';
 import { PasswordRequirementsList, StrengthBar } from '../forms/password-strength.jsx';
 import { forgotPassword, resetPassword } from '../../services/password.js';
 import { validateOtpCode } from '../../utils/otp-validators.js';
-import { isWeb } from '../../utils/platform.js';
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
 
-export function ResetPasswordScreen() {
+function ResetPasswordForm({ email }) {
   const router = useRouter();
-  const colors = useThemeColors();
-  const { email } = useLocalSearchParams();
+  const leave = useAuthLeave();
 
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
@@ -33,15 +30,6 @@ export function ResetPasswordScreen() {
     const timer = setTimeout(() => setResendCooldown((seconds) => seconds - 1), 1000);
     return () => clearTimeout(timer);
   }, [resendCooldown]);
-
-  // Deep-link directo a /reset-password sin pasar por /forgot-password (sin
-  // email en los params) — no hay contexto para mostrar nada, se redirige.
-  // <Redirect> (no router.replace() en un useEffect) porque esto puede
-  // ejecutarse en el primer render de una carga en frío, antes de que el
-  // root navigator termine de montar — Redirect maneja esa espera
-  // internamente, un router.replace() imperativo ahí tira "Attempted to
-  // navigate before mounting the Root Layout component".
-  if (!email) return <Redirect href="/forgot-password" />;
 
   const touch = (field) => setTouched((prev) => ({ ...prev, [field]: true }));
 
@@ -62,9 +50,9 @@ export function ResetPasswordScreen() {
     try {
       await resetPassword({ email, code, newPassword: password, confirmPassword });
       Toast.show({ type: 'success', text1: '¡Contraseña actualizada!', text2: 'Ya podés iniciar sesión.' });
-      router.replace('/login');
+      leave(() => router.replace('/login'));
     } catch (error) {
-      Toast.show({ type: 'error', text1: 'Error', text2: error.message || 'No se pudo restablecer la contraseña.' });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar la contraseña', text2: error.message || 'No se pudo restablecer la contraseña.' });
     } finally {
       setLoading(false);
     }
@@ -85,31 +73,9 @@ export function ResetPasswordScreen() {
   };
 
   return (
-    <AuthCardShell cardClassName={isWeb ? 'max-w-4xl py-8 px-6' : 'max-w-md py-8 px-6'}>
-      <Text
-        style={{ fontFamily: 'Orbitron_700Bold' }}
-        className="mb-1 text-center text-2xl text-slate-900 dark:text-white"
-        nativeID="reset-password-screen-title"
-        testID="reset-password-screen-title"
-      >
-        Ingresá el código
-      </Text>
-      <Text
-        className="mb-8 pt-1 text-center text-sm text-slate-500 dark:text-slate-400"
-        nativeID="reset-password-screen-subtitle"
-        testID="reset-password-screen-subtitle"
-      >
-        Ingresá el código de 6 dígitos que enviamos a{' '}
-        <Text className="font-semibold text-slate-700 dark:text-slate-200" nativeID="reset-password-screen-subtitle-email" testID="reset-password-screen-subtitle-email">
-          {email}
-        </Text>
-        {' '}junto con tu nueva contraseña. El código vence a los 10 minutos.
-      </Text>
-
+    <>
       <OtpInput error={codeError} label="Código" onChange={(v) => { setCode(v); touch('code'); }} value={code} />
 
-      <Row>
-        <Col>
           <InputField
             autoComplete="new-password"
             label="Nueva contraseña"
@@ -123,8 +89,6 @@ export function ResetPasswordScreen() {
             textContentType="newPassword"
             value={password}
           />
-        </Col>
-        <Col>
           <InputField
             autoComplete="new-password"
             error={touched.confirm && !passwordsMatch && confirmPassword.length > 0 ? 'Las contraseñas no coinciden.' : null}
@@ -139,31 +103,33 @@ export function ResetPasswordScreen() {
             textContentType="newPassword"
             value={confirmPassword}
           />
-        </Col>
-      </Row>
 
       <PasswordRequirementsList reqs={passwordReqs} />
       <StrengthBar password={password} />
 
-      <AuthSubmitButton className="mt-8" idPrefix="reset-password-screen" label="Restablecer contraseña" loading={loading} onPress={handleSubmit} />
+      <AuthSubmitButton className="mt-4" idPrefix="reset-password-screen" label="Restablecer contraseña" loading={loading} onPress={handleSubmit} />
 
-      <Pressable
-        accessibilityState={{ busy: resending, disabled: resending || resendCooldown > 0 }}
-        className="mt-6 flex-row items-center justify-center gap-2 py-1 hover:opacity-70 active:opacity-70"
+      <AuthLink
+        action={resendCooldown > 0 || resending ? null : 'Reenviar'}
+        className="mt-3"
         disabled={resending || resendCooldown > 0}
+        idPrefix="reset-password-screen-resend"
         onPress={handleResend}
-        nativeID="reset-password-screen-resend-button"
-        testID="reset-password-screen-resend-button"
-      >
-        {resending ? <ActivityIndicator color={colors.primary} size="small" /> : null}
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="reset-password-screen-resend-label" testID="reset-password-screen-resend-label">
-          {resending
-            ? 'Reenviando…'
-            : resendCooldown > 0
-              ? `Podés reenviar en ${resendCooldown}s`
-              : '¿No recibiste el código? Reenviar'}
-        </Text>
-      </Pressable>
-    </AuthCardShell>
+        question={resending ? 'Reenviando…' : resendCooldown > 0 ? `Podés reenviar en ${resendCooldown} s` : '¿No te llegó el código?'}
+      />
+    </>
+  );
+}
+
+export function ResetPasswordScreen() {
+  const { email } = useLocalSearchParams();
+  // Sin email no se pasó por el pedido del código. Va con <Redirect> y no con
+  // router.replace() en un efecto: en una carga en frío corre antes de que
+  // termine de montar el navegador raíz.
+  if (!email) return <Redirect href="/forgot-password" />;
+  return (
+    <AuthShell aside="Un código y volvés a la pista" subtitle={`Lo mandamos a ${email}. Vence a los 10 minutos.`} title="Ingresá el código">
+      <ResetPasswordForm email={email} />
+    </AuthShell>
   );
 }

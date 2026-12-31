@@ -13,7 +13,7 @@ export function useOperationalSummary() {
     queryFn: getOperationalSummary,
     refetchInterval: LIVE_REFETCH_INTERVAL_MS,
   });
-  return { summary: query.data ?? null, loading: query.isLoading, error: query.error ?? null };
+  return { summary: query.data ?? null, loading: query.isLoading, error: query.error ?? null, refetch: query.refetch };
 }
 
 export function useOnlineUsers(page) {
@@ -25,6 +25,7 @@ export function useOnlineUsers(page) {
   });
 
   return {
+    refetch: query.refetch,
     users: query.data?.users ?? [],
     total: query.data?.total ?? 0,
     page: query.data?.page ?? page,

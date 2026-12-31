@@ -2,6 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react-native';
 
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
+jest.mock('../theme/colors.js', () => ({ useThemeColors: () => ({ accent: '#3c6b12', onSurfaceVariant: '#565d50', warn: '#b45309' }) }));
 
 // eslint-disable-next-line import/first -- Register the icon mock before importing KpiTile.
 import { KpiTile } from '../components/dashboard/kpi-tile.jsx';

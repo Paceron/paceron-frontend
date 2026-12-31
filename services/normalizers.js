@@ -1,3 +1,5 @@
+import { toCompletionStatus } from '../utils/completion-status.js';
+
 // Convierte el formato ISO legado/YYYY-MM-DD a DD/MM/YYYY. Deja DD/MM/AAAA como está.
 function toBackendDate(value) {
   if (!value) return value;
@@ -1029,6 +1031,15 @@ export function toSessionInstanceModel(dto) {
       repeatCount: e.repeat_count ?? 1,
       restMinutes: e.rest_minutes ?? 0,
       sourceExerciseId: e.exercise_id != null ? String(e.exercise_id) : null,
+      // Lo que hay que hacer en cada serie (utils/session-plan.js).
+      kind: e.kind ?? null,
+      description: e.description || null,
+      intensity: e.intensity ?? null,
+      minutes: e.minutes ?? null,
+      distanceM: e.distance_m ?? null,
+      speedKph: e.speed_kph ?? null,
+      muscleGroup: e.muscle_group || null,
+      videoUrl: e.video_url || null,
     })),
     // Gap 26 -- SOLO el detalle standalone (GET /session-instances/:id) los
     // setea (ApplyPresencialState); la copia embebida del calendario nunca
@@ -1191,7 +1202,7 @@ export function toSessionFeedbackModel(dto) {
     teamId: dto.team_id != null ? String(dto.team_id) : null,
     exerciseName: dto.exercise_name ?? null,
     setNumber: dto.set_number,
-    completionStatus: dto.completion_status,
+    completionStatus: toCompletionStatus(dto.completion_status),
     startedAt: dto.started_at ?? null,
     endedAt: dto.ended_at ?? null,
     durationMs: dto.duration_ms ?? null,
@@ -1314,7 +1325,7 @@ export function toWorkoutFeedbackHistoryItemModel(dto) {
     exerciseName: dto.exercise_name,
     catalogExerciseId: dto.catalog_exercise_id != null ? String(dto.catalog_exercise_id) : null,
     setNumber: dto.set_number,
-    completionStatus: dto.completion_status,
+    completionStatus: toCompletionStatus(dto.completion_status),
     durationMs: dto.duration_ms,
     activeDurationMs: dto.active_duration_ms,
     distanceMeters: dto.distance_meters,
@@ -1511,15 +1522,8 @@ export function toAchievementCatalogItemModel(dto) {
     // (utils/achievement-icon.js#resolveAchievementIconName), no acá --
     // el modelo lleva el dato crudo tal cual llega.
     iconName: dto.icon_name ?? null,
-    // `threshold`/`unit` -- confirmado contra la implementación real
-    // (2026-10-14): backend renombró `once_threshold` a `threshold` y
-    // sumó `unit` (v1 es 100% familia `once`, sin `leveled`/`counter`
-    // todavía). `levels`/`counterTrophyEvery` quedan igual, listos para
-    // cuando esas familias existan.
     threshold: dto.threshold ?? null,
     unit: dto.unit ?? null,
-    levels: dto.levels ? dto.levels.map((l) => ({ level: l.level, name: l.name, threshold: l.threshold })) : null,
-    counterTrophyEvery: dto.counter_trophy_every ?? null,
   };
 }
 
@@ -1530,7 +1534,7 @@ export function toUserAchievementModel(dto) {
   if (!dto) return null;
   return {
     achievementId: dto.achievement_id,
-    currentLevel: dto.current_level ?? 0,
+    // Cuánto lleva, en la unidad del catálogo. null si no se pudo calcular.
     count: dto.count ?? null,
     unlockedAt: dto.unlocked_at ?? null,
     lastUnlockedAt: dto.last_unlocked_at ?? null,
@@ -1574,10 +1578,8 @@ export function toCompetitionModel(dto) {
   if (!dto) return null;
   return {
     id: String(dto.id),
-    // Todavía no existe en backend (confirmado 2026-10-14, decisión D8) --
-    // `?? null` deja que el caller decida el fallback (ver
-    // utils/competition-title.js#buildCompetitionTitle), no inventa nada
-    // acá.
+    // Opcional: las competencias anteriores al campo no lo tienen (ver
+    // utils/competition-title.js#buildCompetitionName).
     name: dto.name ?? null,
     teamId: String(dto.team_id),
     groupId: dto.group_id != null ? String(dto.group_id) : null,
@@ -1679,6 +1681,7 @@ export function toCompetitionAttemptListModel(list) {
 // request").
 export function toCreateCompetitionPayload(form) {
   const payload = {
+    name: form.name?.trim() || null,
     type: form.type,
     // `form.startAt`/`form.endAt` llegan 'YYYY-MM-DD' (toISODate, sin hora)
     // -- el backend tipa start_at/end_at como time.Time Go
@@ -1714,4 +1717,24 @@ export function toCreateCompetitionPayload(form) {
   }
   if (form.groupId) payload.group_id = Number(form.groupId);
   return payload;
+}
+
+// GET /dashboard/runner-progress: volumen semanal, totales, marcas y evolución del
+// propio corredor.
+export function toRunnerProgressModel(dto) {
+  return {
+    hasData: Boolean(dto?.has_data),
+    weeks: (dto?.weeks ?? []).map((week) => ({ weekStart: week.week_start, sessions: week.sessions ?? 0, distanceM: week.distance_m ?? 0, timeMs: week.time_ms ?? 0 })),
+    totals: { sessions: dto?.totals?.sessions ?? 0, distanceM: dto?.totals?.distance_m ?? 0, timeMs: dto?.totals?.time_ms ?? 0, since: dto?.totals?.since ?? null },
+    records: (dto?.records ?? []).map((record) => ({
+      name: record.name, kind: record.kind, metric: record.metric, value: record.value, date: record.date, sessions: record.sessions,
+      previous: record.previous ?? null, improvePct: record.improve_pct ?? null, speedKph: record.speed_kph ?? null, timeMs: record.time_ms ?? null, distanceM: record.distance_m ?? null,
+    })),
+    exercises: (dto?.exercises ?? []).map((exercise) => ({ name: exercise.name, kind: exercise.kind, metric: exercise.metric, points: exercise.points ?? [] })),
+  };
+}
+
+// Aviso del centro de notificaciones.
+export function toNotificationModel(dto) {
+  return { id: dto.id, type: dto.type, role: dto.role ?? '', title: dto.title, body: dto.body ?? '', route: dto.route ?? '', read: Boolean(dto.read), createdAt: dto.created_at };
 }

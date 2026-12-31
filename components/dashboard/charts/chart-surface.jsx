@@ -52,17 +52,17 @@ export function ChartSurface({ id, height, label, children }) {
 // (línea continua contra punteada) y el dato que lo condiciona (la tolerancia
 // aplicada). Los dos juntos son válidos — la descripción no repite lo que la
 // leyenda ya dice con las palabras del gráfico.
-export function ChartCard({ id, title, icon = 'chart-line', description, subtitle, legend, action, children }) {
+export function ChartCard({ id, title, icon = null, description, subtitle, legend, action, children }) {
   const colors = useThemeColors();
 
   return (
-    <View className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
+    <View className="mb-4 grow rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
       <View className="mb-1 flex-row items-center gap-2" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <MaterialCommunityIcons color={colors.primary} name={icon} size={16} />
+        {icon ? <MaterialCommunityIcons color={colors.accent} name={icon} size={16} /> : null}
         {/* La "i" va pegada al título, no al borde derecho del header: por eso el
             que se estira es este grupo (y el texto se encoge antes que el ícono). */}
         <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-heading`} testID={`${id}-heading`}>
-          <Text className="min-w-0 shrink text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+          <Text className="min-w-0 shrink text-base font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
             {title}
           </Text>
           {description ? <InfoHint description={description} id={`${id}-info`} title={title} /> : null}
@@ -70,7 +70,7 @@ export function ChartCard({ id, title, icon = 'chart-line', description, subtitl
         {action ? <View nativeID={`${id}-action`} testID={`${id}-action`}>{action}</View> : null}
       </View>
       {subtitle ? (
-        <Text className="mb-2 text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
+        <Text className="mb-2 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-subtitle`} testID={`${id}-subtitle`}>
           {subtitle}
         </Text>
       ) : null}
@@ -80,56 +80,3 @@ export function ChartCard({ id, title, icon = 'chart-line', description, subtitl
   );
 }
 
-// Leyenda de las cuatro bandas de cumplimiento. Cada ítem lleva punto + texto +
-// conteo: el color solo nunca alcanza (WCAG 1.4.1), y el conteo es lo que
-// permite reconciliar el gráfico con el KPI de cumplimiento.
-//
-// Con `onActive` cada ítem pasa a ser un botón que activa su banda —lo usa el
-// donut, donde la porción es un blanco chico y la fila de la leyenda es un target
-// mucho mejor, sobre todo con el dedo—. Sin `onActive` la leyenda sigue siendo
-// estática y no agrega roles de accesibilidad que no corresponden.
-export function BandLegend({ id, items = [], activeId = null, onActive }) {
-  return (
-    <View className="mt-3 flex-row flex-wrap items-center gap-x-3 gap-y-1" nativeID={id} testID={id}>
-      {items.map((item) => {
-        const isActive = activeId !== null && activeId === item.id;
-        const content = (
-          <>
-            <View className={`h-2 w-2 rounded-full ${item.dotClass}`} nativeID={`${id}-${item.id}-dot`} testID={`${id}-${item.id}-dot`} />
-            <Text
-              className={`text-[11px] ${isActive ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}
-              nativeID={`${id}-${item.id}-label`}
-              testID={`${id}-${item.id}-label`}
-            >
-              {item.label}
-              {item.count === null ? '' : ` · ${item.count}`}
-            </Text>
-          </>
-        );
-        if (!onActive) {
-          return (
-            <View className="flex-row items-center gap-1" key={item.id} nativeID={`${id}-${item.id}`} testID={`${id}-${item.id}`}>
-              {content}
-            </View>
-          );
-        }
-        return (
-          <Pressable
-            accessibilityLabel={`${item.label}${item.count === null ? '' : `: ${item.count}`}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isActive }}
-            className="flex-row items-center gap-1"
-            key={item.id}
-            nativeID={`${id}-${item.id}`}
-            onHoverIn={isWeb ? () => onActive(item.id) : undefined}
-            onHoverOut={isWeb ? () => onActive(null) : undefined}
-            onPress={() => onActive(isActive ? null : item.id)}
-            testID={`${id}-${item.id}`}
-          >
-            {content}
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}

@@ -14,6 +14,7 @@ export function computeTodayIso(now = new Date()) {
   return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
 }
 
-export function isTodayDateString(dateString, now = new Date()) {
-  return dateString === computeTodayIso(now);
+// Un día YYYY-MM-DD como fecha local. Al mediodía, para que ningún huso lo corra.
+export function dateOfDay(iso) {
+  return new Date(`${iso}T12:00:00`);
 }

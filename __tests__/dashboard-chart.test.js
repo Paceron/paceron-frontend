@@ -6,11 +6,8 @@ import {
   bandShares,
   barPath,
   boxPlotStats,
-  bulletBar,
-  donutSlices,
   dotPoints,
   extent,
-  gaugeArc,
   linePath,
   lineSeries,
   quantile,
@@ -305,36 +302,6 @@ describe('bandPath', () => {
   });
 });
 
-describe('donutSlices', () => {
-  test('reparte el anillo por conteo y arranca a las 12', () => {
-    const ring = donutSlices({ met: 1, near: 1, missed: 0, unknown: 2 }, { radius: 100, gap: 0 });
-    expect(ring.slices.map((slice) => slice.band)).toEqual(['met', 'near', 'unknown']);
-    expect(ring.slices.map((slice) => slice.share)).toEqual([25, 25, 50]);
-    expect(ring.slices[0].start).toBe(0);
-    expect(ring.slices[1].start).toBeCloseTo(ring.circumference / 4, 1);
-    // met arranca a las 12 y ocupa un cuarto: su ángulo medio es -45°.
-    expect(ring.slices[0].midAngle).toBeCloseTo(-Math.PI / 4, 5);
-  });
-
-  test('la banda en cero no se dibuja y no deja hueco con una sola porción', () => {
-    const ring = donutSlices({ met: 3, near: 0, missed: 0, unknown: 0 }, { radius: 60 });
-    expect(ring.slices.map((slice) => slice.band)).toEqual(['met']);
-    expect(ring.slices[0].gapLength).toBe(0);
-    expect(ring.slices[0].length).toBe(ring.circumference);
-  });
-
-  test('el hueco se descuenta de cada porción', () => {
-    const ring = donutSlices({ met: 1, near: 1, missed: 0, unknown: 0 }, { radius: 60, gap: 4 });
-    ring.slices.forEach((slice) => expect(slice.length).toBeCloseTo(ring.circumference / 2 - 4, 1));
-  });
-
-  test('sin conteos no hay porciones, sin NaN', () => {
-    expect(donutSlices({ met: 0, near: 0, missed: 0, unknown: 0 }, { radius: 60 }).slices).toEqual([]);
-    expect(donutSlices(null, { radius: 60 }).slices).toEqual([]);
-    expect(donutSlices({ met: 1 }, { radius: 0 }).slices).toEqual([]);
-  });
-});
-
 describe('dotPoints', () => {
   const items = [
     { x: 0, y: 0, label: 'a' },
@@ -480,65 +447,6 @@ describe('boxPlotStats', () => {
   });
 });
 
-describe('gaugeArc', () => {
-  test('alcanzar el objetivo llena 4/5 de la semicircunferencia', () => {
-    const gauge = gaugeArc(12, 12, { radius: 100 });
-    expect(gauge.ratio).toBe(1);
-    expect(gauge.clamped).toBe(false);
-    expect(gauge.needleAngle).toBe(324);
-    expect(gauge.trackPath).toBe('M0 100 A100 100 0 0 1 200 100');
-    expect(gauge.progressPath).toBe('M0 100 A100 100 0 0 1 180.9 41.22');
-  });
-
-  test('el tope por defecto es 1,25 del objetivo', () => {
-    const gauge = gaugeArc(15, 12, { radius: 100 });
-    expect(gauge.maxRatio).toBe(1.25);
-    expect(gauge.needleAngle).toBe(360);
-    expect(gauge.clamped).toBe(false);
-  });
-
-  test('la mitad del objetivo llena un cuarto de la pista', () => {
-    expect(gaugeArc(6, 12, { radius: 100 }).needleAngle).toBe(252);
-    expect(gaugeArc(0, 12, { radius: 100 }).needleAngle).toBe(180);
-  });
-
-  test('pasarse del objetivo se clampea y avisa', () => {
-    const gauge = gaugeArc(30, 12, { radius: 100 });
-    expect(gauge.ratio).toBe(1.25);
-    expect(gauge.clamped).toBe(true);
-    expect(gauge.needleAngle).toBe(360);
-  });
-
-  test('un objetivo negativo o cero no es un objetivo', () => {
-    expect(gaugeArc(12, 0, { radius: 100 }).progressPath).toBeNull();
-    expect(gaugeArc(12, -3, { radius: 100 }).progressPath).toBeNull();
-  });
-
-  test('sin dato no hay arco de progreso ni aguja, pero sí la pista', () => {
-    const gauge = gaugeArc(null, 12, { radius: 100 });
-    expect(gauge.ratio).toBeNull();
-    expect(gauge.needleAngle).toBeNull();
-    expect(gauge.progressPath).toBeNull();
-    expect(gauge.trackPath).toBe('M0 100 A100 100 0 0 1 200 100');
-  });
-
-  test('sin radio medido no devuelve una figura', () => {
-    expect(gaugeArc(12, 12, { radius: 0 })).toBeNull();
-  });
-
-  test('ninguna combinación devuelve NaN en el path', () => {
-    [
-      [0, 0], [1, null], [null, 1], [1e9, 1], [-5, 10], [5, -10], [NaN, NaN], [12, 12],
-    ].forEach(([v, t]) => {
-      const gauge = gaugeArc(v, t, { radius: 80 });
-      expect(gauge).not.toBeNull();
-      expect(gauge.trackPath).not.toMatch(/NaN/);
-      if (gauge.progressPath) expect(gauge.progressPath).not.toMatch(/NaN/);
-      expect(Number.isFinite(gauge.needleAngle ?? 0)).toBe(true);
-    });
-  });
-});
-
 describe('lineSeries', () => {
   test('mapea los índices al eje X y los valores al eje Y', () => {
     const series = lineSeries([10, 20, 30], { width: 100, height: 100, minimumRange: 0 });
@@ -605,124 +513,7 @@ describe('lineSeries', () => {
   });
 });
 
-describe('bulletBar', () => {
-  test('la barra crece desde cero y el marcador queda en la posición del objetivo', () => {
-    const geometry = bulletBar(50, 100, { width: 300, height: 20, maxRatio: 1.5 });
-    expect(geometry.hasValue).toBe(true);
-    expect(geometry.hasTarget).toBe(true);
-    // El dominio va de 0 a 1,5 × el objetivo, así que el objetivo cae en 2/3.
-    expect(geometry.valueWidth).toBeCloseTo(100, 2);
-    expect(geometry.targetX).toBeCloseTo(200, 2);
-    expect(geometry.clamped).toBe(false);
-  });
-
-  test('un valor por encima del tope se recorta y avisa', () => {
-    const geometry = bulletBar(400, 100, { width: 300, height: 20, maxRatio: 1.5 });
-    expect(geometry.clamped).toBe(true);
-    expect(geometry.valueWidth).toBe(300);
-  });
-
-  test('sin objetivo la barra se dibuja contra su propio valor, sin marcador', () => {
-    const geometry = bulletBar(40, null, { width: 200, height: 20 });
-    expect(geometry.hasTarget).toBe(false);
-    expect(geometry.targetX).toBeNull();
-    expect(geometry.valueWidth).toBe(200);
-  });
-
-  test('sin dato la barra conserva su lugar (largo 0) en vez de no existir', () => {
-    const geometry = bulletBar(null, 100, { width: 300, height: 20 });
-    expect(geometry.hasValue).toBe(false);
-    expect(geometry.valueWidth).toBe(0);
-  });
-
-  test('un objetivo de cero no es un objetivo', () => {
-    expect(bulletBar(50, 0, { width: 300, height: 20 }).hasTarget).toBe(false);
-  });
-
-  test('las bandas viven en múltiplos del objetivo, no en fracción del eje', () => {
-    // Escala del valor = target * ratio = 100 * 1.5 = 150 sobre 200 px.
-    // Una banda "0 → 0.8 del objetivo" tiene que terminar en 0.8/1.5 del ancho,
-    // NO en 0.8: ese era el bug que las dibujaba 20 puntos del objetivo más
-    // lejos, y dejaba "met" (1 → 1.5) con ancho cero.
-    const geometry = bulletBar(50, 100, {
-      width: 200,
-      height: 20,
-      maxRatio: 1.5,
-      bands: [{ from: 0, to: 0.8 }, { from: 1, to: 1.5 }],
-    });
-    expect(geometry.bands[0]).toMatchObject({ x: 0, width: 106.67 });
-    expect(geometry.bands[1]).toMatchObject({ x: 133.33, width: 66.67 });
-  });
-
-  test('una banda más allá del tope del eje se recorta a la caja', () => {
-    const geometry = bulletBar(50, 100, {
-      width: 200,
-      height: 20,
-      maxRatio: 1.5,
-      bands: [{ from: 0, to: 0.5 }, { from: 1.4, to: 3 }],
-    });
-    expect(geometry.bands[1].width).toBeGreaterThan(0);
-    expect(geometry.bands[1].x + geometry.bands[1].width).toBeLessThanOrEqual(200);
-  });
-
-  test('con ratio 1 la banda 0 → 1 ocupa toda la caja', () => {
-    const geometry = bulletBar(50, 100, {
-      width: 200,
-      height: 20,
-      maxRatio: 1,
-      bands: [{ from: 0, to: 1 }],
-    });
-    expect(geometry.bands[0]).toMatchObject({ x: 0, width: 200 });
-  });
-
-  test('sin dimensiones devuelve null en vez de NaN', () => {
-    expect(bulletBar(1, 1, { width: 0, height: 20 })).toBeNull();
-  });
-});
-
-describe('ningún helper devuelve NaN', () => {
-  const HOSTILE = [null, undefined, NaN, Infinity, -Infinity, '', 'x', {}, [], 0, -1, 1e12];
-
-  test('con entradas basura en todas partes', () => {
-    const walk = (value) => {
-      if (typeof value === 'number') {
-        expect(Number.isNaN(value)).toBe(false);
-        return;
-      }
-      if (Array.isArray(value)) {
-        value.forEach(walk);
-        return;
-      }
-      if (value && typeof value === 'object') {
-        Object.values(value).forEach(walk);
-      }
-    };
-
-    HOSTILE.forEach((v) => {
-      walk(scaleLinear([v, v], [v, v])(v));
-      walk(linePath([{ x: v, y: v }, { x: v, y: v }]));
-      walk(linePath(v));
-      walk(barPath(v, { width: v, height: v, gap: v }));
-      walk(barPath([v, v, v], { width: 100, height: 100 }));
-      walk(bandShares({ met: v, near: v, missed: v, unknown: v }));
-      walk(bandShares(v));
-      walk(areaPath([{ x: v, y: v }], v));
-      walk(areaPath(v, v));
-      walk(bandPath([{ x: v, y: v }], [{ x: v, y: v }]));
-      walk(bandPath(v, v));
-      walk(donutSlices({ met: v, near: v }, { radius: v, gap: v }));
-      walk(donutSlices(v, { radius: v }));
-      walk(tickIndexes(v));
-      walk(dotPoints([{ x: v, y: v }], { width: 100, height: 100 }));
-      walk(dotPoints(v, { width: 100, height: 100 }));
-      walk(boxPlotStats(v));
-      walk(boxPlotStats([v, v, v]));
-      walk(gaugeArc(v, v, { radius: 100 }));
-      walk(lineSeries(v, { width: v, height: v, inset: v, minimumRange: v }));
-      walk(lineSeries([v, v, v], { width: 100, height: 100 }));
-      walk(bulletBar(v, v, { width: 100, height: v, maxRatio: v, bands: [{ from: v, to: v }] }));
-      walk(bulletBar([v, v], [v, v], { width: 100, height: 100 }));
-      walk(extent(v));
-    });
-  });
+test('lineSeries no arranca el eje en negativo cuando los datos no lo son', () => {
+  expect(lineSeries([0.1, 26], { width: 100, height: 50 }).domain).toEqual([0, 27]);
+  expect(lineSeries([-2, 4], { width: 100, height: 50 }).domain).toEqual([-3, 5]);
 });

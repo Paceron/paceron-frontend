@@ -22,6 +22,6 @@ export function resetSessionStores() {
   useTeamDetailTabStore.setState({ activeTeamId: null, activeTab: 'corredores' });
   useTeamSearchStore.setState({ name: '', level: '', country: '', province: '', city: '', searched: false });
   useTrainingsHistoryFiltersStore.setState({ teamId: '', groupId: '', dateFromInput: '', dateToInput: '', exerciseId: '', athleteId: '', order: 'desc' });
-  useAchievementsTabStore.setState({ activeTab: 'streaks' });
+  useAchievementsTabStore.setState({ activeTab: 'progress' });
   useCalendarTabStore.setState({ activeTab: 'calendario' });
 }

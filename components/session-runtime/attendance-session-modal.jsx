@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { IconButton } from '../shared/icon-button.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { useSessionAttendance, useSaveAttendance, useDeleteAttendance } from '../../hooks/use-attendance.js';
 import { AttendanceGrid } from '../attendance/attendance-grid.jsx';
@@ -12,6 +11,7 @@ import { formatSessionDate } from '../attendance/attendance-selection-panel.jsx'
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
+import { Button } from '../shared/button.jsx';
 
 // Empaqueta components/attendance/ (AttendanceGrid + AttendanceQrModal, sin
 // modificarlos) para una sesión YA CONOCIDA -- sin el selector team→grupo→
@@ -19,7 +19,6 @@ import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.j
 // pendingSession. Un solo componente, usado desde el pre-start y la pantalla
 // en vivo del entrenador.
 export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sessionInstanceId, teamName, sessionName, sessionDate, realtimeSynced = false }) {
-  const colors = useThemeColors();
   const idPrefix = 'attendance-session-modal';
 
   // Polling liviano SOLO mientras el modal está abierto -- ver el comentario
@@ -109,33 +108,22 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
 
   return (
     <Modal animationType="fade" nativeID={`${idPrefix}-modal`} onRequestClose={handleRequestClose} testID={`${idPrefix}-modal`} transparent visible={visible}>
-      <Pressable className={`flex-1 bg-black/50 ${isWeb ? 'items-center justify-center px-4' : 'items-end'}`} nativeID={`${idPrefix}-backdrop`} onPress={handleRequestClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable
-          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'h-full w-full max-w-lg bg-white dark:bg-surface'}
+      {/* Hermanos para que la grilla se pueda desplazar en Android. */}
+      <View className={`flex-1 ${isWeb ? 'items-center justify-center px-4' : ''}`} nativeID={`${idPrefix}-layer`} testID={`${idPrefix}-layer`}>
+        <Pressable className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={handleRequestClose} testID={`${idPrefix}-backdrop`} />
+        <View
+          className={isWeb ? 'max-h-[85%] w-full max-w-3xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface' : 'absolute bottom-0 right-0 top-0 w-full max-w-lg bg-surface-light dark:bg-surface'}
           nativeID={`${idPrefix}-card`}
-          onPress={() => {}}
           testID={`${idPrefix}-card`}
         >
           <SafeAreaView className={isWeb ? 'flex-1' : 'flex-1 p-4'} edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
             <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>
                 Asistencia
               </Text>
               <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-header-actions`} testID={`${idPrefix}-header-actions`}>
-                <Pressable
-                  className="h-9 flex-row items-center gap-1.5 rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
-                  nativeID={`${idPrefix}-qr-button`}
-                  onPress={() => setQrModalVisible(true)}
-                  testID={`${idPrefix}-qr-button`}
-                >
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-qr-button-label`} testID={`${idPrefix}-qr-button-label`}>
-                    Mostrar QR
-                  </Text>
-                </Pressable>
-                <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={handleRequestClose} testID={`${idPrefix}-close-button`}>
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-                </Pressable>
+                <Button icon="qrcode" idPrefix={`${idPrefix}-qr-button`} label="Mostrar QR" onPress={() => setQrModalVisible(true)} size="sm" />
+                <IconButton icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={handleRequestClose} size={44} variant="ghost" />
               </View>
             </View>
 
@@ -157,8 +145,8 @@ export function AttendanceSessionModal({ visible, onClose, teamId, groupId, sess
               />
             </ScrollView>
           </SafeAreaView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
 
       <DiscardChangesModal onCancel={() => setDiscardVisible(false)} onConfirm={() => { setDiscardVisible(false); setSelectedIds(new Set()); onClose(); }} visible={discardVisible} />
 

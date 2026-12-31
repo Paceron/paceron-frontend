@@ -1,7 +1,7 @@
 // Geometría de los gráficos del dashboard de rendimiento. Puro a propósito
 // (sin React ni SVG) para poder testearlo con Jest: el componente solo pega lo
 // que sale de acá. Mismo criterio que utils/payments-chart.js y
-// utils/trajectory.js — la parte con más chances de error (ejes, escalas, NaN
+// utils/calendar-board.js — la parte con más chances de error (ejes, escalas, NaN
 // cuando todos los valores son iguales) es justamente la testeable.
 //
 // Regla que atraviesa TODAS las funciones del archivo: nada devuelve NaN y nada
@@ -290,56 +290,6 @@ export function bandPath(topPoints, bottomPoints) {
   return paths;
 }
 
-// Geometría del anillo (donut) de bandas. Devuelve, por banda con conteo > 0, el
-// `start`/`length` que la dibuja —la técnica de una `Circle` por porción con
-// `strokeDasharray`, sin matemática de arcos—, su porcentaje y el ángulo medio,
-// que es donde el componente ubica el hotspot.
-//
-// La banda en cero NO se devuelve: una porción de largo cero no se ve pero su
-// hotspot sí tapa el de al lado, que es el bug clásico del donut armado desde
-// metadata. El hueco de separación se descuenta de cada porción y NO se aplica
-// con una sola: un anillo completo con una muesca se lee como un error de dibujo.
-export function donutSlices(counts, { radius = 60, gap = 2, bands = DASHBOARD_BANDS } = {}) {
-  const r = positiveOrZero(Number(radius));
-  if (r <= 0) return { radius: 0, circumference: 0, slices: [] };
-  const circumference = 2 * Math.PI * r;
-  const list = Array.isArray(bands) ? bands : DASHBOARD_BANDS;
-  const present = list
-    .map((band) => {
-      const raw = finite(counts?.[band]);
-      return { band, count: raw === null || raw < 0 ? 0 : raw };
-    })
-    .filter((slice) => slice.count > 0);
-  const total = present.reduce((sum, slice) => sum + slice.count, 0);
-  if (total <= 0) return { radius: r, circumference: round(circumference), slices: [] };
-
-  // Tope del hueco: con 4 porciones del 25 % un hueco completo por porción
-  // comería un 8 % del anillo.
-  const gapLength = present.length > 1
-    ? Math.min(finiteOrZero(gap), circumference / (present.length * 4))
-    : 0;
-
-  let cursor = 0;
-  const slices = present.map((slice) => {
-    const fraction = slice.count / total;
-    const start = cursor;
-    const length = fraction * circumference;
-    cursor += length;
-    return {
-      band: slice.band,
-      count: slice.count,
-      share: round(fraction * 100),
-      start: round(start),
-      length: round(Math.max(0, length - gapLength)),
-      gapLength: round(gapLength),
-      // -90° para que la primera porción arranque a las 12, como todo donut.
-      midAngle: ((start + length / 2) / circumference) * 2 * Math.PI - Math.PI / 2,
-    };
-  });
-
-  return { radius: r, circumference: round(circumference), slices };
-}
-
 // Dispersión (dot plot): un punto por serie, con el eje X y el Y escalados
 // dentro del recuadro. Devuelve las escalas junto a los puntos para que el
 // componente rotule los ejes con EXACTAMENTE la misma transformación y no
@@ -469,7 +419,10 @@ export function lineSeries(values, { width, height, domain, minimumRange = 1, in
   const found = Array.isArray(domain) && domain.length === 2 && domain.every((v) => finite(v) !== null)
     ? [finite(domain[0]), finite(domain[1])]
     : extent(nums);
-  const resolvedDomain = found ? [found[0] - margin, found[1] + margin] : [0, 1];
+  // El margen no inventa valores negativos: una velocidad o un tiempo de 0,1 no
+  // necesita un eje que arranque en −0,9.
+  const floor = found && found[0] >= 0 ? Math.max(0, found[0] - margin) : (found?.[0] ?? 0) - margin;
+  const resolvedDomain = found ? [floor, found[1] + margin] : [0, 1];
 
   const pad = positiveOrZero(Number(inset));
   const padY = positiveOrZero(Number(yInset));
@@ -512,7 +465,7 @@ export const RADAR_AXES = [
   },
   {
     id: 'consistency',
-    label: 'Variación de Velocidad (Consistencia)',
+    label: 'Variación entre series',
     // El radar dibuja los rótulos alrededor del círculo: el nombre completo no
     // entra y se pisa con los ejes vecinos. Las barras sí muestran el nombre
     // completo (`label`); el radar usa esta versión corta.
@@ -629,138 +582,8 @@ export function radarPolygon(axes, { cx = 0, cy = 0, radius = 100, startAngle = 
   return { points, path, closed, present: present.length, missing: count - present.length };
 }
 
-// Bullet chart: barra de logro contra un marcador de objetivo, con bandas
-// cualitativas de fondo. Es la pieza de cumplimiento — el gauge es la de ritmo,
-// y las dos se complementan en vez de repetir el mismo número.
-//
-// `maxRatio` decide cuánta escala hay por encima del objetivo: con 1,5 un 120 %
-// de cumplimiento se dibuja completo (dentro de la banda "superó") y un 400 %
-// se recorta con `clamped`. Sin objetivo (`target` null) la barra se dibuja
-// contra su propio valor: es una barra de progreso sin referencia, no un bullet.
-export function bulletBar(value, target, { width, height, maxRatio = 1.5, bands = [] } = {}) {
-  const w = positiveOrZero(Number(width));
-  const h = positiveOrZero(Number(height));
-  if (w <= 0 || h <= 0) return null;
-
-  const v = finite(value);
-  const t = finite(target);
-  const hasValue = v !== null;
-  const hasTarget = t !== null && t > 0;
-  const ratio = finiteOrZero(maxRatio) > 0 ? finiteOrZero(maxRatio) : 1.5;
-  const max = hasTarget ? t * ratio : (hasValue && v > 0 ? v : 1);
-
-  const scale = scaleLinear([0, max], [0, w]);
-  const valueX = scale(v);
-  const targetX = scale(hasTarget ? t : null);
-  // El largo se recorta a la caja: sin esto un 400 % de cumplimiento se
-  // dibujaría 266 px más allá del borde derecho, fuera del SVG, como si el eje
-  // no tuviera tope.
-  const valueWidth = valueX === null ? 0 : round(clamp(valueX, 0, w));
-
-  return {
-    width: round(w),
-    height: round(h),
-    max: round(max),
-    ratio,
-    hasValue,
-    hasTarget,
-    // Sin dato la barra no se dibuja pero conserva su lugar (largo 0 desde el
-    // origen): el track es el mismo para todas las filas.
-    valueWidth,
-    targetX: targetX === null ? null : round(targetX),
-    clamped: hasValue && v > max,
-    // Las bandas se declaran en MÚLTIPLOS DEL OBJETIVO (0.8 = 80 % del
-    // objetivo), que es el mismo espacio en el que viven `value` y `target`. La
-    // escala del valor llega hasta `target * ratio`, así que hay que dividir por
-    // `ratio` para llevar la banda a fracción del ancho.
-    //
-    // Sin esa división las bandas se dibujaban en el espacio equivocado: con
-    // ratio 1.5, "met" (1 → 1.5) quedaba con ancho CERO y "short" (0 → 0.8)
-    // tapaba hasta el valor 120 en vez de 80.
-    bands: (Array.isArray(bands) ? bands : [])
-      .map((band) => {
-        const from = finite(band?.from);
-        const to = finite(band?.to);
-        if (from === null || to === null) return null;
-        const fromF = clamp(from / ratio, 0, 1);
-        const toF = clamp(to / ratio, 0, 1);
-        return {
-          from,
-          to,
-          x: round(fromF * w),
-          width: round((toF - fromF) * w),
-        };
-      })
-      .filter((band) => band !== null && band.width > 0),
-  };
-}
-
 function clip100(n) {
   return round(clamp(n, 0, 100));
-}
-
-// Arco SVG entre dos ángulos. Ángulos en grados con la convención de pantalla
-// (0° a la derecha, creciendo hacia abajo porque la Y del SVG crece hacia
-// abajo): 180° es la izquierda, 270° es arriba, 360° es la derecha. El
-// sweep-flag en 1 es lo que hace que 180° → 360° recorra la semicircunferencia
-// de abajo, que es como se lee un gauge.
-function arcPath(cx, cy, r, fromDeg, toDeg) {
-  const rad = (deg) => (deg * Math.PI) / 180;
-  const x0 = round(cx + r * Math.cos(rad(fromDeg)));
-  const y0 = round(cy + r * Math.sin(rad(fromDeg)));
-  const x1 = round(cx + r * Math.cos(rad(toDeg)));
-  const y1 = round(cy + r * Math.sin(rad(toDeg)));
-  const largeArc = Math.abs(toDeg - fromDeg) > 180 ? 1 : 0;
-  return `M${x0} ${y0} A${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}`;
-}
-
-// Gauge de semicircunferencia: cuánto se logró contra el objetivo.
-//
-// `ratio` es valor/objetivo, o null si falta cualquiera de los dos. Con ratio
-// null no hay arco de progreso ni aguja: se dibuja solo la pista. Un objetivo
-// de cero o negativo no es un objetivo, así que también cae en null en vez de
-// dividir por cero.
-//
-// El arco se clampea a `maxRatio` (1,25 por default) y avisa con `clamped`, para
-// que un 180 % de cumplimiento no se dibuje fuera del gauge ni se lea como un
-// número mayor que el tope de la escala.
-//
-// El componente tiene que sumar `strokeWidth / 2` de padding alrededor: el arco
-// se dibuja sobre la línea de la pista y se sale si no.
-export function gaugeArc(value, target, { radius = 100, strokeWidth = 12, maxRatio = 1.25 } = {}) {
-  const r = positiveOrZero(Number(radius));
-  if (r <= 0) return null;
-  const cx = r;
-  const cy = r;
-  const startAngle = 180;
-  const sweep = 180;
-  const top = finiteOrZero(maxRatio) > 0 ? finiteOrZero(maxRatio) : 1.25;
-
-  const trackPath = arcPath(cx, cy, r, startAngle, startAngle + sweep);
-
-  const v = finite(value);
-  const t = finite(target);
-  const usable = v !== null && t !== null && t > 0;
-  if (!usable) {
-    return {
-      cx, cy, radius: r, strokeWidth, maxRatio: top,
-      ratio: null, clamped: false,
-      trackPath, progressPath: null, needleAngle: null,
-    };
-  }
-
-  const raw = v / t;
-  const clamped = raw > top || raw < 0;
-  const ratio = clamp(raw, 0, top);
-  const angle = round(startAngle + (ratio / top) * sweep);
-
-  return {
-    cx, cy, radius: r, strokeWidth, maxRatio: top,
-    ratio: round(ratio), clamped,
-    trackPath,
-    progressPath: arcPath(cx, cy, r, startAngle, angle),
-    needleAngle: round(angle),
-  };
 }
 
 function clamp(n, min, max) {

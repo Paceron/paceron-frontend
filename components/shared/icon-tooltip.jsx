@@ -86,10 +86,14 @@ export function IconTooltip({ label, children, idPrefix, position = 'bottom', al
   const bubbleStyle = coords
     ? {
         position: 'fixed',
-        ...(position === 'top'
+        ...(position === 'right'
+          ? { left: coords.x + coords.width + 10, top: coords.y + coords.height / 2, transform: 'translateY(-50%)' }
+          : position === 'top'
           ? { bottom: window.innerHeight - coords.y + 6 }
           : { top: coords.y + coords.height + 6 }),
-        ...(align === 'start'
+        ...(position === 'right'
+          ? {}
+          : align === 'start'
           ? { left: coords.x }
           : align === 'end'
             ? { right: window.innerWidth - (coords.x + coords.width) }
@@ -111,13 +115,13 @@ export function IconTooltip({ label, children, idPrefix, position = 'bottom', al
           // Montada directo en document.body: no hay stacking context de
           // ningún ancestro real de por medio (el único padre es body), así
           // que esto es sobre todo defensivo contra otro `fixed` de z propio.
-          className={`z-tooltip rounded-md bg-green-800 px-2 py-1 shadow-lg ${bubbleClassName}`}
+          className={`z-tooltip rounded-lg bg-on-light px-2.5 py-1.5 shadow-lg dark:bg-surface-3 ${bubbleClassName}`}
           nativeID={`${idPrefix}-bubble`}
           pointerEvents="none"
           style={wrap ? { ...bubbleStyle, maxWidth: 260 } : bubbleStyle}
           testID={`${idPrefix}-bubble`}
         >
-          <Text className="text-xs text-white" nativeID={`${idPrefix}-bubble-label`} numberOfLines={wrap ? undefined : 1} testID={`${idPrefix}-bubble-label`}>
+          <Text className="text-xs font-semibold text-white" nativeID={`${idPrefix}-bubble-label`} numberOfLines={wrap ? undefined : 1} testID={`${idPrefix}-bubble-label`}>
             {label}
           </Text>
         </View>,

@@ -1,7 +1,9 @@
-import { useRef } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
+import { BREAKPOINTS } from '../../theme/tokens.js';
 import { isWeb } from '../../utils/platform.js';
 
 // Barra de pestañas horizontal reusada por pantallas con secciones que
@@ -38,34 +40,59 @@ import { isWeb } from '../../utils/platform.js';
 // nativo al cambiar de tab y el remount puede quedar sin estilo (ver
 // CLAUDE.md "Quirks conocidos", mismo bug real encontrado en
 // role-switch-toggle.jsx). Acá entra siempre, nunca se agrega/saca.
+// Las dos variantes son texto con subrayado, sin caja: una pestaña dice dónde
+// estoy y no tiene que parecer un botón. `compact` es la misma idea más chica,
+// para navegación anidada dentro de una sección.
 const VARIANT = {
   default: {
-    wrapClassName: 'mb-5 flex-row flex-wrap gap-2',
-    tabClassName: 'gap-1.5 rounded-lg px-3.5 py-2.5 hover:bg-slate-200 dark:hover:bg-surface-3',
-    iconSize: 16,
-    activeClassName: 'bg-primary-tint-subtle dark:bg-primary/10',
-    inactiveClassName: 'bg-slate-100 dark:bg-surface-2',
-    labelActiveClassName: 'font-semibold text-on-primary-tint dark:text-primary',
-    labelInactiveClassName: 'font-medium text-slate-700 dark:text-slate-200',
+    wrapClassName: 'mb-5 flex-row border-b border-line-strong-light dark:border-slate-700',
+    tabClassName: '-mb-px gap-2 border-b-[3px] px-3.5 min-h-[44px] hover:bg-surface-light-3/60 dark:hover:bg-surface-2',
+    iconSize: 17,
+    gapClassName: '',
+    activeClassName: 'border-accent-deep dark:border-primary',
+    inactiveClassName: 'border-transparent',
+    labelActiveClassName: 'font-bold text-on-light dark:text-white',
+    labelInactiveClassName: 'font-semibold text-muted-light dark:text-slate-400',
     labelClassName: 'text-sm',
   },
   compact: {
-    wrapClassName: 'mb-4 flex-row gap-4 rounded-xl border-b-2 border-slate-300 px-3 py-1.5 dark:border-slate-700',
-    tabClassName: 'gap-1 border-b-2 px-0.5 pb-2 hover:border-slate-300 dark:hover:border-slate-600',
-    iconSize: 13,
-    activeClassName: 'border-primary',
+    wrapClassName: 'mb-4 flex-row gap-4 border-b border-line-light dark:border-slate-700',
+    tabClassName: '-mb-px gap-1.5 border-b-2 px-0.5 min-h-[40px] hover:opacity-80',
+    iconSize: 14,
+    gapClassName: 'gap-4',
+    activeClassName: 'border-accent-deep dark:border-primary',
     inactiveClassName: 'border-transparent',
-    labelActiveClassName: 'font-semibold text-on-primary-tint dark:text-primary',
-    labelInactiveClassName: 'font-medium text-slate-500 dark:text-slate-400',
-    labelClassName: 'text-xs',
+    labelActiveClassName: 'font-bold text-on-light dark:text-white',
+    labelInactiveClassName: 'font-semibold text-muted-light dark:text-slate-400',
+    labelClassName: 'text-[13px]',
   },
 };
+
+const SLIDE = { duration: 240, easing: Easing.out(Easing.cubic) };
+
+// El subrayado de la activa. Se desliza de una pestaña a otra; la primera vez
+// aparece en su lugar. Hasta tener la medida, lo dibuja el borde de la pestaña.
+function Underline({ box, height, id }) {
+  const colors = useThemeColors();
+  const reducedMotion = useReducedMotion();
+  const x = useSharedValue(box.x);
+  const width = useSharedValue(box.width);
+  useEffect(() => {
+    x.value = reducedMotion ? box.x : withTiming(box.x, SLIDE);
+    width.value = reducedMotion ? box.width : withTiming(box.width, SLIDE);
+  }, [box.x, box.width, reducedMotion, width, x]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: width.value }));
+  return <Animated.View nativeID={id} pointerEvents="none" style={[{ backgroundColor: colors.accent, borderTopLeftRadius: 2, borderTopRightRadius: 2, bottom: 0, height, left: 0, position: 'absolute' }, style]} testID={id} />;
+}
 
 export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {}, variant = 'default', wrapClassName = null }) {
   const style = VARIANT[variant] ?? VARIANT.default;
   const wrapClass = wrapClassName ?? style.wrapClassName;
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const refs = useRef({});
+  const [boxes, setBoxes] = useState({});
+  const activeBox = boxes[active];
 
   const select = (index) => {
     const target = tabs[index];
@@ -93,23 +120,19 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
     select((next + tabs.length) % tabs.length);
   };
 
-  // `flex-1` (ancho parejo, sin scroll) se probó y se descartó (pedido
-  // real 2026-10-15, "sin afectar a mobile" + "que se adapten al ancho de
-  // su contenido") -- volvió al ancho natural por contenido.
-  //
-  // `flex-wrap` es lo que hace que un listado largo (TeamDetailScreen con 6-7
-  // tabs) baje a una segunda fila en vez de encogerse hasta cortar el label con
-  // "…", que era el estado anterior: el shrink resolvía el desborde pero
-  // dejaba las tabs ilegibles (pedido real, 2026-10-17, "los botones del tope
-  // no entran en la pantalla"). El `shrink` + `numberOfLines={1}` se quedan
-  // como red de seguridad —solo entran en juego si UNA tab no cabe ni en su
-  // propia fila—; en desktop no cambia nada, las tabs cortas siguen en una
-  // sola línea.
-  //
-  // Mobile sigue con el ScrollView horizontal, sin cambios: ahí el scroll
-  // táctil ya resuelve el desborde, y cambiar a wrap tocaría el layout de las
-  // cuatro pantallas que usan la barra sin poder verificarse en device.
-  //
+  // En ancho entran todas. En un teléfono (web angosta o app) la barra scrollea
+  // en una sola fila: partirla en dos dejaba el subrayado flotando en el medio.
+  // Ahí van sin ícono, para que entren más y la última asome cortada; y la
+  // activa se trae a la vista, así nunca se está en una pestaña que no se ve.
+  const scrolls = !isWeb || width < BREAKPOINTS.side;
+  const scrollRef = useRef(null);
+  const offsets = useRef({});
+  const reveal = (id, animated = true) => {
+    const x = offsets.current[id];
+    if (x != null) scrollRef.current?.scrollTo?.({ x: Math.max(0, x - 48), animated });
+  };
+  useEffect(() => { reveal(active); }, [active]);
+
   // Sin tooltip -- a diferencia de un botón solo-ícono, la tab YA tiene su
   // label visible; repetirlo en un tooltip no aporta nada (pedido real,
   // 2026-10-15, "no tienen sentido").
@@ -121,10 +144,17 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         accessibilityRole="tab"
         accessibilityState={{ selected: isActive }}
         aria-selected={isActive}
-        className={`flex-row items-center ${style.tabClassName} ${isWeb ? 'shrink' : ''} active:opacity-70 ${isActive ? style.activeClassName : style.inactiveClassName}`}
+        className={`flex-row items-center ${style.tabClassName} ${scrolls ? 'shrink-0' : 'shrink'} active:opacity-70 ${isActive && !activeBox ? style.activeClassName : style.inactiveClassName}`}
         focusable={isWeb}
         key={tab.id}
         nativeID={`${scope}-${tab.id}`}
+        onLayout={(event) => {
+          const { x, width: tabWidth } = event.nativeEvent.layout;
+          setBoxes((current) => (current[tab.id]?.x === x && current[tab.id]?.width === tabWidth ? current : { ...current, [tab.id]: { x, width: tabWidth } }));
+          if (!scrolls) return;
+          offsets.current[tab.id] = x;
+          if (isActive) reveal(tab.id, false);
+        }}
         // Pressable de react-native-web implementa onKeyDown (lo ve el
         // keyDownHandler de RNW); en nativo es no-op.
         onKeyDown={isWeb ? (event) => handleKeyDown(event, index) : undefined}
@@ -136,12 +166,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         tabIndex={isActive ? 0 : -1}
         testID={`${scope}-${tab.id}`}
       >
-        <View className="relative" nativeID={`${scope}-${tab.id}-icon-wrapper`} testID={`${scope}-${tab.id}-icon-wrapper`}>
-          <MaterialCommunityIcons name={tab.icon} size={style.iconSize} color={isActive ? colors.primary : colors.onSurfaceVariant} />
-          {badges[tab.id] && (
-            <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} />
-          )}
-        </View>
+        {scrolls || !tab.icon ? null : <MaterialCommunityIcons color={isActive ? colors.accent : colors.onSurfaceVariant} name={tab.icon} size={style.iconSize} />}
         <Text
           className={`${style.labelClassName} ${isActive ? style.labelActiveClassName : style.labelInactiveClassName}`}
           nativeID={`${scope}-${tab.id}-label`}
@@ -150,22 +175,29 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         >
           {tab.label}
         </Text>
+        {tab.count != null ? <Text className="text-[13px] text-muted-light dark:text-slate-400" nativeID={`${scope}-${tab.id}-count`} testID={`${scope}-${tab.id}-count`}>{tab.count}</Text> : null}
+        {badges[tab.id] ? <View accessibilityLabel="Hay novedades" className="h-2 w-2 rounded-full bg-accent-deep dark:bg-primary" nativeID={`${scope}-${tab.id}-badge`} testID={`${scope}-${tab.id}-badge`} /> : null}
       </Pressable>
     );
   };
 
-  if (!isWeb) {
+  const underline = activeBox ? <Underline box={activeBox} height={variant === 'compact' ? 2 : 3} id={`${scope}-underline`} /> : null;
+
+  if (scrolls) {
     return (
       <ScrollView
         accessibilityRole="tablist"
         className={wrapClass}
-        contentContainerClassName={`flex-row ${variant === 'compact' ? 'gap-4' : 'gap-2'}`}
+        contentContainerClassName={`flex-row ${style.gapClassName}`}
         horizontal
         nativeID={scope}
+        ref={scrollRef}
+        style={{ flexGrow: 0 }}
         showsHorizontalScrollIndicator={false}
         testID={scope}
       >
         {tabs.map((tab, index) => tabContent(tab, index))}
+        {underline}
       </ScrollView>
     );
   }
@@ -173,6 +205,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
   return (
     <View accessibilityRole="tablist" className={wrapClass} nativeID={scope} testID={scope}>
       {tabs.map((tab, index) => tabContent(tab, index))}
+      {underline}
     </View>
   );
 }

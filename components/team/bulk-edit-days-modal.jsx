@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Text } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useThemeColors } from '../../theme/colors.js';
 import { useSessions } from '../../hooks/use-sessions.js';
 import { useGroupCalendarMutations } from '../../hooks/use-group-calendar.js';
 import { useFormDirty } from '../../hooks/use-form-dirty.js';
@@ -10,6 +9,7 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { CalendarDayFields } from './calendar-day-fields.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { useCalendarActivityStore } from '../../store/calendar-activity-store.js';
+import { Button } from '../shared/button.jsx';
 
 // Modal de "editar en lote" — un solo kind/contenido aplicado a TODAS
 // las fechas seleccionadas de una (mapea directo al bulk-assign del
@@ -18,7 +18,6 @@ import { useCalendarActivityStore } from '../../store/calendar-activity-store.js
 // fecha del lote puede tener una sesión actual distinta o ninguna,
 // "mantener la actual" no tiene un significado único acá.
 export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerId, dates }) {
-  const colors = useThemeColors();
   const { sessions } = useSessions(ownerId);
   const { bulkAssign, isBulkAssigning } = useGroupCalendarMutations(groupId);
   const startActivity = useCalendarActivityStore((state) => state.startActivity);
@@ -111,7 +110,7 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
       notifySuccess();
       Toast.show({ type: 'success', text1: `${dates.length} día${dates.length === 1 ? '' : 's'} actualizados` });
       if (result.sameTeamWarnings?.length > 0) {
-        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Mismo equipo — se guardó igual.' });
+        Toast.show({ type: 'info', text1: 'Superposición con otro grupo', text2: 'Es del mismo equipo, así que se guardó igual.' });
       }
       onSuccess();
       onClose();
@@ -125,68 +124,62 @@ export function BulkEditDaysModal({ visible, onClose, onSuccess, groupId, ownerI
   return (
     <>
       <Modal animationType="fade" nativeID="bulk-edit-days-modal" onRequestClose={handleClose} testID="bulk-edit-days-modal" transparent visible={visible}>
-        <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="bulk-edit-days-modal-backdrop" onPress={handleClose} testID="bulk-edit-days-modal-backdrop">
-          <Pressable
-            className="max-h-[85%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
-            nativeID="bulk-edit-days-modal-card"
-            onPress={() => {}}
-            testID="bulk-edit-days-modal-card"
-          >
-            <Text className="mb-2 text-lg font-bold text-slate-900 dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
+        <View className="flex-1 items-center justify-center px-4" nativeID="bulk-edit-days-modal-container" testID="bulk-edit-days-modal-container">
+          <Pressable className="absolute inset-0 bg-black/50" nativeID="bulk-edit-days-modal-backdrop" onPress={handleClose} testID="bulk-edit-days-modal-backdrop" />
+          <View className="max-h-[85%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="bulk-edit-days-modal-card" testID="bulk-edit-days-modal-card">
+            <Text accessibilityRole="header" className="mb-2 text-lg font-bold text-on-light dark:text-white" nativeID="bulk-edit-days-modal-title" testID="bulk-edit-days-modal-title">
               Editar {dates.length} día{dates.length === 1 ? '' : 's'}
             </Text>
-            <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
-              Se agrega esta asignación a cada fecha elegida — lo que ya tengan cargado no se toca.
+            <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-copy" testID="bulk-edit-days-modal-copy">
+              Se agrega esta asignación a cada fecha elegida. Lo que ya tengan cargado no se toca.
             </Text>
 
+            <ScrollView keyboardShouldPersistTaps="handled" nativeID="bulk-edit-days-modal-scroll" style={{ flexGrow: 0, flexShrink: 1 }} testID="bulk-edit-days-modal-scroll">
+              <CalendarDayFields
+                currentSessionInstance={null}
+                disabled={isBulkAssigning}
+                idPrefix="bulk-edit-days"
+                isPresencial={isPresencial}
+                kind={kind}
+                onIsPresencialChange={setIsPresencial}
+                onKindChange={(v) => { setKind(v); clearError(); }}
+                onOtherNameChange={(text) => { setOtherName(text); clearError(); }}
+                onPresencialLocationChange={(v) => { setPresencialLocation(v); clearError(); }}
+                onPresencialTimeFromChange={(v) => { setPresencialTimeFrom(v); clearError(); }}
+                onPresencialTimeToChange={(v) => { setPresencialTimeTo(v); clearError(); }}
+                onSessionIdChange={(v) => { setSessionId(v); clearError(); }}
+                otherName={otherName}
+                presencialLocation={presencialLocation}
+                presencialTimeFrom={presencialTimeFrom}
+                presencialTimeTo={presencialTimeTo}
+                sessionId={sessionId}
+                sessionOptions={sessionOptions}
+              />
+            </ScrollView>
+
             {error && (
-              <Text className="mb-2 text-xs text-red-600 dark:text-red-400" nativeID="bulk-edit-days-modal-error" testID="bulk-edit-days-modal-error">{error}</Text>
+              <Text accessibilityLiveRegion="polite" className="mt-2 text-xs text-rose-700 dark:text-rose-400" nativeID="bulk-edit-days-modal-error" testID="bulk-edit-days-modal-error">{error}</Text>
             )}
 
-            <CalendarDayFields
-              currentSessionInstance={null}
-              disabled={isBulkAssigning}
-              idPrefix="bulk-edit-days"
-              isPresencial={isPresencial}
-              kind={kind}
-              onIsPresencialChange={setIsPresencial}
-              onKindChange={(v) => { setKind(v); clearError(); }}
-              onOtherNameChange={(text) => { setOtherName(text); clearError(); }}
-              onPresencialLocationChange={(v) => { setPresencialLocation(v); clearError(); }}
-              onPresencialTimeFromChange={(v) => { setPresencialTimeFrom(v); clearError(); }}
-              onPresencialTimeToChange={(v) => { setPresencialTimeTo(v); clearError(); }}
-              onSessionIdChange={(v) => { setSessionId(v); clearError(); }}
-              otherName={otherName}
-              presencialLocation={presencialLocation}
-              presencialTimeFrom={presencialTimeFrom}
-              presencialTimeTo={presencialTimeTo}
-              sessionId={sessionId}
-              sessionOptions={sessionOptions}
-            />
-
-            <Pressable
-              className={`mt-2 h-11 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${isBulkAssigning ? 'opacity-60' : ''}`}
-              disabled={isBulkAssigning}
-              nativeID="bulk-edit-days-modal-save-button"
-              onPress={handleSubmit}
-              testID="bulk-edit-days-modal-save-button"
-            >
-              {isBulkAssigning ? (
-                <ActivityIndicator color={colors.onPrimary} size="small" />
-              ) : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="bulk-edit-days-modal-save-button-label" testID="bulk-edit-days-modal-save-button-label">
-                  Guardar
-                </Text>
-              )}
-            </Pressable>
+            <View className="mt-3 flex-row gap-3" nativeID="bulk-edit-days-modal-actions" testID="bulk-edit-days-modal-actions">
+              <Button className="flex-1" disabled={isBulkAssigning} idPrefix="bulk-edit-days-modal-cancel-button" label="Cancelar" onPress={handleClose} />
+              <Button
+                className="flex-1"
+                idPrefix="bulk-edit-days-modal-save-button"
+                label="Guardar"
+                level="primary"
+                loading={isBulkAssigning}
+                onPress={handleSubmit}
+              />
+            </View>
 
             {isBulkAssigning && (
-              <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="bulk-edit-days-modal-processing-hint" testID="bulk-edit-days-modal-processing-hint">
+              <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID="bulk-edit-days-modal-processing-hint" testID="bulk-edit-days-modal-processing-hint">
                 Procesando {dates.length} día{dates.length === 1 ? '' : 's'}… puede demorar unos segundos.
               </Text>
             )}
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
 
       <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />

@@ -1,23 +1,11 @@
-// Detecta el primer logro que cambió de estado entre dos snapshots (subida
-// de nivel, o desbloqueo por primera vez de un `once`) y arma el mensaje
-// del toast. Un incremento de `counter` NO dispara toast a propósito --
-// cada ocurrencia ya se refleja como una estampa nueva en la vitrina, no
-// amerita un aviso por cada una (fuera de alcance de esta spec).
+// Aviso cuando aparece ganado un logro que no lo estaba. Sin lista anterior no hay
+// con qué comparar.
 export function buildAchievementUnlockMessage(previousList, nextList) {
   if (!previousList) return null;
-
-  for (const next of nextList) {
-    const prev = previousList.find((p) => p.id === next.id);
-    const unlockedNow = !prev?.unlockedAt && next.unlockedAt;
-    const leveledUp = next.levelName && (prev?.levelName ?? null) !== next.levelName;
-
-    if (unlockedNow || leveledUp) {
-      return {
-        text1: next.levelName ? `¡${next.levelName}!` : '¡Logro desbloqueado!',
-        text2: next.name,
-      };
-    }
-  }
-
-  return null;
+  const wasUnlocked = new Set(previousList.filter((item) => item.unlockedAt).map((item) => item.id));
+  const fresh = nextList.filter((item) => item.unlockedAt && !wasUnlocked.has(item.id));
+  if (!fresh.length) return null;
+  return fresh.length === 1
+    ? { text1: '¡Medalla nueva!', text2: fresh[0].name }
+    : { text1: `¡${fresh.length} medallas nuevas!`, text2: fresh.map((item) => item.name).join(', ') };
 }

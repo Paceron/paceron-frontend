@@ -1,10 +1,9 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Col, Row } from '../forms/fields.jsx';
-import { SectionCard } from '../forms/section-card.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { SearchablePickerField } from '../forms/searchable-picker-field.jsx';
 import { useThemeColors } from '../../theme/colors.js';
+import { Button } from '../shared/button.jsx';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 
 // Los tres selectores de la cascada Equipo → Grupo → Sesión.
@@ -48,9 +47,9 @@ export function AttendanceSelectionPanel({
   notice,
   pendingSelectionCount,
   resolvingLink = false,
+  onRetry,
 }) {
   const colors = useThemeColors();
-  const tooltipOpen = false;
   const renderSessionMeta = buildSessionMeta(idPrefix);
   const hint = resolveHint({
     resolvingLink,
@@ -69,16 +68,8 @@ export function AttendanceSelectionPanel({
   });
 
   return (
-    <View nativeID={`${idPrefix}-panel-wrapper`} style={{ zIndex: tooltipOpen ? 10 : 0 }} testID={`${idPrefix}-panel-wrapper`}>
-      <SectionCard icon="filter-variant" scope={`${idPrefix}-panel`} title="Selección" variant="nested" headerRight={
-        <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${idPrefix}-panel-tooltip`} label="Elegí equipo, grupo y sesión para cargar asistencia" wrap>
-        <Pressable nativeID={`${idPrefix}-info-icon`} testID={`${idPrefix}-info-icon`}><MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={16} /></Pressable>
-      </IconTooltip>
-    }>
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-panel-subtitle`} testID={`${idPrefix}-panel-subtitle`}>
-        Elegí el equipo, el grupo y la sesión presencial a la que le querés cargar la asistencia.
-      </Text>
-
+    <View nativeID={`${idPrefix}-panel-wrapper`} testID={`${idPrefix}-panel-wrapper`}>
+      <View className="mb-4 rounded-2xl border border-line-light bg-surface-light px-4 pb-3 pt-4 dark:border-slate-800 dark:bg-surface" nativeID={`${idPrefix}-panel`} testID={`${idPrefix}-panel`}>
       {/* Row/Col de components/forms/fields.jsx: los tres son campos
         relacionados, así que en web (>=1024px) quedan en fila y en mobile se
         apilan solos, sin una línea de código por plataforma. Es la regla de
@@ -86,7 +77,6 @@ export function AttendanceSelectionPanel({
       <Row>
         <Col>
           <SearchablePickerField
-            dense
             idPrefix={`${idPrefix}-team`}
             label="Equipo"
             loading={loadingTeams}
@@ -102,7 +92,6 @@ export function AttendanceSelectionPanel({
             // habilitarse recién cuando el anterior tenga selección") y también
             // cuando el equipo tiene grupos: un selector habilitado que abre
             // un modal vacío es un selector sin explicación.
-            dense
             disabled={!teamId || groupOptions.length === 0}
             emptyMessage="Ningún grupo coincide con lo que escribiste"
             idPrefix={`${idPrefix}-group`}
@@ -116,7 +105,6 @@ export function AttendanceSelectionPanel({
         </Col>
         <Col>
           <SearchablePickerField
-            dense
             disabled={resolvingLink || !groupId || sessionOptions.length === 0}
             emptyMessage="Ninguna sesión coincide con lo que escribiste"
             idPrefix={`${idPrefix}-session`}
@@ -138,12 +126,12 @@ export function AttendanceSelectionPanel({
       {notice ? (
         <View
           accessibilityRole="alert"
-          className="mb-3 flex-row gap-2 rounded-xl border border-green-300 bg-green-50 px-3 py-2.5 dark:border-green-900/50 dark:bg-green-950/20"
+          className="mb-3 flex-row gap-2 rounded-xl bg-rose-50 px-3 py-2.5 dark:bg-rose-500/10"
           nativeID={`${idPrefix}-notice`}
           testID={`${idPrefix}-notice`}
         >
-          <MaterialCommunityIcons color="#f59e0b" name="alert-circle-outline" size={18} />
-          <Text className="flex-1 text-sm text-green-700 dark:text-green-400" nativeID={`${idPrefix}-notice-text`} testID={`${idPrefix}-notice-text`}>
+          <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={18} />
+          <Text className="flex-1 text-sm text-rose-800 dark:text-rose-300" nativeID={`${idPrefix}-notice-text`} testID={`${idPrefix}-notice-text`}>
             {notice}
           </Text>
         </View>
@@ -154,17 +142,17 @@ export function AttendanceSelectionPanel({
         que el paso siguiente de la cascada no se puede elegir. Nunca hay dos a
         la vez, así que hay un solo nativeID y el DOM no ensucia ids. */}
       {hint ? (
-        <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-hint`} testID={`${idPrefix}-hint`}>
+        <View className="flex-row flex-wrap items-center gap-2" nativeID={`${idPrefix}-hint`} testID={`${idPrefix}-hint`}>
             <Text
-            className={`text-sm ${hint.tone === 'error' ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+            className={`text-sm ${hint.tone === 'error' ? 'text-rose-700 dark:text-rose-400' : 'text-muted-light dark:text-slate-400'}`}
             nativeID={`${idPrefix}-hint-text`}
             testID={`${idPrefix}-hint-text`}
           >
             {hint.text}
           </Text>
-          <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${idPrefix}-hint-tooltip`} label={hint.text} wrap>
-            <Pressable nativeID={`${idPrefix}-hint-icon`} testID={`${idPrefix}-hint-icon`}><MaterialCommunityIcons color={hint.tone === 'error' ? colors.error : colors.onSurfaceVariant} name={hint.tone === 'error' ? 'alert-outline' : 'information-outline'} size={16} /></Pressable>
-          </IconTooltip>
+          {hint.tone === 'error' && onRetry ? (
+            <Button icon="refresh" idPrefix={`${idPrefix}-hint-retry-button`} label="Reintentar" onPress={onRetry} size="sm" />
+          ) : null}
         </View>
       ) : null}
 
@@ -176,12 +164,12 @@ export function AttendanceSelectionPanel({
       {pendingSelectionCount > 0 ? (
         <View className="mt-3 flex-row items-center gap-2" nativeID={`${idPrefix}-pending-selection`} testID={`${idPrefix}-pending-selection`}>
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="pencil-outline" size={16} />
-          <Text className="flex-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-pending-selection-text`} testID={`${idPrefix}-pending-selection-text`}>
+          <Text className="flex-1 text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-pending-selection-text`} testID={`${idPrefix}-pending-selection-text`}>
             {`Tenés ${pendingSelectionCount} ${pendingSelectionCount === 1 ? 'corredor marcado' : 'corredores marcados'}. Si cambiás de selección, las marcas se pierden.`}
           </Text>
         </View>
       ) : null}
-    </SectionCard>
+      </View>
     </View>
   );
 }
@@ -209,7 +197,7 @@ function buildSessionMeta(idPrefix) {
 
     const metaIds = `${idPrefix}-session-option-meta-${optionKey(option.id)}`;
     return (
-      <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={metaIds} testID={metaIds}>
+      <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={metaIds} testID={metaIds}>
         {parts.join(' · ')}
       </Text>
     );
@@ -257,7 +245,7 @@ function resolveHint({
   sessionInstanceId,
 }) {
   if (teamsError) {
-    return { tone: 'error', text: 'No pudimos cargar tus equipos. Revisá la conexión y volvé a intentar.' };
+    return { tone: 'error', text: 'No pudimos cargar tus equipos. Revisá la conexión.' };
   }
   if (resolvingLink) {
     return { tone: 'neutral', text: 'Resolviendo la sesión del link…' };

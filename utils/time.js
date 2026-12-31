@@ -64,3 +64,29 @@ export function formatClock(ms) {
   if (hours > 0) return `${hours}:${pad2(minutes)}:${pad2(seconds)}`;
   return `${pad2(minutes)}:${pad2(seconds)}`;
 }
+
+// El reloj grande de la sesión en vivo: "0:07", "12:45", "1:02:45". Sin
+// centésimas: cambian más rápido de lo que se puede leer corriendo, y
+// "12:45:30" se confundía con horas.
+export function formatLiveClock(ms) {
+  const totalSeconds = Math.floor(Math.max(0, Number(ms) || 0) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = pad2(totalSeconds % 60);
+  return hours > 0 ? `${hours}:${pad2(minutes)}:${seconds}` : `${minutes}:${seconds}`;
+}
+
+// Tiempo final de una serie, con décimas: en una pasada corta importan.
+export function formatLapTime(ms) {
+  const safe = Math.max(0, Number(ms) || 0);
+  return `${formatLiveClock(safe)},${Math.floor((safe % 1000) / 100)}`;
+}
+
+// Ritmo promedio mientras se corre, en "5:12". Con menos de 50 m todavía es
+// ruido del GPS, y más lento que 30 min/km ya no es correr ni caminar.
+export function livePace(ms, meters) {
+  const distance = Number(meters);
+  if (!Number.isFinite(distance) || distance < 50 || !(ms > 0)) return null;
+  const secondsPerKm = ms / 1000 / (distance / 1000);
+  return secondsPerKm > 1800 ? null : formatLiveClock(secondsPerKm * 1000);
+}

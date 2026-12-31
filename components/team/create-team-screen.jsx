@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { FormScroll } from '../shared/form-scroll.jsx';
 import { isWeb } from '../../utils/platform.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
@@ -21,10 +20,11 @@ import { useTeamGeneralInfoForm } from '../../hooks/use-team-general-info-form.j
 import { useTeamConfiguration } from '../../hooks/use-team-configuration.js';
 import { TeamGeneralInfoFields } from './team-general-info-fields.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
+import { Reveal } from '../shared/reveal.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
+import { Button } from '../shared/button.jsx';
 
 const STEP_TITLES = { 1: 'Datos del equipo', 2: 'Grupos', 3: 'Invitar corredores' };
 const TOTAL_STEPS = 3;
@@ -34,49 +34,29 @@ const TOTAL_STEPS = 3;
 // `loading`/`disabled` solo tienen efecto real en el paso 3 (Crear, que
 // pega contra el backend) — los pasos 1/2 son navegación sync.
 function StepNav({ onBack, onNext, nextLabel, nextIcon = 'arrow-right', loading = false, disabled = false }) {
-  const colors = useThemeColors();
 
   return (
     <View className="mt-2 flex-row gap-3" nativeID="create-team-step-nav" testID="create-team-step-nav">
       {onBack && (
-        <Pressable
-          className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 hover:bg-slate-100 active:opacity-80 dark:border-slate-700 dark:hover:bg-slate-800"
-          disabled={loading}
-          nativeID="create-team-step-back-button"
-          onPress={onBack}
-          testID="create-team-step-back-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="arrow-left" size={18} />
-          <Text className="text-sm font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-200" nativeID="create-team-step-back-button-label" testID="create-team-step-back-button-label">
-            Atrás
-          </Text>
-        </Pressable>
+        <Button className="flex-1" disabled={loading} icon="arrow-left" idPrefix="create-team-step-back-button" label="Atrás" onPress={onBack} size="lg" />
       )}
-      <Pressable
-        className={`h-12 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${disabled || loading ? 'opacity-60' : ''}`}
-        disabled={disabled || loading}
-        nativeID="create-team-step-next-button"
+      <Button
+        className="flex-1"
+        disabled={disabled}
+        iconRight={nextIcon}
+        idPrefix="create-team-step-next-button"
+        label={nextLabel}
+        level="primary"
+        loading={loading}
         onPress={onNext}
-        testID="create-team-step-next-button"
-      >
-        {loading ? (
-          <ActivityIndicator color={colors.onPrimary} />
-        ) : (
-          <>
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-team-step-next-button-label" testID="create-team-step-next-button-label">
-              {nextLabel}
-            </Text>
-            <MaterialCommunityIcons color={colors.onPrimary} name={nextIcon} size={18} />
-          </>
-        )}
-      </Pressable>
+        size="lg"
+      />
     </View>
   );
 }
 
 function CreateTeamScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const { roles } = usePermissions(userId);
@@ -174,9 +154,9 @@ function CreateTeamScreenContent() {
       type: 'success',
       text1: 'Equipo creado',
       text2: result.addressWarning
-        ? 'La dirección no se pudo guardar — podés agregarla después desde Editar equipo.'
+        ? 'La dirección no se pudo guardar. Podés agregarla después desde Editar equipo.'
         : inviteFailures > 0
-          ? `${inviteFailures} de ${invitedEmails.length} invitaciones no se pudieron enviar — podés reintentar desde la pantalla de invitar.`
+          ? `${inviteFailures} de ${invitedEmails.length} invitaciones no se pudieron enviar. Podés reintentar desde Invitar corredores.`
           : undefined,
     });
 
@@ -186,31 +166,29 @@ function CreateTeamScreenContent() {
   return (
     <View className="flex-1" nativeID="create-team-screen-root" testID="create-team-screen-root">
     <PageReveal idPrefix="create-team-screen-page-reveal">
-    <ScrollView
+    <FormScroll
       nativeID="create-team-screen-scroll"
       testID="create-team-screen-scroll"
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       showsVerticalScrollIndicator={false}
     >
-      <ScreenCard nativeID="create-team-screen-container" testID="create-team-screen-container">
-        <View nativeID="create-team-screen-header" testID="create-team-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="create-team-screen-back" onPress={() => guardedClose(() => router.back())} />
-          <View nativeID="create-team-screen-title-group" testID="create-team-screen-title-group">
-            <Text
-              nativeID="create-team-screen-title"
-              testID="create-team-screen-title"
-              style={{ fontFamily: 'Orbitron_700Bold' }}
-              className="text-xl text-slate-900 dark:text-white"
-            >
-              Crear equipo
-            </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="create-team-screen-step-indicator" testID="create-team-screen-step-indicator">
-              Paso {step} de {TOTAL_STEPS} · {STEP_TITLES[step]}
-            </Text>
-          </View>
+      <ScreenCard maxWidthClassName="max-w-[880px]" nativeID="create-team-screen-container" testID="create-team-screen-container">
+        <ScreenHeader
+          backLabel="Equipos"
+          idPrefix="create-team-screen"
+          onBack={() => guardedClose(() => router.back())}
+          subtitle={`Paso ${step} de ${TOTAL_STEPS}: ${STEP_TITLES[step]}`}
+          title="Nuevo equipo"
+        />
+
+        <View className="-mt-1 mb-4 flex-row gap-1.5" nativeID="create-team-progress" testID="create-team-progress">
+          {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+            <View className={`h-1.5 flex-1 rounded-full ${index < step ? 'bg-accent-deep dark:bg-primary' : 'bg-surface-light-3 dark:bg-surface-3'}`} key={index} nativeID={`create-team-progress-${index + 1}`} testID={`create-team-progress-${index + 1}`} />
+          ))}
         </View>
 
+        <Reveal idPrefix="create-team-step-reveal" key={step}>
         {step === 1 && (
           <SectionCard icon="account-group" title="Datos del equipo" variant="nested">
             <TeamGeneralInfoFields autoFocusName={!isWeb} form={generalForm} idPrefix="create-team" maxAllowed={maxAllowed} minimumFee={minimumFee} />
@@ -221,8 +199,8 @@ function CreateTeamScreenContent() {
 
         {step === 2 && (
           <SectionCard icon="account-multiple" title="Grupos del equipo" variant="nested">
-            <Text className="mb-8 text-sm text-slate-500 dark:text-slate-400" nativeID="create-team-groups-hint" testID="create-team-groups-hint">
-              Opcional — podés omitir este paso y crear grupos más adelante.
+            <Text className="mb-8 text-sm text-muted-light dark:text-slate-400" nativeID="create-team-groups-hint" testID="create-team-groups-hint">
+              Opcional. Podés crear grupos más adelante.
             </Text>
 
             <GroupListEditor groups={groups} onChange={setGroups} onRemove={handleRemoveGroup} />
@@ -234,24 +212,13 @@ function CreateTeamScreenContent() {
         {step === 3 && (
           <>
             <SectionCard
-              headerRight={(
-                <IconTooltip idPrefix="create-team-invite-add-button-tooltip" label="Invitar corredor">
-                  <Pressable
-                    accessibilityLabel="Invitar corredor"
-                    className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
-                    nativeID="create-team-invite-add-button"
-                    onPress={() => setInviteModalVisible(true)}
-                    testID="create-team-invite-add-button"
-                  >
-                    <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={20} />
-                  </Pressable>
-                </IconTooltip>
-              )}
               icon="account-multiple-check"
               title="Corredores a invitar"
               variant="nested"
             >
               <InvitedEmailsList groups={groupsForInvite} onChange={setInvitedEmails} value={invitedEmails} />
+
+              <Button className="my-3 self-start" icon="plus" idPrefix="create-team-invite-add-button" label="Agregar corredor" level="tonal" onPress={() => setInviteModalVisible(true)} />
 
               <StepNav disabled={submitting} loading={submitting} nextIcon="check" nextLabel="Crear" onBack={() => setStep(2)} onNext={handleSubmit} />
             </SectionCard>
@@ -268,8 +235,9 @@ function CreateTeamScreenContent() {
             />
           </>
         )}
+        </Reveal>
       </ScreenCard>
-    </ScrollView>
+    </FormScroll>
     </PageReveal>
     <DiscardChangesModal onCancel={cancelDiscard} onConfirm={confirmDiscard} visible={confirmVisible} />
     </View>

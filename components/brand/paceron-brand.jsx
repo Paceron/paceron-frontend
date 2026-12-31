@@ -14,7 +14,8 @@ const SOURCES = {
   dark: require('../../assets/logo_paceron_dark_mode.png'),
 };
 
-export function PaceronBrand({ size = 18, style }) {
+// `onDark`: sobre una superficie oscura en los dos temas (la barra lateral).
+export function PaceronBrand({ size = 18, style, onDark = false }) {
   const { colorScheme } = useThemeMode();
   const height = size * 2;
   const width = height * ASPECT_RATIO;
@@ -24,7 +25,7 @@ export function PaceronBrand({ size = 18, style }) {
       accessibilityLabel="Paceron"
       nativeID="paceron-brand"
       resizeMode="contain"
-      source={colorScheme === 'dark' ? SOURCES.dark : SOURCES.light}
+      source={onDark || colorScheme === 'dark' ? SOURCES.dark : SOURCES.light}
       style={[{ width, height }, style]}
       testID="paceron-brand"
     />

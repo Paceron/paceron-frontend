@@ -22,7 +22,7 @@ export function DebugLogPanel() {
   return (
     <>
       <Pressable
-        className="absolute right-3 top-3 z-30 h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white/80 active:opacity-70 dark:border-slate-600 dark:bg-slate-800/80"
+        className="absolute left-3 top-3 z-30 h-9 w-9 items-center justify-center rounded-full border border-line-strong-light bg-white/80 active:opacity-70 dark:border-slate-600 dark:bg-slate-800/80"
         nativeID="debug-log-panel-toggle"
         onPress={() => {
           setVisible(true);
@@ -33,15 +33,15 @@ export function DebugLogPanel() {
       </Pressable>
       <Modal animationType="fade" nativeID="debug-log-panel" onRequestClose={() => setVisible(false)} testID="debug-log-panel" transparent visible={visible}>
         <Pressable className="flex-1 items-center justify-center bg-black/50 px-3" nativeID="debug-log-panel-backdrop" onPress={() => setVisible(false)} testID="debug-log-panel-backdrop">
-          <Pressable className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="debug-log-panel-card" onPress={() => {}} testID="debug-log-panel-card">
+          <Pressable className="max-h-[85%] w-full max-w-2xl rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="debug-log-panel-card" onPress={() => {}} testID="debug-log-panel-card">
             <View className="mb-2 flex-row items-center justify-between" nativeID="debug-log-panel-header" testID="debug-log-panel-header">
-              <Text className="text-base font-bold text-slate-900 dark:text-white" nativeID="debug-log-panel-title" testID="debug-log-panel-title">Log de sesión</Text>
+              <Text className="text-base font-bold text-on-light dark:text-white" nativeID="debug-log-panel-title" testID="debug-log-panel-title">Log de sesión</Text>
               <View className="flex-row gap-2" nativeID="debug-log-panel-actions" testID="debug-log-panel-actions">
-                <Pressable className="h-8 items-center justify-center rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700" nativeID="debug-log-panel-clear" onPress={clearLog} testID="debug-log-panel-clear">
-                  <Text className="text-xs font-semibold text-slate-600 dark:text-slate-300" nativeID="debug-log-panel-clear-label" testID="debug-log-panel-clear-label">Limpiar</Text>
+                <Pressable className="h-8 items-center justify-center rounded-xl border border-line-light px-3 active:opacity-70 dark:border-slate-700" nativeID="debug-log-panel-clear" onPress={clearLog} testID="debug-log-panel-clear">
+                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-300" nativeID="debug-log-panel-clear-label" testID="debug-log-panel-clear-label">Limpiar</Text>
                 </Pressable>
-                <Pressable className="h-8 items-center justify-center rounded-full bg-primary px-4 active:opacity-80" nativeID="debug-log-panel-close" onPress={() => setVisible(false)} testID="debug-log-panel-close">
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="debug-log-panel-close-label" testID="debug-log-panel-close-label">Cerrar</Text>
+                <Pressable className="h-8 items-center justify-center rounded-xl bg-primary px-4 active:bg-primary-press" nativeID="debug-log-panel-close" onPress={() => setVisible(false)} testID="debug-log-panel-close">
+                  <Text className="text-xs font-semibold text-on-primary" nativeID="debug-log-panel-close-label" testID="debug-log-panel-close-label">Cerrar</Text>
                 </Pressable>
               </View>
             </View>

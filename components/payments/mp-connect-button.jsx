@@ -13,7 +13,7 @@ import { MpConnectButtonView } from './mp-connect-button-view.jsx';
 // discontinuado el 10/12/2024) y recomienda Custom Tabs / Safari View
 // Controller. Aquel WebView es legítimo porque carga NUESTRA página del Brick,
 // sin login de MP adentro; este flujo sí tiene login.
-export function MpConnectButton({ connected, disabled, onConnected, onError, onCancel }) {
+export function MpConnectButton({ connected, disabled, onConnected, onError, onCancel, compact = false }) {
   const [loading, setLoading] = useState(false);
 
   const handlePress = async () => {
@@ -63,6 +63,6 @@ export function MpConnectButton({ connected, disabled, onConnected, onError, onC
   };
 
   return (
-    <MpConnectButtonView connected={connected} disabled={disabled} loading={loading} onPress={handlePress} />
+    <MpConnectButtonView compact={compact} connected={connected} disabled={disabled} loading={loading} onPress={handlePress} />
   );
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useThemeColors } from '../../theme/colors.js';
@@ -19,15 +20,17 @@ export function AuthField({
   success,
   trailing,
   className,
+  inputRef,
   ...textInputProps
 }) {
   const colors = useThemeColors();
+  const [focused, setFocused] = useState(false);
 
   const borderColor = error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
-    : success
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900';
+    ? 'border-rose-400 bg-rose-50 dark:border-rose-800 dark:bg-slate-900'
+    : focused || success
+    ? 'border-accent-deep dark:border-primary bg-surface-light dark:bg-slate-900'
+    : 'border-line-strong-light bg-surface-light dark:border-slate-700 dark:bg-slate-900';
 
   return (
     // El margen va en el View interno, no en el Animated.View de afuera:
@@ -37,16 +40,29 @@ export function AuthField({
     // className genera un valor en el DOM sin efecto visual real). El
     // Animated.View de acá solo existe para el `layout` de la animación.
     <Animated.View layout={LinearTransition.duration(200)} nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
-      <View className={`${className ?? 'mb-4'} rounded-xl bg-slate-200/50 px-4 pb-2.5 pt-2.5 dark:bg-slate-800/50`} nativeID={`${idPrefix}-box`} testID={`${idPrefix}-box`}>
-        <Text className="mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
+      <View className={`${className ?? 'mb-4'} `} nativeID={`${idPrefix}-box`} testID={`${idPrefix}-box`}>
+        <Text className="mb-1.5 text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
           {label}
         </Text>
-        <View className={`h-12 flex-row items-center rounded-xl border ${borderColor}`} nativeID={`${idPrefix}-field-wrapper`} testID={`${idPrefix}-field-wrapper`}>
+        <View
+          className={`h-12 flex-row items-center rounded-xl border ${borderColor}`}
+          nativeID={`${idPrefix}-field-wrapper`}
+          // El anillo rodea la caja, no el texto de adentro, y no mueve nada.
+          style={focused ? { boxShadow: `0 0 0 2px ${error ? colors.error : colors.accent}40` } : undefined}
+          testID={`${idPrefix}-field-wrapper`}
+        >
           <TextInput
-            className="flex-1 px-4 text-sm text-slate-900 dark:text-white outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            onBlur={onBlur}
+            accessibilityLabel={label}
+            aria-invalid={error ? true : undefined}
+            className="h-full flex-1 px-4 text-[15px] text-on-light outline-none dark:text-white"
+            onBlur={(event) => {
+              setFocused(false);
+              onBlur?.(event);
+            }}
+            onFocus={() => setFocused(true)}
             onChangeText={onChangeText}
             placeholderTextColor={colors.onSurfaceVariant}
+            ref={inputRef}
             value={value}
             nativeID={`${idPrefix}-input`}
             testID={`${idPrefix}-input`}
@@ -56,7 +72,7 @@ export function AuthField({
         </View>
         {error && (
           <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} nativeID={`${idPrefix}-error-row`} testID={`${idPrefix}-error-row`}>
-            <Text className="pt-1.5 text-xs text-red-600 dark:text-red-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
+            <Text accessibilityLiveRegion="polite" className="pt-1.5 text-[13px] text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>
               {error}
             </Text>
           </Animated.View>

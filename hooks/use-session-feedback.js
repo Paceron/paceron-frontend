@@ -28,7 +28,7 @@ export function useSessionFeedback(sessionInstanceId, athleteUserId, enabled = t
     // o, en dev, por un `make demo-restore` que lo vacía en el backend.
     staleTime: 0,
   });
-  return { groups: query.data ?? [], loading: query.isFetching, refetch: query.refetch };
+  return { groups: query.data ?? [], loading: query.isFetching, error: query.error ?? null, refetch: query.refetch };
 }
 
 const findFeedbackId = (groups, exerciseId, setNumber) => {

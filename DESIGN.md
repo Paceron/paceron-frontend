@@ -116,7 +116,7 @@ components:
 
 # Design System: Paceron
 
-> **Estado: dirección acordada para migrar, no descripción exacta del código de hoy.** Donde la app todavía difiere está anotado en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md) y se ve aplicado en la dirección **Paceron** de los [mockups](docs/superpowers/mockups/2026-12-01-home-modernization/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
+> **Estado: aplicado en la app.** Lo que falta está en [Pendiente de migrar](#pendiente-de-migrar). Sale de la [revisión de las tres direcciones](docs/superpowers/reviews/2026-12-24-design-directions/README.md) y se ve aplicado en la dirección **Paceron** de los [mockups](docs/superpowers/mockups/2026-12-01-home-modernization/README.md). Ante una contradicción con `docs/STYLE_CONTRACT.md`, manda este documento.
 
 ## Overview
 
@@ -160,6 +160,12 @@ Neutros con sesgo verde en claro, azul tinta en oscuro, y una sola lima de marca
 
 ### Grupos
 Cada grupo tiene un color fijo (`group-1` a `group-4`) en todas las pantallas: un cuadradito delante del nombre, o su tinte en el avatar y el calendario. Ninguno es verde, ámbar ni rojo, para que un grupo no parezca un estado.
+
+### Etapas de una sesión
+Entrada en calor en naranja, ejercicio principal en el verde de la marca y vuelta a la calma en azul (`SESSION_ROLE_META`), en el catálogo, los planes y lo que ve el corredor. El ícono sigue diciendo el tipo de ejercicio. El naranja nunca va en una etiqueta de estado, para que no se lea como advertencia.
+
+### Medallas
+Bronce, plata y oro son la única excepción a la paleta: van solo dentro de una medalla o una copa (`achievements/medal.jsx`), siempre sobre el verde o en gris si falta ganarla. Un día de racha sin completar es ámbar, nunca rojo.
 
 ### Modo administración
 - **Índigo** (`admin`): franja que avisa que se está en modo administración. Su tinte marca la sección y la fila elegidas. No se usa fuera de ese modo, y adentro la acción principal sigue siendo lima.
@@ -211,15 +217,18 @@ El ancho máximo del contenido es 1280 px, con márgenes de 16 px. El corte entr
 - **Calendario:** el detalle del día acompaña al mes en 1280 y va debajo en angosto, sin modal. Una cancelada queda visible y tachada.
 - **Registro** (asistencia): primero lo que falta, y los cambios sin guardar en una barra fija al pie con su botón.
 - **Listas de gestión** (corredores, pagos, historial): búsqueda y filtros en una línea, tabla en ancho. Si varias filas comparten fecha, se escribe una sola vez.
-- **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo.
+- **Finanzas:** cobrado, adeudado y rechazado en el bloque de color; tabla de cobros a la izquierda y lo que falta cobrar a la derecha. Lo vencido en ámbar, lo rechazado en rojo. En Suscripciones, el corredor ve primero lo que tiene que pagar y el entrenador su plan al costado de sus equipos.
+- **Mi progreso:** la racha con sus tres meses en el bloque verde, después volumen por semana, marcas y la medalla más cercana. Una medalla que falta dice cuánto falta, no solo que está bloqueada.
+- **Notificaciones:** arriba lo que espera una respuesta, con su acción; abajo los avisos por cercanía (Hoy, Ayer, Esta semana, Antes). Se puede mirar lo del otro rol sin cambiar de rol.
 - **Grupos:** una card a lo ancho por grupo, con cuatro datos y sus corredores ordenados del que menos cumple al que más.
 - **Competencias:** la estructura de lista y detalle. El corredor ve primero su puesto y cuánto le falta para el de arriba; el entrenador, el avance del plazo o el trazado. Participantes, ranking e intentos van en una sola lista.
 - **Perfil:** pagos y plan en una franja, datos por tema y las bajas al final, en renglones.
-- **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión se reconoce por el color de su ejercicio principal.
+- **Lista y detalle** (planes, sesiones, ejercicios): lista con scroll propio y detalle fijo en 1280; en 390, tocar abre otra pantalla. Lo elegido abre con el bloque verde, su nombre y sus acciones. Un plan se ve por semanas y una sesión, por un bloque de color por etapa.
 - **Constructor** (plan, sesión): catálogo, lista armada y vista previa. Conserva el arrastre actual ([guía](docs/DRAG_AND_DROP_GUIDE.md)).
 - **Análisis:** KPIs y gráficos en una sola vista, sin subpestañas. Los filtros arrancan cerrados y muestran cuántos hay aplicados. El entrenador ve al costado a quienes tienen menor cumplimiento, con acceso al listado completo. Los cinco ejes del perfil van en un radar, para ver la forma, y en barras con su dato crudo.
 - **Conversación** (asistente, soporte): listado al costado en 1280 y en pantalla aparte en angosto. Texto a 720 px de ancho como máximo. Si la respuesta tarda, se muestra el tiempo y se puede cancelar; si falla, la pregunta no se pierde.
 - **Módulo con muchas secciones** (administración): menú lateral agrupado en ancho y selector en angosto. Más de seis pestañas no van en una barra.
+- **Portada e ingreso:** la excepción a la escasez de color. La firma es una pista vista de arriba con tres corredores a distinto ritmo (`TrackField`) sobre el verde de la dirección; la portada suma una franja lima entera para quien corre. Cada tramo entra al asomar y se va al salir de la vista (`components/home/landing/stage.jsx`), con muestras de la app en lugar de íconos con texto. Ingreso, registro y recuperación comparten `AuthShell`: la pista al costado en ancho y como franja en el teléfono. El registro va en tres pasos.
 - **Sesión en vivo** (solo app nativa): una pantalla sin scroll, controles de 72 px al alcance del pulgar, mapa y series en hojas.
 
 Separación: 8 a 12 px dentro de un grupo, 16 px dentro de una card, 20 a 24 px entre secciones.
@@ -280,7 +289,7 @@ La pantalla **Sistema visual** de los mockups los muestra todos, con cada estado
 - **Estado:** punto y texto si es normal, con fondo si pide atención.
 
 ### Cards
-`SectionCard` para secciones, con sus variantes `warning` y `rose` para avisos. `StatTile` para un número con su rótulo.
+`SectionCard` para secciones, con sus variantes `warning` y `rose` para avisos. `FigureStrip` para una o varias cifras con su rótulo.
 
 ### Tabs
 `TabBar`: texto con subrayado de 3 px en la activa, sin caja, para que no parezcan botones. Para elegir entre dos o tres opciones del mismo dato (Bruto/Neto, Presencial/Asíncrona), control segmentado. No más de dos niveles.
@@ -303,8 +312,12 @@ Compacta, cada ícono muestra su nombre con el mouse o el teclado. Notificacione
 ### Estados
 Toda vista con datos define cuatro: cargando (`Skeleton`), vacío (con la acción que lo resuelve), error (`ErrorState`, con reintento) y con datos.
 
+**Esperas.** La silueta de carga tiene la forma de lo que viene (`skeleton.jsx`). Si ya había algo en pantalla, se deja atenuado con una línea que avanza (`updating-region.jsx`), nunca un velo encima. No se dice "no tenés nada" hasta saberlo. Una foto aparece sobre las iniciales, sin hueco (`photo-layer.jsx`).
+
 ### Motion
-De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-motion`.
+De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-motion`. La portada puede llegar a 800 ms en sus escenas y tiene una animación continua, la pista; ninguna otra pantalla.
+
+Cambiar de rol es cambiar de andarivel: el color del rol nuevo entra desde su lado, dice quién sos ahora y sigue de largo (`role-switch-overlay.jsx`, cerca de un segundo).
 
 ## Do's and Don'ts
 
@@ -325,17 +338,12 @@ De 200 a 350 ms, solo opacidad y transformación. Se apaga con `prefers-reduced-
 
 ## Pendiente de migrar
 
-| Tema | Hoy en la app | Destino |
-|---|---|---|
-| Fondo claro | `paper: #cbd5e1`; el texto secundario (`slate-500`) da 3,21:1 | `#eaece6` con `muted-light`: 5,73:1 |
-| Botones | píldora, dos niveles y estados por opacidad | 12 px, siete niveles y estados por tono |
-| Pestañas | caja con tinte | subrayado |
-| Grupos | sin color propio | color fijo por grupo |
-| Neutros claros | `white` y escala `slate` | `surface-light*`, `text-light`, `muted-light` |
-| Íconos lima en claro | `colors.primary` en cards, tiles y pestañas | `accent-deep` |
-| Textos chicos | `text-[10px]` y `text-[9px]` en más de 70 usos | 11 px o más |
-| Sombras | en contenido que no flota | solo en lo que flota |
-| Cifras tabulares | casi sin uso | KPIs, montos, tiempos y tablas |
-| Contrato de estilos | `docs/STYLE_CONTRACT.md` con hex viejos | reemplazado por este documento |
+La app ya usa esta dirección en todas las pantallas. Queda abierto:
 
-Orden sugerido: tokens, Inicio, corredores, rendimiento, sesión en vivo y el resto. Una pantalla por PR.
+| Tema | Estado |
+|---|---|
+| Prueba en dispositivo | sesión en vivo, arrastre de ejercicios, mapas y pago |
+| Administración | Soporte y Términos muestran un aviso hasta que existan sus pantallas |
+| Contrato de estilos | `docs/STYLE_CONTRACT.md` quedó reemplazado por este documento |
+
+Estado por etapa: [plan](docs/superpowers/plans/2026-12-30-paceron-redesign.md).

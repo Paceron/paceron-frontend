@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
 import { useSessionMutations } from '../../hooks/use-sessions.js';
@@ -16,16 +14,18 @@ import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SessionDragProvider, DragGhost } from './session-drag-and-drop.jsx';
 import { SessionFormBody } from './session-form-body.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { Button } from '../shared/button.jsx';
 
 function CreateSessionScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { exercises: catalogExercises, loading: catalogLoading } = useExercises(userId);
   const { createSession } = useSessionMutations();
+  const wide = useContentIsWide();
   const [submitting, setSubmitting] = useState(false);
 
   const form = useSessionForm({ ownerId: userId, catalogExercises });
@@ -51,18 +51,21 @@ function CreateSessionScreenContent() {
     bypassGuard(() => router.back());
   };
 
+  const submit = <Button className={wide ? '' : 'mb-4 mt-2'} icon="check" idPrefix="create-session-screen-save-button" label="Crear sesión" level="primary" loading={submitting} onPress={handleSubmit} size={wide ? 'md' : 'lg'} />;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SessionDragProvider>
         <PageReveal idPrefix="create-session-screen-page-reveal">
         <View className="flex-1 bg-paper px-4 pt-8 dark:bg-ink" nativeID="create-session-screen-root" testID="create-session-screen-root">
-          <ScreenCard nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
-            <View className="mb-4 flex-row items-center gap-2" nativeID="create-session-screen-header" testID="create-session-screen-header">
-              <ScreenBackButton idPrefix="create-session-screen-back" onPress={() => guardedClose(() => router.back())} />
-              <Text className="text-xl text-slate-900 dark:text-white" nativeID="create-session-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="create-session-screen-title">
-                Nueva sesión
-              </Text>
-            </View>
+          <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="create-session-screen-container" style={{ flex: 1 }} testID="create-session-screen-container">
+            <ScreenHeader
+            actions={wide ? <><Button disabled={submitting} idPrefix="create-session-screen-cancel-button" label="Cancelar" onPress={() => guardedClose(() => router.back())} />{submit}</> : null}
+              backLabel="Catálogo"
+              idPrefix="create-session-screen"
+              onBack={() => guardedClose(() => router.back())}
+              title="Nueva sesión"
+            />
 
             <SessionFormBody
               catalogExercises={catalogExercises}
@@ -82,25 +85,7 @@ function CreateSessionScreenContent() {
               onSetName={form.setName}
               visible
             />
-
-            <Pressable
-              className={`mb-4 mt-2 h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary hover:opacity-90 active:opacity-80 ${submitting ? 'opacity-60' : ''}`}
-              disabled={submitting}
-              nativeID="create-session-screen-save-button"
-              onPress={handleSubmit}
-              testID="create-session-screen-save-button"
-            >
-              {submitting ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <>
-                  <MaterialCommunityIcons color={colors.onPrimary} name="check" size={18} />
-                  <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="create-session-screen-save-button-label" testID="create-session-screen-save-button-label">
-                    Crear sesión
-                  </Text>
-                </>
-              )}
-            </Pressable>
+          {wide ? null : submit}
           </ScreenCard>
         </View>
         </PageReveal>

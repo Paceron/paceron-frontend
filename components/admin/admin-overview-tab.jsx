@@ -1,50 +1,24 @@
-import { View } from 'react-native';
-import { SectionCard } from '../forms/section-card.jsx';
 import { SkeletonBlock } from '../shared/skeleton.jsx';
-import { StatTile } from '../shared/stat-tile.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { FigureStrip } from '../shared/figure-strip.jsx';
 import { useOperationalSummary } from '../../hooks/use-admin-operations.js';
 import { useAdminPanelTabStore } from '../../store/admin-panel-tab-store.js';
 
-// Panel principal (tab por defecto): KPIs de salud de plataforma que YA se
-// pueden calcular sin depender de Soporte (Fase 8) o Finanzas globales
-// (Fase 6) -- "tickets abiertos"/"cobrado del mes" quedan afuera a
-// propósito (ver GET /admin/operational-summary del backend). Mismo
-// componente (`StatTile`) para los 4 tiles -- contiguos, mismo tamaño.
+// Salud de la plataforma, con lo que ya devuelve GET /admin/operational-summary.
 export function AdminOverviewTab() {
-  const { summary, loading } = useOperationalSummary();
+  const { summary, loading, error, refetch } = useOperationalSummary();
   const setActiveTab = useAdminPanelTabStore((s) => s.setActiveTab);
-
+  if (loading) return <SkeletonBlock height={104} nativeID="admin-overview-loading" rounded="rounded-2xl" testID="admin-overview-loading" width="100%" />;
+  if (error || !summary) return <ErrorState idPrefix="admin-overview-error" message="No pudimos cargar el resumen." onRetry={refetch} />;
   return (
-    <SectionCard icon="view-dashboard-outline" scope="admin-overview" title="Panel principal">
-      {loading ? (
-        <View className="flex-row gap-3" nativeID="admin-overview-loading" testID="admin-overview-loading">
-          {[0, 1, 2, 3].map((i) => (
-            <SkeletonBlock key={i} height={96} nativeID={`admin-overview-skeleton-${i}`} rounded="rounded-2xl" testID={`admin-overview-skeleton-${i}`} />
-          ))}
-        </View>
-      ) : (
-        <View className="flex-row gap-3" nativeID="admin-overview-tiles" testID="admin-overview-tiles">
-          <StatTile
-            actionHint="Ver"
-            hint={`Ventana de ${summary?.windowMinutes ?? 5} min`}
-            icon="account-check-outline"
-            idPrefix="admin-overview"
-            label="Conectados ahora"
-            onPress={() => setActiveTab('operations')}
-            value={summary?.usersOnline ?? 0}
-          />
-          <StatTile icon="account-plus-outline" idPrefix="admin-overview" label="Altas hoy" value={summary?.signupsToday ?? 0} />
-          <StatTile icon="calendar-week" idPrefix="admin-overview" label="Altas esta semana" value={summary?.signupsThisWeek ?? 0} />
-          <StatTile
-            actionHint="Ver"
-            icon="run-fast"
-            idPrefix="admin-overview"
-            label="Sesiones en vivo"
-            onPress={() => setActiveTab('operations')}
-            value={summary?.liveSessions ?? 0}
-          />
-        </View>
-      )}
-    </SectionCard>
+    <FigureStrip
+      emphasis
+      idPrefix="admin-overview"
+      items={[
+        { id: 'online', label: 'Conectados ahora', value: summary.usersOnline, detail: `En los últimos ${summary.windowMinutes} min`, onPress: () => setActiveTab('operations') },
+        { id: 'live', label: 'Sesiones en vivo', value: summary.liveSessions },
+        { id: 'signups-week', label: 'Altas esta semana', value: summary.signupsThisWeek, detail: `${summary.signupsToday} hoy` },
+      ]}
+    />
   );
 }

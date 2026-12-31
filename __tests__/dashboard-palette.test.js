@@ -3,8 +3,6 @@ import {
   describePalette,
   resolvePaletteCase,
   resolvePrimaryMetric,
-  resolveRankingMetric,
-  toRankingItems,
 } from '../utils/dashboard-palette.js';
 
 const units = {
@@ -149,35 +147,3 @@ describe('resolvePrimaryMetric', () => {
   });
 });
 
-describe('resolveRankingMetric', () => {
-  test('en B el mejor valor es el menor, así que el orden es ascendente', () => {
-    expect(resolveRankingMetric(PALETTE_CASES.withoutTarget)).toEqual({ key: 'best_time_ms', unitKey: 'best_time', sort: 'asc' });
-  });
-
-  test('en A manda el ritmo, y en A reducido la distancia', () => {
-    expect(resolveRankingMetric(PALETTE_CASES.withTarget)).toEqual({ key: 'mean_speed_kph', unitKey: 'speed', sort: 'desc' });
-    expect(resolveRankingMetric(PALETTE_CASES.reducedTarget)).toEqual({ key: 'total_distance_m', unitKey: 'distance', sort: 'desc' });
-  });
-});
-
-describe('toRankingItems', () => {
-  const metric = resolveRankingMetric(PALETTE_CASES.withTarget);
-
-  test('arma una fila por corredor con la magnitud del caso', () => {
-    expect(toRankingItems([
-      { athlete_user_id: 101, name: 'Lucía', surname: 'Fernández', mean_speed_kph: 16.2 },
-      { athlete_user_id: 102, name: 'Martín', surname: 'Gómez', mean_speed_kph: 15.4 },
-    ], metric)).toEqual([
-      { id: 101, label: 'Lucía Fernández', value: 16.2 },
-      { id: 102, label: 'Martín Gómez', value: 15.4 },
-    ]);
-  });
-
-  test('sin ese dato la fila conserva el null en vez de poner 0', () => {
-    expect(toRankingItems([{ athlete_user_id: 7, name: 'Sin ritmo' }], metric)[0].value).toBeNull();
-  });
-
-  test('sin series no tira', () => {
-    expect(toRankingItems(undefined, metric)).toEqual([]);
-  });
-});

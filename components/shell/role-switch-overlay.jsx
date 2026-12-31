@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
-import Animated, { Easing, interpolateColor, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Text } from 'react-native';
+import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useRouter, usePathname } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/auth-store.js';
 
-// admin no es un rol del toggle runner/trainer (ver store/auth-store.js,
-// enterAdminMode/exitAdminMode) — es un tercer destino que esta misma
-// animación reusa tal cual, índigo para distinguirlo de los dos colores de
-// negocio sin competir con ninguno.
-const COLOR_BY_ROLE = { runner: '#8cc63e', trainer: '#f59e0b', admin: '#4f46e5' };
-const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle', admin: 'shield-crown-outline' };
+// `place` es el andarivel de cada uno, en el mismo orden que el selector: así el
+// panel entra desde el lado hacia el que se está cambiando y sale por el otro.
+const ROLES = {
+  runner: { background: '#8cc63e', icon: 'run-fast', ink: '#111518', lane: '#12402b', name: 'Corredor', place: 0 },
+  trainer: { background: '#12402b', icon: 'whistle', ink: '#f3faf5', lane: '#8cc63e', name: 'Entrenador', place: 1 },
+  admin: { background: '#312e81', icon: 'shield-crown-outline', ink: '#ffffff', lane: '#a5b4fc', name: 'Administración', place: 2 },
+};
 
 // Pantallas cuyo contenido se adapta al rol activo en vez de romperse —
 // quedarse ahí al cambiar de rol en vez de mandar a home. El resto
@@ -25,76 +27,105 @@ const ICON_BY_ROLE = { runner: 'run-fast', trainer: 'whistle', admin: 'shield-cr
 // vez de este switch, mismo criterio que RequireRole.
 const SHARED_ROLE_SCREENS = ['/', '/notifications', '/profile', '/profile/edit', '/settings'];
 
-const FADE_MS = 150;
-const TOTAL_MS = 1000;
+const IN_MS = 260;
+const HOLD_MS = 420;
+const OUT_MS = 300;
+const REDUCED_MS = 450;
+const RINGS = [170, 310, 460];
+const FILL = { bottom: 0, left: 0, position: 'absolute', right: 0, top: 0 };
 
-// Fullscreen breve al alternar entre corredor/entrenador (switchRole). El
-// fondo pasa del color del rol actual al del rol destino, con los íconos de
-// ambos roles en cross-fade sobre la misma ventana. Sin texto — solo color
-// + ícono, ~1s en total. Montado a nivel global (app/_layout.jsx). No navega
-// si el usuario ya está en una de SHARED_ROLE_SCREENS.
+function Ring({ size, color, progress, index }) {
+  const style = useAnimatedStyle(() => {
+    const p = Math.min(1, Math.max(0, progress.value * 1.5 - index * 0.2));
+    return { opacity: 0.45 * p * (1 - index * 0.22), transform: [{ scale: 0.55 + p * 0.45 }] };
+  });
+  return <Animated.View nativeID={`role-switch-overlay-ring-${index}`} style={[{ borderColor: color, borderRadius: size / 2, borderWidth: 2, height: size, position: 'absolute', width: size }, style]} testID={`role-switch-overlay-ring-${index}`} />;
+}
+
+// Cambiar de rol es cambiar de andarivel: el color del rol nuevo entra desde su
+// lado, dice quién sos ahora y sigue de largo. Navega con la pantalla ya tapada,
+// así el cambio de contenido no se ve a medias. Montado en app/_layout.jsx.
 export function RoleSwitchOverlay() {
   const router = useRouter();
   const pathname = usePathname();
   const animating = useAuthStore((s) => s.roleSwitchAnimating);
   const clearRoleSwitchAnimation = useAuthStore((s) => s.clearRoleSwitchAnimation);
   const [content, setContent] = useState(null);
-
-  const opacity = useSharedValue(0);
-  const progress = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
+  // 0 afuera, 1 cubriendo, 2 salió por el otro lado.
+  const travel = useSharedValue(0);
+  const edge = useSharedValue(0);
+  const enter = useSharedValue(0);
 
   useEffect(() => {
-    if (!animating) return;
-
+    if (!animating) return undefined;
     setContent(animating);
-    // targetRoute: '/' para switchRole (no lo manda, el default cubre el
-    // comportamiento de siempre) y '/admin'/'/' para entrar/salir del modo
-    // admin (ver enterAdminMode/exitAdminMode en auth-store.js). Un destino
-    // explícito igual respeta SHARED_ROLE_SCREENS solo cuando ES '/' — el
-    // modo admin siempre navega, nunca "se adapta" a la pantalla actual.
-    const targetRoute = animating.targetRoute ?? '/';
-    if (targetRoute !== '/' || !SHARED_ROLE_SCREENS.includes(pathname)) router.replace(targetRoute);
+    // switchRole no manda destino: vale el Inicio, salvo en las pantallas que se
+    // adaptan al rol. El modo administración siempre navega.
+    const target = animating.targetRoute ?? '/';
+    const go = () => {
+      if (target !== '/' || !SHARED_ROLE_SCREENS.includes(pathname)) router.replace(target);
+    };
+    const finish = () => {
+      setContent(null);
+      clearRoleSwitchAnimation();
+    };
 
-    progress.value = 0;
-    opacity.value = withTiming(1, { duration: FADE_MS, easing: Easing.out(Easing.cubic) });
-    progress.value = withTiming(1, { duration: TOTAL_MS - FADE_MS * 2, easing: Easing.inOut(Easing.cubic) });
+    if (reducedMotion) {
+      travel.value = 1;
+      edge.value = 1;
+      enter.value = 1;
+      go();
+      const timer = setTimeout(finish, REDUCED_MS);
+      return () => clearTimeout(timer);
+    }
 
-    const hideTimer = setTimeout(() => {
-      opacity.value = withTiming(0, { duration: FADE_MS, easing: Easing.in(Easing.cubic) }, (finished) => {
-        if (finished) runOnJS(clearRoleSwitchAnimation)();
+    travel.value = 0;
+    edge.value = 0;
+    enter.value = 0;
+    edge.value = withTiming(1, { duration: IN_MS - 40, easing: Easing.out(Easing.cubic) });
+    travel.value = withDelay(40, withTiming(1, { duration: IN_MS, easing: Easing.out(Easing.cubic) }));
+    enter.value = withDelay(120, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }));
+    const goTimer = setTimeout(go, IN_MS + 60);
+    const outTimer = setTimeout(() => {
+      edge.value = withTiming(2, { duration: OUT_MS + 50, easing: Easing.inOut(Easing.cubic) });
+      travel.value = withTiming(2, { duration: OUT_MS, easing: Easing.inOut(Easing.cubic) }, (done) => {
+        if (done) runOnJS(finish)();
       });
-    }, TOTAL_MS - FADE_MS);
-
-    return () => clearTimeout(hideTimer);
+    }, IN_MS + HOLD_MS);
+    return () => {
+      clearTimeout(goTimer);
+      clearTimeout(outTimer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animating]);
 
-  const containerStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    backgroundColor: content
-      ? interpolateColor(progress.value, [0, 1], [COLOR_BY_ROLE[content.from], COLOR_BY_ROLE[content.to]])
-      : 'transparent',
-  }));
+  const to = content ? ROLES[content.to] : null;
+  const from = content ? ROLES[content.from] : null;
+  const side = to && from && to.place < from.place ? -1 : 1;
 
-  const fromIconStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
-  const toIconStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const panel = useAnimatedStyle(() => ({ transform: [{ translateX: `${interpolate(travel.value, [0, 1, 2], [101, 0, -101]) * side}%` }] }));
+  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: `${interpolate(edge.value, [0, 1, 2], [101, 0, -101]) * side}%` }] }));
+  const oldIcon = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, enter.value * 2), transform: [{ translateX: -70 * side * enter.value }] }));
+  const newIcon = useAnimatedStyle(() => ({ opacity: Math.max(0, enter.value * 2 - 0.6), transform: [{ translateX: 70 * side * (1 - enter.value) }] }));
+  const label = useAnimatedStyle(() => ({ opacity: Math.max(0, enter.value * 2 - 1), transform: [{ translateY: 14 * (1 - enter.value) }] }));
 
-  if (!content) return null;
+  if (!to || !from) return null;
 
   return (
-    <Animated.View
-      nativeID="role-switch-overlay"
-      style={[
-        { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 100, alignItems: 'center', justifyContent: 'center', pointerEvents: animating ? 'auto' : 'none' },
-        containerStyle,
-      ]}
-      testID="role-switch-overlay"
-    >
-      <Animated.View nativeID="role-switch-overlay-from-icon" style={[{ position: 'absolute' }, fromIconStyle]} testID="role-switch-overlay-from-icon">
-        <MaterialCommunityIcons color="#ffffff" name={ICON_BY_ROLE[content.from]} size={72} />
-      </Animated.View>
-      <Animated.View nativeID="role-switch-overlay-to-icon" style={toIconStyle} testID="role-switch-overlay-to-icon">
-        <MaterialCommunityIcons color="#ffffff" name={ICON_BY_ROLE[content.to]} size={72} />
+    <Animated.View accessibilityLabel={`Ahora estás como ${to.name}`} accessibilityLiveRegion="polite" nativeID="role-switch-overlay" style={{ ...FILL, overflow: 'hidden', pointerEvents: animating ? 'auto' : 'none', zIndex: 100 }} testID="role-switch-overlay">
+      <Animated.View nativeID="role-switch-overlay-strip" style={[{ ...FILL, backgroundColor: to.lane }, strip]} testID="role-switch-overlay-strip" />
+      <Animated.View nativeID="role-switch-overlay-panel" style={[{ ...FILL, alignItems: 'center', backgroundColor: to.background, justifyContent: 'center' }, panel]} testID="role-switch-overlay-panel">
+        {RINGS.map((size, index) => <Ring color={to.lane} index={index} key={size} progress={enter} size={size} />)}
+        <Animated.View nativeID="role-switch-overlay-from-icon" style={[{ position: 'absolute' }, oldIcon]} testID="role-switch-overlay-from-icon">
+          <MaterialCommunityIcons color={to.ink} name={from.icon} size={64} />
+        </Animated.View>
+        <Animated.View nativeID="role-switch-overlay-to-icon" style={newIcon} testID="role-switch-overlay-to-icon">
+          <MaterialCommunityIcons color={to.ink} name={to.icon} size={72} />
+        </Animated.View>
+        <Animated.View nativeID="role-switch-overlay-label-slot" style={[{ marginTop: 232, position: 'absolute' }, label]} testID="role-switch-overlay-label-slot">
+          <Text className="text-2xl" nativeID="role-switch-overlay-label" style={{ color: to.ink, fontFamily: 'Orbitron_700Bold' }} testID="role-switch-overlay-label">{to.name}</Text>
+        </Animated.View>
       </Animated.View>
     </Animated.View>
   );

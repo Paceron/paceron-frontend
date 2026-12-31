@@ -1,4 +1,5 @@
 import {
+  mockRecordRunnerSession,
   __resetRunnerSessionMock,
   __seedRunnerSession,
   __countFinishedRunnerSessionsByCompetition,
@@ -184,5 +185,15 @@ describe('__seedRunnerSession', () => {
     const res = await mockGetRunnerSession(7, 3);
     expect(res.data.id).toBe(row.id);
     expect(res.data.status).toBe('finished');
+  });
+});
+
+describe('mockRecordRunnerSession', () => {
+  test('guarda la sesión entera y repetirla no duplica', async () => {
+    const body = { athlete_user_id: 77, start_date: '2026-12-31T10:00:00Z', status: 'finished', report_source: 'corredor', session_date: '2026-12-31', sets: [{ exercise_instance_id: 5, set_number: 1, completion_status: 'completed', points: [{ order: 0 }, { order: 1 }] }] };
+    const first = await mockRecordRunnerSession(5551, body);
+    expect(first.data).toMatchObject({ runner_session: { status: 'finished' }, sets_created: 1, points_created: 2 });
+    const second = await mockRecordRunnerSession(5551, body);
+    expect(second.data).toMatchObject({ sets_created: 0, sets_skipped: 1, points_created: 0, points_skipped: 2 });
   });
 });

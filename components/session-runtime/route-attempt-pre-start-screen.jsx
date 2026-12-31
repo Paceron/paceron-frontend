@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Text, View } from 'react-native';
+import { Button } from '../shared/button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useLiveSessionStore } from '../../store/live-session-store.js';
@@ -25,7 +24,6 @@ import { RouteMapPreview } from '../team/route-map-preview';
 import { CompetitionRankingModal } from '../team/competition-ranking-modal.jsx';
 import { logDebug } from '../../utils/debug-log.js';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 // Pre-start dedicado de un intento de competencia por trayectoria (Spec
 // 4c probó en dispositivo que el pre-start genérico, session-pre-start-
@@ -35,7 +33,6 @@ import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 // type='metric' siguen por ese camino.
 function RouteAttemptPreStartScreenContent() {
   const router = useRouter();
-  const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
   const setPendingSession = useSessionRuntimeStore((s) => s.setPendingSession);
@@ -150,22 +147,6 @@ function RouteAttemptPreStartScreenContent() {
   const playState = gpsPermissionGranted == null || starting || waitingForFix || sessionInstanceLoading
     ? 'loading'
     : canPlay ? 'ready' : 'blocked';
-  const playReady = playState === 'ready';
-
-  // Mismo patrón que ConnectionBanner/ParticipantMarker en
-  // trainer-session-live-screen.jsx -- withRepeat+withTiming en bucle
-  // mientras `ready`, se asienta en 1 (withTiming corto, no instantáneo)
-  // en cualquier otro estado. Solo transform:scale -- no toca layout ni
-  // puede romper el hit-test del Pressable de adentro.
-  const pulse = useSharedValue(1);
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    pulse.value = playReady && !reducedMotion
-      ? withRepeat(withTiming(1.06, { duration: 650 }), -1, true)
-      : withTiming(1, { duration: 200 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playReady, reducedMotion]);
-  const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   // Diagnóstico sin comportamiento (2026-10-31), mismo motivo que el de
   // competitions-tab.jsx -- este Play solo depende de permiso GPS +
@@ -191,7 +172,7 @@ function RouteAttemptPreStartScreenContent() {
       ? 'Buscando tu ubicación…'
       : withinRange
         ? 'Estás en el punto de inicio.'
-        : `Estás a ${formatMeters(distanceToStart)} del punto de inicio (necesitás estar a ${acceptanceRadiusMeters} m o menos).`;
+        : `Estás a ${formatMeters(distanceToStart)} del punto de inicio y tenés que estar a ${acceptanceRadiusMeters} m o menos.`;
   // Solo el caso "lejos del punto de inicio" se destaca con badge de aviso --
   // los otros 3 (sin permiso, buscando fix, ya en rango) son texto informativo
   // de paso, no una advertencia que requiera llamar la atención.
@@ -209,7 +190,7 @@ function RouteAttemptPreStartScreenContent() {
     if (!canPlay || starting) return;
     setStarting(true);
     // String(userId) -- bug real reportado 2026-10-25: competitions-tab.jsx
-    // y attempts-list-modal.jsx cachean/comparan athleteUserId como string
+    // y competition-ranking.jsx cachean/comparan athleteUserId como string
     // (roster normalizado, ver CLAUDE.md), pero `userId` acá viene de
     // auth-store.js sin coerción (número crudo del login). La invalidación
     // de ['competition-attempts', id, athleteUserId] en
@@ -234,76 +215,25 @@ function RouteAttemptPreStartScreenContent() {
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-pre-start-screen-root" testID="route-attempt-pre-start-screen-root">
       <PageReveal idPrefix="route-attempt-pre-start-page-reveal">
-      <View className="flex-row items-center justify-between px-4 pt-2" nativeID="route-attempt-pre-start-screen-header-row" testID="route-attempt-pre-start-screen-header-row">
-        <ScreenBackButton idPrefix="route-attempt-pre-start-screen-back" onPress={() => router.back()} />
-        <Pressable
-          className="h-9 w-9 items-center justify-center rounded-full bg-slate-100 active:opacity-70 dark:bg-slate-800"
-          nativeID="route-attempt-pre-start-screen-ranking-button"
-          onPress={() => setRankingVisible(true)}
-          testID="route-attempt-pre-start-screen-ranking-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="podium" size={20} />
-        </Pressable>
-      </View>
-
-      <View className="items-center px-4 pb-2 pt-1" nativeID="route-attempt-pre-start-screen-title-block" testID="route-attempt-pre-start-screen-title-block">
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="route-attempt-pre-start-screen-date" testID="route-attempt-pre-start-screen-date">
-          {formatWeekdayLabel(pendingSession.date)}, {formatDisplayDate(pendingSession.date)}
-        </Text>
-        <View className="mt-1.5 flex-row items-center gap-3" nativeID="route-attempt-pre-start-screen-meta-row" testID="route-attempt-pre-start-screen-meta-row">
-          {pendingSession.teamName && (
-            <View className="flex-row items-center gap-1" nativeID="route-attempt-pre-start-screen-team" testID="route-attempt-pre-start-screen-team">
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={16} />
-              <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="route-attempt-pre-start-screen-team-label" testID="route-attempt-pre-start-screen-team-label">
-                {pendingSession.teamName}
-              </Text>
-            </View>
-          )}
-          <View className="flex-row items-center gap-1" nativeID="route-attempt-pre-start-screen-distance" testID="route-attempt-pre-start-screen-distance">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-distance" size={16} />
-            <Text className="text-sm font-semibold text-slate-600 dark:text-slate-300" nativeID="route-attempt-pre-start-screen-distance-label" testID="route-attempt-pre-start-screen-distance-label">
-              {formatMeters(totalMeters)}
-            </Text>
-          </View>
-        </View>
+      <View className="px-4 pt-3" nativeID="route-attempt-pre-start-screen-top" testID="route-attempt-pre-start-screen-top">
+        <ScreenHeader
+          actions={<Button icon="podium" idPrefix="route-attempt-pre-start-screen-ranking-button" label="Ranking" onPress={() => setRankingVisible(true)} />}
+          backLabel="Competencia"
+          className="mb-3"
+          idPrefix="route-attempt-pre-start-screen"
+          onBack={() => router.back()}
+          subtitle={[formatMeters(totalMeters), pendingSession.teamName, `${formatWeekdayLabel(pendingSession.date)} ${formatDisplayDate(pendingSession.date)}`].filter(Boolean).join(' · ')}
+          title="Correr la ruta"
+        />
       </View>
 
       <View className="flex-1 px-4" nativeID="route-attempt-pre-start-screen-map-wrap" testID="route-attempt-pre-start-screen-map-wrap">
         <RouteMapPreview coordinates={routeAttempt.route?.coordinates ?? []} interactive nativeID="route-attempt-pre-start-screen-map" testID="route-attempt-pre-start-screen-map" />
       </View>
 
-      <View className="border-t border-slate-100 bg-white items-center gap-2 px-4 pb-4 pt-3 dark:border-slate-800 dark:bg-surface" nativeID="route-attempt-pre-start-screen-footer" testID="route-attempt-pre-start-screen-footer">
-        {isFarFromStart ? (
-          <View className="flex-row items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 dark:bg-amber-900/20" nativeID="route-attempt-pre-start-screen-gps-hint-badge" testID="route-attempt-pre-start-screen-gps-hint-badge">
-            <MaterialCommunityIcons color="#d97706" name="alert-circle-outline" size={14} />
-            <Text className="text-xs font-medium text-amber-700 dark:text-amber-400" nativeID="route-attempt-pre-start-screen-gps-hint" testID="route-attempt-pre-start-screen-gps-hint">
-              {gpsHint}
-            </Text>
-          </View>
-        ) : (
-          <Text className="px-6 text-center text-xs text-slate-500 dark:text-slate-400" nativeID="route-attempt-pre-start-screen-gps-hint" testID="route-attempt-pre-start-screen-gps-hint">
-            {gpsHint}
-          </Text>
-        )}
-        <Animated.View nativeID="route-attempt-pre-start-screen-play-button-pulse" style={pulseStyle} testID="route-attempt-pre-start-screen-play-button-pulse">
-          <Pressable
-            className={`h-24 w-24 items-center justify-center rounded-full ${playState === 'ready' ? 'bg-primary active:opacity-80' : 'bg-slate-200 dark:bg-slate-800'}`}
-            disabled={playState !== 'ready'}
-            nativeID="route-attempt-pre-start-screen-play-button"
-            onPress={handlePlay}
-            testID="route-attempt-pre-start-screen-play-button"
-          >
-            {playState === 'loading' ? (
-              <ActivityIndicator color={colors.onSurfaceVariant} size="small" />
-            ) : playState === 'ready' ? (
-              <MaterialCommunityIcons color={colors.onPrimary} name="play" size={44} />
-            ) : (
-              // blocked -- el ícono distingue el motivo (sin permiso vs.
-              // lejos del punto de inicio), no un play atenuado genérico.
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name={gpsPermissionGranted === false ? 'lock-outline' : 'map-marker-distance'} size={36} />
-            )}
-          </Pressable>
-        </Animated.View>
+      <View className="gap-3 px-4 pb-4 pt-3" nativeID="route-attempt-pre-start-screen-footer" testID="route-attempt-pre-start-screen-footer">
+        <Text accessibilityLiveRegion="polite" className={`text-center text-sm font-semibold ${isFarFromStart || gpsPermissionGranted === false ? 'text-amber-800 dark:text-amber-400' : 'text-on-light dark:text-slate-200'}`} nativeID="route-attempt-pre-start-screen-gps-hint" testID="route-attempt-pre-start-screen-gps-hint">{gpsHint}</Text>
+        <Button disabled={playState === 'blocked'} icon="play" idPrefix="route-attempt-pre-start-screen-play-button" label="Iniciar intento" level="primary" loading={playState === 'loading'} onPress={handlePlay} size="lg" />
       </View>
       </PageReveal>
 

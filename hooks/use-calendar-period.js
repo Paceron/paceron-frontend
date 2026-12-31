@@ -3,8 +3,6 @@ import { addDays, dayRange, weekRange } from '../utils/calendar-view-range.js';
 import { monthRange, pad2 } from '../utils/calendar-month-range.js';
 import { computeTodayIso } from '../utils/calendar-today.js';
 
-export const CALENDAR_VIEWS = ['month', 'week', 'day'];
-
 export function useCalendarPeriod(initialDate = computeTodayIso()) {
   const [view, setView] = useState('month');
   const [anchorDate, setAnchorDate] = useState(initialDate);

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map, Marker } from '@maplibre/maplibre-react-native';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { computeBounds, expandBounds, hasBoundsArea } from '../../utils/map-bounds.js';
 import { ROUTE_MARKER_META } from '../../utils/route-marker-meta.js';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
@@ -56,7 +57,7 @@ function TrajectoryMarker({ point, meta, idPrefix, active, onToggle, labelBelow 
 function CurrentPositionMarker({ point, photoUrl, initials }) {
   return (
     <Marker anchor="center" id="live-trajectory-map-current-position" lngLat={point}>
-      <View className="overflow-hidden rounded-full border-2 border-white" nativeID="live-trajectory-map-current-position-ring" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.3, shadowRadius: 3 }} testID="live-trajectory-map-current-position-ring">
+      <View className="overflow-hidden rounded-full border-2 border-white bg-tonal" nativeID="live-trajectory-map-current-position-ring" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.3, shadowRadius: 3 }} testID="live-trajectory-map-current-position-ring">
         <AvatarPicker accessibilityLabel="Tu posición actual" fallbackIcon="account" idPrefix="live-trajectory-map-current-position-avatar" initials={initials} size={24} uri={photoUrl} />
       </View>
     </Marker>
@@ -79,7 +80,7 @@ function CurrentPositionMarker({ point, photoUrl, initials }) {
 // forzar una altura fija -- bug real 2026-10-19: el caller decide cuánto
 // espacio darle (antes 256px fijos, pensados para convivir con un
 // cronómetro gigante que ya no existe en los callers reales de hoy).
-// Estilo "limpio" (OPENFREEMAP_MINIMAL_STYLE_URL, no el estándar) para que
+// Estilo "limpio" (`mapStyleFor`, claro u oscuro según el tema) para que
 // coincida con route-map-preview.jsx/route-draw-picker.jsx -- antes usaba
 // el estilo con más detalle visual, pedido real: "el estilo del mapa debe
 // ser limpio como los demás casos". Markers de inicio/fin de
@@ -93,7 +94,8 @@ function CurrentPositionMarker({ point, photoUrl, initials }) {
 // (ver utils/distance.js#smoothGpsPoint) por el caller -- este
 // componente no sabe ni le importa de dónde salió el punto, solo lo
 // dibuja.
-export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosition, currentUserPhotoUrl, currentUserInitials, hideReferenceLine = false, recenterSignal, onMapTouchStart, onMapTouchEnd, interactive = true }) {
+export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosition, currentUserPhotoUrl, currentUserInitials, hideReferenceLine = false, followUser = false, onUserMoveMap, onMapTouchStart, onMapTouchEnd, interactive = true }) {
+  const { colorScheme } = useThemeMode();
   const cameraRef = useRef(null);
   const [activeMarker, setActiveMarker] = useState(null);
   // Mismo guard que RouteMapPreview -- Marker.onPress no consume el tap
@@ -116,13 +118,6 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
     ...(referenceRoute?.coordinates ?? []).map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
   ];
   const bounds = computeBounds(boundsSource);
-  // Acota pan/zoom-out a una zona razonable alrededor de la trayectoria --
-  // margen mucho más generoso que el de RouteMapPreview (esa es una
-  // preview de lectura, bloqueada a propósito a una zona chica). Sin
-  // minZoom numérico aparte (ver Camera más abajo) -- el propio tamaño de
-  // este rectángulo YA es el único límite de zoom-out, así que tiene que
-  // ser él el que se agrande, no un número que compita con él.
-  const maxBounds = bounds ? expandBounds(bounds, { marginRatio: 3, minMarginMeters: 3000 }) : undefined;
   const initialCenter = traveledPoints?.[0]
     ? [traveledPoints[0].longitude, traveledPoints[0].latitude]
     : [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat];
@@ -136,7 +131,7 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
   const endLabelBelow = midLat != null && referenceCoords[referenceCoords.length - 1] ? referenceCoords[referenceCoords.length - 1][1] > midLat : false;
   // useMemo (no un literal plano) -- un array nuevo en cada render, aunque
   // lat/lng no cambien, haría que los dos efectos de abajo (foco inicial y
-  // recenterSignal) lo vean como "cambiado" en cada render y disparen de
+  // el de seguir al corredor) lo vean como "cambiado" en cada render y disparen de
   // más (warning real de exhaustive-deps, no solo cosmético acá: el efecto
   // de foco inicial de abajo depende de esto para no repetirse).
   const currentPositionLngLat = useMemo(
@@ -150,40 +145,62 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
     [currentPosition?.longitude, currentPosition?.latitude]
   );
 
-  // Comandos de cámara enviados antes de `onDidFinishLoadingMap` se pierden
-  // en el módulo nativo. Si marcáramos `didInitialFitRef` al pedirlos, el
-  // foco inicial no se reintentaría nunca -- de ahí el gate por `mapReady`.
+  // La cámara se mueve recién con el mapa cargado y desde un efecto: una orden
+  // dada antes, o adentro de `onDidFinishLoadingMap`, el módulo nativo la pierde
+  // y el mapa quedaba en el centro por defecto.
+  const [mapReady, setMapReady] = useState(false);
   const didInitialFitRef = useRef(false);
-  const mapReadyRef = useRef(false);
+  const wasFollowingRef = useRef(false);
 
-  // Foco automático a la posición del corredor, UNA sola vez, apenas llega
-  // el primer punto -- solo si `onDidFinishLoadingMap` no encuadró ya algo
-  // real (caso de un intento de competencia, que sí tiene ruta desde el
-  // arranque). No se repite en cada punto GPS siguiente: competiría contra
-  // cualquier pan/zoom manual del corredor mientras corre.
+  // Encuadre inicial, una sola vez: la ruta entera si hay, o el corredor.
   useEffect(() => {
-    if (!mapReadyRef.current || didInitialFitRef.current || !currentPositionLngLat) return;
-    didInitialFitRef.current = true;
-    cameraRef.current?.flyTo({ center: currentPositionLngLat, zoom: 16, duration: 500 });
-  }, [currentPositionLngLat]);
-
-  // Gatillado por cambio de prop (un contador que el caller incrementa en su
-  // botón de recentrar) en vez de exponer `cameraRef` hacia afuera -- este
-  // componente sigue sin dar acceso a su cámara a quien lo usa.
-  useEffect(() => {
-    if (!mapReadyRef.current || recenterSignal == null || !currentPositionLngLat) return;
-    cameraRef.current?.flyTo({ center: currentPositionLngLat, duration: 500 });
-    // Deliberadamente solo [recenterSignal] -- este efecto tiene que
-    // disparar únicamente cuando el corredor toca el botón de recentrar
-    // (el contador cambia), nunca solo porque la posición se movió (si no,
-    // volvería a pelear con cualquier pan/zoom manual en cada punto GPS,
-    // lo mismo que el efecto de foco inicial de arriba evita a propósito).
+    if (!mapReady || didInitialFitRef.current) return;
+    if (hasBoundsArea(bounds)) {
+      didInitialFitRef.current = true;
+      cameraRef.current?.fitBounds(bounds, { duration: 0, padding: { bottom: 40, left: 40, right: 40, top: 40 } });
+    } else if (currentPositionLngLat) {
+      didInitialFitRef.current = true;
+      cameraRef.current?.flyTo({ center: currentPositionLngLat, duration: 400, zoom: 16.5 });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recenterSignal]);
+  }, [mapReady, currentPositionLngLat]);
+
+  // Límite de la zona navegable, para no perderse por el mundo. Sale del punto de
+  // partida y de la ruta, no de cada punto nuevo, y se pone después del encuadre:
+  // cambiarlo cancela el movimiento de cámara que esté en curso.
+  const [fitted, setFitted] = useState(false);
+  const hasPlace = bounds != null;
+  useEffect(() => {
+    if (!mapReady || !hasPlace || fitted) return undefined;
+    const timer = setTimeout(() => setFitted(true), 1200);
+    return () => clearTimeout(timer);
+  }, [fitted, hasPlace, mapReady]);
+  const firstPoint = traveledPoints?.[0] ?? null;
+  const maxBounds = useMemo(() => {
+    if (!fitted) return undefined;
+    const base = computeBounds([
+      ...(firstPoint ? [firstPoint] : []),
+      ...(referenceRoute?.coordinates ?? []).map(([lng, lat]) => ({ latitude: lat, longitude: lng })),
+    ]);
+    return base ? expandBounds(base, { marginRatio: 3, minMarginMeters: 20000 }) : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitted]);
+
+  // Seguir al corredor: la cámara acompaña cada punto nuevo. Se corta cuando
+  // mueve el mapa con el dedo (`onUserMoveMap`) y vuelve con el botón, así no
+  // compite con quien está explorando el recorrido.
+  useEffect(() => {
+    if (!mapReady || !currentPositionLngLat) return;
+    const starting = followUser && !wasFollowingRef.current;
+    wasFollowingRef.current = followUser;
+    if (!followUser) return;
+    if (starting) cameraRef.current?.flyTo({ center: currentPositionLngLat, duration: 500, zoom: 16.5 });
+    else cameraRef.current?.easeTo({ center: currentPositionLngLat, duration: 450 });
+  }, [currentPositionLngLat, followUser, mapReady]);
 
   return (
     <View
-      className="h-full w-full overflow-hidden rounded-2xl border-2 border-gray-200"
+      className="h-full w-full overflow-hidden rounded-2xl border-2 border-line-light dark:border-slate-800"
       nativeID="live-trajectory-map-wrapper"
       onTouchCancel={onMapTouchEnd}
       onTouchEnd={onMapTouchEnd}
@@ -205,33 +222,12 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
         doubleTapZoom={interactive}
         dragPan={interactive}
         logo={false}
-        mapStyle={OPENFREEMAP_MINIMAL_STYLE_URL}
+        mapStyle={mapStyleFor(colorScheme)}
         nativeID="live-trajectory-map"
-        onDidFinishLoadingMap={() => {
-          // Fit imperativo UNA sola vez al terminar de cargar -- mismo
-          // patrón ya probado en RouteMapPreview. Antes `bounds` iba como
-          // prop DECLARATIVO de `<Camera>` -- Camera.tsx lo mergea dentro
-          // de `...stop`, un objeto nuevo en cada render que se manda tal
-          // cual a la capa nativa como comando de cámara; en cualquier
-          // re-render (no solo el primero) eso vuelve a disparar un
-          // "stop" hacia bounds, y es lo que dejaba el zoom-out efectivo
-          // sin límite real en mobile (bug real reportado 2026-10-21) --
-          // minZoom/maxBounds quedaban peleando contra un comando de
-          // cámara que se repetía solo.
-          mapReadyRef.current = true;
-          if (didInitialFitRef.current) return;
-          if (hasBoundsArea(bounds)) {
-            cameraRef.current?.fitBounds(bounds, { duration: 0, padding: { bottom: 40, left: 40, right: 40, top: 40 } });
-            didInitialFitRef.current = true;
-            return;
-          }
-          // Un solo punto GPS deja bounds degenerados: fitBounds no tiene
-          // área que encuadrar, así que se centra con un zoom de corrida.
-          if (currentPositionLngLat) {
-            cameraRef.current?.flyTo({ center: currentPositionLngLat, zoom: 16, duration: 0 });
-            didInitialFitRef.current = true;
-          }
-        }}
+        // El encuadre es imperativo y no un `bounds` en `<Camera>`: ahí se
+        // vuelve a mandar en cada render y pelea con el zoom de la persona.
+        onDidFinishLoadingMap={() => setMapReady(true)}
+        onRegionWillChange={(event) => { if (event.nativeEvent.userInteraction) onUserMoveMap?.(); }}
         onPress={() => {
           if (suppressMapCloseRef.current) { suppressMapCloseRef.current = false; return; }
           setActiveMarker(null);

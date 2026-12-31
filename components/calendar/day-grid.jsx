@@ -5,7 +5,11 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { isWeb } from '../../utils/platform.js';
 import { buildDayGridLayout, HOUR_PX } from '../../utils/day-grid-layout.js';
-import { KIND_CARD_CLASS, KIND_LABELS } from '../../utils/calendar-kind-colors.js';
+import { KIND_LABELS } from '../../utils/calendar-kind-colors.js';
+import { assignmentTitle } from '../../utils/calendar-board.js';
+import { groupColorIndex } from '../../utils/group-color.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
+import { assignmentSurface } from './calendar-boards.jsx';
 
 // Grilla del día, estilo Google Calendar (§10.2 de la spec, decidido
 // sobre mockup con el usuario) -- Tarea 8. Reemplaza tanto a
@@ -69,52 +73,61 @@ function assignmentAccessibilityLabel(assignment, aggregated) {
 // Título + línea de meta -- vive en un solo lugar porque la caja con
 // horario y la de la franja "sin horario" muestran lo mismo, solo con
 // distinta geometría de contenedor.
-function AssignmentCardContent({ assignment, aggregated, idPrefix, compact }) {
+function AssignmentCardContent({ assignment, aggregated, idPrefix, compact, textStyle }) {
   const colors = useThemeColors();
   const isCancelled = assignment.kind === 'cancelled';
-  const title = isCancelled ? 'Sesión cancelada' : (assignment.sessionInstance?.name || kindLabel(assignment));
   const collision = aggregated ? assignment.presencialCollision : null;
 
   return (
     <>
       <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-title-row`} testID={`${idPrefix}-title-row`}>
         <MaterialCommunityIcons
-          color={colors.onSurfaceVariant}
+          color={isCancelled ? colors.onSurfaceVariant : textStyle.color}
           name={assignment.isPresencial ? 'map-marker' : 'clock-outline'}
           size={11}
         />
         <Text
-          className={`flex-1 text-xs font-bold text-slate-900 dark:text-white ${isCancelled ? 'line-through' : ''}`}
+          className="flex-1 text-xs font-bold text-muted-light dark:text-slate-400"
           nativeID={`${idPrefix}-title`}
           numberOfLines={1}
+          style={textStyle}
           testID={`${idPrefix}-title`}
         >
-          {title}
+          {assignmentTitle(assignment)}
         </Text>
       </View>
       {!compact && (
         <>
           {isCancelled ? (
-            assignment.cancelledReason ? (
-              <Text className="text-[10px] text-red-700 dark:text-red-300" nativeID={`${idPrefix}-reason`} numberOfLines={1} testID={`${idPrefix}-reason`}>
-                {assignment.cancelledReason}
-              </Text>
-            ) : null
+            <Text className="text-[11px] text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-reason`} numberOfLines={1} testID={`${idPrefix}-reason`}>
+              {assignment.cancelledReason ? `Cancelada: ${assignment.cancelledReason}` : 'Cancelada'}
+            </Text>
           ) : (
-            <Text className="text-[10px] text-slate-600 dark:text-slate-300" nativeID={`${idPrefix}-meta`} numberOfLines={1} testID={`${idPrefix}-meta`}>
-              {assignment.timeFrom && assignment.timeTo ? `${assignment.timeFrom}–${assignment.timeTo}` : kindLabel(assignment)}
-              {aggregated && assignment.groupName ? ` · ${assignment.groupName}` : ''}
+            <Text className="text-[11px]" nativeID={`${idPrefix}-meta`} numberOfLines={1} style={textStyle} testID={`${idPrefix}-meta`}>
+              {[
+                assignment.timeFrom && assignment.timeTo ? `${assignment.timeFrom} a ${assignment.timeTo}` : assignment.kind === 'other' ? null : kindLabel(assignment),
+                aggregated ? assignment.groupName : null,
+              ].filter(Boolean).join(' · ')}
             </Text>
           )}
           {collision && (
-            <Text className="text-[10px] font-semibold text-red-700 dark:text-red-400" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
-              se superpone
+            <Text className="text-[11px] font-semibold text-amber-800 dark:text-amber-400" nativeID={`${idPrefix}-collision`} testID={`${idPrefix}-collision`}>
+              Se superpone
             </Text>
           )}
         </>
       )}
     </>
   );
+}
+
+// El color del grupo va por style; una superposición suma un borde ámbar.
+function useCardSurface(assignment, aggregated, groups) {
+  const colors = useThemeColors();
+  const dark = useThemeMode().colorScheme === 'dark';
+  const surface = assignmentSurface(assignment, groupColorIndex(assignment.groupId, groups), dark);
+  if (!(aggregated && assignment.presencialCollision)) return surface;
+  return { ...surface, box: { ...surface.box, borderColor: colors.warn, borderStyle: 'solid', borderWidth: 2 } };
 }
 
 // Una caja del carril horario, en position: absolute según topPx/heightPx
@@ -125,15 +138,12 @@ function AssignmentCardContent({ assignment, aggregated, idPrefix, compact }) {
 // contenido NUNCA asume que entra completo: overflow-hidden + flex-col
 // con justify-start, nunca justify-center ni nada que dependa de alto
 // mínimo para no desbordar.
-function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
+function TimedBox({ entry, aggregated, groups, laneWidth, onSelectAssignment }) {
   const { assignment, topPx, heightPx, column, columnCount } = entry;
   const idPrefix = `day-grid-box-${assignment.id}`;
-  const isCancelled = assignment.kind === 'cancelled';
-  const collision = aggregated ? assignment.presencialCollision : null;
+  const surface = useCardSurface(assignment, aggregated, groups);
   const slotWidth = (laneWidth * BOX_WIDTH_RATIO) / columnCount;
   const left = column * slotWidth;
-  const borderStyle = assignment.isPresencial ? 'solid' : 'dashed';
-  const cardClass = KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other;
   // En el borde de medianoche heightPx puede caer a unos pocos px (ver
   // day-grid-layout.js, el caso 23:50-23:55 -> 6.33px). El padding
   // vertical fijo de abajo (py-1, ~4px arriba + 4px abajo) ahí se come
@@ -147,14 +157,33 @@ function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
     <Pressable
       accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
       accessibilityRole="button"
-      className={`absolute overflow-hidden rounded-lg border px-1.5 active:opacity-70 ${verticalPadding} ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-red-600 dark:border-red-500' : ''}`}
+      className={`absolute overflow-hidden rounded-lg px-1.5 active:opacity-70 ${verticalPadding} ${surface.className}`}
       disabled={!onSelectAssignment}
       nativeID={idPrefix}
       onPress={() => onSelectAssignment?.(assignment)}
-      style={{ top: topPx, left, height: heightPx, width: Math.max(slotWidth - 4, 0), borderStyle: collision ? 'solid' : borderStyle }}
+      style={{ ...surface.box, top: topPx, left, height: heightPx, width: Math.max(slotWidth - 4, 0) }}
       testID={idPrefix}
     >
-      <AssignmentCardContent aggregated={aggregated} assignment={assignment} compact={heightPx < 30} idPrefix={idPrefix} />
+      <AssignmentCardContent aggregated={aggregated} assignment={assignment} compact={heightPx < 30} idPrefix={idPrefix} textStyle={surface.text} />
+    </Pressable>
+  );
+}
+
+function UntimedBox({ assignment, aggregated, groups, onSelectAssignment }) {
+  const idPrefix = `day-grid-box-${assignment.id}`;
+  const surface = useCardSurface(assignment, aggregated, groups);
+  return (
+    <Pressable
+      accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
+      accessibilityRole="button"
+      className={`min-w-[140px] flex-1 rounded-lg px-2 py-1.5 active:opacity-70 ${surface.className}`}
+      disabled={!onSelectAssignment}
+      nativeID={idPrefix}
+      onPress={() => onSelectAssignment?.(assignment)}
+      style={surface.box}
+      testID={idPrefix}
+    >
+      <AssignmentCardContent aggregated={aggregated} assignment={assignment} idPrefix={idPrefix} textStyle={surface.text} />
     </Pressable>
   );
 }
@@ -163,7 +192,7 @@ function TimedBox({ entry, aggregated, laneWidth, onSelectAssignment }) {
 // ANCHO (no alto) -- equivalente a la fila "todo el día" de Google
 // Calendar. Envuelve en flex-row con gap, cada chip toma un ancho
 // proporcional (no fijo) para que 1, 2 o N entren sin solaparse.
-function UntimedStrip({ untimed, aggregated, onSelectAssignment }) {
+function UntimedStrip({ untimed, aggregated, groups, onSelectAssignment }) {
   if (untimed.length === 0) return null;
   return (
     <View
@@ -171,26 +200,9 @@ function UntimedStrip({ untimed, aggregated, onSelectAssignment }) {
       nativeID="day-grid-untimed-strip"
       testID="day-grid-untimed-strip"
     >
-      {untimed.map((assignment) => {
-        const idPrefix = `day-grid-box-${assignment.id}`;
-        const isCancelled = assignment.kind === 'cancelled';
-        const collision = aggregated ? assignment.presencialCollision : null;
-        const cardClass = KIND_CARD_CLASS[assignment.kind] ?? KIND_CARD_CLASS.other;
-        return (
-          <Pressable
-            accessibilityLabel={assignmentAccessibilityLabel(assignment, aggregated)}
-            accessibilityRole="button"
-            className={`min-w-[140px] flex-1 rounded-lg border border-dashed px-2 py-1.5 active:opacity-70 ${cardClass} ${isCancelled ? 'bg-red-100 dark:bg-red-900/50' : ''} ${collision ? 'border-2 border-solid border-red-600 dark:border-red-500' : ''}`}
-            disabled={!onSelectAssignment}
-            key={assignment.id}
-            nativeID={idPrefix}
-            onPress={() => onSelectAssignment?.(assignment)}
-            testID={idPrefix}
-          >
-            <AssignmentCardContent aggregated={aggregated} assignment={assignment} idPrefix={idPrefix} />
-          </Pressable>
-        );
-      })}
+      {untimed.map((assignment) => (
+        <UntimedBox aggregated={aggregated} assignment={assignment} groups={groups} key={assignment.id} onSelectAssignment={onSelectAssignment} />
+      ))}
     </View>
   );
 }
@@ -205,7 +217,7 @@ function HoursColumn({ hourFrom, hourTo }) {
     <View nativeID="day-grid-hours-column" style={{ width: HOURS_COLUMN_WIDTH }} testID="day-grid-hours-column">
       {hours.map((hour) => (
         <View key={hour} nativeID={`day-grid-hours-column-${hour}`} style={{ height: HOUR_PX }} testID={`day-grid-hours-column-${hour}`}>
-          <Text className="text-[10px] text-slate-500 dark:text-slate-400" nativeID={`day-grid-hours-column-${hour}-label`} testID={`day-grid-hours-column-${hour}-label`}>
+          <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`day-grid-hours-column-${hour}-label`} testID={`day-grid-hours-column-${hour}-label`}>
             {formatHourLabel(hour)}
           </Text>
         </View>
@@ -219,7 +231,7 @@ function HoursColumn({ hourFrom, hourTo }) {
 // concreto (LANE_MIN_WIDTH en mobile/web angosta, el ancho medido del
 // contenedor en web ancha -- ver DayGrid) para que el reparto de ancho
 // de las cajas (58%/columnCount) tenga contra qué calcularse.
-function HourLane({ timed, hourFrom, hourTo, aggregated, laneWidth, onSelectAssignment }) {
+function HourLane({ timed, hourFrom, hourTo, aggregated, groups, laneWidth, onSelectAssignment }) {
   const rowCount = hourTo - hourFrom;
   return (
     <View
@@ -230,7 +242,7 @@ function HourLane({ timed, hourFrom, hourTo, aggregated, laneWidth, onSelectAssi
     >
       {Array.from({ length: rowCount }).map((_, i) => (
         <View
-          className="absolute left-0 right-0 border-t border-slate-200 dark:border-slate-700"
+          className="absolute left-0 right-0 border-t border-line-light dark:border-slate-700"
           key={i}
           nativeID={`day-grid-lane-line-${i}`}
           style={{ top: i * HOUR_PX }}
@@ -241,6 +253,7 @@ function HourLane({ timed, hourFrom, hourTo, aggregated, laneWidth, onSelectAssi
         <TimedBox
           aggregated={aggregated}
           entry={entry}
+          groups={groups}
           key={entry.assignment.id}
           laneWidth={laneWidth}
           onSelectAssignment={onSelectAssignment}
@@ -250,7 +263,7 @@ function HourLane({ timed, hourFrom, hourTo, aggregated, laneWidth, onSelectAssi
   );
 }
 
-export function DayGrid({ assignments, aggregated = false, onSelectAssignment }) {
+export function DayGrid({ assignments, groups, aggregated = false, onSelectAssignment }) {
   const isNarrowWeb = useIsNarrowWeb();
   const useHorizontalScroll = isNarrowWeb || !isWeb;
   const { untimed, timed, hourFrom, hourTo } = buildDayGridLayout(assignments ?? []);
@@ -274,6 +287,7 @@ export function DayGrid({ assignments, aggregated = false, onSelectAssignment })
       <HoursColumn hourFrom={hourFrom} hourTo={hourTo} />
       <HourLane
         aggregated={aggregated}
+        groups={groups}
         hourFrom={hourFrom}
         hourTo={hourTo}
         laneWidth={laneWidth}
@@ -289,7 +303,7 @@ export function DayGrid({ assignments, aggregated = false, onSelectAssignment })
       onLayout={useHorizontalScroll ? undefined : (e) => setContainerWidth(e.nativeEvent.layout.width)}
       testID="day-grid"
     >
-      <UntimedStrip aggregated={aggregated} onSelectAssignment={onSelectAssignment} untimed={untimed} />
+      <UntimedStrip aggregated={aggregated} groups={groups} onSelectAssignment={onSelectAssignment} untimed={untimed} />
       {laneBody && (
         useHorizontalScroll ? (
           <ScrollView
@@ -304,8 +318,8 @@ export function DayGrid({ assignments, aggregated = false, onSelectAssignment })
         ) : laneBody
       )}
       {untimed.length === 0 && !laneBody && (
-        <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="day-grid-empty" testID="day-grid-empty">
-          Sin asignaciones este día.
+        <Text className="py-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="day-grid-empty" testID="day-grid-empty">
+          Sin sesiones este día.
         </Text>
       )}
     </View>

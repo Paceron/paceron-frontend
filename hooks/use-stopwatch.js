@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const TICK_MS = 250;
+// Cada cuánto las pantallas guardan el tiempo de la serie en el teléfono.
+export const TIMING_SAVE_MS = 5000;
 
 // Cronómetro por timestamps (base = Date.now), no por conteo de intervalos —
 // así un frame perdido no acumula error. `wallMs` es el tiempo de pared

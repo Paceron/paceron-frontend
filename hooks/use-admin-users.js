@@ -15,6 +15,7 @@ export function useAdminUsersList(filters, page) {
   });
 
   return {
+    refetch: query.refetch,
     users: query.data?.users ?? [],
     total: query.data?.total ?? 0,
     page: query.data?.page ?? page,

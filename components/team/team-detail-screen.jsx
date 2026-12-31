@@ -1,30 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
 import Toast from 'react-native-toast-message';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useThemeColors } from '../../theme/colors.js';
-import { isWeb, isMobile } from '../../utils/platform.js';
+import { isMobile } from '../../utils/platform.js';
 import { goBackOr } from '../../utils/go-back.js';
-import { useIsNarrowWeb } from '../../hooks/use-is-narrow-web.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
 import { useTeam, useTeamMutations } from '../../hooks/use-teams.js';
 import { useGroups, useGroupMutations } from '../../hooks/use-groups.js';
 import { useInvitationMutations } from '../../hooks/use-invitations.js';
+import { usePhotoUpload } from '../../hooks/use-photo-upload.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
 import { useTeamSubscriptions } from '../../hooks/use-team-subscriptions.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
 import { removeTeamUser } from '../../services/teams.js';
 import { removeGroupUser, addGroupUser } from '../../services/groups.js';
 import { getCountryName, getProvinceName } from '../../data/locations.js';
-import { formatRelativeTime } from '../../utils/relative-time.js';
-import { SectionCard } from '../forms/section-card.jsx';
-import { InlinePicker, Row, Col } from '../forms/fields.jsx';
+import { InlinePicker } from '../forms/fields.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
 import { Reveal, RevealProvider } from '../shared/reveal.jsx';
@@ -40,7 +38,8 @@ import { DeleteTeamModal } from './delete-team-modal.jsx';
 import { DeleteGroupModal } from './delete-group-modal.jsx';
 import { ExpelRunnerModal } from './expel-runner-modal.jsx';
 import { MoveRunnerModal } from './move-runner-modal.jsx';
-import { LeaveGroupModal } from './leave-group-modal.jsx';
+import { LeaveModal } from './leave-modal.jsx';
+import { notifySuccess } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { TeamJoinRequestsSection } from './team-requests-tab.jsx';
@@ -53,33 +52,20 @@ import { DashboardScreen } from '../dashboard/dashboard-screen.jsx';
 import { useTeamSubscription } from '../../hooks/use-team-subscription.js';
 import { TeamInfoModal } from './team-info-modal.jsx';
 import { RunnerDetailModal } from './runner-detail-modal.jsx';
+import { RunnerActionsMenu, RunnerRoster, SUBSCRIPTION_META, TrainerRoster } from './team-roster.jsx';
+import { groupColorIndex } from '../../utils/group-color.js';
+import { TeamGroups } from './team-groups.jsx';
+import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { useRosterActivity } from '../../hooks/use-roster-activity.js';
 
 // Ancho fijo del panel del menú de corredor (w-52 = 208px) — se usa para
 // alinear el borde derecho del panel con el del botón de 3 puntitos que lo
 // abrió, sin depender de measureInWindow del panel mismo (todavía no está
 // montado en el momento de calcular la posición).
 const RUNNER_MENU_WIDTH = 208;
-
-// Mismos 3 estados que ya prevé "Sistema de suscripciones y cobros" en
-// FUNCTIONAL_PROPOSE.md, colores igual que STATUS_META en profile-screen.jsx
-// para no inventar una paleta nueva. Conectado a datos reales desde el Gap 41
-// (GET /teams/{id}/subscriptions) vía SUBSCRIPTION_STATUS_FROM_BACKEND más
-// abajo — sin dato real (loading, 403, equipo sin consultar) el badge no se
-// muestra, en vez de afirmar "Activo" sin respaldo.
-const SUBSCRIPTION_META = {
-  activo: {
-    label: 'Activo', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary',
-    icon: 'check-circle-outline', iconColor: '#3c6b12',
-  },
-  vencido: {
-    label: 'Vencido', bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-400',
-    icon: 'alert-circle-outline', iconColor: '#b91c1c',
-  },
-  en_prueba: {
-    label: 'En prueba', bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-700 dark:text-amber-400',
-    icon: 'clock-outline', iconColor: '#b45309',
-  },
-};
 
 // El `status` de GET /teams/{id}/subscriptions ya viene "listo para el
 // badge" según el backend (active/overdue/first_payment_pending) -- esto
@@ -88,11 +74,6 @@ const SUBSCRIPTION_STATUS_FROM_BACKEND = {
   active: 'activo',
   overdue: 'vencido',
   first_payment_pending: 'en_prueba',
-};
-
-const TEAM_STATUS_META = {
-  activo: { label: 'Activo', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-  inactivo: { label: 'Inactivo', bg: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-300' },
 };
 
 // Pestañas, en las dos plataformas (antes solo en web, mobile apilaba las
@@ -109,476 +90,21 @@ const TEAM_STATUS_META = {
 const TABS = [
   { id: 'corredores', label: 'Corredores', icon: 'account-multiple' },
   { id: 'grupos', label: 'Grupos', icon: 'account-group' },
-  { id: 'leaderboard', label: 'Leaderboard', icon: 'podium-gold' },
+  { id: 'leaderboard', label: 'Ranking', icon: 'podium-gold' },
   { id: 'competencias', label: 'Competencias', icon: 'sword-cross' },
   { id: 'rendimiento', label: 'Rendimiento', icon: 'chart-timeline-variant' },
 ];
 
 const TAB_ALIASES = { solicitudes: 'corredores' };
 
-function Tag({ label, bg, text, icon, iconColor, nativeID, testID }) {
-  return (
-    <View className={`flex-row items-center gap-1 rounded-full px-2.5 py-1 ${bg}`} nativeID={nativeID} testID={testID}>
-      {icon && <MaterialCommunityIcons className={text} color={iconColor} name={icon} size={12} />}
-      <Text className={`text-xs font-semibold ${text}`} nativeID={`${nativeID}-label`} testID={`${testID}-label`}>{label}</Text>
-    </View>
-  );
-}
-
-function SeniorityLine({ member, colors, idPrefix }) {
-  return (
-    <View className="mt-0.5 flex-row items-center gap-1" nativeID={`${idPrefix}-seniority`} testID={`${idPrefix}-seniority`}>
-      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="calendar-outline" size={12} />
-      <Text
-        className="text-xs text-slate-500 dark:text-slate-400"
-        nativeID={`${idPrefix}-seniority-label`}
-        numberOfLines={1}
-        testID={`${idPrefix}-seniority-label`}
-      >
-        {formatRelativeTime(member.joinedAt)} en el equipo
-      </Text>
-    </View>
-  );
-}
-
-// En web hay lugar de sobra para los tags al lado del nombre. En mobile
-// (menos ancho) pasa a ser una card expandible: colapsada solo muestra el
-// tag con urgencia real (suscripción), el grupo aparece al tocarla.
-// Debajo del nombre van email y antigüedad ("hace X en el equipo",
-// member.joinedAt vía formatRelativeTime) — texto plano, no tags, para no
-// competir por ancho horizontal con los tags de la derecha.
-//
-// `restricted` (vista de corredor común, no quien gestiona el equipo) usa
-// un layout bien distinto y más simple — solo nombre + antigüedad, y el
-// tag de grupo nada más si `showGroupTag` (el toggle "Mostrar los grupos a
-// los corredores" de Editar equipo) está prendido. Sin email ni
-// suscripción de otros corredores. Al ser tan poco contenido no hace falta
-// la card expandible de mobile — un layout único alcanza en las dos
-// plataformas.
-// Botón de 3 puntitos de un corredor puntual — solo mide su posición y
-// avisa a TeamDetailScreen, que muestra un único panel compartido (ver
-// RunnerActionsMenu más abajo, montado una sola vez fuera del ScrollView)
-// vía el mismo AnimatedDropdown que ya usan el dropdown de usuario y el
-// menú de equipos (components/shared/animated-dropdown.jsx) — necesario
-// porque un panel local por fila (como estaba antes) queda atrapado en el
-// stacking context de su propia card: las cards siguientes lo tapan visualmente
-// y no había backdrop para cerrarlo con un click afuera.
-//
-// El panel (hijo del View raíz vía AnimatedDropdown) se posiciona relativo
-// a ese mismo View raíz, no a la ventana — así que hace falta el offset del
-// botón respecto al raíz, no su posición absoluta en pantalla.
-// measureInWindow (relativo a la ventana) en el botón y en `containerRef`
-// por separado, restando ambos, da ese offset sin depender de measureLayout
-// — API legacy que en Android con New Architecture (`newArchEnabled` en
-// app.config.js) puede no disparar su callback de éxito ni el de fallo,
-// dejando el tap sin ningún efecto visible (bug real, encontrado en device).
-function RunnerMenu({ member, onOpenMenu, containerRef }) {
-  const ref = useRef(null);
-
-  const handlePress = () => {
-    if (!containerRef.current || !ref.current) return;
-    containerRef.current.measureInWindow((containerX, containerY) => {
-      ref.current?.measureInWindow((x, y, width, height) => {
-        onOpenMenu({ x: x - containerX, y: y - containerY, width, height }, member);
-      });
-    });
-  };
-
-  return (
-    <IconTooltip idPrefix={`team-detail-runner-${member.id}-menu-toggle-tooltip`} label="Más opciones">
-      <IconButton
-        ref={ref}
-        icon="dots-vertical"
-        iconSize={18}
-        idPrefix={`team-detail-runner-${member.id}-menu-toggle`}
-        label="Más opciones"
-        onPress={handlePress}
-      />
-    </IconTooltip>
-  );
-}
-
-// Contenido del panel compartido — member/onExpel/onMove vienen del padre
-// (TeamDetailScreenContent), que trackea qué corredor abrió el menú (ver
-// RunnerMenu#handlePress, que ahora pasa `member` a onOpenMenu).
-function RunnerActionsMenu({ member, onExpel, onMove, onDetail }) {
-  const colors = useThemeColors();
-
-  return (
-    <View className="w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-2xl dark:border-slate-700 dark:bg-surface-2" nativeID="team-detail-runner-menu-panel" testID="team-detail-runner-menu-panel">
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="team-detail-runner-menu-detail"
-        onPress={() => onDetail(member)}
-        testID="team-detail-runner-menu-detail"
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="information-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="team-detail-runner-menu-detail-label" testID="team-detail-runner-menu-detail-label">
-          Ver detalle
-        </Text>
-      </Pressable>
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="team-detail-runner-menu-move"
-        onPress={() => onMove(member)}
-        testID="team-detail-runner-menu-move"
-      >
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-switch-outline" size={16} />
-        <Text className="text-sm text-slate-700 dark:text-slate-200" nativeID="team-detail-runner-menu-move-label" testID="team-detail-runner-menu-move-label">
-          Mover de grupo
-        </Text>
-      </Pressable>
-      <Pressable
-        className="flex-row items-center gap-2 px-3 py-2 hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
-        nativeID="team-detail-runner-menu-remove"
-        onPress={() => onExpel(member)}
-        testID="team-detail-runner-menu-remove"
-      >
-        <MaterialCommunityIcons color="#ef4444" name="account-remove-outline" size={16} />
-        <Text className="text-sm text-red-600 dark:text-red-400" nativeID="team-detail-runner-menu-remove-label" testID="team-detail-runner-menu-remove-label">
-          Sacar del equipo
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
-function RunnerRow({ member, groupName, colors, restricted, showGroupTag, onOpenMenu, onOpenDetail, containerRef }) {
-  const subMeta = SUBSCRIPTION_META[member.subscriptionStatus] ?? null;
-  // `isWeb` solo distingue nativo de web -- no alcanza acá (2026-11-11,
-  // bug real reportado): en web angosta esto seguía cayendo en el layout
-  // de fila ancha (identidad + tags + menú todo en una sola `flex-row`),
-  // que se aprieta mal con poco espacio. La fila expandible de abajo
-  // (pensada para nativo) es la que realmente funciona angosta, así que
-  // pasa a servir nativo Y web angosta por igual -- mismo criterio
-  // isDesktopWeb que el resto del repo (ver CLAUDE.md "Responsive web").
-  const isNarrowWeb = useIsNarrowWeb();
-  const isDesktopWeb = isWeb && !isNarrowWeb;
-
-  const avatar = (
-    <View className="h-10 w-10 m-1 ml-2 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`team-detail-runner-${member.id}-avatar`} testID={`team-detail-runner-${member.id}-avatar`}>
-      <MaterialCommunityIcons color={colors.primary} name="account" size={20} />
-    </View>
-  );
-
-  if (restricted) {
-    const groupTag = showGroupTag && (
-      <Tag
-        bg="bg-slate-200 dark:bg-slate-800"
-        label={groupName}
-        nativeID={`team-detail-runner-${member.id}-group-tag`}
-        testID={`team-detail-runner-${member.id}-group-tag`}
-        text="text-slate-700 dark:text-slate-200"
-      />
-    );
-
-    // Tappable para abrir el detalle solo si el toggle "Mostrar los grupos
-    // a los corredores" está prendido (`showGroupTag` ya ES ese flag acá --
-    // en esta rama `restricted` siempre corre con !isTrainerView, así que
-    // `canSeeGroups` se reduce exactamente a `team.showGroupsToRunners`).
-    // Sin eso prendido, la fila queda igual que antes: un View sin gesto.
-    const RowContainer = showGroupTag ? Pressable : View;
-    const rowProps = showGroupTag
-      ? { accessibilityLabel: `Ver detalle de ${member.name}`, accessibilityRole: 'button', onPress: () => onOpenDetail(member) }
-      : {};
-
-    return (
-      <RowContainer
-        className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 active:opacity-80 dark:border-slate-700 dark:bg-slate-900"
-        nativeID={`team-detail-runner-${member.id}`}
-        testID={`team-detail-runner-${member.id}`}
-        {...rowProps}
-      >
-        {avatar}
-        <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
-          <Text
-            className="text-sm font-semibold text-slate-900 dark:text-white"
-            nativeID={`team-detail-runner-${member.id}-name`}
-            numberOfLines={1}
-            testID={`team-detail-runner-${member.id}-name`}
-          >
-            {member.name}
-          </Text>
-          <SeniorityLine colors={colors} idPrefix={`team-detail-runner-${member.id}`} member={member} />
-        </View>
-        {groupTag}
-      </RowContainer>
-    );
-  }
-
-  const groupTag = (
-    <Tag
-      bg="bg-slate-200 dark:bg-slate-800"
-      icon="account-group-outline"
-      iconColor="#334155"
-      label={groupName}
-      nativeID={`team-detail-runner-${member.id}-group-tag`}
-      testID={`team-detail-runner-${member.id}-group-tag`}
-      text="text-slate-700 dark:text-slate-200"
-    />
-  );
-  const subscriptionTag = subMeta ? (
-    <Tag
-      bg={subMeta.bg}
-      icon={subMeta.icon}
-      iconColor={subMeta.iconColor}
-      label={subMeta.label}
-      nativeID={`team-detail-runner-${member.id}-subscription-tag`}
-      testID={`team-detail-runner-${member.id}-subscription-tag`}
-      text={subMeta.text}
-    />
-  ) : null;
-  const identity = (
-    <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
-      <Text
-        className="text-sm font-semibold text-slate-900 dark:text-white"
-        nativeID={`team-detail-runner-${member.id}-name`}
-        numberOfLines={1}
-        testID={`team-detail-runner-${member.id}-name`}
-      >
-        {member.name}
-      </Text>
-      <Text
-        className="text-xs text-slate-500 dark:text-slate-400"
-        nativeID={`team-detail-runner-${member.id}-email`}
-        numberOfLines={1}
-        testID={`team-detail-runner-${member.id}-email`}
-      >
-        {member.email}
-      </Text>
-      <SeniorityLine colors={colors} idPrefix={`team-detail-runner-${member.id}`} member={member} />
-    </View>
-  );
-
-  if (isDesktopWeb) {
-    return (
-      <View
-        className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900"
-        nativeID={`team-detail-runner-${member.id}`}
-        testID={`team-detail-runner-${member.id}`}
-      >
-        {avatar}
-        {identity}
-        <View className="flex-row flex-wrap items-center justify-end gap-1.5" nativeID={`team-detail-runner-${member.id}-tags`} testID={`team-detail-runner-${member.id}-tags`}>
-          {groupTag}
-          {subscriptionTag}
-        </View>
-        <RunnerMenu containerRef={containerRef} member={member} onOpenMenu={onOpenMenu} />
-      </View>
-    );
-  }
-
-  // Angosto (nativo o web angosta): prioriza nombre, con grupo+estado como
-  // badges debajo -- a diferencia del desktop (email/antigüedad visibles
-  // inline), acá eso queda para RunnerDetailModal (2026-11-11, pedido tras
-  // el fix de arriba: con poco ancho, email+antigüedad+2 tags+menú todo
-  // junto no entraba bien). Tocar la fila abre ese modal directo, ya no
-  // hay expand/collapse propio -- el modal ya trae email, antigüedad,
-  // fecha de nacimiento, ubicación y teléfono.
-  return (
-    <View
-      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`team-detail-runner-${member.id}`}
-      testID={`team-detail-runner-${member.id}`}
-    >
-      <Pressable
-        accessibilityLabel={`Ver detalle de ${member.name}`}
-        accessibilityRole="button"
-        className="flex-1 flex-row items-center gap-3 px-2 py-1 active:opacity-80"
-        nativeID={`team-detail-runner-${member.id}-toggle`}
-        onPress={() => onOpenDetail(member)}
-        testID={`team-detail-runner-${member.id}-toggle`}
-      >
-        {avatar}
-        <View className="flex-1" nativeID={`team-detail-runner-${member.id}-identity`} testID={`team-detail-runner-${member.id}-identity`}>
-          <Text
-            className="text-sm font-semibold text-slate-900 dark:text-white"
-            nativeID={`team-detail-runner-${member.id}-name`}
-            numberOfLines={1}
-            testID={`team-detail-runner-${member.id}-name`}
-          >
-            {member.name}
-          </Text>
-          <View className="mt-1 flex-row flex-wrap items-center gap-1.5" nativeID={`team-detail-runner-${member.id}-tags`} testID={`team-detail-runner-${member.id}-tags`}>
-            {groupTag}
-            {subscriptionTag}
-          </View>
-        </View>
-      </Pressable>
-      <RunnerMenu containerRef={containerRef} member={member} onOpenMenu={onOpenMenu} />
-    </View>
-  );
-}
-
-function GroupMemberRow({ member, colors }) {
-  const subMeta = SUBSCRIPTION_META[member.subscriptionStatus] ?? null;
-  return (
-    <View
-      className="flex-row items-center justify-between gap-2 py-1.5"
-      nativeID={`team-detail-group-member-${member.id}`}
-      testID={`team-detail-group-member-${member.id}`}
-    >
-      <View className="flex-1 flex-row items-center gap-2" nativeID={`team-detail-group-member-${member.id}-identity`} testID={`team-detail-group-member-${member.id}-identity`}>
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account" size={16} />
-        <Text
-          className="flex-1 text-sm text-slate-700 dark:text-slate-200"
-          nativeID={`team-detail-group-member-${member.id}-name`}
-          numberOfLines={1}
-          testID={`team-detail-group-member-${member.id}-name`}
-        >
-          {member.name}
-        </Text>
-      </View>
-      {subMeta ? <Tag bg={subMeta.bg} icon={subMeta.icon} iconColor={subMeta.iconColor} label={subMeta.label} nativeID={`team-detail-group-member-${member.id}-subscription-tag`} testID={`team-detail-group-member-${member.id}-subscription-tag`} text={subMeta.text} /> : null}
-    </View>
-  );
-}
-
-// Sección "Grupos" ampliada: cada grupo muestra sus datos (plan, cantidad
-// de corredores) Y la lista de corredores que lo integran, más un lápiz
-// para editar nombre/plan (oculto para el grupo default "Sin grupo" —
-// renombrar el bucket al que cae todo corredor sin grupo elegido no tiene
-// sentido, y para quien no gestiona el equipo). En web hay lugar de sobra:
-// la lista de miembros va siempre visible. En mobile es una card
-// expandible, mismo patrón que RunnerRow — colapsada por default, tocarla
-// muestra los corredores del grupo.
-function GroupRow({ group, members, colors, onEdit, canEdit, canDelete, onDelete, deleting, onViewCalendar, canManageTeam }) {
-  const [expanded, setExpanded] = useState(false);
-  const memberCount = members.length;
-
-  const header = (
-    <>
-      <View className="h-9 w-9 items-center justify-center rounded-full bg-primary-tint dark:bg-primary/15" nativeID={`team-detail-group-${group.id}-icon`} testID={`team-detail-group-${group.id}-icon`}>
-        <MaterialCommunityIcons color={colors.primary} name="account-multiple" size={18} />
-      </View>
-      <View className="flex-1" nativeID={`team-detail-group-${group.id}-info`} testID={`team-detail-group-${group.id}-info`}>
-        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`team-detail-group-${group.id}-name`} testID={`team-detail-group-${group.id}-name`}>
-          {group.name}
-        </Text>
-        <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`team-detail-group-${group.id}-meta`} testID={`team-detail-group-${group.id}-meta`}>
-          {memberCount} {memberCount === 1 ? 'corredor' : 'corredores'}
-        </Text>
-        {group.description && (
-          <Text
-            className="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
-            nativeID={`team-detail-group-${group.id}-description`}
-            numberOfLines={2}
-            testID={`team-detail-group-${group.id}-description`}
-          >
-            {group.description}
-          </Text>
-        )}
-      </View>
-    </>
-  );
-
-  const actions = canManageTeam && (
-    <View className="flex-row items-center gap-1" nativeID={`team-detail-group-${group.id}-actions`} testID={`team-detail-group-${group.id}-actions`}>
-      <IconTooltip idPrefix={`team-detail-group-${group.id}-calendar-button-tooltip`} label={`Ver calendario de ${group.name}`}>
-        <IconButton
-          icon="calendar-month-outline"
-          iconSize={18}
-          idPrefix={`team-detail-group-${group.id}-calendar-button`}
-          label={`Ver calendario de ${group.name}`}
-          onPress={onViewCalendar}
-        />
-      </IconTooltip>
-      {canEdit && (
-        <IconTooltip idPrefix={`team-detail-group-${group.id}-edit-button-tooltip`} label={`Editar grupo ${group.name}`}>
-          <IconButton
-            icon="pencil-outline"
-            iconSize={18}
-            idPrefix={`team-detail-group-${group.id}-edit-button`}
-            label={`Editar grupo ${group.name}`}
-            onPress={onEdit}
-          />
-        </IconTooltip>
-      )}
-      {canDelete && (
-        <IconTooltip idPrefix={`team-detail-group-${group.id}-delete-button-tooltip`} label={`Eliminar grupo ${group.name}`}>
-          <IconButton
-            icon="trash-can-outline"
-            iconSize={18}
-            idPrefix={`team-detail-group-${group.id}-delete-button`}
-            label={`Eliminar grupo ${group.name}`}
-            loading={deleting}
-            onPress={onDelete}
-            variant="danger"
-          />
-        </IconTooltip>
-      )}
-    </View>
-  );
-
-  const memberList = memberCount > 0 && (
-    <View
-      className="gap-0.5 border-t border-slate-200 px-4 py-2.5 dark:border-slate-700"
-      nativeID={`team-detail-group-${group.id}-members`}
-      testID={`team-detail-group-${group.id}-members`}
-    >
-      {members.map((member) => (
-        <GroupMemberRow colors={colors} key={member.id} member={member} />
-      ))}
-    </View>
-  );
-
-  if (isWeb) {
-    return (
-      <View
-        className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
-        nativeID={`team-detail-group-${group.id}`}
-        testID={`team-detail-group-${group.id}`}
-      >
-        <View className="flex-row items-center gap-2 pr-2" nativeID={`team-detail-group-${group.id}-header`} testID={`team-detail-group-${group.id}-header`}>
-          <Pressable
-            accessibilityLabel={expanded ? 'Ocultar corredores del grupo' : 'Ver corredores del grupo'}
-            className="flex-1 flex-row items-center gap-3 px-4 py-3 hover:opacity-80"
-            nativeID={`team-detail-group-${group.id}-toggle`}
-            onPress={() => setExpanded((v) => !v)}
-            testID={`team-detail-group-${group.id}-toggle`}
-          >
-            {header}
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />
-          </Pressable>
-          {actions}
-        </View>
-        {expanded && memberList}
-      </View>
-    );
-  }
-
-  return (
-    <View
-      className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={`team-detail-group-${group.id}`}
-      testID={`team-detail-group-${group.id}`}
-    >
-      <View className="flex-row items-center gap-2 pr-2" nativeID={`team-detail-group-${group.id}-header`} testID={`team-detail-group-${group.id}-header`}>
-        <Pressable
-          accessibilityLabel={expanded ? 'Ocultar corredores del grupo' : 'Ver corredores del grupo'}
-          className="flex-1 flex-row items-center gap-3 py-3 pl-4 active:opacity-80"
-          nativeID={`team-detail-group-${group.id}-toggle`}
-          onPress={() => setExpanded((v) => !v)}
-          testID={`team-detail-group-${group.id}-toggle`}
-        >
-          {header}
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />
-        </Pressable>
-        {actions}
-      </View>
-      {expanded && memberList}
-    </View>
-  );
-}
-
 function TeamDetailScreenContent({ teamId }) {
   const router = useRouter();
   const colors = useThemeColors();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
-  const { team, loading: loadingTeam } = useTeam(teamId);
+  const { team, loading: loadingTeam, error: teamError, refetch: refetchTeam, fetching: fetchingTeam } = useTeam(teamId);
   const pageReveal = usePageReveal({ loading: loadingTeam });
-  const { groups, loading: loadingGroups } = useGroups(teamId, user?.userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, user?.userId);
   const { deleteTeam, uploadTeamIcon, deleteTeamIcon } = useTeamMutations();
   const { createGroup: createGroupInTeam, deleteGroup: deleteGroupReal } = useGroupMutations(teamId);
   const { sendInvite } = useInvitationMutations();
@@ -598,44 +124,16 @@ function TeamDetailScreenContent({ teamId }) {
   // Corredores avisa que hay alguna esperando.
   const { requests: joinRequests } = useTeamJoinRequests(team?.id, { enabled: canDeleteTeam });
   const hasPendingRequests = canDeleteTeam && joinRequests.length > 0;
-  const [iconUploading, setIconUploading] = useState(false);
+  const icon = usePhotoUpload({
+    noun: 'foto del equipo',
+    remove: () => deleteTeamIcon(team.id),
+    upload: async (file) => {
+      const result = await uploadTeamIcon({ teamId: team.id, ...file });
+      return { ...result, url: result.iconUrl };
+    },
+  });
 
-  const handlePickIcon = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Toast.show({ type: 'error', text1: 'Permiso necesario', text2: 'Habilitá el acceso a tus fotos para elegir una imagen.' });
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (result.canceled) return;
-    const asset = result.assets[0];
-    if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-      Toast.show({ type: 'error', text1: 'La imagen es muy grande', text2: 'El máximo es 5MB.' });
-      return;
-    }
-    setIconUploading(true);
-    const uploadResult = await uploadTeamIcon({ teamId: team.id, uri: asset.uri, mimeType: asset.mimeType });
-    setIconUploading(false);
-    if (!uploadResult.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos subir el ícono', text2: uploadResult.error });
-    }
-  };
-
-  const handleRemoveIcon = async () => {
-    setIconUploading(true);
-    const result = await deleteTeamIcon(team.id);
-    setIconUploading(false);
-    if (!result.success) {
-      Toast.show({ type: 'error', text1: 'No pudimos borrar el ícono', text2: result.error });
-    }
-  };
-
-  const { members: allMembers, loading: loadingRoster } = useTeamRoster(team?.id, groups.map((g) => g.id));
+  const { members: allMembers, loading: loadingRoster, error: rosterError, refetch: refetchRoster } = useTeamRoster(team?.id, groups.map((g) => g.id));
   const { hasUnseen: competitionsHasUnseen } = useCompetitions(team?.id);
   // El dueño del equipo aparece en team_users junto con los corredores
   // reales — se filtra acá (no en el hook, que es agnóstico de "quién es
@@ -714,6 +212,8 @@ function TeamDetailScreenContent({ teamId }) {
   // solo ve quien gestiona el equipo.
   const isTrainerView = activeRole === 'trainer';
   const { width: windowWidth } = useWindowDimensions();
+  const wide = useContentIsWide();
+  const { byUserId: activityByUserId } = useRosterActivity(team?.id, { enabled: canDeleteTeam });
   const compactHeader = windowWidth < 560;
   // El toggle "Mostrar los grupos a los corredores" (Editar equipo) solo
   // afecta a la vista de corredor común — quien gestiona el equipo siempre
@@ -769,7 +269,7 @@ function TeamDetailScreenContent({ teamId }) {
   const runnerMenuContainerRef = useRef(null);
   const [expelModalVisible, setExpelModalVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
-  const [leaveGroupModalVisible, setLeaveGroupModalVisible] = useState(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
   // "Sobre el equipo" (antes la pestaña General) y el detalle de un
   // corredor puntual -- ver TeamInfoModal/RunnerDetailModal más abajo.
   const [infoModalVisible, setInfoModalVisible] = useState(false);
@@ -856,6 +356,8 @@ function TeamDetailScreenContent({ teamId }) {
   const myGroup = groups.find((g) => g.id === myMembership?.groupId);
   const defaultGroup = groups.find((g) => g.isDefault);
   const canLeaveGroup = Boolean(myMembership && myGroup && !myGroup.isDefault && defaultGroup);
+  // Quien creó el equipo también figura como miembro, pero no se puede ir de él.
+  const canLeaveTeam = Boolean(!isTrainerView && myMembership && String(team?.ownerId) !== String(user?.userId));
 
   // Cuota del equipo: solo le interesa al corredor que lo integra, y solo si el
   // equipo cobra — por eso la query queda apagada en la vista de entrenador y en
@@ -886,7 +388,27 @@ function TeamDetailScreenContent({ teamId }) {
       Toast.show({ type: 'error', text1: 'No pudimos sacarte del grupo', text2: error.message });
     }
     invalidateRoster();
-    setLeaveGroupModalVisible(false);
+    setLeaveVisible(false);
+  };
+
+  // Irse del equipo. El backend no deja con cuotas vencidas: ese motivo vuelve a
+  // la ventana, que ofrece pagar, en vez de perderse en un aviso.
+  const handleLeaveTeam = async () => {
+    try {
+      await removeTeamUser(team.id, myMembership.userId);
+    } catch (error) {
+      if (error.status === 409) return `${error.message.replace(/\.$/, '')}.`;
+      setLeaveVisible(false);
+      Toast.show({ type: 'error', text1: 'No pudimos sacarte del equipo', text2: error.message });
+      return null;
+    }
+    setLeaveVisible(false);
+    notifySuccess();
+    Toast.show({ type: 'success', text1: `Saliste de ${team.name}` });
+    router.replace('/teams');
+    // Calendario, pagos, competencias y avisos dependen de los equipos propios.
+    queryClient.invalidateQueries();
+    return null;
   };
 
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
@@ -918,27 +440,26 @@ function TeamDetailScreenContent({ teamId }) {
     return <TeamDetailSkeleton onBack={() => goBackOr(router)} />;
   }
 
-  if (!team) {
+  if (!team && teamError && teamError.status !== 404) {
     return (
-      <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="team-detail-not-found" testID="team-detail-not-found">
-        <Text className="mb-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-not-found-label" testID="team-detail-not-found-label">
-          No encontramos este equipo.
-        </Text>
-        <Pressable
-          className="h-11 flex-row items-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
-          nativeID="team-detail-not-found-back-button"
-          onPress={() => goBackOr(router)}
-          testID="team-detail-not-found-back-button"
-        >
-          <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="team-detail-not-found-back-button-label" testID="team-detail-not-found-back-button-label">
-            Volver
-          </Text>
-        </Pressable>
+      <View className="flex-1 justify-center gap-3 bg-paper px-6 dark:bg-ink" nativeID="team-detail-load-error" testID="team-detail-load-error">
+        <ErrorState idPrefix="team-detail-error" message="No pudimos cargar el equipo." onRetry={refetchTeam} retrying={fetchingTeam} />
+        <Button className="self-center" idPrefix="team-detail-load-error-back-button" label="Volver" onPress={() => goBackOr(router)} />
       </View>
     );
   }
 
-  const statusMeta = TEAM_STATUS_META[team.status] ?? TEAM_STATUS_META.activo;
+  if (!team) {
+    return (
+      <View className="flex-1 items-center justify-center bg-paper px-6 dark:bg-ink" nativeID="team-detail-not-found" testID="team-detail-not-found">
+        <Text className="mb-4 text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-not-found-label" testID="team-detail-not-found-label">
+          No encontramos este equipo.
+        </Text>
+        <Button idPrefix="team-detail-not-found-back-button" label="Volver" level="tonal" onPress={() => goBackOr(router)} />
+      </View>
+    );
+  }
+
   const locationLine = [
     team.city,
     team.province ? getProvinceName(team.country, team.province) : null,
@@ -948,151 +469,76 @@ function TeamDetailScreenContent({ teamId }) {
   const corredoresContent = (
     <View className="gap-4" nativeID="team-detail-runners-tab" testID="team-detail-runners-tab">
       {canDeleteTeam && <TeamJoinRequestsSection teamId={team.id} />}
-      <SectionCard
-        variant="nested"
-        headerRight={canManageTeam && (
-          <View className="flex-row items-center gap-1" nativeID="team-detail-invite-actions" testID="team-detail-invite-actions">
-            <IconTooltip idPrefix="team-detail-invite-pending-button-tooltip" label="Ver solicitudes pendientes">
-              <Pressable
-                accessibilityLabel="Ver solicitudes pendientes"
-                className="rounded-full p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800"
-                nativeID="team-detail-invite-pending-button"
-                onPress={() => router.push(`/teams/${team.id}/invite`)}
-                testID="team-detail-invite-pending-button"
-              >
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="email-check-outline" size={20} />
-              </Pressable>
-            </IconTooltip>
-            <IconTooltip idPrefix="team-detail-invite-button-tooltip" label="Invitar corredor">
-              <Pressable
-                accessibilityLabel="Invitar corredor"
-                className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80"
-                nativeID="team-detail-invite-button"
-                onPress={() => setInviteModalVisible(true)}
-                testID="team-detail-invite-button"
-              >
-                <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={20} />
-              </Pressable>
-            </IconTooltip>
+      {/* Sin corredores todavía (no por filtro) no hay nada para buscar. */}
+      {loadingRoster || members.length > 0 ? (
+        <View className="flex-row flex-wrap items-center gap-2.5" nativeID="team-detail-search-row" testID="team-detail-search-row">
+          <View className={`h-11 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-surface ${wide ? 'w-[320px]' : isTrainerView ? 'w-full' : 'min-w-[150px] flex-1'}`} nativeID="team-detail-search-field" testID="team-detail-search-field">
+            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
+            <TextInput
+              accessibilityLabel="Buscar corredor"
+              className="min-w-0 flex-1 text-sm text-on-light outline-none dark:text-white"
+              nativeID="team-detail-search-input"
+              onChangeText={setSearch}
+              placeholder={isTrainerView ? 'Buscar por nombre o email' : 'Buscar por nombre'}
+              placeholderTextColor={colors.onSurfaceVariant}
+              testID="team-detail-search-input"
+              value={search}
+            />
           </View>
-        )}
-        icon="account-multiple"
-        title="Corredores"
-      >
-        {/* Sin corredores en el equipo (todavía, no por filtro) no tiene
-            sentido mostrar el buscador — no hay nada para buscar. */}
-        {(loadingRoster || members.length > 0) && (
-          <View className="mb-4 rounded-xl bg-slate-50 p-1 dark:bg-slate-800" nativeID="team-detail-search-row" testID="team-detail-search-row">
-            {/* Buscadores minimalistas (mismo criterio que
-                ExercisesCatalogTab): sin label propio, el texto vive como
-                placeholder adentro del campo — ninguno de los dos necesita
-                ya alinearse contra un label del otro, así que da lo mismo
-                ancho web o mobile angosto. InlinePicker (no
-                ResponsiveSelectField) para "Grupo" porque ya viene sin
-                label ni fila de error, pensado justo para esto. */}
-            <Row narrowClassName="gap-3.5">
-              <Col>
-                <View className="h-12 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="team-detail-search-input-wrapper" testID="team-detail-search-input-wrapper">
-                  <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
-                  <TextInput
-                    className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
-                    nativeID="team-detail-search-input"
-                    onChangeText={setSearch}
-                    placeholder={isTrainerView ? 'Buscar corredor por nombre o mail' : 'Buscar corredor por nombre'}
-                    placeholderTextColor={colors.onSurfaceVariant}
-                    testID="team-detail-search-input"
-                    value={search}
-                  />
-                </View>
-              </Col>
-              {canSeeGroups && (
-                <Col>
-                  <InlinePicker onChange={setGroupFilter} options={groupOptions} placeholder="Buscar por grupo" scope="team-detail-group-filter" textClassName="text-sm" value={groupFilter} widthClass="w-full" />
-                </Col>
-              )}
-            </Row>
-          </View>
-        )}
+          {canSeeGroups ? (
+            <View className={wide ? 'w-[200px]' : 'min-w-[150px] flex-1'} nativeID="team-detail-group-filter-wrap" testID="team-detail-group-filter-wrap">
+              <InlinePicker onChange={setGroupFilter} options={groupOptions} placeholder="Todos los grupos" scope="team-detail-group-filter" textClassName="text-sm" value={groupFilter} widthClass="w-full" />
+            </View>
+          ) : null}
+          {canManageTeam ? <Button icon="email-outline" idPrefix="team-detail-invite-pending-button" label="Invitaciones" onPress={() => router.push(`/teams/${team.id}/invite`)} /> : null}
+          {isTrainerView && wide ? <Text className="ml-auto text-xs text-muted-light dark:text-slate-400" nativeID="team-detail-activity-note" testID="team-detail-activity-note">Actividad de los últimos 30 días</Text> : null}
+        </View>
+      ) : null}
 
-        {loadingRoster ? (
-          <View className="gap-2" nativeID="team-detail-runners-loading" testID="team-detail-runners-loading">
-            {[0, 1, 2].map((i) => (
-              <View className="flex-row items-center gap-3 px-4 py-3" key={i} nativeID={`team-detail-runners-loading-row-${i}`} testID={`team-detail-runners-loading-row-${i}`}>
-                <SkeletonCircle nativeID={`team-detail-runners-loading-row-${i}-avatar`} size={36} testID={`team-detail-runners-loading-row-${i}-avatar`} />
-                <SkeletonBlock height={14} nativeID={`team-detail-runners-loading-row-${i}-name`} testID={`team-detail-runners-loading-row-${i}-name`} width="50%" />
-              </View>
-            ))}
-          </View>
-        ) : members.length === 0 ? (
-          <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-runners-empty" testID="team-detail-runners-empty">
-            ¡Aún no hay corredores!
+      {loadingRoster ? (
+        <View className="gap-2 rounded-2xl border border-line-light bg-surface-light p-3 dark:border-slate-800 dark:bg-surface" nativeID="team-detail-runners-loading" testID="team-detail-runners-loading">
+          {[0, 1, 2, 3].map((i) => (
+            <View className="min-h-[52px] flex-row items-center gap-3 px-1" key={i} nativeID={`team-detail-runners-loading-row-${i}`} testID={`team-detail-runners-loading-row-${i}`}>
+              <SkeletonCircle nativeID={`team-detail-runners-loading-row-${i}-avatar`} size={36} testID={`team-detail-runners-loading-row-${i}-avatar`} />
+              <SkeletonBlock height={14} nativeID={`team-detail-runners-loading-row-${i}-name`} testID={`team-detail-runners-loading-row-${i}-name`} width="50%" />
+            </View>
+          ))}
+        </View>
+      ) : rosterError && members.length === 0 ? (
+        <ErrorState idPrefix="team-detail-runners-error" message="No pudimos cargar los corredores." onRetry={refetchRoster} />
+      ) : members.length === 0 || filteredMembers.length === 0 ? (
+        <View className="items-center gap-3 rounded-2xl border border-line-light bg-surface-light px-4 py-9 dark:border-slate-800 dark:bg-surface" nativeID="team-detail-runners-empty" testID="team-detail-runners-empty">
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="team-detail-runners-empty-label" testID="team-detail-runners-empty-label">
+            {members.length === 0 ? 'Todavía no hay corredores en el equipo.' : 'Ningún corredor coincide con la búsqueda.'}
           </Text>
-        ) : filteredMembers.length === 0 ? (
-          <Text className="py-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-runners-no-matches" testID="team-detail-runners-no-matches">
-            No hay corredores que coincidan con los filtros.
-          </Text>
-        ) : (
-          <View className="gap-2" nativeID="team-detail-runners-list" testID="team-detail-runners-list">
-            {filteredMembers.map((member) => (
-              <RunnerRow
-                colors={colors}
-                containerRef={runnerMenuContainerRef}
-                groupName={groups.find((g) => g.id === member.groupId)?.name ?? '—'}
-                key={member.id}
-                member={member}
-                onOpenDetail={handleOpenRunnerDetail}
-                onOpenMenu={handleOpenRunnerMenu}
-                restricted={!isTrainerView}
-                showGroupTag={canSeeGroups}
-              />
-            ))}
-          </View>
-        )}
-      </SectionCard>
+          {members.length === 0 && canManageTeam ? <Button icon="send-outline" idPrefix="team-detail-empty-invite" label="Invitar corredores" level="tonal" onPress={() => setInviteModalVisible(true)} /> : null}
+          {members.length > 0 ? <Button idPrefix="team-detail-clear-search" label="Limpiar búsqueda" onPress={() => { setSearch(''); setGroupFilter(''); }} /> : null}
+        </View>
+      ) : isTrainerView ? (
+        <TrainerRoster activity={activityByUserId} containerRef={runnerMenuContainerRef} groups={groups} members={filteredMembers} onOpenDetail={handleOpenRunnerDetail} onOpenMenu={handleOpenRunnerMenu} />
+      ) : (
+        <RunnerRoster currentUserId={user?.userId} groups={groups} members={filteredMembers} onOpenDetail={handleOpenRunnerDetail} showGroups={Boolean(canSeeGroups)} />
+      )}
     </View>
   );
 
-  // La pestaña/sección Grupos entera queda oculta para un corredor común
-  // — no solo el tag de grupo por corredor (eso lo maneja el toggle
-  // showGroupsToRunners), acá no hay excepción posible.
+  // La pestaña Grupos entera queda oculta para un corredor común.
   const gruposContent = isTrainerView && (
-    <SectionCard
-      variant="nested"
-      headerRight={canManageTeam && (
-        <IconTooltip idPrefix="team-detail-add-group-button-tooltip" label="Agregar grupo">
-        <Pressable
-          accessibilityLabel="Agregar grupo"
-          className="h-9 w-9 items-center justify-center rounded-full bg-primary active:opacity-80"
-          nativeID="team-detail-add-group-button"
-          onPress={() => setCreateGroupModalVisible(true)}
-          testID="team-detail-add-group-button"
-        >
-          <MaterialCommunityIcons color={colors.onPrimary} name="plus" size={20} />
-        </Pressable>
-        </IconTooltip>
-      )}
-      icon="account-group"
-      title="Grupos"
-    >
-      <View className="gap-2" nativeID="team-detail-groups-list" testID="team-detail-groups-list">
-        {loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : null}
-        {[...groups].sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0)).map((group) => (
-          <GroupRow
-            canDelete={canManageTeam && !group.isDefault}
-            canEdit={canManageTeam}
-            canManageTeam={canManageTeam}
-            colors={colors}
-            deleting={deletingGroupId === group.id}
-            group={group}
-            key={group.id}
-            members={members.filter((m) => m.groupId === group.id)}
-            onDelete={() => setGroupPendingDelete(group)}
-            onEdit={() => router.push(`/teams/${team.id}/groups/${group.id}/edit`)}
-            onViewCalendar={() => router.push(`/teams/${team.id}/groups/${group.id}/calendar`)}
-          />
-        ))}
-      </View>
-    </SectionCard>
+    loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : groupsError && groups.length === 0 ? (
+      <ErrorState idPrefix="team-detail-groups-error" message="No pudimos cargar los grupos." onRetry={refetchGroups} />
+    ) : (
+      <TeamGroups
+        activity={activityByUserId}
+        canManage={canManageTeam}
+        deletingGroupId={deletingGroupId}
+        groups={groups}
+        members={members}
+        onAdd={() => setCreateGroupModalVisible(true)}
+        onCalendar={(group) => router.push(`/teams/${team.id}/groups/${group.id}/calendar`)}
+        onDelete={setGroupPendingDelete}
+        onEdit={(group) => router.push(`/teams/${team.id}/groups/${group.id}/edit`)}
+      />
+    )
   );
 
   const visibleTabs = TABS.filter((tab) => tab.id !== 'grupos' || isTrainerView);
@@ -1109,99 +555,68 @@ function TeamDetailScreenContent({ teamId }) {
       contentContainerClassName="px-4 py-6"
       nativeID="team-detail-screen-scroll"
       ref={scrollViewRef}
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="team-detail-screen-scroll"
     >
-      <ScreenCard nativeID="team-detail-screen-container" testID="team-detail-screen-container">
-        <Reveal idPrefix="team-detail-back-reveal">
-          <ScreenBackButton className="mb-6" idPrefix="team-detail-back" onPress={() => goBackOr(router)} />
-        </Reveal>
-
-        <Reveal delay={40} idPrefix="team-detail-header-reveal">
-        <View className="mb-5 flex-row flex-wrap items-start gap-4" nativeID="team-detail-header" testID="team-detail-header">
-          <AvatarPicker
-            accessibilityLabel={`Ícono de ${team.name}`}
-            idPrefix="team-detail-photo"
-            loading={iconUploading}
-            onPick={canDeleteTeam ? handlePickIcon : undefined}
-            onRemove={canDeleteTeam ? handleRemoveIcon : undefined}
-            placeholder="team"
-            size={64}
-            uri={team.iconUrl}
-          />
-          <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
-            <View className="mb-1 flex-row flex-wrap items-center gap-2" nativeID="team-detail-title-row" testID="team-detail-title-row">
-              <Text style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white" nativeID="team-detail-name" testID="team-detail-name">
-                {team.name}
-              </Text>
-              <Tag bg={statusMeta.bg} label={statusMeta.label} nativeID="team-detail-status-tag" testID="team-detail-status-tag" text={statusMeta.text} />
-            </View>
-            {locationLine ? (
-              <View className="flex-row items-center gap-1" nativeID="team-detail-location-row" testID="team-detail-location-row">
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-                <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="team-detail-location" testID="team-detail-location">
-                  {locationLine}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          <View
-            className="flex-row items-center gap-2"
-            nativeID="team-detail-header-actions"
-            style={compactHeader ? { justifyContent: 'flex-end', width: '100%' } : undefined}
-            testID="team-detail-header-actions"
-          >
-          {/* "Sobre el equipo" -- antes la pestaña General, ahora un modal.
-              Visible para cualquiera (no gateado por canManageTeam): la
-              info del equipo no es solo para quien lo gestiona. */}
-          <IconTooltip idPrefix="team-detail-info-button-tooltip" label="Sobre el equipo">
-            <IconButton
-              icon="information-outline"
-              iconSize={20}
-              idPrefix="team-detail-info-button"
-              label="Sobre el equipo"
-              onPress={() => setInfoModalVisible(true)}
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="team-detail-screen-container" testID="team-detail-screen-container">
+        <Reveal idPrefix="team-detail-header-reveal">
+          {compactHeader ? null : <ScreenBackButton className="mb-1.5" idPrefix="team-detail-back" label="Equipos" onPress={() => router.replace('/teams')} />}
+          <View className={`mb-4 flex-row flex-wrap items-center gap-y-3 ${compactHeader ? 'gap-x-2.5' : 'gap-x-4'}`} nativeID="team-detail-header" testID="team-detail-header">
+            {compactHeader ? <ScreenBackButton iconOnly idPrefix="team-detail-back" label="Equipos" onPress={() => router.replace('/teams')} /> : null}
+            <AvatarPicker
+              accessibilityLabel={`Ícono de ${team.name}`}
+              idPrefix="team-detail-photo"
+              error={icon.error}
+              loading={icon.busy}
+              onPick={canDeleteTeam ? icon.pick : undefined}
+              onRemove={canDeleteTeam ? icon.clear : undefined}
+              previewUri={icon.preview}
+              placeholder="team"
+              size={compactHeader ? 48 : 56}
+              uri={team.iconUrl}
             />
-          </IconTooltip>
-          {canManageTeam && (
-            <IconTooltip idPrefix="team-detail-edit-button-tooltip" label="Editar equipo">
-              <IconButton
-                icon="pencil-outline"
-                iconSize={20}
-                idPrefix="team-detail-edit-button"
-                label="Editar equipo"
-                onPress={() => router.push(`/teams/${team.id}/edit`)}
-                variant="primary"
-              />
-            </IconTooltip>
-          )}
-          {canDeleteTeam && (
-            <IconTooltip idPrefix="team-detail-delete-button-tooltip" label="Eliminar equipo">
-              <IconButton
-                icon="trash-can-outline"
-                iconSize={20}
-                idPrefix="team-detail-delete-button"
-                label="Eliminar equipo"
-                onPress={() => setDeleteModalVisible(true)}
-                variant="danger"
-              />
-            </IconTooltip>
-          )}
-          {!isTrainerView && canLeaveGroup && (
-            <IconTooltip idPrefix="team-detail-leave-group-button-tooltip" label="Salir del grupo">
-              <IconButton
-                icon="exit-run"
-                iconSize={20}
-                idPrefix="team-detail-leave-group-button"
-                label="Salir del grupo"
-                onPress={() => setLeaveGroupModalVisible(true)}
-                variant="danger"
-              />
-            </IconTooltip>
-          )}
+            <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
+              <View className="flex-row flex-wrap items-center gap-2.5" nativeID="team-detail-title-row" testID="team-detail-title-row">
+                <Text accessibilityRole="header" className={`${compactHeader ? 'text-lg leading-6' : 'text-[22px]'} text-on-light dark:text-white`} nativeID="team-detail-name" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-detail-name">
+                  {team.name}
+                </Text>
+                {team.status === 'inactivo' ? <StatusTag idPrefix="team-detail-status-tag" label="Inactivo" tone="neutral" /> : null}
+              </View>
+              <Text className="mt-1 text-[13px] text-muted-light dark:text-slate-400" nativeID="team-detail-location" testID="team-detail-location">
+                {[
+                  locationLine,
+                  loadingRoster || (rosterError && !members.length) ? null : `${members.length} ${members.length === 1 ? 'corredor' : 'corredores'}`,
+                  isTrainerView && groups.length ? `${groups.length} ${groups.length === 1 ? 'grupo' : 'grupos'}` : null,
+                ].filter(Boolean).join(' · ')}
+              </Text>
+            </View>
+            <View className="flex-row items-center gap-2" nativeID="team-detail-header-actions"
+              // Con un solo ícono (un corredor) entra al lado del nombre.
+              style={compactHeader && canManageTeam ? { width: '100%' } : undefined}
+              testID="team-detail-header-actions">
+              {/* La info del equipo no es solo para quien lo gestiona. */}
+              <IconTooltip idPrefix="team-detail-info-button-tooltip" label="Sobre el equipo">
+                <IconButton icon="information-outline" iconSize={21} idPrefix="team-detail-info-button" label="Sobre el equipo" onPress={() => setInfoModalVisible(true)} size={44} />
+              </IconTooltip>
+              {canManageTeam ? (
+                <IconTooltip idPrefix="team-detail-edit-button-tooltip" label="Editar equipo">
+                  <IconButton icon="pencil-outline" iconSize={20} idPrefix="team-detail-edit-button" label="Editar equipo" onPress={() => router.push(`/teams/${team.id}/edit`)} size={44} />
+                </IconTooltip>
+              ) : null}
+              {canDeleteTeam ? (
+                <IconTooltip align="end" idPrefix="team-detail-delete-button-tooltip" label="Eliminar equipo">
+                  <IconButton icon="trash-can-outline" iconSize={20} idPrefix="team-detail-delete-button" label="Eliminar equipo" onPress={() => setDeleteModalVisible(true)} size={44} variant="danger" />
+                </IconTooltip>
+              ) : null}
+              {canManageTeam ? <Button className={compactHeader ? 'flex-1' : ''} icon="send-outline" idPrefix="team-detail-invite-button" label="Invitar" level="primary" onPress={() => setInviteModalVisible(true)} /> : null}
+              {canLeaveTeam ? (
+                <IconTooltip align="end" idPrefix="team-detail-leave-button-tooltip" label="Salir">
+                  <IconButton icon="exit-run" iconSize={21} idPrefix="team-detail-leave-button" label={canLeaveGroup ? 'Salir del grupo o del equipo' : 'Salir del equipo'} onPress={() => setLeaveVisible(true)} size={44} variant="danger" />
+                </IconTooltip>
+              ) : null}
+            </View>
           </View>
-        </View>
         </Reveal>
 
         {showSubscriptionBanner && (
@@ -1224,39 +639,39 @@ function TeamDetailScreenContent({ teamId }) {
         <TabBar active={activeTab} badges={{ competencias: competitionsHasUnseen, corredores: hasPendingRequests }} onChange={setActiveTab} scope="team-detail-tab-bar" tabs={visibleTabs} />
         </Reveal>
         {visitedTabs.has('corredores') ? (
-          <View nativeID="team-detail-tab-corredores" style={{ display: activeTab === 'corredores' ? 'flex' : 'none' }} testID="team-detail-tab-corredores">
+          <TabPanel active={activeTab === 'corredores'} idPrefix="team-detail-tab-corredores">
             <Reveal delay={120} idPrefix="team-detail-runners-reveal">
               {corredoresContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('grupos') ? (
-          <View nativeID="team-detail-tab-grupos" style={{ display: activeTab === 'grupos' ? 'flex' : 'none' }} testID="team-detail-tab-grupos">
+          <TabPanel active={activeTab === 'grupos'} idPrefix="team-detail-tab-grupos">
             <Reveal delay={120} idPrefix="team-detail-groups-reveal">
               {gruposContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('leaderboard') ? (
-          <View nativeID="team-detail-tab-leaderboard" style={{ display: activeTab === 'leaderboard' ? 'flex' : 'none' }} testID="team-detail-tab-leaderboard">
+          <TabPanel active={activeTab === 'leaderboard'} idPrefix="team-detail-tab-leaderboard">
             <Reveal delay={120} idPrefix="team-detail-leaderboard-reveal">
               {leaderboardContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('competencias') ? (
-          <View nativeID="team-detail-tab-competencias" style={{ display: activeTab === 'competencias' ? 'flex' : 'none' }} testID="team-detail-tab-competencias">
+          <TabPanel active={activeTab === 'competencias'} idPrefix="team-detail-tab-competencias">
             <Reveal delay={120} idPrefix="team-detail-competitions-reveal">
               {competitionsContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('rendimiento') ? (
-          <View nativeID="team-detail-tab-rendimiento" style={{ display: activeTab === 'rendimiento' ? 'flex' : 'none' }} testID="team-detail-tab-rendimiento">
+          <TabPanel active={activeTab === 'rendimiento'} idPrefix="team-detail-tab-rendimiento">
             <Reveal delay={120} idPrefix="team-detail-dashboard-reveal">
               <DashboardScreen teamId={team.id} />
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
       </ScreenCard>
 
@@ -1269,10 +684,14 @@ function TeamDetailScreenContent({ teamId }) {
       />
 
       <RunnerDetailModal
-        groupName={groups.find((g) => g.id === runnerDetailMember?.groupId)?.name ?? '—'}
+        fee={isTrainerView ? SUBSCRIPTION_META[runnerDetailMember?.subscriptionStatus] : null}
+        groupColorIndex={runnerDetailMember ? groupColorIndex(runnerDetailMember.groupId, groups) : null}
+        groupName={groups.find((g) => g.id === runnerDetailMember?.groupId)?.name}
         joinedAt={runnerDetailMember?.joinedAt}
         onClose={() => setRunnerDetailMember(null)}
-        subscriptionLabel={SUBSCRIPTION_META[runnerDetailMember?.subscriptionStatus]?.label ?? 'Sin datos'}
+        name={runnerDetailMember?.name}
+        showActivity={isTrainerView}
+        stats={activityByUserId.get(String(runnerDetailMember?.userId))}
         userId={runnerDetailMember?.userId}
         visible={Boolean(runnerDetailMember)}
       />
@@ -1341,14 +760,20 @@ function TeamDetailScreenContent({ teamId }) {
         </>
       )}
 
-      {canLeaveGroup && (
-        <LeaveGroupModal
-          groupName={myGroup.name}
-          onCancel={() => setLeaveGroupModalVisible(false)}
-          onConfirm={handleConfirmLeaveGroup}
-          visible={leaveGroupModalVisible}
+      {canLeaveTeam ? (
+        <LeaveModal
+          canLeaveGroup={canLeaveGroup}
+          debtText={hasDebt ? 'Tenés cuotas vencidas con este equipo.' : null}
+          groupName={myGroup?.name}
+          hasDebt={hasDebt}
+          onCancel={() => setLeaveVisible(false)}
+          onLeaveGroup={handleConfirmLeaveGroup}
+          onLeaveTeam={handleLeaveTeam}
+          onPay={() => { setLeaveVisible(false); router.push(`/teams/${team.id}/subscription`); }}
+          teamName={team.name}
+          visible={leaveVisible}
         />
-      )}
+      ) : null}
     </ScrollView>
     <AnimatedDropdown
       anchorStyle={{

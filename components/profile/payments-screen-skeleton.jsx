@@ -1,9 +1,9 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SkeletonBlock, SkeletonPulse } from '../shared/skeleton.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 
-export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', onBack = null }) {
+export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', onBack = null, tabs = false }) {
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -12,39 +12,14 @@ export function PaymentsScreenSkeleton({ idPrefix = 'payments-screen-skeleton', 
       showsVerticalScrollIndicator={false}
       testID={`${idPrefix}-scroll`}
     >
-      <ScreenCard maxWidthClassName="max-w-5xl" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-        <View className="mb-6 flex-row items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          {onBack ? (
-            <ScreenBackButton idPrefix={`${idPrefix}-back`} onPress={onBack} />
-          ) : null}
-          <Text
-            className="text-xl text-slate-900 dark:text-white"
-            nativeID={`${idPrefix}-title`}
-            style={{ fontFamily: 'Orbitron_700Bold' }}
-            testID={`${idPrefix}-title`}
-          >
-            Pagos
-          </Text>
-        </View>
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
+        <ScreenHeader backLabel="Mi perfil" idPrefix={idPrefix} onBack={onBack ?? undefined} title="Finanzas" />
 
         <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>
-          <View className="mb-5 flex-row gap-2" nativeID={`${idPrefix}-tabs`} testID={`${idPrefix}-tabs`}>
-            <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-1`} rounded="rounded-full" testID={`${idPrefix}-tab-1`} width={110} />
-            <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-2`} rounded="rounded-full" testID={`${idPrefix}-tab-2`} width={110} />
-          </View>
-
-          <View className="mb-4 flex-row flex-wrap gap-3" nativeID={`${idPrefix}-tiles`} testID={`${idPrefix}-tiles`}>
-            {['one', 'two', 'three'].map((slot) => (
-              <SkeletonBlock
-                height={92}
-                key={slot}
-                nativeID={`${idPrefix}-tile-${slot}`}
-                rounded="rounded-2xl"
-                testID={`${idPrefix}-tile-${slot}`}
-                width="31%"
-              />
-            ))}
-          </View>
+          {tabs ? <View className="mb-5 flex-row gap-2" nativeID={`${idPrefix}-tabs`} testID={`${idPrefix}-tabs`}>
+            <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-1`} rounded="rounded-xl" testID={`${idPrefix}-tab-1`} width={110} />
+            <SkeletonBlock height={40} nativeID={`${idPrefix}-tab-2`} rounded="rounded-xl" testID={`${idPrefix}-tab-2`} width={110} />
+          </View> : null}
 
           <SkeletonBlock height={150} nativeID={`${idPrefix}-chart`} rounded="rounded-2xl" testID={`${idPrefix}-chart`} width="100%" />
 

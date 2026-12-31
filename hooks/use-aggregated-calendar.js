@@ -34,12 +34,12 @@ export function administeredCalendarQueryOptions(userId, from, to) {
 
 export function useMemberCalendar(userId, from, to) {
   const query = useQuery(memberCalendarQueryOptions(userId, from, to));
-  return { days: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching };
+  return { days: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching, error: query.error ?? null, refetch: query.refetch };
 }
 
 export function useAdministeredCalendar(userId, from, to) {
   const query = useQuery(administeredCalendarQueryOptions(userId, from, to));
-  return { days: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching };
+  return { days: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching, error: query.error ?? null, refetch: query.refetch };
 }
 
 // Precarga el mes anterior y siguiente al visible, mismas queryKey/queryFn

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useThemeColors } from '../../theme/colors.js';
+import { Text, View } from 'react-native';
+import { Button } from '../shared/button.jsx';
 import { useSpeechDictation } from '../../hooks/use-speech-dictation.js';
 import { speak, stopSpeaking } from '../../utils/speech.js';
 
@@ -15,7 +14,6 @@ import { speak, stopSpeaking } from '../../utils/speech.js';
 // parpadearía/dupicaría. Lo que se ve mientras se habla es el interim, que va
 // en un renglón aparte debajo del campo.
 export function VoiceAnnotationControls({ text, onAppendText }) {
-  const colors = useThemeColors();
   const [speaking, setSpeaking] = useState(false);
   const [ttsError, setTtsError] = useState(null);
 
@@ -63,51 +61,21 @@ export function VoiceAnnotationControls({ text, onAppendText }) {
 
   return (
     <View nativeID="session-review-voice-controls" testID="session-review-voice-controls">
-      <View className="flex-row items-center gap-2" nativeID="session-review-voice-controls-row" testID="session-review-voice-controls-row">
-        <Pressable
-          className={`h-8 w-8 items-center justify-center rounded-full active:opacity-70 ${dictation.listening ? 'bg-red-500' : 'bg-slate-100 dark:bg-slate-800'} ${dictationEnabled ? '' : 'opacity-40'}`}
-          disabled={!dictationEnabled}
-          hitSlop={6}
-          nativeID="session-review-voice-dictate-button"
-          onPress={handleToggleDictation}
-          testID="session-review-voice-dictate-button"
-        >
-          <MaterialCommunityIcons
-            color={dictation.listening ? '#ffffff' : colors.onSurfaceVariant}
-            name={dictation.listening ? 'microphone' : 'microphone-outline'}
-            size={16}
-          />
-        </Pressable>
-
-        <Pressable
-          className={`h-8 w-8 items-center justify-center rounded-full active:opacity-70 ${speaking ? 'bg-primary' : 'bg-slate-100 dark:bg-slate-800'} ${hasText ? '' : 'opacity-40'}`}
-          disabled={!hasText && !speaking}
-          hitSlop={6}
-          nativeID="session-review-voice-speak-button"
-          onPress={handleToggleSpeak}
-          testID="session-review-voice-speak-button"
-        >
-          {speaking ? (
-            <ActivityIndicator color={colors.primary} size="small" />
-          ) : (
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="volume-high" size={16} />
-          )}
-        </Pressable>
-
-        <Text className="flex-1 text-[10px] text-slate-500 dark:text-slate-400" nativeID="session-review-voice-controls-hint" testID="session-review-voice-controls-hint">
-          {dictation.listening ? dictation.interim ? `“${dictation.interim}”` : 'Escuchando…' : 'Dictá con el micrófono o escuchá la nota.'}
-        </Text>
+      <View className="flex-row flex-wrap items-center gap-2" nativeID="session-review-voice-controls-row" testID="session-review-voice-controls-row">
+        <Button disabled={!dictationEnabled} icon={dictation.listening ? 'stop' : 'microphone-outline'} idPrefix="session-review-voice-dictate-button" label={dictation.listening ? 'Terminar dictado' : 'Dictar'} level={dictation.listening ? 'tonal' : 'quiet'} onPress={handleToggleDictation} size="sm" />
+        <Button disabled={!hasText && !speaking} icon={speaking ? 'stop' : 'volume-high'} idPrefix="session-review-voice-speak-button" label={speaking ? 'Detener' : 'Escuchar'} onPress={handleToggleSpeak} size="sm" />
+        {dictation.listening ? <Text className="min-w-0 flex-1 text-xs text-muted-light dark:text-slate-400" nativeID="session-review-voice-controls-hint" testID="session-review-voice-controls-hint">{dictation.interim ? `“${dictation.interim}”` : 'Escuchando…'}</Text> : null}
       </View>
 
       {(dictation.error || ttsError) && (
-        <Text className="mt-1 text-[10px] text-amber-600 dark:text-amber-400" nativeID="session-review-voice-controls-error" testID="session-review-voice-controls-error">
+        <Text className="mt-1 text-xs text-amber-700 dark:text-amber-400" nativeID="session-review-voice-controls-error" testID="session-review-voice-controls-error">
           {dictation.error || ttsError}
         </Text>
       )}
 
       {dictation.available === false && (
-        <Text className="mt-1 text-[10px] text-amber-600 dark:text-amber-400" nativeID="session-review-voice-controls-unavailable" testID="session-review-voice-controls-unavailable">
-          El dictado no está disponible — falta recompilar la app (dev client) con el módulo de voz.
+        <Text className="mt-1 text-xs text-amber-700 dark:text-amber-400" nativeID="session-review-voice-controls-unavailable" testID="session-review-voice-controls-unavailable">
+          El dictado no está disponible en esta versión de la app.
         </Text>
       )}
     </View>

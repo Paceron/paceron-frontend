@@ -1,28 +1,14 @@
-// Tono de las cuatro bandas de cumplimiento, en un solo lugar: el mismo verde
-// pinta la porción del anillo, el punto de la leyenda y el del tooltip, y tenerlo
-// repartido es la forma de que un gráfico y su leyenda dejen de coincidir apenas
-// alguien ajuste un tono.
-//
-// `met` es el verde de marca (colors.primary), y `unknown` el gris de "sin dato":
-// los cuatro tonos NO son intercambiables entre sí, cada uno tiene un significado
-// fijo del contrato.
+import { useThemeMode } from '../../../providers/theme-provider.jsx';
+
+// Tono de las cuatro bandas de cumplimiento, en un solo lugar. Sin rojo: el
+// rendimiento de una persona no es un error. Las cuatro se distinguen por
+// luminosidad (no solo por tono), en claro y en oscuro.
 export const BAND_COLORS = {
-  met: '#8cc63e',
-  near: '#f59e0b',
-  missed: '#ba1a1a',
-  unknown: '#8b949e',
+  light: { met: '#3c6b12', near: '#fbbf24', missed: '#451a03', unknown: '#a3a99c' },
+  dark: { met: '#8cc63e', near: '#fde68a', missed: '#b45309', unknown: '#475569' },
 };
 
-// Mismo tono como clase de NativeWind, para los puntos de la leyenda (que son
-// `View`, no SVG). Las dos tablas se mantienen al lado a propósito: si se
-// diferencian, la leyenda miente respecto del gráfico.
-export const BAND_DOT_CLASSES = {
-  met: 'bg-[#8cc63e]',
-  near: 'bg-[#f59e0b]',
-  missed: 'bg-[#ba1a1a]',
-  unknown: 'bg-slate-400',
-};
-
-export function bandColor(band) {
-  return BAND_COLORS[band] ?? BAND_COLORS.unknown;
+export function useBandColors() {
+  const { colorScheme } = useThemeMode();
+  return BAND_COLORS[colorScheme === 'dark' ? 'dark' : 'light'];
 }

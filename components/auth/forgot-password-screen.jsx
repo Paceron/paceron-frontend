@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import Toast from 'react-native-toast-message';
-import { InputField } from '../forms/fields.jsx';
-import { AuthCardShell } from './auth-card-shell.jsx';
+import { AuthField } from './auth-field.jsx';
+import { AuthLink } from './auth-link.jsx';
+import { AuthShell, useAuthLeave } from './auth-shell.jsx';
 import { AuthSubmitButton } from './auth-submit-button.jsx';
 import { forgotPassword } from '../../services/password.js';
 import { validateEmailFormat, isDisposableEmail } from '../../utils/email-validators.js';
@@ -15,8 +16,9 @@ function validateEmail(value) {
   return null;
 }
 
-export function ForgotPasswordScreen() {
+function ForgotPasswordForm() {
   const router = useRouter();
+  const leave = useAuthLeave();
 
   const [email, setEmail] = useState('');
   const [touched, setTouched] = useState(false);
@@ -35,7 +37,7 @@ export function ForgotPasswordScreen() {
       await forgotPassword(email);
       // El backend siempre responde el mismo mensaje genérico (no revela si
       // el email existe) — cualquier 200 se trata como éxito visual.
-      router.push({ pathname: '/reset-password', params: { email } });
+      leave(() => router.push({ pathname: '/reset-password', params: { email } }));
     } catch {
       Toast.show({ type: 'error', text1: 'Error de conexión', text2: 'Intentá de nuevo más tarde.' });
     } finally {
@@ -44,39 +46,35 @@ export function ForgotPasswordScreen() {
   };
 
   return (
-    <AuthCardShell cardClassName="max-w-md p-8">
-      <Text
-        style={{ fontFamily: 'Orbitron_700Bold' }}
-        className="mb-1 text-center text-2xl text-slate-900 dark:text-white"
-        nativeID="forgot-password-screen-title"
-        testID="forgot-password-screen-title"
-      >
-        Recuperar contraseña
-      </Text>
-      <Text
-        className="mb-8 text-center text-sm text-slate-500 dark:text-slate-400"
-        nativeID="forgot-password-screen-subtitle"
-        testID="forgot-password-screen-subtitle"
-      >
-        Ingresá tu email. Si está registrado, te enviamos un código de 6 dígitos para restablecer tu contraseña.
-      </Text>
-
-      <InputField
+    <>
+      <AuthField
         autoCapitalize="none"
         autoComplete="email"
+        className="mb-6"
         error={emailError}
+        idPrefix="forgot-password-screen-email"
         keyboardType="email-address"
         label="Email"
         onBlur={() => setTouched(true)}
-        onChange={setEmail}
-        placeholder="tu@email.com"
+        onChangeText={setEmail}
+        onSubmitEditing={handleSubmit}
         returnKeyType="done"
+        success={touched && canSubmit}
         textContentType="emailAddress"
-        touched={touched}
         value={email}
       />
+      <Animated.View layout={LinearTransition.duration(200)} nativeID="forgot-password-screen-actions" testID="forgot-password-screen-actions">
+        <AuthSubmitButton idPrefix="forgot-password-screen" label="Enviar código" loading={loading} onPress={handleSubmit} />
+        <AuthLink action="Iniciá sesión" className="mt-3" idPrefix="forgot-password-screen-login-link" onPress={() => leave(() => router.replace('/login'))} question="¿Te acordaste?" />
+      </Animated.View>
+    </>
+  );
+}
 
-      <AuthSubmitButton className="mt-2" idPrefix="forgot-password-screen" label="Enviar código" loading={loading} onPress={handleSubmit} />
-    </AuthCardShell>
+export function ForgotPasswordScreen() {
+  return (
+    <AuthShell aside="Un código y volvés a la pista" subtitle="Si tu email está registrado, te mandamos un código de 6 dígitos para elegir una contraseña nueva." title="Recuperar contraseña">
+      <ForgotPasswordForm />
+    </AuthShell>
   );
 }

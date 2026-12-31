@@ -3,8 +3,7 @@ import { getFieldRules } from '../../utils/exercise-field-matrix';
 // "Personalidad" visual del módulo de planes — cada tipo de ejercicio tiene su
 // propio ícono y color (antes todo era gris neutro). El color no es decorativo
 // nomás: comunica el tipo de esfuerzo de un vistazo, mismo criterio de "semáforo
-// con intención" que ya usa el resto de la app (SESSION_ROLE_META,
-// DAY_KIND_META) pero acá el significado es el tipo de ejercicio, no un estado
+// con intención" que ya usa el resto de la app (SESSION_ROLE_META) pero acá el significado es el tipo de ejercicio, no un estado
 // de urgencia.
 //
 // REEMPLAZA el enum anterior (`walking`/`jogging`/`elongation`/`cruising`/
@@ -33,15 +32,6 @@ export const EXERCISE_KIND_META = {
 // EXERCISE_KIND_META sirve fuera del rol "main".
 export const WARMCOOL_KINDS = ['liviano', 'elongacion'];
 
-// Tipo de un DÍA del plan de entrenamiento. No tiene nada que ver con el enum de
-// ejercicios (vive acá porque comparte archivo y pantalla), pero es el mismo
-// patrón "cada valor tiene ícono y color con intención".
-export const DAY_KIND_META = {
-  rest: { label: 'Descanso', icon: 'sleep', iconColor: '#64748b', bg: 'bg-slate-200 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-300' },
-  other: { label: 'Otra actividad', icon: 'star-four-points-outline', iconColor: '#0284c7', bg: 'bg-sky-100 dark:bg-sky-900/30', text: 'text-sky-700 dark:text-sky-400' },
-  training: { label: 'Entrenamiento', icon: 'run-fast', iconColor: '#8cc63e', bg: 'bg-primary-tint dark:bg-primary/15', text: 'text-on-primary-tint dark:text-primary' },
-};
-
 // Rol de un ejercicio DENTRO de una sesión — antes eran 3 columnas fijas
 // (warmup/main/cooldown), ahora una sesión es una lista libre de ejercicios y
 // cada uno lleva su propio rol (cualquiera admite más de uno) — ver enmienda
@@ -51,10 +41,12 @@ export const DAY_KIND_META = {
 // que se hayan cargado/agregado los ejercicios.
 export const SESSION_ROLE_ORDER = ['warmup', 'main', 'cooldown'];
 
+// El color de la etapa: cálido al entrar en calor, el verde de la marca en lo
+// principal y frío al bajar. `iconColor` es para lo que no acepta clases.
 export const SESSION_ROLE_META = {
-  warmup: { label: 'Entrada en calor', icon: 'fire', iconColor: '#e11d48', bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-400' },
-  main: { label: 'Ejercicio Principal', icon: 'weight-lifter', iconColor: '#4f46e5', bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-400' },
-  cooldown: { label: 'Vuelta a la calma', icon: 'snowflake', iconColor: '#0891b2', bg: 'bg-cyan-100 dark:bg-cyan-900/30', text: 'text-cyan-700 dark:text-cyan-400' },
+  warmup: { label: 'Entrada en calor', iconColor: '#c2410c', iconColorDark: '#fdba74', bg: 'bg-orange-100 dark:bg-orange-500/20', text: 'text-orange-800 dark:text-orange-300' },
+  main: { label: 'Ejercicio principal', iconColor: '#28480b', iconColorDark: '#d3eeae', bg: 'bg-tonal dark:bg-tonal-dark', text: 'text-on-tonal dark:text-on-tonal-dark' },
+  cooldown: { label: 'Vuelta a la calma', iconColor: '#0369a1', iconColorDark: '#7dd3fc', bg: 'bg-sky-100 dark:bg-sky-500/20', text: 'text-sky-800 dark:text-sky-300' },
 };
 
 // Labels de grupo muscular — duplica a propósito los ids de
@@ -75,6 +67,12 @@ const MUSCLE_GROUP_LABELS = {
   core: 'Core / abdominales',
 };
 
+// 21000 → "21 km", 4500 → "4,5 km", 800 → "800 m".
+function formatPlannedDistance(meters) {
+  if (meters < 1000) return `${meters} m`;
+  return `${String(meters / 1000).replace('.', ',')} km`;
+}
+
 // Línea de "stat" de un ejercicio (debajo del nombre: minutos, distancia, ritmo,
 // grupo muscular) — cada campo se suma si está cargado, y solo los que el tipo
 // puede tener (ej. elongacion nunca muestra distancia ni velocidad, porque la
@@ -86,11 +84,11 @@ export function buildExerciseStatLine(exercise, { repeatCount = 1, restMinutes =
   const rules = getFieldRules(exercise.kind);
   const parts = [];
   if (rules.showTime && exercise.minutes != null) parts.push(`${exercise.minutes} min`);
-  if (rules.showDistance && exercise.distanceM != null) parts.push(`${exercise.distanceM} m`);
-  if (rules.showSpeed && exercise.speedKph != null) parts.push(`${exercise.speedKph} km/h`);
+  if (rules.showDistance && exercise.distanceM != null) parts.push(formatPlannedDistance(exercise.distanceM));
+  if (rules.showSpeed && exercise.speedKph != null) parts.push(`${String(exercise.speedKph).replace('.', ',')} km/h`);
   if (rules.showMuscleGroup && exercise.muscleGroup && MUSCLE_GROUP_LABELS[exercise.muscleGroup]) {
     parts.push(MUSCLE_GROUP_LABELS[exercise.muscleGroup]);
   }
-  if (repeatCount > 1) parts.push(`descanso ${restMinutes} min entre series`);
+  if (repeatCount > 1 && restMinutes > 0) parts.push(`descanso ${restMinutes} min entre series`);
   return parts.join(' · ');
 }

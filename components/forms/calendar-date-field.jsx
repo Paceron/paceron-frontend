@@ -5,6 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { useThemeColors } from '../../theme/colors.js';
 import { formatCalendarDate, formatDateInput, parseCalendarDate } from '../../utils/date-field-format.js';
 import { isWeb } from '../../utils/platform.js';
+import { FieldLabel, FieldMessage, fieldBoxClass } from './field-parts.jsx';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const DAY_MS = 86_400_000;
@@ -50,16 +51,19 @@ export function CalendarDateField({
   maximumDate,
   disableFutureLimit = true,
   hideLabel = false,
+  required = false,
   hideErrorRow = false,
   touched = false,
-  labelClassName = 'mb-1 text-sm font-semibold text-slate-700 dark:text-slate-200',
+  labelClassName = 'mb-1 text-sm font-semibold text-on-light dark:text-slate-200',
   dense = false,
   compactControl = false,
   className,
+  hint,
 }) {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [displayMonth, setDisplayMonth] = useState(() => monthStart(parseCalendarDate(value) ?? new Date()));
   const selectedDate = parseCalendarDate(value);
   const min = useMemo(() => normalizeBoundary(minimumDate), [minimumDate]);
@@ -73,15 +77,9 @@ export function CalendarDateField({
   const monthName = displayMonth.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
   const classNameValue = className ?? (dense ? 'mb-3' : 'mb-5');
   const modalMotion = reducedMotion ? 'none' : 'fade';
-  const controlBorderClass = disabled
-    ? 'border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900'
-    : error
-    ? 'border-red-400 bg-red-50 dark:border-red-800 dark:bg-slate-900'
-    : touched
-    ? 'border-primary bg-white dark:bg-slate-900'
-    : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900';
-  const controlHeightClass = compactControl ? 'h-8' : 'h-11';
-  const calendarButtonClass = compactControl ? 'h-8 w-8' : 'h-11 w-11';
+  const controlBorderClass = fieldBoxClass({ error, disabled, touched, focused });
+  const controlHeightClass = compactControl ? 'h-10' : 'h-12';
+  const calendarButtonClass = compactControl ? 'h-10 w-10' : 'h-12 w-11';
   const calendarIconSize = compactControl ? 16 : 19;
   const navigationButtonClass = isWeb ? 'h-9 w-9' : 'h-11 w-11';
   const dayButtonClass = isWeb ? 'h-9 w-9' : 'h-11 w-11';
@@ -111,11 +109,7 @@ export function CalendarDateField({
   return (
     <>
       <View className={classNameValue} nativeID={idPrefix} testID={idPrefix}>
-        {!hideLabel ? (
-          <Text className={labelClassName} nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-            {label}
-          </Text>
-        ) : null}
+        {!hideLabel ? <FieldLabel className={labelClassName} idPrefix={idPrefix} label={label} required={required} /> : null}
         <View
           className={`${controlHeightClass} flex-row items-center gap-1 rounded-xl border px-3 ${controlBorderClass}`}
           nativeID={`${idPrefix}-control`}
@@ -125,13 +119,14 @@ export function CalendarDateField({
             accessibilityLabel={label}
             accessibilityState={{ disabled }}
             autoCorrect={false}
-            className="h-full min-w-0 flex-1 p-0 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-white"
+            className="h-full min-w-0 flex-1 p-0 text-sm text-on-light outline-none dark:text-white"
             editable={!disabled}
             keyboardType="number-pad"
             maxLength={10}
             nativeID={`${idPrefix}-input`}
-            onBlur={onBlur}
+            onBlur={(event) => { setFocused(false); onBlur?.(event); }}
             onChangeText={(text) => onChange(formatDateInput(text))}
+            onFocus={() => setFocused(true)}
             placeholder="DD/MM/AAAA"
             placeholderTextColor={colors.onSurfaceVariant}
             testID={`${idPrefix}-input`}
@@ -142,21 +137,17 @@ export function CalendarDateField({
             accessibilityRole="button"
             accessibilityState={{ disabled, expanded: visible }}
             aria-expanded={visible}
-            className={`${calendarButtonClass} items-center justify-center rounded-lg hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
+            className={`${calendarButtonClass} items-center justify-center rounded-lg hover:bg-surface-light-3 focus-visible:ring-2 focus-visible:ring-accent-deep dark:focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
             focusable
             disabled={disabled}
             nativeID={`${idPrefix}-calendar-button`}
             onPress={open}
             testID={`${idPrefix}-calendar-button`}
           >
-            <MaterialCommunityIcons color={disabled ? colors.onSurfaceVariant : colors.primary} name="calendar-month-outline" size={calendarIconSize} />
+            <MaterialCommunityIcons color={disabled ? colors.onSurfaceVariant : colors.accent} name="calendar-month-outline" size={calendarIconSize} />
           </Pressable>
         </View>
-        {!hideErrorRow ? (
-          <View className="h-5" nativeID={`${idPrefix}-error-row`} testID={`${idPrefix}-error-row`}>
-            {error ? <Text className="text-xs text-red-600 dark:text-red-400" nativeID={`${idPrefix}-error`} testID={`${idPrefix}-error`}>{error}</Text> : null}
-          </View>
-        ) : null}
+        {!hideErrorRow ? <FieldMessage error={error} hint={hint} idPrefix={idPrefix} /> : null}
       </View>
 
       <Modal
@@ -181,7 +172,7 @@ export function CalendarDateField({
             testID={`${idPrefix}-calendar-modal-backdrop`}
           />
           <View
-            className={`w-full border border-slate-200 shadow-xl dark:border-slate-700 ${isWeb ? 'max-w-xs rounded-xl bg-white p-3 dark:bg-surface' : 'rounded-t-2xl bg-white p-4 dark:bg-surface'}`}
+            className={`w-full border border-line-light shadow-xl dark:border-slate-700 ${isWeb ? 'max-w-xs rounded-xl bg-surface-light p-3 dark:bg-surface' : 'rounded-t-2xl bg-surface-light p-4 dark:bg-surface'}`}
             nativeID={`${idPrefix}-calendar-card`}
             testID={`${idPrefix}-calendar-card`}
           >
@@ -189,7 +180,7 @@ export function CalendarDateField({
               <Pressable
                 accessibilityLabel="Mes anterior"
                 accessibilityRole="button"
-                className={`${navigationButtonClass} items-center justify-center rounded-full hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
+                className={`${navigationButtonClass} items-center justify-center rounded-full hover:bg-surface-light-3 focus-visible:ring-2 focus-visible:ring-accent-deep dark:focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
                 focusable
                 nativeID={`${idPrefix}-calendar-previous-month`}
                 onPress={() => setDisplayMonth((current) => shiftMonth(current, -1))}
@@ -197,14 +188,14 @@ export function CalendarDateField({
               >
                 <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-left" size={22} />
               </Pressable>
-              <Text className={`flex-1 text-center ${isWeb ? 'text-sm' : 'text-base'} font-bold capitalize text-slate-900 dark:text-white`} nativeID={`${idPrefix}-calendar-title`} testID={`${idPrefix}-calendar-title`}>
+              <Text className={`flex-1 text-center ${isWeb ? 'text-sm' : 'text-base'} font-bold capitalize text-on-light dark:text-white`} nativeID={`${idPrefix}-calendar-title`} testID={`${idPrefix}-calendar-title`}>
                 {monthName}
               </Text>
               <Pressable
                 accessibilityLabel="Mes siguiente"
                 accessibilityRole="button"
                 accessibilityState={{ disabled: nextMonthDisabled }}
-                className={`${navigationButtonClass} items-center justify-center rounded-full hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
+                className={`${navigationButtonClass} items-center justify-center rounded-full hover:bg-surface-light-3 focus-visible:ring-2 focus-visible:ring-accent-deep dark:focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
                 disabled={nextMonthDisabled}
                 focusable
                 nativeID={`${idPrefix}-calendar-next-month`}
@@ -217,7 +208,7 @@ export function CalendarDateField({
             <View className="mb-1 flex-row" nativeID={`${idPrefix}-calendar-weekdays`} testID={`${idPrefix}-calendar-weekdays`}>
               {WEEKDAYS.map((weekday, index) => (
                 <View className={`${isWeb ? 'h-7' : 'h-8'} flex-1 items-center justify-center`} key={weekday} nativeID={`${idPrefix}-weekday-${index}`} testID={`${idPrefix}-weekday-${index}`}>
-                  <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-weekday-${index}-label`} testID={`${idPrefix}-weekday-${index}-label`}>{weekday}</Text>
+                  <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-weekday-${index}-label`} testID={`${idPrefix}-weekday-${index}-label`}>{weekday}</Text>
                 </View>
               ))}
             </View>
@@ -234,7 +225,7 @@ export function CalendarDateField({
                       accessibilityRole="button"
                       accessibilityState={{ disabled: Boolean(isDisabled), selected }}
                       aria-pressed={selected}
-                      className={`${dayButtonClass} items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'bg-primary' : today ? 'border border-primary' : ''} ${isDisabled ? 'opacity-30' : 'hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800'}`}
+                      className={`${dayButtonClass} items-center justify-center rounded-full focus-visible:ring-2 focus-visible:ring-accent-deep dark:focus-visible:ring-primary ${selected ? 'bg-primary' : today ? 'border border-accent-deep dark:border-primary' : ''} ${isDisabled ? 'opacity-30' : 'hover:bg-surface-light-3 active:bg-primary-press dark:hover:bg-slate-800'}`}
                       disabled={Boolean(isDisabled)}
                       focusable
                       key={`day-${index}`}
@@ -242,7 +233,7 @@ export function CalendarDateField({
                       onPress={() => selectDate(date)}
                       testID={`${idPrefix}-calendar-day-${index}`}
                     >
-                      <Text className={`${selected ? 'font-bold text-[#111518]' : outsideMonth ? 'text-slate-400 dark:text-slate-600' : 'text-slate-800 dark:text-slate-100'} text-sm`} nativeID={`${idPrefix}-calendar-day-${index}-label`} testID={`${idPrefix}-calendar-day-${index}-label`}>
+                      <Text className={`${selected ? 'font-bold text-on-primary' : outsideMonth ? 'text-muted-light dark:text-slate-600' : 'text-on-light dark:text-slate-100'} text-sm`} nativeID={`${idPrefix}-calendar-day-${index}-label`} testID={`${idPrefix}-calendar-day-${index}-label`}>
                         {date.getDate()}
                       </Text>
                     </Pressable>
@@ -253,13 +244,13 @@ export function CalendarDateField({
             <View className={`${isWeb ? 'mt-2' : 'mt-3'} flex-row justify-end`} nativeID={`${idPrefix}-calendar-footer`} testID={`${idPrefix}-calendar-footer`}>
               <Pressable
                 accessibilityRole="button"
-                className={`${isWeb ? 'h-9 px-4' : 'h-11 px-5'} flex-row items-center justify-center rounded-full hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
+                className={`${isWeb ? 'h-9 px-4' : 'h-11 px-5'} flex-row items-center justify-center rounded-xl hover:bg-surface-light-3 focus-visible:ring-2 focus-visible:ring-accent-deep dark:focus-visible:ring-primary active:opacity-70 dark:hover:bg-slate-800`}
                 focusable
                 nativeID={`${idPrefix}-calendar-close`}
                 onPress={close}
                 testID={`${idPrefix}-calendar-close`}
               >
-                <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-calendar-close-label`} testID={`${idPrefix}-calendar-close-label`}>Cerrar</Text>
+                <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID={`${idPrefix}-calendar-close-label`} testID={`${idPrefix}-calendar-close-label`}>Cerrar</Text>
               </Pressable>
             </View>
           </View>

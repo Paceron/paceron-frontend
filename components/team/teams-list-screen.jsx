@@ -4,63 +4,69 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { isMobile } from '../../utils/platform.js';
-import { goBackOr } from '../../utils/go-back.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useUser, usePermissions } from '../../hooks/use-user.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams, useMyMemberTeams } from '../../hooks/use-teams.js';
 import { useTeamsJoinRequestsMap } from '../../hooks/use-join-requests.js';
 import { usePullToRefresh } from '../../hooks/use-pull-to-refresh.js';
-import { SectionCard } from '../forms/section-card.jsx';
-import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
-import { IconButton } from '../shared/icon-button.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { getProvinceName } from '../../data/locations.js';
+import { Button } from '../shared/button.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 
-function TeamRow({ team, onPress, hasPendingRequests }) {
+function TeamCard({ team, onPress, pendingCount, wide }) {
   const colors = useThemeColors();
+  const id = `teams-list-team-${team.id}`;
+  const place = [team.city, team.province ? getProvinceName(team.country, team.province) : null].filter(Boolean).join(', ');
   return (
-    <Pressable
-      className="flex-row items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-      nativeID={`teams-list-team-${team.id}`}
-      onPress={onPress}
-      testID={`teams-list-team-${team.id}`}
-    >
-      <View className="relative" nativeID={`teams-list-team-${team.id}-icon`} testID={`teams-list-team-${team.id}-icon`}>
-        <AvatarPicker idPrefix={`teams-list-team-${team.id}-avatar`} placeholder="team" size={36} uri={team.iconUrl} />
-        {hasPendingRequests && (
-          <View className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" nativeID={`teams-list-team-${team.id}-pending-dot`} testID={`teams-list-team-${team.id}-pending-dot`} />
-        )}
-      </View>
-      <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`teams-list-team-${team.id}-name`} testID={`teams-list-team-${team.id}-name`}>
-        {team.name}
-      </Text>
-      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
-    </Pressable>
+    <View className={wide ? 'w-1/2 p-2' : 'w-full py-1.5'} nativeID={`${id}-slot`} testID={`${id}-slot`}>
+      <Pressable
+        accessibilityLabel={`Ver ${team.name}`}
+        accessibilityRole="button"
+        className="min-h-[84px] flex-row items-center gap-4 rounded-2xl border border-line-light bg-surface-light p-4 hover:bg-surface-light-2 active:bg-surface-light-3 dark:border-slate-800 dark:bg-surface dark:hover:bg-surface-2 dark:active:bg-surface-3"
+        nativeID={id}
+        onPress={onPress}
+        testID={id}
+      >
+        <AvatarPicker idPrefix={`${id}-avatar`} placeholder="team" size={48} uri={team.iconUrl} />
+        <View className="min-w-0 flex-1" nativeID={`${id}-text`} testID={`${id}-text`}>
+          <Text className="text-base font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>{team.name}</Text>
+          {place ? <Text className="mt-0.5 text-[13px] text-muted-light dark:text-slate-400" nativeID={`${id}-place`} numberOfLines={1} testID={`${id}-place`}>{place}</Text> : null}
+        </View>
+        {pendingCount > 0 ? <StatusTag idPrefix={`${id}-pending`} label={pendingCount === 1 ? '1 solicitud' : `${pendingCount} solicitudes`} tone="warn" /> : null}
+        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={20} />
+      </Pressable>
+    </View>
   );
 }
 
 function TeamsListScreenContent() {
   const router = useRouter();
   const colors = useThemeColors();
+  const wide = useContentIsWide();
   const userId = useAuthStore((s) => s.userId);
   const { user } = useUser(userId);
   const { roles } = usePermissions(userId);
   const hasTrainerRole = roles.some((r) => r.name === 'entrenador');
   const activeRole = useAuthStore((s) => s.activeRole);
   const canCreateTeam = hasTrainerRole && activeRole === 'trainer';
-  const { teams, loading: loadingTeams } = useTeams();
-  const { teams: myMemberTeams, loading: loadingMyMemberTeams } = useMyMemberTeams(activeRole === 'runner' ? user?.userId : null);
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams, fetching: fetchingTeams } = useAdministeredTeams();
+  const { teams: myMemberTeams, loading: loadingMyMemberTeams, error: myTeamsError, refetch: refetchMyTeams, fetching: fetchingMyTeams } = useMyMemberTeams(activeRole === 'runner' ? user?.userId : null);
   const administeredTeams = selectAdministeredTeams(teams, user?.userId);
   // Como entrenador ve los equipos que administra; como corredor, los que
   // integra — dos fuentes distintas (ver hooks/use-teams.js#useMyMemberTeams).
   const myTeams = activeRole === 'trainer' ? administeredTeams : myMemberTeams;
   const { byTeamId: pendingRequestsByTeamId } = useTeamsJoinRequestsMap(activeRole === 'trainer' ? administeredTeams.map((t) => t.id) : []);
   const loading = activeRole === 'trainer' ? loadingTeams : loadingMyMemberTeams;
+  const loadError = activeRole === 'trainer' ? teamsError : myTeamsError;
 
   const queryClient = useQueryClient();
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
@@ -74,68 +80,61 @@ function TeamsListScreenContent() {
       className="flex-1 bg-paper dark:bg-ink"
       contentContainerClassName="px-4 py-6"
       nativeID="teams-list-screen-scroll"
-      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.primary} /> : undefined}
+      refreshControl={isMobile ? <RefreshControl onRefresh={onRefresh} refreshing={refreshing} tintColor={colors.accent} /> : undefined}
       showsVerticalScrollIndicator={false}
       testID="teams-list-screen-scroll"
     >
-      <ScreenCard nativeID="teams-list-screen-container" testID="teams-list-screen-container">
-        <View className="mb-6 flex-row items-center gap-2" nativeID="teams-list-screen-header" testID="teams-list-screen-header">
-          <ScreenBackButton idPrefix="teams-list-screen-back" onPress={() => goBackOr(router)} />
-          <Text className="flex-1 text-xl text-slate-900 dark:text-white" nativeID="teams-list-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} testID="teams-list-screen-title">
-            Mis equipos
-          </Text>
-          {activeRole === 'runner' && (
-            <IconTooltip idPrefix="teams-list-search-button-tooltip" label="Buscar equipos">
-              <IconButton
-                icon="magnify"
-                iconSize={22}
-                idPrefix="teams-list-search-button"
-                label="Buscar equipos"
-                onPress={() => router.push('/teams/search')}
-                variant="primary"
-              />
-            </IconTooltip>
-          )}
-          {canCreateTeam && (
-            <IconTooltip idPrefix="teams-list-create-button-tooltip" label="Crear equipo">
-              <IconButton
-                icon="plus"
-                iconSize={22}
-                idPrefix="teams-list-create-button"
-                label="Crear equipo"
-                onPress={() => router.push('/teams/create')}
-              />
-            </IconTooltip>
-          )}
-        </View>
-
-        <SectionCard icon="account-group" title={activeRole === 'trainer' ? 'Equipos que administrás' : 'Equipos en los que participás'} variant="nested">
-          {loading ? (
-            <View className="gap-2" nativeID="teams-list-loading" testID="teams-list-loading">
-              {[0, 1, 2].map((i) => (
-                <View className="flex-row items-center gap-3 px-4 py-3" key={i} nativeID={`teams-list-loading-row-${i}`} testID={`teams-list-loading-row-${i}`}>
-                  <SkeletonCircle nativeID={`teams-list-loading-row-${i}-avatar`} size={36} testID={`teams-list-loading-row-${i}-avatar`} />
-                  <SkeletonBlock height={14} nativeID={`teams-list-loading-row-${i}-name`} testID={`teams-list-loading-row-${i}-name`} width="60%" />
-                </View>
-              ))}
-            </View>
-          ) : myTeams.length === 0 ? (
-            <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="teams-list-empty" testID="teams-list-empty">
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="teams-list-screen-container" testID="teams-list-screen-container">
+        <ScreenHeader
+          actions={canCreateTeam ? (
+            <Button icon="plus" idPrefix="teams-list-create-button" label="Crear equipo" level="primary" onPress={() => router.push('/teams/create')} />
+          ) : activeRole === 'runner' ? (
+            <Button icon="magnify" idPrefix="teams-list-search-button" label="Buscar equipos" level="primary" onPress={() => router.push('/teams/search')} />
+          ) : null}
+          idPrefix="teams-list-screen"
+          subtitle={activeRole === 'trainer' ? 'Los que administrás' : 'En los que participás'}
+          title="Mis equipos"
+        />
+        {loading ? (
+          <View className={wide ? '-m-2 flex-row flex-wrap' : ''} nativeID="teams-list-loading" testID="teams-list-loading">
+            {[0, 1, 2].map((i) => (
+              <View className={wide ? 'w-1/2 p-2' : 'py-1.5'} key={i} nativeID={`teams-list-loading-row-${i}`} testID={`teams-list-loading-row-${i}`}>
+                <SkeletonBlock height={84} nativeID={`teams-list-loading-row-${i}-card`} rounded="rounded-2xl" testID={`teams-list-loading-row-${i}-card`} width="100%" />
+              </View>
+            ))}
+          </View>
+        ) : loadError && myTeams.length === 0 ? (
+          <ErrorState
+            idPrefix="teams-list-error"
+            message="No pudimos cargar tus equipos."
+            onRetry={activeRole === 'trainer' ? refetchTeams : refetchMyTeams}
+            retrying={activeRole === 'trainer' ? fetchingTeams : fetchingMyTeams}
+          />
+        ) : myTeams.length === 0 ? (
+          <View className="items-center gap-3 rounded-2xl border border-line-light bg-surface-light px-4 py-10 dark:border-slate-800 dark:bg-surface" nativeID="teams-list-empty" testID="teams-list-empty">
+            <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="teams-list-empty-label" testID="teams-list-empty-label">
               {activeRole === 'trainer' ? 'Todavía no administrás ningún equipo.' : 'Todavía no participás de ningún equipo.'}
             </Text>
-          ) : (
-            <View className="gap-2" nativeID="teams-list-list" testID="teams-list-list">
-              {myTeams.map((team) => (
-                <TeamRow
-                  hasPendingRequests={(pendingRequestsByTeamId.get(team.id) ?? []).length > 0}
-                  key={team.id}
-                  onPress={() => router.push(`/teams/${team.id}`)}
-                  team={team}
-                />
-              ))}
-            </View>
-          )}
-        </SectionCard>
+            <Button
+              idPrefix="teams-list-empty-action"
+              label={canCreateTeam ? 'Crear el primero' : 'Buscar equipos'}
+              level="tonal"
+              onPress={() => router.push(canCreateTeam ? '/teams/create' : '/teams/search')}
+            />
+          </View>
+        ) : (
+          <View className={wide ? '-m-2 flex-row flex-wrap' : '-my-1.5'} nativeID="teams-list-list" testID="teams-list-list">
+            {myTeams.map((team) => (
+              <TeamCard
+                key={team.id}
+                onPress={() => router.push(`/teams/${team.id}`)}
+                pendingCount={(pendingRequestsByTeamId.get(team.id) ?? []).length}
+                team={team}
+                wide={wide}
+              />
+            ))}
+          </View>
+        )}
       </ScreenCard>
     </ScrollView>
     </PageReveal>

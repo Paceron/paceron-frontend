@@ -61,6 +61,3 @@ export const useCalendarActivityStore = create((set) => ({
   clearAll: () => set({ activityByScope: {} }),
 }));
 
-export function useCalendarDateActivity(scopeId, date) {
-  return useCalendarActivityStore((state) => isCalendarDatePending(state.activityByScope, scopeId, date));
-}

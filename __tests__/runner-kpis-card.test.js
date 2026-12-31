@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
+jest.mock('../components/shared/skeleton.jsx', () => ({ SkeletonBlock: () => null }));
 jest.mock('../theme/colors.js', () => ({
   useThemeColors: () => ({ onSurfaceVariant: '#666', warning: '#b45309' }),
 }));
@@ -120,7 +121,7 @@ describe('RunnerKpisCard — cards de métricas', () => {
     expect(__mockPush).toHaveBeenCalledWith('/teams');
   });
 
-  test('la grilla pone 4 cards en 2×2 y 3 cards en una línea', () => {
+  test('la grilla pone las cifras en una línea en ancho y de a dos en angosto', () => {
     useRunnerKpis.mockImplementation(({ tab }) => ({
       data: { ...DATA, tab },
       loading: false,
@@ -132,13 +133,13 @@ describe('RunnerKpisCard — cards de métricas', () => {
     const { getByTestId } = render(<RunnerKpisCard />);
 
     // general tiene 4: dos columnas también en desktop, sin card huérfana.
-    expect(getByTestId('runner-kpis-total_distance_m-cell').props.className).toBe('w-1/2 p-1');
-    expect(getByTestId('runner-kpis-average_speed_kph-cell').props.className).toBe('w-1/2 p-1');
+    expect(getByTestId('runner-kpis-total_distance_m-cell').props.className).toBe('w-1/2 lg:w-1/4');
+    expect(getByTestId('runner-kpis-average_speed_kph-cell').props.className).toBe('w-1/2 lg:w-1/4');
 
     fireEvent.press(getByTestId('mock-inline-picker-runner-kpis-type-option-velocidad_tiempo'));
 
     // velocidad_tiempo tiene 3: las tres en la misma línea en desktop.
-    expect(getByTestId('runner-kpis-best_time_ms-cell').props.className).toBe('w-1/2 p-1 lg:w-1/3');
+    expect(getByTestId('runner-kpis-best_time_ms-cell').props.className).toBe('w-1/2 lg:w-1/3');
   });
 
   test('el label corto del promedio deja el alcance en el tooltip', () => {
@@ -184,16 +185,13 @@ describe('RunnerKpisCard — cards de métricas', () => {
     expect(queryByTestId('runner-kpis-total_distance_m-bubble')).toBeNull();
   });
 
-  test('sin datos muestra todas las cards en "—" y la nota del período', () => {
+  test('sin datos reemplaza la grilla por una explicación', () => {
     mockKpis({ ...DATA, has_data: false, valid_series: 0, sessions: 0 });
     const { getByTestId, queryByTestId } = render(<RunnerKpisCard />);
 
-    expect(getByTestId('runner-kpis-total_distance_m-tile-value').props.children).toBe('—');
-    expect(getByTestId('runner-kpis-best_day_distance_m-tile-value').props.children).toBe('—');
-    expect(getByTestId('runner-kpis-empty').props.children).toBe('Sin datos en este período.');
-
-    fireEvent.press(getByTestId('runner-kpis-total_distance_m-trigger'));
-    expect(queryByTestId('runner-kpis-total_distance_m-bubble-meta')).toBeNull();
+    expect(queryByTestId('runner-kpis-cards')).toBeNull();
+    expect(getByTestId('runner-kpis-empty-text').props.children).toContain('Todavía no hay entrenamientos');
+    expect(getByTestId('runner-kpis-title').props.children).not.toContain('considerados');
   });
 
   test('ante un error reemplaza la grilla por el mensaje y el reintento', () => {

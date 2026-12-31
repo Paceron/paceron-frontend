@@ -1,15 +1,21 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { IconButton } from '../shared/icon-button.jsx';
+import { ListRow } from '../shared/list-row.jsx';
+import { StatusTag } from '../shared/status-tag.jsx';
+import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
 import { useThemeColors } from '../../theme/colors.js';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { MapButton } from './live-session-map-panel.jsx';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
@@ -27,10 +33,10 @@ import { nextExercise } from '../../utils/trainer-participant-progress.js';
 import { colorForUserId, TRAINER_MARKER_COLOR } from '../../utils/participant-color.js';
 import { AttendanceSessionModal } from './attendance-session-modal.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { useSessionMessages, useSendSessionMessage } from '../../hooks/use-session-messages.js';
 import { SessionMessagesModal } from './session-messages-modal.jsx';
+import { Button } from '../shared/button.jsx';
 
 // Runtime de la sesión PRESENCIAL para el ENTRENADOR -- mapa con los
 // corredores conectados arriba, controles abajo. A diferencia de
@@ -38,13 +44,13 @@ import { SessionMessagesModal } from './session-messages-modal.jsx';
 // serie-a-serie: el entrenador es supervisor, ve el avance de otros.
 
 const STATUS_META = {
-  [PARTICIPANT_STATUS.NOT_JOINED]: { label: 'Sin unirse', bg: 'bg-slate-200 dark:bg-slate-700', text: 'text-slate-600 dark:text-slate-200' },
-  [PARTICIPANT_STATUS.CONNECTED]: { label: 'En vivo', bg: 'bg-sky-200 dark:bg-sky-900', text: 'text-sky-800 dark:text-sky-200' },
-  [PARTICIPANT_STATUS.IN_PROGRESS]: { label: 'En curso', bg: 'bg-primary', text: 'text-[#111518]' },
-  [PARTICIPANT_STATUS.PAUSED]: { label: 'Pausado', bg: 'bg-amber-300', text: 'text-amber-950' },
-  [PARTICIPANT_STATUS.COMPLETED]: { label: 'Completado', bg: 'bg-emerald-500', text: 'text-white' },
-  [PARTICIPANT_STATUS.DISCONNECTED]: { label: 'Desconectado', bg: 'bg-slate-300 dark:bg-slate-600', text: 'text-slate-700 dark:text-slate-200' },
-  [PARTICIPANT_STATUS.INTERRUPTED]: { label: 'Interrumpido', bg: 'bg-red-500', text: 'text-white' },
+  [PARTICIPANT_STATUS.NOT_JOINED]: { label: 'Sin unirse', tone: 'neutral' },
+  [PARTICIPANT_STATUS.CONNECTED]: { label: 'Conectado', tone: 'ok' },
+  [PARTICIPANT_STATUS.IN_PROGRESS]: { label: 'En curso', tone: 'accent' },
+  [PARTICIPANT_STATUS.PAUSED]: { label: 'En pausa', tone: 'neutral' },
+  [PARTICIPANT_STATUS.COMPLETED]: { label: 'Terminó', tone: 'ok' },
+  [PARTICIPANT_STATUS.DISCONNECTED]: { label: 'Sin conexión', tone: 'warn' },
+  [PARTICIPANT_STATUS.INTERRUPTED]: { label: 'Interrumpió', tone: 'warn' },
 };
 
 // `fitBounds(bounds, options)` -- el comentario de ejemplo de la librería
@@ -73,10 +79,10 @@ function currentActivityLabel(participant) {
 }
 
 const CONNECTION_META = {
-  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-emerald-700 dark:text-emerald-400' },
+  open: { label: 'En vivo', dot: 'bg-primary', text: 'text-on-primary-tint dark:text-primary' },
   connecting: { label: 'Conectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
   reconnecting: { label: 'Reconectando…', dot: 'bg-amber-400', text: 'text-amber-700 dark:text-amber-400' },
-  closed: { label: 'Sin conexión', dot: 'bg-slate-400', text: 'text-slate-500 dark:text-slate-400' },
+  closed: { label: 'Sin conexión', dot: 'bg-line-strong-light dark:bg-slate-400', text: 'text-muted-light dark:text-slate-400' },
 };
 
 function ConnectionBanner({ status }) {
@@ -94,7 +100,7 @@ function ConnectionBanner({ status }) {
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   return (
-    <View className="flex-row items-center gap-2 self-center rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
+    <View className="flex-row items-center gap-2 self-center rounded-full bg-surface-light px-3 py-1.5 dark:bg-surface" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
       <Animated.View className={`h-2 w-2 rounded-full ${meta.dot}`} nativeID="trainer-session-live-connection-dot" style={pulseStyle} testID="trainer-session-live-connection-dot" />
       <Text className={`text-xs font-semibold ${meta.text}`} nativeID="trainer-session-live-connection-label" testID="trainer-session-live-connection-label">{meta.label}</Text>
     </View>
@@ -137,7 +143,7 @@ function ParticipantMarker({ participant, onSelect }) {
             color del borde ya está ocupado comunicando DE QUIÉN es el punto,
             así que la frescura se señala aparte. */}
         <Pressable
-          className="h-9 w-9 items-center justify-center rounded-full shadow-md"
+          className="h-9 w-9 items-center justify-center rounded-full"
           nativeID={idPrefix}
           onPress={() => onSelect(participant.userId)}
           style={{ opacity: isRecent ? 1 : 0.5 }}
@@ -189,32 +195,6 @@ function SelfMarker({ position, name, photoUrl }) {
   );
 }
 
-const DRAG_VARIANTS = {
-  finish: {
-    // trackBg: antes el track no tenía fondo propio, solo el borde -- en
-    // modo claro, con el root en bg-paper (casi blanco), un thumb
-    // semitransparente (/70) sobre esa misma base casi blanca quedaba
-    // lavado y el ícono blanco adentro casi no se veía (bug real
-    // reportado, 2026-10-08, "fondo transparente queda mal y poco
-    // legible"). En oscuro el contraste con bg-ink ya alcanzaba, por eso
-    // no se había notado antes.
-    trackBorder: 'border-emerald-300 dark:border-emerald-800/70',
-    // Tono suave (no blanco/surface plano) -- pedido real 2026-10-20:
-    // mismo criterio que el resto de los sliders, el track en reposo
-    // necesita su propia pista de color, no depender solo del fill
-    // semitransparente mientras se arrastra. El thumb sigue opaco (no
-    // /70, ver comentario de abajo) así que esto no reabre el problema
-    // de contraste de 2026-10-08.
-    trackBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    fill: 'bg-emerald-500/45',
-    // Thumb opaco (no /70) -- mismo motivo, necesita contraste sólido
-    // contra el ícono blanco sin depender de qué haya detrás.
-    thumb: 'bg-emerald-500 border border-emerald-600/60',
-    iconColor: '#ffffff',
-    label: 'text-emerald-700 dark:text-emerald-400',
-  },
-};
-
 // Copiado casi verbatim de training-session-live-screen.jsx (spec 1) -- mismo
 // mecanismo de gesto ya probado en dispositivo, no reinventado. Más chico que
 // el original (THUMB_SIZE 64→48, track h-20→h-14) a pedido del usuario: acá
@@ -244,9 +224,10 @@ const DragToFinishButton = forwardRef(function DragToFinishButton({ onTrigger, i
   // Hint de "esto se arrastra" -- ver route-attempt-live-screen.jsx para el
   // detalle. Amplitud/tamaño más chicos acá (thumb 48px, no 64px).
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(6, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(6, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 18], [1, 0], 'clamp'),
@@ -307,9 +288,9 @@ const DragToFinishButton = forwardRef(function DragToFinishButton({ onTrigger, i
         <View className="absolute inset-0 items-center justify-center px-14" nativeID={`${idPrefix}-drag-content`} pointerEvents="none" testID={`${idPrefix}-drag-content`}>
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-drag-label-row`} testID={`${idPrefix}-drag-label-row`}>
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
-              <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={14} />
+              <MaterialCommunityIcons color={colors.hintColor} name="chevron-double-right" size={14} />
             </Animated.View>
-            <Text className={`text-center text-xs font-bold uppercase tracking-wide ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
+            <Text className={`text-center text-xs font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
           </View>
         </View>
       </View>
@@ -329,82 +310,53 @@ function ParticipantsListModal({ visible, onClose, participants, onSelectPartici
   const colors = useThemeColors();
   const idPrefix = 'trainer-session-live-participants-modal';
   const [query, setQuery] = useState('');
-  // filterByName (misma util del pre-start) preserva el orden del array de
-  // entrada por substring-filter -- como `participants` ya llega ordenado
-  // alfabéticamente desde el padre, filtrar acá no lo desordena.
   const visibleParticipants = filterByName(participants, query);
 
+  // Fondo y panel son hermanos: si el panel cuelga del fondo, en Android le gana
+  // el toque a la lista y no se puede desplazar (ver CLAUDE.md, "Modales").
   return (
-    <Modal animationType="fade" nativeID={`${idPrefix}`} onRequestClose={onClose} testID={`${idPrefix}`} transparent visible={visible}>
-      <Pressable className="flex-1 items-end bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className="h-full w-full max-w-lg bg-white dark:bg-surface" nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
-          <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
-            <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-              <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Participantes</Text>
-              <Pressable className="h-9 w-9 items-center justify-center rounded-full active:opacity-70" nativeID={`${idPrefix}-close-button`} onPress={onClose} testID={`${idPrefix}-close-button`}>
-                <MaterialCommunityIcons color={colors.onSurfaceVariant} name="close" size={22} />
-              </Pressable>
-            </View>
-            <TextInput
-              className="mb-2 h-10 rounded-full border border-slate-200 bg-white px-4 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-              nativeID={`${idPrefix}-search`}
-              onChangeText={setQuery}
-              placeholder="Buscar participante"
-              placeholderTextColor={colors.onSurfaceVariant}
-              testID={`${idPrefix}-search`}
-              value={query}
-            />
-            {trainerName && (
-              <View className="mb-3" nativeID={`${idPrefix}-trainer-container`} testID={`${idPrefix}-trainer-container`}>
-                <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-trainer-label`} testID={`${idPrefix}-trainer-label`}>
-                  Entrenador
-                </Text>
-                <TrainerCard idPrefix={`${idPrefix}-trainer-card`} name={trainerName} photoUrl={trainerPhotoUrl} />
-              </View>
-            )}
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-list-label`} testID={`${idPrefix}-list-label`}>
-              Participantes
-            </Text>
-            <ScrollView className="mt-1" nativeID={`${idPrefix}-list`} testID={`${idPrefix}-list`}>
-              {visibleParticipants.map((participant) => {
-                const activity = currentActivityLabel(participant);
+    <Modal animationType="fade" nativeID={idPrefix} onRequestClose={onClose} testID={idPrefix} transparent visible={visible}>
+      <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`} />
+      <View className="absolute bottom-0 right-0 top-0 w-full max-w-lg bg-paper dark:bg-ink" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+        <SafeAreaView className="flex-1 p-4" edges={['top', 'bottom']} nativeID={`${idPrefix}-card-safe-area`} testID={`${idPrefix}-card-safe-area`}>
+          <View className="mb-3 flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+            <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>Participantes: {participants.length}</Text>
+            <IconButton icon="close" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} size={44} variant="ghost" />
+          </View>
+          <TextInput
+            accessibilityLabel="Buscar participante"
+            className="mb-3 h-12 rounded-xl border border-line-strong-light bg-surface-light px-3 text-sm text-on-light dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            nativeID={`${idPrefix}-search`}
+            onChangeText={setQuery}
+            placeholder="Buscar participante"
+            placeholderTextColor={colors.onSurfaceVariant}
+            testID={`${idPrefix}-search`}
+            value={query}
+          />
+          <ScrollView keyboardShouldPersistTaps="handled" nativeID={`${idPrefix}-list`} testID={`${idPrefix}-list`}>
+            <View className="rounded-2xl border border-line-light bg-surface-light px-4 dark:border-slate-800 dark:bg-surface" nativeID={`${idPrefix}-rows`} testID={`${idPrefix}-rows`}>
+              {trainerName && !query ? <TrainerCard idPrefix={`${idPrefix}-trainer-card`} name={trainerName} photoUrl={trainerPhotoUrl} /> : null}
+              {visibleParticipants.map((participant, index) => {
+                const meta = STATUS_META[displayStatus(participant)];
+                const id = `${idPrefix}-list-${participant.userId}`;
                 return (
-                  <Pressable
-                    className="flex-row items-center justify-between gap-2 border-b border-slate-100 p-3 active:opacity-70 dark:border-slate-800"
+                  <ListRow
+                    detail={currentActivityLabel(participant)}
+                    extra={<View className="mt-1 flex-row" nativeID={`${id}-status-row`} testID={`${id}-status-row`}><StatusTag idPrefix={`${id}-status`} label={meta.label} tone={meta.tone} /></View>}
+                    first={index === 0 && !(trainerName && !query)}
+                    idPrefix={id}
                     key={participant.userId}
-                    nativeID={`${idPrefix}-list-${participant.userId}`}
+                    leading={<ParticipantAvatar color={colorForUserId(participant.userId)} idPrefix={`${id}-avatar`} name={participant.name} photoUrl={participant.photoUrl} size={36} />}
                     onPress={() => onSelectParticipant(participant.userId)}
-                    testID={`${idPrefix}-list-${participant.userId}`}
-                  >
-                    <View className="flex-1 flex-row items-center gap-2" nativeID={`${idPrefix}-list-${participant.userId}-identity`} testID={`${idPrefix}-list-${participant.userId}-identity`}>
-                      <View
-                        className="h-2.5 w-2.5 rounded-full"
-                        nativeID={`${idPrefix}-list-${participant.userId}-dot`}
-                        style={{ backgroundColor: colorForUserId(participant.userId) }}
-                        testID={`${idPrefix}-list-${participant.userId}-dot`}
-                      />
-                      <View className="flex-1" nativeID={`${idPrefix}-list-${participant.userId}-text`} testID={`${idPrefix}-list-${participant.userId}-text`}>
-                        <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-list-${participant.userId}-name`} numberOfLines={1} testID={`${idPrefix}-list-${participant.userId}-name`}>{participant.name}</Text>
-                        {activity && (
-                          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-list-${participant.userId}-activity`} numberOfLines={1} testID={`${idPrefix}-list-${participant.userId}-activity`}>{activity}</Text>
-                        )}
-                      </View>
-                    </View>
-                    <View className={`rounded-full px-2.5 py-1 ${STATUS_META[displayStatus(participant)].bg}`} nativeID={`${idPrefix}-list-${participant.userId}-status`} testID={`${idPrefix}-list-${participant.userId}-status`}>
-                      <Text className={`text-[11px] font-semibold ${STATUS_META[displayStatus(participant)].text}`} nativeID={`${idPrefix}-list-${participant.userId}-status-label`} testID={`${idPrefix}-list-${participant.userId}-status-label`}>{STATUS_META[displayStatus(participant)].label}</Text>
-                    </View>
-                  </Pressable>
+                    title={participant.name}
+                  />
                 );
               })}
-              {visibleParticipants.length === 0 && (
-                <Text className="p-4 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>
-                  Sin coincidencias.
-                </Text>
-              )}
-            </ScrollView>
-          </SafeAreaView>
-        </Pressable>
-      </Pressable>
+              {visibleParticipants.length === 0 ? <Text className="py-5 text-center text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-empty`} testID={`${idPrefix}-empty`}>{query ? 'Nadie coincide con la búsqueda.' : 'Todavía no hay corredores en este grupo.'}</Text> : null}
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </View>
     </Modal>
   );
 }
@@ -430,55 +382,32 @@ function ParticipantDetailModal({ participant, onClose, exercises, feed }) {
   const idPrefix = 'trainer-session-live-participant-detail';
   const activity = participant ? activityOrNextLabel(participant, exercises) : null;
   const ownRecords = participant ? filterFeedByAthlete(feed, participant.userId) : [];
+  const meta = participant ? STATUS_META[displayStatus(participant)] : null;
 
   return (
     <Modal animationType="fade" nativeID={`${idPrefix}-modal`} onRequestClose={onClose} testID={`${idPrefix}-modal`} transparent visible={Boolean(participant)}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`}>
-        <Pressable className="max-h-[80%] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-card`} onPress={() => {}} testID={`${idPrefix}-card`}>
-          {participant && (
+      <View className="flex-1 items-center justify-center px-4" nativeID={`${idPrefix}-layer`} testID={`${idPrefix}-layer`}>
+        <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-black/50" nativeID={`${idPrefix}-backdrop`} onPress={onClose} testID={`${idPrefix}-backdrop`} />
+        <View className="max-h-[80%] w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
+          {participant ? (
             <>
-              <View className="flex-row items-center gap-2" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
-                <View
-                  className="h-2.5 w-2.5 rounded-full"
-                  nativeID={`${idPrefix}-dot`}
-                  style={{ backgroundColor: colorForUserId(participant.userId) }}
-                  testID={`${idPrefix}-dot`}
-                />
-                <Text className="text-lg font-bold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{participant.name}</Text>
+              <View className="flex-row items-center gap-3" nativeID={`${idPrefix}-identity`} testID={`${idPrefix}-identity`}>
+                <ParticipantAvatar color={colorForUserId(participant.userId)} idPrefix={`${idPrefix}-avatar`} name={participant.name} photoUrl={participant.photoUrl} size={44} />
+                <Text accessibilityRole="header" className="min-w-0 flex-1 text-lg font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`}>{participant.name}</Text>
+                <StatusTag idPrefix={`${idPrefix}-status`} label={meta.label} tone={meta.tone} />
               </View>
-              <View className="mt-3 flex-row items-center gap-2" nativeID={`${idPrefix}-status`} testID={`${idPrefix}-status`}>
-                <View className={`rounded-full px-3 py-1 ${STATUS_META[displayStatus(participant)].bg}`} nativeID={`${idPrefix}-status-chip`} testID={`${idPrefix}-status-chip`}>
-                  <Text className={`text-xs font-semibold ${STATUS_META[displayStatus(participant)].text}`} nativeID={`${idPrefix}-status-label`} testID={`${idPrefix}-status-label`}>{STATUS_META[displayStatus(participant)].label}</Text>
-                </View>
-                <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-sets`} testID={`${idPrefix}-sets`}>{participant.resolvedSetCount} serie(s) resueltas</Text>
-              </View>
-              {activity && (
-                <Text className="mt-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-activity`} testID={`${idPrefix}-activity`}>
-                  {activity.prefix}: {activity.label}
-                </Text>
-              )}
+              {activity ? <Text className="mt-3 text-sm text-on-light dark:text-slate-200" nativeID={`${idPrefix}-activity`} testID={`${idPrefix}-activity`}>{activity.prefix}: {activity.label}</Text> : null}
 
-              <Text className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-records-label`} testID={`${idPrefix}-records-label`}>
-                Registros
-              </Text>
-              <ScrollView className="max-h-48" nativeID={`${idPrefix}-records-list`} testID={`${idPrefix}-records-list`}>
-                {ownRecords.map((event) => (
-                  <View className="border-b border-slate-100 py-2 dark:border-slate-800" key={event.id} nativeID={`${idPrefix}-records-item-${event.id}`} testID={`${idPrefix}-records-item-${event.id}`}>
-                    <Text className="text-sm text-slate-900 dark:text-white" nativeID={`${idPrefix}-records-item-${event.id}-text`} testID={`${idPrefix}-records-item-${event.id}-text`}>
-                      {event.exerciseName} · Serie {event.setNumber} · {event.status === 'skipped' ? 'Salteada' : 'Completada'}
-                    </Text>
-                  </View>
-                ))}
-                {ownRecords.length === 0 && (
-                  <Text className="py-2 text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-records-empty`} testID={`${idPrefix}-records-empty`}>
-                    Sin registros todavía.
-                  </Text>
-                )}
+              <Text className="mb-1 mt-4 text-base font-bold text-on-light dark:text-white" nativeID={`${idPrefix}-records-label`} testID={`${idPrefix}-records-label`}>Series registradas: {participant.resolvedSetCount}</Text>
+              <ScrollView nativeID={`${idPrefix}-records-list`} style={{ flexGrow: 0, flexShrink: 1 }} testID={`${idPrefix}-records-list`}>
+                {ownRecords.map((event, index) => <ListRow detail={event.status === 'skipped' ? 'Salteada' : 'Completada'} first={index === 0} idPrefix={`${idPrefix}-records-item-${event.id}`} key={event.id} title={`${event.exerciseName}, serie ${event.setNumber}`} />)}
+                {ownRecords.length === 0 ? <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-records-empty`} testID={`${idPrefix}-records-empty`}>Todavía no registró ninguna serie.</Text> : null}
               </ScrollView>
+              <Button className="mt-4" idPrefix={`${idPrefix}-close-button`} label="Cerrar" onPress={onClose} />
             </>
-          )}
-        </Pressable>
-      </Pressable>
+          ) : null}
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -486,7 +415,6 @@ function ParticipantDetailModal({ participant, onClose, exercises, feed }) {
 function TrainerSessionLiveScreenContent() {
   useKeepAwake('trainer-session-live');
   const router = useRouter();
-  const colors = useThemeColors();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
 
   const sessionInstanceId = pendingSession?.sessionInstance?.id;
@@ -514,6 +442,7 @@ function TrainerSessionLiveScreenContent() {
   const [messagesVisible, setMessagesVisible] = useState(false);
   const { messages } = useSessionMessages(sessionInstanceId);
   const { sendMessage, isSending } = useSendSessionMessage(sessionInstanceId);
+  const { colorScheme } = useThemeMode();
   const cameraRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -521,7 +450,7 @@ function TrainerSessionLiveScreenContent() {
   // presencial, no una zona fija arbitraria -- el auto-encuadre (efecto de
   // abajo) sigue ajustando a partir de acá a medida que se suman corredores.
   // Sin ubicación cargada, cae al mismo default de siempre.
-  const meetingPoint = pendingSession?.presencialLocation;
+  const meetingPoint = pendingSession?.location;
   const initialCameraCenter = meetingPoint?.lng != null && meetingPoint?.lat != null
     ? [meetingPoint.lng, meetingPoint.lat]
     : [-58.4, -34.6];
@@ -588,20 +517,12 @@ function TrainerSessionLiveScreenContent() {
     handleFinish();
   };
 
-  if (!pendingSession) return null;
+  if (!pendingSession) return <Redirect href="/" />;
 
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="trainer-session-live-root" testID="trainer-session-live-root">
-      <View className="flex-row items-center justify-between px-4 py-2" nativeID="trainer-session-live-banner-container" testID="trainer-session-live-banner-container">
-        <ScreenBackButton idPrefix="trainer-session-live-back" onPress={() => router.back()} />
-        <View className="flex-1 items-center" nativeID="trainer-session-live-banner-center" testID="trainer-session-live-banner-center">
-          {connectionStatus && <ConnectionBanner status={connectionStatus} />}
-        </View>
-        <View className="w-9" nativeID="trainer-session-live-banner-spacer" testID="trainer-session-live-banner-spacer" />
-      </View>
-
       <View className="flex-1 overflow-hidden" nativeID="trainer-session-live-map-container" testID="trainer-session-live-map-container">
-        <Map attribution={false} logo={false} mapStyle={OPENFREEMAP_MINIMAL_STYLE_URL} nativeID="trainer-session-live-map" style={{ flex: 1 }} testID="trainer-session-live-map">
+        <Map attribution={false} logo={false} mapStyle={mapStyleFor(colorScheme)} nativeID="trainer-session-live-map" style={{ flex: 1 }} testID="trainer-session-live-map">
           {/* maxZoom frena el "fit all points" cuando los puntos coinciden
               casi exactamente (ej. solo el entrenador conectado, sin ningún
               corredor todavía) -- sin esto, fitBounds sobre una caja de área
@@ -613,76 +534,56 @@ function TrainerSessionLiveScreenContent() {
           ))}
           {selfPosition && <SelfMarker name={trainerUser?.name} photoUrl={trainerUser?.photoUrl} position={selfPosition} />}
         </Map>
+        <View className="absolute left-3 right-[72px] top-3 flex-row items-center gap-2" nativeID="trainer-session-live-banner-container" pointerEvents="box-none" testID="trainer-session-live-banner-container">
+          <MapButton icon="arrow-left" id="trainer-session-live-back-button" label="Volver" onPress={() => router.back()} />
+          {connectionStatus ? <ConnectionBanner status={connectionStatus} /> : null}
+        </View>
         <View className="absolute right-3 top-3 gap-2" nativeID="trainer-session-live-map-buttons" testID="trainer-session-live-map-buttons">
-          <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-white shadow-md dark:bg-surface"
-            nativeID="trainer-session-live-fullscreen-button"
-            onPress={() => setFullscreenMap((v) => !v)}
-            testID="trainer-session-live-fullscreen-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name={fullscreenMap ? 'fullscreen-exit' : 'fullscreen'} size={22} />
-          </Pressable>
-          <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-white shadow-md dark:bg-surface"
-            nativeID="trainer-session-live-recenter-button"
-            onPress={() => cameraRef.current?.flyTo({ center: initialCameraCenter, duration: 500 })}
-            testID="trainer-session-live-recenter-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-radius-outline" size={22} />
-          </Pressable>
-          <Pressable
-            className="h-10 w-10 items-center justify-center rounded-full bg-white shadow-md dark:bg-surface"
-            nativeID="trainer-session-live-fit-all-button"
-            onPress={() => { if (bounds) cameraRef.current?.fitBounds(bounds, FIT_BOUNDS_OPTIONS); }}
-            testID="trainer-session-live-fit-all-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="fit-to-page-outline" size={22} />
-          </Pressable>
+          <MapButton icon={fullscreenMap ? 'arrow-collapse' : 'arrow-expand'} id="trainer-session-live-fullscreen-button" label={fullscreenMap ? 'Achicar el mapa' : 'Agrandar el mapa'} onPress={() => setFullscreenMap((v) => !v)} />
+          <MapButton disabled={!bounds} icon="account-group" id="trainer-session-live-fit-all-button" label="Ver a todos" onPress={() => { if (bounds) cameraRef.current?.fitBounds(bounds, FIT_BOUNDS_OPTIONS); }} />
+          <MapButton disabled={!selfPosition} icon="crosshairs-gps" id="trainer-session-live-self-button" label="Centrar el mapa en mi posición" onPress={() => cameraRef.current?.flyTo({ center: [selfPosition.longitude, selfPosition.latitude], duration: 500, zoom: 16 })} />
+          <MapButton icon="map-marker" id="trainer-session-live-recenter-button" label="Ir al punto de encuentro" onPress={() => cameraRef.current?.flyTo({ center: initialCameraCenter, duration: 500 })} />
         </View>
       </View>
 
       {!fullscreenMap && (
         <View className="gap-3 p-4" nativeID="trainer-session-live-controls" testID="trainer-session-live-controls">
           <View className="flex-row gap-3" nativeID="trainer-session-live-controls-row-1" testID="trainer-session-live-controls-row-1">
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white shadow-sm active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-attendance-button"
+            <Button
+              className="flex-1"
+              icon="clipboard-check-outline"
+              idPrefix="trainer-session-live-attendance-button"
+              label="Asistencia"
               onPress={() => setAttendanceVisible(true)}
-              testID="trainer-session-live-attendance-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-check-outline" size={22} />
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-live-attendance-button-label" testID="trainer-session-live-attendance-button-label">Asistencia</Text>
-            </Pressable>
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white shadow-sm active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-messages-button"
+              size="lg"
+            />
+            <Button
+              className="flex-1"
+              icon="message-text-outline"
+              idPrefix="trainer-session-live-messages-button"
+              label="Mensajes"
               onPress={() => setMessagesVisible(true)}
-              testID="trainer-session-live-messages-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="message-text-outline" size={22} />
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-live-messages-button-label" testID="trainer-session-live-messages-button-label">Mensajes</Text>
-            </Pressable>
+              size="lg"
+            />
           </View>
 
           <View className="flex-row gap-3" nativeID="trainer-session-live-controls-row-2" testID="trainer-session-live-controls-row-2">
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white shadow-sm active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-participants-button"
+            <Button
+              className="flex-1"
+              icon="account-group-outline"
+              idPrefix="trainer-session-live-participants-button"
+              label="Participantes"
               onPress={() => setParticipantsVisible(true)}
-              testID="trainer-session-live-participants-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-group-outline" size={22} />
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-live-participants-button-label" testID="trainer-session-live-participants-button-label">Participantes</Text>
-            </Pressable>
-            <Pressable
-              className="h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-slate-200 bg-white shadow-sm active:opacity-70 dark:border-slate-700 dark:bg-surface"
-              nativeID="trainer-session-live-feed-button"
+              size="lg"
+            />
+            <Button
+              className="flex-1"
+              icon="clipboard-text-clock-outline"
+              idPrefix="trainer-session-live-feed-button"
+              label="Registros"
               onPress={() => setFeedVisible(true)}
-              testID="trainer-session-live-feed-button"
-            >
-              <MaterialCommunityIcons color={colors.onSurfaceVariant} name="clipboard-text-clock-outline" size={22} />
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="trainer-session-live-feed-button-label" testID="trainer-session-live-feed-button-label">Registros</Text>
-            </Pressable>
+              size="lg"
+            />
           </View>
 
           <DragToFinishButton idPrefix="trainer-session-live-finish" label="Deslizá para finalizar la sesión" onTrigger={handleFinishTrigger} ref={dragRef} />
@@ -738,7 +639,7 @@ function TrainerSessionLiveScreenContent() {
         confirmLabel={unfinished.length > 0 ? 'Finalizar igual' : 'Finalizar sesión'}
         description={
           unfinished.length > 0
-            ? `Todavía hay ${unfinished.length} corredor${unfinished.length === 1 ? '' : 'es'} que no completó su sesión: ${unfinished.map((p) => p.name).join(', ')}. Al finalizar se cierra la sesión para TODOS los corredores -- quedan registrados hasta donde llegaron, el resto sin registro. ¿Finalizar igual?`
+            ? `${unfinished.length === 1 ? 'Hay 1 corredor que no completó' : `Hay ${unfinished.length} corredores que no completaron`} su sesión: ${unfinished.map((p) => p.name).join(', ')}. Al finalizar se cierra la sesión para todos. Lo que falte queda sin registro.`
             : 'Se va a cerrar la sesión para todos los corredores. ¿Confirmás finalizar?'
         }
         idPrefix="trainer-session-live-finish-confirm"

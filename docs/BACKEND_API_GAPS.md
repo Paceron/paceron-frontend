@@ -2516,3 +2516,44 @@ segundo fan-out, un resumen mínimo del feedback. Con eso el frontend reemplaza 
 una sola y puede bajar la frecuencia del polling de respaldo. Mientras no exista, el frontend
 mantiene las queries por miembro (correctas, pero no escalan) y el WS como fuente de actualización
 en vivo.
+
+## Gap 48 — las competencias no tenían nombre
+
+> **Backend listo, sin desplegar.** `competition.name` (`varchar(60)`, opcional para las
+> competencias viejas) en el alta, el listado y el detalle: rama `feature/competition-name`,
+> PR #149 del backend. El alta del front lo pide siempre. Contra un backend sin ese cambio
+> el campo se ignora y las competencias se muestran con el título armado ("Trayectoria de
+> 1,20 km", "Entrenamientos realizados"), igual que las anteriores a este cambio.
+
+## Gap 49 — RESUELTO: deuda de un equipo que deja de cobrar
+
+Encontrado el 2026-12-30 con datos reales: con la cuota en 0, un corredor que debía meses
+anteriores no tenía forma de pagarlos y tampoco podía salir del equipo.
+
+**Decisión:** la deuda anterior se mantiene y se puede pagar; mientras la cuota esté en 0 no se
+genera deuda nueva. El backend devuelve la `next_installment` de lo que se debía y no cuenta los
+meses gratis (PR #151). "Mi cuota" solo dice que no hay nada que pagar cuando de verdad no hay
+deuda.
+
+## Gap 50 — RESUELTO: una sesión terminada se subía en decenas de pedidos
+
+> **Backend listo, sin desplegar:** PR #154. Contra un backend sin este cambio la app recibe 404 y
+> sube serie por serie, como antes.
+
+`POST /session-instances/{id}/runner/record`: estado, series con sus recorridos y cierre, en un solo
+pedido idempotente. Body: `start_date`, `status` (`finished` | `interrupted`), `report_source`,
+`session_date`, `athlete_user_id?`, `competition_id?` y `sets[]` (`exercise_instance_id`,
+`set_number` desde 1, `completion_status`, tiempos, `distance_meters`, `points[]` con `order`,
+`latitude`, `longitude`, `recorded_at`). Hasta 300 series y 40.000 puntos. Responde
+`{ runner_session, sets_created, sets_skipped, points_created, points_skipped }`.
+
+Es para lo que ya terminó en el teléfono. Mientras una sesión presencial está en curso, cada serie
+sigue subiendo al terminarla (`POST /workout-feedback`), porque el entrenador la mira en vivo.
+
+## Gap 51 — RESUELTO: competencias propias, un pedido por equipo
+
+> **Backend listo, sin desplegar:** PR #154. **Tiene que desplegarse antes que el front:** sin él,
+> "Mis competencias" y la tarjeta del Inicio dan error.
+
+`GET /users/{id}/competitions?status=`: las competencias en las que participa, de todos sus equipos.
+Cada fila es la del listado de equipo más `team_name`. Solo las propias (403 si no).

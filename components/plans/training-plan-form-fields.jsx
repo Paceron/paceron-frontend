@@ -1,16 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessions } from '../../hooks/use-sessions.js';
 import { useExercises } from '../../hooks/use-exercises.js';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
+import { planDayTone } from '../../utils/catalog-usage.js';
+import { IconButton } from '../shared/icon-button.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
 import { InputField } from '../forms/fields.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
-import { DAY_KIND_META } from './exercise-kind-meta.js';
 import { SessionExercisesPreview } from './session-exercises-preview.jsx';
 import { CalendarDayFields } from '../team/calendar-day-fields.jsx';
+import { Button } from '../shared/button.jsx';
+import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 
 // Una actividad dentro de un slot de día — misma geometría de campos que
 // una asignación de calendario (CalendarDayFields, "contenido de un día
@@ -25,9 +29,9 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
   const selectedSession = sessions.find((s) => s.id === activity.sessionId);
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
+    <View className="rounded-xl border border-line-light bg-surface-light p-3 dark:border-slate-700 dark:bg-surface" nativeID={idPrefix} testID={idPrefix}>
       <View className="mb-2 flex-row items-center justify-between" nativeID={`${idPrefix}-row-header`} testID={`${idPrefix}-row-header`}>
-        <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
+        <Text className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-position-label`} testID={`${idPrefix}-position-label`}>
           {`Actividad ${activity.position}`}
         </Text>
         {canRemove && (
@@ -35,7 +39,7 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
             <Pressable
               accessibilityLabel="Quitar actividad"
               accessibilityRole="button"
-              className="h-8 w-8 items-center justify-center rounded-full hover:bg-slate-100 active:opacity-70 dark:hover:bg-slate-800"
+              className="h-11 w-11 items-center justify-center rounded-xl hover:bg-surface-light-3 active:opacity-70 dark:hover:bg-slate-800"
               nativeID={`${idPrefix}-remove-button`}
               onPress={onRemove}
               testID={`${idPrefix}-remove-button`}
@@ -71,95 +75,117 @@ function ActivityRow({ idPrefix, activity, sessions, onChangeActivity, onRemove,
   );
 }
 
-// Fila por día — un slot sin actividades se rotula "Descanso"
-// (DAY_KIND_META.rest, el único lugar del front donde ese concepto
-// sobrevive, §7.3): nunca se guarda un `kind` de día, se calcula de
-// `activities.length === 0` cada vez que se lee. Con actividades, cada
-// una es un ActivityRow independiente — "Agregar actividad" apila una
-// más al final del slot, nunca reemplaza. Colapsa en mobile/web angosto
-// (mismo mecanismo que la DayRow de solo lectura en
-// training-plan-detail-screen.jsx) para no abrumar con 7+ cards abiertas
-// a la vez; en web ancho arranca expandida porque hay espacio de sobra.
-function DayRow({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivity }) {
-  const colors = useThemeColors();
-  const [expanded, setExpanded] = useState(false);
-  const idPrefix = `plan-day-${day.sequenceNo}`;
-  const isEmpty = day.activities.length === 0;
-  const restMeta = DAY_KIND_META.rest;
-
-  const summaryChip = isEmpty ? (
-    <View className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${restMeta.bg}`} nativeID={`${idPrefix}-summary-chip`} testID={`${idPrefix}-summary-chip`}>
-      <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={14} />
-      <Text className={`text-xs font-semibold ${restMeta.text}`} nativeID={`${idPrefix}-summary-chip-label`} testID={`${idPrefix}-summary-chip-label`}>
-        {restMeta.label}
-      </Text>
-    </View>
-  ) : (
-    <View className="flex-row items-center gap-1 rounded-full bg-primary-tint px-2 py-1 dark:bg-primary/15" nativeID={`${idPrefix}-summary-chip`} testID={`${idPrefix}-summary-chip`}>
-      <Text className="text-xs font-semibold text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-summary-chip-label`} testID={`${idPrefix}-summary-chip-label`}>
-        {day.activities.length === 1 ? '1 actividad' : `${day.activities.length} actividades`}
-      </Text>
+// El día elegido, con sus actividades. Sin actividades es descanso: no se guarda
+// un tipo de día, se lee de que la lista está vacía.
+function DayEditor({ day, sessions, onAddActivity, onChangeActivity, onRemoveActivity }) {
+  const id = `plan-day-${day.sequenceNo}`;
+  return (
+    <View nativeID={id} testID={id}>
+      <View className="mb-3 flex-row items-center justify-between gap-3" nativeID={`${id}-header`} testID={`${id}-header`}>
+        <Text accessibilityRole="header" className="text-lg font-bold text-on-light dark:text-white" nativeID={`${id}-label`} testID={`${id}-label`}>Día {day.sequenceNo}</Text>
+        <Button icon="plus" idPrefix={`${id}-add-activity-button`} label="Agregar actividad" level="tonal" onPress={onAddActivity} />
+      </View>
+      {day.activities.length === 0 ? <Text className="py-3 text-sm text-muted-light dark:text-slate-400" nativeID={`${id}-rest`} testID={`${id}-rest`}>Sin actividades: queda como descanso.</Text> : null}
+      <View className="gap-4" nativeID={`${id}-activities`} testID={`${id}-activities`}>
+        {day.activities.map((activity) => (
+          <ActivityRow
+            activity={activity}
+            canRemove
+            idPrefix={`${id}-activity-${activity.position}`}
+            key={activity.position}
+            onChangeActivity={(updates) => onChangeActivity(activity.position, updates)}
+            onRemove={() => onRemoveActivity(activity.position)}
+            sessions={sessions}
+          />
+        ))}
+      </View>
     </View>
   );
+}
+
+const TONE = {
+  presencial: 'border-transparent bg-tonal dark:bg-tonal-dark',
+  async: 'border-dashed border-accent-deep dark:border-primary',
+  rest: 'border-line-light dark:border-slate-700',
+};
+
+// En el teléfono, una semana por renglón.
+function DayPicker({ days, value, onChange, invalid = [] }) {
+  const colors = useThemeColors();
+  const wide = useContentIsWide();
+  return (
+    <View className="mb-4 flex-row flex-wrap gap-1.5 border-b border-line-light pb-4 dark:border-slate-800" nativeID="plan-day-picker" testID="plan-day-picker">
+      {days.map((day) => {
+        const selected = day.sequenceNo === value;
+        const id = `plan-day-picker-${day.sequenceNo}`;
+        return (
+          <Pressable accessibilityLabel={`Día ${day.sequenceNo}, ${day.activities.length ? `${day.activities.length} ${day.activities.length === 1 ? 'actividad' : 'actividades'}` : 'descanso'}${invalid.includes(day.sequenceNo) ? ', falta completar' : ''}`} accessibilityRole="button" accessibilityState={{ selected }} className={`h-11 items-center justify-center rounded-xl border hover:opacity-80 active:opacity-70 ${invalid.includes(day.sequenceNo) ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-950' : TONE[planDayTone(day)]}`} key={day.sequenceNo} nativeID={id} onPress={() => onChange(day.sequenceNo)} style={[{ width: wide ? 44 : '12.2%' }, selected ? { borderColor: colors.accent, borderStyle: 'solid', borderWidth: 2 } : null]} testID={id}>
+            <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-label`} testID={`${id}-label`}>{day.sequenceNo}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+function PlanSoFar({ days, sessions, onSelect }) {
+  const nameOf = (activity) => (activity.kind === 'training' ? (sessions.find((s) => String(s.id) === String(activity.sessionId))?.name ?? 'Falta elegir la sesión') : (activity.otherName || 'Falta el nombre'));
+  return (
+    <SectionCard scope="plan-so-far" title="El plan hasta ahora">
+      {days.map((day, index) => (
+        <Pressable accessibilityRole="button" className={`min-h-[40px] flex-row items-center gap-3 hover:opacity-80 active:opacity-70 ${index ? 'border-t border-line-light dark:border-slate-800' : ''}`} key={day.sequenceNo} nativeID={`plan-so-far-${day.sequenceNo}`} onPress={() => onSelect(day.sequenceNo)} testID={`plan-so-far-${day.sequenceNo}`}>
+          <Text className="w-12 text-[13px] font-semibold text-on-light dark:text-white" nativeID={`plan-so-far-${day.sequenceNo}-day`} testID={`plan-so-far-${day.sequenceNo}-day`}>Día {day.sequenceNo}</Text>
+          <Text className={`min-w-0 flex-1 py-2 text-[13px] ${day.activities.length ? 'font-semibold text-on-light dark:text-slate-100' : 'text-muted-light dark:text-slate-400'}`} nativeID={`plan-so-far-${day.sequenceNo}-text`} testID={`plan-so-far-${day.sequenceNo}-text`}>{day.activities.length ? day.activities.map(nameOf).join(', ') : 'Descanso'}</Text>
+        </Pressable>
+      ))}
+    </SectionCard>
+  );
+}
+
+// Lo tipeado es un borrador hasta salir del campo: aplicarlo tecla a tecla no
+// deja escribir "14". Si achicar descarta días con actividades, se confirma.
+function DayCount({ days, onChange }) {
+  const count = days.length;
+  const [draft, setDraft] = useState(String(count));
+  const [pending, setPending] = useState(null);
+
+  useEffect(() => { setDraft(String(count)); }, [count]);
+
+  const apply = (next) => {
+    const clamped = Math.max(2, Math.min(31, next));
+    if (days.slice(clamped).some((d) => d.activities.length)) {
+      setPending(clamped);
+      return;
+    }
+    setDraft(String(clamped));
+    onChange(clamped);
+  };
+  const commit = () => apply(Number(draft) || count);
+  const cancel = () => { setPending(null); setDraft(String(count)); };
+  const confirm = () => { onChange(pending); setPending(null); };
 
   return (
-    <View className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" nativeID={idPrefix} testID={idPrefix}>
-      <Pressable
-        accessibilityLabel={`Día ${day.sequenceNo}, ${isEmpty ? restMeta.label : `${day.activities.length} actividades`}, ${expanded ? 'ocultar detalle' : 'ver detalle'}`}
-        accessibilityRole="button"
-        className="flex-row items-center gap-2 active:opacity-80"
-        nativeID={`${idPrefix}-toggle`}
-        onPress={() => setExpanded((v) => !v)}
-        testID={`${idPrefix}-toggle`}
-      >
-        <Text className="flex-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-label`} testID={`${idPrefix}-label`}>
-          {`Día ${day.sequenceNo}`}
-        </Text>
-        {summaryChip}
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name={expanded ? 'chevron-up' : 'chevron-down'} size={20} />
-      </Pressable>
-
-      {expanded && (
-        <View className="gap-2 pt-2" nativeID={`${idPrefix}-expanded`} testID={`${idPrefix}-expanded`}>
-          {isEmpty ? (
-            <View className="flex-row items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-surface" nativeID={`${idPrefix}-rest-notice`} testID={`${idPrefix}-rest-notice`}>
-              <MaterialCommunityIcons color={restMeta.iconColor} name={restMeta.icon} size={16} />
-              <Text className="flex-1 text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-rest-notice-label`} testID={`${idPrefix}-rest-notice-label`}>
-                Día de descanso — sin actividades cargadas.
-              </Text>
-            </View>
-          ) : (
-            <View className="gap-2" nativeID={`${idPrefix}-activities`} testID={`${idPrefix}-activities`}>
-              {day.activities.map((activity) => (
-                <ActivityRow
-                  activity={activity}
-                  canRemove
-                  idPrefix={`${idPrefix}-activity-${activity.position}`}
-                  key={activity.position}
-                  onChangeActivity={(updates) => onChangeActivity(activity.position, updates)}
-                  onRemove={() => onRemoveActivity(activity.position)}
-                  sessions={sessions}
-                />
-              ))}
-            </View>
-          )}
-
-          <Pressable
-            accessibilityLabel="Agregar actividad"
-            accessibilityRole="button"
-            className="flex-row items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-300 py-2.5 hover:bg-slate-100 active:opacity-70 dark:border-slate-600 dark:hover:bg-slate-800"
-            nativeID={`${idPrefix}-add-activity-button`}
-            onPress={onAddActivity}
-            testID={`${idPrefix}-add-activity-button`}
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="plus" size={16} />
-            <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-add-activity-button-label`} testID={`${idPrefix}-add-activity-button-label`}>
-              Agregar actividad
-            </Text>
-          </Pressable>
+    <>
+      <View className="flex-row items-center justify-between gap-3" nativeID="plan-day-count" testID="plan-day-count">
+      <Text className="text-[13px] font-bold text-on-light dark:text-slate-200" nativeID="plan-day-count-label" testID="plan-day-count-label">Cantidad de días</Text>
+      <View className="flex-row items-center gap-1 rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2" nativeID="plan-day-count-control" testID="plan-day-count-control">
+        <IconButton disabled={count <= 2} icon="minus" idPrefix="plan-day-count-remove-button" label="Quitar último día" onPress={() => apply(count - 1)} size={40} />
+        <View className="w-14" nativeID="plan-day-count-input" testID="plan-day-count-input">
+          <InputField className="mb-0" dense hideErrorRow hideLabel keyboardType="number-pad" label="Cantidad de días" onBlur={commit} onChange={(v) => setDraft(v.replace(/[^0-9]/g, '').slice(0, 2))} onSubmitEditing={commit} value={draft} />
         </View>
-      )}
-    </View>
+        <IconButton disabled={count >= 31} icon="plus" idPrefix="plan-day-count-add-button" label="Agregar día" onPress={() => apply(count + 1)} size={40} />
+      </View>
+      </View>
+      <ConfirmDestructiveModal
+        confirmLabel="Quitar días"
+        description={`Los días después del ${pending} tienen actividades cargadas y se van a perder.`}
+        idPrefix="plan-day-count-confirm"
+        onCancel={cancel}
+        onConfirm={confirm}
+        title="Quitar días del plan"
+        visible={pending !== null}
+      />
+    </>
   );
 }
 
@@ -176,71 +202,34 @@ export function TrainingPlanFormFields({ form, autoFocusName = false }) {
   const { sessions } = useSessions(userId);
   useExercises(userId); // precarga el cache que usa SessionExercisesPreview del picker de sesión
 
+  const wide = useContentIsWide();
+  const [selected, setSelected] = useState(1);
+  const count = form.days.length;
+  const day = form.days.find((d) => d.sequenceNo === selected) ?? form.days[count - 1];
+
   return (
-    <>
-      <SectionCard icon="clipboard-text-outline" title="Datos del plan" variant="nested">
-        <InputField autoFocus={autoFocusName} dense error={form.errors.name} label="Nombre del plan" onChange={form.setName} placeholder="Ej. Base 5K — nivel inicial" value={form.name} />
-        <InputField dense hideErrorRow label="Descripción (opcional)" onChange={form.setDescription} placeholder="Para quién es, qué objetivo tiene." value={form.description} />
-      </SectionCard>
+    <View className={wide ? 'flex-row items-start gap-5' : ''} nativeID="plan-form-columns" testID="plan-form-columns">
+      <View className={wide ? 'min-w-0 flex-1' : ''} nativeID="plan-form-main" testID="plan-form-main">
+        <SectionCard scope="plan-form-data" title="Datos del plan">
+          <InputField autoFocus={autoFocusName} error={form.errors.name} label="Nombre del plan" onChange={form.setName} placeholder="Ej. Base 5K, nivel inicial" required value={form.name} />
+          <InputField hideErrorRow label="Descripción (opcional)" onChange={form.setDescription} placeholder="Para quién es, qué objetivo tiene." value={form.description} />
+          <DayCount days={form.days} onChange={form.setDayCount} />
+        </SectionCard>
 
-      <SectionCard icon="calendar-week" title="Días del plan" variant="nested">
-        {form.errors.days && (
-          <View className="mb-4 rounded-xl bg-red-50 px-4 py-3 dark:bg-red-900/20" nativeID="plan-days-error" testID="plan-days-error">
-            <Text className="text-xs text-red-600 dark:text-red-400" nativeID="plan-days-error-text" testID="plan-days-error-text">{form.errors.days}</Text>
-          </View>
-        )}
-
-        <View className="mb-4 flex-row items-center justify-between" nativeID="plan-day-count-control" testID="plan-day-count-control">
-          <InputField
-            className="mb-0 w-32"
-            dense
-            hideErrorRow
-            keyboardType="number-pad"
-            label="Cantidad de días"
-            onChange={(v) => form.setDayCount(Number(v) || form.days.length)}
-            value={String(form.days.length)}
+        <SectionCard scope="plan-form-days" title="Días">
+          {form.errors.days ? <Text className="mb-3 text-[13px] font-semibold text-rose-700 dark:text-rose-400" nativeID="plan-days-error" testID="plan-days-error">{form.errors.days}</Text> : null}
+          <DayPicker days={form.days} invalid={form.errors.dayNumbers} onChange={setSelected} value={day.sequenceNo} />
+          <DayEditor
+            day={day}
+            key={day.sequenceNo}
+            onAddActivity={() => form.addActivity(day.sequenceNo)}
+            onChangeActivity={(position, updates) => form.updateActivity(day.sequenceNo, position, updates)}
+            onRemoveActivity={(position) => form.removeActivity(day.sequenceNo, position)}
+            sessions={sessions}
           />
-          <View className="flex-row gap-2" nativeID="plan-day-count-buttons" testID="plan-day-count-buttons">
-            <IconTooltip idPrefix="plan-day-count-remove-button-tooltip" label="Quitar último día">
-              <Pressable
-                accessibilityLabel="Quitar último día"
-                className="h-10 w-10 items-center justify-center rounded-full border border-slate-200 disabled:opacity-40 dark:border-slate-700"
-                disabled={form.days.length <= 2}
-                nativeID="plan-day-count-remove-button"
-                onPress={() => form.setDayCount(form.days.length - 1)}
-                testID="plan-day-count-remove-button"
-              >
-                <MaterialCommunityIcons color="#94a3b8" name="minus" size={18} />
-              </Pressable>
-            </IconTooltip>
-            <IconTooltip idPrefix="plan-day-count-add-button-tooltip" label="Agregar día">
-              <Pressable
-                accessibilityLabel="Agregar día"
-                className="h-10 w-10 items-center justify-center rounded-full border border-slate-200 disabled:opacity-40 dark:border-slate-700"
-                disabled={form.days.length >= 31}
-                nativeID="plan-day-count-add-button"
-                onPress={() => form.setDayCount(form.days.length + 1)}
-                testID="plan-day-count-add-button"
-              >
-                <MaterialCommunityIcons color="#94a3b8" name="plus" size={18} />
-              </Pressable>
-            </IconTooltip>
-          </View>
-        </View>
-
-        <View className="gap-2" nativeID="plan-days-list" testID="plan-days-list">
-          {form.days.map((day) => (
-            <DayRow
-              day={day}
-              key={day.sequenceNo}
-              onAddActivity={() => form.addActivity(day.sequenceNo)}
-              onChangeActivity={(position, updates) => form.updateActivity(day.sequenceNo, position, updates)}
-              onRemoveActivity={(position) => form.removeActivity(day.sequenceNo, position)}
-              sessions={sessions}
-            />
-          ))}
-        </View>
-      </SectionCard>
-    </>
+        </SectionCard>
+      </View>
+      {wide ? <View className="w-[320px]" nativeID="plan-form-aside" testID="plan-form-aside"><PlanSoFar days={form.days} onSelect={setSelected} sessions={sessions} /></View> : null}
+    </View>
   );
 }

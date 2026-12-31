@@ -1,21 +1,6 @@
 import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
+import { render } from '@testing-library/react-native';
 
-jest.mock('../components/shared/tab-bar.jsx', () => {
-  const ReactModule = require('react');
-  const { Pressable: NativePressable, Text: NativeText, View: NativeView } = require('react-native');
-  return {
-    TabBar: ({ onChange, tabs, scope }) => ReactModule.createElement(
-      NativeView,
-      null,
-      ...tabs.map((tab) => ReactModule.createElement(
-        NativePressable,
-        { key: tab.id, onPress: () => onChange(tab.id), testID: `${scope}-${tab.id}` },
-        ReactModule.createElement(NativeText, null, tab.label),
-      )),
-    ),
-  };
-});
 jest.mock('../components/dashboard/palette-switch.jsx', () => {
   const ReactModule = require('react');
   const { View: NativeView } = require('react-native');
@@ -23,6 +8,7 @@ jest.mock('../components/dashboard/palette-switch.jsx', () => {
     PaletteSwitch: ({ section }) => ReactModule.createElement(NativeView, { testID: `palette-${section}` }),
   };
 });
+jest.mock('../components/dashboard/quality-note.jsx', () => ({ QualityNote: () => null }));
 jest.mock('../components/dashboard/profile-radar-card.jsx', () => ({ ProfileRadarCard: () => null }));
 jest.mock('../components/shared/skeleton.jsx', () => {
   const ReactModule = require('react');
@@ -54,54 +40,24 @@ const BASE_PROPS = {
   radarTitle: 'Perfil',
 };
 
-describe('DashboardMetricsPanel — carga diferida de gráficos', () => {
-  test('los KPIs se pintan sin esperar la data de gráficos', () => {
-    const { getByTestId, queryByTestId } = render(<DashboardMetricsPanel {...BASE_PROPS} />);
-
+describe('DashboardMetricsPanel: KPIs y gráficos juntos', () => {
+  test('los KPIs se pintan sin esperar la data de gráficos, que muestra su esqueleto', () => {
+    const { getByTestId, queryByTestId } = render(<DashboardMetricsPanel {...BASE_PROPS} chartsLoading />);
     expect(getByTestId('palette-kpis')).toBeTruthy();
-    expect(queryByTestId('palette-charts')).toBeNull();
-    expect(queryByTestId('panel-charts-loading')).toBeNull();
-  });
-
-  test('al elegir Gráficos avisa a la pantalla para que recién ahí pida el timeseries', () => {
-    const onSectionChange = jest.fn();
-    const { getByTestId } = render(
-      <DashboardMetricsPanel {...BASE_PROPS} onSectionChange={onSectionChange} />,
-    );
-
-    fireEvent.press(getByTestId('panel-tabs-charts'));
-
-    expect(onSectionChange).toHaveBeenCalledWith('charts');
-  });
-
-  test('en Gráficos muestra un esqueleto mientras el timeseries está en vuelo', () => {
-    const { getByTestId, queryByTestId } = render(
-      <DashboardMetricsPanel {...BASE_PROPS} activeSection="charts" chartsLoading />,
-    );
-
     expect(getByTestId('panel-charts-loading')).toBeTruthy();
     expect(queryByTestId('palette-charts')).toBeNull();
   });
 
   test('cuando llega el timeseries reemplaza el esqueleto por los gráficos', () => {
-    const { getByTestId, queryByTestId } = render(
-      <DashboardMetricsPanel {...BASE_PROPS} activeSection="charts" timeseries={{ buckets: [] }} />,
-    );
-
+    const { getByTestId, queryByTestId } = render(<DashboardMetricsPanel {...BASE_PROPS} timeseries={{ buckets: [] }} />);
+    expect(getByTestId('palette-kpis')).toBeTruthy();
     expect(getByTestId('palette-charts')).toBeTruthy();
     expect(queryByTestId('panel-charts-loading')).toBeNull();
   });
 
-  test('si falla el timeseries muestra el error propio de gráficos', () => {
-    const { getByTestId } = render(
-      <DashboardMetricsPanel
-        {...BASE_PROPS}
-        activeSection="charts"
-        chartsError={new Error('boom')}
-        onRetryCharts={() => {}}
-      />,
-    );
-
+  test('si falla el timeseries muestra el error propio y deja los KPIs', () => {
+    const { getByTestId } = render(<DashboardMetricsPanel {...BASE_PROPS} chartsError={new Error('boom')} onRetryCharts={() => {}} />);
     expect(getByTestId('panel-charts-error')).toBeTruthy();
+    expect(getByTestId('palette-kpis')).toBeTruthy();
   });
 });

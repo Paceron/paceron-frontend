@@ -15,12 +15,10 @@ import {
   createCompetitionAttempt as createCompetitionAttemptService,
   seedDynamicRouteCompetitionStart,
 } from '../services/competitions.js';
+import { MY_COMPETITIONS_KEY } from './use-my-competitions.js';
 import { toCompetitionModel, toCompetitionDetailModel, toCompetitionAttemptListModel, toCreateCompetitionPayload } from '../services/normalizers.js';
 
-// Factorizado para que useMyCompetitions (hooks/use-my-competitions.js) pueda
-// pedir el mismo recurso con useQueries (N equipos en paralelo) sin duplicar
-// la key/queryFn -- mismo patrón que teamQueryOptions en hooks/use-teams.js.
-export function competitionsQueryOptions(teamId, { status, groupId } = {}) {
+function competitionsQueryOptions(teamId, { status, groupId } = {}) {
   return {
     queryKey: ['competitions', teamId, status, groupId],
     queryFn: () => listCompetitions(teamId, { status, groupId }).then((response) => ({
@@ -43,6 +41,8 @@ export function useCompetitions(teamId, { status, groupId } = {}) {
     hasUnseen: query.data?.hasUnseen ?? false,
     loading: query.isLoading,
     error: query.error ?? null,
+    refetch: query.refetch,
+    fetching: query.isFetching,
   };
 }
 
@@ -92,7 +92,10 @@ export function useCompetitionAttempts(competitionId, athleteUserId, { enabled =
 export function useCompetitionMutations(teamId) {
   const queryClient = useQueryClient();
   const activeRole = useAuthStore((s) => s.activeRole);
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['competitions', teamId] });
+  const invalidate = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['competitions', teamId] }),
+    queryClient.invalidateQueries({ queryKey: MY_COMPETITIONS_KEY }),
+  ]);
 
   const createMutation = useMutation({
     mutationFn: (form) => createCompetitionService(teamId, toCreateCompetitionPayload(form), { isTrainerCreator: activeRole === 'trainer' }),

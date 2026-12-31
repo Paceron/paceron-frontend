@@ -119,14 +119,16 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  switchRole: async () => {
+  // `targetRoute` es a dónde ir con el rol nuevo; sin él, decide la animación.
+  switchRole: async (targetRoute) => {
     // roles ya no vive acá — el gate de "¿tiene rol entrenador?" que
     // antes se resolvía inline con get().roles ahora lo hace el caller
     // (role-switch-toggle.jsx, que ya usa usePermissions() y no llama a
     // switchRole() si no corresponde mostrar el toggle).
     const { activeRole, token, refreshToken, expiresAt, userId } = get();
     const nextRole = activeRole === 'runner' ? 'trainer' : 'runner';
-    set({ activeRole: nextRole, roleSwitchAnimating: { from: activeRole, to: nextRole } });
+    const target = typeof targetRoute === 'string' ? { targetRoute } : {};
+    set({ activeRole: nextRole, roleSwitchAnimating: { from: activeRole, to: nextRole, ...target } });
     await persist({ token, refreshToken, expiresAt, userId, activeRole: nextRole });
     await setItem(ACTIVE_ROLE_KEY, nextRole);
   },

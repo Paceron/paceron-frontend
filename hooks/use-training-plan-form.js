@@ -73,33 +73,29 @@ export function useTrainingPlanForm({ initial, ownerId } = {}) {
     });
   };
 
-  // Mismos cuatro mensajes de error de antes, textuales — lo que cambia
-  // es a qué se le aplican: antes un día (`kind` propio), ahora cada
-  // actividad de cada slot (Ruling B de la Tarea 12).
   const validate = () => {
     const next = {};
     if (!name.trim()) next.name = 'Ingresá un nombre para el plan.';
 
     if (days.length < 2 || days.length > 31) next.days = 'El plan tiene que tener entre 2 y 31 días.';
 
-    const activities = days.flatMap((d) => d.activities);
+    // Cada regla nombra sus días y los deja en `dayNumbers` para marcarlos.
+    const check = (message, isBad) => {
+      const numbers = days.filter((d) => d.activities.some(isBad)).map((d) => d.sequenceNo);
+      if (!numbers.length) return;
+      const names = numbers.length === 1
+        ? `Día ${numbers[0]}`
+        : `Días ${numbers.slice(0, -1).join(', ')} y ${numbers[numbers.length - 1]}`;
+      next.days = `${names}: ${message}`;
+      next.dayNumbers = numbers;
+    };
 
-    const trainingWithoutSession = activities.some((a) => a.kind === 'training' && !a.sessionId);
-    if (trainingWithoutSession) next.days = 'Elegí una sesión para cada día de entrenamiento (o creá una nueva con el botón "Crear sesión").';
-
-    const otherWithoutName = activities.some((a) => a.kind === 'other' && !a.otherName?.trim());
-    if (otherWithoutName) next.days = 'Ingresá el nombre de la actividad en los días marcados como "Otra actividad".';
-
-    // Horario desacoplado de `isPresencial` (Tarea 13/15): el campo quedó
-    // visible para cualquier actividad, así que esta validación ya no
-    // puede quedar atada solo a `isPresencial` — un horario a medio
-    // cargar o invertido en una actividad async también es un 422 del
-    // lado del backend.
-    const badPresencialTimes = activities.some((a) => (a.presencialTimeFrom || a.presencialTimeTo) && (!a.presencialTimeFrom || !a.presencialTimeTo || a.presencialTimeTo <= a.presencialTimeFrom));
-    if (badPresencialTimes) next.days = 'Revisá el horario de las actividades: hace falta desde y hasta, y hasta debe ser posterior a desde.';
-
-    const presencialWithoutLocation = activities.some((a) => a.isPresencial && !a.presencialLocation);
-    if (presencialWithoutLocation) next.days = 'Elegí la ubicación de los días marcados como presenciales.';
+    check('Elegí una sesión para cada día de entrenamiento.', (a) => a.kind === 'training' && !a.sessionId);
+    check('Ingresá el nombre de la actividad en las marcadas como "Otra actividad".', (a) => a.kind === 'other' && !a.otherName?.trim());
+    // El horario no depende de `isPresencial`: a medias o invertido también es
+    // un 422 del backend en una actividad asíncrona.
+    check('Revisá el horario: hace falta desde y hasta, y hasta debe ser posterior a desde.', (a) => (a.presencialTimeFrom || a.presencialTimeTo) && (!a.presencialTimeFrom || !a.presencialTimeTo || a.presencialTimeTo <= a.presencialTimeFrom));
+    check('Elegí la ubicación de las actividades presenciales.', (a) => a.isPresencial && !a.presencialLocation);
 
     setErrors(next);
     return Object.keys(next).length === 0;

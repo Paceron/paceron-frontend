@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 
+jest.mock('../components/shared/skeleton.jsx', () => ({ SkeletonBlock: () => null }));
 jest.mock('../theme/colors.js', () => ({ useThemeColors: () => ({ warning: '#b45309', onSurfaceVariant: '#666' }) }));
 jest.mock('@expo/vector-icons', () => ({ MaterialCommunityIcons: () => null }));
 jest.mock('../providers/theme-provider.jsx', () => ({ useThemeMode: () => ({ colorScheme: 'light' }) }));
@@ -45,8 +46,8 @@ beforeEach(() => {
 test('muestra los cuatro KPIs temporales y los dos totales actuales', () => {
   const { getByTestId, getByText } = render(<TrainerHomeKpisCard />);
   expect(getByText('Resumen de tus equipos')).toBeTruthy();
-  expect(getByTestId('trainer-home-kpis-period-sessions-tile-value').props.children).toBe('18 / 12');
-  expect(getByTestId('trainer-home-kpis-period-presencialSessions-tile-value').props.children).toBe('8 / 6');
+  expect(getByTestId('trainer-home-kpis-period-sessions-tile-value').props.children).toBe('12 de 18');
+  expect(getByTestId('trainer-home-kpis-period-presencialSessions-tile-value').props.children).toBe('6 de 8');
   expect(getByTestId('trainer-home-kpis-structure-activeTeams-tile-value').props.children).toBe('2');
   expect(getByTestId('trainer-home-kpis-structure-activeRunners-tile-value').props.children).toBe('17');
   expect(getByText('Tu estructura actual')).toBeTruthy();
@@ -61,13 +62,13 @@ test('inicia en Mes y permite cambiar el período desde el desplegable', () => {
   expect(useTrainerHomeKpis).toHaveBeenLastCalledWith(expect.objectContaining({ period: 'week' }));
 });
 
-test('reutiliza el overlay animado con un texto de carga contextual', () => {
+test('mientras carga muestra el esqueleto, sin velo', () => {
   useTrainerHomeKpis.mockReturnValue({
     data: null, loading: true, refreshing: false, failed: false, error: null, refetch: jest.fn(),
   });
-  const { getByTestId } = render(<TrainerHomeKpisCard />);
-  expect(getByTestId('trainer-home-kpis-loading-overlay')).toBeTruthy();
-  expect(getByTestId('trainer-home-kpis-loading-label').props.children).toBe('Cargando resumen…');
+  const { getByTestId, queryByTestId } = render(<TrainerHomeKpisCard />);
+  expect(getByTestId('trainer-home-kpis-loading')).toBeTruthy();
+  expect(queryByTestId('trainer-home-kpis-loading-overlay')).toBeNull();
 });
 
 test('eleva solo la grilla cuyo tooltip está abierto sobre la otra sección', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useRouter } from 'expo-router';
 import Toast from 'react-native-toast-message';
@@ -23,55 +23,21 @@ import { LocationPicker } from '../shared/location-picker';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { FormScreenError, FormScreenSkeleton } from '../shared/form-screen-skeleton.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
 import { PasswordRequirementsList, StrengthBar } from '../forms/password-strength.jsx';
 import { PASSWORD_MAX_LENGTH, checkPasswordRequirements, isPasswordValid } from '../../utils/password-validators.js';
 import { notifySuccess, notifyError } from '../../utils/haptics.js';
 import { changePassword } from '../../services/user.js';
+import { Button } from '../shared/button.jsx';
+import { SubmitButton } from '../shared/submit-button.jsx';
+import { TabBar } from '../shared/tab-bar.jsx';
 
-// Pestañas full-width — variante de TabBar de team-detail-screen.jsx (misma
-// paleta bg-primary-tint-subtle/text-primary cuando está activa), pero acá
-// en las dos plataformas (a diferencia de team-detail, que solo usa tabs en
-// web): con únicamente 2 secciones cortas, apiladas quedaba mal también en
-// mobile. "Seguridad" (2FA) se agrega condicionalmente en EditProfileForm
-// (solo con rol admin) -- irrelevante para corredor/entrenador sin ese rol.
+// "Seguridad" (2FA) se agrega en EditProfileForm solo con rol admin.
 const BASE_TABS = [
   { id: 'personal', label: 'Datos personales', icon: 'account-details' },
   { id: 'password', label: 'Contraseña', icon: 'lock' },
 ];
-
-function TabBar({ active, onChange, tabs }) {
-  const colors = useThemeColors();
-
-  return (
-    <View className="mb-6 flex-row gap-2" nativeID="edit-profile-screen-tab-bar" testID="edit-profile-screen-tab-bar">
-      {tabs.map((tab) => {
-        const isActive = tab.id === active;
-        return (
-          <Pressable
-            key={tab.id}
-            className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 ${
-              isActive ? 'bg-primary-tint-subtle dark:bg-primary/10' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
-            }`}
-            nativeID={`edit-profile-screen-tab-${tab.id}`}
-            onPress={() => onChange(tab.id)}
-            testID={`edit-profile-screen-tab-${tab.id}`}
-          >
-            <MaterialCommunityIcons name={tab.icon} size={16} color={isActive ? colors.primary : colors.onSurfaceVariant} />
-            <Text
-              className={`text-sm ${isActive ? 'font-semibold text-[#3c6b12] dark:text-primary' : 'font-medium text-slate-700 dark:text-slate-200'}`}
-              nativeID={`edit-profile-screen-tab-${tab.id}-label`}
-              testID={`edit-profile-screen-tab-${tab.id}-label`}
-            >
-              {tab.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 // Guard: TabsLayout ya asegura que la sesión esté hidratada antes de montar
 // esta pantalla. El form vive en un componente hijo que solo se monta con
@@ -88,7 +54,7 @@ export function EditProfileScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  if (userLoading) return <FormScreenSkeleton idPrefix="edit-profile" onBack={() => router.back()} />;
+  if (userLoading) return <FormScreenSkeleton idPrefix="edit-profile" onBack={() => router.back()} title="Editar datos" />;
 
   if (!user) {
     return (
@@ -98,7 +64,7 @@ export function EditProfileScreen() {
         onBack={() => router.back()}
         onRetry={userError ? refetchUser : undefined}
         retrying={userFetching}
-        title="Editar perfil"
+        title="Editar datos"
       />
     );
   }
@@ -108,7 +74,6 @@ export function EditProfileScreen() {
 
 function EditProfileForm({ user }) {
   const router = useRouter();
-  const colors = useThemeColors();
   const { updateUser } = useUserMutations();
   const { roles } = usePermissions(user.userId);
   const hasPlatformAdminRole = roles.some((r) => r.name === 'admin');
@@ -221,7 +186,7 @@ function EditProfileForm({ user }) {
         bypassGuard(() => router.replace('/profile'));
       } else {
         notifyError();
-        Toast.show({ type: 'error', text1: 'Error', text2: result.error || 'No se pudieron guardar los cambios.' });
+        Toast.show({ type: 'error', text1: 'No pudimos guardar los cambios', text2: result.error });
       }
     } catch {
       notifyError();
@@ -245,14 +210,14 @@ function EditProfileForm({ user }) {
       extraScrollHeight={24}
     >
       <ScreenCard nativeID="edit-profile-screen-container" testID="edit-profile-screen-container">
-        <View nativeID="edit-profile-screen-header" testID="edit-profile-screen-header" className="mb-6 flex-row items-center gap-2">
-          <ScreenBackButton idPrefix="edit-profile-screen-back" onPress={() => guardedClose(() => router.replace('/profile'))} />
-          <Text nativeID="edit-profile-screen-title" testID="edit-profile-screen-title" style={{ fontFamily: 'Orbitron_700Bold' }} className="text-xl text-slate-900 dark:text-white">
-            Editar datos
-          </Text>
-        </View>
+        <ScreenHeader
+          backLabel="Mi perfil"
+          idPrefix="edit-profile-screen"
+          onBack={() => guardedClose(() => router.replace('/profile'))}
+          title="Editar datos"
+        />
 
-        <TabBar active={activeTab} onChange={setActiveTab} tabs={visibleTabs} />
+        <TabBar active={activeTab} onChange={setActiveTab} scope="edit-profile-screen-tab" tabs={visibleTabs} />
 
         {activeTab === 'personal' && (
         <>
@@ -373,31 +338,14 @@ function EditProfileForm({ user }) {
 
         <SectionCard icon="map-marker" title="Dirección">
         {isLegacyAddress && (
-          <Text className="mb-3 text-xs text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-legacy-address-hint" testID="edit-profile-screen-legacy-address-hint">
+          <Text className="mb-3 text-xs text-muted-light dark:text-slate-400" nativeID="edit-profile-screen-legacy-address-hint" testID="edit-profile-screen-legacy-address-hint">
             Dirección actual: {legacyAddressLabel}. Elegí un punto en el mapa para actualizarla con mayor precisión.
           </Text>
         )}
         <LocationPicker onChange={handleLocationChange} value={locationValue} variant="card" />
         </SectionCard>
 
-        <Pressable
-          nativeID="edit-profile-screen-submit-button"
-          testID="edit-profile-screen-submit-button"
-          className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
-          disabled={loading}
-          onPress={handleSubmit}
-        >
-          {loading ? (
-            <ActivityIndicator color="#111518" size="small" />
-          ) : (
-            <>
-              <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="content-save" size={18} />
-              <Text nativeID="edit-profile-screen-submit-label" testID="edit-profile-screen-submit-label" className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}>
-                Guardar cambios
-              </Text>
-            </>
-          )}
-        </Pressable>
+        <SubmitButton className="mt-1" icon="content-save" idPrefix="edit-profile-screen-submit-button" label="Guardar cambios" level={canSubmit ? 'primary' : 'quiet'} loading={loading} onPress={handleSubmit} />
         </>
         )}
 
@@ -417,7 +365,6 @@ function EditProfileForm({ user }) {
 // propio botón de guardar, no redirige al confirmar (solo limpia los
 // campos), a diferencia del form de datos personales.
 function ChangePasswordSection({ userId }) {
-  const colors = useThemeColors();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -449,7 +396,7 @@ function ChangePasswordSection({ userId }) {
       setConfirmNewPassword('');
       setTouched({});
     } catch (error) {
-      Toast.show({ type: 'error', text1: 'Error', text2: error.message || 'No se pudo cambiar la contraseña.' });
+      Toast.show({ type: 'error', text1: 'No pudimos cambiar la contraseña', text2: error.message });
     } finally {
       setLoading(false);
     }
@@ -506,24 +453,7 @@ function ChangePasswordSection({ userId }) {
       <PasswordRequirementsList reqs={passwordReqs} />
       <StrengthBar password={newPassword} />
 
-      <Pressable
-        nativeID="edit-profile-screen-change-password-submit-button"
-        testID="edit-profile-screen-change-password-submit-button"
-        className={`mt-4 h-12 flex-row items-center justify-center gap-2 rounded-full ${canSubmit ? 'bg-primary hover:opacity-90' : 'bg-slate-100 dark:bg-slate-800'} active:opacity-80`}
-        disabled={loading}
-        onPress={handleSubmit}
-      >
-        {loading ? (
-          <ActivityIndicator color="#111518" size="small" />
-        ) : (
-          <>
-            <MaterialCommunityIcons color={canSubmit ? colors.onPrimary : colors.onSurfaceVariant} name="lock-reset" size={18} />
-            <Text nativeID="edit-profile-screen-change-password-submit-label" testID="edit-profile-screen-change-password-submit-label" className={`text-sm font-semibold uppercase tracking-wide ${canSubmit ? 'text-[#111518]' : 'text-slate-500 dark:text-slate-400'}`}>
-              Guardar contraseña
-            </Text>
-          </>
-        )}
-      </Pressable>
+      <SubmitButton className="mt-4" icon="lock-reset" idPrefix="edit-profile-screen-change-password-submit-button" label="Guardar contraseña" level={canSubmit ? 'primary' : 'quiet'} loading={loading} onPress={handleSubmit} />
     </SectionCard>
   );
 }
@@ -542,7 +472,7 @@ function TotpSection({ userId }) {
 
   return (
     <SectionCard icon="shield-key-outline" title="Verificación en dos pasos">
-      <Text className="mb-4 text-sm text-slate-500 dark:text-slate-400" nativeID="edit-profile-screen-totp-description" testID="edit-profile-screen-totp-description">
+      <Text className="mb-4 text-sm text-muted-light dark:text-slate-400" nativeID="edit-profile-screen-totp-description" testID="edit-profile-screen-totp-description">
         Protegé el ingreso al modo administración con un código de 6 dígitos que
         genera una app autenticadora en tu teléfono (Google Authenticator, Authy,
         1Password, etc.).
@@ -550,37 +480,34 @@ function TotpSection({ userId }) {
 
       {loading && (
         <View className="items-center py-4" nativeID="edit-profile-screen-totp-loading" testID="edit-profile-screen-totp-loading">
-          <ActivityIndicator color={colors.primary} size="small" />
+          <ActivityIndicator color={colors.accent} size="small" />
         </View>
       )}
 
       {!loading && !reconfiguring && active && (
         <View nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <View className="mb-4 flex-row items-center gap-2" nativeID="edit-profile-screen-totp-status-badge-row" testID="edit-profile-screen-totp-status-badge-row">
-            <MaterialCommunityIcons color="#16a34a" name="shield-check" size={18} />
-            <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+            <MaterialCommunityIcons color={colors.accent} name="shield-check" size={18} />
+            <Text className="text-sm font-semibold text-on-light dark:text-slate-200" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
               Activada
             </Text>
           </View>
 
-          <Pressable
-            className="h-12 flex-row items-center justify-center gap-2 rounded-full bg-primary active:opacity-80 hover:opacity-90"
-            nativeID="edit-profile-screen-totp-reconfigure-button"
+          <Button
+            icon="qrcode"
+            idPrefix="edit-profile-screen-totp-reconfigure-button"
+            label="Reconfigurar"
+            level="primary"
             onPress={() => setReconfiguring(true)}
-            testID="edit-profile-screen-totp-reconfigure-button"
-          >
-            <MaterialCommunityIcons color={colors.onPrimary} name="qrcode" size={18} />
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="edit-profile-screen-totp-reconfigure-label" testID="edit-profile-screen-totp-reconfigure-label">
-              Reconfigurar
-            </Text>
-          </Pressable>
+            size="lg"
+          />
         </View>
       )}
 
       {!loading && !reconfiguring && !active && (
         <View className="flex-row items-start gap-2" nativeID="edit-profile-screen-totp-status" testID="edit-profile-screen-totp-status">
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-off-outline" size={18} />
-          <Text className="flex-1 text-sm text-slate-600 dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
+          <Text className="flex-1 text-sm text-muted-light dark:text-slate-300" nativeID="edit-profile-screen-totp-status-label" testID="edit-profile-screen-totp-status-label">
             Todavía no configuraste la verificación en dos pasos. Te la vamos a pedir la primera vez que entres al modo administración.
           </Text>
         </View>

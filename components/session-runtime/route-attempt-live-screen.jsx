@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
+import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -15,16 +16,18 @@ import { useThemeColors } from '../../theme/colors.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useLiveSessionStore } from '../../store/live-session-store.js';
 import { useAuthStore } from '../../store/auth-store.js';
-import { formatStopwatch, toIsoUtc } from '../../utils/time.js';
-import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
+import { toIsoUtc } from '../../utils/time.js';
+import { acceptGpsLeg, smoothGpsPoint } from '../../utils/distance.js';
+import { buildSetGpsResumeState } from '../../utils/live-session-resume.js';
 import { appendTracePoint } from '../../utils/trace-points.js';
-import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
+import { notifyError, notifySuccess, notifyWarning, tickStart } from '../../utils/haptics.js';
 import {
   cancelRun,
   createRun,
   finalizeRun,
   finishSet,
   getActiveRun,
+  getGpsPoints,
   getRun,
   getSetsForRun,
   initSessionDb,
@@ -36,16 +39,19 @@ import {
   updateSetTimings,
 } from '../../services/session-db.js';
 import { syncRun } from '../../services/session-sync.js';
-import { useStopwatch } from '../../hooks/use-stopwatch.js';
+import { TIMING_SAVE_MS, useStopwatch } from '../../hooks/use-stopwatch.js';
 import { useGpsTracker } from '../../hooks/use-gps-tracker.js';
 import { useUser } from '../../hooks/use-user.js';
 import { getUserInitials } from '../../utils/user-initials.js';
 import { useCompetitionDetail } from '../../hooks/use-competitions.js';
 import { logDebug } from '../../utils/debug-log.js';
 import { computeRouteTimeoutMs, distanceToRouteMeters, totalRouteMeters } from '../../utils/route-geometry.js';
-import { LiveTrajectoryMap } from './live-trajectory-map';
-
-const COUNTDOWN_GIF_BG = '#979597';
+import { CountdownOverlay } from './countdown-overlay.jsx';
+import { HoldToCancelButton } from './hold-to-cancel-button.jsx';
+import { LiveFigures } from './live-parts.jsx';
+import { LiveLoading } from './live-loading.jsx';
+import { LiveSessionMapPanel } from './live-session-map-panel.jsx';
+import { Button } from '../shared/button.jsx';
 
 const BOOTSTRAP_TIMEOUT_MS = 15000;
 
@@ -64,73 +70,11 @@ function withTimeout(promise, ms, label) {
   ]);
 }
 
-function CountdownOverlay({ value, onCancelCountdown }) {
-  return (
-    <View className="absolute inset-0 z-20 items-center justify-center rounded-3xl bg-black/70" nativeID="route-attempt-live-countdown-overlay" testID="route-attempt-live-countdown-overlay">
-      <View
-        className="mb-5 overflow-hidden rounded-2xl px-5 py-3"
-        nativeID="route-attempt-live-countdown-overlay-animation-plate"
-        style={{ backgroundColor: COUNTDOWN_GIF_BG }}
-        testID="route-attempt-live-countdown-overlay-animation-plate"
-      >
-        <Image
-          accessibilityIgnoresInvertColors
-          accessibilityLabel="Animación de un corredor corriendo"
-          contentFit="contain"
-          nativeID="route-attempt-live-countdown-overlay-animation"
-          resizeMode="contain"
-          source={require('../../assets/paceron-runner-waiting.gif')}
-          style={{ height: 64, width: 114 }}
-          testID="route-attempt-live-countdown-overlay-animation"
-        />
-      </View>
-      <Text className="text-base font-semibold uppercase tracking-wide text-white/80" nativeID="route-attempt-live-countdown-overlay-label" testID="route-attempt-live-countdown-overlay-label">Empezamos en</Text>
-      <Text className="mt-2 text-8xl text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-countdown-overlay-value" testID="route-attempt-live-countdown-overlay-value">{value}</Text>
-      <Pressable className="mt-6 h-9 items-center justify-center rounded-full border border-white/30 px-4" nativeID="route-attempt-live-countdown-overlay-cancel" onPress={onCancelCountdown} testID="route-attempt-live-countdown-overlay-cancel">
-        <Text className="text-xs font-semibold text-white" nativeID="route-attempt-live-countdown-overlay-cancel-label" testID="route-attempt-live-countdown-overlay-cancel-label">Cancelar inicio</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 // Mismas 3 copias ya duplicadas en training-session-active-screen.jsx/
 // training-session-live-screen.jsx/trainer-session-live-screen.jsx -- 4ta
 // copia deliberada, no se consolida en este sub-proyecto (ver spec, sección
 // Arquitectura). Fondo sólido desde el día uno (a diferencia de las otras 3,
 // que lo tenían transparente hasta Task 5 de este plan).
-const DRAG_VARIANTS = {
-  finish: {
-    trackBorder: 'border-emerald-300 dark:border-emerald-800/70',
-    // trackBg: tono suave del color de la variante en reposo -- pedido
-    // real 2026-10-20: con el track en bg-white/surface fijo, la única
-    // pista de color era el `fill` semitransparente creciendo con el
-    // drag, casi invisible en tema claro ("los veo con relleno blanco").
-    trackBg: 'bg-emerald-50 dark:bg-emerald-950/40',
-    fill: 'bg-emerald-500/45',
-    thumb: 'bg-emerald-500/70 border border-emerald-600/60',
-    iconColor: '#ffffff',
-    label: 'text-emerald-700 dark:text-emerald-400',
-  },
-  neutral: {
-    trackBorder: 'border-slate-200 dark:border-slate-700/60',
-    trackBg: 'bg-slate-100 dark:bg-slate-800/40',
-    fill: 'bg-slate-400/45',
-    thumb: 'bg-slate-300/80 border border-slate-400/60',
-    iconColor: '#ffffff',
-    label: 'text-slate-500 dark:text-slate-400',
-  },
-  // Reanudar -- mismo verde-lima que el botón "Reanudar" original
-  // (bg-primary) que este slider reemplaza, no el verde esmeralda de
-  // "finish" (los dos comparten fila y necesitan distinguirse por color).
-  resume: {
-    trackBorder: 'border-primary/50 dark:border-primary/40',
-    trackBg: 'bg-primary-tint-subtle dark:bg-primary/10',
-    fill: 'bg-primary/45',
-    thumb: 'bg-primary border border-[#6b9c2f]',
-    iconColor: '#111518',
-    label: 'text-primary',
-  },
-};
 
 function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag-checkered', variant = 'finish' }) {
   const THUMB_SIZE = 64;
@@ -150,9 +94,10 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
   // se apagan apenas el drag real arranca (`translateX.value` crece) para
   // no competir visualmente con el thumb en movimiento.
   const hintX = useSharedValue(0);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    hintX.value = withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
-  }, [hintX]);
+    hintX.value = reducedMotion ? 0 : withRepeat(withTiming(8, { duration: 550, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [hintX, reducedMotion]);
   const hintStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: hintX.value }],
     opacity: interpolate(translateX.value, [0, 24], [1, 0], 'clamp'),
@@ -224,9 +169,9 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
               espacio con el texto -- lo precede nomás. */}
           <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-drag-label-row`} testID={`${idPrefix}-drag-label-row`}>
             <Animated.View nativeID={`${idPrefix}-drag-hint`} style={hintStyle} testID={`${idPrefix}-drag-hint`}>
-              <MaterialCommunityIcons color="#94a3b8" name="chevron-double-right" size={16} />
+              <MaterialCommunityIcons color={colors.hintColor} name="chevron-double-right" size={16} />
             </Animated.View>
-            <Text className={`text-center text-base font-bold uppercase tracking-wide ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
+            <Text className={`text-center text-base font-bold ${colors.label}`} nativeID={`${idPrefix}-drag-label`} numberOfLines={1} testID={`${idPrefix}-drag-label`}>{label}</Text>
           </View>
         </View>
       </View>
@@ -237,61 +182,8 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
 // Más chico y menos prominente que los sliders a propósito -- de-énfasis
 // visual pedido en la spec (sigue siendo la única salida deliberada
 // mientras haya un solo intento permitido, pero no compite con finalizar).
-function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
-  const HOLD_MS = 900;
-  const colors = useThemeColors();
-  const [progress, setProgress] = useState(0);
-  const [holding, setHolding] = useState(false);
-  const timerRef = useRef(null);
-  const firedRef = useRef(false);
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
-
-  const stopHold = () => {
-    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-    setHolding(false);
-    setProgress(0);
-  };
-
-  const startHold = () => {
-    if (disabled) return;
-    firedRef.current = false;
-    setHolding(true);
-    setProgress(0);
-    const startedAt = Date.now();
-    timerRef.current = setInterval(() => {
-      const next = Math.min(1, (Date.now() - startedAt) / HOLD_MS);
-      setProgress(next);
-      if (next >= 1) {
-        stopHold();
-        if (!firedRef.current) { firedRef.current = true; onTrigger(); }
-      }
-    }, 40);
-  };
-
-  return (
-    <Pressable
-      className={`min-h-10 flex-row items-center justify-center gap-2 self-center rounded-full border border-red-300 bg-red-50 px-4 dark:border-red-900/60 dark:bg-red-950/40 ${disabled ? 'opacity-50' : ''}`}
-      disabled={disabled}
-      nativeID={`${idPrefix}-cancel-button`}
-      onPressIn={startHold}
-      onPressOut={stopHold}
-      testID={`${idPrefix}-cancel-button`}
-    >
-      {holding && (
-        <View className="h-1.5 w-12 overflow-hidden rounded-full bg-red-200 dark:bg-red-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
-          <View className="h-full rounded-full bg-red-600" nativeID={`${idPrefix}-cancel-progress`} style={{ width: `${Math.round(progress * 100)}%` }} testID={`${idPrefix}-cancel-progress`} />
-        </View>
-      )}
-      <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={16} />
-      <Text className="text-xs font-semibold uppercase tracking-wide text-red-700 dark:text-red-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
-        {holding ? 'Soltá para cancelar' : 'Mantené para cancelar'}
-      </Text>
-    </Pressable>
-  );
-}
-
 function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
+  const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => { if (visible) notifyWarning(); }, [visible]);
@@ -311,35 +203,30 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   return (
     <Modal animationType="fade" nativeID="route-attempt-live-cancel-modal" onRequestClose={handleCancel} testID="route-attempt-live-cancel-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="route-attempt-live-cancel-modal-backdrop" onPress={handleCancel} testID="route-attempt-live-cancel-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-red-300 bg-white p-6 shadow-xl dark:border-red-900/50 dark:bg-surface" nativeID="route-attempt-live-cancel-modal-card" onPress={() => {}} testID="route-attempt-live-cancel-modal-card">
+        <Pressable className="w-full max-w-md rounded-2xl border border-rose-300 bg-surface-light p-6 shadow-xl dark:border-rose-900/50 dark:bg-surface" nativeID="route-attempt-live-cancel-modal-card" onPress={() => {}} testID="route-attempt-live-cancel-modal-card">
           <View className="mb-3 flex-row items-center gap-2" nativeID="route-attempt-live-cancel-modal-header" testID="route-attempt-live-cancel-modal-header">
-            <MaterialCommunityIcons color="#ef4444" name="stop-circle-outline" size={20} />
-            <Text className="text-lg font-bold text-red-700 dark:text-red-400" nativeID="route-attempt-live-cancel-modal-title" testID="route-attempt-live-cancel-modal-title">Cancelar intento</Text>
+            <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={20} />
+            <Text className="text-lg font-bold text-rose-700 dark:text-rose-400" nativeID="route-attempt-live-cancel-modal-title" testID="route-attempt-live-cancel-modal-title">Cancelar intento</Text>
           </View>
-          <Text className="text-sm leading-5 text-slate-600 dark:text-slate-300" nativeID="route-attempt-live-cancel-modal-description" testID="route-attempt-live-cancel-modal-description">
+          <Text className="text-sm leading-5 text-muted-light dark:text-slate-300" nativeID="route-attempt-live-cancel-modal-description" testID="route-attempt-live-cancel-modal-description">
             Vas a cancelar tu intento de esta competencia. Lo recorrido hasta ahora queda guardado, pero no se puede reanudar después de confirmar.
           </Text>
           <View className="mt-5 flex-row gap-3" nativeID="route-attempt-live-cancel-modal-actions" testID="route-attempt-live-cancel-modal-actions">
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700"
+            <Button
+              className="flex-1"
               disabled={loading}
-              nativeID="route-attempt-live-cancel-modal-cancel-button"
+              idPrefix="route-attempt-live-cancel-modal-cancel-button"
+              label="Seguir corriendo"
               onPress={handleCancel}
-              testID="route-attempt-live-cancel-modal-cancel-button"
-            >
-              <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="route-attempt-live-cancel-modal-cancel-label" testID="route-attempt-live-cancel-modal-cancel-label">Seguir corriendo</Text>
-            </Pressable>
-            <Pressable
-              className="h-11 flex-1 items-center justify-center rounded-full bg-red-600 active:opacity-80"
-              disabled={loading}
-              nativeID="route-attempt-live-cancel-modal-confirm-button"
+            />
+            <Button
+              className="flex-1"
+              idPrefix="route-attempt-live-cancel-modal-confirm-button"
+              label="Cancelar intento"
+              level="danger"
+              loading={loading}
               onPress={handleConfirm}
-              testID="route-attempt-live-cancel-modal-confirm-button"
-            >
-              {loading ? <ActivityIndicator color="#ffffff" size="small" /> : (
-                <Text className="text-sm font-semibold uppercase tracking-wide text-white" nativeID="route-attempt-live-cancel-modal-confirm-label" testID="route-attempt-live-cancel-modal-confirm-label">Cancelar intento</Text>
-              )}
-            </Pressable>
+            />
           </View>
         </Pressable>
       </Pressable>
@@ -370,6 +257,7 @@ function RouteAttemptLiveScreenContent() {
   const [tracePoints, setTracePoints] = useState([]);
   const [cancelVisible, setCancelVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [fullscreenMap, setFullscreenMap] = useState(false);
   const [bypassingExit, setBypassingExit] = useState(false);
 
   const stopwatch = useStopwatch();
@@ -487,6 +375,7 @@ function RouteAttemptLiveScreenContent() {
         setSet(onlySet);
         setDistance(onlySet.distance_meters ?? null);
         distanceRef.current = onlySet.distance_meters ?? null;
+        pointOrderRef.current = buildSetGpsResumeState(null, await getGpsPoints(onlySet.id)).nextPointOrder;
         savedTimingsRef.current = { wallMs: onlySet.duration_ms ?? 0, activeMs: onlySet.active_duration_ms ?? 0 };
         if (onlySet.status === 'started' && !onlySet.ended_at) setPhase('paused');
         logDebug(`route-attempt-live bootstrap ok run=${runRow.id} set=${onlySet.id} (${elapsed()} total)`);
@@ -522,11 +411,13 @@ function RouteAttemptLiveScreenContent() {
     if (!lastPointRef.current) {
       lastPointRef.current = point;
       lastSmoothedPointRef.current = { latitude, longitude };
-      pointOrderRef.current = 0;
-      await insertGpsPoint(set.id, 0, latitude, longitude, timestamp ?? Date.now());
-      distanceRef.current = 0;
-      setDistance(0);
-      await updateSetDistance(set.id, 0);
+      await insertGpsPoint(set.id, pointOrderRef.current, latitude, longitude, timestamp ?? Date.now());
+      // Un intento retomado ya tiene distancia: no se vuelve a cero.
+      if (distanceRef.current == null) {
+        distanceRef.current = 0;
+        setDistance(0);
+        await updateSetDistance(set.id, 0);
+      }
       setTracePoints((prev) => appendTracePoint(prev, lastSmoothedPointRef.current));
       return;
     }
@@ -566,9 +457,9 @@ function RouteAttemptLiveScreenContent() {
       await markSetStarted(set.id, startedAtIso);
       savedTimingsRef.current = { wallMs: 0, activeMs: 0 };
       stopwatch.start();
+      tickStart();
       setPhase('running');
       gpsActiveRef.current = true;
-      pointOrderRef.current = 0;
       await gps.start({ onPoint: handleGpsPoint });
       const totalMeters = totalRouteMeters((routeAttempt.route?.coordinates ?? []).map(([lng, lat]) => ({ lat, lng })));
       timeoutTimerRef.current = setTimeout(() => {
@@ -583,6 +474,14 @@ function RouteAttemptLiveScreenContent() {
       setBusy(false);
     }
   };
+
+  // Igual que en los entrenamientos: el tiempo se guarda cada tanto.
+  const savedSlice = Math.floor(stopwatch.wallMs / TIMING_SAVE_MS);
+  useEffect(() => {
+    if (phase !== 'running' || savedSlice === 0 || !set) return;
+    updateSetTimings(set.id, { durationMs: stopwatch.wallMs, activeDurationMs: stopwatch.activeMs }).catch((error) => logDebug('route-attempt-live no se guardó el tiempo', error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedSlice]);
 
   const startCountdown = () => {
     setPhase('countdown');
@@ -615,13 +514,12 @@ function RouteAttemptLiveScreenContent() {
       setBusy(true);
       stopwatch.resumeFrom(savedTimingsRef.current);
       setPhase('running');
-      if (gpsActiveRef.current) {
-        gps.start({ onPoint: handleGpsPoint }).finally(() => setBusy(false));
-        const totalMeters = totalRouteMeters((routeAttempt.route?.coordinates ?? []).map(([lng, lat]) => ({ lat, lng })));
-        timeoutTimerRef.current = setTimeout(() => { logDebug('route-attempt-live timeout -- finalizando como finish'); handleFinish(); }, computeRouteTimeoutMs(totalMeters));
-      } else {
-        setBusy(false);
-      }
+      // También cuando la app se cerró a mitad del intento: ahí todavía no
+      // había GPS prendido.
+      gpsActiveRef.current = true;
+      gps.start({ onPoint: handleGpsPoint }).finally(() => setBusy(false));
+      const totalMeters = totalRouteMeters((routeAttempt.route?.coordinates ?? []).map(([lng, lat]) => ({ lat, lng })));
+      timeoutTimerRef.current = setTimeout(() => { logDebug('route-attempt-live timeout -- finalizando como finish'); handleFinish(); }, computeRouteTimeoutMs(totalMeters));
     }
   };
 
@@ -686,7 +584,7 @@ function RouteAttemptLiveScreenContent() {
       const result = await syncRun(run.id);
       if (result.errors.length) {
         notifyError();
-        Toast.show({ type: 'warning', text1: 'Intento finalizado', text2: 'Algunos datos no pudieron sincronizarse -- quedaron guardados en el dispositivo.' });
+        Toast.show({ type: 'warning', text1: 'Intento finalizado', text2: 'Algunos datos no se pudieron subir. Quedaron guardados en el teléfono.' });
       } else {
         notifySuccess();
       }
@@ -797,63 +695,41 @@ function RouteAttemptLiveScreenContent() {
     return (
       <SafeAreaView className="flex-1 items-center justify-center gap-4 bg-paper px-6 dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-live-screen-boot-error-root" testID="route-attempt-live-screen-boot-error-root">
         <MaterialCommunityIcons color={colors.error} name="alert-circle-outline" size={40} />
-        <Text className="text-center text-sm text-slate-600 dark:text-slate-300" nativeID="route-attempt-live-screen-boot-error-label" testID="route-attempt-live-screen-boot-error-label">
+        <Text className="text-center text-sm text-muted-light dark:text-slate-300" nativeID="route-attempt-live-screen-boot-error-label" testID="route-attempt-live-screen-boot-error-label">
           {bootError}
         </Text>
-        <Pressable className="h-11 items-center justify-center rounded-full border border-slate-300 px-6 dark:border-slate-600" nativeID="route-attempt-live-screen-boot-error-back" onPress={() => router.back()} testID="route-attempt-live-screen-boot-error-back">
-          <Text className="text-sm font-semibold text-slate-700 dark:text-slate-200" nativeID="route-attempt-live-screen-boot-error-back-label" testID="route-attempt-live-screen-boot-error-back-label">Volver</Text>
-        </Pressable>
+        <Button idPrefix="route-attempt-live-screen-boot-error-back" label="Volver" onPress={() => router.back()} />
       </SafeAreaView>
     );
   }
-  if (!booted || !set) {
-    return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-live-screen-loading-root" testID="route-attempt-live-screen-loading-root">
-        <ActivityIndicator color={colors.primary} size="large" />
-      </SafeAreaView>
-    );
-  }
+  if (!booted || !set) return <LiveLoading idPrefix="route-attempt-live-screen" label="Preparando el intento" />;
 
-  const showTimer = phase === 'running' || phase === 'paused';
+  const elapsedMs = phase === 'paused' ? savedTimingsRef.current.wallMs : phase === 'running' ? stopwatch.wallMs : 0;
+  const attemptName = pendingSession.sessionInstance?.name ?? 'Intento';
 
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="route-attempt-live-screen-root" testID="route-attempt-live-screen-root">
       <View className="flex-1 px-4 pt-2" nativeID="route-attempt-live-screen-map-wrap" testID="route-attempt-live-screen-map-wrap">
-        <LiveTrajectoryMap
-          currentPosition={tracePoints[tracePoints.length - 1] ?? null}
+        <LiveSessionMapPanel
           currentUserInitials={getUserInitials(user)}
           currentUserPhotoUrl={user?.photoUrl ?? null}
+          followFromStart={false}
+          fullscreen={fullscreenMap}
+          onToggleFullscreen={() => setFullscreenMap((v) => !v)}
           referenceRoute={routeAttempt.route}
-          traveledPoints={tracePoints}
+          tracePoints={tracePoints}
+          waitingLabel={phase === 'running' ? undefined : null}
         />
       </View>
 
-      <View className="items-center gap-1 px-4 py-2" nativeID="route-attempt-live-screen-stats-row" testID="route-attempt-live-screen-stats-row">
-        <Text className="text-4xl text-slate-900 dark:text-white" style={{ fontFamily: 'Orbitron_700Bold' }} nativeID="route-attempt-live-screen-timer" testID="route-attempt-live-screen-timer">
-          {showTimer ? formatStopwatch(stopwatch.wallMs) : '00:00:00'}
-        </Text>
-        {/* Siempre montado (no condicionado a `distance != null`) -- bug
-            real reportado 2026-10-20: cuando el primer fix de GPS llegaba,
-            este Text aparecía de la nada y le robaba esa altura al mapa de
-            arriba (`flex-1`, se achica cuando cualquier hermano no-flex
-            crece) -- se sentía como que "el mapa se contrae de repente".
-            Mostrar 0 m desde el arranque reserva la altura siempre. */}
-        <Text className="text-sm font-semibold text-emerald-700 dark:text-emerald-400" nativeID="route-attempt-live-screen-distance" testID="route-attempt-live-screen-distance">
-          {formatMeters(distance ?? 0)}
-        </Text>
+      <View className={`mx-4 my-3 rounded-2xl bg-hero px-5 ${fullscreenMap ? 'py-3' : 'pb-4 pt-3'}`} nativeID="route-attempt-live-screen-stats-row" testID="route-attempt-live-screen-stats-row">
+        {fullscreenMap ? null : <Text className="text-sm font-semibold text-muted-hero" nativeID="route-attempt-live-screen-name" numberOfLines={1} testID="route-attempt-live-screen-name">{attemptName}</Text>}
+        <LiveFigures compact={fullscreenMap} distance={distance} idPrefix="route-attempt-live-screen" ms={elapsedMs} showDistance />
       </View>
 
-      <View className="gap-3 px-4 pb-3" nativeID="route-attempt-live-screen-controls" testID="route-attempt-live-screen-controls">
+      <View className="gap-3 px-4 pb-3" nativeID="route-attempt-live-screen-controls" style={fullscreenMap ? { display: 'none' } : undefined} testID="route-attempt-live-screen-controls">
         {phase === 'ready' && (
-          <Pressable
-            className="h-16 flex-row items-center justify-center gap-2 rounded-full bg-primary px-6 active:opacity-80"
-            nativeID="route-attempt-live-screen-play-button"
-            onPress={handlePlay}
-            testID="route-attempt-live-screen-play-button"
-          >
-            <MaterialCommunityIcons color={colors.onPrimary} name="play" size={28} />
-            <Text className="text-sm font-semibold uppercase tracking-wide text-[#111518]" nativeID="route-attempt-live-screen-play-label" testID="route-attempt-live-screen-play-label">Arrancar</Text>
-          </Pressable>
+          <Button icon="play" idPrefix="route-attempt-live-screen-play-button" label="Arrancar" level="primary" onPress={handlePlay} size="lg" />
         )}
         {/* Reanudar+Finalizar en la misma fila -- pedido real 2026-10-21:
             mantener pausa/finalizar siempre en línea, también al pausar
@@ -879,12 +755,10 @@ function RouteAttemptLiveScreenContent() {
             </View>
           </View>
         )}
-        {(phase === 'running' || phase === 'paused') && (
-          <HoldToCancelButton disabled={busy} idPrefix="route-attempt-live-screen" onTrigger={() => setCancelVisible(true)} />
-        )}
+        {phase === 'paused' ? <HoldToCancelButton disabled={busy} idPrefix="route-attempt-live-screen" label="Cancelar intento" onTrigger={() => setCancelVisible(true)} /> : null}
       </View>
 
-      {phase === 'countdown' && <CountdownOverlay onCancelCountdown={cancelCountdown} value={countdown} />}
+      <CountdownOverlay context="Competencia" idPrefix="route-attempt-live-countdown" onCancel={cancelCountdown} title={attemptName} value={countdown} visible={phase === 'countdown'} />
       <ConfirmCancelModal onCancel={() => setCancelVisible(false)} onConfirm={handleCancelConfirmed} visible={cancelVisible} />
     </SafeAreaView>
   );

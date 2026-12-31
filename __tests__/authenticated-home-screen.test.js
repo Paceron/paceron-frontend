@@ -31,6 +31,7 @@ jest.mock('../hooks/use-user.js', () => ({ useUser: () => ({ user: { name: 'Alex
 jest.mock('../hooks/use-achievements.js', () => ({ useAchievements: () => ({ achievements: [], loading: false, error: null }) }));
 jest.mock('../hooks/use-next-training-banner.js', () => ({
   useNextTrainingBanner: () => ({
+    days: [],
     nextTraining: null,
     nextTrainings: [],
     cancelledSessions: [],
@@ -80,7 +81,8 @@ jest.mock('../components/home/trainer-home-kpis-card.jsx', () => {
   const { View: NativeView } = require('react-native');
   return { TrainerHomeKpisCard: () => ReactModule.createElement(NativeView, { testID: 'trainer-home-kpis-mounted' }) };
 });
-jest.mock('../components/home/home-payments-due-card.jsx', () => ({ HomePaymentsDueCard: () => null }));
+jest.mock('../components/home/home-pending-card.jsx', () => ({ HomePendingCard: () => null }));
+jest.mock('../components/home/home-schedule-cards.jsx', () => ({ HomeAfterCard: () => null, HomeWeekCard: () => null }));
 jest.mock('../components/home/competitions-preview-card.jsx', () => ({ CompetitionsPreviewCard: () => null }));
 jest.mock('../components/home/recent-trainings-card.jsx', () => ({ RecentTrainingsCard: () => null }));
 

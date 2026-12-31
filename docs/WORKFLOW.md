@@ -262,6 +262,11 @@ módulos nativos fuera de su set soportado.
   compila con Gradle local e instala directo, sin cola. Después de la
   primera instalación, el loop normal (`npx expo start --dev-client`, hot
   reload) es igual que con Expo Go.
+- **Para juzgar la velocidad**: `npm run android:fast`. El modo desarrollo hace
+  trabajo extra en cada dibujo y se siente trabado aunque la app esté bien. Este
+  comando instala la misma app compilada como la de producción, sin recarga en
+  vivo. Para volver a desarrollar, `npm run android:run`. Con backend local,
+  anteponer `EXPO_PUBLIC_API_URL=http://<IP de la máquina>:8080/api/v1`.
 - **Generar el APK para el resto del equipo**: `npm run eas:build:development`
   (cloud, misma cola gratuita que ya se usa para `preview`/`production`) o
   `npm run eas:build:android:development:local` (mismo build corrido en tu

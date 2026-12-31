@@ -96,7 +96,7 @@ export function buildAttendanceWhatsAppMessage({ teamName, sessionName, date } =
   return [
     header.join('\n'),
     'Para registrar tu asistencia, escaneá el código QR del cartel (o abrilo desde la app, en la sesión).',
-    'Aclaración: este mensaje es solo un aviso y el PDF del cartel NO va adjunto — los enlaces de WhatsApp no pueden mandar archivos. Si lo necesitás, contestame y te lo reenvío con el PDF adjunto.',
+    'Aclaración: este mensaje es solo un aviso y el PDF del cartel NO va adjunto: los enlaces de WhatsApp no pueden mandar archivos. Si lo necesitás, contestame y te lo reenvío con el PDF adjunto.',
   ].join('\n\n');
 }
 

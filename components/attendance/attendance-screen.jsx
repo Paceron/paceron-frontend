@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useQueries } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isMobile } from '../../utils/platform.js';
 import { isSameId } from '../../utils/id-match.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { selectAdministeredTeams } from '../../store/team-store.js';
-import { useTeams } from '../../hooks/use-teams.js';
+import { useAdministeredTeams } from '../../hooks/use-teams.js';
 import { useGroups } from '../../hooks/use-groups.js';
 import { usePermissions } from '../../hooks/use-user.js';
 import { useAttendanceSessions, attendanceSessionsQueryKey, useSaveAttendance, useDeleteAttendance, useSessionAttendance } from '../../hooks/use-attendance.js';
@@ -20,15 +19,16 @@ import { listAttendanceSessions } from '../../services/attendance.js';
 import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
 import { DiscardChangesModal } from '../shared/discard-changes-modal.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
+import { ScreenHeader } from '../shared/screen-header.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
-import { AttendanceGrid } from './attendance-grid.jsx';
+import { SectionCard } from '../forms/section-card.jsx';
+import { AttendanceGrid, AttendanceSaveBar } from './attendance-grid.jsx';
 import { AttendanceQrModal } from './attendance-qr-modal.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
 
 import { AttendanceSelectionPanel, formatSessionDate } from './attendance-selection-panel.jsx';
+import { Button } from '../shared/button.jsx';
 
 const ID_PREFIX = 'attendance-screen';
 
@@ -57,7 +57,8 @@ export function AttendanceScreen() {
 function AttendanceScreenContent() {
   const userId = useAuthStore((s) => s.userId);
   const activeRole = useAuthStore((s) => s.activeRole);
-  const { roles } = usePermissions(userId);
+  const { roles, loading: permissionsLoading } = usePermissions(userId);
+  const colors = useThemeColors();
 
   // Mismo criterio que `canManageTeam` (team-detail-screen.jsx:521) y
   // `canManage` (group-calendar-screen.jsx:142): `activeRole` dice solo qué se
@@ -67,6 +68,14 @@ function AttendanceScreenContent() {
   const hasTrainerRole = roles.some((role) => role.name === 'entrenador');
   const canManageAttendance = hasTrainerRole && activeRole === 'trainer';
 
+  // Sin esperar los permisos se mostraría un rechazo falso.
+  if (permissionsLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID={`${ID_PREFIX}-permissions-loading`} testID={`${ID_PREFIX}-permissions-loading`}>
+        <ActivityIndicator color={colors.accent} size="large" />
+      </View>
+    );
+  }
   if (!canManageAttendance) return <TrainerOnlyNotice hasTrainerRole={hasTrainerRole} />;
 
   return <AttendanceCascade />;
@@ -74,7 +83,7 @@ function AttendanceScreenContent() {
 
 // La cascada vive en un componente aparte, y no detrás de un `if` dentro del
 // mismo, por una razón concreta: los hooks. Con el rol equivocado la pantalla
-// no tiene que disparar NADA (ni useTeams, ni useGroups, ni la grilla) — el
+// no tiene que disparar NADA (ni useAdministeredTeams, ni useGroups, ni la grilla) — el
 // spec pide "un aviso en lugar de una lista vacía", y una lista vacía con
 // requests de por medio es peor que una lista vacía. Un componente que no se
 // monta no pide nada.
@@ -107,18 +116,15 @@ function AttendanceCascade() {
   const deepLinkSessionId = readParam(params.session_instance_id);
 
   // ── Datos de los tres selectores (tarea 4.4) ───────────────────────────
-  // `useTeams()` trae TODOS los equipos del sistema y `selectAdministeredTeams`
-  // filtra a los que el usuario administra. El `userId` se usa tal como sale del
-  // auth store (número del backend) porque el selector compara con `===` contra
-  // `team.ownerId`, también numérico: castearlo a string acá devolvería una
-  // lista vacía sin ningún error visible.
-  const { teams, loading: loadingTeams, error: teamsError } = useTeams();
+  // El `userId` va tal como sale del auth store (número): el selector compara con
+  // `===` contra `team.ownerId`.
+  const { teams, loading: loadingTeams, error: teamsError, refetch: refetchTeams } = useAdministeredTeams();
   const teamOptions = useMemo(
     () => selectAdministeredTeams(teams, userId).map((team) => ({ id: team.id, name: team.name })),
     [teams, userId],
   );
 
-  const { groups, loading: loadingGroups, error: groupsError } = useGroups(teamId, userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, userId);
   const groupOptions = useMemo(() => groups.map((group) => ({ id: group.id, name: group.name })), [groups]);
 
   const {
@@ -572,14 +578,14 @@ function AttendanceCascade() {
           <RefreshControl
             onRefresh={onRefresh}
             refreshing={refreshing}
-            tintColor={colors.primary}
+            tintColor={colors.accent}
           />
         ) : undefined}
         showsVerticalScrollIndicator={false}
         testID={`${ID_PREFIX}-scroll`}
       >
-        <ScreenCard maxWidthClassName="max-w-4xl" nativeID={`${ID_PREFIX}-container`} testID={`${ID_PREFIX}-container`}>
-          <ScreenHeader />
+        <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${ID_PREFIX}-container`} testID={`${ID_PREFIX}-container`}>
+          <ScreenHeader idPrefix={ID_PREFIX} title="Asistencia" />
 
           <AttendanceSelectionPanel
             groupId={groupId}
@@ -590,6 +596,7 @@ function AttendanceCascade() {
             loadingSessions={loadingSessions}
             loadingTeams={loadingTeams}
             notice={notice}
+            onRetry={() => (teamsError ? refetchTeams() : groupsError ? refetchGroups() : refetchSessions())}
             onSelectGroup={handleSelectGroup}
             onSelectSession={handleSelectSession}
             onSelectTeam={handleSelectTeam}
@@ -608,68 +615,16 @@ function AttendanceCascade() {
             link del spec pide "el nombre del equipo y de la sesión en el
             encabezado", y es lo que hace visible que el link se resolvió. */}
           {selectedSession ? (
-            <View className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
-              <View className="flex-row items-start" nativeID={`${ID_PREFIX}-session-card-header`} testID={`${ID_PREFIX}-session-card-header`}>
-                <View className="flex-1" nativeID={`${ID_PREFIX}-session-card-texts`} testID={`${ID_PREFIX}-session-card-texts`}>
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>
-                    {[selectedTeam?.name, selectedGroup?.name].filter(Boolean).join(' · ')}
-                  </Text>
-                  <Text className="mt-1 text-lg font-bold text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>
-                    {selectedSession.name}
-                  </Text>
-                  <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-session-date`} testID={`${ID_PREFIX}-session-date`}>
-                    {formatSessionDate(selectedSession.date)}
-                  </Text>
-                </View>
-                {/* El QR va acá y no dentro de la grilla a propósito: el
-                    escenario del spec es "el QR sigue disponible con cambios sin
-                    guardar", así que el botón no se deshabilita nunca por tener
-                    marcas, ni por no haber asistencias todavía — el QR es de la
-                    sesión, no de las asistencias.
-
-                    Verde `primary` (#8cc63e) a propósito: es el mismo que pintan
-                    los íconos de las dos tarjetas de arriba (`StatTile` usa
-                    `colors.primary`), así que el botón se lee como parte de las
-                    métricas y no como algo ajeno pegado en la card. El verde
-                    profundo `on-primary-tint` (#3c6b12) se probó y quedaba
-                    demasiado al lado de los íconos claros.
-
-                    Sin borde ni fondo de superficie por lo mismo: un botón
-                   Outline sobre blanco se lee como deshabilitado, que es
-                    justamente lo que este botón nunca está. "Código QR" entero
-                    y no la sigla "QR", que sola no decía qué botón era.
-
-                                        Texto casi negro (`#111518`, el `onPrimary` del repo) sobre el
-                    verde, e ícono BLANCO: el ícono claro sobre fondo claro es el
-                    único elemento que destaca del botón y marca dónde está la
-                    acción. */}
-
-                <IconTooltip bubbleClassName="min-w-[220px]" idPrefix={`${ID_PREFIX}-qr-tooltip`} label="Código QR para registrar asistencia de la sesión" wrap>
-                  <Pressable
-                    accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`}
-                    className="h-10 flex-row items-center justify-center gap-1.5 rounded-full bg-primary px-4 active:opacity-80"
-                    nativeID={`${ID_PREFIX}-qr-button`}
-                    onPress={() => setQrModalVisible(true)}
-                    testID={`${ID_PREFIX}-qr-button`}
-                  >
-                  <MaterialCommunityIcons color="#ffffff" name="qrcode" size={16} />
-                  <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID={`${ID_PREFIX}-qr-button-label`} testID={`${ID_PREFIX}-qr-button-label`}>
-                    Código QR
-                  </Text>
-                </Pressable>
-                </IconTooltip>
+            <View className="mb-4 flex-row flex-wrap items-center gap-3" nativeID={`${ID_PREFIX}-session-card`} testID={`${ID_PREFIX}-session-card`}>
+              <View className="min-w-0 flex-1" nativeID={`${ID_PREFIX}-session-card-texts`} testID={`${ID_PREFIX}-session-card-texts`}>
+                <Text accessibilityRole="header" className="text-xl font-bold text-on-light dark:text-white" nativeID={`${ID_PREFIX}-session-title`} testID={`${ID_PREFIX}-session-title`}>{selectedSession.name}</Text>
+                <Text className="mt-0.5 text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-session-context`} testID={`${ID_PREFIX}-session-context`}>{[formatSessionDate(selectedSession.date), selectedTeam?.name, selectedGroup?.name].filter(Boolean).join(', ')}</Text>
               </View>
+              {/* Nunca se deshabilita: el QR es de la sesión, no de las
+                  asistencias cargadas ni de las marcas sin guardar. */}
+              <Button accessibilityLabel={`Generar el código QR de la sesión ${selectedSession.name}`} icon="qrcode" idPrefix={`${ID_PREFIX}-qr-button`} label="Código QR" level="tonal" onPress={() => setQrModalVisible(true)} />
             </View>
-          ) : (
-            /* Sin sesión no se muestran las tarjetas de métricas (spec, escenario
-               "Sin sesión seleccionada"), así que lo que corresponde es el
-               mensaje pidiendo la selección completa, no un placeholder de grilla. */
-            <View className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-no-session`} testID={`${ID_PREFIX}-no-session`}>
-              <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-no-session-text`} testID={`${ID_PREFIX}-no-session-text`}>
-                Elegí equipo, grupo y sesión para ver la asistencia.
-              </Text>
-            </View>
-          )}
+          ) : null}
 
           {/* La grilla solo existe con los tres ids resueltos. El `isLoading` de
               la grilla se distingue del "sin sesión": sin sesión no hay nada que
@@ -685,11 +640,9 @@ function AttendanceCascade() {
               // RefreshControl del ScrollView, que está en otro lugar de la
               // pantalla.
               isRefetching={refreshing || gridRefetching || sessionsRefetching}
-              isSaving={isSaving}
               onRefresh={onRefresh}
               onRequestDelete={handleRequestDelete}
               onRetry={refetchGrid}
-              onSave={handleSave}
               onToggle={toggleRow}
               rows={rows}
               selectedIds={selectedIds}
@@ -731,30 +684,9 @@ function AttendanceCascade() {
         </ScreenCard>
       </ScrollView>
       </PageReveal>
-    </View>
-  );
-}
-
-function ScreenHeader() {
-  const router = useRouter();
-
-  // La pantalla es alcanzable por URL directa, así que `router.back()` a secas
-  // puede no tener a dónde volver. Mismo criterio que
-  // auth-card-shell.jsx:37-43.
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-    } else {
-      router.replace('/');
-    }
-  };
-
-  return (
-    <View className="mb-6 flex-row items-center gap-2" nativeID={`${ID_PREFIX}-header`} testID={`${ID_PREFIX}-header`}>
-      <ScreenBackButton idPrefix={`${ID_PREFIX}-back`} onPress={handleBack} />
-      <Text className="text-xl text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-title`} style={{ fontFamily: 'Orbitron_700Bold' }} testID={`${ID_PREFIX}-title`}>
-        Asistencia
-      </Text>
+      {selectedSession && !gridError && selectedIds.size > 0 ? (
+        <AttendanceSaveBar count={selectedIds.size} idPrefix={`${ID_PREFIX}-grid`} isSaving={isSaving} onSave={handleSave} />
+      ) : null}
     </View>
   );
 }
@@ -762,31 +694,21 @@ function ScreenHeader() {
 // Aviso de rol (tarea 4.8). Sin grilla, sin selector y sin botón de QR, como
 // pide el escenario "El QR no está disponible para un corredor".
 function TrainerOnlyNotice({ hasTrainerRole }) {
-  const colors = useThemeColors();
-
   return (
     <View className="flex-1 bg-paper px-4 py-8 dark:bg-ink" nativeID={`${ID_PREFIX}-trainer-only-root`} testID={`${ID_PREFIX}-trainer-only-root`}>
-      <ScreenCard maxWidthClassName="max-w-4xl" nativeID={`${ID_PREFIX}-trainer-only-container`} testID={`${ID_PREFIX}-trainer-only-container`}>
-        <ScreenHeader />
+      <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${ID_PREFIX}-trainer-only-container`} testID={`${ID_PREFIX}-trainer-only-container`}>
+        <ScreenHeader idPrefix={ID_PREFIX} title="Asistencia" />
 
-        {/* Tono anidado (`bg-slate-50`/`dark:bg-surface-2`), no el mismo tono
-            que el `ScreenCard` que la envuelve -- de lo contrario sería una
-            card del mismo color encimada sobre otra idéntica. */}
-        <View className="rounded-2xl border border-slate-200 bg-slate-50 px-6 py-10 dark:border-transparent dark:bg-surface-2" nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="whistle-outline" size={28} />
-          <Text className="mt-3 text-base font-bold text-slate-900 dark:text-white" nativeID={`${ID_PREFIX}-trainer-only-title`} testID={`${ID_PREFIX}-trainer-only-title`}>
-            La gestión de asistencia es exclusiva del entrenador
-          </Text>
-          {/* El segundo renglón distingue los dos motivos reales, que necesitan
-              acciones distintas: o el usuario tiene el rol y está mirando la app
-              como corredor (cambiar de perfil), o no lo tiene (pedirlo). Decir
-              siempre "cambiá al perfil" sería un consejo imposible de seguir. */}
-          <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
-            {hasTrainerRole
-              ? 'Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia.'
-              : 'Necesitás un perfil de entrenador para gestionar la asistencia de tus grupos.'}
-          </Text>
-        </View>
+        <SectionCard icon="whistle-outline" scope={`${ID_PREFIX}-trainer-only`} title="La gestión de asistencia es exclusiva del entrenador">
+          {/* Los dos motivos piden acciones distintas: cambiar de perfil o pedirlo. */}
+          <View nativeID={`${ID_PREFIX}-trainer-only-card`} testID={`${ID_PREFIX}-trainer-only-card`}>
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID={`${ID_PREFIX}-trainer-only-hint`} testID={`${ID_PREFIX}-trainer-only-hint`}>
+              {hasTrainerRole
+                ? 'Estás viendo la app como corredor. Cambiá al perfil de entrenador para gestionar la asistencia.'
+                : 'Necesitás un perfil de entrenador para gestionar la asistencia de tus grupos.'}
+            </Text>
+          </View>
+        </SectionCard>
       </ScreenCard>
     </View>
   );

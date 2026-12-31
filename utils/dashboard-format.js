@@ -67,7 +67,8 @@ function decimal(n, maxFractionDigits, minimumFractionDigits = 0) {
 const UNIT_FORMATTERS = {
   'km/h': (n) => `${decimal(n, 1)} km/h`,
   ms: (n) => (n > 0 ? formatClock(n) : EMPTY_METRIC),
-  m: (n) => `${decimal(n, 0)} m`,
+  // Desde 10 km, en kilómetros: "2.499.303 m" no se puede leer de un vistazo.
+  m: (n) => (Math.abs(n) >= 10_000 ? `${decimal(n / 1000, n >= 100_000 ? 0 : 1)} km` : `${decimal(n, 0)} m`),
   '%': (n) => `${decimal(n, 1)} %`,
   pp: (n) => `${decimal(n, 1)} pp`,
 };
@@ -177,10 +178,6 @@ export const TIME_QUALITY_LABELS = {
   degraded: 'Degradada',
 };
 
-export function formatTimeQuality(value) {
-  return TIME_QUALITY_LABELS[value] ?? 'Sin dato';
-}
-
 // Los cinco tipos vigentes, con el texto que se muestra en el filtro. El orden
 // es el de utils/exercise-field-matrix.js (los dos de velocidad primero).
 export const KIND_LABELS = {
@@ -196,22 +193,6 @@ export function formatKind(value) {
 }
 
 // ---------- calidad de los datos ----------
-
-// ¿El backend marcó el período como insuficiente? Cuando es `true`, la pantalla
-// oculta los indicadores de tendencia y muestra el motivo en vez de pintar un
-// porcentaje calculado sobre muy pocos datos (spec, "estado de calidad de los
-// datos"). Vive acá porque lo consultan la banner y las paletas, y duplicar la
-// condición en dos JSX es la forma de que una se olvide del caso.
-export function hasInsufficientData(quality) {
-  return Boolean(quality?.insufficient_data);
-}
-
-// `legacy_sessions` NO es un defecto: son series válidas sin fila en
-// `runner_session` que igual entran a los KPI (quality.go del backend). La
-// banner lo muestra como nota al pie con esa aclaración, nunca como advertencia.
-export function isLegacyNote(quality) {
-  return Number(quality?.legacy_sessions) > 0;
-}
 
 // ---------- tolerancia de cumplimiento ----------
 //

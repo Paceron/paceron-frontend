@@ -10,13 +10,14 @@ import {
   pruneSyncedRuns,
 } from './session-db.js';
 import { createWorkoutFeedback, createWorkoutFeedbackPoints } from './workoutFeedback.js';
-import { createRunnerSession, finishRunnerSession, getSessionFeedback, interruptRunnerSession } from './runnerSession.js';
+import { createRunnerSession, finishRunnerSession, getSessionFeedback, interruptRunnerSession, recordRunnerSession } from './runnerSession.js';
 import { toSessionFeedbackListModel } from './normalizers.js';
-import { buildPointsPayload, buildSetPayload } from '../utils/session-sync-payload.js';
+import { buildPointsPayloads, buildSessionRecordPayload, buildSetPayload } from '../utils/session-sync-payload.js';
 import { findFeedbackIdForSet } from '../utils/session-sync-feedback.js';
 
 // Orquestador de sync: popular el backend con los sets de un run ya
-// registrados. Cada set es un POST /workout-feedback; si el set tiene
+// registrados. Una sesión terminada sube entera (syncWholeSession). Mientras está
+// en curso, cada set es un POST /workout-feedback; si el set tiene
 // distancia y puntos, después se suben los puntos con el POST
 // /workout-feedback/:id/points del feedback recién creado.
 //
@@ -33,14 +34,44 @@ import { findFeedbackIdForSet } from '../utils/session-sync-feedback.js';
 async function syncPointsIfNeeded({ feedbackId, run, set }) {
   if (feedbackId == null || set.status !== 'finished' || set.distance_meters == null) return;
   const points = await getGpsPoints(set.id);
-  if (points.length) {
-    await createWorkoutFeedbackPoints(feedbackId, buildPointsPayload({ run, set, points }));
+  for (const payload of buildPointsPayloads({ run, set, points })) {
+    await createWorkoutFeedbackPoints(feedbackId, payload);
+  }
+}
+
+// Sesión terminada en el teléfono: todo lo que falte sube en un solo pedido, que
+// el servidor guarda entero o no guarda. Durante una presencial no aplica, porque
+// el run sigue en curso y cada serie sube al terminarla para que el entrenador la
+// vea. Devuelve null cuando hay que ir por el camino serie por serie.
+async function syncWholeSession(run) {
+  if (run.status === 'in_progress') return null;
+  const sets = await getSetsForSync(run.id);
+  for (const set of sets) {
+    set.points = set.status === 'finished' && set.distance_meters != null ? await getGpsPoints(set.id) : [];
+  }
+  const payload = buildSessionRecordPayload({ run, sets });
+  if (!payload) return null;
+  try {
+    const response = await recordRunnerSession(run.session_instance_id, payload);
+    await markRunnerSessionCreated(run.id);
+    for (const set of sets) await markSetSynced(set.id);
+    await markRunnerSessionFinished(run.id);
+    const conflicts = response?.data?.sets_skipped ?? 0;
+    return { synced: sets.length - conflicts, conflicts, errors: [] };
+  } catch (error) {
+    // El servidor rechazó algo de la sesión (o todavía no tiene este pedido): serie
+    // por serie se salva todo lo que sí es válido. Sin conexión o con el servidor
+    // caído no tiene sentido insistir ahora.
+    if (error.status >= 400 && error.status < 500 && ![401, 429].includes(error.status)) return null;
+    return { synced: 0, conflicts: 0, errors: [{ error, step: 'record_session' }] };
   }
 }
 
 export async function syncRun(runId) {
   const run = await getRun(runId);
   if (!run) return { synced: 0, conflicts: 0, errors: [] };
+  const whole = await syncWholeSession(run);
+  if (whole) return whole;
   const result = { synced: 0, conflicts: 0, errors: [] };
 
   if (!run.runner_session_created) {

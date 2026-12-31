@@ -46,10 +46,21 @@ function AuthEffects() {
 // restore puede pasar en los pocos segundos que la app estuvo en
 // background, antes de que el staleTime (60s) de cualquier query lo
 // marque como vencido por sí solo.
+const MIN_AWAY_MS = 10_000;
+
 function ForegroundRefetch() {
   useEffect(() => {
+    // Un diálogo del sistema o mirar otra app un instante también pasan por acá: no
+    // amerita volver a pedir todo.
+    let leftAt = null;
     const subscription = AppState.addEventListener('change', (status) => {
-      if (status === 'active') queryClient.invalidateQueries();
+      if (status !== 'active') {
+        leftAt ??= Date.now();
+        return;
+      }
+      const away = leftAt === null ? 0 : Date.now() - leftAt;
+      leftAt = null;
+      if (away > MIN_AWAY_MS) queryClient.invalidateQueries();
     });
     return () => subscription.remove();
   }, []);

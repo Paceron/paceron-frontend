@@ -1,0 +1,40 @@
+// Colores de los controles que se deslizan durante una sesión. Pausar es neutro,
+// finalizar lleva la lima y reanudar el verde de Paceron.
+export const DRAG_VARIANTS = {
+  finish: {
+    trackBorder: 'border-accent-deep/40 dark:border-primary/40',
+    trackBg: 'bg-tonal dark:bg-tonal-dark',
+    fill: 'bg-primary/50',
+    thumb: 'bg-primary',
+    iconColor: '#111518',
+    hintColor: '#7c8573',
+    label: 'text-on-tonal dark:text-on-tonal-dark',
+  },
+  neutral: {
+    trackBorder: 'border-line-strong-light dark:border-slate-700',
+    trackBg: 'bg-surface-light dark:bg-surface-2',
+    fill: 'bg-line-strong-light/60 dark:bg-slate-400/45',
+    thumb: 'bg-surface-light-3 dark:bg-slate-300',
+    iconColor: '#1d211b',
+    hintColor: '#7c8573',
+    label: 'text-on-light dark:text-slate-200',
+  },
+  danger: {
+    trackBorder: 'border-rose-300 dark:border-rose-900/60',
+    trackBg: 'bg-rose-50 dark:bg-rose-950/40',
+    fill: 'bg-rose-700/45',
+    thumb: 'bg-rose-700',
+    iconColor: '#ffffff',
+    hintColor: '#7c8573',
+    label: 'text-rose-700 dark:text-rose-300',
+  },
+  resume: {
+    trackBorder: 'border-hero-2',
+    trackBg: 'bg-surface-light dark:bg-surface-2',
+    fill: 'bg-hero/40',
+    thumb: 'bg-hero-2',
+    iconColor: '#f3faf5',
+    hintColor: '#7c8573',
+    label: 'text-on-light dark:text-slate-200',
+  },
+};

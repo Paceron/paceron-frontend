@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { InlinePicker } from '../forms/fields.jsx';
-import { useThemeMode } from '../../providers/theme-provider.jsx';
-import { DashboardLoadingOverlay } from '../dashboard/dashboard-loading-overlay.jsx';
+import { useThemeColors } from '../../theme/colors.js';
+import { KpisSkeleton } from './kpis-skeleton.jsx';
+import { ErrorState } from '../shared/error-state.jsx';
 import { KpiTile } from '../dashboard/kpi-tile.jsx';
 import { KpiTooltip } from '../dashboard/kpi-tooltip.jsx';
 import { MetricHelpSheet } from '../dashboard/metric-help-sheet.jsx';
@@ -48,7 +50,7 @@ function todayISODate() {
 const OPEN_TOOLTIP_CARD_Z_INDEX = 10;
 
 export function RunnerKpisCard() {
-  const { colorScheme } = useThemeMode();
+  const colors = useThemeColors();
   const [referenceDate] = useState(todayISODate);
   const [period, setPeriod] = useState('month');
   const [tab, setTab] = useState('general');
@@ -66,13 +68,15 @@ export function RunnerKpisCard() {
 
   const { data, loading, refreshing, failed, error, refetch } = useRunnerKpis({ period, referenceDate, tab });
 
+  const emptyPeriod = Boolean(data) && data.has_data === false;
   const periodLabel = PERIOD_OPTIONS.find((option) => option.period === period)?.label ?? '';
   const title = data
     ? buildPeriodTitle({
       period,
       from: data.from,
       to: data.to,
-      daysConsidered: data.days_considered,
+      // Sin datos no hay días que considerar.
+      daysConsidered: emptyPeriod ? null : data.days_considered,
     })
     : periodLabel;
 
@@ -104,9 +108,8 @@ export function RunnerKpisCard() {
   // una segunda fila), 3 van en una línea y 5/6 quedan 3+2/3. En mobile siempre
   // son 2 columnas: con 3, los valores como "10,8 km/h" no entran.
   const desktopColumns = rows.length === 4 ? 2 : 3;
-  const cellClass = desktopColumns === 2 ? 'w-1/2 p-1' : 'w-1/2 p-1 lg:w-1/3';
+  const cellClass = desktopColumns === 2 ? 'w-1/2 lg:w-1/4' : 'w-1/2 lg:w-1/3';
   const metrics = data?.metrics ?? null;
-  const emptyPeriod = Boolean(data) && data.has_data === false;
   const resolvedError = failed ? resolveDashboardError(error) : null;
   const showRefreshing = refreshing && !loading && Boolean(data) && !failed;
   // Contexto de la pestaña para el tooltip: cuántas series entraron al cálculo y
@@ -131,16 +134,14 @@ export function RunnerKpisCard() {
   };
 
   // Sin `overflow-hidden`: los tooltips de las cards se dibujan fuera de la
-  // tarjeta y quedarían recortados. El overlay de carga compensa con su propio
-  // `rounded-2xl` (ver `DashboardLoadingOverlay`).
+  // tarjeta y quedarían recortados.
   return (
     <View
-      className="relative mb-3 rounded-2xl bg-white p-4 shadow-sm dark:bg-surface"
+      className="relative rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface"
       nativeID="runner-kpis-card"
       style={{
         zIndex: openTooltip || infoTooltipOpen ? OPEN_TOOLTIP_CARD_Z_INDEX : 0,
         position: 'relative',
-        overflow: loading && !openTooltip && !infoTooltipOpen ? 'hidden' : 'visible',
       }}
       testID="runner-kpis-card"
     >
@@ -151,14 +152,14 @@ export function RunnerKpisCard() {
         testID="runner-kpis-header"
       >
         <View
-          className="min-w-0 flex-1"
+          className="min-w-0"
           nativeID="runner-kpis-header-text"
           style={{ zIndex: infoTooltipOpen ? 1 : 0 }}
           testID="runner-kpis-header-text"
         >
           <RunnerKpisInfoTooltip onOpenChange={setInfoTooltipOpen} />
           <Text
-            className="mt-1 text-lg font-bold text-slate-900 dark:text-white"
+            className="mt-1 text-base font-bold text-on-light dark:text-white"
             nativeID="runner-kpis-title"
             testID="runner-kpis-title"
           >
@@ -167,7 +168,7 @@ export function RunnerKpisCard() {
           {showRefreshing ? (
             <Text
               accessibilityLiveRegion="polite"
-              className="mt-1 text-xs text-slate-500 dark:text-slate-400"
+              className="mt-1 text-xs text-muted-light dark:text-slate-400"
               nativeID="runner-kpis-refreshing"
               testID="runner-kpis-refreshing"
             >
@@ -186,10 +187,10 @@ export function RunnerKpisCard() {
               scope="runner-kpis-period"
               textClassName="text-xs font-semibold"
               tooltipLabel="Período"
-              chevronColor={colorScheme === 'dark' ? '#f0fdf4' : '#052e16'}
-              triggerClassName="border-green-300 bg-green-200 hover:bg-green-300 dark:border-green-700 dark:bg-green-800 dark:hover:bg-green-700"
+              chevronColor={colors.onSurfaceVariant}
+              triggerClassName="border-line-strong-light bg-surface-light hover:bg-surface-light-2 dark:border-slate-600 dark:bg-surface dark:hover:bg-surface-2"
               value={period}
-              valueClassName="text-green-950 dark:text-green-50"
+              valueClassName="text-on-light dark:text-white"
               widthClass="w-[96px]"
             />
           </View>
@@ -202,10 +203,10 @@ export function RunnerKpisCard() {
               scope="runner-kpis-type"
               textClassName="text-xs font-semibold"
               tooltipLabel="Tipo de ejercicio"
-              chevronColor={colorScheme === 'dark' ? '#f0fdf4' : '#052e16'}
-              triggerClassName="border-green-300 bg-green-200 hover:bg-green-300 dark:border-green-700 dark:bg-green-800 dark:hover:bg-green-700"
+              chevronColor={colors.onSurfaceVariant}
+              triggerClassName="border-line-strong-light bg-surface-light hover:bg-surface-light-2 dark:border-slate-600 dark:bg-surface dark:hover:bg-surface-2"
               value={tab}
-              valueClassName="text-green-950 dark:text-green-50"
+              valueClassName="text-on-light dark:text-white"
               widthClass="w-[184px]"
             />
           </View>
@@ -218,46 +219,27 @@ export function RunnerKpisCard() {
         testID="runner-kpis-content"
       >
         {resolvedError ? (
-          <View
-            className="mt-2 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/40 dark:bg-red-950/20"
-            nativeID="runner-kpis-error"
-            testID="runner-kpis-error"
-          >
-            <Text
-              className="text-sm font-semibold text-red-800 dark:text-red-300"
-              nativeID="runner-kpis-error-title"
-              testID="runner-kpis-error-title"
-            >
-              No pudimos cargar tus números
+          <View className="mt-2" nativeID="runner-kpis-error" testID="runner-kpis-error">
+            <ErrorState
+              idPrefix="runner-kpis-error-state"
+              message={resolvedError.message}
+              onRetry={resolvedError.retryable ? () => refetch() : undefined}
+              retryId="runner-kpis-retry"
+            />
+          </View>
+        ) : loading ? (
+          <KpisSkeleton cellClass={cellClass} count={rows.length} id="runner-kpis-loading" />
+        ) : emptyPeriod ? (
+          // Cuatro guiones no dicen nada: una sola línea que explica qué falta.
+          <View className="mt-1 flex-row items-center gap-3 rounded-xl bg-surface-light-2 px-4 py-3.5 dark:bg-surface-2" nativeID="runner-kpis-empty" testID="runner-kpis-empty">
+            <MaterialCommunityIcons color={colors.accent} name="run-fast" size={22} />
+            <Text className="min-w-0 flex-1 text-sm text-on-light dark:text-slate-200" nativeID="runner-kpis-empty-text" testID="runner-kpis-empty-text">
+              Todavía no hay entrenamientos registrados en este período. Tus números aparecen al completar el primero.
             </Text>
-            <Text
-              className="mt-1 text-sm leading-5 text-red-700 dark:text-red-300"
-              nativeID="runner-kpis-error-message"
-              testID="runner-kpis-error-message"
-            >
-              {resolvedError.message}
-            </Text>
-            {resolvedError.retryable ? (
-              <Pressable
-                accessibilityRole="button"
-                className="mt-3 h-11 flex-row items-center justify-center self-start rounded-full bg-primary px-5 active:opacity-80"
-                nativeID="runner-kpis-retry"
-                onPress={() => refetch()}
-                testID="runner-kpis-retry"
-              >
-                <Text
-                  className="text-sm font-semibold text-[#111518]"
-                  nativeID="runner-kpis-retry-label"
-                  testID="runner-kpis-retry-label"
-                >
-                  Reintentar
-                </Text>
-              </Pressable>
-            ) : null}
           </View>
         ) : (
           <View
-            className="-mx-1 -my-1 mt-2 flex-row flex-wrap"
+            className="-mx-3 flex-row flex-wrap"
             nativeID="runner-kpis-cards"
             style={{ position: 'relative', zIndex: openTooltip ? 1 : 0 }}
             testID="runner-kpis-cards"
@@ -310,18 +292,7 @@ export function RunnerKpisCard() {
           </View>
         )}
 
-        {!resolvedError && data && !data.has_data ? (
-          <Text
-            className="mt-3 text-xs text-slate-500 dark:text-slate-400"
-            nativeID="runner-kpis-empty"
-            testID="runner-kpis-empty"
-          >
-            Sin datos en este período.
-          </Text>
-        ) : null}
       </View>
-
-      <DashboardLoadingOverlay visible={loading} />
 
       <MetricHelpSheet
         id="runner-kpis-metric-help"

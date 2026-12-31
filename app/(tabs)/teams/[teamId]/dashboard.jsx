@@ -1,19 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
-import { DashboardScreen } from '../../../../components/dashboard/dashboard-screen.jsx';
-import { RequireAuth } from '../../../../components/guards/require-auth.jsx';
-import { PageReveal } from '../../../../components/shared/page-reveal.jsx';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 
-// La pantalla vive DENTRO de `teams/[teamId]/` y NO en `routes/catalog.js`: el
-// acceso es por la pestaña "Rendimiento" del detalle de equipo, no por navegación
-// del catálogo. Agregarla al catálogo rompería __tests__/routes.catalog.test.js a
-// propósito — es el test que fija esa decisión.
+// Rendimiento vive en una pestaña del equipo. Esta ruta queda para los enlaces
+// viejos y lleva ahí. No va en `routes/catalog.js` a propósito
+// (__tests__/routes.catalog.test.js lo fija).
 export default function TeamDashboard() {
   const { teamId } = useLocalSearchParams();
-  return (
-    <RequireAuth>
-      <PageReveal idPrefix="team-dashboard-page-reveal">
-        <DashboardScreen teamId={teamId} />
-      </PageReveal>
-    </RequireAuth>
-  );
+  return <Redirect href={{ pathname: '/teams/[teamId]', params: { teamId, tab: 'rendimiento' } }} />;
 }

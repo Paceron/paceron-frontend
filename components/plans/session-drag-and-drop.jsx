@@ -244,44 +244,18 @@ export function useSessionAutoScrollTarget() {
   return { autoScrollRef, onListScroll, onContentSizeChange, onListLayout };
 }
 
-// Estado del hover sobre el target de drop -- ver SessionDropIndicator
-// más abajo, se monta una vez dentro del contenedor de ejercicios de la
-// sesión.
-export function useSessionDropIndicator() {
-  const { dragY, targetY, targetHeight, isHoveringSV } = useContext(SessionDragContext);
-  return { dragY, targetY, targetHeight, isHoveringSV };
-}
-
-const DROP_INDICATOR_HEIGHT = 4;
-
-// Línea horizontal que marca dónde caería el ejercicio si se soltara
-// ahora — se monta una sola vez, adentro del `View` con `ref={dropTargetRef}`.
-// Sigue la posición real del dedo/cursor (dragY, ya trackeado para
-// DragGhost) en vez de "redondear" a un índice de fila estimado -- ese
-// cálculo por índice (hoverIndexSV, ya retirado) dependía de
-// scrollOffsetSV, que se actualiza con un salto (+14px) en cada
-// autoscroll programático en vez de moverse continuo como el scroll
-// real: la línea "saltaba" en vez de deslizar (bug real, 2026-10-06,
-// "glitchea cerca de los bordes"). Clampeado a [0, altura del
-// contenedor] -- sin esto el indicador podía pintarse por fuera del
-// contenedor cuando el dedo pasaba el borde (otro bug reportado, mismo
-// origen: el índice estimado podía superar la última fila visible).
-export function SessionDropIndicator() {
+// Resalta la lista vacía mientras se arrastra encima: sin filas no hay línea
+// de inserción que marque el destino.
+export function SessionEmptyDropHighlight() {
   const colors = useThemeColors();
-  const { dragY, targetY, targetHeight, isHoveringSV } = useSessionDropIndicator();
-  const style = useAnimatedStyle(() => ({
-    opacity: isHoveringSV.value,
-    transform: [{ translateY: Math.min(Math.max(dragY.value - targetY.value, 0), Math.max(0, targetHeight.value - DROP_INDICATOR_HEIGHT)) }],
-  }));
+  const { isHoveringSV } = useContext(SessionDragContext);
+  const style = useAnimatedStyle(() => ({ opacity: withTiming(isHoveringSV.value, { duration: 200 }) }));
 
   return (
     <Animated.View
-      nativeID="session-drop-indicator"
-      style={[
-        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
-        style,
-      ]}
-      testID="session-drop-indicator"
+      nativeID="session-empty-drop-highlight"
+      style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderColor: colors.accent, borderRadius: 12, pointerEvents: 'none' }, style]}
+      testID="session-empty-drop-highlight"
     />
   );
 }
@@ -312,8 +286,8 @@ export function DraggableExerciseCard({ exercise, onDropped, children, holdMs, s
   // no cargaba nada). Sigue sin re-medir con measureInWindow — usa los
   // mismos target* cacheados en onStart, solo la comparación es nueva.
   // + scrollOffsetSV.value: mismo ajuste que el indicador visual (ver
-  // SessionDropIndicator) -- sin él, el drop real caía en un índice
-  // distinto al que la línea mostraba apenas la lista tenía scroll.
+  // externalDropIndexSV) -- sin él, el drop real caía en un índice
+  // distinto al marcado apenas la lista tenía scroll.
   const checkDrop = (absoluteX, absoluteY) => {
     if (targetWidth.value <= 0) return;
     const inside = absoluteX >= targetX.value && absoluteX <= targetX.value + targetWidth.value
@@ -438,8 +412,7 @@ export function ReorderProvider({ children }) {
   const itemCountSV = useSharedValue(0);
   // Posición absoluta del dedo/cursor mientras se reordena -- separada de
   // dragOffsetY (que es el translateY de la FILA arrastrada, relativo a su
-  // propia posición de origen). Se usa solo para pintar
-  // ReorderDropIndicator seguido el dedo, igual que SessionDropIndicator.
+  // propia posición de origen). La lee el loop de autoscroll.
   const dragAbsoluteY = useSharedValue(0);
   // Corrección acumulada por el autoscroll (ver maybeAutoScroll) -- se
   // SUMA a dragOffsetY al pintar la fila (no se mezcla con dragOffsetY
@@ -452,36 +425,6 @@ export function ReorderProvider({ children }) {
     <ReorderContext.Provider value={{ activeIndexSV, targetIndexSV, dragOffsetY, itemCountSV, dragAbsoluteY, scrollCompensationSV, rowHeightsSV }}>
       {children}
     </ReorderContext.Provider>
-  );
-}
-
-// Línea que marca dónde caería la fila si se soltara ahora -- mismo
-// criterio que SessionDropIndicator (seguir el dedo/cursor en vez de
-// redondear a un índice de fila, clampeado al contenedor): acá el salto
-// era todavía más notorio porque targetIndexSV es el índice LÓGICO final
-// (redondeado al cambiar de fila), no una posición continua -- la línea
-// saltaba de fila en fila en vez de deslizar. targetY/targetHeight salen
-// de SessionDragContext (mismo contenedor, mismas mediciones que ya
-// cachea ReorderableRow#onStart) para poder clampear igual que el otro
-// indicador.
-export function ReorderDropIndicator() {
-  const colors = useThemeColors();
-  const { activeIndexSV, dragAbsoluteY } = useContext(ReorderContext);
-  const { targetY, targetHeight } = useContext(SessionDragContext);
-  const style = useAnimatedStyle(() => ({
-    opacity: activeIndexSV.value >= 0 ? 1 : 0,
-    transform: [{ translateY: Math.min(Math.max(dragAbsoluteY.value - targetY.value, 0), Math.max(0, targetHeight.value - DROP_INDICATOR_HEIGHT)) }],
-  }));
-
-  return (
-    <Animated.View
-      nativeID="session-reorder-drop-indicator"
-      style={[
-        { position: 'absolute', left: 12, right: 12, top: 0, height: DROP_INDICATOR_HEIGHT, borderRadius: 2, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.45, shadowRadius: 4, elevation: 3 },
-        style,
-      ]}
-      testID="session-reorder-drop-indicator"
-    />
   );
 }
 
@@ -524,8 +467,7 @@ export function ReorderTailGap({ idPrefix = 'session-exercise-tail-gap' }) {
 // AnimatedDropdown anidado tan profundo, a investigar por separado. Solo
 // la fila activa se traduce visualmente seteando su propio offset
 // (dragOffsetY, compartido en el contexto porque solo una fila se
-// arrastra por vez); las demás no se reacomodan en vivo — la línea de
-// ReorderDropIndicator ya comunica el destino.
+// arrastra por vez); las demás se corren para dejarle lugar.
 export function ReorderableRow({ index, itemCount, onReorder, children, scrollViewRef }) {
   const colors = useThemeColors();
   const { activeIndexSV, targetIndexSV, dragOffsetY, itemCountSV, dragAbsoluteY, scrollCompensationSV, rowHeightsSV } = useContext(ReorderContext);
@@ -732,7 +674,7 @@ export function ReorderableRow({ index, itemCount, onReorder, children, scrollVi
     right: 8,
     height: 3,
     borderRadius: 999,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accent,
     zIndex: 20,
   };
 
@@ -758,7 +700,7 @@ export function ReorderableRow({ index, itemCount, onReorder, children, scrollVi
         <Animated.View
           nativeID={`reorderable-exercise-row-${index}-active-outline`}
           pointerEvents="none"
-          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderColor: colors.primary, borderRadius: 12, zIndex: 15 }, activeOutlineStyle]}
+          style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderWidth: 2, borderColor: colors.accent, borderRadius: 12, zIndex: 15 }, activeOutlineStyle]}
           testID={`reorderable-exercise-row-${index}-active-outline`}
         />
         <Animated.View
@@ -845,7 +787,7 @@ function DragGhost() {
             gap: 8,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: colors.primary,
+            borderColor: colors.accent,
             backgroundColor: colors.surface,
             paddingHorizontal: 12,
             paddingVertical: 8,
@@ -860,10 +802,10 @@ function DragGhost() {
           <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
         </View>
         <View className="flex-1" nativeID="session-drag-ghost-card-info" testID="session-drag-ghost-card-info">
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID="session-drag-ghost-card-label" numberOfLines={1} testID="session-drag-ghost-card-label">
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID="session-drag-ghost-card-label" numberOfLines={1} testID="session-drag-ghost-card-label">
             {draggedExercise.name}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID="session-drag-ghost-card-stat" numberOfLines={1} testID="session-drag-ghost-card-stat">
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID="session-drag-ghost-card-stat" numberOfLines={1} testID="session-drag-ghost-card-stat">
             {statLine || meta.label}
           </Text>
         </View>

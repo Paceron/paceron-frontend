@@ -47,7 +47,7 @@ Ver `components/plans/session-drag-and-drop.jsx` como referencia de código — 
 
 ## Referencias de código
 
-- `components/plans/session-drag-and-drop.jsx` — mecánica de gestos completa (`SessionDragProvider`, `DraggableExerciseCard`, `DragGhost`, `SessionDropIndicator`, `ReorderProvider`, `ReorderableRow`, `ReorderDropIndicator`).
+- `components/plans/session-drag-and-drop.jsx` — mecánica de gestos completa (`SessionDragProvider`, `DraggableExerciseCard`, `DragGhost`, `ReorderProvider`, `ReorderableRow`).
 - `components/plans/create-session-screen.jsx` / `edit-session-screen.jsx` — pantallas dedicadas nativas, patrón a replicar para cualquier flujo similar futuro.
 - `components/plans/create-session-modal.jsx` — sigue usando `Modal` en web, sin el problema de scroll/drag descripto acá.
 - `components/shell/app-mobile-shell.jsx` — `MOBILE_TOPBAR_HEIGHT`, exportado para cualquier cálculo de offset contra la ventana completa en pantallas nativas.

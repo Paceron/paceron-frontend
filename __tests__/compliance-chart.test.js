@@ -16,8 +16,9 @@ describe('buildComplianceBars', () => {
     expect(bars[0].y).toBe(16);
     expect(bars[1].height).toBe(50);
     expect(bars[1].y).toBe(66);
-    expect(bars[0].width).toBe(100);
-    expect(bars[1].x).toBe(106);
+    // Pocas sesiones: la barra no pasa de 56 px.
+    expect(bars[0].width).toBe(56);
+    expect(bars[1].x).toBe(62);
     expect(bars[0].tone).toBe('good');
     expect(bars[1].tone).toBe('partial');
   });

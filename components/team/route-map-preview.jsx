@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map, Marker } from '@maplibre/maplibre-react-native';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { computeBounds, expandBounds } from '../../utils/map-bounds.js';
 import { useReverseGeocode } from '../../hooks/use-reverse-geocode.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
@@ -117,12 +118,12 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
             </View>
             {addressLabel && (
               <Pressable
-                className="mt-1 max-w-full rounded-md bg-white px-2 py-0.5"
+                className="mt-1 max-w-full rounded-md bg-surface-light px-2 py-0.5 dark:bg-surface"
                 nativeID={`${idPrefix}-address`}
                 onPress={() => openLocationInMaps({ lat: point[1], lng: point[0] })}
                 testID={`${idPrefix}-address`}
               >
-                <Text className="text-[10px] font-medium text-[#3c6b12] underline dark:text-primary" nativeID={`${idPrefix}-address-label`} numberOfLines={1} testID={`${idPrefix}-address-label`}>
+                <Text className="text-[11px] font-medium text-accent-deep underline dark:text-primary" nativeID={`${idPrefix}-address-label`} numberOfLines={1} testID={`${idPrefix}-address-label`}>
                   {addressLabel}
                 </Text>
               </Pressable>
@@ -138,7 +139,7 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
 // pedido real, 2026-10-17: "la silueta debe dibujarse sobre un mapa real...
 // como el que se usa en la vista del entrenador en las sesiones
 // presenciales en vivo" (trainer-session-live-screen.jsx -- de ahí
-// OPENFREEMAP_MINIMAL_STYLE_URL, "sin contenido distractivo"). Reemplaza
+// `mapStyleFor`, "sin contenido distractivo"). Reemplaza
 // a RouteThumbnail (SVG a mano, eliminado) ahora que esto se muestra
 // siempre, no en una lista masiva de filas.
 //
@@ -164,6 +165,7 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
 // geometría a `GeoJSONSource` en esta versión de la librería es `data`, NO
 // `shape`.
 export function RouteMapPreview({ coordinates, interactive = false, nativeID, testID }) {
+  const { colorScheme } = useThemeMode();
   const [activeMarker, setActiveMarker] = useState(null);
   const [mapReady, setMapReady] = useState(false);
   const cameraRef = useRef(null);
@@ -208,14 +210,14 @@ export function RouteMapPreview({ coordinates, interactive = false, nativeID, te
   const endAddressLabel = interactive ? (endAddress?.label ?? (endAddressLoading ? 'Resolviendo dirección…' : null)) : null;
 
   return (
-    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-gray-200" nativeID={nativeID} testID={testID}>
+    <View className="h-full w-full overflow-hidden rounded-xl border-2 border-line-light dark:border-slate-700" nativeID={nativeID} testID={testID}>
       <Map
         attribution={false}
         doubleTapHoldZoom={false}
         doubleTapZoom={interactive}
         dragPan={interactive}
         logo={false}
-        mapStyle={OPENFREEMAP_MINIMAL_STYLE_URL}
+        mapStyle={mapStyleFor(colorScheme)}
         nativeID={`${nativeID}-map`}
         onDidFinishLoadingMap={() => {
           setMapReady(true);

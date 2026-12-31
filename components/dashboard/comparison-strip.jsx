@@ -24,9 +24,9 @@ const METRICS = [
 ];
 
 const VERDICT_STYLES = {
-  improving: { text: 'text-[#3c6b12] dark:text-primary', icon: '#8cc63e' },
-  stable: { text: 'text-slate-500 dark:text-slate-400', icon: null },
-  regressing: { text: 'text-red-600 dark:text-red-400', icon: '#ba1a1a' },
+  improving: { text: 'text-accent-deep dark:text-primary', icon: 'accent' },
+  stable: { text: 'text-muted-light dark:text-slate-400', icon: null },
+  regressing: { text: 'text-on-light dark:text-slate-200', icon: null },
 };
 
 const TITLE = 'Frente al período anterior';
@@ -47,19 +47,19 @@ export function ComparisonStrip({ id = 'dashboard-comparison', data, rangeLabel 
   const style = VERDICT_STYLES[verdict] ?? null;
 
   return (
-    <View className="mb-4 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
-      <View className="flex-row items-center gap-2 border-b border-slate-100 p-4 dark:border-slate-800" nativeID={`${id}-header`} testID={`${id}-header`}>
-        <MaterialCommunityIcons color={colors.primary} name="compare-horizontal" size={16} />
+    <View className="mb-4 rounded-2xl border border-line-light bg-surface-light dark:border-slate-700 dark:bg-surface" nativeID={id} testID={id}>
+      <View className="flex-row items-center gap-2 border-b border-line-light p-4 dark:border-slate-800" nativeID={`${id}-header`} testID={`${id}-header`}>
+        <MaterialCommunityIcons color={colors.accent} name="compare-horizontal" size={16} />
         <View className="min-w-0 flex-1 flex-row items-center gap-1.5" nativeID={`${id}-heading`} testID={`${id}-heading`}>
-          <Text className="min-w-0 shrink text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
+          <Text className="min-w-0 shrink text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-title`} testID={`${id}-title`}>
             {TITLE}
           </Text>
           <InfoHint description={DESCRIPTION} id={`${id}-info`} title={TITLE} />
         </View>
         {verdict ? (
           <View className="flex-row items-center gap-1" nativeID={`${id}-verdict`} testID={`${id}-verdict`}>
-            <MaterialCommunityIcons color={style?.icon ?? colors.onSurfaceVariant} name={verdictIcon(verdict)} size={14} />
-            <Text className={`text-xs font-semibold ${style?.text ?? 'text-slate-500 dark:text-slate-400'}`} nativeID={`${id}-verdict-label`} testID={`${id}-verdict-label`}>
+            <MaterialCommunityIcons color={style?.icon ? colors[style.icon] : colors.onSurfaceVariant} name={verdictIcon(verdict)} size={14} />
+            <Text className={`text-xs font-semibold ${style?.text ?? 'text-muted-light dark:text-slate-400'}`} nativeID={`${id}-verdict-label`} testID={`${id}-verdict-label`}>
               {formatVerdict(verdict)}
             </Text>
           </View>
@@ -67,13 +67,13 @@ export function ComparisonStrip({ id = 'dashboard-comparison', data, rangeLabel 
       </View>
 
       {rangeLabel ? (
-        <Text className="px-4 pt-2 text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-range`} testID={`${id}-range`}>
+        <Text className="px-4 pt-2 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-range`} testID={`${id}-range`}>
           {rangeLabel}
         </Text>
       ) : null}
 
       {!delta || !previous ? (
-        <Text className="p-4 text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-no-delta`} testID={`${id}-no-delta`}>
+        <Text className="p-4 text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-no-delta`} testID={`${id}-no-delta`}>
           No hay series válidas en los dos períodos como para comparar.
         </Text>
       ) : (
@@ -81,19 +81,19 @@ export function ComparisonStrip({ id = 'dashboard-comparison', data, rangeLabel 
           const value = delta[metric.key];
           return (
             <View
-              className="flex-row items-center justify-between border-b border-slate-50 px-4 py-2.5 last:border-b-0 dark:border-slate-800/60"
+              className="flex-row items-center justify-between border-b border-line-light px-4 py-2.5 last:border-b-0 dark:border-slate-800/60"
               key={metric.key}
               nativeID={`${id}-${metric.key}`}
               testID={`${id}-${metric.key}`}
             >
-              <Text className="text-xs text-slate-600 dark:text-slate-300" nativeID={`${id}-${metric.key}-label`} testID={`${id}-${metric.key}-label`}>
+              <Text className="text-xs text-muted-light dark:text-slate-300" nativeID={`${id}-${metric.key}-label`} testID={`${id}-${metric.key}-label`}>
                 {metric.label}
               </Text>
               <View className="flex-row items-center gap-3" nativeID={`${id}-${metric.key}-values`} testID={`${id}-${metric.key}-values`}>
-                <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-${metric.key}-previous`} testID={`${id}-${metric.key}-previous`}>
+                <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-${metric.key}-previous`} testID={`${id}-${metric.key}-previous`}>
                   {previousValue(metric.key, previous, units)}
                 </Text>
-                <Text className="text-sm font-bold text-slate-900 dark:text-white" nativeID={`${id}-${metric.key}-delta`} testID={`${id}-${metric.key}-delta`}>
+                <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-${metric.key}-delta`} testID={`${id}-${metric.key}-delta`}>
                   {hasMetric(value) ? formatDelta(value, units[metric.unitKey]) : EMPTY_METRIC}
                 </Text>
               </View>
@@ -103,7 +103,7 @@ export function ComparisonStrip({ id = 'dashboard-comparison', data, rangeLabel 
       )}
 
       <View className="px-4 py-2" nativeID={`${id}-current-row`} testID={`${id}-current-row`}>
-        <Text className="text-[11px] text-slate-500 dark:text-slate-400" nativeID={`${id}-current-caption`} testID={`${id}-current-caption`}>
+        <Text className="text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-current-caption`} testID={`${id}-current-caption`}>
           {current ? `Período actual: ${current.series} series` : 'Sin datos del período actual'}
         </Text>
       </View>

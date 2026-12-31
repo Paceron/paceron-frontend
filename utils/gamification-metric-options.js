@@ -15,7 +15,7 @@ export const METRIC_OPTIONS = [
 // metric=sessions_count (u otro de los dos de abajo) responde 400 "datos
 // de competencia inválidos: metric debe ser una de: distance, duration,
 // pace, peak_speed" -- a diferencia del leaderboard (Gap 32), que sí
-// acepta las 6. `create-competition-modal.jsx` ofrecía las 6, dos de las
+// acepta las 6. `create-competition-screen.jsx` ofrecía las 6, dos de las
 // cuales el backend rechaza para este recurso puntual. Subconjunto de
 // METRIC_OPTIONS, mismo orden -- nunca una lista aparte a mano.
 export const COMPETITION_METRIC_OPTIONS = METRIC_OPTIONS.filter(

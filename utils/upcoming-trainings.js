@@ -35,6 +35,11 @@ export function selectUpcomingTrainings(days, now = new Date()) {
     .sort(compareByDateThenTime);
 }
 
+// Una sesión se empieza el mismo día: las futuras no tienen estado que pedir.
+export function mayHaveStarted(training, todayIso) {
+  return Boolean(training?.date) && training.date <= todayIso;
+}
+
 const CLOSED_RUNNER_STATUSES = new Set(['finished', 'interrupted']);
 
 // Un `runner_session` cerrado (terminado o interrumpido) ya no es "el próximo

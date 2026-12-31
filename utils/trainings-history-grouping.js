@@ -46,3 +46,10 @@ export function groupHistoryItemsBySession(items) {
 
   return order.map((key) => map.get(key));
 }
+
+// El backend pagina por serie, así que la última sesión de una tanda puede venir
+// a medias y decir "1 de 1" cuando son cinco; y borrarla borraría solo esas. Se
+// guarda hasta que llegue entera.
+export function completeSessionGroups(groups, hasMore) {
+  return hasMore && groups.length > 1 ? groups.slice(0, -1) : groups;
+}

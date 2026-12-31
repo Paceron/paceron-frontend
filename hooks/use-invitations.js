@@ -12,7 +12,7 @@ export function useTeamInvitations(teamId) {
     queryFn: () => listTeamInvitationsService(teamId).then((dtos) => dtos.map((dto) => toInvitationModel(dto))),
     enabled: Boolean(teamId),
   });
-  return { invitations: query.data ?? [], loading: query.isLoading, error: query.error };
+  return { invitations: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch, fetching: query.isFetching };
 }
 
 // Invitaciones pendientes del usuario actual (lado invitado). `email`
@@ -23,7 +23,8 @@ export function useMyInvitations(userId, email) {
     queryFn: () => listMyInvitationsService(userId, email).then((dtos) => dtos.map((dto) => toInvitationModel(dto))),
     enabled: Boolean(userId),
   });
-  return { invitations: query.data ?? [], loading: query.isLoading, error: query.error, refetch: query.refetch };
+  // `isPending` y no `isLoading`: sin el usuario todavía, no se sabe si hay.
+  return { invitations: query.data ?? [], loading: query.isPending, error: query.error, refetch: query.refetch };
 }
 
 export function useInvitationMutations() {

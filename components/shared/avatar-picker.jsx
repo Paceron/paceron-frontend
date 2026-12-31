@@ -1,126 +1,79 @@
-// components/shared/avatar-picker.jsx
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Image } from 'expo-image';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { TeamPlaceholderArt } from './team-placeholder-art.jsx';
 import { resolveAvatarTap } from '../../utils/avatar-tap.js';
+import { PhotoLayer } from './photo-layer.jsx';
 import { PhotoViewerModal } from './photo-viewer-modal.jsx';
 
-// Avatar circular con foto real (si hay `uri`), iniciales (si hay `initials`
-// y no hay foto) o ícono default — compartido entre foto de perfil
-// (fallbackIcon="account", con iniciales) e ícono de equipo
-// (fallbackIcon="account-group", sin iniciales — un equipo no tiene
-// "nombre y apellido"). Sin `onPick`, queda de solo lectura: sin lápiz,
-// no tocable salvo que `viewable` habilite el visor — mismo componente
-// sirve para "mi perfil" (siempre editable) y "detalle de equipo"
-// (editable solo para el dueño, viewable para el resto). `onError` de la
-// imagen cubre el 404/400 conocido del bucket de Supabase mientras no
-// estuvo configurado como público (ver
-// docs/superpowers/specs/2026-09-03-profile-team-photo-upload-design.md)
-// cayendo a iniciales/ícono en vez de mostrar una imagen rota. El tap
-// abre el visor (`PhotoViewerModal`) siempre que sea editable o viewable;
-// el picker vive dentro del visor, no en el tap del avatar.
-// `resolveAvatarTap` (utils/avatar-tap.js) decide la acción exacta.
-export function AvatarPicker({ uri, onPick, onRemove, loading = false, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel, viewable = false }) {
+// Foto circular de una persona o un equipo. Abajo van siempre las iniciales o el
+// ícono y la foto aparece encima, así nunca hay un hueco mientras baja ni una
+// imagen rota si falla. Con `onPick` se puede cambiar; con `viewable`, ver en
+// grande. El selector vive dentro del visor, no en el toque (utils/avatar-tap.js).
+// `previewUri` es la foto recién elegida, mientras se sube.
+export function AvatarPicker({ uri, previewUri = null, onPick, onRemove, loading = false, error = null, size = 64, fallbackIcon, initials, placeholder, idPrefix, accessibilityLabel, viewable = false }) {
   const colors = useThemeColors();
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedUri, setFailedUri] = useState(null);
   const [viewerVisible, setViewerVisible] = useState(false);
 
-  useEffect(() => {
-    setImageFailed(false);
-  }, [uri]);
-
   const editable = Boolean(onPick);
-  const showImage = Boolean(uri) && !imageFailed;
-  const showInitials = !showImage && Boolean(initials);
-  const hasPhoto = showImage;
-  const tapAction = resolveAvatarTap({ editable, viewable, hasPhoto });
-  const canTap = tapAction !== 'none';
-
-  const handlePress = () => {
-    switch (tapAction) {
-      case 'view-editable':
-      case 'view-readonly':
-        setViewerVisible(true);
-        break;
-      default:
-        break;
-    }
-  };
+  const hasPhoto = Boolean(uri) && failedUri !== uri;
+  const canTap = resolveAvatarTap({ editable, viewable, hasPhoto }) !== 'none';
+  const badge = size >= 72 ? 28 : 20;
 
   return (
-    <View className="relative border border-slate-200 dark:border-slate-700 rounded-full" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
+    <View className="relative rounded-full border border-line-light dark:border-slate-700" nativeID={`${idPrefix}-wrapper`} testID={`${idPrefix}-wrapper`}>
       <Pressable
         accessibilityLabel={accessibilityLabel}
         accessibilityRole={canTap ? 'button' : 'image'}
-        accessibilityState={canTap ? { disabled: loading } : undefined}
-        className={`items-center justify-center overflow-hidden rounded-full hover:opacity-80 active:opacity-70 ${showInitials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-slate-100 dark:bg-slate-800'}`}
-        disabled={loading || !canTap}
+        accessibilityState={canTap ? { busy: loading } : undefined}
+        className={`items-center justify-center overflow-hidden rounded-full hover:opacity-90 active:opacity-70 ${initials ? 'bg-primary-tint dark:bg-primary/15' : 'bg-surface-light-2 dark:bg-slate-800'}`}
+        disabled={!canTap}
         nativeID={`${idPrefix}-button`}
         onPress={(event) => {
           event?.stopPropagation?.();
-          handlePress();
+          setViewerVisible(true);
         }}
         style={{ height: size, width: size }}
         testID={`${idPrefix}-button`}
       >
-        {showImage ? (
-          <Image
-            accessibilityLabel={accessibilityLabel}
-            className="rounded-full"
-            nativeID={`${idPrefix}-image`}
-            onError={() => setImageFailed(true)}
-            source={{ uri }}
-            style={{ height: size, width: size }}
-            testID={`${idPrefix}-image`}
-          />
-        ) : showInitials ? (
-          <Text
-            className="font-bold text-on-primary-tint dark:text-primary"
-            nativeID={`${idPrefix}-initials`}
-            style={{ fontSize: size * 0.35 }}
-            testID={`${idPrefix}-initials`}
-          >
-            {initials}
-          </Text>
+        {initials ? (
+          <Text className="font-bold text-on-primary-tint dark:text-primary" nativeID={`${idPrefix}-initials`} style={{ fontSize: size * 0.35 }} testID={`${idPrefix}-initials`}>{initials}</Text>
         ) : placeholder === 'team' ? (
-          <TeamPlaceholderArt size={size} />
+          <TeamPlaceholderArt idPrefix={`${idPrefix}-placeholder`} size={size} />
         ) : (
           <MaterialCommunityIcons color={colors.onSurfaceVariant} name={fallbackIcon} size={size * 0.5} />
         )}
-        {loading && (
-          <View className="absolute inset-0 items-center justify-center bg-black/40" nativeID={`${idPrefix}-loading`} testID={`${idPrefix}-loading`}>
-            <ActivityIndicator color="#fff" size="small" />
+        <PhotoLayer accessibilityLabel={accessibilityLabel} idPrefix={`${idPrefix}-image`} onStatus={(status) => setFailedUri(status === 'failed' ? uri : null)} radius={size / 2} uri={uri} />
+        <PhotoLayer idPrefix={`${idPrefix}-preview`} radius={size / 2} uri={previewUri} />
+        {loading ? (
+          <View className="absolute inset-0 items-center justify-center bg-black/45" nativeID={`${idPrefix}-loading`} testID={`${idPrefix}-loading`}>
+            <ActivityIndicator color="#ffffff" size={size >= 72 ? 'large' : 'small'} />
           </View>
-        )}
+        ) : null}
       </Pressable>
 
-      {editable && !loading && (
-        <View
-          className="absolute -bottom-0.5 -right-0.5 h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-primary dark:border-surface"
-          nativeID={`${idPrefix}-edit-badge`}
-          style={{ pointerEvents: 'none' }}
-          testID={`${idPrefix}-edit-badge`}
-        >
-          <MaterialCommunityIcons color={colors.onPrimary} name="pencil" size={11} />
+      {editable && !loading ? (
+        <View className="absolute -bottom-0.5 -right-0.5 items-center justify-center rounded-full border-2 border-surface-light bg-primary dark:border-surface" nativeID={`${idPrefix}-edit-badge`} style={{ height: badge, pointerEvents: 'none', width: badge }} testID={`${idPrefix}-edit-badge`}>
+          <MaterialCommunityIcons color={colors.onPrimary} name="camera" size={badge * 0.52} />
         </View>
-      )}
+      ) : null}
 
-      {(editable || viewable) && (
+      {editable || viewable ? (
         <PhotoViewerModal
           accessibilityLabel={accessibilityLabel}
           editable={editable}
+          error={error}
           idPrefix={`${idPrefix}-viewer`}
           loading={loading}
           onChange={onPick}
           onClose={() => setViewerVisible(false)}
-          onRemove={onRemove}
-          uri={uri}
+          onRemove={hasPhoto ? onRemove : undefined}
+          uri={previewUri ?? (hasPhoto ? uri : null)}
           visible={viewerVisible}
         />
-      )}
+      ) : null}
     </View>
   );
 }

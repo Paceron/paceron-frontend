@@ -104,35 +104,3 @@ export function describePalette(data, kind) {
   };
 }
 
-// ¿Las piezas de ritmo se pintan? Es la pregunta que separa A completo de A
-// reducido, y la que responde la tupla: sin velocidad objetivo no hay gauge ni
-// "velocidad esperada". Vive acá para que palette-reduced-target.jsx y el resto
-// de las piezas no tengan que reimplementar la condición.
-export function showsPacePieces(data) {
-  return describePalette(data).hasPace;
-}
-
-// La magnitud por la que se ordena el ranking de barras de cada paleta: la misma
-// que es número principal del caso. En B el mejor valor es el MENOR (mejor
-// tiempo) y por eso el orden es ascendente — con el orden por defecto el primero
-// de la lista sería el peor.
-export function resolveRankingMetric(paletteCase) {
-  if (paletteCase === PALETTE_CASES.withoutTarget) {
-    return { key: 'best_time_ms', unitKey: 'best_time', sort: 'asc' };
-  }
-  if (paletteCase === PALETTE_CASES.reducedTarget) {
-    return { key: 'total_distance_m', unitKey: 'distance', sort: 'desc' };
-  }
-  return { key: 'mean_speed_kph', unitKey: 'speed', sort: 'desc' };
-}
-
-// Una fila de /comparisons → una fila de `bar-chart.jsx`. El `value` ausente se
-// conserva como `null` en vez de convertirse en 0: el componente lo descarta de
-// la lista, y un corredor sin ese dato no va al final de un ranking de ceros.
-export function toRankingItems(series, metric) {
-  return (Array.isArray(series) ? series : []).map((row) => ({
-    id: row?.athlete_user_id ?? null,
-    label: `${row?.name ?? ''} ${row?.surname ?? ''}`.trim(),
-    value: hasMetric(row?.[metric.key]) ? row[metric.key] : null,
-  }));
-}

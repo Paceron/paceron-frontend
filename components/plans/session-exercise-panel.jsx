@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 // ScrollView de gesture-handler (no el de 'react-native' plano) — en
 // nativo, un ScrollView plano no negocia correctamente con un
 // GestureDetector anidado adentro (acá, las DraggableExerciseCard con
@@ -14,18 +14,19 @@ import { isWeb } from '../../utils/platform.js';
 import { useThemeColors } from '../../theme/colors.js';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useExercises } from '../../hooks/use-exercises.js';
-import { FIELD_LABEL } from '../forms/fields.jsx';
 import { EXERCISE_KIND_META, buildExerciseStatLine } from './exercise-kind-meta.js';
 import { CreateExerciseModal } from './create-exercise-modal.jsx';
 import { DraggableExerciseCard, useSessionDragPressGuard } from './session-drag-and-drop.jsx';
-import { IconTooltip } from '../shared/icon-tooltip.jsx';
-import { IconButton } from '../shared/icon-button.jsx';
+import { Button } from '../shared/button.jsx';
+import { KindIcon } from './exercise-line.jsx';
+import { SearchField } from '../shared/search-field.jsx';
 
 // Mini-catálogo embebido en el modal de sesión (columna derecha, solo
 // web ancho) — mismo criterio visual que exercises-catalog-tab.jsx,
 // sin acciones de editar/eliminar (esto no es el catálogo real, es un
 // selector para arrastrar a la sesión).
 function PanelExerciseCard({ exercise, onAdd }) {
+  const colors = useThemeColors();
   const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
   const statLine = buildExerciseStatLine(exercise);
   const idPrefix = `session-exercise-panel-card-${exercise.id}`;
@@ -41,23 +42,21 @@ function PanelExerciseCard({ exercise, onAdd }) {
         accessibilityHint="Tocá para agregarlo a la sesión"
         accessibilityLabel={`Agregar ${exercise.name}`}
         accessibilityRole="button"
-        className="mb-2 flex-row items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
+        className="min-h-[52px] flex-row items-center gap-3 border-b border-line-light px-1 py-2 hover:bg-surface-light-2 active:opacity-70 dark:border-slate-800 dark:hover:bg-surface-2"
         nativeID={idPrefix}
         onPress={handleAdd}
         testID={idPrefix}
       >
-        <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.bg}`} nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
-          <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
-        </View>
+        <KindIcon idPrefix={`${idPrefix}-icon`} kind={exercise.kind} size={32} />
         <View className="flex-1" nativeID={`${idPrefix}-info`} testID={`${idPrefix}-info`}>
-          <Text className="text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
+          <Text className="text-sm font-semibold text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={1} testID={`${idPrefix}-name`}>
             {exercise.name}
           </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-stat`} numberOfLines={1} testID={`${idPrefix}-stat`}>
             {statLine || meta.label}
           </Text>
         </View>
-        <MaterialCommunityIcons color="#8cc63e" name="plus-circle" size={20} />
+        <MaterialCommunityIcons color={colors.accent} name="plus" size={20} />
       </Pressable>
     </GestureDetector>
   );
@@ -71,7 +70,7 @@ function PanelExerciseCard({ exercise, onAdd }) {
 // parejas) — justify-center además centra el contenido cuando el
 // nombre entra en 1 sola línea.
 function PanelExerciseCardCompact({ exercise, onAdd }) {
-  const meta = EXERCISE_KIND_META[exercise.kind] ?? EXERCISE_KIND_META.liviano;
+  const colors = useThemeColors();
   const idPrefix = `session-exercise-panel-card-compact-${exercise.id}`;
   const suppressPressRef = useSessionDragPressGuard();
   const handleAdd = () => {
@@ -85,16 +84,14 @@ function PanelExerciseCardCompact({ exercise, onAdd }) {
         accessibilityHint="Tocá para agregarlo a la sesión"
         accessibilityLabel={`Agregar ${exercise.name}`}
         accessibilityRole="button"
-        className="relative h-20 w-28 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
+        className="relative h-20 w-28 items-center justify-center gap-1 rounded-xl border border-line-light bg-surface-light-2 px-2 py-2 active:opacity-70 dark:border-slate-700 dark:bg-slate-900"
         nativeID={idPrefix}
         onPress={handleAdd}
         testID={idPrefix}
       >
-        <MaterialCommunityIcons color="#8cc63e" name="plus-circle" size={16} style={{ position: 'absolute', right: 6, top: 6 }} />
-        <View className={`h-8 w-8 items-center justify-center rounded-full ${meta.bg}`} nativeID={`${idPrefix}-icon`} testID={`${idPrefix}-icon`}>
-          <MaterialCommunityIcons color={meta.iconColor} name={meta.icon} size={16} />
-        </View>
-        <Text className="text-center text-[11px] font-medium text-slate-900 dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
+        <MaterialCommunityIcons color={colors.accent} name="plus-circle" size={16} style={{ position: 'absolute', right: 6, top: 6 }} />
+        <KindIcon idPrefix={`${idPrefix}-icon`} kind={exercise.kind} size={32} />
+        <Text className="text-center text-[11px] font-medium text-on-light dark:text-white" nativeID={`${idPrefix}-name`} numberOfLines={2} testID={`${idPrefix}-name`}>
           {exercise.name}
         </Text>
       </Pressable>
@@ -132,51 +129,31 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
     return (
       <View nativeID="session-exercise-panel" testID="session-exercise-panel">
         <View className="mb-2 flex-row items-center justify-between" nativeID="session-exercise-panel-header" testID="session-exercise-panel-header">
-          <Text className={FIELD_LABEL} nativeID="session-exercise-panel-header-label" testID="session-exercise-panel-header-label">Catálogo de ejercicios</Text>
-          <IconTooltip idPrefix="session-exercise-panel-create-button-tooltip-h" label="Crear ejercicio">
-            <IconButton
-              icon="plus"
-              iconSize={20}
-              idPrefix="session-exercise-panel-create-button"
-              label="Crear ejercicio"
-              onPress={() => setShowCreateModal(true)}
-            />
-          </IconTooltip>
+          <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID="session-exercise-panel-header-label" testID="session-exercise-panel-header-label">Catálogo</Text>
+          <Button icon="plus" idPrefix="session-exercise-panel-create-button" label="Crear" level="tonal" onPress={() => setShowCreateModal(true)} size="sm" />
         </View>
 
         {showLoading ? (
           <View className="flex-row items-center gap-2 py-3" nativeID="session-exercise-panel-loading" testID="session-exercise-panel-loading">
-            <ActivityIndicator color={colors.primary} size="small" />
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
+            <ActivityIndicator color={colors.accent} size="small" />
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
               Cargando ejercicios…
             </Text>
           </View>
         ) : showError ? (
           <View className="py-3" nativeID="session-exercise-panel-error" testID="session-exercise-panel-error">
-            <Text className="text-sm text-red-600 dark:text-red-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
+            <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
               No pudimos cargar los ejercicios.
             </Text>
-            <Pressable
-              accessibilityLabel="Reintentar carga de ejercicios"
-              accessibilityRole="button"
-              className="mt-2 self-start rounded-full border border-slate-300 px-3 py-1.5 active:opacity-70 dark:border-slate-600"
-              nativeID="session-exercise-panel-retry-button"
-              onPress={() => refetch?.()}
-              testID="session-exercise-panel-retry-button"
-            >
-              <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
-                Reintentar
-              </Text>
-            </Pressable>
+            <Button className="mt-2 self-start" idPrefix="session-exercise-panel-retry-button" label="Reintentar" onPress={() => refetch?.()} size="sm" />
           </View>
         ) : exercises.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
+          <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
             Todavía no creaste ningún ejercicio.
           </Text>
         ) : (
           <ScrollView
-            className="rounded-xl border border-slate-200 bg-slate-200/70 p-2 dark:border-slate-700 dark:bg-slate-950/60"
-            contentContainerClassName="gap-2 px-2 py-2"
+            contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
             horizontal
             nativeID="session-exercise-panel-list"
             ref={stripScrollRef}
@@ -214,60 +191,38 @@ export function SessionExercisePanel({ onExerciseAdded, horizontal = false }) {
   return (
     <View className="flex-1" nativeID="session-exercise-panel" testID="session-exercise-panel">
       <View className="mb-2 flex-row items-center justify-between" nativeID="session-exercise-panel-header" testID="session-exercise-panel-header">
-        <Text className={FIELD_LABEL} nativeID="session-exercise-panel-header-label" testID="session-exercise-panel-header-label">Catálogo de ejercicios</Text>
-        <IconTooltip idPrefix="session-exercise-panel-create-button-tooltip-v" label="Crear ejercicio">
-          <IconButton
-            icon="plus"
-            iconSize={20}
-            idPrefix="session-exercise-panel-create-button"
-            label="Crear ejercicio"
-            onPress={() => setShowCreateModal(true)}
-          />
-        </IconTooltip>
+        <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID="session-exercise-panel-header-label" testID="session-exercise-panel-header-label">Catálogo</Text>
+        <Button icon="plus" idPrefix="session-exercise-panel-create-button" label="Crear" level="tonal" onPress={() => setShowCreateModal(true)} size="sm" />
       </View>
 
-      <View className="mb-3 h-10 flex-row items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 dark:border-slate-700 dark:bg-slate-900" nativeID="session-exercise-panel-search-row" testID="session-exercise-panel-search-row">
-        <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={16} />
-        <TextInput
-          className="flex-1 text-sm text-slate-900 outline-none dark:text-white"
-          editable={!showLoading && !showError}
-          nativeID="session-exercise-panel-search-input"
-          onChangeText={setSearch}
-          placeholder="Buscar ejercicio"
-          placeholderTextColor={colors.onSurfaceVariant}
-          testID="session-exercise-panel-search-input"
-          value={search}
-        />
-      </View>
+      <SearchField
+        accessibilityLabel="Buscar ejercicio"
+        boxId="session-exercise-panel-search-row"
+        className="mb-2"
+        editable={!showLoading && !showError}
+        inputId="session-exercise-panel-search-input"
+        onChangeText={setSearch}
+        placeholder="Buscar ejercicio"
+        value={search}
+      />
 
-      <View className="flex-1 rounded-xl border border-slate-200 bg-slate-200/70 p-2 dark:border-slate-700 dark:bg-slate-950/60" nativeID="session-exercise-panel-list" testID="session-exercise-panel-list">
+      <View className="min-h-0 flex-1" nativeID="session-exercise-panel-list" testID="session-exercise-panel-list">
         {showLoading ? (
           <View className="flex-row items-center gap-2 py-3" nativeID="session-exercise-panel-loading" testID="session-exercise-panel-loading">
-            <ActivityIndicator color={colors.primary} size="small" />
-            <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
+            <ActivityIndicator color={colors.accent} size="small" />
+            <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-loading-label" testID="session-exercise-panel-loading-label">
               Cargando ejercicios…
             </Text>
           </View>
         ) : showError ? (
           <View className="py-3" nativeID="session-exercise-panel-error" testID="session-exercise-panel-error">
-            <Text className="text-sm text-red-600 dark:text-red-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
+            <Text className="text-sm text-rose-700 dark:text-rose-400" nativeID="session-exercise-panel-error-label" testID="session-exercise-panel-error-label">
               No pudimos cargar los ejercicios.
             </Text>
-            <Pressable
-              accessibilityLabel="Reintentar carga de ejercicios"
-              accessibilityRole="button"
-              className="mt-2 self-start rounded-full border border-slate-300 px-3 py-1.5 active:opacity-70 dark:border-slate-600"
-              nativeID="session-exercise-panel-retry-button"
-              onPress={() => refetch?.()}
-              testID="session-exercise-panel-retry-button"
-            >
-              <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="session-exercise-panel-retry-label" testID="session-exercise-panel-retry-label">
-                Reintentar
-              </Text>
-            </Pressable>
+            <Button className="mt-2 self-start" idPrefix="session-exercise-panel-retry-button" label="Reintentar" onPress={() => refetch?.()} size="sm" />
           </View>
         ) : filtered.length === 0 ? (
-          <Text className="py-2 text-sm text-slate-500 dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
+          <Text className="py-2 text-sm text-muted-light dark:text-slate-400" nativeID="session-exercise-panel-empty" testID="session-exercise-panel-empty">
             Ningún ejercicio coincide.
           </Text>
         ) : (

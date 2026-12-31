@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isWeb } from '../../utils/platform.js';
 
 // Envuelve un panel para animar apertura/cierre (fade + slide sutil) con un
@@ -20,9 +20,10 @@ export function AnimatedDropdown({ open, onClose, anchorStyle, children }) {
   const translateY = useSharedValue(-8);
   const panelRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const config = { duration: open ? 160 : 120, easing: Easing.out(Easing.cubic) };
+    const config = { duration: reducedMotion ? 0 : open ? 200 : 160, easing: Easing.out(Easing.cubic) };
     opacity.value = withTiming(open ? 1 : 0, config);
     translateY.value = withTiming(open ? 0 : -8, config);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -41,7 +41,7 @@ describe('buildStreakBrokenMessage', () => {
   test('racha previa > 0, racha actual 0, con día failed -> mensaje con fecha', () => {
     const msg = buildStreakBrokenMessage(5, streaksWithFailedDay);
     expect(msg.text1).toBe('Racha reiniciada');
-    expect(msg.text2).toBe('Tu racha de entrenamientos consecutivos se reinició el 11-10-2026. ¡A por una nueva!');
+    expect(msg.text2).toBe('Tu racha de entrenamientos consecutivos se reinició el 11/10/2026. ¡A por una nueva!');
   });
 
   test('racha previa > 0, racha actual 0, sin día failed en la ventana -> mensaje genérico', () => {

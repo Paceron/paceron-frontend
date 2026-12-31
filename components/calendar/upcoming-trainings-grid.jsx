@@ -2,110 +2,57 @@ import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
-import { formatDisplayDate, formatWeekdayLabel } from '../../utils/format-date-display.js';
-import { StartSessionButton } from './start-session-button.jsx';
-import { DayDetailModal } from './day-detail-modal.jsx';
+import { formatWeekdayLabel } from '../../utils/format-date-display.js';
 import { useUpcomingTrainingsVisibility } from '../../hooks/use-upcoming-trainings-visibility.js';
+import { assignmentStart, assignmentTitle } from '../../utils/calendar-board.js';
+import { groupColorIndex } from '../../utils/group-color.js';
+import { GroupLabel } from '../shared/group-label.jsx';
+import { Button } from '../shared/button.jsx';
+import { IconButton } from '../shared/icon-button.jsx';
 
 const PREVIEW_COUNT = 5;
 
-function UpcomingTrainingCard({ training, role, onPress }) {
+function UpcomingRow({ training, groups, role, onPress, first }) {
   const colors = useThemeColors();
-  const idPrefix = `upcoming-training-card-${training.id}`;
-
+  const id = `upcoming-training-${training.id}`;
   return (
-    <Pressable
-      className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
-      nativeID={idPrefix}
-      onPress={onPress}
-      testID={idPrefix}
-    >
-      <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>
-        {formatWeekdayLabel(training.date, { short: true })}, {formatDisplayDate(training.date)}
-      </Text>
-      <View className="mt-1 flex-row flex-wrap items-center gap-x-3 gap-y-0.5" nativeID={`${idPrefix}-scope`} testID={`${idPrefix}-scope`}>
-        <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-team`} testID={`${idPrefix}-team`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="shield-account-outline" size={12} />
-          <Text className="text-xs font-bold text-slate-700 dark:text-slate-200" nativeID={`${idPrefix}-team-label`} testID={`${idPrefix}-team-label`}>
-            {training.teamName}
-          </Text>
-        </View>
-        <View className="flex-row items-center gap-1" nativeID={`${idPrefix}-group`} testID={`${idPrefix}-group`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="account-multiple-outline" size={12} />
-          <Text className="text-xs font-semibold text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-group-label`} testID={`${idPrefix}-group-label`}>
-            {training.groupName}
-          </Text>
+    <Pressable accessibilityHint="Abre el detalle" accessibilityRole="button" className={`min-h-[56px] flex-row items-center gap-3 py-2 hover:opacity-80 active:opacity-70 ${first ? '' : 'border-t border-line-light dark:border-slate-800'}`} nativeID={id} onPress={onPress} testID={id}>
+      <Text className="w-14 text-[13px] font-semibold text-muted-light dark:text-slate-400" nativeID={`${id}-date`} testID={`${id}-date`}>{formatWeekdayLabel(training.date, { short: true })} {Number(training.date.slice(8, 10))}</Text>
+      <View className="min-w-0 flex-1 gap-0.5" nativeID={`${id}-text`} testID={`${id}-text`}>
+        <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-name`} numberOfLines={1} testID={`${id}-name`}>{assignmentTitle(training)}</Text>
+        <View className="flex-row items-center gap-2" nativeID={`${id}-meta`} testID={`${id}-meta`}>
+          <GroupLabel colorIndex={groupColorIndex(training.groupId, groups)} idPrefix={`${id}-group`} name={role === 'runner' ? training.teamName : training.groupName} textClassName="text-xs text-muted-light dark:text-slate-400" />
+          {assignmentStart(training) ? <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-time`} testID={`${id}-time`}>{assignmentStart(training)}</Text> : null}
         </View>
       </View>
-      <Text className="mt-1 text-sm font-semibold text-slate-900 dark:text-white" nativeID={`${idPrefix}-session-name`} testID={`${idPrefix}-session-name`}>
-        {training.sessionInstance?.name ?? 'Entrenamiento'}
-      </Text>
-      {training.isPresencial && (
-        <View className="mt-1 flex-row items-center gap-1.5" nativeID={`${idPrefix}-presencial`} testID={`${idPrefix}-presencial`}>
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-outline" size={14} />
-          <Text className="text-xs text-slate-500 dark:text-slate-400" nativeID={`${idPrefix}-presencial-label`} testID={`${idPrefix}-presencial-label`}>
-            {training.timeFrom}–{training.timeTo}
-            {training.location?.label ? ` · ${training.location.label}` : ''}
-          </Text>
-        </View>
-      )}
-      <StartSessionButton assignment={training} role={role} />
+      <MaterialCommunityIcons color={colors.onSurfaceVariant} name="chevron-right" size={18} />
     </Pressable>
   );
 }
 
-export function UpcomingTrainingsGrid({ trainings, aggregated, role, loading, isFetching, userId }) {
+export function UpcomingTrainingsGrid({ trainings, groups, role, loading, isFetching, userId, onSelect }) {
   const colors = useThemeColors();
   const [seeAllVisible, setSeeAllVisible] = useState(false);
-  const [openTraining, setOpenTraining] = useState(null);
-  const [detailVisible, setDetailVisible] = useState(false);
   const { trainings: visibleTrainings, loading: statusLoading } = useUpcomingTrainingsVisibility(trainings, role === 'runner' ? userId : null);
 
-  const openTrainingDetail = (training) => {
-    setOpenTraining(training);
-    setDetailVisible(true);
-  };
-
-  const previewLimit = role === 'trainer' ? 3 : PREVIEW_COUNT;
+  const previewLimit = PREVIEW_COUNT;
   const previewTrainings = visibleTrainings.slice(0, previewLimit);
   const hasMore = visibleTrainings.length > previewLimit;
 
+  const select = (training) => {
+    setSeeAllVisible(false);
+    onSelect(training);
+  };
+
   return (
-    <View className="mt-6 gap-2" nativeID="upcoming-trainings-grid-root" testID="upcoming-trainings-grid-root">
-      <View className="flex-row items-center gap-2" nativeID="upcoming-trainings-grid-title-row" testID="upcoming-trainings-grid-title-row">
-        <Text className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" nativeID="upcoming-trainings-grid-title" testID="upcoming-trainings-grid-title">
-          Próximos entrenamientos
-        </Text>
-        {(loading || isFetching || statusLoading) && (
-          <ActivityIndicator color={colors.primary} nativeID="upcoming-trainings-grid-loading" size="small" testID="upcoming-trainings-grid-loading" />
-        )}
+    <View className="rounded-2xl border border-line-light bg-surface-light px-4 pb-2 pt-4 dark:border-slate-800 dark:bg-surface" nativeID="upcoming-trainings-grid-root" testID="upcoming-trainings-grid-root">
+      <View className="mb-1 flex-row items-center justify-between gap-2" nativeID="upcoming-trainings-grid-title-row" testID="upcoming-trainings-grid-title-row">
+        <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID="upcoming-trainings-grid-title" testID="upcoming-trainings-grid-title">Lo que sigue</Text>
+        {loading || isFetching || statusLoading ? <ActivityIndicator color={colors.accent} nativeID="upcoming-trainings-grid-loading" size="small" testID="upcoming-trainings-grid-loading" />
+          : hasMore ? <Button idPrefix="upcoming-trainings-grid-see-all-button" label={`Ver ${visibleTrainings.length}`} onPress={() => setSeeAllVisible(true)} size="sm" /> : null}
       </View>
-
-      {!loading && !statusLoading && previewTrainings.length === 0 && (
-        <Text className="text-sm text-slate-500 dark:text-slate-400" nativeID="upcoming-trainings-grid-empty" testID="upcoming-trainings-grid-empty">
-          No tenés entrenamientos próximos.
-        </Text>
-      )}
-
-      <View className="gap-2" nativeID="upcoming-trainings-grid-list" testID="upcoming-trainings-grid-list">
-        {previewTrainings.map((training) => (
-          <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} role={role} training={training} />
-        ))}
-      </View>
-
-      {hasMore && (
-        <Pressable
-          className="mt-1 h-9 flex-row items-center justify-center gap-1.5 self-start rounded-full border border-slate-200 px-3 active:opacity-70 dark:border-slate-700"
-          nativeID="upcoming-trainings-grid-see-all-button"
-          onPress={() => setSeeAllVisible(true)}
-          testID="upcoming-trainings-grid-see-all-button"
-        >
-          <MaterialCommunityIcons color={colors.onSurfaceVariant} name="dots-horizontal" size={16} />
-          <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="upcoming-trainings-grid-see-all-button-label" testID="upcoming-trainings-grid-see-all-button-label">
-            Ver todos ({visibleTrainings.length})
-          </Text>
-        </Pressable>
-      )}
+      {!loading && !statusLoading && previewTrainings.length === 0 ? <Text className="py-3 text-sm text-muted-light dark:text-slate-400" nativeID="upcoming-trainings-grid-empty" testID="upcoming-trainings-grid-empty">No hay entrenamientos próximos.</Text> : null}
+      {previewTrainings.map((training, index) => <UpcomingRow first={index === 0} groups={groups} key={training.id} onPress={() => select(training)} role={role} training={training} />)}
 
       <Modal
         animationType="fade"
@@ -124,33 +71,25 @@ export function UpcomingTrainingsGrid({ trainings, aggregated, role, loading, is
           />
           <View className="flex-1 items-center justify-center px-4" nativeID="upcoming-trainings-grid-see-all-modal-card-wrapper" pointerEvents="box-none" testID="upcoming-trainings-grid-see-all-modal-card-wrapper">
           <View
-            className="max-h-[80%] w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
+            className="max-h-[80%] w-full max-w-lg rounded-2xl border border-line-light bg-surface-light p-4 shadow-xl dark:border-slate-700 dark:bg-surface"
             nativeID="upcoming-trainings-grid-see-all-modal-card"
             testID="upcoming-trainings-grid-see-all-modal-card"
           >
-            <Text className="mb-3 text-lg font-bold text-slate-900 dark:text-white" nativeID="upcoming-trainings-grid-see-all-modal-title" testID="upcoming-trainings-grid-see-all-modal-title">
-              Próximos entrenamientos
-            </Text>
+            <View className="mb-3 flex-row items-center justify-between gap-3" nativeID="upcoming-trainings-grid-see-all-modal-header" testID="upcoming-trainings-grid-see-all-modal-header">
+              <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="upcoming-trainings-grid-see-all-modal-title" testID="upcoming-trainings-grid-see-all-modal-title">
+                Lo que sigue
+              </Text>
+              <IconButton icon="close" idPrefix="upcoming-trainings-grid-see-all-modal-close" label="Cerrar" onPress={() => setSeeAllVisible(false)} size={44} variant="ghost" />
+            </View>
             <ScrollView nativeID="upcoming-trainings-grid-see-all-modal-scroll" testID="upcoming-trainings-grid-see-all-modal-scroll">
-              <View className="gap-2" nativeID="upcoming-trainings-grid-see-all-modal-list" testID="upcoming-trainings-grid-see-all-modal-list">
-                {visibleTrainings.map((training) => (
-                  <UpcomingTrainingCard key={training.id} onPress={() => openTrainingDetail(training)} role={role} training={training} />
-                ))}
+              <View nativeID="upcoming-trainings-grid-see-all-modal-list" testID="upcoming-trainings-grid-see-all-modal-list">
+                {visibleTrainings.map((training, index) => <UpcomingRow first={index === 0} groups={groups} key={training.id} onPress={() => select(training)} role={role} training={training} />)}
               </View>
             </ScrollView>
           </View>
           </View>
         </View>
       </Modal>
-
-      <DayDetailModal
-        aggregated={aggregated}
-        assignments={openTraining ? [openTraining] : []}
-        date={openTraining?.date ?? ''}
-        onClose={() => setDetailVisible(false)}
-        role={role}
-        visible={detailVisible}
-      />
     </View>
   );
 }

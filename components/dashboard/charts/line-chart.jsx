@@ -89,14 +89,14 @@ export function LineChart({
                   />
                 ) : null}
                 {main.path ? (
-                  <Path d={main.path} fill="none" nativeID={`${id}-main-line`} stroke={colors.primary} strokeWidth={2.5} testID={`${id}-main-line`} />
+                  <Path d={main.path} fill="none" nativeID={`${id}-main-line`} stroke={colors.accent} strokeWidth={2.5} testID={`${id}-main-line`} />
                 ) : null}
                 {main.points.map((point) =>
                   point.y === null ? null : (
                     <Circle
                       cx={point.x}
                       cy={point.y}
-                      fill={colors.primary}
+                      fill={colors.accent}
                       key={point.index}
                       nativeID={`${id}-point-${point.index}`}
                       r={3}
@@ -133,6 +133,8 @@ export function LineChart({
                     activeIndex={activeIndex}
                     id={id}
                     onActive={setActiveIndex}
+                    onDeactivate={() => setActiveIndex(null)}
+                    unit={unit}
                     plotHeight={plotHeight}
                     points={main.points}
                     width={width}
@@ -151,7 +153,7 @@ export function LineChart({
               <View className="flex-row justify-between" nativeID={`${id}-x-axis`} testID={`${id}-x-axis`}>
                 {ticks.map((index) => (
                   <Text
-                    className="text-[10px] text-slate-500 dark:text-slate-400"
+                    className="text-[11px] text-muted-light dark:text-slate-400"
                     key={index}
                     nativeID={`${id}-x-axis-${index}`}
                     testID={`${id}-x-axis-${index}`}
@@ -161,7 +163,7 @@ export function LineChart({
                 ))}
               </View>
               {secondaryLabel ? (
-                <Text className="mt-1 text-[10px] text-slate-500 dark:text-slate-400" nativeID={`${id}-series-caption`} testID={`${id}-series-caption`}>
+                <Text className="mt-1 text-[11px] text-muted-light dark:text-slate-400" nativeID={`${id}-series-caption`} testID={`${id}-series-caption`}>
                   {secondaryLabel}
                 </Text>
               ) : null}
@@ -170,7 +172,7 @@ export function LineChart({
         }}
       </ChartSurface>
       {!hasValues ? (
-        <Text className="mt-2 text-center text-xs text-slate-500 dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
+        <Text className="mt-2 text-center text-xs text-muted-light dark:text-slate-400" nativeID={`${id}-empty`} testID={`${id}-empty`}>
           {emptyMessage}
         </Text>
       ) : null}

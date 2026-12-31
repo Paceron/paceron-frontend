@@ -10,6 +10,7 @@ import { useAuthStore } from '../../store/auth-store.js';
 import { formatMeters } from '../../utils/distance.js';
 import { buildRadiusHaloWidthExpression } from '../../utils/map-radius-expression.js';
 import { FIELD_LABEL } from '../forms/fields.jsx';
+import { Button } from '../shared/button.jsx';
 
 const DEFAULT_CENTER = { lat: -34.6037, lng: -58.3816 };
 // Placeholder para cuando un GeoJSONSource (siempre montado, ver más abajo)
@@ -108,9 +109,9 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
           solo una minima separacion para encapsular todo visualmente") --
           agrupa mapa+meta+acciones bajo el label de arriba, sin robar
           espacio. */}
-      <View className="gap-2 rounded-xl border border-slate-100 p-1.5 dark:border-slate-800" nativeID="route-draw-picker-section" testID="route-draw-picker-section">
+      <View className="gap-2 rounded-xl border border-line-light p-1.5 dark:border-slate-800" nativeID="route-draw-picker-section" testID="route-draw-picker-section">
         <View
-          className={`h-72 overflow-hidden rounded-xl border dark:border-slate-700 ${picker.confirmed ? 'border-2 border-primary' : 'border-slate-200'}`}
+          className={`h-72 overflow-hidden rounded-xl border dark:border-slate-700 ${picker.confirmed ? 'border-2 border-accent-deep dark:border-primary' : 'border-line-light'}`}
           nativeID="route-draw-picker-map-wrapper"
           onTouchCancel={onMapTouchEnd}
           onTouchEnd={onMapTouchEnd}
@@ -124,14 +125,6 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
             nativeID="route-draw-picker-map"
             onDidFinishLoadingMap={() => setMapReady(true)}
             onPress={handleMapPress}
-            // Logs de diagnóstico temporales (2026-10-18) -- pedido real:
-            // tap para plantar puntos anda bien, pero pan/pinch-zoom no
-            // responden dentro del modal. Si `onRegionIsChanging` NUNCA
-            // aparece al deslizar/pellizcar, el gesto no está llegando a
-            // MapLibre -- compararlo contra `onPress`, que si llega.
-            onRegionDidChange={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionDidChange (fin de pan/pinch)', e.nativeEvent); }}
-            onRegionIsChanging={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionIsChanging (pan/pinch en curso)', e.nativeEvent); }}
-            onRegionWillChange={(e) => { if (__DEV__) console.log('[MAP-DEBUG draw-picker] onRegionWillChange (arranca pan/pinch)', e.nativeEvent); }}
             style={{ flex: 1 }}
             testID="route-draw-picker-map"
           >
@@ -201,55 +194,70 @@ export function RouteDrawPicker({ value, onChange, acceptanceRadiusMeters, onMap
           </Map>
 
           <Pressable
-            className="absolute bottom-3 right-3 h-11 w-11 items-center justify-center rounded-full bg-white shadow-md dark:bg-surface"
+            accessibilityLabel="Ir a mi ubicación"
+            accessibilityRole="button"
+            className="absolute bottom-3 right-3 h-11 w-11 items-center justify-center rounded-full bg-surface-light dark:bg-surface"
             disabled={picker.locating}
             nativeID="route-draw-picker-locate-button"
             onPress={handleLocateMe}
             testID="route-draw-picker-locate-button"
           >
             {picker.locating
-              ? <ActivityIndicator color={colors.primary} size="small" />
-              : <MaterialCommunityIcons color={colors.primary} name="crosshairs-gps" size={22} />}
+              ? <ActivityIndicator color={colors.accent} size="small" />
+              : <MaterialCommunityIcons color={colors.accent} name="crosshairs-gps" size={22} />}
           </Pressable>
 
           {picker.confirmed && (
             <View className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full bg-primary px-2.5 py-1" nativeID="route-draw-picker-confirmed-badge" testID="route-draw-picker-confirmed-badge">
-              <MaterialCommunityIcons color="#111518" name="check" size={14} />
-              <Text className="text-xs font-semibold text-[#111518]" nativeID="route-draw-picker-confirmed-badge-label" testID="route-draw-picker-confirmed-badge-label">Ruta confirmada</Text>
+              <MaterialCommunityIcons color={colors.onPrimary} name="check" size={14} />
+              <Text className="text-xs font-semibold text-on-primary" nativeID="route-draw-picker-confirmed-badge-label" testID="route-draw-picker-confirmed-badge-label">Ruta confirmada</Text>
             </View>
           )}
         </View>
 
         {picker.locateError && (
-          <Text className="text-xs text-red-600 dark:text-red-400" nativeID="route-draw-picker-locate-error" testID="route-draw-picker-locate-error">
+          <Text className="text-xs text-rose-700 dark:text-rose-400" nativeID="route-draw-picker-locate-error" testID="route-draw-picker-locate-error">
             {picker.locateError}
           </Text>
         )}
 
         <View className="flex-row items-center justify-between" nativeID="route-draw-picker-meta" testID="route-draw-picker-meta">
           <Text
-            className={`text-xs font-semibold ${picker.limitStatus.exceedsLength || picker.limitStatus.exceedsVertices ? 'text-red-600 dark:text-red-400' : 'text-slate-500 dark:text-slate-400'}`}
+            className={`text-xs font-semibold ${picker.limitStatus.exceedsLength || picker.limitStatus.exceedsVertices ? 'text-rose-700 dark:text-rose-400' : 'text-muted-light dark:text-slate-400'}`}
             nativeID="route-draw-picker-meta-label"
             testID="route-draw-picker-meta-label"
           >
-            {formatMeters(picker.limitStatus.totalMeters)} · {picker.limitStatus.vertexCount} punto(s)
-            {picker.limitStatus.exceedsLength ? ' — supera 100km' : ''}
-            {picker.limitStatus.exceedsVertices ? ' — supera 500 puntos' : ''}
+            {formatMeters(picker.limitStatus.totalMeters)} · {picker.limitStatus.vertexCount} puntos
+            {picker.limitStatus.exceedsLength ? ', supera los 100 km' : ''}
+            {picker.limitStatus.exceedsVertices ? ', supera los 500 puntos' : ''}
           </Text>
         </View>
 
         <View className="flex-row gap-2" nativeID="route-draw-picker-actions" testID="route-draw-picker-actions">
-          <Pressable className="h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700" disabled={picker.points.length === 0} nativeID="route-draw-picker-undo-button" onPress={picker.undoLast} testID="route-draw-picker-undo-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="undo" size={16} />
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="route-draw-picker-undo-label" testID="route-draw-picker-undo-label">Deshacer</Text>
-          </Pressable>
-          <Pressable className="h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border border-slate-200 active:opacity-70 dark:border-slate-700" disabled={picker.points.length === 0} nativeID="route-draw-picker-clear-button" onPress={picker.clear} testID="route-draw-picker-clear-button">
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="trash-can-outline" size={16} />
-            <Text className="text-xs font-semibold text-slate-700 dark:text-slate-200" nativeID="route-draw-picker-clear-label" testID="route-draw-picker-clear-label">Limpiar</Text>
-          </Pressable>
-          <Pressable className={`h-10 flex-1 items-center justify-center rounded-full bg-primary active:opacity-80 ${!picker.canConfirm ? 'opacity-40' : ''}`} disabled={!picker.canConfirm} nativeID="route-draw-picker-confirm-button" onPress={picker.confirm} testID="route-draw-picker-confirm-button">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-[#111518]" nativeID="route-draw-picker-confirm-label" testID="route-draw-picker-confirm-label">Confirmar ruta</Text>
-          </Pressable>
+          <Button
+            className="flex-1"
+            disabled={picker.points.length === 0}
+            icon="undo"
+            idPrefix="route-draw-picker-undo-button"
+            label="Deshacer"
+            onPress={picker.undoLast}
+          />
+          <Button
+            className="flex-1"
+            disabled={picker.points.length === 0}
+            icon="trash-can-outline"
+            idPrefix="route-draw-picker-clear-button"
+            label="Limpiar"
+            onPress={picker.clear}
+          />
+          <Button
+            className="flex-1"
+            disabled={!picker.canConfirm}
+            idPrefix="route-draw-picker-confirm-button"
+            label="Confirmar ruta"
+            level="tonal"
+            onPress={picker.confirm}
+          />
         </View>
       </View>
     </View>

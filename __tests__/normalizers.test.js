@@ -768,7 +768,7 @@ describe('toGroupAssignmentModel', () => {
     expect(model.sessionInstance).toEqual({
       id: '123', name: 'Fartlek 5K', description: null, sourceSessionId: null,
       presencialOpen: null, openedAt: null, closedAt: null,
-      exercises: [{ id: '456', name: 'Trote', role: 'warmup', repeatCount: 1, restMinutes: 0, sourceExerciseId: null }],
+      exercises: [{ id: '456', name: 'Trote', role: 'warmup', repeatCount: 1, restMinutes: 0, sourceExerciseId: null, kind: null, description: null, intensity: null, minutes: null, distanceM: null, speedKph: null, muscleGroup: null, videoUrl: null }],
     });
     expect(model.timeFrom).toBe('08:00');
     expect(model.timeTo).toBe('09:30');

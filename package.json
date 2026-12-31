@@ -1,6 +1,6 @@
 {
   "name": "paceron-frontend",
-  "version": "0.34.2",
+  "version": "0.35.0",
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
@@ -13,6 +13,7 @@
     "eas:build:development": "npx eas-cli build --platform android --profile development",
     "eas:build:android:development:local": "mkdir -p builds && npx eas-cli build --platform android --profile development --local --output ./builds/paceron-development-v$npm_package_version.apk",
     "android:run": "APP_VARIANT=development npx expo run:android",
+    "android:fast": "APP_VARIANT=development npx expo prebuild --platform android --no-install && APP_VARIANT=development npx expo run:android --variant release",
     "eas:build:preview": "npx eas-cli build --platform android --profile preview",
     "eas:build:android:preview:local": "mkdir -p builds && npx eas-cli build --platform android --profile preview --local --output ./builds/paceron-preview-v$npm_package_version.apk",
     "eas:build:production": "npx eas-cli build --platform android --profile production",
@@ -61,7 +62,6 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",
-    "react-native-calendars": "^1.1314.0",
     "react-native-confirmation-code-field": "^9.0.0",
     "react-native-gesture-handler": "~2.28.0",
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
@@ -79,9 +79,6 @@
     "zustand": "^5.0.13"
   },
   "private": true,
-  "overrides": {
-    "tar": "^8.1.10"
-  },
   "devDependencies": {
     "@expo/metro-config": "54.0.17",
     "@testing-library/react-native": "^13.3.3",

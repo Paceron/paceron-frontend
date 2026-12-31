@@ -28,4 +28,16 @@ config.transformer.babelTransformerPath = require.resolve('./metro-markdown-tran
 // que reenvíe el estado, o volver a polling como canal único).
 config.resolver.assetExts = [...config.resolver.assetExts, 'wasm'];
 
+// Los datos de prueba no viajan a producción, y del barril de íconos se usa un
+// solo set: sin esto entran los veinte, con sus fuentes.
+const { resolveRequest } = config.resolver;
+const EMPTY = { type: 'empty' };
+const useMocks = process.env.EXPO_PUBLIC_USE_MOCKS === 'true';
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  const resolve = resolveRequest ?? context.resolveRequest;
+  if (!useMocks && !context.dev && moduleName.includes('/__mocks__/')) return EMPTY;
+  if (moduleName === '@expo/vector-icons') return resolve(context, `${__dirname}/theme/icons.js`, platform);
+  return resolve(context, moduleName, platform);
+};
+
 module.exports = config;

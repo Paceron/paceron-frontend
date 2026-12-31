@@ -25,7 +25,7 @@ export function useGroupCalendar(groupId, from, to) {
     queryFn: () => getGroupCalendarService(groupId, from, to).then((dtos) => dtos.map(toGroupAssignmentModel)),
     enabled: Boolean(groupId && from && to),
   });
-  return { assignments: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching, error: query.error };
+  return { assignments: query.data ?? [], loading: query.isLoading, isFetching: query.isFetching, error: query.error, refetch: query.refetch };
 }
 
 // Mismo criterio que usePrefetchAdjacentCalendars (hooks/use-aggregated-calendar.js)

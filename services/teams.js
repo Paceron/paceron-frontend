@@ -36,15 +36,8 @@ export async function getTeamPreview(teamId) {
   return await api.get(`/teams/${teamId}/preview`);
 }
 
-// GET /api/v1/teams?owner_id=&member_id= — ambos filtros opcionales,
-// resueltos en backend. Sin params, devuelve TODO el sistema — el store
-// global (`fetchTeams`) lo sigue usando sin filtrar, porque necesita
-// poder encontrar cualquier equipo por id sin importar el rol activo. El
-// filtro "mis equipos como entrenador" vive client-side en
-// store/team-store.js#selectAdministeredTeams sobre esa lista global; el
-// de "mis equipos como corredor" sí necesita el query param real — no hay
-// forma de resolverlo client-side sin roster por equipo (ver
-// store/team-store.js#fetchMyMemberTeams).
+// GET /teams. `ownerId`: los que administra; `memberId`: los que integra. Sin
+// filtro devuelve todos los de la plataforma, así que siempre va alguno.
 export async function listTeams({ ownerId, memberId } = {}) {
   if (USE_MOCKS) return await mockListTeams({ ownerId, memberId });
   const params = new URLSearchParams();

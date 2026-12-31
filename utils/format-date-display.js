@@ -1,12 +1,11 @@
-import { LocaleConfig } from 'react-native-calendars';
-import '../config/calendarLocale.js';
+import { DAY_NAMES, DAY_NAMES_SHORT, MONTH_NAMES_SHORT } from '../config/calendar-names.js';
 
 // Convierte YYYY-MM-DD (formato interno que usa toda la lógica de
-// calendario) a DD-MM-YYYY para mostrar en UI.
+// calendario) a DD/MM/YYYY para mostrar en UI.
 export function formatDisplayDate(isoDate) {
   if (!isoDate) return '';
   const [year, month, day] = isoDate.split('-');
-  return `${day}-${month}-${year}`;
+  return `${day}/${month}/${year}`;
 }
 
 function parseISODate(isoDate) {
@@ -14,20 +13,16 @@ function parseISODate(isoDate) {
   return new Date(year, month - 1, day);
 }
 
-// Nombre del día de la semana en español — reusa el mismo array que
-// config/calendarLocale.js ya carga para react-native-calendars, sin
-// duplicar la lista.
+// Nombre del día de la semana.
 export function formatWeekdayLabel(isoDate, { short = false } = {}) {
   if (!isoDate) return '';
-  const names = short ? LocaleConfig.locales.es.dayNamesShort : LocaleConfig.locales.es.dayNames;
+  const names = short ? DAY_NAMES_SHORT : DAY_NAMES;
   return names[parseISODate(isoDate).getDay()];
 }
 
-// "14 Oct" -- usado por la grilla semanal de rachas (streaks-tab.jsx) para
-// el encabezado de rango de fechas, mismo array de meses que ya carga
-// config/calendarLocale.js.
+// "14 Oct".
 export function formatShortDate(isoDate) {
   if (!isoDate) return '';
   const date = parseISODate(isoDate);
-  return `${date.getDate()} ${LocaleConfig.locales.es.monthNamesShort[date.getMonth()]}`;
+  return `${date.getDate()} ${MONTH_NAMES_SHORT[date.getMonth()]}`;
 }

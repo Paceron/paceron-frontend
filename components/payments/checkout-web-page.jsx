@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuthStore } from '../../store/auth-store.js';
 import { ScreenCard } from '../shared/screen-card.jsx';
+import { SkeletonBlock } from '../shared/skeleton.jsx';
 // Con extensión explícita, a propósito: esta página siempre corre en un
 // bundle web (la carga el WebView nativo de checkout-flow.jsx, que ya
 // provee su propio chrome de modal) — quiere siempre el Brick sin chrome,
@@ -39,13 +40,20 @@ export function CheckoutWebPage() {
     window.ReactNativeWebView?.postMessage(JSON.stringify(payload));
   };
 
-  if (!hydrated) return null;
+  if (!hydrated) {
+    return (
+      <View className="flex-1 gap-3 bg-paper p-4 dark:bg-ink" nativeID="checkout-page-loading" testID="checkout-page-loading">
+        <SkeletonBlock height={56} nativeID="checkout-page-loading-method" testID="checkout-page-loading-method" width="100%" />
+        <SkeletonBlock height={260} nativeID="checkout-page-loading-form" testID="checkout-page-loading-form" width="100%" />
+      </View>
+    );
+  }
 
   if (!token) {
     return (
       <View className="flex-1 items-center justify-center bg-paper p-6 dark:bg-ink" nativeID="checkout-page-no-session" testID="checkout-page-no-session">
         <ScreenCard nativeID="checkout-page-no-session-container" testID="checkout-page-no-session-container">
-          <Text className="text-center text-sm text-slate-500 dark:text-slate-400" nativeID="checkout-page-no-session-label" testID="checkout-page-no-session-label">
+          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="checkout-page-no-session-label" testID="checkout-page-no-session-label">
             No pudimos validar tu sesión. Cerrá esta ventana e intentá de nuevo.
           </Text>
         </ScreenCard>
@@ -73,6 +81,7 @@ export function CheckoutWebPage() {
           marketplace={params.marketplace === 'true'}
           onApproved={(payment) => postToNative({ status: 'approved', payment })}
           onError={(error) => postToNative({ status: 'error', message: error?.message ?? 'Error desconocido' })}
+          onPending={(payment) => postToNative({ status: 'pending', payment })}
           preferenceId={params.preferenceId}
           publicKey={params.publicKey}
         />

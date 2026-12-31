@@ -6,15 +6,15 @@ export const TRAINER_HOME_PERIOD_OPTIONS = PERIOD_OPTIONS;
 export const TRAINER_HOME_PERIOD_METRICS = [
   {
     field: 'sessions',
-    label: 'Sesiones · programadas / realizadas',
+    label: 'Sesiones realizadas',
     icon: 'calendar-check',
-    formula: 'Sesiones programadas / realizadas. Una sesión se considera realizada cuando tiene al menos una asistencia registrada.',
+    formula: 'Sesiones realizadas sobre las programadas del período. Una sesión se considera realizada cuando tiene al menos una asistencia registrada.',
   },
   {
     field: 'presencialSessions',
-    label: 'Presenciales · programadas / realizadas',
+    label: 'Presenciales realizadas',
     icon: 'account-group',
-    formula: 'Sesiones presenciales programadas / realizadas. Realizada significa que tiene al menos una asistencia registrada; es un subconjunto del total de sesiones.',
+    formula: 'Sesiones presenciales realizadas sobre las programadas. Realizada significa que tiene al menos una asistencia registrada; es un subconjunto del total de sesiones.',
   },
   {
     field: 'netCollected',
@@ -26,7 +26,8 @@ export const TRAINER_HOME_PERIOD_METRICS = [
     field: 'pendingAmount',
     // "Adeudado" y no "Pendiente": pendiente es un estado de pago (en proceso),
     // y esto son cuotas que nadie pagó. Mismo nombre que en Finanzas (2026-11-14).
-    label: 'Adeudado',
+    // "del período" porque el total de lo adeudado está en los pendientes.
+    label: 'Adeudado del período',
     icon: 'cash-clock',
     formula: 'Monto de cuotas no pagadas cuyo vencimiento cae dentro del período. La cantidad de cuotas adeudadas se muestra en este detalle.',
   },
@@ -47,7 +48,7 @@ export function trainerHomePeriodTitle(data) {
 }
 
 export function formatSessionPair(scheduled, realized) {
-  return `${formatCount(scheduled)} / ${formatCount(realized)}`;
+  return `${formatCount(realized)} de ${formatCount(scheduled)}`;
 }
 
 export function formatCount(value) {
@@ -61,7 +62,11 @@ export function formatTrainerHomeMetric(field, data) {
   if (field === 'presencialSessions') {
     return formatSessionPair(data.sessions?.presencialScheduled, data.sessions?.presencialRealized);
   }
-  if (field === 'netCollected') return formatArs(data.collections?.netCollected ?? 0, { decimals: 2 }) ?? '—';
+  if (field === 'netCollected') {
+    const net = data.collections?.netCollected ?? 0;
+    // Los centavos solo cuando los hay: "$ 0,00" al lado de "$ 32.500" desentona.
+    return formatArs(net, { decimals: Number.isInteger(Number(net)) ? 0 : 2 }) ?? '—';
+  }
   if (field === 'pendingAmount') return formatArs(data.collections?.pendingAmount ?? 0) ?? '—';
   if (field === 'activeTeams') return formatCount(data.structure?.activeTeams);
   if (field === 'activeRunners') return formatCount(data.structure?.activeRunners);

@@ -1,12 +1,3 @@
-// Color por kind de día de calendario — compartido entre la pantalla de
-// un grupo puntual (group-calendar-screen.jsx) y la vista agregada
-// (components/calendar/aggregated-month-view.jsx). `rest` salió del
-// enum (change multi-assignment-per-day, Tarea 11, §7.3 de la spec): un
-// día sin asignaciones ya no se escribe como una fila, así que ningún
-// consumidor de lectura puede recibir ese `kind` nunca más. El concepto
-// sobrevive solo en el form del plan (slot con cero actividades → label
-// "Descanso", ver training-plan-form-fields.jsx) -- no en estos mapas.
-export const KIND_DOT_COLORS = { other: '#f59e0b', training: '#22c55e', cancelled: '#ef4444' };
 
 // Mismas labels que ya usa el resto de las pantallas de calendario
 // (calendar-day-fields.jsx, day-detail-modal.jsx) -- no se inventa
@@ -20,7 +11,7 @@ export const KIND_ORDER = ['training', 'other', 'cancelled'];
 // 56px): acá hay texto largo encima (GroupDayContentModal,
 // day-detail-modal.jsx).
 export const KIND_CARD_CLASS = {
-  training: 'border-green-200 bg-green-50 dark:border-green-700 dark:bg-green-900/30',
-  other: 'border-amber-200 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/30',
-  cancelled: 'border-red-200 bg-red-50 dark:border-red-700 dark:bg-red-900/30',
+  training: 'border-transparent bg-tonal dark:bg-tonal-dark',
+  other: 'border-line-strong-light bg-surface-light-2 dark:border-slate-600 dark:bg-surface-2',
+  cancelled: 'border-line-light bg-surface-light-3 dark:border-slate-700 dark:bg-surface-3',
 };

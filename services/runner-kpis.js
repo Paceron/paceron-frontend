@@ -3,6 +3,7 @@ import { USE_MOCKS } from '../config/env.js';
 import { useAuthStore } from '../store/auth-store.js';
 import { toISODate } from '../utils/date-field-format.js';
 import { mockGetRunnerKpis } from './__mocks__/runner-kpis-mock.js';
+import { mockGetRunnerProgress } from './__mocks__/runner-progress-mock.js';
 
 // GET /api/v1/dashboard/runner-kpis.
 //
@@ -31,4 +32,10 @@ export async function getRunnerKpis({ period = 'month', referenceDate, tab = 'ge
   params.set('tab', tab);
 
   return await api.get(`/dashboard/runner-kpis?${params.toString()}`);
+}
+
+// GET /api/v1/dashboard/runner-progress: todo el historial del corredor del token.
+export async function getRunnerProgress() {
+  if (USE_MOCKS) return await mockGetRunnerProgress();
+  return await api.get('/dashboard/runner-progress');
 }

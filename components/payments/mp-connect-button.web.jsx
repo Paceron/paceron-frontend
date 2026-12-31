@@ -19,7 +19,7 @@ export const MP_CONNECT_MESSAGE_SOURCE = 'paceron-mp-connect';
 const POPUP_FEATURES = 'width=520,height=760';
 const POLL_INTERVAL_MS = 500;
 
-export function MpConnectButton({ connected, disabled, onConnected, onError, onCancel }) {
+export function MpConnectButton({ connected, disabled, onConnected, onError, onCancel, compact = false }) {
   const [loading, setLoading] = useState(false);
   const popupRef = useRef(null);
   const pollRef = useRef(null);
@@ -119,6 +119,6 @@ export function MpConnectButton({ connected, disabled, onConnected, onError, onC
   };
 
   return (
-    <MpConnectButtonView connected={connected} disabled={disabled} loading={loading} onPress={handlePress} />
+    <MpConnectButtonView compact={compact} connected={connected} disabled={disabled} loading={loading} onPress={handlePress} />
   );
 }

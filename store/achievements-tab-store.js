@@ -7,6 +7,6 @@ import { create } from 'zustand';
 // perdía la pestaña seleccionada (bug real, 2026-10-14). Sin persist a
 // propósito -- sobrevive nav/resize dentro de la app, no un cold-start.
 export const useAchievementsTabStore = create((set) => ({
-  activeTab: 'streaks',
+  activeTab: 'progress',
   setActiveTab: (activeTab) => set({ activeTab }),
 }));

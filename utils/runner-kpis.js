@@ -212,25 +212,27 @@ function daysLabel(days) {
 export function buildPeriodTitle({ period, from, to, daysConsidered } = {}) {
   const parsedDays = Number(daysConsidered);
   const days = Number.isFinite(parsedDays) ? parsedDays : 0;
-  const label = daysLabel(days);
+  // `null` es que no hay nada que contar, distinto de cero días.
+  const label = daysConsidered === null ? '' : daysLabel(days);
+  const withDays = (text) => (label ? `${text} · ${label}` : text);
 
   if (period === 'month') {
     const date = parseISODate(from) ?? parseISODate(to);
     if (!date) return label;
-    return `${MONTHS_ES[date.month - 1]} ${date.year} · ${label}`;
+    return withDays(`${MONTHS_ES[date.month - 1]} ${date.year}`);
   }
 
   if (period === 'week') {
     const start = fromISODate(from);
     const end = fromISODate(to);
     if (!start) return label;
-    return `${start}${end ? ` al ${end}` : ''} · ${label}`;
+    return withDays(`${start}${end ? ` al ${end}` : ''}`);
   }
 
   if (period === 'day') {
     const date = fromISODate(from) || fromISODate(to);
     if (!date) return label;
-    return `${date} · ${label}`;
+    return withDays(date);
   }
 
   return label;
