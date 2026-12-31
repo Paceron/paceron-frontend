@@ -7,7 +7,7 @@
 // - get sin fila → 404.
 // - GET feedback de una sesión lee la lista compartida de workout-feedback
 //   (ver __getMockFeedbacks) para que lo creado por el sync/aparezca acá.
-import { __getMockFeedbacks, __getMockPoints } from './workoutFeedback-mock.js';
+import { __getMockFeedbacks, __getMockPoints, mockCreateWorkoutFeedback, mockCreateWorkoutFeedbackPoints } from './workoutFeedback-mock.js';
 import { __getSessionAssignmentMeta } from './calendar-mock.js';
 import { mockGetGroupUsers } from './groups-mock.js';
 
@@ -251,4 +251,28 @@ export async function mockUpdateWorkoutFeedback(feedbackId, payload) {
   }
   Object.assign(feedback, payload, { updated_at: new Date().toISOString() });
   return { message: 'feedback actualizado', data: feedback };
+}
+
+// POST .../runner/record: crea el estado, guarda series y puntos y cierra, sin
+// duplicar lo que ya estaba.
+export async function mockRecordRunnerSession(sessionInstanceId, body) {
+  const athleteUserId = body.athlete_user_id ?? 0;
+  await mockCreateRunnerSession(sessionInstanceId, body);
+  const totals = { sets_created: 0, sets_skipped: 0, points_created: 0, points_skipped: 0 };
+  for (const { points, exercise_instance_id: exerciseId, ...set } of body.sets) {
+    const key = { assigned_session_id: Number(sessionInstanceId), assigned_exercise_id: exerciseId, athlete_user_id: athleteUserId, set_number: set.set_number };
+    let feedback = __getMockFeedbacks().find((f) => Object.entries(key).every(([field, value]) => f[field] === value));
+    if (feedback) totals.sets_skipped += 1;
+    else {
+      feedback = (await mockCreateWorkoutFeedback({ ...set, ...key, report_source: body.report_source, session_date: body.session_date })).data;
+      totals.sets_created += 1;
+    }
+    if (!points?.length) continue;
+    const { data } = await mockCreateWorkoutFeedbackPoints(feedback.id, { points });
+    totals.points_created += data.created;
+    totals.points_skipped += data.skipped;
+  }
+  const close = body.status === 'finished' ? mockFinishRunnerSession : mockInterruptRunnerSession;
+  const { data } = await close(sessionInstanceId, body);
+  return { message: 'sesión registrada', data: { runner_session: data, ...totals } };
 }

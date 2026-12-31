@@ -1,4 +1,4 @@
-import api from './api.js';
+import api, { BULK_REQUEST_TIMEOUT_MS } from './api.js';
 import { USE_MOCKS } from '../config/env.js';
 import { toRunnerSessionStartPayload } from './normalizers.js';
 import {
@@ -8,6 +8,7 @@ import {
   mockGetSessionFeedback,
   mockGetSessionParticipantsStatus,
   mockInterruptRunnerSession,
+  mockRecordRunnerSession,
   mockUpdateWorkoutFeedback,
 } from './__mocks__/runner-session-mock.js';
 import { mockGetWorkoutFeedbackPoints } from './__mocks__/workoutFeedback-mock.js';
@@ -46,6 +47,13 @@ export async function interruptRunnerSession(sessionInstanceId, { athleteUserId 
   if (athleteUserId != null) body.athlete_user_id = Number(athleteUserId);
   if (USE_MOCKS) return await mockInterruptRunnerSession(sessionInstanceId, body);
   return await api.patch(sessionPath(sessionInstanceId), body);
+}
+
+// POST /api/v1/session-instances/:id/runner/record — una sesión terminada entera:
+// estado, series, recorridos y cierre. Idempotente: repetirlo completa lo que falte.
+export async function recordRunnerSession(sessionInstanceId, payload) {
+  if (USE_MOCKS) return await mockRecordRunnerSession(sessionInstanceId, payload);
+  return await api.post(`${sessionPath(sessionInstanceId)}/record`, payload, { timeout: BULK_REQUEST_TIMEOUT_MS });
 }
 
 // GET /api/v1/session-instances/:id/runner — estado actual. 404 (todavía no

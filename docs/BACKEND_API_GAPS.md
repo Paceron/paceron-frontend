@@ -2534,3 +2534,26 @@ anteriores no tenía forma de pagarlos y tampoco podía salir del equipo.
 genera deuda nueva. El backend devuelve la `next_installment` de lo que se debía y no cuenta los
 meses gratis (PR #151). "Mi cuota" solo dice que no hay nada que pagar cuando de verdad no hay
 deuda.
+
+## Gap 50 — RESUELTO: una sesión terminada se subía en decenas de pedidos
+
+> **Backend listo, sin desplegar:** PR #154. Contra un backend sin este cambio la app recibe 404 y
+> sube serie por serie, como antes.
+
+`POST /session-instances/{id}/runner/record`: estado, series con sus recorridos y cierre, en un solo
+pedido idempotente. Body: `start_date`, `status` (`finished` | `interrupted`), `report_source`,
+`session_date`, `athlete_user_id?`, `competition_id?` y `sets[]` (`exercise_instance_id`,
+`set_number` desde 1, `completion_status`, tiempos, `distance_meters`, `points[]` con `order`,
+`latitude`, `longitude`, `recorded_at`). Hasta 300 series y 40.000 puntos. Responde
+`{ runner_session, sets_created, sets_skipped, points_created, points_skipped }`.
+
+Es para lo que ya terminó en el teléfono. Mientras una sesión presencial está en curso, cada serie
+sigue subiendo al terminarla (`POST /workout-feedback`), porque el entrenador la mira en vivo.
+
+## Gap 51 — RESUELTO: competencias propias, un pedido por equipo
+
+> **Backend listo, sin desplegar:** PR #154. **Tiene que desplegarse antes que el front:** sin él,
+> "Mis competencias" y la tarjeta del Inicio dan error.
+
+`GET /users/{id}/competitions?status=`: las competencias en las que participa, de todos sus equipos.
+Cada fila es la del listado de equipo más `team_name`. Solo las propias (403 si no).

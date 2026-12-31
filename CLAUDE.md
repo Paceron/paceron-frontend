@@ -363,6 +363,9 @@ Medido: cada consulta a la base cuesta unos 160 ms (Render y Supabase están en 
 
 - No pedir el estado (`runner_session`) de una sesión futura: siempre es 404. `utils/upcoming-trainings.js#mayHaveStarted`. El calendario hacía uno por cada sesión de los próximos 90 días.
 - Los equipos propios salen de `useAdministeredTeams` (`?owner_id=`) o `useMyMemberTeams` (`?member_id=`). `GET /teams` sin filtro trae los de toda la plataforma.
+- **Una sesión terminada sube entera** (`POST .../runner/record`, `services/session-sync.js#syncWholeSession`): estado, series, puntos y cierre. En curso (presencial) sube serie por serie, porque el entrenador la mira en vivo. Si el backend la rechaza, cae sola a serie por serie.
+- `POST .../points` acepta hasta 5000 puntos y el GPS toma dos por segundo: `buildPointsPayloads` los parte. Sin eso, un fondo de más de 40 a 80 minutos no terminaba de subir nunca.
+- Las competencias propias salen de `GET /users/:id/competitions` (`useMyCompetitions`), no de recorrer equipos.
 - El estado de una serie es texto libre: leerlo con `utils/completion-status.js`.
 - El historial pagina por serie: la última sesión de una tanda puede estar incompleta (`completeSessionGroups`).
 

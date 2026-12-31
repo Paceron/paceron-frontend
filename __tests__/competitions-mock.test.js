@@ -1,4 +1,5 @@
 import {
+  mockListMyCompetitions,
   mockListCompetitions,
   mockCreateCompetition,
   mockApproveCompetition,
@@ -370,5 +371,18 @@ describe('pipeline completo: form -> toCreateCompetitionPayload -> mockCreateCom
     const model = toCompetitionModel(created);
     expect(model.participantUserIds).toEqual(['2', '3']);
     expect(model.route).toBeNull();
+  });
+});
+
+describe('mockListMyCompetitions', () => {
+  test('junta las de todos sus equipos, solo en las que participa', async () => {
+    const { data } = await mockListMyCompetitions(101);
+    expect(data.length).toBeGreaterThan(0);
+    data.forEach((row) => {
+      expect(row.participants).toContain(101);
+      expect(row.team_name).toBeTruthy();
+    });
+    const { data: active } = await mockListMyCompetitions(101, { status: 'active' });
+    expect(active.every((row) => row.status === 'active')).toBe(true);
   });
 });

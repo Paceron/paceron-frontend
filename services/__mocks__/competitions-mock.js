@@ -1,6 +1,7 @@
 import { __countFinishedRunnerSessionsByCompetition, __listRunnerSessionsByCompetitionAndAthlete } from './runner-session-mock.js';
 import { __getMockFeedbacks, __getMockPoints } from './workoutFeedback-mock.js';
 import { computeRouteComplianceRatio, pickBestAttempt } from '../../utils/route-geometry.js';
+import { mockListTeams } from './teams-mock.js';
 import { addDaysISO } from '../../utils/build-stamp-draft.js';
 
 const TODAY_ISO = new Date().toISOString().slice(0, 10);
@@ -166,6 +167,12 @@ export async function mockListCompetitions(teamId, { status, groupId } = {}) {
   if (status) rows = rows.filter((c) => c.status === status);
   if (groupId) rows = rows.filter((c) => c.group_id === Number(groupId));
   return { data: rows.map(toWireCompetition), has_unseen: rows.some((c) => c.status === 'pending_approval') };
+}
+
+export async function mockListMyCompetitions(userId, { status } = {}) {
+  const teams = new Map((await mockListTeams({ memberId: userId })).map((team) => [team.id, team.name]));
+  const rows = mockCompetitions.filter((c) => teams.has(c.team_id) && c.participant_user_ids.includes(Number(userId)) && (!status || c.status === status));
+  return { data: rows.map((row) => ({ ...toWireCompetition(row), team_name: teams.get(row.team_id) })) };
 }
 
 export async function mockCreateCompetition(teamId, payload, { isTrainerCreator = true } = {}) {
