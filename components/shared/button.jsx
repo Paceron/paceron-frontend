@@ -47,9 +47,9 @@ const LEVEL = {
 const DISABLED = { box: 'bg-surface-light-3 dark:bg-surface-2', text: 'text-muted-light dark:text-slate-400', icon: ['#565d50', '#94a3b8'] };
 
 const SIZE = {
-  sm: { box: 'min-h-[36px] px-3.5', text: 'text-[13px]', icon: 16 },
-  md: { box: 'min-h-[44px] px-4', text: 'text-sm', icon: 18 },
-  lg: { box: 'min-h-[48px] px-5', text: 'text-[15px]', icon: 19 },
+  sm: { box: 'min-h-[36px]', pad: 'px-3.5', square: 'w-9', text: 'text-[13px]', icon: 16 },
+  md: { box: 'min-h-[44px]', pad: 'px-4', square: 'w-11', text: 'text-sm', icon: 18 },
+  lg: { box: 'min-h-[48px]', pad: 'px-5', square: 'w-12', text: 'text-[15px]', icon: 19 },
 };
 
 export const Button = forwardRef(function Button(
@@ -83,7 +83,7 @@ export const Button = forwardRef(function Button(
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="button"
       accessibilityState={{ busy: loading, disabled: disabled || loading, ...accessibilityState }}
-      className={`flex-row items-center justify-center gap-2 rounded-xl ${dims.box} ${style.box} ${className}`}
+      className={`flex-row items-center justify-center gap-2 rounded-xl ${dims.box} ${label ? dims.pad : dims.square} ${style.box} ${className}`}
       disabled={disabled || loading}
       // El botón chico mide 36 px: el área de toque llega igual a 44.
       hitSlop={hitSlop ?? (size === 'sm' ? 4 : undefined)}

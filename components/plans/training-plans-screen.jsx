@@ -12,6 +12,7 @@ import { Reveal, RevealProvider } from '../shared/reveal.jsx';
 import { usePageReveal } from '../../hooks/use-page-reveal.js';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { RequireAuth } from '../guards/require-auth.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
 import { useExercises } from '../../hooks/use-exercises.js';
@@ -92,9 +93,11 @@ function TrainingPlansScreenContent() {
         </Reveal>
 
         <Reveal delay={80} idPrefix="training-plans-content-reveal">
+          <TabPanel idPrefix="training-plans-screen-panel" panelKey={activeTab}>
           {activeTab === 'planes' && <PlansCatalogTab />}
           {activeTab === 'sesiones' && <SessionsCatalogTab />}
           {activeTab === 'ejercicios' && <ExercisesCatalogTab creating={creatingExercise} onCloseCreate={() => setCreatingExercise(false)} />}
+          </TabPanel>
         </Reveal>
       </ScreenCard>
     </ScrollView>

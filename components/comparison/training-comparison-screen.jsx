@@ -208,8 +208,8 @@ function TrainingComparisonContent() {
             />
 
             <View className="rounded-2xl border border-line-light bg-surface-light p-4 dark:border-slate-800 dark:bg-surface" nativeID="training-comparison-chart-card" testID="training-comparison-chart-card">
-              <View className="mb-3 flex-row flex-wrap items-center justify-between gap-2" nativeID="training-comparison-chart-header" testID="training-comparison-chart-header">
-                <Text className="text-base font-bold text-on-light dark:text-white" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
+              <View className="mb-3 flex-row items-center justify-between gap-2" nativeID="training-comparison-chart-header" testID="training-comparison-chart-header">
+                <Text className="min-w-0 shrink text-base font-bold text-on-light dark:text-white" nativeID="training-comparison-chart-title" testID="training-comparison-chart-title">
                   Cumplimiento por sesión
                 </Text>
                 <ComparisonExportButtons

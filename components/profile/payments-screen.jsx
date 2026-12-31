@@ -22,6 +22,7 @@ import { toCreatePreferencePayload, toPreferenceResponseModel, toSubscriptionMod
 import { shareReceiptPdf } from '../../services/receipt';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { TabBar } from '../shared/tab-bar.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { CheckoutFlow } from '../payments/checkout-flow';
@@ -300,6 +301,7 @@ function PaymentsScreenContent() {
 
         <TabBar active={activeTab} onChange={setTab} scope="payments-screen-tabs" tabs={tabs} />
 
+        <TabPanel idPrefix="payments-screen-panel" panelKey={activeTab}>
         {activeTab === 'subscriptions' ? (
           isTrainer ? <TrainerSubscriptions trainerRole={roles.find((role) => role.name === 'entrenador')} userId={userId} /> : <RunnerSubscriptions userId={userId} />
         ) : activeTab === 'received' ? (
@@ -356,6 +358,7 @@ function PaymentsScreenContent() {
             </View>
           </View>
         )}
+        </TabPanel>
 
         {checkoutData && (
           <CheckoutFlow

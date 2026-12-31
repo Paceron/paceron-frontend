@@ -2,15 +2,17 @@ import { ScrollView, View } from 'react-native';
 import { ScreenCard } from './screen-card.jsx';
 import { SkeletonBlock, SkeletonPulse } from './skeleton.jsx';
 import { ErrorState } from './error-state.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { ScreenBackButton } from './screen-back-button.jsx';
 import { ScreenHeader } from './screen-header.jsx';
 
 // Mismo alto y ubicación que ScreenHeader, para que no salte al cargar.
 function FormScreenHeader({ idPrefix, onBack, title }) {
+  const wide = useContentIsWide();
   if (title) return <ScreenHeader idPrefix={idPrefix} onBack={onBack} title={title} />;
   return (
-    <View className="mb-5" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-      {onBack ? <ScreenBackButton className="mb-1.5" idPrefix={`${idPrefix}-back`} onPress={onBack} /> : null}
+    <View className={wide ? 'mb-5' : 'mb-3.5 flex-row items-center gap-1'} nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+      {onBack ? <ScreenBackButton className={wide ? 'mb-1.5' : ''} iconOnly={!wide} idPrefix={`${idPrefix}-back`} onPress={onBack} /> : null}
       <View className="min-h-[44px] justify-center" nativeID={`${idPrefix}-header-row`} testID={`${idPrefix}-header-row`}>
         <SkeletonBlock height={24} nativeID={`${idPrefix}-title-skeleton`} testID={`${idPrefix}-title-skeleton`} width={150} />
       </View>

@@ -53,8 +53,9 @@ function HeaderPanel({ user, fullName, roleLine, onEdit, photo }) {
           <Text className="mt-0.5 text-sm text-on-hero" nativeID="profile-screen-email" numberOfLines={1} testID="profile-screen-email">{display(user.email)}</Text>
           <Text className="mt-0.5 text-sm text-muted-hero" nativeID="profile-screen-role" testID="profile-screen-role">{[roleLine, status ? `cuenta en estado ${status.toLowerCase()}` : null].filter(Boolean).join(', ')}</Text>
         </View>
+        {wide ? null : <Button accessibilityLabel="Editar datos" className="self-start" icon="pencil-outline" idPrefix="profile-screen-edit-button" level="onHero" onPress={onEdit} />}
       </View>
-      <Button icon="pencil-outline" idPrefix="profile-screen-edit-button" label="Editar datos" level="onHero" onPress={onEdit} />
+      {wide ? <Button icon="pencil-outline" idPrefix="profile-screen-edit-button" label="Editar datos" level="onHero" onPress={onEdit} /> : null}
     </View>
   );
 }
@@ -279,6 +280,7 @@ export function ProfileScreen() {
         )}
 
         <ProfileData
+          onComplete={handleEdit}
           sections={[
             { id: 'personal', title: 'Datos personales', fields: [['Nombre', display(user.name)], ['Apellido', display(user.surname)], ['Email', display(user.email)], ['DNI', display(user.dni)], ['Fecha de nacimiento', display(user.birthDate)]] },
             { id: 'contact', title: 'Contacto', fields: [['Teléfono', display(user.phone)], ['Teléfono de contacto', display(user.phoneContact)]] },

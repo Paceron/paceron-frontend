@@ -1,9 +1,11 @@
 import { ScrollView, View } from 'react-native';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { SkeletonBlock, SkeletonCircle, SkeletonPulse } from '../shared/skeleton.jsx';
+import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 
 export function TeamDetailSkeleton({ idPrefix = 'team-detail-skeleton', onBack }) {
+  const wide = useContentIsWide();
   return (
     <ScrollView
       className="flex-1 bg-paper dark:bg-ink"
@@ -13,10 +15,11 @@ export function TeamDetailSkeleton({ idPrefix = 'team-detail-skeleton', onBack }
       testID={`${idPrefix}-scroll`}
     >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-        <ScreenBackButton className="mb-1.5" idPrefix={`${idPrefix}-back`} onPress={onBack} />
+        {wide ? <ScreenBackButton className="mb-1.5" idPrefix={`${idPrefix}-back`} onPress={onBack} /> : null}
 
         <SkeletonPulse nativeID={`${idPrefix}-pulse`} testID={`${idPrefix}-pulse`}>
-          <View className="mb-5 flex-row items-start gap-4" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+          <View className={`mb-5 flex-row ${wide ? 'items-start gap-4' : 'items-center gap-2.5'}`} nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+            {wide ? null : <ScreenBackButton iconOnly idPrefix={`${idPrefix}-back`} onPress={onBack} />}
             <SkeletonCircle nativeID={`${idPrefix}-avatar`} size={56} testID={`${idPrefix}-avatar`} />
             <View className="flex-1 gap-2" nativeID={`${idPrefix}-header-info`} testID={`${idPrefix}-header-info`}>
               <SkeletonBlock height={24} nativeID={`${idPrefix}-name`} testID={`${idPrefix}-name`} width="62%" />

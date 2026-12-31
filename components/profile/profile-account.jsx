@@ -114,10 +114,17 @@ function Field({ label, value }) {
 
 // `sections`: [{ id, title, fields: [[label, value]] }]. Una sola tarjeta con
 // columnas en ancho, y una abajo de la otra en el teléfono.
-export function ProfileData({ sections }) {
+// Lo que falta cargar va junto, con el botón para completarlo: una lista de
+// guiones ocupaba media pantalla y no decía qué hacer.
+const isEmpty = (value) => !value || value === '—';
+
+export function ProfileData({ sections: all, onComplete }) {
   const wide = useContentIsWide();
+  const missing = all.flatMap((section) => section.fields.filter(([, value]) => isEmpty(value)).map(([label]) => label.toLowerCase()));
+  const sections = all.map((section) => ({ ...section, fields: section.fields.filter(([, value]) => !isEmpty(value)) })).filter((section) => section.fields.length);
   return (
-    <View className={`${CARD} ${wide ? 'flex-row' : ''}`} nativeID="profile-data" testID="profile-data">
+    <View className={CARD} nativeID="profile-data-card" testID="profile-data-card">
+    <View className={wide ? 'flex-row' : ''} nativeID="profile-data" testID="profile-data">
       {sections.map((section, index) => (
         <View className={`border-line-light px-4 pb-1 pt-4 dark:border-slate-800 ${wide ? 'min-w-0 flex-1' : ''} ${index === 0 ? '' : wide ? 'border-l' : 'border-t'}`} key={section.id} nativeID={`profile-data-${section.id}`} testID={`profile-data-${section.id}`}>
           <Text accessibilityRole="header" className="mb-3 text-base font-bold text-on-light dark:text-white" nativeID={`profile-data-${section.id}-title`} testID={`profile-data-${section.id}-title`}>{section.title}</Text>
@@ -126,6 +133,13 @@ export function ProfileData({ sections }) {
           </View>
         </View>
       ))}
+    </View>
+    {missing.length ? (
+      <View className="flex-row items-center gap-3 border-t border-line-light px-4 py-3 dark:border-slate-800" nativeID="profile-data-missing" testID="profile-data-missing">
+        <Text className="min-w-0 flex-1 text-[13px] text-muted-light dark:text-slate-400" nativeID="profile-data-missing-text" testID="profile-data-missing-text">Sin cargar: {missing.join(', ')}.</Text>
+        <Button idPrefix="profile-data-missing-button" label="Completar" level="tonal" onPress={onComplete} size="sm" />
+      </View>
+    ) : null}
     </View>
   );
 }

@@ -21,6 +21,7 @@ import { SectionTabBar } from '../shared/section-tab-bar.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { Button } from '../shared/button.jsx';
 import { TrainingsCalendar } from './trainings-calendar.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { TeamGroupPickerModal } from './team-group-picker-modal.jsx';
@@ -130,6 +131,7 @@ function AdministeredCalendarScreenContent() {
       >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="administered-calendar-screen-container" testID="administered-calendar-screen-container">
         <ScreenHeader
+          actions={activeTab === 'calendario' ? <Button icon="calendar-edit" idPrefix="administered-calendar-screen-group-shortcut-button" label="Abrir grupo" level="tonal" onPress={handleGroupShortcut} /> : null}
           className="mb-2"
           idPrefix="administered-calendar-screen"
           title="Entrenamientos"
@@ -137,13 +139,14 @@ function AdministeredCalendarScreenContent() {
 
         <SectionTabBar active={activeTab} idPrefix="administered-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
 
+        <TabPanel idPrefix="trainings-screen-panel" panelKey={activeTab}>
         {activeTab === 'calendario' && (
           <TrainingsCalendar
             days={filteredDays}
             error={days.length === 0 ? error : null}
             onRetry={refetch}
             filters={(
-            <FilterPanel count={[filterTeamId, filterGroupId].filter(Boolean).length} trailing={<Button className="ml-auto" icon="calendar-edit" idPrefix="administered-calendar-screen-group-shortcut-button" label="Abrir grupo" level="tonal" onPress={handleGroupShortcut} />} idPrefix="administered-calendar-screen-filter" onClear={() => { setFilterTeamId(''); setFilterGroupId(''); }}>
+            <FilterPanel count={[filterTeamId, filterGroupId].filter(Boolean).length} idPrefix="administered-calendar-screen-filter" onClear={() => { setFilterTeamId(''); setFilterGroupId(''); }}>
               <View className="flex-1" nativeID="administered-calendar-screen-filter-team-wrapper" testID="administered-calendar-screen-filter-team-wrapper">
                 <ResponsiveSelectField
                   dense
@@ -189,6 +192,7 @@ function AdministeredCalendarScreenContent() {
         )}
 
         {activeTab === 'historial' && <TrainingsHistoryTab role="trainer" />}
+        </TabPanel>
       </ScreenCard>
       </ScrollView>
       </PageReveal>

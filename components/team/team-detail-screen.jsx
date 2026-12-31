@@ -22,6 +22,7 @@ import { getCountryName, getProvinceName } from '../../data/locations.js';
 import { InlinePicker } from '../forms/fields.jsx';
 import { AnimatedDropdown } from '../shared/animated-dropdown.jsx';
 import { AvatarPicker } from '../shared/avatar-picker.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { SkeletonBlock, SkeletonCircle } from '../shared/skeleton.jsx';
 import { Reveal, RevealProvider } from '../shared/reveal.jsx';
@@ -102,7 +103,7 @@ function TeamDetailScreenContent({ teamId }) {
   const { user } = useUser(userId);
   const { team, loading: loadingTeam, error: teamError, refetch: refetchTeam, fetching: fetchingTeam } = useTeam(teamId);
   const pageReveal = usePageReveal({ loading: loadingTeam });
-  const { groups, loading: loadingGroups } = useGroups(teamId, user?.userId);
+  const { groups, loading: loadingGroups, error: groupsError, refetch: refetchGroups } = useGroups(teamId, user?.userId);
   const { deleteTeam, uploadTeamIcon, deleteTeamIcon } = useTeamMutations();
   const { createGroup: createGroupInTeam, deleteGroup: deleteGroupReal } = useGroupMutations(teamId);
   const { sendInvite } = useInvitationMutations();
@@ -500,7 +501,9 @@ function TeamDetailScreenContent({ teamId }) {
 
   // La pestaña Grupos entera queda oculta para un corredor común.
   const gruposContent = isTrainerView && (
-    loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : (
+    loadingGroups && groups.length === 0 ? <TeamGroupsSkeleton /> : groupsError && groups.length === 0 ? (
+      <ErrorState idPrefix="team-detail-groups-error" message="No pudimos cargar los grupos." onRetry={refetchGroups} />
+    ) : (
       <TeamGroups
         activity={activityByUserId}
         canManage={canManageTeam}
@@ -535,8 +538,9 @@ function TeamDetailScreenContent({ teamId }) {
     >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="team-detail-screen-container" testID="team-detail-screen-container">
         <Reveal idPrefix="team-detail-header-reveal">
-          <ScreenBackButton className="mb-1.5" idPrefix="team-detail-back" label="Equipos" onPress={() => router.replace('/teams')} />
-          <View className="mb-4 flex-row flex-wrap items-center gap-x-4 gap-y-3" nativeID="team-detail-header" testID="team-detail-header">
+          {compactHeader ? null : <ScreenBackButton className="mb-1.5" idPrefix="team-detail-back" label="Equipos" onPress={() => router.replace('/teams')} />}
+          <View className={`mb-4 flex-row flex-wrap items-center gap-y-3 ${compactHeader ? 'gap-x-2.5' : 'gap-x-4'}`} nativeID="team-detail-header" testID="team-detail-header">
+            {compactHeader ? <ScreenBackButton iconOnly idPrefix="team-detail-back" label="Equipos" onPress={() => router.replace('/teams')} /> : null}
             <AvatarPicker
               accessibilityLabel={`Ícono de ${team.name}`}
               idPrefix="team-detail-photo"
@@ -546,12 +550,12 @@ function TeamDetailScreenContent({ teamId }) {
               onRemove={canDeleteTeam ? icon.clear : undefined}
               previewUri={icon.preview}
               placeholder="team"
-              size={56}
+              size={compactHeader ? 48 : 56}
               uri={team.iconUrl}
             />
             <View className="min-w-0 flex-1" nativeID="team-detail-header-info" testID="team-detail-header-info">
               <View className="flex-row flex-wrap items-center gap-2.5" nativeID="team-detail-title-row" testID="team-detail-title-row">
-                <Text accessibilityRole="header" className="text-[22px] text-on-light dark:text-white" nativeID="team-detail-name" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-detail-name">
+                <Text accessibilityRole="header" className={`${compactHeader ? 'text-lg leading-6' : 'text-[22px]'} text-on-light dark:text-white`} nativeID="team-detail-name" style={{ fontFamily: 'Orbitron_700Bold' }} testID="team-detail-name">
                   {team.name}
                 </Text>
                 {team.status === 'inactivo' ? <StatusTag idPrefix="team-detail-status-tag" label="Inactivo" tone="neutral" /> : null}
@@ -559,7 +563,7 @@ function TeamDetailScreenContent({ teamId }) {
               <Text className="mt-1 text-[13px] text-muted-light dark:text-slate-400" nativeID="team-detail-location" testID="team-detail-location">
                 {[
                   locationLine,
-                  loadingRoster ? null : `${members.length} ${members.length === 1 ? 'corredor' : 'corredores'}`,
+                  loadingRoster || (rosterError && !members.length) ? null : `${members.length} ${members.length === 1 ? 'corredor' : 'corredores'}`,
                   isTrainerView && groups.length ? `${groups.length} ${groups.length === 1 ? 'grupo' : 'grupos'}` : null,
                 ].filter(Boolean).join(' · ')}
               </Text>
@@ -608,39 +612,39 @@ function TeamDetailScreenContent({ teamId }) {
         <TabBar active={activeTab} badges={{ competencias: competitionsHasUnseen, corredores: hasPendingRequests }} onChange={setActiveTab} scope="team-detail-tab-bar" tabs={visibleTabs} />
         </Reveal>
         {visitedTabs.has('corredores') ? (
-          <View nativeID="team-detail-tab-corredores" style={{ display: activeTab === 'corredores' ? 'flex' : 'none' }} testID="team-detail-tab-corredores">
+          <TabPanel active={activeTab === 'corredores'} idPrefix="team-detail-tab-corredores">
             <Reveal delay={120} idPrefix="team-detail-runners-reveal">
               {corredoresContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('grupos') ? (
-          <View nativeID="team-detail-tab-grupos" style={{ display: activeTab === 'grupos' ? 'flex' : 'none' }} testID="team-detail-tab-grupos">
+          <TabPanel active={activeTab === 'grupos'} idPrefix="team-detail-tab-grupos">
             <Reveal delay={120} idPrefix="team-detail-groups-reveal">
               {gruposContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('leaderboard') ? (
-          <View nativeID="team-detail-tab-leaderboard" style={{ display: activeTab === 'leaderboard' ? 'flex' : 'none' }} testID="team-detail-tab-leaderboard">
+          <TabPanel active={activeTab === 'leaderboard'} idPrefix="team-detail-tab-leaderboard">
             <Reveal delay={120} idPrefix="team-detail-leaderboard-reveal">
               {leaderboardContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('competencias') ? (
-          <View nativeID="team-detail-tab-competencias" style={{ display: activeTab === 'competencias' ? 'flex' : 'none' }} testID="team-detail-tab-competencias">
+          <TabPanel active={activeTab === 'competencias'} idPrefix="team-detail-tab-competencias">
             <Reveal delay={120} idPrefix="team-detail-competitions-reveal">
               {competitionsContent}
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
         {visitedTabs.has('rendimiento') ? (
-          <View nativeID="team-detail-tab-rendimiento" style={{ display: activeTab === 'rendimiento' ? 'flex' : 'none' }} testID="team-detail-tab-rendimiento">
+          <TabPanel active={activeTab === 'rendimiento'} idPrefix="team-detail-tab-rendimiento">
             <Reveal delay={120} idPrefix="team-detail-dashboard-reveal">
               <DashboardScreen teamId={team.id} />
             </Reveal>
-          </View>
+          </TabPanel>
         ) : null}
       </ScreenCard>
 

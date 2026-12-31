@@ -160,8 +160,8 @@ export function TrainingsHistoryTab({ role }) {
     <View className="relative flex-1" nativeID="trainings-history-tab-root" ref={containerRef} testID="trainings-history-tab-root">
       <FilterPanel count={activeFilterCount} idPrefix="trainings-history-tab-filter" loading={loading} onClear={clearFilters} trailing={(
         <>
-          <Button icon={order === 'desc' ? 'sort-descending' : 'sort-ascending'} idPrefix="trainings-history-tab-order-toggle" label={order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'} level="outline" onPress={toggleOrder} />
-          {role === 'runner' ? <Button accessibilityLabel="Comparar entrenamientos planificados y realizados" className={wide ? 'ml-auto' : ''} icon="scale-balance" idPrefix="trainings-history-tab-compare-button" label="Comparar con lo planificado" level="tonal" onPress={() => router.push('/training-comparison')} /> : null}
+          <Button icon={order === 'desc' ? 'sort-descending' : 'sort-ascending'} idPrefix="trainings-history-tab-order-toggle" accessibilityLabel={order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero'} label={wide ? (order === 'desc' ? 'Más recientes primero' : 'Más antiguas primero') : null} level="outline" onPress={toggleOrder} />
+          {role === 'runner' ? <Button accessibilityLabel="Comparar entrenamientos planificados y realizados" className="ml-auto" icon="scale-balance" idPrefix="trainings-history-tab-compare-button" label={wide ? 'Comparar con lo planificado' : 'Comparar'} level="tonal" onPress={() => router.push('/training-comparison')} /> : null}
         </>
       )}>
         <View className="min-w-[140px] flex-1" nativeID="trainings-history-tab-filter-team-wrapper" testID="trainings-history-tab-filter-team-wrapper">

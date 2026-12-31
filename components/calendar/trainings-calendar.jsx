@@ -72,8 +72,7 @@ export function TrainingsCalendar({ period, days, loading, role, todayIso, focus
 
   return (
     <View nativeID="trainings-calendar" testID="trainings-calendar">
-      <CalendarToolbar idPrefix="calendar-toolbar" label={label} month={visibleMonth} onChangeView={showView} onMonthChange={goToMonth} onShift={shift} onToday={today} view={view} year={visibleYear} />
-      {filters}
+      <CalendarToolbar filters={filters} idPrefix="calendar-toolbar" label={label} month={visibleMonth} onChangeView={showView} onMonthChange={goToMonth} onShift={shift} onToday={today} view={view} year={visibleYear} />
       {conflicts.length ? (
         <View className="mb-4 flex-row items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 dark:border-[#4a3413] dark:bg-[#221a0e]" nativeID="calendar-conflicts" testID="calendar-conflicts">
           <Text className="min-w-0 flex-1 text-sm font-bold text-on-light dark:text-white" nativeID="calendar-conflicts-text" testID="calendar-conflicts-text">{conflicts.length === 1 ? 'Una sesión se superpone con otra' : `${conflicts.length} sesiones se superponen`}</Text>

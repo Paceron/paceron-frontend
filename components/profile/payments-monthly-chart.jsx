@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { G, Rect, Text as SvgText } from 'react-native-svg';
+import { GrowRect } from '../shared/grow-rect.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { buildMonthlyBars } from '../../utils/payments-chart.js';
 import { formatARSCompact } from '../../utils/currency.js';
@@ -138,10 +139,10 @@ export function PaymentsMonthlyChart({ points, currentMonth, monthly, amountMode
             testID="payments-monthly-chart-bars"
           >
             <Svg height={plotBottom} nativeID="payments-monthly-chart-bars-svg" testID="payments-monthly-chart-bars-svg" width={width}>
-              {bars.map((bar) => (
+              {bars.map((bar, index) => (
                 <G key={bar.month}>
-                  {bar.missing ? null : <Rect fill={colors.accent} height={bar.height} rx={4} width={bar.width} x={bar.x} y={bar.y} />}
-                  {bar.pending ? <Rect fill={colors.warn} height={bar.pending.height} opacity={0.85} rx={4} width={bar.pending.width} x={bar.pending.x} y={bar.pending.y} /> : null}
+                  {bar.missing ? null : <GrowRect index={index} fill={colors.accent} height={bar.height} rx={4} width={bar.width} x={bar.x} y={bar.y} />}
+                  {bar.pending ? <GrowRect index={index} fill={colors.warn} height={bar.pending.height} opacity={0.85} rx={4} width={bar.pending.width} x={bar.pending.x} y={bar.pending.y} /> : null}
                 </G>
               ))}
             </Svg>

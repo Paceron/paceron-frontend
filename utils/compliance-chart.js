@@ -28,7 +28,10 @@ export function buildComplianceBars(sessions, { width, height, gap = 6, labelHei
   return list.map((s, i) => {
     const pct = Math.max(0, Math.min(100, Number(s.compliancePct) || 0));
     const barHeight = Math.max((pct / 100) * plotHeight, MIN_VISIBLE_HEIGHT);
-    const labeled = i % labelEvery === 0 || i === list.length - 1;
+    // La última siempre lleva fecha; la anterior la cede si quedan pegadas.
+    const last = list.length - 1;
+    const crowdsLast = i !== 0 && i !== last && last - i < labelEvery;
+    const labeled = i === last || (i % labelEvery === 0 && !crowdsLast);
     return {
       sessionInstanceId: s.sessionInstanceId,
       date: s.date,

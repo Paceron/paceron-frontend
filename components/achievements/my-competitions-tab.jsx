@@ -56,8 +56,12 @@ export function MyCompetitionsTab() {
 
   return (
     <View nativeID="my-competitions-tab-root" testID="my-competitions-tab-root">
-      <SegmentedControl className="mb-3" idPrefix="my-competitions-tab-subtabs" onChange={setSubTab} options={SUBTABS.map((tab) => ({ ...tab, count: loading ? null : (tab.id === 'active_tab' ? active : history).length }))} value={subTab} />
-      <FilterPanel count={filterCount} idPrefix="my-competitions-tab-filter" onClear={clearFilters}>
+      <FilterPanel
+        count={filterCount}
+        idPrefix="my-competitions-tab-filter"
+        lead={<SegmentedControl idPrefix="my-competitions-tab-subtabs" onChange={setSubTab} options={SUBTABS.map((tab) => ({ ...tab, count: loading ? null : (tab.id === 'active_tab' ? active : history).length }))} value={subTab} />}
+        onClear={clearFilters}
+      >
             <View className="min-w-[180px] flex-1" nativeID="my-competitions-tab-filter-equipo" testID="my-competitions-tab-filter-equipo"><ResponsiveSelectField className="mb-0" hideErrorRow label="Equipo" onChange={setFilterTeamId} options={teamOptions} placeholder="Todos los equipos" value={filterTeamId} /></View>
             <View className="min-w-[180px] flex-1" nativeID="my-competitions-tab-filter-tipo" testID="my-competitions-tab-filter-tipo"><ResponsiveSelectField className="mb-0" hideErrorRow label="Tipo" onChange={setFilterType} options={[{ id: 'metric', name: 'Por métrica' }, { id: 'route', name: 'Por trayectoria' }]} placeholder="Todos los tipos" value={filterType} /></View>
             <View className="w-full flex-row gap-3" nativeID="my-competitions-tab-date-range" testID="my-competitions-tab-date-range">

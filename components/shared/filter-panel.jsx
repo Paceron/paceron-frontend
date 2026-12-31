@@ -6,7 +6,9 @@ import { Collapsible } from './collapsible.jsx';
 
 // Filtros de una lista. Arrancan cerrados y el botón dice cuántos hay puestos:
 // un filtro cerrado que no avisa que está activo esconde por qué faltan filas.
-// `count` manda; si no viene, alcanza con saber que hay alguno.
+// `count` manda; si no viene, alcanza con saber que hay alguno. `lead` ocupa el
+// resto del renglón (un título, un selector): sin eso el botón queda solo en su
+// fila.
 export function FilterPanel({
   children,
   hasActiveFilters = false,
@@ -19,6 +21,7 @@ export function FilterPanel({
   contentClassName = 'flex-row flex-wrap gap-3',
   initiallyOpen = false,
   trailing = null,
+  lead = null,
 }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(initiallyOpen);
@@ -26,7 +29,8 @@ export function FilterPanel({
 
   return (
     <View className="mb-4" nativeID={`${idPrefix}-root`} testID={`${idPrefix}-root`}>
-      <View className="flex-row flex-wrap items-center gap-2" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+      <View className={`flex-row items-center gap-2 ${lead ? '' : 'flex-wrap'}`} nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+        {lead ? <View className="min-w-0 flex-1" nativeID={`${idPrefix}-lead`} testID={`${idPrefix}-lead`}>{lead}</View> : null}
         <Button
           accessibilityState={{ expanded: open }}
           icon="filter-variant"

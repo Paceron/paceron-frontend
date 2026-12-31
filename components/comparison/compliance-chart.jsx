@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { G, Line, Text as SvgText } from 'react-native-svg';
 import { useThemeColors } from '../../theme/colors.js';
 import { isWeb } from '../../utils/platform.js';
 import { buildComplianceBars, shortDateLabel } from '../../utils/compliance-chart.js';
+import { GrowRect } from '../shared/grow-rect.jsx';
 import { COMPLIANCE_TONE_FILL } from './compliance-badge.jsx';
 
 const CHART_HEIGHT = 170;
@@ -35,11 +36,11 @@ export function ComplianceChart({ sessions, onSelectSession }) {
       {width > 0 && bars.length > 0 ? (
         <Svg height={CHART_HEIGHT} nativeID="compliance-chart-svg" testID="compliance-chart-svg" width={width}>
           <Line stroke={colors.outlineVariant} strokeDasharray="4 3" x1={0} x2={width} y1={plotTop} y2={plotTop} />
-          {bars.map((bar) => (
+          {bars.map((bar, index) => (
             <G key={bar.sessionInstanceId} {...pressProps(onSelectSession && (() => onSelectSession(bar.sessionInstanceId)))}>
-              <Rect fill={COMPLIANCE_TONE_FILL[bar.tone]} height={bar.height} rx={Math.min(4, bar.width / 2)} width={bar.width} x={bar.x} y={bar.y} />
+              <GrowRect index={index} fill={COMPLIANCE_TONE_FILL[bar.tone]} height={bar.height} rx={Math.min(4, bar.width / 2)} width={bar.width} x={bar.x} y={bar.y} />
               {bar.showValue ? (
-                <SvgText fill={colors.onSurfaceVariant} fontSize={11} fontWeight="600" textAnchor="middle" x={bar.x + bar.width / 2} y={Math.max(bar.y - 4, 10)}>
+                <SvgText fill={colors.onSurfaceVariant} fontSize={11} fontWeight="600" textAnchor="middle" x={Math.min(Math.max(bar.x + bar.width / 2, 15), width - 15)} y={Math.max(bar.y - 4, 10)}>
                   {`${Math.round(bar.compliancePct)}%`}
                 </SvgText>
               ) : null}

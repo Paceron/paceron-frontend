@@ -16,6 +16,7 @@ import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { SectionTabBar } from '../shared/section-tab-bar.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { TrainingsCalendar } from './trainings-calendar.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { PageReveal } from '../shared/page-reveal.jsx';
 import { TrainingsHistoryTab } from './trainings-history-tab.jsx';
@@ -103,6 +104,7 @@ function MyCalendarScreenContent() {
 
         <SectionTabBar active={activeTab} idPrefix="my-calendar-screen" onChange={setActiveTab} tabs={TRAININGS_TABS} />
 
+        <TabPanel idPrefix="trainings-screen-panel" panelKey={activeTab}>
         {activeTab === 'calendario' && (
           <TrainingsCalendar
             days={filteredDays}
@@ -128,6 +130,7 @@ function MyCalendarScreenContent() {
         )}
 
         {activeTab === 'historial' && <TrainingsHistoryTab role="runner" />}
+        </TabPanel>
       </ScreenCard>
       </ScrollView>
       </PageReveal>

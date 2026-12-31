@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { TabBar } from '../shared/tab-bar.jsx';
 import { ScreenHeader } from '../shared/screen-header.jsx';
+import { TabPanel } from '../shared/tab-panel.jsx';
 import { ScreenCard } from '../shared/screen-card.jsx';
 import { Reveal, RevealProvider } from '../shared/reveal.jsx';
 import { usePageReveal } from '../../hooks/use-page-reveal.js';
@@ -66,16 +67,18 @@ export function AchievementsScreen() {
     >
       <ScreenCard maxWidthClassName="max-w-[1280px]" nativeID="achievements-screen-container" testID="achievements-screen-container">
         <Reveal idPrefix="achievements-header-reveal">
-          <ScreenHeader className="mb-6" idPrefix="achievements-screen" title="Mi progreso" />
+          <ScreenHeader className="mb-2" idPrefix="achievements-screen" title="Mi progreso" />
         </Reveal>
         <Reveal delay={40} idPrefix="achievements-tabs-reveal">
           <TabBar active={activeTab} onChange={setActiveTab} scope="achievements-tab-bar" tabs={TABS} />
         </Reveal>
         <Reveal delay={80} idPrefix="achievements-content-reveal">
+          <TabPanel idPrefix="achievements-screen-panel" panelKey={activeTab}>
           {activeTab === 'progress' && <ProgressTab />}
           {activeTab === 'achievements' && <AchievementsTab />}
           {activeTab === 'competitions' && <MyCompetitionsTab />}
           {activeTab === 'trophies' && <TrophyCaseTab />}
+          </TabPanel>
         </Reveal>
       </ScreenCard>
     </ScrollView>

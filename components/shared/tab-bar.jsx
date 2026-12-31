@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useThemeColors } from '../../theme/colors.js';
 import { BREAKPOINTS } from '../../theme/tokens.js';
@@ -67,12 +68,31 @@ const VARIANT = {
   },
 };
 
+const SLIDE = { duration: 240, easing: Easing.out(Easing.cubic) };
+
+// El subrayado de la activa. Se desliza de una pestaña a otra; la primera vez
+// aparece en su lugar. Hasta tener la medida, lo dibuja el borde de la pestaña.
+function Underline({ box, height, id }) {
+  const colors = useThemeColors();
+  const reducedMotion = useReducedMotion();
+  const x = useSharedValue(box.x);
+  const width = useSharedValue(box.width);
+  useEffect(() => {
+    x.value = reducedMotion ? box.x : withTiming(box.x, SLIDE);
+    width.value = reducedMotion ? box.width : withTiming(box.width, SLIDE);
+  }, [box.x, box.width, reducedMotion, width, x]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }], width: width.value }));
+  return <Animated.View nativeID={id} pointerEvents="none" style={[{ backgroundColor: colors.accent, borderTopLeftRadius: 2, borderTopRightRadius: 2, bottom: 0, height, left: 0, position: 'absolute' }, style]} testID={id} />;
+}
+
 export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {}, variant = 'default', wrapClassName = null }) {
   const style = VARIANT[variant] ?? VARIANT.default;
   const wrapClass = wrapClassName ?? style.wrapClassName;
   const colors = useThemeColors();
   const { width } = useWindowDimensions();
   const refs = useRef({});
+  const [boxes, setBoxes] = useState({});
+  const activeBox = boxes[active];
 
   const select = (index) => {
     const target = tabs[index];
@@ -107,9 +127,9 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
   const scrolls = !isWeb || width < BREAKPOINTS.side;
   const scrollRef = useRef(null);
   const offsets = useRef({});
-  const reveal = (id) => {
+  const reveal = (id, animated = true) => {
     const x = offsets.current[id];
-    if (x != null) scrollRef.current?.scrollTo?.({ x: Math.max(0, x - 48), animated: false });
+    if (x != null) scrollRef.current?.scrollTo?.({ x: Math.max(0, x - 48), animated });
   };
   useEffect(() => { reveal(active); }, [active]);
 
@@ -124,14 +144,17 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         accessibilityRole="tab"
         accessibilityState={{ selected: isActive }}
         aria-selected={isActive}
-        className={`flex-row items-center ${style.tabClassName} ${scrolls ? 'shrink-0' : 'shrink'} active:opacity-70 ${isActive ? style.activeClassName : style.inactiveClassName}`}
+        className={`flex-row items-center ${style.tabClassName} ${scrolls ? 'shrink-0' : 'shrink'} active:opacity-70 ${isActive && !activeBox ? style.activeClassName : style.inactiveClassName}`}
         focusable={isWeb}
         key={tab.id}
         nativeID={`${scope}-${tab.id}`}
-        onLayout={scrolls ? (event) => {
-          offsets.current[tab.id] = event.nativeEvent.layout.x;
-          if (isActive) reveal(tab.id);
-        } : undefined}
+        onLayout={(event) => {
+          const { x, width: tabWidth } = event.nativeEvent.layout;
+          setBoxes((current) => (current[tab.id]?.x === x && current[tab.id]?.width === tabWidth ? current : { ...current, [tab.id]: { x, width: tabWidth } }));
+          if (!scrolls) return;
+          offsets.current[tab.id] = x;
+          if (isActive) reveal(tab.id, false);
+        }}
         // Pressable de react-native-web implementa onKeyDown (lo ve el
         // keyDownHandler de RNW); en nativo es no-op.
         onKeyDown={isWeb ? (event) => handleKeyDown(event, index) : undefined}
@@ -158,6 +181,8 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
     );
   };
 
+  const underline = activeBox ? <Underline box={activeBox} height={variant === 'compact' ? 2 : 3} id={`${scope}-underline`} /> : null;
+
   if (scrolls) {
     return (
       <ScrollView
@@ -172,6 +197,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
         testID={scope}
       >
         {tabs.map((tab, index) => tabContent(tab, index))}
+        {underline}
       </ScrollView>
     );
   }
@@ -179,6 +205,7 @@ export function TabBar({ active, onChange, tabs, scope = 'tab-bar', badges = {},
   return (
     <View accessibilityRole="tablist" className={wrapClass} nativeID={scope} testID={scope}>
       {tabs.map((tab, index) => tabContent(tab, index))}
+      {underline}
     </View>
   );
 }

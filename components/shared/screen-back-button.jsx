@@ -16,6 +16,9 @@ export function ScreenBackButton({
   // Para un detalle que comparte pantalla con su lista: el botón atrás de
   // Android hace lo mismo en vez de salir de la pantalla.
   handleHardwareBack = false,
+  // Solo la flecha, para ir al lado de un título: el nombre queda para lectores
+  // de pantalla.
+  iconOnly = false,
 }) {
   const router = useRouter();
   const colors = useThemeColors();
@@ -29,6 +32,22 @@ export function ScreenBackButton({
     });
     return () => sub.remove();
   }, [handleHardwareBack, onPress]);
+
+  if (iconOnly) {
+    return (
+      <Pressable
+        accessibilityLabel={label && label !== 'Volver' ? `Volver a ${label}` : accessibilityLabel}
+        accessibilityRole="button"
+        className={`-ml-2.5 h-11 w-10 items-center justify-center rounded-xl active:bg-surface-light-3 dark:active:bg-surface-2 ${className}`}
+        hitSlop={4}
+        nativeID={`${idPrefix}-button`}
+        onPress={handlePress}
+        testID={`${idPrefix}-button`}
+      >
+        <MaterialCommunityIcons color={colors.onSurface} name="arrow-left" size={24} />
+      </Pressable>
+    );
+  }
 
   return (
     <Pressable

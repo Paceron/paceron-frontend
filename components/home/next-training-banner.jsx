@@ -510,7 +510,7 @@ function NextTrainingHeroCard({ session, onPress, onAttendancePress, isFetching,
                 ) : null}
               </View>
 
-              <View className={inRow ? 'w-[190px] gap-2' : 'gap-2'} nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
+              <View className={inRow ? 'w-[190px] gap-2' : 'mt-auto gap-2'} nativeID={`${idPrefix}-actions`} testID={`${idPrefix}-actions`}>
                 {canStart ? <Button icon="play" idPrefix={`${idPrefix}-start`} label="Iniciar entrenamiento" level="primary" onPress={stop(onPress)} /> : null}
                 {canTakeAttendance ? <Button icon="clipboard-check-outline" idPrefix={`${idPrefix}-attendance`} label="Tomar asistencia" level={canStart ? 'onHero' : 'primary'} onPress={stop(onAttendancePress)} /> : null}
                 {canStart ? null : <Button idPrefix={`${idPrefix}-detail`} label="Ver detalle" level={canTakeAttendance ? 'onHero' : 'primary'} onPress={stop(onPress)} />}

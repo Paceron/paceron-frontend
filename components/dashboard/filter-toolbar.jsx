@@ -141,7 +141,7 @@ export function FilterToolbar({ applied, dateRange, groups = [], athletes = [], 
       {isNarrow ? (
         <View className="flex-row gap-2" nativeID={`${ID}-bar`} testID={`${ID}-bar`}>
           <View className="min-w-0 flex-1" nativeID={`${ID}-period-slot`} testID={`${ID}-period-slot`}>{period}</View>
-          <Button icon="tune-variant" idPrefix={`${ID}-open`} label={sheetCount ? `Filtros: ${sheetCount}` : 'Filtros'} level="outline" onPress={() => setSheetOpen(true)} size="lg" />
+          <Button icon="tune-variant" idPrefix={`${ID}-open`} label={sheetCount ? `Filtros: ${sheetCount}` : 'Filtros'} level="outline" onPress={() => setSheetOpen(true)} />
         </View>
       ) : (
         <View className="flex-row items-center gap-2" nativeID={`${ID}-bar`} testID={`${ID}-bar`}>

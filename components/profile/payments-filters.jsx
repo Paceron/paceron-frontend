@@ -1,9 +1,12 @@
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { STATUS_FILTER_OPTIONS } from '../../utils/payment-status.js';
 import { PAYMENT_TYPE_FILTER_OPTIONS } from '../../utils/payment-method.js';
 import { ResponsiveSelectField } from '../forms/responsive-select-field.jsx';
 import { FilterPanel } from '../shared/filter-panel.jsx';
 import { CalendarDateField } from '../forms/calendar-date-field.jsx';
+
+// Encabeza la lista y le deja el botón de filtros al lado.
+const ListTitle = ({ id, children }) => <Text accessibilityRole="header" className="text-base font-bold text-on-light dark:text-white" nativeID={id} testID={id}>{children}</Text>;
 
 // Filtros de la lista de cobros. Los equipos salen del resumen (by_team) y los
 // corredores de `payers` (ambos del historial completo), así se ofrecen solo
@@ -38,7 +41,7 @@ export function PaymentsFilters({
   const clear = () => [onChangeTeam, onChangePayer, onChangeStatus, onChangeDateFrom, onChangeDateTo].forEach((set) => set(''));
 
   return (
-    <FilterPanel count={count} idPrefix="payments-filters" onClear={clear}>
+    <FilterPanel count={count} idPrefix="payments-filters" lead={<ListTitle id="payments-filters-title">Cobros recibidos</ListTitle>} onClear={clear}>
       <View nativeID="payments-filters-team" style={fieldStyle} testID="payments-filters-team">
         <ResponsiveSelectField className="mb-0" hideErrorRow label="Equipo" onChange={onChangeTeam} options={teamOptions} placeholder="Todos" value={teamId} />
       </View>
@@ -80,7 +83,7 @@ export function PaymentsHistoryFilters({ type, status, onChangeType, onChangeSta
     ? PAYMENT_TYPE_FILTER_OPTIONS
     : PAYMENT_TYPE_FILTER_OPTIONS.filter((option) => option.id !== 'subscription');
   return (
-    <FilterPanel count={[type, status].filter(Boolean).length} idPrefix="payments-history-filters" onClear={() => { onChangeType(''); onChangeStatus(''); }}>
+    <FilterPanel count={[type, status].filter(Boolean).length} idPrefix="payments-history-filters" lead={<ListTitle id="payments-history-filters-title">Pagos hechos</ListTitle>} onClear={() => { onChangeType(''); onChangeStatus(''); }}>
       <View nativeID="payments-history-filters-type" style={isWide ? { flex: 1 } : { width: '100%' }} testID="payments-history-filters-type">
         <ResponsiveSelectField className="mb-0" hideErrorRow label="Tipo" onChange={onChangeType} options={typeOptions} placeholder="Todos los tipos" value={type} />
       </View>
