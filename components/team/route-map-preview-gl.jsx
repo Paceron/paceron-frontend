@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { maplibregl } from '../../utils/maplibre.js';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { computeBounds } from '../../utils/map-bounds.js';
 import { ROUTE_MARKER_META } from '../../utils/route-marker-meta.js';
 
@@ -88,6 +89,7 @@ function buildMarker(meta) {
 }
 
 export function RouteMapPreview({ coordinates, nativeID, testID }) {
+  const { colorScheme } = useThemeMode();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const points = coordinates ?? [];
@@ -102,7 +104,7 @@ export function RouteMapPreview({ coordinates, nativeID, testID }) {
     // "no quiero la marca de agua de maplibre en ningun mapa en ningun
     // lado". La atribución de OSM/ODbL sigue cumplida fuera del mapa, ver
     // data/legal/terms-and-conditions.md.
-    const map = new maplibregl.Map({ attributionControl: false, container: containerRef.current, style: OPENFREEMAP_MINIMAL_STYLE_URL, center: initialCenter, zoom: 13, interactive: false });
+    const map = new maplibregl.Map({ attributionControl: false, container: containerRef.current, style: mapStyleFor(colorScheme), center: initialCenter, zoom: 13, interactive: false });
     // Tooltips colgados de document.body (ver buildMarker) -- hay que
     // sacarlos a mano al desmontar, nadie más los limpia.
     const markerCleanups = [];

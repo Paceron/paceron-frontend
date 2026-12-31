@@ -22,3 +22,12 @@ export function trackPoint(t, width, height, inset = 0) {
   const a = d / r;
   return { x: inset + r - r * Math.sin(a), y: inset + r - r * Math.cos(a) };
 }
+
+// Un andarivel como rectángulo redondeado, con el largo que hace falta para
+// dibujarlo de a poco. `inset` es la distancia al borde.
+export function laneGeometry({ width, height, inset = 0 }) {
+  const w = Math.max(0, width - inset * 2);
+  const h = Math.max(0, height - inset * 2);
+  const radius = Math.min(w, h) / 2;
+  return { height: h, perimeter: 2 * (w + h) - 8 * radius + 2 * Math.PI * radius, radius, width: w, x: inset, y: inset };
+}

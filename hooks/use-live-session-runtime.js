@@ -31,7 +31,7 @@ import { applyPeerPresence } from '../utils/connected-peers.js';
 import { toIsoUtc } from '../utils/time.js';
 import { useSessionGpsTracker } from './use-session-gps-tracker.js';
 import { useRealtimeChannel } from './use-realtime-channel.js';
-import { useStopwatch } from './use-stopwatch.js';
+import { TIMING_SAVE_MS, useStopwatch } from './use-stopwatch.js';
 import { logDebug } from '../utils/debug-log.js';
 
 // Motor no-visual de la pantalla presencial en vivo (Task 10 la consume).
@@ -207,6 +207,14 @@ export function useLiveSessionRuntime() {
       }
       distanceRef.current = hydratedDistances;
       setDistanceBySetId(new Map(hydratedDistances));
+      // La app se cerró en plena serie: queda en pausa para poder retomarla. Sin
+      // esto seguía "empezada" sin dueño y la sesión no terminaba nunca.
+      const interrupted = allSets.find((set) => set.status === 'started');
+      if (interrupted) {
+        pausedSnapshotRef.current = { wallMs: interrupted.duration_ms ?? 0, activeMs: interrupted.active_duration_ms ?? 0 };
+        setActiveSet(interrupted.id);
+        setPhase('paused');
+      }
       setBooted(true);
       logDebug(`[live] bootstrap OK total=${Date.now() - startedAt}ms`);
     } catch (error) {
@@ -304,6 +312,16 @@ export function useLiveSessionRuntime() {
       });
   };
 
+  // Guarda el tiempo cada tanto, no solo al pausar: si el teléfono cierra la app
+  // en plena serie se pierden segundos y no la serie entera.
+  const savedSlice = Math.floor(stopwatch.wallMs / TIMING_SAVE_MS);
+  useEffect(() => {
+    const setId = activeSetIdRef.current;
+    if (activePhaseRef.current !== 'running' || !setId || savedSlice === 0) return;
+    updateSetTimings(setId, { durationMs: stopwatch.wallMs, activeDurationMs: stopwatch.activeMs }).catch((error) => logDebug(`[live] no se guardó el tiempo: ${error.message}`));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedSlice]);
+
   const startSet = async (setId) => {
     logDebug(`[live] startSet(${setId})`);
     setActiveSet(setId);
@@ -340,6 +358,8 @@ export function useLiveSessionRuntime() {
     if (!setId || activePhaseRef.current !== 'paused') return;
     logDebug(`[live] resumeSet(${setId})`);
     await hydrateSetGpsState(setId, sets.find((s) => s.id === setId));
+    // Lo que se camine en pausa no cuenta: se mide desde el punto nuevo.
+    lastPointRef.current = null;
     stopwatch.resumeFrom(pausedSnapshotRef.current);
     setPhase('running');
     broadcastSetStatus({ setId, status: 'started', ...setMeta(setId) });
@@ -423,7 +443,7 @@ export function useLiveSessionRuntime() {
     tracePoints,
     activeSetId,
     activePhase,
-    stopwatchWallMs: stopwatch.wallMs,
+    stopwatchWallMs: activePhase === 'paused' ? pausedSnapshotRef.current.wallMs : stopwatch.wallMs,
     stopwatchActiveMs: stopwatch.activeMs,
     startSet,
     pauseSet,

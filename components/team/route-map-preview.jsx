@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Camera, GeoJSONSource, Layer, Map, Marker } from '@maplibre/maplibre-react-native';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { computeBounds, expandBounds } from '../../utils/map-bounds.js';
 import { useReverseGeocode } from '../../hooks/use-reverse-geocode.js';
 import { openLocationInMaps } from '../../utils/maps-link.js';
@@ -138,7 +139,7 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
 // pedido real, 2026-10-17: "la silueta debe dibujarse sobre un mapa real...
 // como el que se usa en la vista del entrenador en las sesiones
 // presenciales en vivo" (trainer-session-live-screen.jsx -- de ahí
-// OPENFREEMAP_MINIMAL_STYLE_URL, "sin contenido distractivo"). Reemplaza
+// `mapStyleFor`, "sin contenido distractivo"). Reemplaza
 // a RouteThumbnail (SVG a mano, eliminado) ahora que esto se muestra
 // siempre, no en una lista masiva de filas.
 //
@@ -164,6 +165,7 @@ function RouteMarker({ point, meta, idPrefix, active, onToggle, labelBelow, addr
 // geometría a `GeoJSONSource` en esta versión de la librería es `data`, NO
 // `shape`.
 export function RouteMapPreview({ coordinates, interactive = false, nativeID, testID }) {
+  const { colorScheme } = useThemeMode();
   const [activeMarker, setActiveMarker] = useState(null);
   const [mapReady, setMapReady] = useState(false);
   const cameraRef = useRef(null);
@@ -215,7 +217,7 @@ export function RouteMapPreview({ coordinates, interactive = false, nativeID, te
         doubleTapZoom={interactive}
         dragPan={interactive}
         logo={false}
-        mapStyle={OPENFREEMAP_MINIMAL_STYLE_URL}
+        mapStyle={mapStyleFor(colorScheme)}
         nativeID={`${nativeID}-map`}
         onDidFinishLoadingMap={() => {
           setMapReady(true);

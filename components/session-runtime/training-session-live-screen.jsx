@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { SeriesReadout, SetsOverview } from './live-parts.jsx';
+import { OverviewFooter, SeriesReadout, SetsOverview } from './live-parts.jsx';
+import { CountdownOverlay } from './countdown-overlay.jsx';
+import { HoldToCancelButton } from './hold-to-cancel-button.jsx';
+import { LiveLoading } from './live-loading.jsx';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
@@ -10,7 +13,6 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { useLiveSessionStore } from '../../store/live-session-store.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
@@ -26,11 +28,10 @@ import { SessionMessagesModal } from './session-messages-modal.jsx';
 import { LiveSessionMapPanel } from './live-session-map-panel.jsx';
 import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
 import { plannedTarget } from '../../utils/session-plan.js';
-import { formatStopwatch } from '../../utils/time.js';
+import { formatLapTime } from '../../utils/time.js';
 import { formatMeters } from '../../utils/distance.js';
 import { getUserInitials } from '../../utils/user-initials.js';
-import { notifyError, notifySuccess, notifyWarning } from '../../utils/haptics.js';
-import { isWeb } from '../../utils/platform.js';
+import { notifyError, notifySuccess, notifyWarning, tickStart } from '../../utils/haptics.js';
 import { logDebug } from '../../utils/debug-log.js';
 import { syncRun } from '../../services/session-sync.js';
 import { Button } from '../shared/button.jsx';
@@ -54,7 +55,7 @@ const CONNECTION_META = {
 function ConnectionBanner({ status }) {
   const meta = CONNECTION_META[status] ?? CONNECTION_META.closed;
   return (
-    <View className="flex-row items-center gap-2 self-center rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="training-session-live-connection-banner" testID="training-session-live-connection-banner">
+    <View className="flex-row items-center gap-2 self-start rounded-full bg-surface-light px-3 py-1.5 dark:bg-surface" nativeID="training-session-live-connection-banner" testID="training-session-live-connection-banner">
       <View className={`h-2 w-2 rounded-full ${meta.dot}`} nativeID="training-session-live-connection-dot" testID="training-session-live-connection-dot" />
       <Text className={`text-xs font-semibold ${meta.text}`} nativeID="training-session-live-connection-label" testID="training-session-live-connection-label">
         {meta.label}
@@ -69,71 +70,6 @@ function ConnectionBanner({ status }) {
 // y destinationForOutcome en utils/checkin-outcome.js (sin `returnTo`, un
 // escaneo exitoso sacaba al corredor de la sesión en curso -- bug real,
 // 2026-10-01).
-const HOLD_MS = 3000;
-
-function HoldToCancelButton({ onTrigger, disabled, idPrefix }) {
-  const colors = useThemeColors();
-  const [progress, setProgress] = useState(0);
-  const [holding, setHolding] = useState(false);
-  const timerRef = useRef(null);
-  const firedRef = useRef(false);
-
-  useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
-
-  const stopHold = () => {
-    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-    setHolding(false);
-    setProgress(0);
-  };
-
-  const startHold = () => {
-    if (disabled) return;
-    firedRef.current = false;
-    setHolding(true);
-    setProgress(0);
-    const startedAt = Date.now();
-    timerRef.current = setInterval(() => {
-      const next = Math.min(1, (Date.now() - startedAt) / HOLD_MS);
-      setProgress(next);
-      if (next >= 1) {
-        stopHold();
-        if (!firedRef.current) {
-          firedRef.current = true;
-          onTrigger();
-        }
-      }
-    }, 40);
-  };
-
-  const handlePress = () => {
-    if (isWeb) onTrigger();
-  };
-
-  return (
-    <Pressable
-      accessibilityHint="Mantené presionado para cancelar la sesión completa"
-      accessibilityLabel="Cancelar sesión"
-      className={`min-h-12 flex-row items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 dark:border-rose-900/60 dark:bg-rose-950/40 ${disabled ? 'opacity-50' : ''}`}
-      disabled={disabled}
-      nativeID={`${idPrefix}-cancel-button`}
-      onPress={handlePress}
-      onPressIn={isWeb ? undefined : startHold}
-      onPressOut={isWeb ? undefined : stopHold}
-      testID={`${idPrefix}-cancel-button`}
-    >
-      {holding && (
-        <View className="h-1.5 w-16 overflow-hidden rounded-full bg-rose-200 dark:bg-rose-950" nativeID={`${idPrefix}-cancel-progress-track`} testID={`${idPrefix}-cancel-progress-track`}>
-          <View className="h-full rounded-full bg-rose-700" style={{ width: `${Math.round(progress * 100)}%` }} nativeID={`${idPrefix}-cancel-progress`} testID={`${idPrefix}-cancel-progress`} />
-        </View>
-      )}
-      <MaterialCommunityIcons color={colors.error} name="stop-circle-outline" size={18} />
-      <Text className="text-xs font-semibold text-rose-700 dark:text-rose-400" nativeID={`${idPrefix}-cancel-button-label`} testID={`${idPrefix}-cancel-button-label`}>
-        {holding ? 'Seguí presionando' : isWeb ? 'Cancelar sesión' : 'Mantené para cancelar'}
-      </Text>
-    </Pressable>
-  );
-}
-
 function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag-checkered', variant = 'finish' }) {
   const THUMB_SIZE = 56;
   const colors = DRAG_VARIANTS[variant] || DRAG_VARIANTS.finish;
@@ -223,18 +159,6 @@ function DragToFinishButton({ onTrigger, disabled, idPrefix, label, icon = 'flag
   );
 }
 
-function CountdownOverlay({ value, onCancelCountdown }) {
-  return (
-    <View className="absolute inset-0 z-20 items-center justify-center rounded-3xl bg-black/70" nativeID="training-session-live-countdown-overlay" testID="training-session-live-countdown-overlay">
-      <Text className="text-base font-semibold text-white/80" nativeID="training-session-live-countdown-label" testID="training-session-live-countdown-label">Empezamos en</Text>
-      <Text className="mt-2 text-8xl font-extrabold text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-countdown-value" testID="training-session-live-countdown-value">{value}</Text>
-      <Pressable className="mt-6 h-11 items-center justify-center rounded-xl border border-white/40 px-5" nativeID="training-session-live-countdown-cancel" onPress={onCancelCountdown} testID="training-session-live-countdown-cancel">
-        <Text className="text-xs font-semibold text-white" nativeID="training-session-live-countdown-cancel-label" testID="training-session-live-countdown-cancel-label">Cancelar inicio</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   const colors = useThemeColors();
   const [loading, setLoading] = useState(false);
@@ -287,15 +211,15 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   );
 }
 
-function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise }) {
+function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, onlySeries = false }) {
   return (
     <Modal animationType="fade" nativeID="training-session-live-skip-modal" onRequestClose={onCancel} testID="training-session-live-skip-modal" transparent visible={visible}>
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-skip-modal-backdrop" onPress={onCancel} testID="training-session-live-skip-modal-backdrop">
         <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
-          <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">¿Qué querés saltear?</Text>
+          <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">{onlySeries ? '¿Saltear esta serie?' : '¿Qué querés saltear?'}</Text>
           <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
             <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltear esta serie" level="outline" onPress={onSkipSeries} />
-            <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />
+            {onlySeries ? null : <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />}
             <Button idPrefix="training-session-live-skip-modal-cancel-button" label="Cancelar" onPress={onCancel} />
           </View>
         </Pressable>
@@ -315,11 +239,11 @@ function FinishSummaryModal({ summary, onClose, visible }) {
           <View className="gap-2" nativeID="training-session-live-finish-set-modal-rows" testID="training-session-live-finish-set-modal-rows">
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-wall" testID="training-session-live-finish-set-modal-wall">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-wall-label" testID="training-session-live-finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatStopwatch(summary.wallMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatLapTime(summary.wallMs)}</Text>
             </View>
             <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-active" testID="training-session-live-finish-set-modal-active">
               <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-active-label" testID="training-session-live-finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatStopwatch(summary.activeMs)}</Text>
+              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatLapTime(summary.activeMs)}</Text>
             </View>
             {summary.distanceMeters != null && (
               <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-distance" testID="training-session-live-finish-set-modal-distance">
@@ -354,9 +278,7 @@ function LiveOverviewView({ sets, run, activeSetId, onOpenSet, onCancel, onOpenM
         </View>
       </ScrollView>
 
-      <View className="border-t border-line-light p-4 dark:border-slate-800" nativeID="training-session-live-overview-footer" testID="training-session-live-overview-footer">
-        <HoldToCancelButton disabled={false} idPrefix="training-session-live-overview" onTrigger={() => setCancelVisible(true)} />
-      </View>
+      <OverviewFooter activeSetId={activeSetId} idPrefix="training-session-live-overview" onCancel={() => setCancelVisible(true)} onOpenSet={onOpenSet} sets={sets} />
 
       <ConfirmCancelModal onCancel={() => setCancelVisible(false)} onConfirm={onCancel} visible={cancelVisible} />
     </View>
@@ -379,6 +301,7 @@ function LiveSeriesView({
   onBack,
   onAdvance,
   onCancelConfirmed,
+  compact = false,
 }) {
   const [countdown, setCountdown] = useState(null); // null = sin countdown corriendo
   const [skipVisible, setSkipVisible] = useState(false);
@@ -407,6 +330,7 @@ function LiveSeriesView({
   const beginAfterCountdown = async () => {
     try {
       await onStart(set.id);
+      tickStart();
     } catch (error) {
       notifyError();
       Toast.show({ type: 'error', text1: 'No pudimos iniciar la serie', text2: error.message });
@@ -504,62 +428,69 @@ function LiveSeriesView({
 
   const running = activePhase === 'running' && set.status === 'started';
   const paused = activePhase === 'paused' && set.status === 'started';
-  const showSkip = set.status === 'pending' || paused;
-  const showTimer = running || paused;
   const idPrefix = `training-session-live-series-${set.id}`;
   const phaseLabel = running ? 'En curso' : paused ? 'En pausa' : countdown != null ? 'Preparando…' : 'Lista para iniciar';
 
   return (
-    <View className="flex-1 p-4" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
-      <View className="flex-1" nativeID={`${idPrefix}-card`} testID={`${idPrefix}-card`}>
-        <View className="mb-3 min-h-[44px] flex-row items-center justify-between" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-          {/* Con la serie corriendo o en pausa no se puede salir: hay que
-              terminarla, saltearla o cancelar. */}
-          {running || paused ? <View nativeID={`${idPrefix}-back-placeholder`} testID={`${idPrefix}-back-placeholder`} /> : <ScreenBackButton idPrefix={`${idPrefix}-back`} label="Ejercicios" onPress={onBack} />}
-          {showSkip ? <Button disabled={busy} icon="debug-step-over" idPrefix={`${idPrefix}-skip-button`} label="Saltear" onPress={() => setSkipVisible(true)} size="sm" /> : null}
-        </View>
+    <View className="px-4 pb-3 pt-3" nativeID={`${idPrefix}-container`} testID={`${idPrefix}-container`}>
+      {/* Con la serie corriendo o en pausa no se puede salir: hay que
+          terminarla, saltearla o cancelar. */}
+      <SeriesReadout
+        compact={compact}
+        distance={distance}
+        exerciseName={set.exercise_name}
+        idPrefix={idPrefix}
+        ms={running || paused ? wallMs : 0}
+        number={set.set_number + 1}
+        onBack={running || paused ? null : onBack}
+        phase={phaseLabel}
+        showDistance={gpsEnabled}
+        target={target}
+        total={totalSeriesForExercise}
+        warning={gpsEnabled && gpsGraceOver && distance == null && counting ? 'Sin señal de GPS: esta serie no registra distancia.' : null}
+      />
 
-        <SeriesReadout
-          distance={distance}
-          exerciseName={set.exercise_name}
-          target={target}
-          hint={set.status === 'pending' ? 'Al iniciar hay una cuenta de 3 segundos.' : null}
-          idPrefix={idPrefix}
-          number={set.set_number + 1}
-          phase={phaseLabel}
-          timer={showTimer ? formatStopwatch(wallMs) : '00:00:00'}
-          total={totalSeriesForExercise}
-          warning={gpsEnabled && gpsGraceOver && distance == null && counting ? 'Sin señal de GPS: esta serie no registra distancia.' : null}
-        />
+      {compact ? null : (
+        <View className="mt-3 gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
+          {set.status === 'pending' ? (
+            <Button disabled={countdown != null || busy} icon="play" idPrefix={`${idPrefix}-play-button`} label="Iniciar serie" level="primary" onPress={handlePlay} size="lg" />
+          ) : null}
 
-        <View className="mt-4 gap-3" nativeID={`${idPrefix}-controls`} testID={`${idPrefix}-controls`}>
-          {set.status === 'pending' && countdown == null && (
-            <Button icon="play" idPrefix={`${idPrefix}-play-button`} label="Iniciar serie" level="primary" onPress={handlePlay} size="lg" />
-          )}
-
-          {paused && (
+          {paused ? (
             <View className="flex-row gap-3" nativeID={`${idPrefix}-secondary-controls`} testID={`${idPrefix}-secondary-controls`}>
               <DragToFinishButton icon="play" idPrefix={`${idPrefix}-resume`} label="Reanudar" onTrigger={handlePlay} variant="resume" />
               <DragToFinishButton disabled={false} idPrefix={idPrefix} label="Finalizar" onTrigger={handleFinish} />
             </View>
-          )}
+          ) : null}
 
-          {running && (
+          {running ? (
             <View className="flex-row gap-3" nativeID={`${idPrefix}-running-controls`} testID={`${idPrefix}-running-controls`}>
               <DragToFinishButton icon="pause" idPrefix={`${idPrefix}-pause`} label="Pausar" onTrigger={handlePause} variant="neutral" />
               <DragToFinishButton disabled={false} idPrefix={idPrefix} label="Finalizar" onTrigger={handleFinish} />
             </View>
-          )}
+          ) : null}
+
+          {/* Corriendo no se ofrecen: primero se pausa. */}
+          {set.status === 'pending' || paused ? (
+            <View className="flex-row gap-3" nativeID={`${idPrefix}-exit-controls`} testID={`${idPrefix}-exit-controls`}>
+              <Button className="min-h-12 flex-1" disabled={busy} icon="debug-step-over" idPrefix={`${idPrefix}-skip-button`} label="Saltear" onPress={() => setSkipVisible(true)} />
+              <HoldToCancelButton className="flex-1" disabled={busy} idPrefix={idPrefix} label="Cancelar sesión" onTrigger={() => setCancelVisible(true)} />
+            </View>
+          ) : null}
         </View>
+      )}
 
-        <View className="mt-4" nativeID={`${idPrefix}-cancel-zone`} testID={`${idPrefix}-cancel-zone`}>
-          <HoldToCancelButton disabled={busy} idPrefix={idPrefix} onTrigger={() => setCancelVisible(true)} />
-        </View>
-      </View>
+      <CountdownOverlay
+        context={`Serie ${set.set_number + 1} de ${totalSeriesForExercise}`}
+        idPrefix={`${idPrefix}-countdown`}
+        onCancel={cancelCountdown}
+        target={target}
+        title={set.exercise_name}
+        value={countdown ?? 1}
+        visible={countdown != null}
+      />
 
-      {countdown != null && <CountdownOverlay onCancelCountdown={cancelCountdown} value={countdown} />}
-
-      <SkipMenuModal onCancel={() => setSkipVisible(false)} onSkipExercise={skipExercise} onSkipSeries={skipSeries} visible={skipVisible} />
+      <SkipMenuModal onlySeries={totalSeriesForExercise === 1} onCancel={() => setSkipVisible(false)} onSkipExercise={skipExercise} onSkipSeries={skipSeries} visible={skipVisible} />
       <FinishSummaryModal onClose={() => { setSummary(null); onAdvance(); }} summary={summary ?? { wallMs: 0, activeMs: 0 }} visible={summary != null} />
       <ConfirmCancelModal
         onCancel={() => setCancelVisible(false)}
@@ -575,6 +506,7 @@ function TrainingSessionLiveScreenContent() {
   const router = useRouter();
   const colors = useThemeColors();
   const clearLiveSession = useLiveSessionStore((s) => s.clearLiveSession);
+  const gpsEnabled = useLiveSessionStore((s) => s.gpsEnabled);
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
   const setReviewSlot = useSessionReviewStore((s) => s.setReviewSlot);
   const myUserId = useAuthStore((s) => s.userId);
@@ -739,12 +671,7 @@ function TrainingSessionLiveScreenContent() {
   if (!booted) {
     return (
       <MobileOnlyRoute>
-        <View className="flex-1 items-center justify-center bg-paper dark:bg-ink" nativeID="training-session-live-loading" testID="training-session-live-loading">
-          <ActivityIndicator color={colors.accent} size="large" />
-          <Text className="mt-3 text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-loading-label" testID="training-session-live-loading-label">
-            Preparando la sesión…
-          </Text>
-        </View>
+        <LiveLoading idPrefix="training-session-live" />
       </MobileOnlyRoute>
     );
   }
@@ -805,16 +732,14 @@ function TrainingSessionLiveScreenContent() {
   return (
     <MobileOnlyRoute>
       <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="training-session-live-root" testID="training-session-live-root">
-        <View className="items-center py-2" nativeID="training-session-live-banner-container" testID="training-session-live-banner-container">
-          {connectionStatus && <ConnectionBanner status={connectionStatus} />}
-        </View>
-
-        <View className="flex-1 px-4" nativeID="training-session-live-map-wrap" testID="training-session-live-map-wrap">
+        <View className="flex-1 px-4 pt-2" nativeID="training-session-live-map-wrap" testID="training-session-live-map-wrap">
           <LiveSessionMapPanel
+            badge={connectionStatus ? <ConnectionBanner status={connectionStatus} /> : null}
             currentUserInitials={getUserInitials(myUser)}
             currentUserPhotoUrl={myUser?.photoUrl ?? null}
             finished={sessionComplete}
             fullscreen={fullscreenMap}
+            gpsEnabled={gpsEnabled}
             onToggleFullscreen={() => setFullscreenMap((v) => !v)}
             tracePoints={tracePoints}
           />
@@ -825,10 +750,11 @@ function TrainingSessionLiveScreenContent() {
             (ahí sí era un bug real de pérdida de tiempo; acá el estado local de
             LiveSeriesView es solo de UI -- cronómetro/fase viven en el hook, no en
             este componente -- pero se unifica el mecanismo en las dos pantallas). */}
-        <View className="flex-1" nativeID="training-session-live-content-wrap" style={fullscreenMap ? { display: 'none' } : undefined} testID="training-session-live-content-wrap">
+        <View nativeID="training-session-live-content-wrap" style={currentSet ? undefined : fullscreenMap ? { display: 'none' } : { flex: 1.3 }} testID="training-session-live-content-wrap">
           {currentSet ? (
             <LiveSeriesView
               activePhase={activePhase}
+              compact={fullscreenMap}
               distance={distanceBySetId.get(currentSet.id)}
               key={currentSet.id}
               onAdvance={advance}

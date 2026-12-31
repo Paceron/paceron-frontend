@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { maplibregl } from '../../utils/maplibre.js';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { computeBounds, expandBounds } from '../../utils/map-bounds.js';
 import { ROUTE_MARKER_META } from '../../utils/route-marker-meta.js';
 
@@ -124,7 +125,8 @@ function buildCurrentPositionMarker(photoUrl, initials) {
   return circle;
 }
 
-export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosition, currentUserPhotoUrl, currentUserInitials, hideReferenceLine = false, recenterSignal, interactive = true }) {
+export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosition, currentUserPhotoUrl, currentUserInitials, hideReferenceLine = false, followUser = false, onUserMoveMap, interactive = true }) {
+  const { colorScheme } = useThemeMode();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const currentPositionMarkerRef = useRef(null);
@@ -143,7 +145,7 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
     // SÍ es exactamente el caso de lectura bloqueada de arriba -- default
     // `true` deja a todos los demás callers (sesión/intento en vivo) tal
     // cual estaban.
-    const map = new maplibregl.Map({ attributionControl: false, container: containerRef.current, style: OPENFREEMAP_MINIMAL_STYLE_URL, center: initialCenter, zoom: 14, interactive });
+    const map = new maplibregl.Map({ attributionControl: false, container: containerRef.current, style: mapStyleFor(colorScheme), center: initialCenter, zoom: 14, interactive });
     const markerCleanups = [];
     map.on('load', () => {
       map.addSource('live-trajectory-map-traveled', { type: 'geojson', data: EMPTY_LINE });
@@ -239,10 +241,16 @@ export function LiveTrajectoryMap({ traveledPoints, referenceRoute, currentPosit
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || recenterSignal == null || !currentPosition) return;
-    map.flyTo({ center: [currentPosition.longitude, currentPosition.latitude], duration: 500 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recenterSignal]);
+    if (!map || !followUser || !currentPosition) return;
+    map.easeTo({ center: [currentPosition.longitude, currentPosition.latitude], duration: 450 });
+  }, [currentPosition, followUser]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !onUserMoveMap) return undefined;
+    map.on('dragstart', onUserMoveMap);
+    return () => map.off('dragstart', onUserMoveMap);
+  }, [onUserMoveMap]);
 
   return (
     <View className="h-full w-full overflow-hidden rounded-2xl border-2 border-line-light dark:border-slate-800" nativeID="live-trajectory-map-wrapper" testID="live-trajectory-map-wrapper">

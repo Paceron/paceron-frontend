@@ -13,7 +13,9 @@ import { Camera, Map, Marker } from '@maplibre/maplibre-react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MobileOnlyRoute } from '../guards/platform-gate.jsx';
 import { useThemeColors } from '../../theme/colors.js';
-import { OPENFREEMAP_MINIMAL_STYLE_URL } from '../../config/maps.js';
+import { MapButton } from './live-session-map-panel.jsx';
+import { mapStyleFor } from '../../config/maps.js';
+import { useThemeMode } from '../../providers/theme-provider.jsx';
 import { useAuthStore } from '../../store/auth-store.js';
 import { useSessionRuntimeStore } from '../../store/session-runtime-store.js';
 import { useTeamRoster } from '../../hooks/use-team-roster.js';
@@ -31,7 +33,6 @@ import { nextExercise } from '../../utils/trainer-participant-progress.js';
 import { colorForUserId, TRAINER_MARKER_COLOR } from '../../utils/participant-color.js';
 import { AttendanceSessionModal } from './attendance-session-modal.jsx';
 import { ConfirmDestructiveModal } from '../shared/confirm-destructive-modal.jsx';
-import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { notifySuccess, notifyWarning } from '../../utils/haptics.js';
 import { useSessionMessages, useSendSessionMessage } from '../../hooks/use-session-messages.js';
 import { SessionMessagesModal } from './session-messages-modal.jsx';
@@ -99,7 +100,7 @@ function ConnectionBanner({ status }) {
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   return (
-    <View className="flex-row items-center gap-2 self-center rounded-full bg-surface-light-2 px-3 py-1 dark:bg-slate-800" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
+    <View className="flex-row items-center gap-2 self-start rounded-full bg-surface-light px-3 py-1.5 dark:bg-surface" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
       <Animated.View className={`h-2 w-2 rounded-full ${meta.dot}`} nativeID="trainer-session-live-connection-dot" style={pulseStyle} testID="trainer-session-live-connection-dot" />
       <Text className={`text-xs font-semibold ${meta.text}`} nativeID="trainer-session-live-connection-label" testID="trainer-session-live-connection-label">{meta.label}</Text>
     </View>
@@ -414,7 +415,6 @@ function ParticipantDetailModal({ participant, onClose, exercises, feed }) {
 function TrainerSessionLiveScreenContent() {
   useKeepAwake('trainer-session-live');
   const router = useRouter();
-  const colors = useThemeColors();
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
 
   const sessionInstanceId = pendingSession?.sessionInstance?.id;
@@ -442,6 +442,7 @@ function TrainerSessionLiveScreenContent() {
   const [messagesVisible, setMessagesVisible] = useState(false);
   const { messages } = useSessionMessages(sessionInstanceId);
   const { sendMessage, isSending } = useSendSessionMessage(sessionInstanceId);
+  const { colorScheme } = useThemeMode();
   const cameraRef = useRef(null);
   const dragRef = useRef(null);
 
@@ -520,16 +521,8 @@ function TrainerSessionLiveScreenContent() {
 
   return (
     <SafeAreaView className="flex-1 bg-paper dark:bg-ink" edges={['top', 'bottom']} nativeID="trainer-session-live-root" testID="trainer-session-live-root">
-      <View className="flex-row items-center justify-between px-4 py-2" nativeID="trainer-session-live-banner-container" testID="trainer-session-live-banner-container">
-        <ScreenBackButton idPrefix="trainer-session-live-back" onPress={() => router.back()} />
-        <View className="flex-1 items-center" nativeID="trainer-session-live-banner-center" testID="trainer-session-live-banner-center">
-          {connectionStatus && <ConnectionBanner status={connectionStatus} />}
-        </View>
-        <View className="w-9" nativeID="trainer-session-live-banner-spacer" testID="trainer-session-live-banner-spacer" />
-      </View>
-
       <View className="flex-1 overflow-hidden" nativeID="trainer-session-live-map-container" testID="trainer-session-live-map-container">
-        <Map attribution={false} logo={false} mapStyle={OPENFREEMAP_MINIMAL_STYLE_URL} nativeID="trainer-session-live-map" style={{ flex: 1 }} testID="trainer-session-live-map">
+        <Map attribution={false} logo={false} mapStyle={mapStyleFor(colorScheme)} nativeID="trainer-session-live-map" style={{ flex: 1 }} testID="trainer-session-live-map">
           {/* maxZoom frena el "fit all points" cuando los puntos coinciden
               casi exactamente (ej. solo el entrenador conectado, sin ningún
               corredor todavía) -- sin esto, fitBounds sobre una caja de área
@@ -541,37 +534,15 @@ function TrainerSessionLiveScreenContent() {
           ))}
           {selfPosition && <SelfMarker name={trainerUser?.name} photoUrl={trainerUser?.photoUrl} position={selfPosition} />}
         </Map>
+        <View className="absolute left-3 right-[72px] top-3 flex-row items-center gap-2" nativeID="trainer-session-live-banner-container" pointerEvents="box-none" testID="trainer-session-live-banner-container">
+          <MapButton icon="arrow-left" id="trainer-session-live-back-button" label="Volver" onPress={() => router.back()} />
+          {connectionStatus ? <ConnectionBanner status={connectionStatus} /> : null}
+        </View>
         <View className="absolute right-3 top-3 gap-2" nativeID="trainer-session-live-map-buttons" testID="trainer-session-live-map-buttons">
-          <Pressable
-            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
-            accessibilityLabel={fullscreenMap ? 'Achicar mapa' : 'Agrandar mapa'}
-            accessibilityRole="button"
-            nativeID="trainer-session-live-fullscreen-button"
-            onPress={() => setFullscreenMap((v) => !v)}
-            testID="trainer-session-live-fullscreen-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name={fullscreenMap ? 'fullscreen-exit' : 'fullscreen'} size={22} />
-          </Pressable>
-          <Pressable
-            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
-            accessibilityLabel="Ir al punto de encuentro"
-            accessibilityRole="button"
-            nativeID="trainer-session-live-recenter-button"
-            onPress={() => cameraRef.current?.flyTo({ center: initialCameraCenter, duration: 500 })}
-            testID="trainer-session-live-recenter-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="map-marker-radius-outline" size={22} />
-          </Pressable>
-          <Pressable
-            className="h-11 w-11 items-center justify-center rounded-xl border border-line-strong-light bg-surface-light active:opacity-80 dark:border-slate-700 dark:bg-surface"
-            accessibilityLabel="Ver a todos"
-            accessibilityRole="button"
-            nativeID="trainer-session-live-fit-all-button"
-            onPress={() => { if (bounds) cameraRef.current?.fitBounds(bounds, FIT_BOUNDS_OPTIONS); }}
-            testID="trainer-session-live-fit-all-button"
-          >
-            <MaterialCommunityIcons color={colors.onSurfaceVariant} name="fit-to-page-outline" size={22} />
-          </Pressable>
+          <MapButton icon={fullscreenMap ? 'arrow-collapse' : 'arrow-expand'} id="trainer-session-live-fullscreen-button" label={fullscreenMap ? 'Achicar el mapa' : 'Agrandar el mapa'} onPress={() => setFullscreenMap((v) => !v)} />
+          <MapButton disabled={!bounds} icon="account-group" id="trainer-session-live-fit-all-button" label="Ver a todos" onPress={() => { if (bounds) cameraRef.current?.fitBounds(bounds, FIT_BOUNDS_OPTIONS); }} />
+          <MapButton disabled={!selfPosition} icon="crosshairs-gps" id="trainer-session-live-self-button" label="Centrar el mapa en mi posición" onPress={() => cameraRef.current?.flyTo({ center: [selfPosition.longitude, selfPosition.latitude], duration: 500, zoom: 16 })} />
+          <MapButton icon="map-marker" id="trainer-session-live-recenter-button" label="Ir al punto de encuentro" onPress={() => cameraRef.current?.flyTo({ center: initialCameraCenter, duration: 500 })} />
         </View>
       </View>
 

@@ -36,3 +36,13 @@ export const notifyAviso = () => {
 export const notifyAlerta = () => {
   if (isMobile) repeatImpact(Haptics.ImpactFeedbackStyle.Heavy, 3, 180);
 };
+
+// Cuenta regresiva: un toque por segundo y uno fuerte al largar, para salir sin
+// mirar la pantalla.
+export const tickCountdown = () => {
+  if (isMobile) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+};
+
+export const tickStart = () => {
+  if (isMobile) repeatImpact(Haptics.ImpactFeedbackStyle.Heavy, 2, 120);
+};

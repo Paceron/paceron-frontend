@@ -183,7 +183,8 @@ Cuando un par claro/oscuro se repite, extraerlo a un componente compartido en ve
 | Pantalla de ingreso | `auth/auth-shell.jsx`; salir con animación, `useAuthLeave` |
 | Foto con carga y respaldo | `photo-layer.jsx` (la usan `person-avatar.jsx` y `avatar-picker.jsx`); elegir y subir, `hooks/use-photo-upload.js` |
 | Lo que hay que hacer en una sesión | `session-runtime/session-plan.jsx`, textos en `utils/session-plan.js` |
-| Sesión en vivo | `session-runtime/live-parts.jsx` y `drag-variants.js` |
+| Sesión en vivo | `session-runtime/live-parts.jsx` (reloj, serie, lista y pie), `live-session-map-panel.jsx` (mapa que sigue y `MapButton`), `countdown-overlay.jsx`, `hold-to-cancel-button.jsx` y `drag-variants.js` |
+| Espera que ocupa la pantalla | `track-laps.jsx` (`TrackLoader`) |
 | Ejercicios de una sesión, por etapa | `plans/exercise-line.jsx` (`SessionStages`, `ExerciseLine`, `RoleLegend`) |
 | Lista larga de a tandas | `show-more.jsx`; dice cuántas faltan |
 | Nombre escrito por alguien | `utils/display-name.js`: sube la primera letra solo al mostrar, nunca al guardar |
@@ -346,6 +347,13 @@ Change OpenSpec `dashboard-analitico-rendimiento`. Decisiones que no se deducen 
 - **El modo desarrollo se siente trabado aunque la app esté bien:** más de la mitad de cada dibujo es control de React que no existe en producción. Para juzgar la velocidad, `npm run android:fast` (ver `docs/WORKFLOW.md`).
 - **Compilador de React activado** (`app.config.js`, opciones en `babel.config.js`): memoiza solo. No sumar `useMemo`/`memo` por las dudas. Quedan afuera sesión en vivo, GPS y arrastre, que solo se prueban en dispositivo. **No sacar `enableTreatFunctionDepsAsConditional`:** sin eso lee `x.id` antes del `if (!x) return` y la pantalla se cae.
 - Un toque que monta algo pesado responde primero y monta después (`utils/after-next-paint.js`). El menú cerrado no existe en el árbol. Las siluetas dentro de un `SkeletonPulse` comparten un solo reloj.
+
+## Sesión en vivo: lo que no hay que romper (2026-12-30)
+
+- **El tamaño del reloj se calcula** (`clockFontSize`), sin `adjustsFontSizeToFit`: ese achica también por alto y lo dejaba en unos 20 px. El panel de la serie ocupa lo que necesita y el mapa, el resto.
+- **La cámara del mapa se mueve desde un efecto, con el mapa cargado.** Una orden dada en `onDidFinishLoadingMap`, o en el mismo render en que cambia `maxBounds`, Android la pierde. Por eso `maxBounds` se fija una sola vez, después del encuadre.
+- **Una serie "empezada" siempre se puede retomar.** El tiempo se guarda cada 5 segundos (`TIMING_SAVE_MS`) y la distancia con cada punto. Al volver, el orden de los puntos sigue desde el último guardado: con un orden repetido, SQLite los descarta sin avisar.
+- Lo que se camina en pausa no suma distancia.
 
 ## Peso de la web (2026-12-30)
 
@@ -582,7 +590,7 @@ Además de `docs/superpowers/{specs,plans}/`, hay documentación previa al uso d
 - **Por eso el atajo de Google Lens es opcional, no la vía principal.** El escáner in-app (`components/checkin/checkin-scanner.jsx`) es el camino normal; con Lens el sistema abre `/attendance/register` y el deep link tampoco existe todavía.
 - El path viejo de la API (`/api/v1/attendance/team/:id/session/:id`) se rechaza a propósito: es la trampa de un backend corriendo con el commit anterior al cambio.
 
-**El asset de la animación de espera es bicromático — no le "limpies" el fondo.** `assets/paceron-runner-waiting.gif` (260×146, 24 frames, ~1,2 s, 320 KB) es el logo animado sobre un **gris específico `#979597`**, y el overlay que lo monta usa ese mismo gris como fondo (`checkin-waiting-overlay.jsx`) para que el rectángulo del GIF empalme. Cualquier "mejora" que le ponga transparencia o cualquier otro fondo muestra un rectángulo visible alrededor del logo. Es además el asset más chico posible: **GIF, no Lottie** — `Image` de RN lo decodifica con Fresco en Android y en web es un `<img>` que el browser anima solo, cero dependencias nuevas. (GIF está en los `assetExts` por defecto de Expo, así que no hace falta tocar `metro.config.js`.)
+**La espera de asistencia usa la pista (2026-12-30).** `TrackLoader` (`components/shared/track-laps.jsx`), dibujado y sin imagen. El GIF del corredor se sacó: no se podía separar de su fondo gris y pesaba 320 KB. La cuenta regresiva de una serie es `session-runtime/countdown-overlay.jsx`, con la misma pista.
 
 **App Links / `assetlinks.json` quedó fuera de alcance a propósito (2026-09-28).** Para que un QR con `https://paceron-frontend.vercel.app/...` abra la app en vez del navegador hace falta el archivo de verifiable links (hostname + fingerprint del keystore de release) **publicado en el dominio**. El ciclo de EAS tarda minutos, así que el fingerprint de release muchas veces no está disponible hasta después de la primera build — y para probarlo hay que reconstruir. Reincorporarlo más adelante es barato (el QR ya es una URL, que es justamente la forma que hace posible esa Evolution sin tocar el backend), pero no era un requisito del flujo: el escáner in-app no depende de él. **Solo agregar `assetlinks.json` si se decide sumar el atajo de Google Lens como vía de segunda.**
 

@@ -1,8 +1,11 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button } from '../shared/button.jsx';
+import { HoldToCancelButton } from './hold-to-cancel-button.jsx';
 import { useThemeColors } from '../../theme/colors.js';
 import { formatDisplayDate } from '../../utils/format-date-display.js';
 import { formatMeters } from '../../utils/distance.js';
+import { formatLiveClock, livePace } from '../../utils/time.js';
 
 // Lo que comparten la sesión asíncrona y la presencial mientras se corre. Solo
 // dibuja: el cronómetro, el GPS y los gestos viven en cada pantalla.
@@ -39,17 +42,20 @@ export function SetsOverview({ idPrefix, run, sets, activeSetId = null, onOpenSe
   const skipped = count('skipped');
   return (
     <>
-      <View className="mb-4 rounded-2xl bg-hero p-5" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
-        <Text className="text-[22px] font-bold leading-7 text-on-hero" nativeID={`${idPrefix}-title`} testID={`${idPrefix}-title`}>{run.session_name}</Text>
-        <Text className="mt-0.5 text-[13px] text-muted-hero" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>{formatDisplayDate(run.session_date)}</Text>
-        <Text className="mt-3 text-sm text-on-hero" nativeID={`${idPrefix}-counts`} testID={`${idPrefix}-counts`}>
-          <Text className="text-3xl font-extrabold" nativeID={`${idPrefix}-done`} testID={`${idPrefix}-done`}>{count('finished')}/{sets.length}</Text>{'  '}series completadas{skipped ? `, ${plural(skipped, 'salteada', 'salteadas')}` : ''}
-        </Text>
+      <View className="mb-3 flex-row items-center gap-4 rounded-2xl bg-hero px-5 py-4" nativeID={`${idPrefix}-header`} testID={`${idPrefix}-header`}>
+        <View className="min-w-0 flex-1" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
+          <Text className="text-[20px] font-bold leading-6 text-on-hero" nativeID={`${idPrefix}-title`} numberOfLines={2} testID={`${idPrefix}-title`}>{run.session_name}</Text>
+          <Text className="mt-0.5 text-[13px] text-muted-hero" nativeID={`${idPrefix}-date`} testID={`${idPrefix}-date`}>{formatDisplayDate(run.session_date)}{skipped ? `, ${plural(skipped, 'salteada', 'salteadas')}` : ''}</Text>
+        </View>
+        <View accessibilityLabel={`${count('finished')} de ${sets.length} series completadas`} className="items-end" nativeID={`${idPrefix}-counts`} testID={`${idPrefix}-counts`}>
+          <Text className="text-3xl font-extrabold leading-9 text-on-hero" nativeID={`${idPrefix}-done`} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-done`}>{count('finished')}/{sets.length}</Text>
+          <Text className="text-[13px] font-semibold text-muted-hero" nativeID={`${idPrefix}-done-label`} testID={`${idPrefix}-done-label`}>series</Text>
+        </View>
       </View>
       <View className="gap-3" nativeID={`${idPrefix}-exercises`} testID={`${idPrefix}-exercises`}>
         {[...groups].map(([exerciseId, items]) => {
           const active = items.find((set) => set.id === activeSetId);
-          const target = active ?? (next && String(exerciseId) === String(next.exercise_instance_id) ? items.find((set) => set.status === 'pending') : null);
+          const target = active ?? (activeSetId == null && next && String(exerciseId) === String(next.exercise_instance_id) ? items.find((set) => set.status === 'pending') : null);
           const waiting = !target && items.some((set) => set.status === 'pending');
           const id = `${idPrefix}-exercise-${exerciseId}`;
           return (
@@ -67,7 +73,7 @@ export function SetsOverview({ idPrefix, run, sets, activeSetId = null, onOpenSe
                 <Text className="min-w-0 flex-1 text-base font-bold text-on-light dark:text-white" nativeID={`${id}-name`} testID={`${id}-name`}>{items[0].exercise_name}</Text>
                 {target ? (
                   <View className="flex-row items-center gap-1" nativeID={`${id}-open`} testID={`${id}-open`}>
-                    <Text className="text-[13px] font-bold text-accent-deep dark:text-primary" nativeID={`${id}-open-label`} testID={`${id}-open-label`}>{active ? 'En curso' : 'Sigue'}</Text>
+                    <Text className="text-[13px] font-bold text-accent-deep dark:text-primary" nativeID={`${id}-open-label`} testID={`${id}-open-label`}>{active ? 'En pausa' : 'Sigue'}</Text>
                     <MaterialCommunityIcons color={colors.accent} name="chevron-right" size={20} />
                   </View>
                 ) : null}
@@ -84,23 +90,106 @@ export function SetsOverview({ idPrefix, run, sets, activeSetId = null, onOpenSe
   );
 }
 
-// La serie que se está corriendo. El tiempo manda: se tiene que leer en
-// movimiento y al sol.
-export function SeriesReadout({ idPrefix, exerciseName, number, total, phase, timer, target = null, distance = null, warning = null, hint = null }) {
+// Ancho en em del reloj con números de ancho fijo: cada dígito 0,64 y cada dos
+// puntos 0,32. De ahí sale el tamaño, no de `adjustsFontSizeToFit`: ese achica
+// también por alto, y con el mapa ocupando media pantalla lo dejaba ilegible.
+const clockEm = (text) => [...text].reduce((sum, char) => sum + (char === ':' ? 0.32 : 0.64), 0);
+export const clockFontSize = (text, width, max) => Math.min(max, Math.floor(width / clockEm(text)));
+
+function Figure({ id, label, value }) {
   return (
-    <View className="flex-1 rounded-2xl bg-hero p-5" nativeID={`${idPrefix}-readout`} testID={`${idPrefix}-readout`}>
-      <View className="flex-row items-center justify-between gap-3" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>
-        <Text className="text-sm font-semibold text-on-hero" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>Serie {number} de {total}</Text>
-        <Text accessibilityLiveRegion="polite" className="text-sm font-semibold text-on-hero" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phase}</Text>
+    <View className="min-w-0 flex-1" nativeID={id} testID={id}>
+      <Text className="text-[13px] font-semibold text-muted-hero" nativeID={`${id}-label`} testID={`${id}-label`}>{label}</Text>
+      <Text className="text-[26px] font-bold leading-8 text-on-hero" maxFontSizeMultiplier={1.2} nativeID={`${id}-value`} numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }} testID={`${id}-value`}>{value}</Text>
+    </View>
+  );
+}
+
+// El reloj y lo recorrido. El tiempo manda: se tiene que leer en movimiento y al
+// sol. `compact` es para el mapa grande, en un solo renglón.
+export function LiveFigures({ idPrefix, ms, distance = null, showDistance = distance != null, compact = false }) {
+  const { width: windowWidth } = useWindowDimensions();
+  const clock = formatLiveClock(ms);
+  const pace = livePace(ms, distance);
+  const size = compact ? 40 : clockFontSize(clock, Math.min(windowWidth, 560) - 72, 104);
+  const timer = (
+    <Text
+      accessibilityLabel={`Tiempo ${clock}`}
+      className="font-extrabold text-on-hero"
+      maxFontSizeMultiplier={1}
+      nativeID={`${idPrefix}-timer`}
+      numberOfLines={1}
+      style={{ fontSize: size, fontVariant: ['tabular-nums'], lineHeight: Math.round(size * 1.12) }}
+      testID={`${idPrefix}-timer`}
+    >
+      {clock}
+    </Text>
+  );
+  if (compact) {
+    return (
+      <View className="flex-row items-end justify-between gap-4" nativeID={`${idPrefix}-figures`} testID={`${idPrefix}-figures`}>
+        {timer}
+        {showDistance ? (
+          <View className="items-end pb-1" nativeID={`${idPrefix}-compact-distance`} testID={`${idPrefix}-compact-distance`}>
+            <Text className="text-xl font-bold text-on-hero" nativeID={`${idPrefix}-gps-label`} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-gps-label`}>{formatMeters(distance ?? 0)}</Text>
+            <Text className="text-[13px] font-semibold text-muted-hero" nativeID={`${idPrefix}-compact-pace`} testID={`${idPrefix}-compact-pace`}>{pace ? `${pace} /km` : 'Sin ritmo todavía'}</Text>
+          </View>
+        ) : null}
       </View>
-      <Text className="mt-1 text-[22px] font-bold leading-7 text-on-hero" nativeID={`${idPrefix}-exercise-name`} numberOfLines={2} testID={`${idPrefix}-exercise-name`}>{exerciseName}</Text>
-      {target ? <Text className="mt-0.5 text-[17px] font-semibold text-muted-hero" nativeID={`${idPrefix}-target`} testID={`${idPrefix}-target`}>{target}</Text> : null}
-      <View className="flex-1 items-center justify-center" nativeID={`${idPrefix}-timer-area`} testID={`${idPrefix}-timer-area`}>
-        <Text adjustsFontSizeToFit className="text-[56px] font-extrabold leading-[64px] text-on-hero" nativeID={`${idPrefix}-timer`} numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-timer`}>{timer}</Text>
-        {distance != null ? <Text className="text-[34px] font-bold leading-[42px] text-on-hero" nativeID={`${idPrefix}-gps-label`} style={{ fontVariant: ['tabular-nums'] }} testID={`${idPrefix}-gps-label`}>{formatMeters(distance)}</Text> : null}
-        {warning ? <Text className="mt-2 text-center text-sm font-semibold text-amber-400" nativeID={`${idPrefix}-gps-warning`} testID={`${idPrefix}-gps-warning`}>{warning}</Text> : null}
-        {hint ? <Text className="mt-1 text-center text-[13px] text-muted-hero" nativeID={`${idPrefix}-timer-hint`} testID={`${idPrefix}-timer-hint`}>{hint}</Text> : null}
+    );
+  }
+  return (
+    <View nativeID={`${idPrefix}-figures`} testID={`${idPrefix}-figures`}>
+      <View className="items-center" nativeID={`${idPrefix}-timer-area`} testID={`${idPrefix}-timer-area`}>{timer}</View>
+      {showDistance ? (
+        <View className="mt-1 flex-row gap-4 border-t border-line-hero pt-3" nativeID={`${idPrefix}-stats`} testID={`${idPrefix}-stats`}>
+          <Figure id={`${idPrefix}-distance`} label="Distancia" value={formatMeters(distance ?? 0)} />
+          <Figure id={`${idPrefix}-pace`} label="Ritmo medio" value={pace ? `${pace} /km` : '—'} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// La serie que se está corriendo. Volver va en el mismo renglón que el número de
+// serie para no gastar una fila entera.
+export function SeriesReadout({ idPrefix, exerciseName, number, total, phase, ms, onBack = null, target = null, distance = null, showDistance, warning = null, hint = null, compact = false }) {
+  if (compact) {
+    return (
+      <View className="rounded-2xl bg-hero px-5 py-3" nativeID={`${idPrefix}-readout`} testID={`${idPrefix}-readout`}>
+        <LiveFigures compact distance={distance} idPrefix={idPrefix} ms={ms} showDistance={showDistance} />
       </View>
+    );
+  }
+  return (
+    <View className="rounded-2xl bg-hero px-5 pb-4 pt-3" nativeID={`${idPrefix}-readout`} testID={`${idPrefix}-readout`}>
+      <View className="min-h-[36px] flex-row items-center justify-between gap-3" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>
+        {onBack ? (
+          <Pressable accessibilityLabel="Volver a los ejercicios" accessibilityRole="button" className="-ml-2 min-h-[36px] flex-row items-center gap-1 rounded-lg pr-3 active:bg-hero-2" hitSlop={8} nativeID={`${idPrefix}-back`} onPress={onBack} testID={`${idPrefix}-back`}>
+            <MaterialCommunityIcons color="#f3faf5" name="chevron-left" size={24} />
+            <Text className="text-sm font-semibold text-on-hero" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>Serie {number} de {total}</Text>
+          </Pressable>
+        ) : <Text className="text-sm font-semibold text-on-hero" nativeID={`${idPrefix}-series-count`} testID={`${idPrefix}-series-count`}>Serie {number} de {total}</Text>}
+        <Text accessibilityLiveRegion="polite" className="text-sm font-semibold text-muted-hero" nativeID={`${idPrefix}-phase-label`} testID={`${idPrefix}-phase-label`}>{phase}</Text>
+      </View>
+      <Text className="text-[20px] font-bold leading-6 text-on-hero" nativeID={`${idPrefix}-exercise-name`} numberOfLines={2} testID={`${idPrefix}-exercise-name`}>
+        {exerciseName}{target ? <Text className="font-semibold text-muted-hero" nativeID={`${idPrefix}-target`} testID={`${idPrefix}-target`}>{`  ${target}`}</Text> : null}
+      </Text>
+      <LiveFigures distance={distance} idPrefix={idPrefix} ms={ms} showDistance={showDistance} />
+      {warning ? <Text className="mt-2 text-sm font-semibold text-amber-400" nativeID={`${idPrefix}-gps-warning`} testID={`${idPrefix}-gps-warning`}>{warning}</Text> : null}
+      {hint ? <Text className="mt-2 text-[13px] text-muted-hero" nativeID={`${idPrefix}-timer-hint`} testID={`${idPrefix}-timer-hint`}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+// Pie de la lista de ejercicios: cancelar y seguir en un solo renglón.
+export function OverviewFooter({ idPrefix, sets, activeSetId = null, onOpenSet, onCancel }) {
+  const target = sets.find((set) => set.id === activeSetId) ?? sets.find((set) => set.status === 'pending');
+  const label = target?.id === activeSetId && activeSetId != null ? 'Retomar serie' : sets.some((set) => set.status !== 'pending') ? 'Seguir' : 'Empezar';
+  return (
+    <View className="flex-row gap-3 border-t border-line-light px-4 py-3 dark:border-slate-800" nativeID={`${idPrefix}-footer`} testID={`${idPrefix}-footer`}>
+      <HoldToCancelButton className="flex-1" idPrefix={idPrefix} label="Cancelar sesión" onTrigger={onCancel} />
+      {target ? <Button className="flex-1" icon="play" idPrefix={`${idPrefix}-continue-button`} label={label} level="primary" onPress={() => onOpenSet(target)} size="lg" /> : null}
     </View>
   );
 }
