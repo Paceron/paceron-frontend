@@ -100,7 +100,7 @@ function ConnectionBanner({ status }) {
   const pulseStyle = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }] }));
 
   return (
-    <View className="flex-row items-center gap-2 self-start rounded-full bg-surface-light px-3 py-1.5 dark:bg-surface" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
+    <View className="flex-row items-center gap-2 self-center rounded-full bg-surface-light px-3 py-1.5 dark:bg-surface" nativeID="trainer-session-live-connection-banner" testID="trainer-session-live-connection-banner">
       <Animated.View className={`h-2 w-2 rounded-full ${meta.dot}`} nativeID="trainer-session-live-connection-dot" style={pulseStyle} testID="trainer-session-live-connection-dot" />
       <Text className={`text-xs font-semibold ${meta.text}`} nativeID="trainer-session-live-connection-label" testID="trainer-session-live-connection-label">{meta.label}</Text>
     </View>
