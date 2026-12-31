@@ -9,7 +9,7 @@ import { useContentIsWide } from '../../hooks/use-content-is-wide.js';
 import { planDayTone } from '../../utils/catalog-usage.js';
 import { IconButton } from '../shared/icon-button.jsx';
 import { SectionCard } from '../forms/section-card.jsx';
-import { FIELD_LABEL, InputField } from '../forms/fields.jsx';
+import { InputField } from '../forms/fields.jsx';
 import { IconTooltip } from '../shared/icon-tooltip.jsx';
 import { SessionExercisesPreview } from './session-exercises-preview.jsx';
 import { CalendarDayFields } from '../team/calendar-day-fields.jsx';
@@ -109,15 +109,17 @@ const TONE = {
   rest: 'border-line-light dark:border-slate-700',
 };
 
+// En el teléfono, una semana por renglón.
 function DayPicker({ days, value, onChange, invalid = [] }) {
   const colors = useThemeColors();
+  const wide = useContentIsWide();
   return (
     <View className="mb-4 flex-row flex-wrap gap-1.5 border-b border-line-light pb-4 dark:border-slate-800" nativeID="plan-day-picker" testID="plan-day-picker">
       {days.map((day) => {
         const selected = day.sequenceNo === value;
         const id = `plan-day-picker-${day.sequenceNo}`;
         return (
-          <Pressable accessibilityLabel={`Día ${day.sequenceNo}, ${day.activities.length ? `${day.activities.length} ${day.activities.length === 1 ? 'actividad' : 'actividades'}` : 'descanso'}${invalid.includes(day.sequenceNo) ? ', falta completar' : ''}`} accessibilityRole="button" accessibilityState={{ selected }} className={`h-11 w-11 items-center justify-center rounded-xl border hover:opacity-80 active:opacity-70 ${invalid.includes(day.sequenceNo) ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-950' : TONE[planDayTone(day)]}`} key={day.sequenceNo} nativeID={id} onPress={() => onChange(day.sequenceNo)} style={selected ? { borderColor: colors.accent, borderStyle: 'solid', borderWidth: 2 } : undefined} testID={id}>
+          <Pressable accessibilityLabel={`Día ${day.sequenceNo}, ${day.activities.length ? `${day.activities.length} ${day.activities.length === 1 ? 'actividad' : 'actividades'}` : 'descanso'}${invalid.includes(day.sequenceNo) ? ', falta completar' : ''}`} accessibilityRole="button" accessibilityState={{ selected }} className={`h-11 items-center justify-center rounded-xl border hover:opacity-80 active:opacity-70 ${invalid.includes(day.sequenceNo) ? 'border-rose-500 bg-rose-50 dark:border-rose-500 dark:bg-rose-950' : TONE[planDayTone(day)]}`} key={day.sequenceNo} nativeID={id} onPress={() => onChange(day.sequenceNo)} style={[{ width: wide ? 44 : '12.2%' }, selected ? { borderColor: colors.accent, borderStyle: 'solid', borderWidth: 2 } : null]} testID={id}>
             <Text className="text-sm font-bold text-on-light dark:text-white" nativeID={`${id}-label`} testID={`${id}-label`}>{day.sequenceNo}</Text>
           </Pressable>
         );
@@ -164,13 +166,15 @@ function DayCount({ days, onChange }) {
 
   return (
     <>
-      <Text className={FIELD_LABEL} nativeID="plan-day-count-label" testID="plan-day-count-label">Cantidad de días</Text>
-      <View className="flex-row items-center gap-1 self-start rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2" nativeID="plan-day-count-control" testID="plan-day-count-control">
+      <View className="flex-row items-center justify-between gap-3" nativeID="plan-day-count" testID="plan-day-count">
+      <Text className="text-[13px] font-bold text-on-light dark:text-slate-200" nativeID="plan-day-count-label" testID="plan-day-count-label">Cantidad de días</Text>
+      <View className="flex-row items-center gap-1 rounded-xl bg-surface-light-3 p-1 dark:bg-surface-2" nativeID="plan-day-count-control" testID="plan-day-count-control">
         <IconButton disabled={count <= 2} icon="minus" idPrefix="plan-day-count-remove-button" label="Quitar último día" onPress={() => apply(count - 1)} size={40} />
         <View className="w-14" nativeID="plan-day-count-input" testID="plan-day-count-input">
           <InputField className="mb-0" dense hideErrorRow hideLabel keyboardType="number-pad" label="Cantidad de días" onBlur={commit} onChange={(v) => setDraft(v.replace(/[^0-9]/g, '').slice(0, 2))} onSubmitEditing={commit} value={draft} />
         </View>
         <IconButton disabled={count >= 31} icon="plus" idPrefix="plan-day-count-add-button" label="Agregar día" onPress={() => apply(count + 1)} size={40} />
+      </View>
       </View>
       <ConfirmDestructiveModal
         confirmLabel="Quitar días"

@@ -38,7 +38,8 @@ import { DeleteTeamModal } from './delete-team-modal.jsx';
 import { DeleteGroupModal } from './delete-group-modal.jsx';
 import { ExpelRunnerModal } from './expel-runner-modal.jsx';
 import { MoveRunnerModal } from './move-runner-modal.jsx';
-import { LeaveGroupModal } from './leave-group-modal.jsx';
+import { LeaveModal } from './leave-modal.jsx';
+import { notifySuccess } from '../../utils/haptics.js';
 import { RequireAuth } from '../guards/require-auth.jsx';
 import { ScreenBackButton } from '../shared/screen-back-button.jsx';
 import { TeamJoinRequestsSection } from './team-requests-tab.jsx';
@@ -268,7 +269,7 @@ function TeamDetailScreenContent({ teamId }) {
   const runnerMenuContainerRef = useRef(null);
   const [expelModalVisible, setExpelModalVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
-  const [leaveGroupModalVisible, setLeaveGroupModalVisible] = useState(false);
+  const [leaveVisible, setLeaveVisible] = useState(false);
   // "Sobre el equipo" (antes la pestaña General) y el detalle de un
   // corredor puntual -- ver TeamInfoModal/RunnerDetailModal más abajo.
   const [infoModalVisible, setInfoModalVisible] = useState(false);
@@ -355,6 +356,8 @@ function TeamDetailScreenContent({ teamId }) {
   const myGroup = groups.find((g) => g.id === myMembership?.groupId);
   const defaultGroup = groups.find((g) => g.isDefault);
   const canLeaveGroup = Boolean(myMembership && myGroup && !myGroup.isDefault && defaultGroup);
+  // Quien creó el equipo también figura como miembro, pero no se puede ir de él.
+  const canLeaveTeam = Boolean(!isTrainerView && myMembership && String(team?.ownerId) !== String(user?.userId));
 
   // Cuota del equipo: solo le interesa al corredor que lo integra, y solo si el
   // equipo cobra — por eso la query queda apagada en la vista de entrenador y en
@@ -385,7 +388,27 @@ function TeamDetailScreenContent({ teamId }) {
       Toast.show({ type: 'error', text1: 'No pudimos sacarte del grupo', text2: error.message });
     }
     invalidateRoster();
-    setLeaveGroupModalVisible(false);
+    setLeaveVisible(false);
+  };
+
+  // Irse del equipo. El backend no deja con cuotas vencidas: ese motivo vuelve a
+  // la ventana, que ofrece pagar, en vez de perderse en un aviso.
+  const handleLeaveTeam = async () => {
+    try {
+      await removeTeamUser(team.id, myMembership.userId);
+    } catch (error) {
+      if (error.status === 409) return `${error.message.replace(/\.$/, '')}.`;
+      setLeaveVisible(false);
+      Toast.show({ type: 'error', text1: 'No pudimos sacarte del equipo', text2: error.message });
+      return null;
+    }
+    setLeaveVisible(false);
+    notifySuccess();
+    Toast.show({ type: 'success', text1: `Saliste de ${team.name}` });
+    router.replace('/teams');
+    // Calendario, pagos, competencias y avisos dependen de los equipos propios.
+    queryClient.invalidateQueries();
+    return null;
   };
 
   const { refreshing, onRefresh } = usePullToRefresh(() => Promise.all([
@@ -449,7 +472,7 @@ function TeamDetailScreenContent({ teamId }) {
       {/* Sin corredores todavía (no por filtro) no hay nada para buscar. */}
       {loadingRoster || members.length > 0 ? (
         <View className="flex-row flex-wrap items-center gap-2.5" nativeID="team-detail-search-row" testID="team-detail-search-row">
-          <View className={`h-11 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-surface ${wide ? 'w-[320px]' : 'w-full'}`} nativeID="team-detail-search-field" testID="team-detail-search-field">
+          <View className={`h-11 flex-row items-center gap-2 rounded-xl border border-line-strong-light bg-surface-light px-3 dark:border-slate-700 dark:bg-surface ${wide ? 'w-[320px]' : isTrainerView ? 'w-full' : 'min-w-[150px] flex-1'}`} nativeID="team-detail-search-field" testID="team-detail-search-field">
             <MaterialCommunityIcons color={colors.onSurfaceVariant} name="magnify" size={18} />
             <TextInput
               accessibilityLabel="Buscar corredor"
@@ -570,7 +593,7 @@ function TeamDetailScreenContent({ teamId }) {
             </View>
             <View className="flex-row items-center gap-2" nativeID="team-detail-header-actions"
               // Con un solo ícono (un corredor) entra al lado del nombre.
-              style={compactHeader && (canManageTeam || canLeaveGroup) ? { width: '100%' } : undefined}
+              style={compactHeader && canManageTeam ? { width: '100%' } : undefined}
               testID="team-detail-header-actions">
               {/* La info del equipo no es solo para quien lo gestiona. */}
               <IconTooltip idPrefix="team-detail-info-button-tooltip" label="Sobre el equipo">
@@ -587,7 +610,11 @@ function TeamDetailScreenContent({ teamId }) {
                 </IconTooltip>
               ) : null}
               {canManageTeam ? <Button className={compactHeader ? 'flex-1' : ''} icon="send-outline" idPrefix="team-detail-invite-button" label="Invitar" level="primary" onPress={() => setInviteModalVisible(true)} /> : null}
-              {!isTrainerView && canLeaveGroup ? <Button icon="exit-run" idPrefix="team-detail-leave-group-button" label="Salir del grupo" level="dangerQuiet" onPress={() => setLeaveGroupModalVisible(true)} /> : null}
+              {canLeaveTeam ? (
+                <IconTooltip align="end" idPrefix="team-detail-leave-button-tooltip" label="Salir">
+                  <IconButton icon="exit-run" iconSize={21} idPrefix="team-detail-leave-button" label={canLeaveGroup ? 'Salir del grupo o del equipo' : 'Salir del equipo'} onPress={() => setLeaveVisible(true)} size={44} variant="danger" />
+                </IconTooltip>
+              ) : null}
             </View>
           </View>
         </Reveal>
@@ -733,14 +760,20 @@ function TeamDetailScreenContent({ teamId }) {
         </>
       )}
 
-      {canLeaveGroup && (
-        <LeaveGroupModal
-          groupName={myGroup.name}
-          onCancel={() => setLeaveGroupModalVisible(false)}
-          onConfirm={handleConfirmLeaveGroup}
-          visible={leaveGroupModalVisible}
+      {canLeaveTeam ? (
+        <LeaveModal
+          canLeaveGroup={canLeaveGroup}
+          debtText={hasDebt ? 'Tenés cuotas vencidas con este equipo.' : null}
+          groupName={myGroup?.name}
+          hasDebt={hasDebt}
+          onCancel={() => setLeaveVisible(false)}
+          onLeaveGroup={handleConfirmLeaveGroup}
+          onLeaveTeam={handleLeaveTeam}
+          onPay={() => { setLeaveVisible(false); router.push(`/teams/${team.id}/subscription`); }}
+          teamName={team.name}
+          visible={leaveVisible}
         />
-      )}
+      ) : null}
     </ScrollView>
     <AnimatedDropdown
       anchorStyle={{

@@ -64,22 +64,26 @@ function CompactNumberPill({ idPrefix, icon, suffix, value, onChange, accessibil
   );
 }
 
+// Las tres etapas de una sesión. Con el formulario vacío solo las nombra: avisar
+// que falta algo recién tiene sentido cuando ya se empezó a armar.
 export function SessionRoleCoverage({ exercises, idPrefix = 'session-role-coverage' }) {
   const colors = useThemeColors();
+  const started = exercises.some((entry) => entry.exerciseId);
   return (
     <View className="mb-2 flex-row flex-wrap gap-1.5" nativeID={idPrefix} testID={idPrefix}>
       {SESSION_ROLE_ORDER.map((role) => {
         const complete = exercises.some((entry) => entry.role === role && entry.exerciseId);
+        const missing = started && !complete;
         return (
           <View
-            className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${complete ? '' : 'bg-amber-100 dark:bg-amber-900/30'}`}
+            className={`flex-row items-center gap-1 rounded-full px-2 py-1 ${missing ? 'bg-amber-100 dark:bg-amber-900/30' : ''}`}
             key={role}
             nativeID={`${idPrefix}-${role}`}
             testID={`${idPrefix}-${role}`}
           >
-            <MaterialCommunityIcons color={complete ? colors.ok : colors.warn} name={complete ? 'check-circle-outline' : 'alert-circle-outline'} size={12} />
-            <Text className={`text-[11px] font-semibold ${complete ? 'text-muted-light dark:text-slate-400' : 'text-amber-700 dark:text-amber-300'}`} nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>
-              {complete ? SESSION_ROLE_META[role].label : `Falta ${SESSION_ROLE_META[role].label.toLowerCase()}`}
+            <MaterialCommunityIcons color={complete ? colors.ok : missing ? colors.warn : colors.onSurfaceVariant} name={complete ? 'check-circle-outline' : missing ? 'alert-circle-outline' : 'circle-outline'} size={12} />
+            <Text className={`text-[11px] font-semibold ${missing ? 'text-amber-700 dark:text-amber-300' : 'text-muted-light dark:text-slate-400'}`} nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>
+              {missing ? `Falta ${SESSION_ROLE_META[role].label.toLowerCase()}` : role === 'main' ? 'Principal' : SESSION_ROLE_META[role].label}
             </Text>
           </View>
         );
@@ -242,7 +246,7 @@ export function SessionFormBody({ name, onSetName, nameError, description, onSet
   const fields = (
     <View className={CARD} nativeID="session-form-body-fields" testID="session-form-body-fields">
       <InputField autoFocus={!isWeb && visible} error={nameError} label="Nombre" onChange={onSetName} placeholder="Ej. Series de velocidad" required value={name} />
-      <InputField className="mb-0" hideErrorRow label="Descripción (opcional)" multiline={!wide} numberOfLines={3} onChange={onSetDescription} value={description} />
+      <InputField className="mb-0" hideErrorRow label="Descripción (opcional)" multiline={!wide} numberOfLines={2} onChange={onSetDescription} value={description} />
     </View>
   );
   const exerciseList = (

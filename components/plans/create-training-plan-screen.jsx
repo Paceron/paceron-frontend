@@ -68,7 +68,7 @@ function CreateTrainingPlanScreenContent() {
             backLabel="Catálogo"
             idPrefix="create-training-plan-screen"
             onBack={() => guardedClose(() => router.back())}
-            title="Crear plan de entrenamiento"
+            title="Nuevo plan"
           />
 
           <TrainingPlanFormFields autoFocusName={!isWeb} form={form} />

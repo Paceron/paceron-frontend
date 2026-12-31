@@ -40,7 +40,7 @@ export function CountdownOverlay({ visible, value, title, target = null, context
   const { width: windowWidth } = useWindowDimensions();
   const width = Math.min(windowWidth - 40, 380);
   return (
-    <Modal animationType="fade" nativeID={`${idPrefix}-modal`} navigationBarTranslucent onRequestClose={onCancel} statusBarTranslucent testID={`${idPrefix}-modal`} visible={visible}>
+    <Modal animationType="fade" backdropColor="#12402b" nativeID={`${idPrefix}-modal`} navigationBarTranslucent onRequestClose={onCancel} statusBarTranslucent testID={`${idPrefix}-modal`} visible={visible}>
       <SafeAreaView className="flex-1 bg-hero" edges={['top', 'bottom']} nativeID={`${idPrefix}-root`} style={{ backgroundColor: '#12402b', flex: 1 }} testID={`${idPrefix}-root`}>
         <View className="px-6 pt-8" nativeID={`${idPrefix}-heading`} testID={`${idPrefix}-heading`}>
           {context ? <Text className="text-sm font-semibold text-muted-hero" nativeID={`${idPrefix}-context`} testID={`${idPrefix}-context`}>{context}</Text> : null}

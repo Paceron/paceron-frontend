@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { OverviewFooter, SeriesReadout, SetsOverview } from './live-parts.jsx';
 import { CountdownOverlay } from './countdown-overlay.jsx';
 import { HoldToCancelButton } from './hold-to-cancel-button.jsx';
 import { LiveLoading } from './live-loading.jsx';
+import { SessionDoneModal, SetDoneModal, SkipSetModal } from './set-dialogs.jsx';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
@@ -21,8 +22,8 @@ import { useSessionReviewStore } from '../../store/session-review-store.js';
 import { useSessionSyncStore } from '../../store/session-sync-store.js';
 import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
 import { plannedTarget } from '../../utils/session-plan.js';
-import { formatLapTime, toIsoUtc } from '../../utils/time.js';
-import { acceptGpsLeg, formatMeters, smoothGpsPoint } from '../../utils/distance.js';
+import { toIsoUtc } from '../../utils/time.js';
+import { acceptGpsLeg, smoothGpsPoint } from '../../utils/distance.js';
 import { buildSetGpsResumeState } from '../../utils/live-session-resume.js';
 import { appendTracePoint } from '../../utils/trace-points.js';
 import { notifyError, notifySuccess, notifyWarning, tickStart } from '../../utils/haptics.js';
@@ -262,155 +263,40 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   );
 }
 
-function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, busy, onlySeries = false }) {
-  return (
-    <Modal animationType="fade" nativeID="skip-set-modal" onRequestClose={onCancel} testID="skip-set-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="skip-set-modal-backdrop" onPress={onCancel} testID="skip-set-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="skip-set-modal-card" onPress={() => {}} testID="skip-set-modal-card">
-          <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="skip-set-modal-title" testID="skip-set-modal-title">{onlySeries ? '¿Saltear esta serie?' : '¿Qué querés saltear?'}</Text>
-          <Text className="mt-1 text-sm text-muted-light dark:text-slate-400" nativeID="skip-set-modal-subtitle" testID="skip-set-modal-subtitle">
-            Lo que saltees queda registrado como salteado.
-          </Text>
-          <View className="mt-4 gap-3" nativeID="skip-set-modal-options" testID="skip-set-modal-options">
-            <Button disabled={busy} idPrefix="skip-set-modal-series-button" label="Saltear esta serie" level="outline" onPress={onSkipSeries} />
-            {onlySeries ? null : <Button disabled={busy} idPrefix="skip-set-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />}
-            <Button idPrefix="skip-set-modal-cancel-button" label="Cancelar" onPress={onCancel} />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
-
-function FinishSummaryModal({ summary, onClose, visible }) {
-  return (
-    <Modal animationType="fade" nativeID="finish-set-modal" onRequestClose={onClose} testID="finish-set-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="finish-set-modal-backdrop" onPress={onClose} testID="finish-set-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="finish-set-modal-card" onPress={() => {}} testID="finish-set-modal-card">
-          <View className="mb-4 flex-row items-center gap-2" nativeID="finish-set-modal-header" testID="finish-set-modal-header">
-            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="finish-set-modal-title" testID="finish-set-modal-title">Serie finalizada</Text>
-          </View>
-          <View className="gap-2" nativeID="finish-set-modal-rows" testID="finish-set-modal-rows">
-            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-wall" testID="finish-set-modal-wall">
-              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="finish-set-modal-wall-label" testID="finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="finish-set-modal-wall-value" testID="finish-set-modal-wall-value">{formatLapTime(summary.wallMs)}</Text>
-            </View>
-            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-active" testID="finish-set-modal-active">
-              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="finish-set-modal-active-label" testID="finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="finish-set-modal-active-value" testID="finish-set-modal-active-value">{formatLapTime(summary.activeMs)}</Text>
-            </View>
-            {summary.distanceMeters != null && (
-              <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="finish-set-modal-distance" testID="finish-set-modal-distance">
-                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="finish-set-modal-distance-label" testID="finish-set-modal-distance-label">Distancia</Text>
-                <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="finish-set-modal-distance-value" testID="finish-set-modal-distance-value">{formatMeters(summary.distanceMeters)}</Text>
-              </View>
-            )}
-          </View>
-          <Button className="mt-5 self-stretch" idPrefix="finish-set-modal-next-button" label="Siguiente" level="primary" onPress={onClose} size="lg" />
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
-
-// `onCompare` abre la comparación planificado vs realizado (Gap 35). Se ofrece
-// recién cuando la sincronización terminó sin errores: el detalle se arma con
-// lo que ya llegó al backend, y con series sin subir mostraría de menos.
-function SessionCompleteModal({ visible, runId, sessionInstanceId, counts, onClose, onCompare }) {
-  const colors = useThemeColors();
-  const [syncing, setSyncing] = useState(false);
-  const [result, setResult] = useState(null);
+// Al completar la sesión se sube el registro. `onCompare` se ofrece recién cuando
+// subió todo: la comparación se arma con lo que ya llegó al servidor.
+function SessionComplete({ visible, run, sets, onClose, onCompare }) {
+  const [sync, setSync] = useState(null);
   const startedRef = useRef(false);
   const startSync = useSessionSyncStore((s) => s.startSync);
   const finishSync = useSessionSyncStore((s) => s.finishSync);
 
   const runSync = async () => {
-    if (syncing) return;
-    setSyncing(true);
-    startSync(sessionInstanceId);
+    if (sync === 'syncing') return;
+    setSync('syncing');
+    startSync(run.session_instance_id);
     try {
-      const syncResult = await syncRun(runId);
-      setResult(syncResult);
-      if (syncResult.errors.length) {
-        notifyError();
-        Toast.show({ type: 'warning', text1: 'Sincronización incompleta', text2: `Faltan ${countSeries(syncResult.errors.length)}. Quedaron guardadas en el teléfono.` });
-      } else {
-        notifySuccess();
-        Toast.show({ type: 'success', text1: 'Sesión sincronizada', text2: `Se subieron ${countSeries(syncResult.synced)}.` });
-      }
+      const result = await syncRun(run.id);
+      if (result.errors.length) notifyError();
+      else notifySuccess();
+      setSync(result.errors.length ? 'error' : 'ok');
     } catch (error) {
+      logDebug('sincronización de la sesión', error);
       notifyError();
-      setResult({ synced: 0, conflicts: 0, errors: [{ error }] });
-      Toast.show({ type: 'error', text1: 'Error de conexión', text2: 'No pudimos sincronizar. Reintentá o salí: los datos quedaron guardados en el teléfono.' });
+      setSync('error');
     } finally {
-      finishSync(sessionInstanceId);
-      setSyncing(false);
+      finishSync(run.session_instance_id);
     }
   };
 
   useEffect(() => {
-    if (visible && !startedRef.current) {
-      startedRef.current = true;
-      runSync();
-    }
+    if (!visible || startedRef.current) return;
+    startedRef.current = true;
+    runSync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const hasErrors = (result?.errors?.length ?? 0) > 0;
-
-  return (
-    <Modal animationType="fade" nativeID="session-complete-modal" onRequestClose={onClose} testID="session-complete-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="session-complete-modal-backdrop" onPress={onClose} testID="session-complete-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="session-complete-modal-card" onPress={() => {}} testID="session-complete-modal-card">
-          <View className="mb-3 items-center" nativeID="session-complete-modal-header" testID="session-complete-modal-header">
-            <MaterialCommunityIcons color={colors.accent} name="check-decagram" size={40} />
-            <Text className="mt-2 text-xl font-bold text-on-light dark:text-white" nativeID="session-complete-modal-title" testID="session-complete-modal-title">¡Sesión completada!</Text>
-          </View>
-          <Text className="text-center text-sm text-muted-light dark:text-slate-400" nativeID="session-complete-modal-subtitle" testID="session-complete-modal-subtitle">
-            Completaste {countSeries(counts.finished)}{counts.skipped ? ` y salteaste ${counts.skipped}` : ''}.
-          </Text>
-
-          <View className="mt-4 h-11 items-center justify-center rounded-xl bg-surface-light-2 dark:bg-slate-900/60" nativeID="session-complete-modal-sync-status" testID="session-complete-modal-sync-status">
-            {syncing ? (
-              <View className="flex-row items-center gap-2" nativeID="session-complete-modal-sync-progress" testID="session-complete-modal-sync-progress">
-                <ActivityIndicator color={colors.accent} size="small" />
-                <Text className="text-sm font-medium text-muted-light dark:text-slate-300" nativeID="session-complete-modal-sync-progress-label" testID="session-complete-modal-sync-progress-label">Sincronizando…</Text>
-              </View>
-            ) : result ? (
-              hasErrors ? (
-                <Text className="text-center px-2 text-sm font-medium text-amber-700 dark:text-amber-400" nativeID="session-complete-modal-sync-error" testID="session-complete-modal-sync-error">
-                  Falta subir {countSeries(result.errors.length)}
-                </Text>
-              ) : (
-                <Text className="text-sm font-medium text-on-primary-tint dark:text-primary" nativeID="session-complete-modal-sync-ok" testID="session-complete-modal-sync-ok">
-                  El registro ya está subido
-                </Text>
-              )
-            ) : (
-              <Text className="text-sm font-medium text-muted-light dark:text-slate-400" nativeID="session-complete-modal-sync-idle" testID="session-complete-modal-sync-idle">Esperando sincronización</Text>
-            )}
-          </View>
-
-          {result && !hasErrors && onCompare ? (
-            <Button className="mt-4" disabled={syncing} icon="scale-balance" idPrefix="session-complete-modal-compare-button" label="Comparar con lo planificado" level="tonal" onPress={onCompare} />
-          ) : null}
-
-          <View className="mt-5 flex-row gap-3" nativeID="session-complete-modal-actions" testID="session-complete-modal-actions">
-            {hasErrors && (
-              <Button className="flex-1" disabled={syncing} idPrefix="session-complete-modal-retry-button" label="Reintentar" onPress={runSync} size="lg" />
-            )}
-            <Button
-              className="flex-1"
-              idPrefix="session-complete-modal-close-button"
-              label={hasErrors ? 'Salir igualmente' : 'Terminar'}
-              level="primary"
-              onPress={onClose}
-              size="lg"
-            />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
+  return <SessionDoneModal idPrefix="session-complete-modal" name={run.session_name} onClose={onClose} onCompare={sync === 'ok' ? onCompare : undefined} onRetry={runSync} sets={sets} sync={sync} visible={visible} />;
 }
 
 function OverviewView({ sets, run, onOpenSet, onCancel }) {
@@ -430,7 +316,7 @@ function OverviewView({ sets, run, onOpenSet, onCancel }) {
   );
 }
 
-function SeriesView({ set, target, runId, gpsEnabled, distance, getCurrentDistance, totalSeriesForExercise, onAdvance, onBack, onCancelConfirmed, onDataChanged, onPhaseChange, compact = false }) {
+function SeriesView({ set, sets, session, target, runId, gpsEnabled, distance, getCurrentDistance, totalSeriesForExercise, onAdvance, onBack, onCancelConfirmed, onDataChanged, onPhaseChange, compact = false }) {
   const stopwatch = useStopwatch();
   const [phase, setPhase] = useState(() => (set.status === 'started' && !set.ended_at ? 'paused' : 'ready'));
   const [countdown, setCountdown] = useState(3);
@@ -588,9 +474,11 @@ function SeriesView({ set, target, runId, gpsEnabled, distance, getCurrentDistan
         distanceMeters: finalDistance,
       });
       logDebug(`finishSet set=${set.id} persistido wall=${snap.wallMs} active=${snap.activeMs} dist=${finalDistance}`);
-      setSummary({ wallMs: snap.wallMs, activeMs: snap.activeMs, distanceMeters: finalDistance });
       setPhase('finishing');
       await onDataChanged();
+      // Después de la última va directo al cierre de la sesión.
+      if (sets.some((other) => other.status === 'pending' && other.id !== set.id)) setSummary({ wallMs: snap.wallMs, distanceMeters: finalDistance });
+      else onAdvance();
     } catch (error) {
       logDebug('handleFinish error', error);
       notifyError();
@@ -737,8 +625,8 @@ function SeriesView({ set, target, runId, gpsEnabled, distance, getCurrentDistan
         visible={phase === 'countdown'}
       />
 
-      <SkipMenuModal onlySeries={totalSeriesForExercise === 1} visible={skipVisible} onCancel={() => setSkipVisible(false)} onSkipSeries={skipSeries} onSkipExercise={skipExercise} busy={busy} />
-      <FinishSummaryModal summary={summary ?? { wallMs: 0, activeMs: 0 }} onClose={onAdvance} visible={summary != null && phase === 'finishing'} />
+      <SkipSetModal busy={busy} idPrefix="skip-set-modal" onCancel={() => setSkipVisible(false)} onSkipExercise={skipExercise} onSkipSeries={skipSeries} session={session} set={set} sets={sets} visible={skipVisible} />
+      <SetDoneModal idPrefix="finish-set-modal" onNext={onAdvance} session={session} set={set} sets={sets} summary={summary} target={target} visible={summary != null && phase === 'finishing'} />
       <ConfirmCancelModal
         visible={cancelVisible}
         onCancel={() => setCancelVisible(false)}
@@ -1061,7 +949,9 @@ function TrainingSessionActiveScreenContent() {
               onDataChanged={reloadSets}
               onPhaseChange={handlePhaseChange}
               runId={run.id}
+              session={pendingSession}
               set={currentSet}
+              sets={sets}
               target={plannedTarget(pendingSession, currentSet)}
               totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
             />
@@ -1070,15 +960,14 @@ function TrainingSessionActiveScreenContent() {
           )}
         </View>
 
-        <SessionCompleteModal
-          counts={{ finished: sets.filter((s) => s.status === 'finished').length, skipped: sets.filter((s) => s.status === 'skipped').length }}
+        <SessionComplete
           onClose={handleFinishSession}
           onCompare={() => {
             clearLiveSession();
             router.replace({ pathname: '/training-comparison/session', params: { sessionInstanceId: run.session_instance_id, date: run.session_date } });
           }}
-          runId={run.id}
-          sessionInstanceId={run.session_instance_id}
+          run={run}
+          sets={sets}
           visible={sessionCompleteVisible}
         />
       </SafeAreaView>

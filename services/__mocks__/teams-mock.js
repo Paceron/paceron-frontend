@@ -278,7 +278,7 @@ export async function mockAddTeamUser(teamId, userId, roleInTeam) {
 }
 
 export async function mockRemoveTeamUser(teamId, userId) {
-  mockTeamUsers[teamId] = (mockTeamUsers[teamId] ?? []).filter((u) => u.user_id !== userId);
+  mockTeamUsers[teamId] = (mockTeamUsers[teamId] ?? []).filter((u) => String(u.user_id) !== String(userId));
   return null;
 }
 

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { OverviewFooter, SeriesReadout, SetsOverview } from './live-parts.jsx';
 import { CountdownOverlay } from './countdown-overlay.jsx';
 import { HoldToCancelButton } from './hold-to-cancel-button.jsx';
 import { LiveLoading } from './live-loading.jsx';
+import { SessionDoneModal, SetDoneModal, SkipSetModal } from './set-dialogs.jsx';
 import { DRAG_VARIANTS } from './drag-variants.js';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
@@ -28,8 +29,6 @@ import { SessionMessagesModal } from './session-messages-modal.jsx';
 import { LiveSessionMapPanel } from './live-session-map-panel.jsx';
 import { buildFinishedSessionReviewSlot, buildReviewSlotNavParams } from '../../utils/review-slot-nav.js';
 import { plannedTarget } from '../../utils/session-plan.js';
-import { formatLapTime } from '../../utils/time.js';
-import { formatMeters } from '../../utils/distance.js';
 import { getUserInitials } from '../../utils/user-initials.js';
 import { notifyError, notifySuccess, notifyWarning, tickStart } from '../../utils/haptics.js';
 import { logDebug } from '../../utils/debug-log.js';
@@ -211,61 +210,6 @@ function ConfirmCancelModal({ visible, onCancel, onConfirm }) {
   );
 }
 
-function SkipMenuModal({ visible, onCancel, onSkipSeries, onSkipExercise, onlySeries = false }) {
-  return (
-    <Modal animationType="fade" nativeID="training-session-live-skip-modal" onRequestClose={onCancel} testID="training-session-live-skip-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-skip-modal-backdrop" onPress={onCancel} testID="training-session-live-skip-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-skip-modal-card" onPress={() => {}} testID="training-session-live-skip-modal-card">
-          <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-skip-modal-title" testID="training-session-live-skip-modal-title">{onlySeries ? '¿Saltear esta serie?' : '¿Qué querés saltear?'}</Text>
-          <View className="mt-4 gap-3" nativeID="training-session-live-skip-modal-options" testID="training-session-live-skip-modal-options">
-            <Button idPrefix="training-session-live-skip-modal-series-button" label="Saltear esta serie" level="outline" onPress={onSkipSeries} />
-            {onlySeries ? null : <Button idPrefix="training-session-live-skip-modal-exercise-button" label="Saltear todo el ejercicio" level="outline" onPress={onSkipExercise} />}
-            <Button idPrefix="training-session-live-skip-modal-cancel-button" label="Cancelar" onPress={onCancel} />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
-
-function FinishSummaryModal({ summary, onClose, visible }) {
-  return (
-    <Modal animationType="fade" nativeID="training-session-live-finish-set-modal" onRequestClose={onClose} testID="training-session-live-finish-set-modal" transparent visible={visible}>
-      <Pressable className="flex-1 items-center justify-center bg-black/50 px-4" nativeID="training-session-live-finish-set-modal-backdrop" onPress={onClose} testID="training-session-live-finish-set-modal-backdrop">
-        <Pressable className="w-full max-w-md rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-finish-set-modal-card" onPress={() => {}} testID="training-session-live-finish-set-modal-card">
-          <View className="mb-4 flex-row items-center gap-2" nativeID="training-session-live-finish-set-modal-header" testID="training-session-live-finish-set-modal-header">
-            <Text className="text-lg font-bold text-on-light dark:text-white" nativeID="training-session-live-finish-set-modal-title" testID="training-session-live-finish-set-modal-title">Serie finalizada</Text>
-          </View>
-          <View className="gap-2" nativeID="training-session-live-finish-set-modal-rows" testID="training-session-live-finish-set-modal-rows">
-            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-wall" testID="training-session-live-finish-set-modal-wall">
-              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-wall-label" testID="training-session-live-finish-set-modal-wall-label">Tiempo total</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-wall-value" testID="training-session-live-finish-set-modal-wall-value">{formatLapTime(summary.wallMs)}</Text>
-            </View>
-            <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-active" testID="training-session-live-finish-set-modal-active">
-              <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-active-label" testID="training-session-live-finish-set-modal-active-label">Tiempo activo</Text>
-              <Text className="text-sm font-bold text-on-light dark:text-white" style={{ fontVariant: ['tabular-nums'] }} nativeID="training-session-live-finish-set-modal-active-value" testID="training-session-live-finish-set-modal-active-value">{formatLapTime(summary.activeMs)}</Text>
-            </View>
-            {summary.distanceMeters != null && (
-              <View className="flex-row items-center justify-between rounded-xl bg-surface-light-2 px-4 py-3 dark:bg-slate-900/60" nativeID="training-session-live-finish-set-modal-distance" testID="training-session-live-finish-set-modal-distance">
-                <Text className="text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-finish-set-modal-distance-label" testID="training-session-live-finish-set-modal-distance-label">Distancia</Text>
-                <Text className="text-sm font-bold text-on-light dark:text-white" nativeID="training-session-live-finish-set-modal-distance-value" testID="training-session-live-finish-set-modal-distance-value">{formatMeters(summary.distanceMeters)}</Text>
-              </View>
-            )}
-          </View>
-          <Button
-            className="mt-5 self-stretch"
-            idPrefix="training-session-live-finish-set-modal-next-button"
-            label="Siguiente"
-            level="primary"
-            onPress={onClose}
-            size="lg"
-          />
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
-
 function LiveOverviewView({ sets, run, activeSetId, onOpenSet, onCancel, onOpenMessages, router }) {
   const [cancelVisible, setCancelVisible] = useState(false);
   return (
@@ -286,6 +230,8 @@ function LiveOverviewView({ sets, run, activeSetId, onOpenSet, onCancel, onOpenM
 }
 
 function LiveSeriesView({
+  sets,
+  session,
   target,
   set,
   totalSeriesForExercise,
@@ -391,7 +337,9 @@ function LiveSeriesView({
     setBusy(true);
     try {
       const snap = await onFinish(set.id);
-      setSummary(snap);
+      // Después de la última va directo al cierre de la sesión.
+      if (sets.some((other) => other.status === 'pending' && other.id !== set.id)) setSummary(snap);
+      else onAdvance();
     } catch (error) {
       notifyError();
       Toast.show({ type: 'error', text1: 'No pudimos finalizar la serie', text2: error.message });
@@ -490,8 +438,8 @@ function LiveSeriesView({
         visible={countdown != null}
       />
 
-      <SkipMenuModal onlySeries={totalSeriesForExercise === 1} onCancel={() => setSkipVisible(false)} onSkipExercise={skipExercise} onSkipSeries={skipSeries} visible={skipVisible} />
-      <FinishSummaryModal onClose={() => { setSummary(null); onAdvance(); }} summary={summary ?? { wallMs: 0, activeMs: 0 }} visible={summary != null} />
+      <SkipSetModal busy={busy} idPrefix="training-session-live-skip-modal" onCancel={() => setSkipVisible(false)} onSkipExercise={skipExercise} onSkipSeries={skipSeries} session={session} set={set} sets={sets} visible={skipVisible} />
+      <SetDoneModal idPrefix="training-session-live-finish-set-modal" onNext={() => { setSummary(null); onAdvance(); }} session={session} set={set} sets={sets} summary={summary} target={target} visible={summary != null} />
       <ConfirmCancelModal
         onCancel={() => setCancelVisible(false)}
         onConfirm={async () => { await onCancelConfirmed(); }}
@@ -504,7 +452,6 @@ function LiveSeriesView({
 function TrainingSessionLiveScreenContent() {
   useKeepAwake('training-session-live');
   const router = useRouter();
-  const colors = useThemeColors();
   const clearLiveSession = useLiveSessionStore((s) => s.clearLiveSession);
   const gpsEnabled = useLiveSessionStore((s) => s.gpsEnabled);
   const pendingSession = useSessionRuntimeStore((s) => s.pendingSession);
@@ -769,7 +716,9 @@ function TrainingSessionLiveScreenContent() {
               onSkipExercise={handleSkipExercise}
               onSkipSeries={handleSkipSet}
               onStart={startSet}
+              session={pendingSession}
               set={currentSet}
+              sets={sets}
               target={plannedTarget(pendingSession, currentSet)}
               totalSeriesForExercise={sets.filter((s) => s.exercise_instance_id === currentSet.exercise_instance_id).length}
               wallMs={stopwatchWallMs}
@@ -788,39 +737,16 @@ function TrainingSessionLiveScreenContent() {
           )}
         </View>
 
-        <Modal animationType="fade" nativeID="training-session-live-complete-modal" onRequestClose={handleFinishSession} testID="training-session-live-complete-modal" transparent visible={sessionComplete}>
-          <Pressable
-            className="flex-1 items-center justify-center bg-black/50 px-4"
-            nativeID="training-session-live-complete-modal-backdrop"
-            onPress={handleFinishSession}
-            testID="training-session-live-complete-modal-backdrop"
-          >
-            <Pressable className="w-full max-w-md items-center rounded-2xl border border-line-light bg-surface-light p-6 shadow-xl dark:border-slate-700 dark:bg-surface" nativeID="training-session-live-complete-modal-card" onPress={() => {}} testID="training-session-live-complete-modal-card">
-              <MaterialCommunityIcons color={colors.accent} name="check-decagram" size={40} />
-              <Text className="mt-2 text-xl font-bold text-on-light dark:text-white" nativeID="training-session-live-complete-modal-title" testID="training-session-live-complete-modal-title">¡Sesión completada!</Text>
-              <Text className="mt-1 text-center text-sm text-muted-light dark:text-slate-400" nativeID="training-session-live-complete-modal-subtitle" testID="training-session-live-complete-modal-subtitle">
-                Completaste todos los ejercicios de la sesión.
-              </Text>
-              {syncing && (
-                <View className="mt-3 flex-row items-center gap-2" nativeID="training-session-live-complete-modal-syncing" testID="training-session-live-complete-modal-syncing">
-                  <ActivityIndicator color={colors.accent} size="small" />
-                  <Text accessibilityLiveRegion="polite" className="text-xs font-semibold text-muted-light dark:text-slate-400" nativeID="training-session-live-complete-modal-syncing-label" testID="training-session-live-complete-modal-syncing-label">
-                    Sincronizando el registro…
-                  </Text>
-                </View>
-              )}
-              <Button className="mt-5 w-full" icon="scale-balance" idPrefix="training-session-live-complete-modal-compare-button" label="Comparar con lo planificado" level="tonal" loading={openingComparison} onPress={handleOpenComparison} />
-              <Button
-                className="mt-3 w-full"
-                idPrefix="training-session-live-complete-modal-close-button"
-                label="Terminar"
-                level="primary"
-                onPress={handleFinishSession}
-                size="lg"
-              />
-            </Pressable>
-          </Pressable>
-        </Modal>
+        <SessionDoneModal
+          comparing={openingComparison}
+          idPrefix="training-session-live-complete-modal"
+          name={run.session_name}
+          onClose={handleFinishSession}
+          onCompare={handleOpenComparison}
+          sets={sets}
+          sync={syncing ? 'syncing' : null}
+          visible={sessionComplete}
+        />
 
         <SessionMessagesModal
           connectedPeerIds={connectedPeerIds}

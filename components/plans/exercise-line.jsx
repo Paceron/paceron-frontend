@@ -31,7 +31,7 @@ export function RoleLegend({ idPrefix, className = '' }) {
       {SESSION_ROLE_ORDER.map((role) => (
         <View className="flex-row items-center gap-1.5" key={role} nativeID={`${idPrefix}-${role}`} testID={`${idPrefix}-${role}`}>
           <View className={`h-3 w-3 rounded ${SESSION_ROLE_META[role].bg}`} nativeID={`${idPrefix}-${role}-swatch`} testID={`${idPrefix}-${role}-swatch`} />
-          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>{SESSION_ROLE_META[role].label}</Text>
+          <Text className="text-xs text-muted-light dark:text-slate-400" nativeID={`${idPrefix}-${role}-label`} testID={`${idPrefix}-${role}-label`}>{role === 'main' ? 'Principal' : SESSION_ROLE_META[role].label}</Text>
         </View>
       ))}
     </View>

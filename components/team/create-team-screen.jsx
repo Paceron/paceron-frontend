@@ -179,10 +179,10 @@ function CreateTeamScreenContent() {
           idPrefix="create-team-screen"
           onBack={() => guardedClose(() => router.back())}
           subtitle={`Paso ${step} de ${TOTAL_STEPS}: ${STEP_TITLES[step]}`}
-          title="Crear equipo"
+          title="Nuevo equipo"
         />
 
-        <View className="-mt-2 mb-4 flex-row gap-1.5" nativeID="create-team-progress" testID="create-team-progress">
+        <View className="-mt-1 mb-4 flex-row gap-1.5" nativeID="create-team-progress" testID="create-team-progress">
           {Array.from({ length: TOTAL_STEPS }, (_, index) => (
             <View className={`h-1.5 flex-1 rounded-full ${index < step ? 'bg-accent-deep dark:bg-primary' : 'bg-surface-light-3 dark:bg-surface-3'}`} key={index} nativeID={`create-team-progress-${index + 1}`} testID={`create-team-progress-${index + 1}`} />
           ))}

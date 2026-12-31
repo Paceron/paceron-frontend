@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, cancelAnimation, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Line, Rect } from 'react-native-svg';
 import { laneGeometry } from '../../utils/track-geometry.js';
 
@@ -16,15 +16,15 @@ function Lane({ geometry, strokeWidth, color = LANE_COLOR }) {
 }
 
 // Un andarivel que se pinta entero en un segundo.
-function TracedLane({ geometry, strokeWidth, state }) {
+function TracedLane({ geometry, strokeWidth, state, delay = 0, duration = 940 }) {
   const reducedMotion = useReducedMotion();
   const progress = useSharedValue(state === 'done' ? 1 : 0);
   useEffect(() => {
     if (state === 'waiting') { progress.value = 0; return; }
     if (state === 'done' || reducedMotion) { progress.value = 1; return; }
     progress.value = 0;
-    progress.value = withTiming(1, { duration: 940, easing: Easing.inOut(Easing.quad) });
-  }, [progress, reducedMotion, state]);
+    progress.value = withDelay(delay, withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }));
+  }, [delay, duration, progress, reducedMotion, state]);
   const animatedProps = useAnimatedProps(() => ({
     strokeDashoffset: geometry.perimeter * (1 - progress.value),
     strokeOpacity: progress.value === 0 ? 0 : 1,
@@ -62,6 +62,21 @@ export function TrackCountdown({ value, total = 3, width, height, children, id =
           <TracedLane geometry={geometry} key={`lane-${index}`} state={index < current ? 'done' : index === current ? 'tracing' : 'waiting'} strokeWidth={strokeWidth} />
         ))}
         <Line stroke="#f3faf5" strokeWidth={3} x1={height / 2} x2={height / 2} y1={0} y2={gap * (total - 1) + strokeWidth} />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+// La vuelta completa: los andariveles se cierran uno detrás del otro, una vez.
+export function TrackFinish({ width, height, lanes: count = 2, children, id = 'track-finish' }) {
+  const strokeWidth = 6;
+  const lanes = Array.from({ length: count }, (_, index) => laneGeometry({ height, inset: strokeWidth / 2 + index * 13, width }));
+  return (
+    <View className="items-center justify-center" nativeID={id} style={{ height, width }} testID={id}>
+      <Svg height={height} style={[{ left: 0, position: 'absolute', top: 0 }, RUN_DIRECTION]} width={width}>
+        {lanes.map((geometry, index) => <Lane geometry={geometry} key={`base-${index}`} strokeWidth={strokeWidth} />)}
+        {lanes.map((geometry, index) => <TracedLane delay={120 + index * 140} duration={620} geometry={geometry} key={`lane-${index}`} state="tracing" strokeWidth={strokeWidth} />)}
       </Svg>
       {children}
     </View>

@@ -296,10 +296,11 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
   const toolbar = (
     <View className="mb-3 gap-2" nativeID="exercises-catalog-toolbar" testID="exercises-catalog-toolbar">
       <View className="flex-row gap-2" nativeID="exercises-catalog-filters" testID="exercises-catalog-filters">
-        <SearchField accessibilityLabel="Buscar ejercicio" boxId="exercises-catalog-search-wrapper" className="min-w-0 flex-1" inputId="exercises-catalog-search-input" onChangeText={setSearch} placeholder="Buscar ejercicio" value={search} />
-        <View className={wide ? 'w-52' : 'w-36'} nativeID="exercises-catalog-kind-filter" testID="exercises-catalog-kind-filter">
-          <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Tipo de ejercicio" onChange={setKindFilter} options={Object.entries(EXERCISE_KIND_META).map(([id, m]) => ({ id, name: m.label }))} placeholder="Todos los tipos" value={kindFilter} />
+        <SearchField accessibilityLabel="Buscar ejercicio" boxId="exercises-catalog-search-wrapper" className="min-w-0 flex-1" inputId="exercises-catalog-search-input" onChangeText={setSearch} placeholder={wide ? 'Buscar ejercicio' : 'Buscar'} value={search} />
+        <View className={wide ? 'w-52' : 'w-[124px]'} nativeID="exercises-catalog-kind-filter" testID="exercises-catalog-kind-filter">
+          <ResponsiveSelectField className="mb-0" hideErrorRow hideLabel label="Tipo de ejercicio" onChange={setKindFilter} options={Object.entries(EXERCISE_KIND_META).map(([id, m]) => ({ id, name: m.label }))} placeholder={wide ? 'Todos los tipos' : 'Tipo'} value={kindFilter} />
         </View>
+        {selectionMode ? null : <Button accessibilityLabel="Elegir varios ejercicios" icon="checkbox-multiple-marked-outline" idPrefix="exercises-catalog-select-button" label={wide ? 'Elegir varios' : null} onPress={handleToggleSelectionMode} size={wide ? 'md' : 'lg'} />}
       </View>
       {selectionMode ? (
         <View className="flex-row flex-wrap items-center gap-2" nativeID="exercises-catalog-bulk-bar" testID="exercises-catalog-bulk-bar">
@@ -309,7 +310,7 @@ export function ExercisesCatalogTab({ creating = false, onCloseCreate }) {
           <Button disabled={selectedIds.size === 0} icon="trash-can-outline" idPrefix="exercises-catalog-bulk-delete" label="Eliminar" level="dangerQuiet" onPress={() => setBulkDeleteVisible(true)} />
           <Button idPrefix="exercises-catalog-cancel-selection-button" label="Cancelar" onPress={handleToggleSelectionMode} />
         </View>
-      ) : <Button className="self-start" icon="checkbox-multiple-marked-outline" idPrefix="exercises-catalog-select-button" label="Elegir varios" onPress={handleToggleSelectionMode} />}
+      ) : null}
     </View>
   );
   const list = groups.length === 0 ? (
